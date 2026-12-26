@@ -11,6 +11,8 @@ import stat
 from contextlib import closing, contextmanager
 from time import monotonic, sleep
 
+from . import java_analysis
+
 
 class Busy(ValueError):
     pass
@@ -110,6 +112,18 @@ class Job:
         if self.targets and (self.switch or self.choices):
             raise ValueError("Switching worktrees requires a full refresh.")
         self.reset = args.get("reset", False)
+        self.java_modules = args.get("java_modules")
+        if self.java_modules is not None and type(self.java_modules) is not bool:
+            raise ValueError("Expected true or false for Java modules.")
+        self.java_groups = args.get("java_groups")
+        if self.java_groups is not None:
+            if not isinstance(self.java_groups, list) or not all(
+                isinstance(g, str) for g in self.java_groups
+            ):
+                raise ValueError("Expected a list of Java source set groups.")
+            if self.java_groups and self.java_modules is False:
+                raise ValueError("--java-group cannot be combined with --no-java-modules")
+            java_analysis.source_groups(self.java_groups)
         self.parallel = args.get("parallel")
         if self.parallel is not None and (type(self.parallel) is not int or not 1 <= self.parallel <= 16):
             raise ValueError("Choose between 1 and 16 parsing workers.")

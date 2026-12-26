@@ -70,6 +70,7 @@ RELATIONS = (
     | {
         "application_name",
         "context_path",
+        "stream_binding",
         "cloud_context",
         "cloud_profile_context",
         "requests_version",
@@ -349,7 +350,16 @@ def load(payload):
                 raise ValueError("Expected matching observation and citation")
     # Structured symbols feed the resolvers, so reject malformed JSON here.
     for _, symbol, role, _, _ in rows["bindings"]:
-        size = {"svc_url": 4, "svc_topic": 3, "svc_env": 2, "rpc_client": 3, "rpc_register": 2}.get(role)
+        size = {
+            "svc_url": 4,
+            "svc_topic": 3,
+            "svc_env": 2,
+            "svc_endpoint": 3,
+            "svc_endpoint_platform": 2,
+            "svc_endpoint_use": 4,
+            "rpc_client": 3,
+            "rpc_register": 2,
+        }.get(role)
         if size:
             value = json.loads(symbol)
             optional = role in ("svc_url", "svc_topic")
@@ -378,6 +388,16 @@ def load(payload):
                 raise ValueError("A repository can only declare services below its own folder")
             relative = dict(value, path=value["path"][len(prefix) :].rstrip("/") or ".")
             services.declarations(prefix + services.FILE, json.dumps({"services": [relative]}), [])
+        elif role == "svc_defaults":
+            value = json.loads(symbol, object_pairs_hook=unique)
+            if not isinstance(value, dict) or not isinstance(value.get("path"), str):
+                raise ValueError("Invalid structured fact")
+            if not value["path"].startswith(prefix):
+                raise ValueError("A repository can only declare defaults below its own folder")
+            relative = dict(value, path=value["path"][len(prefix) :].rstrip("/") or ".")
+            services.declarations(
+                prefix + services.FILE, json.dumps({"services": [], "defaults": relative}), []
+            )
     return header, rows
 
 

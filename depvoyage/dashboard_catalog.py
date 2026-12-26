@@ -138,10 +138,9 @@ def entries(db, kind, scopes, *, scope_filter=None):
     @lru_cache(maxsize=4096)
     def file_scope(path):
         scope = scopes.for_path(path)
-        entry = catalog.entry(path) or {}
         section = catalog.root(path).rstrip("/")
-        cluster = entry.get("kafka_cluster") or ""
-        environment = entry.get("environment") or ""
+        cluster = catalog.setting(path, "kafka_cluster") or ""
+        environment = catalog.setting(path, "environment") or ""
         owners, provenance = catalog.owners(path)
         suffix = PurePosixPath(path).suffix
         return (

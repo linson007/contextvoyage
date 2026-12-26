@@ -102,6 +102,7 @@ class Stage:
         self.inactive = worktrees.excluded(self.trees)
         targets = job.targets
         compatible = metadata.get("extractors") == version
+        self.compatible = compatible
         if targets and (not compatible or not targets.issubset(previous)):
             raise ValueError(
                 "Select indexed Git repositories. Run a full refresh after parser or checkout changes."

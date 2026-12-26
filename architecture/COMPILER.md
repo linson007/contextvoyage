@@ -82,7 +82,19 @@ New SQLite databases store search terms directly under their composite key. Fres
 
 [The Java helper](../depvoyage/compiler/AnalyzeJava.java) calls javac's parse and analyze phases within one top-level folder at a time. Use `--java-modules` to compile conventional `src/<set>/java` trees separately, or repeat `--java-group` to compile selected source sets together. See the [source-set example](PUBLIC_BENCHMARK.md#java-source-sets). It uses an empty project classpath and source path with annotation processing disabled. It does not execute the project's build or generate bytecode. A user with access to an indexed folder can see method names and source references within that folder.
 
+Managed workspaces remember the compiler settings. For example, from the parent of a checkout named `shop`, run the following with the language parsers and JDK 17+ installed.
+
+```sh
+depvoyage init --yes --client none --java-modules
+depvoyage refresh --java-group shop/api/src/main/java,shop/core/src/main/java
+depvoyage refresh
+depvoyage refresh --no-java-modules
+```
+
+Each `--java-group` implies module mode. Supply all desired groups together to replace a saved list. Every root must be workspace-relative, belong to only one group and share a top-level directory with its group. Disabling module mode clears saved groups. Run a full refresh when changing settings. Later edits and deletions recompile the affected units, including their unchanged callers.
+
 - `java_calls` records a resolved local target. When a class declares multiple methods with the same name, the node includes parameter types to distinguish overloads.
+- DepVoyage also uses `java_calls` to connect a production method to nested syntax scopes such as a local variable holding a client response. This extra link is inferred from scope names and compiler evidence. For overloaded methods the call sites must fit one method span. Ambiguous matches and conventional test source trees are skipped.
 - `java_flows` represents simple arguments, locals and returned variables. `java_returns` connects a return value to a local variable or the caller's return.
 - The [public benchmark](PUBLIC_BENCHMARK.md#call-recovery-with-optional-analysis) records pinned call sites. Dynamic dispatch can still select another implementation at runtime.
 

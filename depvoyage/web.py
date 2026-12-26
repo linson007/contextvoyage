@@ -166,11 +166,27 @@ class Workspace:
         path = self.home / (key + ".sqlite")
         if selection is None:
             selection = (self.selection(key) or {}) if path.exists() else {}
+        # A saved choice applies to later refreshes until a command line option changes it.
+        selection = dict(selection)
+        if job is not None and job.java_modules is not None:
+            selection["java_modules"] = job.java_modules
+            if not job.java_modules:
+                selection.pop("java_groups", None)
+        if job is not None and job.java_groups:
+            selection["java_modules"] = True
+            selection["java_groups"] = job.java_groups
         with jobs.writer(path) as db:
             if job:
                 db.set_progress_handler(job.interrupted, 10000)
             return engine.index(
-                db, root, code=True, progress=self.progress, folder_selection=selection, job=job
+                db,
+                root,
+                code=True,
+                progress=self.progress,
+                folder_selection=selection,
+                job=job,
+                java_modules=bool(selection.get("java_modules")),
+                java_groups=selection.get("java_groups", ()),
             )
 
     def run(self, action, key="demo", value="", args=None):
@@ -183,12 +199,28 @@ class Workspace:
                 raise jobs.Busy("Workspace index is busy. Retry after the current update.") from exc
             raise
 
-    def add(self, root, selection, parallel=None, *, choices=None, reset=False):
+    def add(
+        self,
+        root,
+        selection,
+        parallel=None,
+        *,
+        choices=None,
+        reset=False,
+        java_modules=None,
+        java_groups=None,
+    ):
         return self.change(
             "add",
             None,
             str(root),
-            {"parallel": parallel, "choices": choices or [], "reset": reset},
+            {
+                "parallel": parallel,
+                "choices": choices or [],
+                "reset": reset,
+                "java_modules": java_modules,
+                "java_groups": java_groups,
+            },
             selection,
         )
 

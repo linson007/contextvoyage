@@ -6,7 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from depvoyage import spring_links
+from depvoyage import spring_links, values
 from depvoyage.spring_links import endpoint
 
 
@@ -152,6 +152,8 @@ def link_clients(db, groups):
         redirected = catalog.gateway(host, route)
         if redirected:
             level, prefixes, route = services.DECLARED, {redirected[0]["path"]}, redirected[1]
+            if host == values.UNKNOWN:
+                host = redirected[0]["name"]
         else:
             level, prefixes = resolve_host(host)
         parts = segments(route)
@@ -209,6 +211,10 @@ def link_clients(db, groups):
                     for config, number in sites:
                         settings.add((path, config, "spring_client_proof", target, number))
                 join(path, src, line, verb, url.hostname, route, sites=sites)
+    from depvoyage import ts_endpoints
+
+    for path, src, line, verb, route, sites in ts_endpoints.resolve(db):
+        join(path, src, line, verb, values.UNKNOWN, route, sites=sites)
     for path, src, dst, line in db.execute(
         "SELECT path,src,dst,line FROM edges WHERE rel IN ('feign_calls','webclient_calls') AND dst GLOB 'service-http:*'"
     ):

@@ -49,10 +49,36 @@ Service names come from Spring application names, checkout folders and Kubernete
 
 Only `name` and `path` are required. Paths are relative to the file. A repository can declare services only inside its own folder.
 
+Use `defaults` to fill gaps without declaring a new service boundary. A single object applies below the registry by default. A list can give each object a unique relative path. The nearest value wins for each field, and an explicit service value takes precedence. Keep the `services` list even when it is empty.
+
+```json
+{
+  "defaults": [
+    {"environment": "dev", "owner": "team:library"},
+    {"path": "books", "kafka_cluster": "east", "database": "catalog"}
+  ],
+  "services": [
+    {"name": "books", "path": "books",
+     "gateway": [{"host": "{}", "prefix": "/library/{}", "strip": true}]}
+  ]
+}
+```
+
+Here the gateway host `{}` accepts a TypeScript endpoint table with a runtime base. It does not match arbitrary literal hosts. In a prefix, `{}` matches one path segment. The example strips `/library/v12` from `/library/v12/books/:id` before matching a handler in `books`. A literal prefix takes precedence over an equally long parameterized match.
+
 - **Topics** join by name across all services until you set `kafka_cluster`. Set it wherever two clusters reuse a topic name. Match it in [Kafka observation imports](CONTEXT.md#reconcile-kafka-traffic). Use the observed and declared topic roles in the dashboard to check the evidence.
 - **Tables** stay separate for each service until you set `database`. Services with the same value share tables. Match it to one known `db.namespace` for [SQL observation imports](CONTEXT.md#reconcile-database-access).
-- **Owners** come from this file, then CODEOWNERS and Backstage `catalog-info.yaml`.
+- **Owners** come from explicit service declarations, then CODEOWNERS, Backstage `catalog-info.yaml` and finally registry defaults.
 - **Environment** is an optional service label shown by `list_services`. Use deployment records to select revisions for an environment graph.
+
+### Check inferred links
+
+- TypeScript clients can pass `{uri: settings.platforms.catalog.endpoints.detail, verb: "get"}`. The platform must map to one uppercase builder such as `BOOKS(env)` returning an `endpoints` object. DepVoyage looks for one template per key under the same package prefix before `/lib/`, or in the same directory otherwise. Dynamic keys and conflicting templates stay unresolved.
+- Spring URL properties may include same-file `${key}` references. Files ending in `-application.properties` can also supply URLs under role names. If a module lacks the key, a single distinct value under `src/main/resources` in the same top-level repository can supply it. Check runtime overrides separately.
+- In Spring YAML, `spring.cloud.stream.bindings.events.destination` maps a literal StreamBridge binding to its destination in that module. Input names ending in `-in` or `-in-0` and function input aliases identify consumers. Placeholders become `*` markers. Only identical normalized names join, and a placeholder alone is insufficient.
+- MyBatis mapper XML with a namespace contributes literal SQL table reads and writes. Inspect dynamic SQL separately.
+
+Run `depvoyage refresh` after edits, then check `depvoyage list_services` and the dashboard’s **API & events** catalog from the workspace.
 
 ## Publish from each repository
 
@@ -147,6 +173,8 @@ For a lasting withdrawal, revoke the repository’s publishing authorization in 
 ## Ask who is affected
 
 Choose one starting input for `impact_summary` from `node`, `nodes`, `path` or `service`. It also accepts [a set of changed paths](CONTEXT.md#review-changed-files-with-an-agent) through `paths`. It returns total counts and one entry for each affected service or team, with its owners and a cited line. Follow `next_offset` for more pages. If `search_incomplete` lists a reason, more services may be affected.
+
+For `impact_summary`, the first dependent evidence starts at level 1. Following calls inside the same service costs no additional depth. Crossing into another service adds one level. The `hops` field reports the lowest such level. For example, `depvoyage --db graph.sqlite impact_summary --service orders --depth 2` can follow several local calls before crossing a service boundary. Check `search_incomplete` for depth or edge limits. Evidence chains show up to 40 links. Other graph tools retain their own traversal limits.
 
 `unresolved_calls` counts edges from visible folders whose target node is unresolved. While it is above zero, a service missing from the list may still be affected.
 

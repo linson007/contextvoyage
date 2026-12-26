@@ -21,6 +21,7 @@ from depvoyage.test_selection import (
 
 LANGUAGES = ("java", "kotlin", "typescript", "javascript", "go", "python")
 EDGE_LIMIT = 100000
+CHAIN_LIMIT = 40
 SEEDS = 20000
 
 
@@ -118,30 +119,45 @@ def path_nodes(db, paths, catalog=None):
 
 
 def traverse(db, seeds, depth, catalog, *, parents=None):
-    """Visit all dependents within depth. Track service crossings, not raw hops."""
-    seen = {node: None for node in seeds}
-    frontier = list(seeds)
+    """Visit all dependents within depth service boundaries.
+
+    Depth counts entries into another service root, not raw hops, so a call chain that
+    climbs many layers inside one service costs one level. A row's level is the number of
+    service roots crossed so far, starting at 1 for the changed service.
+    """
+    seen = {node: 0 for node in seeds}
+    home = {}
     rows = {}
     reasons = set()
-    for level in range(1, depth + 1):
-        following = []
-        for node, cause, evidence in adjacent(db, frontier):
-            if evidence not in rows:
-                if len(rows) >= EDGE_LIMIT:
-                    reasons.add("edge_limit")
-                    break
-                rows[evidence] = level
-            if node not in seen:
+    layer = list(seeds)
+    cost = 0
+    while layer and "edge_limit" not in reasons:
+        later = []
+        frontier = layer
+        while frontier and "edge_limit" not in reasons:
+            following = []
+            for node, cause, evidence in adjacent(db, frontier):
+                root = catalog.root(evidence[0])
+                crossed = home.get(cause, root) != root
+                level = cost + crossed + 1
+                if level > depth:
+                    reasons.add("depth_limit")
+                    continue
+                if evidence not in rows or level < rows[evidence]:
+                    if evidence not in rows and len(rows) >= EDGE_LIMIT:
+                        reasons.add("edge_limit")
+                        break
+                    rows[evidence] = level
+                if node in seen and seen[node] <= level - 1:
+                    continue
                 if parents is not None:
                     parents[node] = cause
-                seen[node] = level
-                following.append(node)
-        frontier = following
-        if not frontier or reasons:
-            break
-    else:
-        if any(node not in seen for node, _, _ in adjacent(db, frontier)):
-            reasons.add("depth_limit")
+                seen[node] = level - 1
+                home[node] = root
+                (later if crossed else following).append(node)
+            frontier = following
+        cost += 1
+        layer = [node for node in later if seen[node] == cost]
     return seen, rows, sorted(reasons)
 
 
@@ -234,7 +250,7 @@ def _summary_pages(
     def chain(src, rel, dst):
         caller, cause = (dst, src) if rel in TARGET_DEPENDS else (src, dst)
         nodes = [caller, cause]
-        while nodes[-1] in parents and len(nodes) <= depth:
+        while nodes[-1] in parents and len(nodes) <= CHAIN_LIMIT:
             nodes.append(parents[nodes[-1]])
         return list(reversed(nodes))
 
@@ -642,7 +658,13 @@ def list_services(db, query=None, offset=0, limit=50):
         root = catalog.root(path)
         row = rows.setdefault(
             root,
-            {"service": catalog.service(path), "root": root, "files": 0, "owners": set(), "source": None},
+            {
+                "service": catalog.component_name(path),
+                "root": root,
+                "files": 0,
+                "owners": set(),
+                "source": None,
+            },
         )
         row["files"] += 1
         owners, source = catalog.owners(path)
@@ -667,8 +689,8 @@ def list_services(db, query=None, offset=0, limit=50):
                 "owner_source": row["source"],
                 "declared": bool(entry),
                 "hosts": entry.get("hosts", []),
-                "kafka_cluster": entry.get("kafka_cluster"),
-                "environment": entry.get("environment"),
+                "kafka_cluster": catalog.setting(row["root"], "kafka_cluster"),
+                "environment": catalog.setting(row["root"], "environment"),
             }
         )
     return {

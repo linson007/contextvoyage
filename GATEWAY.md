@@ -10,6 +10,8 @@ The gateway reads the connecting process's effective UID using [Linux SO_PEERCRE
 
 To require both a trusted Unix account and a signed access token, see [federated access](architecture/IDENTITY.md).
 
+After changing [service mappings](architecture/ENTERPRISE.md#name-your-services), test both full and restricted queries. A TypeScript endpoint-table link requires access to its builder and platform mapping. Registry defaults describe services and do not grant access. Keep Java source groups within one top-level folder.
+
 ## Sharing imported evidence
 
 Import [Graphify and Repowise exports](architecture/PROVIDERS.md#use-existing-exports) as the database operator. Agents behind the gateway can use `provider_status`, `explore_dependencies`, `provider_evidence` and `plan_business_change` against the resulting snapshot. A relationship needs both its source and peer files in the caller’s scope. If one side is absent, the agent cannot retrieve that link by its evidence key.

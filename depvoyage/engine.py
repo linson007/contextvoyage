@@ -28,6 +28,7 @@ from depvoyage import (
     http_links,
     incidents,
     java_analysis,
+    java_bridge,
     py_links,
     schemas,
     semantic,
@@ -56,6 +57,7 @@ SKIP = {
     "graphify-out",
     ".agents",
     ".codex",
+    ".opencode",
     ".git",
     ".venv",
     "node_modules",
@@ -73,6 +75,7 @@ RESOLVERS = (
     ("http", http_links.resolve),
     ("python", py_links.resolve_exports),
     ("spring", spring_links.resolve),
+    ("java", java_bridge.resolve),
     ("go", go_http.resolve),
     ("deployment", deployment.resolve),
 )
@@ -113,6 +116,11 @@ def sources(
         if skipped is not None:
             for name in skip.intersection(dirs):
                 skipped["folders"][name] = skipped["folders"].get(name, 0) + 1
+        if "target" in dirs and "pom.xml" in names and "target" not in skip:
+            # Maven output copies sources and resources. Other tools may own a target folder.
+            if skipped is not None:
+                skipped["folders"]["target"] = skipped["folders"].get("target", 0) + 1
+            dirs.remove("target")
         dirs[:] = sorted(set(dirs) - skip)
         if only is not None and Path(directory) == root:
             dirs[:] = [name for name in dirs if name in only]
@@ -276,7 +284,7 @@ def index(
             if not profile.replace("-", "").replace("_", "").isalnum():
                 raise ValueError("Expected one Spring profile name")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports1:java-tests1:rest-avro1:spring-cloud1"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports1:java-tests1:rest-avro1:spring-cloud2:ts-client1:ts-endpoints1:java-bridge1"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -319,7 +327,7 @@ def index(
         if job is not None:
             from depvoyage.staging import Stage
 
-            if git_mode or compilers or profile or not code:
+            if git_mode or set(compilers) - {".java"} or profile or not code:
                 raise ValueError("Managed refresh requires a local source index")
             stage = Stage(job, stack)
             stage.prepare(db, root, skip, only, progress, old_metadata, version)
@@ -406,6 +414,15 @@ def index(
             db.execute("DELETE FROM changes_at_head")
             if stage is not None:
                 changed, removed = stage.apply(db)
+                if ".java" in compilers:
+                    compile_staged(
+                        db,
+                        root,
+                        compilers[".java"],
+                        java_modules,
+                        stage,
+                        recompile=not stage.compatible,
+                    )
                 db.execute(
                     "INSERT OR REPLACE INTO metadata VALUES('root_checkout',?)",
                     (root.name if "." in stage.checkouts else "",),
@@ -707,6 +724,39 @@ def store_compiled(db, files, analyze):
     return len(files)
 
 
+def compile_staged(db, root, analyze, java_modules, stage, *, recompile):
+    """Run javac over the compilation units a managed refresh changed.
+
+    The stage has already stored every changed file without compiler facts. Compile each
+    affected unit as a whole and store its files again with the call graph. A unit is
+    affected when one of its files was changed or removed, or when `recompile` is set
+    because the compiler settings changed.
+    """
+    job = stage.job
+    units = {}
+    for path, digest in db.execute("SELECT path,digest FROM files WHERE path GLOB '*.java'"):
+        units.setdefault(compilation_unit(path, java_modules), []).append((path, digest))
+    touched = {compilation_unit(path, java_modules) for path in stage.touched if path.endswith(".java")}
+    dirty = sorted(set(units) if recompile else touched & set(units))
+    job.total, job.done = len(dirty), 0
+    for unit in dirty:
+        job.update("Compiling Java " + (unit[1] or "workspace"))
+        files = {}
+        for path, digest in units[unit]:
+            file = root / path
+            if file.resolve() != file or root not in file.parents or not file.is_file():
+                raise ValueError("Java source changed during indexing. Retry the refresh.")
+            data = file.read_bytes()
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise ValueError("Java source changed during indexing. Retry the refresh.")
+            files[path] = data
+            # Replacing unchanged callers also removes their previously resolved links.
+            stage.invalidate(db, path)
+        store_compiled(db, files, analyze)
+        stage.dirty.update(("java", "http", "spring", "topics"))
+        job.advance()
+
+
 class ParsedFile(NamedTuple):
     source: Optional[str]
     regions: list
@@ -794,7 +844,7 @@ def store_parsed(db, path, digest, parsed, gaps=None):
     lines = source.split("\n") if edges or ports or gaps else []
     if (ports or edges) and (
         deployment.manifest(path)
-        or path.endswith(".avsc")
+        or path.endswith((".avsc", "-application.properties", ".xml"))
         or Path(path).name in MANIFESTS | {"go.mod"}
         or Path(path).name
         in ("pom.xml", "application.yml", "application.yaml", "bootstrap.yml", "bootstrap.yaml")

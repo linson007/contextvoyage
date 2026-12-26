@@ -1,7 +1,9 @@
 """Exercise managed project commands with private, disposable indexes."""
 
+import importlib.util
 import io
 import json
+import shutil
 import sqlite3
 import sys
 import tempfile
@@ -35,6 +37,62 @@ class SetupTests(unittest.TestCase):
         with patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()) as out:
             engine.main()
             return out.getvalue()
+
+    @unittest.skipUnless(
+        shutil.which("javac") and shutil.which("java") and importlib.util.find_spec("tree_sitter_java"),
+        "Requires JDK 17+ and Java grammar",
+    )
+    def test_managed_java_groups_survive_refresh_and_disable_cleanly(self):
+        api = self.root / "shop/api/src/main/java"
+        lib = self.root / "shop/lib/src/main/java"
+        for folder in (api, lib):
+            folder.mkdir(parents=True)
+        (api / "Reader.java").write_text("class Reader { void run() { Books.read(); } }")
+        books = lib / "Books.java"
+        source = """class Books {
+            static void read() { String data = restTemplate.getForObject("https://books/all", String.class); }
+            static RestTemplate restTemplate;
+        }
+        class RestTemplate { String getForObject(String url, Class type) { return ""; } }
+        """
+        books.write_text(source)
+        group = "shop/api/src/main/java,shop/lib/src/main/java"
+        self.cli("init", "--yes", "--java-group", group)
+        workspace = web.Workspace(self.home, demo=False)
+        (key,) = workspace.repos
+        self.assertEqual(workspace.selection(key)["java_groups"], [group])
+        with closing(sqlite3.connect(self.home / (key + ".sqlite"))) as db:
+
+            def links():
+                return set(db.execute("SELECT src,dst FROM edges WHERE rel='java_calls'"))
+
+            caller = "java:shop/api/src/main/java/Reader.java.Reader.run"
+            method = "java:shop/lib/src/main/java/Books.java.Books.read"
+            original = links()
+            self.assertIn((caller, method), original)
+            self.assertIn((method, method + ".data"), original)
+            with patch("depvoyage.java_analysis.compile_files", side_effect=AssertionError):
+                self.cli("refresh")
+            books.unlink()
+            self.cli("refresh")
+            self.assertFalse(links())
+            books.write_text(source)
+            workspace.run("refresh", key)
+            self.assertEqual(links(), original)
+            self.cli("refresh", "--no-java-modules")
+            self.assertFalse(links())
+            self.assertNotIn("java_groups", workspace.selection(key))
+            self.cli("refresh", "--java-modules")
+            self.assertNotIn((caller, method), links())
+            self.assertIn((method, method + ".data"), links())
+
+    def test_java_groups_require_one_folder_and_enabled_compiler(self):
+        for args in (
+            ["--java-group", "a/src/main/java,b/src/main/java"],
+            ["--no-java-modules", "--java-group", "a/src/main/java,a/src/test/java"],
+        ):
+            with self.subTest(args=args), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.cli("init", "--yes", *args)
 
     def test_workspace_selection_isolates_refresh_watch_and_reads(self):
         other = self.root.parent / "other"

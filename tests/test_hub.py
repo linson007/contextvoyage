@@ -104,6 +104,26 @@ class Hub(Workspace):
         found = self.query("impact_summary", node="python:orders/api.py.read")
         return [group["service"] for group in found["groups"]]
 
+    def test_registry_defaults_are_scoped_to_the_publisher(self):
+        payload = self.bundle(
+            "orders",
+            {
+                "depvoyage.services.json": {"services": [], "defaults": {"owner": "team:catalog"}},
+                "read.py": "def read(): pass",
+            },
+        )
+        self.publish(payload)
+        self.hub.sync(self.store, self.graph)
+        self.assertEqual(self.query("list_services")["services"][0]["owners"], ["team:catalog"])
+        self.assertFalse(self.query("list_services", allow=["cart"])["services"])
+        records = [json.loads(row) for row in gzip.decompress(payload).splitlines()]
+        default = next(row for row in records[1:] if row[0] == "bindings" and row[3] == "svc_defaults")
+        for path in ("cart/", "orders/../cart/"):
+            default[2] = json.dumps({"path": path, "owner": "team:other"})
+            changed = gzip.compress(b"".join(json.dumps(row).encode() + b"\n" for row in records))
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "below"):
+                self.hub.load(changed)
+
     def test_published_observation_uses_its_own_citation(self):
         item = dict(
             source="service:orders",
