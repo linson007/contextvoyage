@@ -324,11 +324,11 @@ class Reliability(unittest.TestCase):
     def test_relation_policy(self):
         for relation, side, provenance, families, removal in [
             ("handles", "target", "static", {"http", "spring"}, "removed_route"),
-            ("publishes", "target", "static", {"topics"}, "removed_publisher"),
-            ("consumes", "source", "static", {"topics"}, "removed_subscription"),
+            ("publishes", "target", "static", {"topics", "java"}, "removed_publisher"),
+            ("consumes", "source", "static", {"topics", "java"}, "removed_subscription"),
             ("feign_calls", "source", "inferred", {"http"}, "removed_feign_target"),
             ("resolves_to", "both", "configuration", {"topics", "http"}, None),
-            ("java_calls", "source", "compiler", set(), None),
+            ("java_calls", "source", "compiler", {"java"}, None),
             ("observed_call", "source", "observed", set(), None),
             ("mentions", "neither", "documented", set(), None),
         ]:

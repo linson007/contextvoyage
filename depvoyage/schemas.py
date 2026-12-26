@@ -207,6 +207,17 @@ def sql(path, source):
                 yield owner, relation, "table:" + name, source.count("\n", 0, match.start(1)) + 1
 
 
+def mybatis(path, source):
+    """Read table access from MyBatis mapper XML. Other XML files yield nothing."""
+    # Keep statement text and line numbers. Blank comments, CDATA markers and tags.
+    text = re.sub(r"<!--[\s\S]*?-->", lambda m: re.sub(r"[^\n]", " ", m[0]), source)
+    if not re.search(r"<mapper\b[^>]*\bnamespace\s*=", text[:4000]):
+        return
+    text = re.sub(r"<!\[CDATA\[|\]\]>", lambda m: " " * len(m[0]), text)
+    text = re.sub(r"<[^<>]*>", lambda m: re.sub(r"[^\n]", " ", m[0]), text)
+    yield from sql(path, text)
+
+
 def helm(path, source, ports):
     """Read literal service URLs and topics from chart values and templates."""
     from depvoyage.extractors import destination, setting

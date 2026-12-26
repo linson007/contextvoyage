@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.7 · Java workspace refresh and service links · 27 December 2026
+
+- Save [Java compiler options](architecture/COMPILER.md#java-method-resolution) across CLI and dashboard refreshes. Impact summaries count service levels so long local call chains can reach downstream callers.
+- Configure [registry defaults and gateway routes](architecture/ENTERPRISE.md#name-your-services) and inspect links from TypeScript clients, Spring properties, Cloud Stream bindings and MyBatis mappers.
+- Run a full `depvoyage refresh` before using `--repo` again. For standalone indexes, repeat the index command with the original options. Upgrade shared publishers and query hosts together, reindex and republish their facts. Index format 35 and MCP inputs are unchanged.
+
 ## v1.1.6 · Easier navigation on the project site · 26 December 2026
 
 - Start with [setup](https://linson007.github.io/depvoyage/#setup) or jump directly to a task in the [read-only Commerce demo](https://linson007.github.io/depvoyage/#dashboard).

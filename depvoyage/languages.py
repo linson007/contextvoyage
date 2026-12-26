@@ -206,6 +206,16 @@ def call(node, publishers, clients, evaluate, bases):
             }
             verb = (fields.get("method", "get") or "").lower()
             return "calls_" + (verb if verb in VERBS else "http"), "url", fields.get("url")
+        if first and first.type == "object" and name not in ("axios", "axios.request"):
+            # A typed client wrapper: `client({ uri: ..., verb: "get" })`. Require both keys.
+            fields = {
+                text(field(pair, "key")).strip("'\""): field(pair, "value")
+                for pair in first.named_children
+                if pair.type == "pair"
+            }
+            verb = (evaluate(fields["verb"]) or "").lower() if "verb" in fields else ""
+            if "uri" in fields and verb in VERBS:
+                return "calls_" + verb, "url", evaluate(fields["uri"])
         if name in ("http.NewRequest", "http.NewRequestWithContext"):
             parts = args.named_children[int(name.endswith("WithContext")) :]
             if len(parts) >= 2:
@@ -513,6 +523,14 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
     if ports is not None:
         constants(path, resolver.exported(path), ports)
     web = Web(path, language, tree.root_node, evaluate, ports)
+    if (
+        language in ("typescript", "tsx")
+        and ports is not None
+        and ("endpoints" in source or "platforms" in source)
+    ):
+        from depvoyage import ts_endpoints
+
+        ts_endpoints.extract(path, language, tree.root_node, evaluate, ports)
 
     rest = rest_imports(tree.root_node) if language == "java" else {}
     if route_hints and not source.isascii():
@@ -524,6 +542,7 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
         }
     clients = {"restTemplate"}
     publishers = {"kafkaTemplate", "streamBridge"}
+    streams = {"streamBridge"}
     if language == "java":
         from depvoyage.grpc_links import nodes
 
@@ -533,10 +552,14 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
             kind = text(field(decl, "type")).split("<")[0].split(".")[-1]
             if kind in ("KafkaTemplate", "StreamBridge", "RestTemplate"):
                 names = clients if kind == "RestTemplate" else publishers
-                names.add(text(field(decl, "name")))
-                names.update(
+                declared = {
                     text(field(v, "name")) for v in decl.named_children if v.type == "variable_declarator"
-                )
+                }
+                if field(decl, "name"):
+                    declared.add(text(field(decl, "name")))
+                names.update(declared)
+                if kind == "StreamBridge":
+                    streams.update(declared)
 
     def visit(node, scope, base="", resource=False):
         line = node.start_point.row + 1
@@ -643,6 +666,15 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
                 for candidate in choices or (value,):
                     if kind == "topic":
                         target = topic_target(path, scope, rel, candidate, line, ports)
+                        if (
+                            language == "java"
+                            and ports is not None
+                            and target
+                            and target.startswith("topic:")
+                            and text(field(node, "object")).split(".")[-1] in streams
+                        ):
+                            ports.append((target, "svc_stream", scope, line))
+                            continue
                     else:
                         target = http_target(path, scope, rel[6:].upper(), candidate, line, ports)
                     yield scope, rel, target or f"unresolved:{scope}:{line}", line
@@ -670,7 +702,7 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
     return visit(tree.root_node, language + ":" + path)
 
 
-def kotlin(path, source):
+def kotlin(path, source, ports=None):
     """Literal Spring annotations and common client calls in Kotlin source."""
     tree = parser("kotlin").parse(source.encode())
     check_syntax(path, tree)
@@ -721,6 +753,13 @@ def kotlin(path, source):
                     value = None
                 line = node.start_point.row + 1
                 if name in ("kafkaTemplate.send", "streamBridge.send"):
+                    if (
+                        name == "streamBridge.send"
+                        and ports is not None
+                        and (target := destination(path, "topic", value))
+                    ):
+                        ports.append((target, "svc_stream", owner, line))
+                        return
                     yield (
                         owner,
                         "publishes",

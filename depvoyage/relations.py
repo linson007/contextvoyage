@@ -198,11 +198,17 @@ def families(roles, relations) -> set[str]:
             result.add("python")
         if role == "http_route":
             result.update(("http", "spring"))
+        if role == "svc_stream":
+            result.add("java")
         if role == "svc_declared":
             result.add("spring")
         if role.startswith("svc_") or role == "deploy_selector":
             result.update(("http", "topics"))
     for rel in relations:
+        if rel in ("java_calls", "java_overrides") or rel.startswith("calls_"):
+            result.add("java")
+        if rel in ("http_client", "publishes", "consumes", "reads_table", "writes_table"):
+            result.add("java")
         if rel in ("cloud_context", "cloud_profile_context"):
             result.update(("http", "spring"))
         if rel.startswith("calls_") or rel in ("handles", "context_path"):
@@ -211,6 +217,14 @@ def families(roles, relations) -> set[str]:
             result.add("spring")
         if rel in ("application_name", "resolves_to", "feign_calls", "webclient_calls"):
             result.add("http")
-        if rel in ("publishes", "consumes", "resolves_to", "reads_table", "writes_table", "defines_table"):
+        if rel in (
+            "publishes",
+            "consumes",
+            "stream_binding",
+            "resolves_to",
+            "reads_table",
+            "writes_table",
+            "defines_table",
+        ):
             result.add("topics")
     return result

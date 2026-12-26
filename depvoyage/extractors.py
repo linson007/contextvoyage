@@ -561,8 +561,27 @@ def markdown(path, source):
     ]
 
 
+def expand(value, entries):
+    """Substitute ${key} references declared in the same file. Other references stay as they are."""
+
+    # Bound work even when two keys repeatedly expand each other.
+    for _ in range(32):
+        match = re.search(r"\$\{([\w.-]+)\}", value)
+        if not match or match[1] not in entries:
+            return value
+        value = value[: match.start()] + entries[match[1]] + value[match.end() :]
+        if len(value) > 4096:
+            return ""
+    return ""
+
+
 def properties(path, source, profile=None):
-    for n, line in enumerate(source.split("\n"), 1):
+    lines = source.split("\n")
+    entries = {}
+    for line in lines:
+        if match := re.fullmatch(r"\s*([\w.-]+)\s*=\s*(\S+)\s*", line):
+            entries[match[1]] = match[2]
+    for n, line in enumerate(lines, 1):
         context = re.fullmatch(r"\s*server\.servlet\.context-path\s*=\s*(/[\w./-]*)\s*", line)
         if context:
             yield config(path, "server.servlet.context-path"), "context_path", context[1], n
@@ -580,8 +599,15 @@ def properties(path, source, profile=None):
             yield config(path, timeout[1]), "timeout_value", "duration:" + timeout[2], n
         match = re.fullmatch(r"\s*([\w.-]+)\s*=\s*(\S+)\s*", line)
         kind = setting(match[1]) if match else None
+        if not match:
+            continue
+        value = match[2]
+        if kind == "url" or (not kind and path.endswith("-application.properties")):
+            value = expand(value, entries)
+            if value.startswith(("http://", "https://")):
+                kind = "url"
         if kind:
-            target = destination(path, kind, configured(match[2]))
+            target = destination(path, kind, configured(value))
             if target or profile:
                 yield config(path, match[1]), "resolves_to", target or f"unresolved:{path}:{n}", n
 
@@ -715,10 +741,10 @@ def compiled(path, source, regions=None, flows=None, ports=None, route_hints=Non
     return parse(path, source, regions, flows, ports, route_hints)
 
 
-def kotlin(path, source):
+def kotlin(path, source, ports=None):
     from depvoyage.languages import kotlin as parse
 
-    return parse(path, source)
+    return parse(path, source, ports)
 
 
 JAVASCRIPT = (
@@ -846,6 +872,7 @@ REGISTRY = {
     ".graphqls": schemas.graphql,
     ".gql": schemas.graphql,
     ".sql": schemas.sql,
+    ".xml": schemas.mybatis,
     ".kt": kotlin,
     ".proto": proto,
     "openapi.yml": openapi,
@@ -883,6 +910,8 @@ def handler(path):
         return deployment.read
     if path.endswith((".yml", ".yaml", ".properties")) and PROFILE_FILE.fullmatch(Path(path).name):
         return properties if path.endswith(".properties") else spring_application
+    if path.endswith("-application.properties"):
+        return properties
     if HELM.search("/" + path):
         return schemas.helm
     named = next(
@@ -939,7 +968,7 @@ def extract(path, source, regions=None, ports=None, flows=None, *, profile=None,
         module(path, source, ports)
     if fn is compiled:
         return list(fn(path, source, regions, flows, ports, route_hints))
-    if fn is javascript:
+    if fn in (javascript, kotlin):
         return list(fn(path, source, ports))
     if fn in (services.declarations, services.codeowners, services.backstage, schemas.helm):
         return fn(path, source, ports if ports is not None else [])

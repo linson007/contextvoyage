@@ -540,6 +540,26 @@ def register(actions):
                 help="Refresh an indexed checkout by relative path (repeatable, . for root)",
             )
         if name in ("init", "refresh"):
+            java = cmd.add_mutually_exclusive_group()
+            java.add_argument(
+                "--java-modules",
+                dest="java_modules",
+                action="store_true",
+                default=None,
+                help="Resolve Java calls with javac, one src/<set>/java tree at a time, and remember it",
+            )
+            java.add_argument(
+                "--no-java-modules",
+                dest="java_modules",
+                action="store_false",
+                help="Stop running javac for this workspace",
+            )
+            cmd.add_argument(
+                "--java-group",
+                action="append",
+                metavar="ROOTS",
+                help="Compile comma-separated src/<set>/java roots together and remember it (repeatable, implies --java-modules)",
+            )
             cmd.add_argument(
                 "--parallel", type=int, metavar="N", help="Parsing workers (1–16, automatic by default)"
             )
@@ -657,7 +677,12 @@ Obtain permission before refreshing an index or sharing any draft.""")
                 mark = "*" if member == group["active"] else "-"
                 print(" ", mark, member, info["branch"] or "detached", info["commit"] or "no commit")
         return
-    options = {"repos": getattr(args, "repo", None) or [], "parallel": getattr(args, "parallel", None)}
+    options = {
+        "repos": getattr(args, "repo", None) or [],
+        "parallel": getattr(args, "parallel", None),
+        "java_modules": getattr(args, "java_modules", None),
+        "java_groups": getattr(args, "java_group", None),
+    }
     if args.action == "init":
         print(f"Indexing {root} with searchable source stored in {workspace.home}", flush=True)
         previous = workspace.selection(key) if key else None
@@ -683,6 +708,8 @@ Obtain permission before refreshing an index or sharing any draft.""")
             root,
             selection,
             args.parallel,
+            java_modules=args.java_modules,
+            java_groups=args.java_group,
             choices=[
                 g["active"]
                 for g in trees.values()

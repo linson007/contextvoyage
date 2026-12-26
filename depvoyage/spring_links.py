@@ -45,10 +45,41 @@ def yaml_scalars(source, profile):
     return values
 
 
+STREAM = re.compile(r"spring\.cloud\.stream\.bindings\.([\w-]+)\.destination")
+STREAM_FUNCTION = re.compile(r"spring\.cloud\.stream\.function\.bindings\.[\w-]+-in-\d+")
+STREAM_INPUT = re.compile(r"[\w-]+-in(?:-\d+)?")
+
+
+def stream_topic(destination):
+    """Reduce a destination template to a topic name that variants of one environment share.
+
+    Replace placeholders with the same marker. Require a meaningful literal part.
+    """
+    name = re.sub(r"\$\{[^}]*\}", "*", destination.strip())
+    if not re.fullmatch(r"[\w.*-]+", name) or len(re.sub(r"[^A-Za-z0-9]", "", name)) < 3:
+        return None
+    return name
+
+
+def stream_bindings(path, fields):
+    """Spring Cloud Stream binding names, their topics and which bindings consume."""
+    consumers = {value for key, (value, _) in fields.items() if STREAM_FUNCTION.fullmatch(key)}
+    for key, (value, line) in fields.items():
+        match = STREAM.fullmatch(key)
+        topic = stream_topic(value) if match else None
+        if topic:
+            name = match[1]
+            yield f"stream:{path}#{name}", "stream_binding", "topic:" + topic, line
+            if name in consumers or STREAM_INPUT.fullmatch(name):
+                yield f"stream:{path}#{name}", "consumes", "topic:" + topic, line
+
+
 def application(path, source, profile=None):
     from depvoyage.extractors import config, configured, destination, setting
 
-    for key, (value, line) in yaml_scalars(source, profile).items():
+    fields = yaml_scalars(source, profile)
+    yield from stream_bindings(path, fields)
+    for key, (value, line) in fields.items():
         if key == "server.servlet.context-path" and re.fullmatch(r"/[\w./-]*", value):
             yield config(path, key), "context_path", value, line
         if key == "spring.application.name" and HOST.fullmatch(value):

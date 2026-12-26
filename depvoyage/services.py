@@ -25,15 +25,43 @@ def line_of(source, value):
     return source.count("\n", 0, offset) + 1 if offset >= 0 else 1
 
 
+DEFAULT_KEYS = ("kafka_cluster", "database", "environment", "owner")
+
+
+def check_settings(item):
+    """Validate settings shared by service declarations and folder defaults."""
+    for key in ("kafka_cluster", "database", "environment"):
+        if key in item and (not isinstance(item[key], str) or not NAME.fullmatch(item[key])):
+            raise ValueError("Invalid " + key)
+    owner = item.get("owner")
+    if owner is not None and (not isinstance(owner, str) or not re.fullmatch(r"team:\S.{0,120}", owner)):
+        raise ValueError("Expected owner as team:name")
+
+
 def declarations(path, source, ports):
     """Validate the whole registry before accepting any entry."""
     document = json.loads(source, object_pairs_hook=unique)
     if (
         not isinstance(document, dict)
-        or set(document) != {"services"}
+        or not {"services"} <= set(document) <= {"services", "defaults"}
         or not isinstance(document["services"], list)
     ):
         raise ValueError("Expected a services list")
+    # One object covers everything below the file. A list scopes each object by its own path.
+    defaults = document.get("defaults", [])
+    defaults = [defaults] if isinstance(defaults, dict) else defaults
+    if not isinstance(defaults, list) or len(defaults) > 256:
+        raise ValueError("Expected defaults as an object or a list")
+    folders = set()
+    for item in defaults:
+        folder = item.get("path", ".") if isinstance(item, dict) else None
+        parts = PurePosixPath(folder).parts if isinstance(folder, str) else ("..",)
+        if ".." in parts or not folder or folder.startswith("/") or parts in folders:
+            raise ValueError("Defaults need one unique path below the registry folder")
+        folders.add(parts)
+        if not set(item) <= set(DEFAULT_KEYS) | {"path"} or not set(item).intersection(DEFAULT_KEYS):
+            raise ValueError("Expected defaults with owner, database, kafka_cluster or environment")
+        check_settings(item)
     allowed = {"name", "path", "hosts", "gateway", "owner", "kafka_cluster", "database", "environment"}
     names = set()
     rows = []
@@ -55,22 +83,23 @@ def declarations(path, source, ports):
             not isinstance(g, dict)
             or not {"host", "prefix"} <= set(g) <= {"host", "prefix", "strip"}
             or not isinstance(g["host"], str)
-            or not HOST.fullmatch(g["host"])
+            or not (HOST.fullmatch(g["host"]) or g["host"] == "{}")
             or not isinstance(g["prefix"], str)
             or not g["prefix"].startswith("/")
             or type(g.get("strip", False)) is not bool
             for g in gateway
         ):
             raise ValueError("Expected gateway host and prefix")
-        for key in ("kafka_cluster", "database", "environment"):
-            if key in item and (not isinstance(item[key], str) or not NAME.fullmatch(item[key])):
-                raise ValueError("Invalid " + key)
-        owner = item.get("owner")
-        if owner is not None and (not isinstance(owner, str) or not re.fullmatch(r"team:\S.{0,120}", owner)):
-            raise ValueError("Expected owner as team:name")
+        check_settings(item)
         base = PurePosixPath(path).parent / folder
         row = dict(item, path="" if str(base) == "." else str(base) + "/")
         rows.append((json.dumps(row, sort_keys=True), "svc_declared", name, line_of(source, name)))
+    for item in defaults:
+        base = PurePosixPath(path).parent / item.get("path", ".")
+        row = dict(item, path="" if str(base) == "." else str(base) + "/")
+        rows.append(
+            (json.dumps(row, sort_keys=True), "svc_defaults", "defaults", line_of(source, "defaults"))
+        )
     ports.extend(rows)
     return []
 
@@ -152,6 +181,7 @@ class Catalog:
         checkout = db.execute("SELECT value FROM metadata WHERE key='root_checkout'").fetchone()
         self.checkout = checkout[0] if checkout else ""
         self.declared = []
+        self.defaults = {}
         self.applications = {}
         self.catalog = {}
         self.rules = defaultdict(list)
@@ -160,13 +190,17 @@ class Catalog:
         roots = set()
         for path, symbol, role, node, line in db.execute(
             "SELECT path,symbol,role,node,line FROM bindings WHERE role GLOB 'svc_*' AND role IN "
-            "('svc_declared','svc_module','svc_catalog','svc_codeowner') ORDER BY path,line"
+            "('svc_declared','svc_defaults','svc_module','svc_catalog','svc_codeowner') ORDER BY path,line"
         ):
             folder = path.rpartition("/")[0]
             prefix = folder + "/" if folder else ""
             if role == "svc_declared":
                 self.declared.append(json.loads(symbol))
                 self.owner_sites[role, self.declared[-1]["path"]].append((path, line))
+            elif role == "svc_defaults":
+                row = json.loads(symbol)
+                self.defaults[row["path"]] = row
+                self.owner_sites[role, row["path"]] = [(path, line)]
             elif role == "svc_module":
                 roots.add(prefix)
             elif role == "svc_catalog":
@@ -236,6 +270,15 @@ class Catalog:
                     return self.declared_paths[folder]
         return None
 
+    def setting(self, path, key):
+        """A service's own declaration wins. Otherwise use the closest registry default."""
+        if (value := (self.entry(path) or {}).get(key)) is not None:
+            return value
+        for folder in self.ancestors(path) if self.defaults else ():
+            if (value := self.defaults.get(folder, {}).get(key)) is not None:
+                return value
+        return None
+
     def root(self, path):
         """Return the prefix that identifies one service."""
         entry = self.entry(path)
@@ -287,7 +330,15 @@ class Catalog:
         teams = sorted({team for _, team in self.catalog.get(self.module(path), ()) if team})
         if teams and sites is not None:
             sites.extend(self.owner_sites["svc_catalog", self.module(path)])
-        return (teams, "backstage") if teams else ([], None)
+        if teams:
+            return teams, "backstage"
+        # Registry defaults only fill what no CODEOWNERS rule or catalog entry names.
+        for folder in self.ancestors(path) if self.defaults else ():
+            if owner := self.defaults.get(folder, {}).get("owner"):
+                if sites is not None:
+                    sites.extend(self.owner_sites["svc_defaults", folder])
+                return [owner], "registry"
+        return [], None
 
     def claims(self, aliases=None):
         """Index every network name with its evidence level and source prefix."""
@@ -310,10 +361,27 @@ class Catalog:
         for row in self.declared:
             for route in row.get("gateway", ()):
                 prefix = route["prefix"].rstrip("/")
-                if route["host"] == host and (path == prefix or path.startswith(prefix + "/") or not prefix):
-                    if best is None or len(prefix) > best[0]:
-                        best = len(prefix), row, (path[len(prefix) :] or "/") if route.get("strip") else path
-        return best[1:] if best else None
+                if route["host"] != host:
+                    continue
+                # A `{}` segment in the prefix accepts any one segment, such as an API version.
+                cut = len(prefix)
+                if "{}" in prefix:
+                    wanted = prefix.split("/")
+                    given = path.split("/")
+                    if len(given) < len(wanted) or any(
+                        a != b and (a != "{}" or not b) for a, b in zip(wanted, given)
+                    ):
+                        continue
+                    cut = len("/".join(given[: len(wanted)]))
+                elif not (path == prefix or path.startswith(prefix + "/") or not prefix):
+                    continue
+                score = (cut, -prefix.count("{}"))
+                match = (row, (path[cut:] or "/") if route.get("strip") else path)
+                if best is None or score > best[0]:
+                    best = score, match
+                elif score == best[0] and match != best[1]:
+                    best = score, None
+        return best[1] if best else None
 
 
 def settings(db):
@@ -379,8 +447,27 @@ def reference(catalog, facts, path, key, kind, sites=None):
                 return select(values)
         return None
     if exact := configured.get(config(path, key)):
-        value = select(exact)
-        return value if value and value.startswith(kind + ":") else None
+        # Test resources never configure main code, but a test may use its own values.
+        if "/src/test/" not in "/" + path:
+            exact = {row for row in exact if "/src/test/" not in "/" + row[0]}
+        if exact:
+            value = select(exact)
+            return value if value and value.startswith(kind + ":") else None
+    if "/src/test/" not in "/" + path:
+        # A library module reads a value that the application module assembles. Use it only
+        # when one main-resource value for the key exists in the caller's own repository.
+        repo = path.partition("/")[0] + "/"
+        suffix = "/" + key
+        found = {
+            row
+            for node, rows in configured.items()
+            if node.startswith("config:" + repo) and node.endswith(suffix)
+            for row in rows
+            if row[0].startswith(repo) and "/src/main/resources/" in row[0]
+        }
+        if found:
+            value = select(found)
+            return value if value and value.startswith(kind + ":") else None
     rows = [row for row in environment.get(relaxed(key), ()) if row[3].startswith(kind + ":")]
     module, service = catalog.module(path), catalog.service(path)
     for choose in (
@@ -414,6 +501,18 @@ def replace_target(db, path, src, rel, line, old, new):
         store_edge(db, path, src, rel, new, line)
 
 
+def stream_targets(db, catalog):
+    """Resolve only StreamBridge sends. Preserve the raw binding for later refreshes."""
+    names = defaultdict(set)
+    for path, src, dst in db.execute("SELECT path,src,dst FROM edges WHERE rel='stream_binding'"):
+        names[catalog.module(path), src.rpartition("#")[2]].add(dst)
+    for path, name, scope, line in db.execute(
+        "SELECT path,symbol,node,line FROM bindings WHERE role='svc_stream'"
+    ):
+        targets = names.get((catalog.module(path), name.removeprefix("topic:")), ())
+        yield path, scope, line, only(targets) or name
+
+
 def resolve_topics(db):
     """Resolve cross-file topic constants, then separate declared broker clusters."""
     rows = db.execute(
@@ -421,10 +520,10 @@ def resolve_topics(db):
     ).fetchall()
     scoped = db.execute("SELECT 1 FROM edges WHERE dst GLOB 'topic:*/*' LIMIT 1").fetchone()
     catalog = Catalog(db)
-    clusters = any("kafka_cluster" in row for row in catalog.declared)
+    clusters = any("kafka_cluster" in row for row in (*catalog.declared, *catalog.defaults.values()))
 
     def qualify(path, raw):
-        cluster = (catalog.entry(path) or {}).get("kafka_cluster")
+        cluster = catalog.setting(path, "kafka_cluster")
         return f"topic:{cluster}/{raw}" if cluster else "topic:" + raw
 
     # Remember derived targets so a refresh can replace them without reparsing.
@@ -433,11 +532,13 @@ def resolve_topics(db):
     ).fetchall():
         discard(db, path, scope, *json.loads(symbol), line)
     db.execute("DELETE FROM bindings WHERE role='svc_derived'")
-    if rows:
-        from depvoyage.engine import store_edge
+    from depvoyage.engine import store_edge
 
+    expected = defaultdict(set)
+    for path, scope, line, target in stream_targets(db, catalog):
+        expected[path, scope, "publishes", line].add(qualify(path, target.removeprefix("topic:")))
+    if rows:
         facts = settings(db)
-        expected = defaultdict(set)
         for path, symbol, scope, line in rows:
             relation, key, default = json.loads(symbol)
             sites = set()
@@ -448,19 +549,19 @@ def resolve_topics(db):
             discard(db, path, scope, relation, missing, line)
             target = qualify(path, target.removeprefix("topic:").rpartition("/")[2]) if target else missing
             expected[path, scope, relation, line].add(target)
-        for (path, scope, relation, line), targets in expected.items():
-            for target in sorted(targets):
-                store_edge(db, path, scope, relation, target, line)
-                db.execute(
-                    "INSERT INTO bindings VALUES(?,?,?,?,?)",
-                    (path, json.dumps([relation, target]), "svc_derived", scope, line),
-                )
+    for (path, scope, relation, line), targets in expected.items():
+        for target in sorted(targets):
+            store_edge(db, path, scope, relation, target, line)
+            db.execute(
+                "INSERT INTO bindings VALUES(?,?,?,?,?)",
+                (path, json.dumps([relation, target]), "svc_derived", scope, line),
+            )
     # A table name means nothing outside its database. Share one only by declaration.
     for path, src, rel, dst, line in db.execute(
         "SELECT path,src,rel,dst,line FROM edges WHERE dst GLOB 'table:*' "
         "AND rel IN ('defines_table','reads_table','writes_table')"
     ).fetchall():
-        database = (catalog.entry(path) or {}).get("database") or "~" + catalog.root(path)
+        database = catalog.setting(path, "database") or "~" + catalog.root(path)
         raw = dst.removeprefix("table:").rpartition("/")[2]
         replace_target(db, path, src, rel, line, dst, f"table:{database.rstrip('/')}/{raw}")
     if not (scoped or clusters):
