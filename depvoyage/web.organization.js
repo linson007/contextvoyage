@@ -280,7 +280,7 @@ const DirectoryUI = (() => {
 
   function mount(root, config) {
     const {request,cite} = config;
-    let data, selection, editing, message="", generation, serial=0, timer;
+    let data, selection, editing, message="", generation, serial=0, timer, activeButton=null;
     const state = {tab:config.tab || "overview",offset:0,filter:"",query:"",before:null};
     const map = {level:config.level||"repository", focus:config.focus||"",direction:"both",depth:1,kind:"",offset:0};
     root.classList.add("dir-ui");
@@ -382,7 +382,7 @@ const DirectoryUI = (() => {
       if (!config.preview && state.tab==="jobs" && c.active) {
         const poll=async()=>{
           if (!active() || serial!==token) return;
-          if (busy || document.hidden || body.querySelector(".dir-filters:focus-within")) {
+          if (activeButton || document.hidden || body.querySelector(".dir-filters:focus-within")) {
             timer=setTimeout(poll,3000);
             return;
           }
@@ -395,6 +395,23 @@ const DirectoryUI = (() => {
 
     async function save(method,params,tab) {
       if (config.preview) throw Error("The Commerce sample is read-only.");
+      // The form data has been collected. Keep navigation and edits visibly
+      // disabled through both the write and the subsequent directory refresh.
+      const controls = body.querySelectorAll("button:enabled, input:enabled, textarea:enabled, select:enabled");
+      const label = activeButton.textContent;
+      body.setAttribute("aria-busy","true");
+      controls.forEach(control=>control.disabled=true);
+      activeButton.textContent="Saving…";
+      try {
+        await persist(method,params,tab);
+      } finally {
+        body.removeAttribute("aria-busy");
+        controls.forEach(control=>control.disabled=false);
+        activeButton.textContent=label;
+      }
+    }
+
+    async function persist(method,params,tab) {
       if (data?.admin || !data) params.version = data?.version ?? 0;
       // Keep individual requests below the gateway's 64 KiB body limit.
       // Each batch applies to exactly the version returned by the previous one.
@@ -535,10 +552,9 @@ const DirectoryUI = (() => {
       }
       await draw();
     }
-    let busy=false;
     const run = async (target,task) => {
-      if(busy) return;
-      busy=true;
+      if(activeButton) return;
+      activeButton=target;
       target.disabled=true;
       error.textContent="";
       try {
@@ -551,7 +567,7 @@ const DirectoryUI = (() => {
         }
       } finally {
         target.disabled=false;
-        busy=false;
+        activeButton=null;
       }
     };
     root.onclick = event => {

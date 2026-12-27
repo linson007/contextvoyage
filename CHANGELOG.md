@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.10 · Directory save feedback · 28 December 2026
+
+- The [Enterprise directory](architecture/ORGANIZATION.md) shows when it is saving and disables its controls until the updated inventory arrives. This prevents missed tab changes during a slow save.
+
 ## v1.1.9 · Team workspaces and Enterprise onboarding · 28 December 2026
 
 - Select repositories for [one team](architecture/SMALL_TEAM.md). Use [Dependency map](architecture/ORGANIZATION.md#trace-dependencies) in the CLI, full MCP profile, dashboard and Commerce demo to trace consumers, providers and unresolved targets with citations.

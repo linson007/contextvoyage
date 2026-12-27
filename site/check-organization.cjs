@@ -58,10 +58,34 @@ async function check(browser) {
       await page.locator(".dir-repo").filter({hasText:name}).getByText(new RegExp("shop/"+name+" · Managed")).waitFor();
     }
     await click('[data-do=repo][data-value=orders]');
-    await page.fill('textarea[name=paths]',"tests = shop/shipping");
+    await page.fill("textarea[name=paths]","tests = shop/unknown");
     await btn("Save repository");
-    await page.waitForSelector('[data-do=repo][data-value=orders]');
+    await page.locator(".dir-error").getByText(/Create each referenced team first/).waitFor();
+    assert(await page.locator('[data-do=tab][data-value=jobs]').isEnabled());
+    assert(await page.locator("textarea[name=paths]").isEnabled());
+    assert.equal(await page.inputValue("textarea[name=paths]"),"tests = shop/unknown");
+    await page.fill("textarea[name=paths]","tests = shop/shipping");
+    // Hold just this save until the pending UI has been inspected. The edit
+    // button and the old status badges also exist before the write completes.
+    let releaseSave;
+    const pendingSave = new Promise(resolve=>{releaseSave=resolve;});
+    const holdSave = async route=>{
+      if (route.request().postDataJSON()?.args?.method==="repositories") await pendingSave;
+      await route.continue();
+    };
+    await page.route("**/api",holdSave);
+    try {
+      await btn("Save repository");
+      await page.getByRole("button",{name:"Saving…",exact:true}).waitFor();
+      assert(await page.locator('[data-do=tab][data-value=jobs]').isDisabled());
+      assert(await page.locator("textarea[name=paths]").isDisabled());
+    } finally {
+      releaseSave();
+    }
+    await page.getByText("tests → shop/shipping",{exact:true}).waitFor({state:"attached"});
+    await page.unroute("**/api",holdSave);
     await tab("jobs");
+    await page.getByRole("heading",{name:"Indexing jobs",exact:true}).waitFor();
     await page.locator(".dir-repo").filter({hasText:"indexed"}).nth(2).waitFor({timeout:15000});
     assert.equal(await page.locator(".dir-repo").filter({hasText:"indexed"}).count(),3);
     await shot("jobs");
