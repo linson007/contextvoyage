@@ -2,6 +2,7 @@
 
 import argparse
 import fcntl
+import hashlib
 import json
 import logging
 import os
@@ -28,6 +29,10 @@ from depvoyage import (
     insights,
     jobs,
     onboarding,
+    org_api,
+    org_providers,
+    org_worker,
+    organization,
     worktrees,
 )
 
@@ -118,8 +123,21 @@ def summary(db, path, *, overview=True, trace_details=False):
 
 
 class Workspace:
-    def __init__(self, home, demo=True, *, progress=None, shared=None, review_state=None):
+    def __init__(
+        self,
+        home,
+        demo=True,
+        *,
+        progress=None,
+        shared=None,
+        review_state=None,
+        directory=None,
+        integrations=None,
+    ):
         self.reader = None
+        self.directory = directory
+        self.integrations = integrations
+        self.worker = None
         self.shared = shared
         self.review_state = review_state
         self.progress = progress
@@ -227,6 +245,49 @@ class Workspace:
     def catalog_entries(self):
         return json.loads(self.catalog.read_text()) if self.catalog.exists() else {}
 
+    def checkout_choices(self, root, saved):
+        """Changing a repository list must not silently replace another saved scope."""
+        if (root / ".git").exists():
+            raise ValueError(
+                "Choose the parent of the repositories. Use init --only for folders inside one checkout."
+            )
+        available = folders.children(root)
+        names = {name for name, checkout in available.items() if checkout}
+        scope = (self.selection(saved) or {}) if saved else {}
+        if not saved or scope.get("repos_only"):
+            included = names if saved else set()
+        else:
+            included = set(scope.get("only", [*available, "."])) - set(scope.get("exclude", []))
+        current = json.dumps([str(root), saved, scope, available], sort_keys=True).encode()
+        return {
+            "names": sorted(names),
+            "checked": sorted(included & names),
+            "preserved": sorted(included - names),
+            "existing": bool(saved),
+            "selection_id": hashlib.sha256(current).hexdigest(),
+        }
+
+    def team_selection(self, root, args, saved):
+        choices = self.checkout_choices(root, saved)
+        if args.get("selection_id") != choices["selection_id"]:
+            raise ValueError("The workspace or checkout list changed. Choose repositories again.")
+        chosen = args["only"]
+        available = set(choices["names"])
+        if (
+            not isinstance(chosen, list)
+            or not chosen
+            or args.get("repos_only")
+            or any(not isinstance(n, str) or n not in available for n in chosen)
+            or len(chosen) != len(set(chosen))
+        ):
+            raise ValueError("Choose distinct immediate Git checkouts under the workspace.")
+        scope = (self.selection(saved) or {}) if saved else {}
+        if set(scope.get("team_hosts", {}).values()) - set(chosen):
+            raise ValueError("A team host maps to an omitted checkout. Update the team configuration first.")
+        scope.pop("exclude", None)
+        scope.pop("repos_only", None)
+        return {**scope, "only": sorted(chosen + choices["preserved"])}
+
     def publish(self, key, root):
         # Never wait for a workspace lock or parse files while holding this lock.
         with (self.home / "catalog.lock").open("a") as lock:
@@ -260,6 +321,8 @@ class Workspace:
             repos = self.catalog_entries()
             if adding:
                 key = next((k for k, v in repos.items() if v == str(root)), secrets.token_hex(12))
+                if "only" in args:
+                    selection = self.team_selection(root, args, key if key in repos else None)
                 if args.get("repos_only") is True:
                     if key in repos and not (self.selection(key) or {}).get("repos_only"):
                         raise ValueError(
@@ -314,6 +377,8 @@ class Workspace:
         root = onboarding.root_for(root)
         saved = next((k for k, v in self.catalog_entries().items() if v == str(root)), None)
         scope = (self.selection(saved) if saved else None) or {}
+        if "only" in args:
+            scope = self.team_selection(root, args, saved)
         if args.get("repos_only"):
             scope = {"repos_only": True}
         only = folders.selected(root, scope)
@@ -392,11 +457,13 @@ class Workspace:
 
     @contextmanager
     def read_snapshot(self, path, action):
-        if self.reader and action in ("browse", "summary"):
+        directory = self.directory if path == self.shared else None
+        if self.reader and not directory and action in ("browse", "summary"):
             with self.reader.snapshot(path) as snapshot:
                 yield snapshot
         else:
             with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+                organization.attach(db, directory)
                 db.execute("BEGIN")
                 yield db, {}
 
@@ -414,6 +481,13 @@ class Workspace:
             return jobs.cancel(self.home, key, value)
         if action == "preview_scope":
             return self.preview_scope(value, args)
+        if action == "team_checkouts":
+            root = Path(value).expanduser()
+            if not root.is_absolute():
+                raise ValueError("Enter the full folder path.")
+            root = onboarding.root_for(root)
+            saved = next((k for k, v in self.catalog_entries().items() if v == str(root)), None)
+            return self.checkout_choices(root, saved)
         if action in ("summary", "import", "compare", "branches", "compare_source", "remove_export"):
             self.repos = self.catalog_entries()
         if key not in ("demo", "shared") and key not in self.repos:
@@ -424,7 +498,7 @@ class Workspace:
                 raise ValueError("Open a private graph with --review-state.")
             from depvoyage import governance
 
-            return governance.status(self.review_state, path)
+            return governance.status(self.review_state, path, organization=self.directory)
         if action in ("compare", "branches", "compare_source"):
             fields = {"branches": ("repository",), "compare_source": ("repository", "ref", "path")}.get(
                 action, ("repository", "base", "head")
@@ -491,6 +565,13 @@ class Workspace:
                     generation=args.get("generation"),
                 )
         with self.read_snapshot(path, action) as (db, cache):
+            if action == "organization":
+                if key != "shared" or not self.directory:
+                    raise ValueError("Run web --organization with a private directory to manage teams.")
+                result = org_api.local(self.directory, db, self.integrations, **args)
+                if args.get("method") == "directory":
+                    result["worker"] = self.worker
+                return result
             if "_generation" in args:
                 args = dict(args)
                 evidence.verify(db, args.pop("_generation"))
@@ -573,9 +654,13 @@ class Workspace:
                     base,
                     repos=self.repos,
                     shared=bool(self.shared),
+                    directory=key == "shared" and bool(self.directory),
                     governance=key == "shared" and bool(self.review_state),
                     enterprise=key == "shared"
-                    and bool(db.execute("SELECT 1 FROM metadata WHERE key='hub_synced_at'").fetchone()),
+                    and bool(
+                        self.directory
+                        or db.execute("SELECT 1 FROM metadata WHERE key='hub_synced_at'").fetchone()
+                    ),
                 )
                 if args.get("overview") and key in self.repos:
                     changes = dashboard_views.local_changes(db, Path(self.repos[key]))
@@ -700,6 +785,7 @@ class Handler(BaseHTTPRequestHandler):
         files = {
             "/": ("web.html", "text/html"),
             "/web.tasks.js": ("web.tasks.js", "text/javascript"),
+            "/web.organization.js": ("web.organization.js", "text/javascript"),
             "/web.review.js": ("web.review.js", "text/javascript"),
             "/web.js": ("web.js", "text/javascript"),
             "/web.css": ("web.css", "text/css"),
@@ -732,6 +818,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
     onboarding.workspace_options(parser)
+    onboarding.organization_options(parser)
     parser.add_argument("--graph", type=Path, help="Open a local hub graph or replica read-only")
     parser.add_argument("--review-state", type=Path, help="Inspect a registered release with --graph")
     parser.add_argument("--no-browser", action="store_true")
@@ -748,6 +835,28 @@ def main():
 def start(args, key=None):
     shared = getattr(args, "graph", None)
     review_state = getattr(args, "review_state", None)
+    directory = getattr(args, "organization", None)
+    integrations = getattr(args, "integrations", None)
+    if getattr(args, "checkout_root", None):
+        integrations = org_providers.CheckoutRoot(args.checkout_root.expanduser().resolve(strict=True))
+    poll = getattr(args, "worker_seconds", None)
+    if (integrations or poll is not None) and not directory:
+        raise SystemExit("Use --organization with provider settings.")
+    if getattr(args, "allow_local", False) and poll is None:
+        raise SystemExit("Use --allow-local only with --worker-seconds.")
+    if directory:
+        if args.workspace is not None or getattr(args, "root", None):
+            raise SystemExit("Choose either an organization or a workspace.")
+        providers = org_providers.configuration(integrations) if integrations else None
+        if poll is not None and (
+            not providers or not 1 <= poll <= 86400 or bool(shared) != ("publish" in providers)
+        ):
+            raise SystemExit(
+                "Provide --integrations or --checkout-root and a 1–86400 second poll interval. Use --graph only for signed publishing."
+            )
+        with organization.store(directory, create=not directory.exists(), write=True):
+            pass
+        shared = shared or org_worker.local_graph(directory)
     if review_state and not shared:
         raise SystemExit("Use --review-state with --graph.")
     if shared:
@@ -765,7 +874,29 @@ def start(args, key=None):
     except OSError as exc:
         raise SystemExit(f"{exc}. Try --port 0 for a free port.")
     with server, closing(dashboard_browse.Reader()) as reader:
-        server.workspace = Workspace(args.home, shared=shared, review_state=review_state)
+        server.workspace = Workspace(
+            args.home,
+            shared=shared,
+            review_state=review_state,
+            directory=directory,
+            integrations=integrations,
+        )
+        stop = threading.Event()
+        if poll:
+
+            def process():
+                while not stop.is_set():
+                    try:
+                        server.workspace.worker = "Checking for jobs"
+                        org_worker.cycle(directory, integrations, allow_local=args.allow_local)
+                        server.workspace.worker = f"Polling every {poll} s"
+                    except (ValueError, OSError, sqlite3.Error):
+                        server.workspace.worker = (
+                            "Check organization setup, integration settings and worker lock"
+                        )
+                    stop.wait(poll)
+
+            threading.Thread(target=process, name="organization-indexer", daemon=False).start()
         server.workspace.reader = reader
         server.token = secrets.token_urlsafe(32)
         url = f"http://127.0.0.1:{server.server_port}/#{server.token}"
@@ -778,6 +909,8 @@ def start(args, key=None):
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            stop.set()
 
 
 if __name__ == "__main__":

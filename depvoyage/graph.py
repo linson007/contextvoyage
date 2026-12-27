@@ -9,6 +9,7 @@ from itertools import chain
 from depvoyage import change_evidence, evidence, investigation, py_links, regions
 from depvoyage.change_review import review_change
 from depvoyage.context import file_at, find_symbol, locate_code, reconcile, references, search_code
+from depvoyage.dependency_map import KINDS, dependency_map
 from depvoyage.flow import inspect_flow
 from depvoyage.impact import impact_summary, list_files, list_services, package_usage, stale_repositories
 from depvoyage.incidents import diagnose_incident
@@ -557,6 +558,22 @@ TOOLS = [
         [],
     ),
     tool(
+        dependency_map,
+        "Map visible consumer to provider links with citations. List nodes first, then trace a focus by "
+        "repository, team or service. Team links prefer directory assignments. Use impact_summary for a specific change.",
+        {
+            "level": {"type": "string", "enum": ["repository", "team", "service"]},
+            "section": {"type": "string", "enum": ["links", "nodes", "unresolved"]},
+            "focus": STRING,
+            "direction": {"type": "string", "enum": ["both", "dependencies", "dependents"]},
+            "depth": DEPTH,
+            "kind": {"type": "string", "enum": list(KINDS)},
+            "offset": OFFSET,
+            "limit": PAGE,
+        },
+        [],
+    ),
+    tool(
         impact_summary,
         "Check visible callers and tests. Inspect analysis warnings and unresolved_calls.not_indexed for coverage. "
         "Verify digests and pin pages with expected_generation.",
@@ -915,6 +932,7 @@ FUNCTIONS = {
         *INCIDENT_TOOLS.values(),
         investigate_change,
         analyze_impact,
+        dependency_map,
         impact_summary,
         list_files,
         list_services,

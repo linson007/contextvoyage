@@ -6,9 +6,13 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import gateway, governance, identity
+from depvoyage import gateway, governance, identity, org_api, organization
 
 ASSETS = {
+    "/organization": ("web.directory.html", "text/html"),
+    "/organization/app.js": ("web.directory.js", "text/javascript"),
+    "/organization/organization.js": ("web.organization.js", "text/javascript"),
+    "/organization/style.css": ("web.css", "text/css"),
     "/review": ("web.portal.html", "text/html"),
     "/review/app.js": ("web.portal.js", "text/javascript"),
     "/review/style.css": ("web.css", "text/css"),
@@ -32,7 +36,7 @@ async def asset(send, path):
     await send({"type": "http.response.body", "body": data})
 
 
-def handle(app, token, call):
+def handle(app, token, call, *, directory=False):
     started = time.monotonic()
     path, policy, audit = app.paths
     uid = os.geteuid()
@@ -43,6 +47,8 @@ def handle(app, token, call):
         if action in ("registry", "record", "impact_summary", "search_code", "file_at", "export", "baseline")
         else "other",
     }
+    if directory:
+        principal.update(transport="organization", action=action if action in org_api.METHODS else "other")
 
     def log(outcome):
         gateway.audit(audit, uid, {}, outcome, time.monotonic() - started, principal)
@@ -71,6 +77,13 @@ def handle(app, token, call):
         params = call.get("params", {})
         if not isinstance(params, dict):
             raise ValueError
+        if directory:
+            return 200, org_api.shared(
+                app, principal["caller_id"], allowed, scopes, tools, action, params, log
+            )
+        owners = None
+        if app.organization:
+            allowed, owners = organization.authorize(app.organization, principal["caller_id"], allowed)
         gateway.check_file(path.stat(), private=True)
         with (
             governance.store(app.review_state, write=action == "record") as state,
@@ -78,7 +91,7 @@ def handle(app, token, call):
         ):
             db.set_progress_handler(lambda: time.monotonic() - started > 20, 10000)
             result = governance.review(
-                state, db, allowed, tools, principal["caller_id"], writable, action, params
+                state, db, allowed, tools, principal["caller_id"], writable, action, params, owners=owners
             )
             log("ok")
         return 200, result

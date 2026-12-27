@@ -12,6 +12,14 @@ To require both a trusted Unix account and a signed access token, see [federated
 
 After changing [service mappings](architecture/ENTERPRISE.md#name-your-services), test both full and restricted queries. A TypeScript endpoint-table link requires access to its builder and platform mapping. Registry defaults describe services and do not grant access. Keep Java source groups within one top-level folder.
 
+## Serve a team directory
+
+For the [Enterprise directory](architecture/ORGANIZATION.md#control-access-and-delegated-administration), add `--organization /state/private/organization.sqlite` to the gateway command. The HTTPS gateway serves `/organization` and its same-origin API separately from `/review`. Forward both the page and its subpaths through the existing TLS proxy. Use a single authoritative directory. Keep the loopback operator dashboard private.
+
+For directory reads, grant `dependency_map`, `depvoyage:read` and at least one whole repository. Allow `file_at` and `impact_summary` separately for citation and impact controls. Partial grants still scope MCP reads to folders. Scoped maps only connect visible endpoints. Remote administrators also need `depvoyage:admin`, their registered caller ID and complete directory repository grants. Team owners with `depvoyage:manage` can queue or cancel managed jobs on their primary repositories. Neither role authorizes release decisions.
+
+Both gateways reload assignments on each request. Team access enforcement intersects explicit repository access and membership with existing grants. Enable federation first. A UID alone supplies no team identity. Empty access lists deny the repository in this mode. Verify a reader, team operator and revoked identity across MCP, directory and review before rollout. Local commands with direct database access run as the trusted operator.
+
 ## Sharing imported evidence
 
 Import [Graphify and Repowise exports](architecture/PROVIDERS.md#use-existing-exports) as the database operator. Agents behind the gateway can use `provider_status`, `explore_dependencies`, `provider_evidence` and `plan_business_change` against the resulting snapshot. A relationship needs both its source and peer files in the caller’s scope. If one side is absent, the agent cannot retrieve that link by its evidence key.

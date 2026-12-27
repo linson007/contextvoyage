@@ -4,6 +4,18 @@ The following commands are for a pilot on trusted machines. Refresh older indexe
 
 For release-specific investigations, [pin each checkout to the deployed commit](CONTEXT.md#choose-the-right-revision). For a proposed change, [compare independent base and head indexes](CONTEXT.md#review-a-change) before checking compatibility.
 
+## Check organization indexing
+
+Use [organization setup and recovery](ORGANIZATION.md#upgrade-and-recover) for the single-coordinator worker and optional shared directory. On a signed query host, check the job and the applied revision separately.
+
+```sh
+depvoyage org --state org.sqlite --graph graph.sqlite show
+depvoyage org --state org.sqlite audit --limit 25
+depvoyage --db graph.sqlite --organization org.sqlite dependency_map --section unresolved
+```
+
+For a missing publication, check the expected name, publisher authorization and sync status. For a failed managed job, check provider access, Git credentials, disk space and key bindings before retrying. A cancelled job needs an explicit queue action. Consult the [schedule and retry rules](ORGANIZATION.md#index-and-refresh-repositories). A visible earlier revision may be stale.
+
 ## Troubleshoot a busy local workspace
 
 For local dashboard and CLI indexes, keep the private dashboard directory on a local disk. Each workspace uses one SQLite database in WAL mode. A refresh stages changes before taking the write transaction. Readers can keep using the previous commit. An update to a different workspace can run concurrently.

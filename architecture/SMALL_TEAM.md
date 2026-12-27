@@ -12,6 +12,17 @@ flowchart LR
 
 Start with a change whose callers you already know. For example, Orders calculates a price in `src/pricing.py`. Its HTTP handler in `api.py` returns that price to Cart and Support. The goal is to follow the same change locally and across all three repositories.
 
+## Work across repositories
+
+Every local workspace starts with one **My team** view. Index all relevant checkouts under one parent to resolve their relationships. Use **Manage → Workspaces → Choose repositories** for a new selection or **Team workspace → Edit repositories** to update a saved list. Open **Team workspace** to trace a repository, then **Dependency map** to see service or owner links. [Try this with Orders, Shipping and Warehouse](ORGANIZATION.md#one-team-and-many-repositories).
+
+```sh
+depvoyage dependency_map --workspace shop --focus orders --direction dependents --depth 2
+depvoyage dependency_map --workspace shop --section unresolved
+```
+
+Select the owner labels in CODEOWNERS or the service registry to investigate responsibilities. Those labels describe files within your workspace. For multiple administrative teams, shared repository ownership and scheduled Git indexing, [start an Enterprise directory](ORGANIZATION.md). Keep local drafts and checkout selections when switching.
+
 ## Run the disposable example
 
 From this source checkout, run the [workflow tests](../tests/test_team_workflow.py) on macOS or Linux with Git and uv installed.

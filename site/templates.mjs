@@ -61,10 +61,11 @@ export function home({ esc }, toolCount, latest, comparison) {
   <section class="wrap quick" id="dashboard" aria-labelledby="dashboard-title">
     <div>
       <h2 id="dashboard-title">Try it with sample code</h2>
-      <p>Follow an order cancellation in the read-only Commerce demo. Start with any task, then switch to Enterprise to see how teams coordinate a release.</p>
+      <p>Follow an order cancellation in the read-only Commerce demo. Start with the repository map, then switch to Enterprise to see who owns each service and how teams coordinate a release.</p>
       <a href="docs.html#open-the-local-dashboard">Open the dashboard on your code ${arrow}</a>
     </div>
     <div id="review">
+      <a href="dashboard.html?view=map">${branch}<span>Trace repository dependencies<small>Follow an event from Orders to its consumers</small></span>${arrow}</a>
       <a href="dashboard.html?view=files">${cube}<span>Review a file<small>Find callers and tests for orders/api.py</small></span>${arrow}</a>
       <a href="dashboard.html?view=api">${branch}<span>Browse APIs and events<small>Find handlers, outbound calls and topic subscribers</small></span>${arrow}</a>
       <a href="dashboard.html?view=connections">${branch}<span>Compare service connections<small>See how orders and shipping are linked</small></span>${arrow}</a>
@@ -80,14 +81,18 @@ export function home({ esc }, toolCount, latest, comparison) {
     <div class="deployment-cards">
       <div>
         <h3>Teams</h3>
-        <p>Review changes in local checkouts. Trace callers to source lines and find tests to run before merging.</p>
+        <p>Select repositories for one team. Trace callers across local checkouts, verify source lines and find tests to run before merging.</p>
+        <a href="dashboard.html?view=directory">Explore a team workspace ${arrow}</a>
         <a href="dashboard.html?view=review">Try Team review ${arrow}</a>
         <a href="small-team.html#draft-a-team-review">Review your own code ${arrow}</a>
         <a href="vscode.html">Review in VS Code ${arrow}</a>
       </div>
       <div>
         <h3>Enterprise</h3>
-        <p>Coordinate a release across service owners with a shared graph, migration evidence and pull request checks.</p>
+        <p>Onboard teams, assign repositories and track indexing. Trace dependencies across teams and verify release evidence.</p>
+        <a href="organization.html">Onboard teams and repositories ${arrow}</a>
+        <a href="enterprise-dashboard.html?view=directory">Explore team ownership ${arrow}</a>
+        <a href="enterprise-dashboard.html?view=map">Trace cross-team dependencies ${arrow}</a>
         <a href="enterprise-dashboard.html">Try the release dashboard ${arrow}</a>
         <a href="review-portal.html">Try the migration review portal ${arrow}</a>
         <a href="enterprise.html">Set up a shared graph ${arrow}</a>

@@ -1,0 +1,277 @@
+# Onboard teams and map repository dependencies
+
+Use [Teams](SMALL_TEAM.md) for one local team working across many checkouts. Use Enterprise to create an organization, onboard several teams, assign repositories and maintain a shared view of dependencies. Each installation has one directory. Shared repositories enter the graph once, even when several teams maintain them.
+
+[Explore the read-only Commerce directory](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory) or [trace the cancellation event](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=map). The public demos have no live providers, credentials or editing controls.
+
+## Choose where to index
+
+| Workflow | What gets indexed | Where to start |
+| --- | --- | --- |
+| Teams | Selected local checkouts, including supported working files | [One team and many repositories](#one-team-and-many-repositories) |
+| Enterprise on one trusted machine | Committed default branches from reviewed Git sources | [Try the Commerce pilot](#try-the-commerce-pilot) |
+| Enterprise with an existing hub | Signed facts from CI or an approved publishing worker | [Connect a shared graph](#connect-a-shared-graph) |
+
+Install the [core CLI](../README.md#install-it-yourself) at v1.1.9 or later and Git on Linux or macOS. Install the [language extras](../README.md#install-it-yourself) on builders for the languages you use. The optional hub extra covers publication, identity, HTTP and PostgreSQL. Run the private dashboard only on a trusted operator machine. Keep the private link, databases and working directories out of source control.
+
+## One team and many repositories
+
+Place the checkouts under a common parent. Select them together to resolve cross-repository references in one graph. For example, with `orders`, `shipping` and `warehouse` under `~/shop`, run the following.
+
+```sh
+depvoyage init ~/shop --yes --client none --only orders --only shipping --only warehouse
+depvoyage dependency_map --workspace shop --focus orders --direction dependents
+depvoyage web --workspace shop
+```
+
+Open **Team workspace → My team** to see selected repositories. Checkouts with no indexed files show zero services. Loose files beside the checkouts remain available for service analysis. For a plain folder without Git checkouts, the map uses top-level directories as repository names. Open **Dependency map** to trace an individual checkout. Existing file owner labels remain available. No organization setup, account or server is required.
+
+For a new workspace in **Manage → Workspaces**, enter the trusted parent, select **Choose repositories**, check the folders and confirm the scope. For an existing workspace, choose **Team workspace → Edit repositories** and review the added and removed checkouts before confirming. Editing switches to a fixed list, keeps other selected folders and preserves team host mappings. To remove a mapped target, update the portable team configuration first. Use `init` with an explicit selection to change other folders. A saved selection survives ordinary refreshes. Use `depvoyage refresh --workspace shop --repo orders` after an edit or a full `depvoyage refresh --workspace shop` after changing layout. [Share a portable checkout list](SMALL_TEAM.md#share-a-portable-workspace) so teammates can repeat the setup locally.
+
+## Start with existing Git checkouts
+
+For a local Enterprise pilot with repositories already under `~/shop`, run this from a new private operator directory.
+
+```sh
+umask 077
+depvoyage web --organization org.sqlite --checkout-root ~/shop --worker-seconds 15
+```
+
+Create the organization and add teams. Choose **Repositories**, select the `local` provider, then **Discover repositories**. Review the list and import only the checkouts you want, grouped by primary team. Check **Indexing** before tracing links. Git reads committed HEAD from each selected checkout. The worker creates a private clone. Local edits and the original Teams selection stay separate. Only immediate Git checkouts with supported repository names are listed. Symlinked folders are skipped.
+
+The explicit `--checkout-root` limits this provider to the chosen parent. Use the same trusted, stable directory on each run. Do not substitute a different folder with matching names. To run the coordinator separately, omit `--worker-seconds` and use `depvoyage org --state org.sqlite --checkout-root ~/shop worker --watch 15`. Newly discovered checkouts require review before registration.
+
+## Try the Commerce pilot
+
+From this project's source checkout with Python 3 and Git, use a fresh temporary directory. The [fixture generator](../scripts/organization_demo.py) writes a local catalog and three synthetic Git repositories. It contacts no external service. Use `python3 -m depvoyage` here to exercise the current checkout.
+
+```sh
+umask 077
+lab=$(mktemp -d)
+python3 -m scripts.organization_demo "$lab"
+python3 -m depvoyage web --organization "$lab/commerce.sqlite" \
+  --home "$lab/dashboard" --integrations "$lab/catalog.json" \
+  --worker-seconds 5 --allow-local --port 0
+```
+
+1. Choose **Start setup**. Name the organization Commerce. Leave team access enforcement off for this local exercise.
+2. Under **Teams**, choose **Discover teams**. Review the three IDs, then **Select all available** and **Import selected teams**. You can also create each team by hand.
+3. Open **Repositories → Discover repositories**. Select Orders and choose `shop/orders` as its primary team. Import, then repeat for Shipping and Warehouse. Alternatively, import all three and use **Assign selected** for each team. Registration queues each enabled Git project once.
+4. Open **Indexing** and check for three indexed revisions. The list refreshes while jobs are active. Choose **Refresh** for a manual update. The dashboard worker polls while this process runs.
+5. Open **Overview → Team map**. Shipping and Warehouse consume `order.cancelled` from Orders. Select Orders, choose **Used by**, and follow the citations to the publisher and subscribers. Verify the path, line, relation and digest. A source-free graph can provide evidence locations even when a complete file preview is unavailable.
+
+![Commerce dependency map showing Shipping and Warehouse consuming the Orders cancellation event, with file citations](dependency-map.png)
+
+Stop with Ctrl+C. In the same shell, use `python3 -m depvoyage org --state "$lab/commerce.sqlite" show` to inspect the saved installation. Relaunch with the same paths to resume. The local worker uses a dedicated, unsigned graph. Keep it separate from signed production publications. Only use `--allow-local` for approved disposable file URLs.
+
+## Create an organization from the CLI
+
+For a real installation, pick a new private path on local or block storage. The directory stores settings, immutable source identities, teams, memberships, repository assignments, indexing jobs and administrative events. Create teams before repositories. The examples below use existing CI publishers and the installed CLI.
+
+```sh
+umask 077
+mkdir -m 700 commerce-state
+cd commerce-state
+depvoyage org --state org.sqlite init Commerce
+depvoyage org --state org.sqlite team shop/orders "Order management"
+depvoyage org --state org.sqlite team shop/shipping Shipping
+depvoyage org --state org.sqlite team shop/platform Platform
+depvoyage org --state org.sqlite repo orders --primary shop/orders
+depvoyage org --state org.sqlite repo shipping --primary shop/shipping
+depvoyage org --state org.sqlite show
+```
+
+Keep repository names identical to published names. Use an ASCII letter, digit or underscore first, then letters, digits, underscores, dots or hyphens, up to 100 characters. Team IDs allow slash-separated components, up to 128 characters in all. Use IDs such as `shop/orders` to match `@shop/orders` in CODEOWNERS.
+
+Register a shared repository once. The primary team is accountable for the repository. Contributors participate in reviews. Use explicit relative paths for monorepos. Longest matching file or directory wins, without globs or trailing slashes.
+
+```sh
+printf '%s\n' '{"packages/labels":"shop/shipping"}' > owners.json
+depvoyage org --state org.sqlite repo shared --primary shop/platform \
+  --contributor shop/orders --paths owners.json
+depvoyage org --state org.sqlite assign shop/orders orders
+depvoyage org --state org.sqlite audit --limit 10
+```
+
+The **team map** follows the most specific path assignment, then the primary and contributing teams, then file owners when there is no assignment. **File review** uses a path override first, then the [service registry, CODEOWNERS, Backstage and registry defaults](ENTERPRISE.md#name-your-services), then repository defaults. For example, assign Shipping to `shop/ops` while its CODEOWNERS names `@shop/shipping`. The map shows `shop/ops` as the consumer and identifies `shop/shipping` as the file owner in the evidence. Each endpoint includes `teams` and `owners` with the `team:` prefix. Directory edits take effect without reindexing.
+
+Use `assign - orders` to clear a primary assignment. Explicitly clear references before `remove-team TEAM_ID`. Keep at least one team while repositories remain registered. Moving a primary team into or out of the contributor list is one repository edit. The directory prevents changing a registered source in place. Use a distinct name and review withdrawal and retention for any old publication before a source transition.
+
+## Import teams and projects
+
+The operator can load a reviewed JSON document with `depvoyage org --state org.sqlite import inventory.json`. Either list can be omitted. A single transaction validates teams first. On error neither list is applied. For example, save this as `inventory.json`.
+
+```json
+{
+  "teams": [
+    {"id": "shop/billing", "name": "Billing"},
+    {"id": "shop/platform", "name": "Platform"}
+  ],
+  "repositories": [
+    {"name": "ledger", "primary": "shop/billing", "access": ["shop/billing"]},
+    {"name": "clients", "primary": "shop/platform", "contributors": ["shop/billing"],
+     "paths": {"billing": "shop/billing"}, "provider": "store", "project": "clients"}
+  ]
+}
+```
+
+The ledger entry expects CI facts. The clients entry queues a managed job. Updates preserve omitted fields and replace supplied lists or mappings. Use an empty list to clear a membership, contributor or access list. Each list accepts up to 10,000 records per import, subject to the input size limit. Browser imports can split into several requests after confirmation. Completed batches remain saved on an interruption. Use the CLI for an atomic import.
+
+### Configure Git providers
+
+Create a private `providers.json` with a `providers` object. This example shows three alternatives. Keep only providers you control. Use absolute token paths and owner-only permissions (0600) for configuration, tokens and signing keys.
+
+```json
+{
+  "providers": {
+    "store": {"kind": "github", "namespace": "example", "token_file": "/run/private/github"},
+    "group": {"kind": "gitlab", "namespace": "example/shop", "origin": "https://git.example",
+              "token_file": "/run/private/gitlab"},
+    "approved": {"kind": "catalog", "teams": {"shop/tools": "Tools"},
+                 "repositories": {"tools": "ssh://git@git.example/shop/tools.git"}}
+  }
+}
+```
+
+Use read-only credentials. The worker uses the operator's Git credential setup for cloning. API tokens are used only for discovery. Keep credentials out of URLs. A catalog accepts approved HTTPS and SSH clone URLs. A named GitHub or GitLab provider allows projects within its configured namespace, so limit both Git and API access accordingly. Use a catalog for a strict project allowlist.
+
+```sh
+chmod 600 providers.json
+depvoyage org --state org.sqlite --integrations providers.json discover store --kind teams > teams.json
+depvoyage org --state org.sqlite --integrations providers.json discover store > projects.json
+```
+
+Review and edit the files before importing. Remove projects outside scope. Add primary team IDs or use the dashboard's bulk assignment controls. Discovery reads [GitHub teams](https://docs.github.com/en/rest/teams/teams#list-teams), [organization repositories](https://docs.github.com/en/rest/repos/repos#list-organization-repositories) or [GitLab groups and projects](https://docs.gitlab.com/api/groups/). Omit `origin` for the public services. A custom GitHub origin uses `/api/v3`. GitLab uses `/api/v4` and includes descendant groups. Subgroup slashes become `--` in suggested repository names. Resolve any collisions before import. Archived and disabled projects are skipped. A full 100th page of 100 results requires a narrower scope. Discovery imports no user identities, permissions or secrets and does not automatically enroll future projects.
+
+```sh
+depvoyage org --state org.sqlite import teams.json
+depvoyage org --state org.sqlite import projects.json
+depvoyage org --state org.sqlite --integrations providers.json worker --parallel 4
+```
+
+## Index and refresh repositories
+
+Pick **one** publication mode for the managed worker in an installation. A local graph shows its own managed repositories. Combine managed projects and CI publishers through the signed hub when both must contribute to one graph.
+
+- **Local worker** — Omit `publish` in the provider file. The coordinator uses `org.sqlite.worker/` for private Git caches, per-repository indexes and a local bundle store. It merges accepted updates and resolves cross-repository links into `org.sqlite.graph.sqlite`. No signed publisher policy is applied.
+- **Signed worker** — Configure `publish` as described below and synchronize the query host independently. A published job shows the target commit as pending until the query host applies it.
+- **CI** — Omit `provider` and `project` in the repository record. CI publishes separately. Scheduling, cancellation and Git retries only apply to managed sources.
+
+For a continuously running worker, run the following under your process supervisor. Alternatively, use `web --organization org.sqlite --integrations providers.json --worker-seconds 30` on a trusted host to poll while the dashboard is open. Run only one coordinator per installation.
+
+```sh
+depvoyage org --state org.sqlite --integrations providers.json worker --watch 30 --parallel 4
+```
+
+Each cycle processes due work in batches of up to 64, with 1–16 parallel Git indexers. It reads committed default-branch HEAD, uses incremental indexes and exports facts without full source. No local working edits, compiler flags or custom CI build steps are included. Use CI for those build settings. Interrupted jobs are reclaimed when the coordinator resumes. Failures retry after 60 and 120 seconds, then stop after the third attempt. A single-pass worker exits with status 2 when jobs fail. Inspect **Indexing** and the per-repository revision even when a previous good snapshot is still visible.
+
+```sh
+depvoyage org --state org.sqlite settings Commerce --interval 3600 --stale-after 86400
+depvoyage org --state org.sqlite queue --all
+depvoyage org --state org.sqlite cancel --repo clients
+depvoyage org --state org.sqlite queue --repo clients
+depvoyage org --state org.sqlite repo clients --no-enabled
+depvoyage org --state org.sqlite repo clients --enabled
+```
+
+Refresh defaults to one hour and the inventory flags snapshots older than one day. Use 0 to disable either timer or 60–31536000 seconds to set it. A cancelled job stays cancelled until queued again. Pausing a repository prevents scheduling and keeps previous facts visible. Let a running job finish before pausing. Re-enable it to queue an immediate check. A managed check only counts toward freshness for the same applied revision. For CI, inspect publication time and the hub sync age.
+
+## Connect a shared graph
+
+For an existing synchronized host, use its graph explicitly. Do not point a worker at the synchronized SQLite file. Create the directory first or let the private dashboard start the wizard.
+
+```sh
+depvoyage web --organization org.sqlite --graph graph.sqlite
+depvoyage org --state org.sqlite --graph graph.sqlite show
+depvoyage --organization org.sqlite --db graph.sqlite dependency_map --level team
+```
+
+Compare expected repositories with applied snapshots. Register existing publications from **Repositories → Unregistered** and assign their teams together. Missing, stale, pending and rejected publications need investigation. An expectation in the directory does not authorize ingest or publish a commit. Follow [signed publication and sync](ENTERPRISE.md#publish-from-each-repository) for each CI repository.
+
+For a managed publishing worker, add this top-level field alongside `providers`. Bind each approved repository to a key, provider and project. Use the [hub signing policy](ENTERPRISE.md#publish-from-each-repository) to limit each key to its authorized repositories.
+
+```json
+{
+  "publish": {
+    "url": "https://hub.example/v1/bundles",
+    "keys": {
+      "clients": {"id": "clients-ci", "file": "/run/private/clients.pem",
+                  "provider": "store", "project": "clients"}
+    }
+  }
+}
+```
+
+Run the worker with the same `--integrations` file. Only the signing host needs private keys. Use `--graph graph.sqlite` for dashboard reads in this mode. To process jobs in the private dashboard, also supply `--integrations providers.json --worker-seconds 30`. Verify the synchronized revision against independent CI records.
+
+## Trace dependencies
+
+Start with the repository view. Arrows point from a consumer to its provider. To assess a change to Orders, choose **Used by** or `--direction dependents`. To find what Orders calls, choose **Depends on**. Increase depth for indirect consumers or providers. Each direction follows actual service links separately, so sharing a team alone cannot connect unrelated services.
+
+```sh
+depvoyage --organization org.sqlite dependency_map --section nodes
+depvoyage --organization org.sqlite dependency_map --focus orders --direction dependents --depth 3
+depvoyage --organization org.sqlite dependency_map --level team --focus team:shop/orders --kind event
+depvoyage --organization org.sqlite dependency_map --level service
+depvoyage --organization org.sqlite dependency_map --section unresolved
+depvoyage --organization org.sqlite impact_summary --paths orders/api.py --group_by team
+```
+
+These commands use the local worker graph. For a synchronized host also supply `--db graph.sqlite` before the tool name. For a Teams index replace `--organization org.sqlite` with `--workspace shop` after the tool name. The full MCP profile exposes `dependency_map` as a read-only tool. Use `--expected_generation` from `snapshot_info.generation` with `--offset` when paging and restart if graph content, ownership or visibility changes.
+
+Inspect the contract and its citations. Matches include HTTP APIs, gRPC, events, database tables, packages and code references where supported. When several visible services provide the same contract, each link reports the number of candidates. Check which one is intended. Declared event and table edges contribute when their named service matches the manifest's service. Central declarations about other services and runtime observations require separate verification. A code reference can have only a caller citation. Look for unresolved references, missing client targets, parse errors, unowned files and incomplete repository coverage before drawing conclusions. Unowned endpoints cannot yield team links. The map limits analysis to 100,000 links and indicates truncation. An empty result cannot establish isolation or runtime behavior.
+
+## Control access and delegated administration
+
+Keep the operator dashboard private. For shared use, configure the [HTTPS gateway](../GATEWAY.md#streamable-http) with `--organization org.sqlite` on the same trusted host. Serve `/organization` and its assets and API through the same TLS origin. Use a short-lived bearer token from the configured issuer. The browser holds it in memory. End the session when finished. The organization portal uses the default graph. The same optional access checks apply to environment MCP requests and the [review portal](ENTERPRISE.md#start-the-shared-portal).
+
+| Role | Required in addition to issuer and gateway grants |
+| --- | --- |
+| Reader | `depvoyage:read`, `dependency_map` and a whole-repository grant for at least one visible repository |
+| Team operator | Reader rights, `depvoyage:manage` and an owner ID on the primary team. Can queue or cancel its eligible managed jobs. |
+| Directory administrator | Reader rights, `depvoyage:admin`, a registered administrator ID and whole-repository grants for every registered repository |
+| Release reviewer | Separate release-plan registration, repository access and `depvoyage:review` for decisions |
+
+Use verified gateway audit `caller_id` values, consisting of 64 lowercase hexadecimal characters. The following shell variables must contain actual authorized IDs. Repeating a role flag supplies the complete replacement list for that role. Test the grants on a pilot before enforcing access.
+
+```sh
+depvoyage org --state org.sqlite settings Commerce --administrator "$ADMIN_ID"
+depvoyage org --state org.sqlite team shop/orders "Order management" \
+  --owner "$LEAD_ID" --member "$READER_ID"
+depvoyage org --state org.sqlite repo orders --access shop/orders --access shop/platform
+```
+
+Ownership and membership by themselves never grant read access. With `settings Commerce --enforce-access`, every repository also needs an explicit `access` team that includes the caller as owner or member. Empty lists deny all gateway readers, including administrators. Apply access for the administrator and every intended reader **before** enabling it. A local operator can recover with `settings Commerce --no-enforce-access`. Require federation for membership checks. Direct local file readers and private dashboard operators remain trusted.
+
+The portal hides identities and administrative events from non-administrators. Partial folder grants still work through MCP but do not expose whole repository records in the portal. Citation inspection and impact need their own `file_at` and `impact_summary` grants. A remote administrator can register granted CI names and maintain assignments. Only the operator host can enroll Git sources or discover providers. Inspect **Audit log** or `org --state org.sqlite audit --before SERIAL`. Retain the separate gateway audit for access outcomes.
+
+### Deploy the directory with Helm
+
+Follow [shared service installation](ENTERPRISE.md#run-the-shared-service). Add an `administrator` key containing the initial verified caller ID to the existing query Secret. Add the following settings to the Helm installation command.
+
+```sh
+--set query.organization.enabled=true --set query.replicas=1 --set-string query.organization.name=Commerce
+```
+
+The optional directory lives at `/state/private/organization.sqlite` on the query PVC. The chart bootstraps it only on first use. Later name or administrator changes go through the directory. Use the portal to add teams and register signed CI publishers. A single query replica prevents independently edited directories on different volumes. The default chart keeps the directory off and supports multiple independent query hosts. The chart does not deploy a Git worker or a highly available administration service.
+
+## Bind a release to the directory
+
+Prepare a [release plan](ENTERPRISE.md#register-a-release) independently. Include the full directory inventory and use `team:ID` matching each repository's primary owner. Keep reviewer IDs explicit. For this optional policy, use the same directory at registration and evaluation.
+
+```sh
+depvoyage-governance --state reviews.sqlite --organization org.sqlite register release.json
+depvoyage-governance --state reviews.sqlite --organization org.sqlite status --graph graph.sqlite
+depvoyage-governance --state reviews.sqlite --organization org.sqlite gate \
+  --graph graph.sqlite --version 1 --base "$BASE" --head "$HEAD"
+```
+
+Supply the registered version, base and head from protected CI. A bound release holds on omitted or different directory identity, changed inventory or primary ownership, missing or stale publications, and incomplete managed jobs. The usual revision, evidence and review checks still apply. The [release gate](ENTERPRISE.md#enforce-the-release-policy) runs on a trusted query host. Use a signed hub graph for release decisions. The gate holds with `unsigned_worker` on the local worker graph, which does not verify signed provenance. Registering a later release is an explicit operator action. Existing unbound releases continue to work.
+
+## Upgrade and recover
+
+- Existing local selections and graph format 35 remain usable. Install the updated package with your existing extras and restart clients. Refresh the whole workspace, or update publishers, rebuild facts and synchronize shared hosts to pick up the latest relationship extraction.
+- The organization database is separate and opt-in. Register the existing team first when adopting Enterprise. Import the same repository names, check assignments and compare map citations before enabling narrower access. Keep the Teams indexes for local edits.
+- Stop writers for a consistent backup. Preserve the private directory database, worker cache and dedicated graph as a set, including SQLite sidecars if present. Protect release state, signed hub storage, secrets and audits separately. Use owner-only files and directories and a filesystem supporting SQLite locks and hard links. Never reuse a worker graph with a different installation.
+- To restore, use the same directory identity and private paths. For a fresh worker rebuild, set aside the old graph and worker cache together while stopped, then queue all enabled managed repositories. For signed graphs, resynchronize from the trusted hub. Check revisions, job health, grants and one known link before resuming writes.
+- Roll back clients and serving processes together. Preserve directory and review state. Earlier versions cannot enforce directory access or bound release checks. Keep affected gateways and release gates closed until equivalent protections are in place. Pausing or unassigning a repository retains its facts, history and caches. Follow [withdrawal](ENTERPRISE.md#withdraw-a-repository) and the local retention policy for removals.

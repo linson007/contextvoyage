@@ -1,7 +1,7 @@
 // Read-only adapter for the bundled Commerce workspace. No dashboard server is involved.
 window.commercePreview = (() => {
   const data = window.commerceData;
-  const pages = ["home", "health", "symbols", "architecture", "files", "services", "connections",
+  const pages = ["home", "directory", "map", "health", "symbols", "architecture", "files", "services", "connections",
     "links", "review", "impact", "api", "traces", "runtime", "search"];
   const enterprise = document.body.hasAttribute("data-enterprise");
   if (enterprise) pages.push("freshness");
@@ -102,7 +102,22 @@ window.commercePreview = (() => {
   function run(action, args = {}, value) {
     const matches = (text) => includes(text, args.query);
     switch (action) {
-      case "summary": return {...data.summary, enterprise, governance: enterprise};
+      case "summary": return {...data.summary, enterprise, directory:enterprise, governance: enterprise};
+      case "organization":
+        if (!enterprise || args.method !== "directory") throw Error("The Commerce sample is read-only.");
+        return data.directory;
+      case "dependency_map": {
+        if (args.section === "unresolved") return data.unresolved;
+        const maps = enterprise ? data.organization_dependencies : data.dependencies;
+        const sample = maps[args.level || "repository"][args.section || "links"];
+        if (args.focus && !sample.nodes.includes(args.focus)) throw Error("Choose an indexed Commerce name.");
+        // Every Commerce relationship is one service hop from Orders.
+        const filtered = sample.items.filter(r => (!args.kind || r.kind===args.kind) &&
+          (!args.focus || (args.direction!=="dependents" && args.focus===r.source) ||
+            (args.direction!=="dependencies" && args.focus===r.target)));
+        const offset=args.offset||0, end=offset+(args.limit||50);
+        return {...sample,items:filtered.slice(offset,end),total:filtered.length,next_offset:end<filtered.length?end:null};
+      }
       case "freshness": return data.release.freshness;
       case "governance_status": return data.release.policy;
       case "browse": {

@@ -1,5 +1,11 @@
 # From source snapshots to agent answers
 
+## Team and organization boundaries
+
+[Teams](SMALL_TEAM.md) groups selected checkouts into one local graph. [Enterprise](ORGANIZATION.md) stores an independent organization directory with a many-to-many relationship between teams and repositories. One primary assignment, contributor lists and more specific file ownership allow shared repositories to be indexed once. The operator can use either a private Git coordinator or signed publishers and a synchronized graph.
+
+The query layer applies folder grants and any explicit membership restrictions, then loads visible ownership overrides into temporary tables on the graph connection. It joins consumers to providers using visible contracts and code references. A dependency map follows service paths before projecting links onto repositories or teams. The visible ownership digest participates in pagination. Changing assignments does not rewrite source facts.
+
 ## The two paths through DepVoyage
 
 ```mermaid

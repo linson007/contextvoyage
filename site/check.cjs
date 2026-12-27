@@ -139,7 +139,7 @@ const { chromium } = require("playwright-core"),
     await checkEnterprise(page, base);
     await page.goto(base);
     assert.equal(await page.locator(".hero .secondary").getAttribute("href"), "dashboard.html");
-    for (const [view, title] of [["files", "Files"], ["api", "API & events"], ["connections", "Connections"], ["impact", "Impact analysis"], ["traces", "Incidents"]]) {
+    for (const [view, title] of [["map", "Dependency map"], ["files", "Files"], ["api", "API & events"], ["connections", "Connections"], ["impact", "Impact analysis"], ["traces", "Incidents"]]) {
       await page.click(`#review a[href="dashboard.html?view=${view}"]`);
       await page.waitForURL(`**/dashboard.html?view=${view}`);
       const frame = page.frameLocator(".demo-page iframe");
@@ -206,7 +206,7 @@ const { chromium } = require("playwright-core"),
     await page.click('#setup a[href="setup.html"]');
     await page.waitForURL("**/setup.html");
     assert.equal(await page.locator('article a[href="enterprise.html#check-cucumber-steps"]').count(), 1);
-    for (const guide of ["vscode", "setup", "regressions"]) {
+    for (const guide of ["vscode", "setup", "regressions", "organization"]) {
       assert.equal(await page.locator(`#directory a[href="${guide}.html"]`).count(), 1);
     }
     await page.goto(base);
@@ -226,7 +226,8 @@ const { chromium } = require("playwright-core"),
     assert.match(await page.locator("#impact_summary + p + ul").innerText(), /paths · array of strings · 1–100 items/);
     await page.goto(base);
     for (const target of ["products.html", "small-team.html#draft-a-team-review", "vscode.html",
-      "enterprise.html#choose-pr-gate-checks", "review-portal.html", "dashboard.html?view=review"]) {
+      "enterprise.html#choose-pr-gate-checks", "review-portal.html", "dashboard.html?view=review",
+      "organization.html", "enterprise-dashboard.html?view=directory", "enterprise-dashboard.html?view=map", "dashboard.html?view=directory"]) {
       await page.click(`#teams a[href="${target}"]`);
       await page.waitForURL(`**/${target}`);
       if (target.includes("#")) await page.locator("#" + target.split("#")[1]).waitFor();
@@ -235,7 +236,16 @@ const { chromium } = require("playwright-core"),
         const guide = await page.locator("article").innerText();
         for (const command of extension.contributes.commands) assert.ok(guide.includes(command.title));
       }
-      if (target.includes("?")) assert.equal(await page.frameLocator(".demo-page iframe").locator("h1").innerText(), "Team review");
+      if (target.includes("?")) {
+        const titles = {"dashboard.html?view=review":"Team review", "dashboard.html?view=directory":"Team workspace",
+          "enterprise-dashboard.html?view=directory":"Teams & repositories", "enterprise-dashboard.html?view=map":"Dependency map"};
+        assert.equal(await page.frameLocator(".demo-page iframe").locator("h1").innerText(), titles[target]);
+      }
+      if (target === "organization.html") {
+        await page.locator('article img[src*="dependency-map.png"]').scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => document.querySelector('article img[src*="dependency-map.png"]')?.naturalWidth > 0);
+        assert.match(await page.locator(".byline a").getAttribute("href"), /\/architecture\/ORGANIZATION\.md$/);
+      }
       await page.goto(base);
     }
     await page.click('#teams a[href="enterprise.html"]');
@@ -317,6 +327,11 @@ const { chromium } = require("playwright-core"),
       ["--analysis_mode", "tools.html#review_change"],
       ["partial cancellation", "dashboard.html?view=impact"],
       ["compare service connections", "dashboard.html?view=connections"],
+      ["dependency_map --direction", "tools.html#dependency_map"],
+      ["trace repository dependencies", "dashboard.html?view=map"],
+      ["explore team ownership", "enterprise-dashboard.html?view=directory"],
+      ["trace cross-team dependencies", "enterprise-dashboard.html?view=map"],
+      ["--worker-seconds", "organization.html#try-the-commerce-pilot"],
     ]) {
       await page.fill("dialog input", query);
       assert.equal(await page.locator(`.results a[href="${target}"]`).count(), 1);
@@ -373,7 +388,7 @@ async function checkDemo(page) {
   // Every local view must be covered by the demo or have an explicit reason for exclusion.
   // The Enterprise demo adds hub freshness. Authentication and writes stay in check-portal.cjs.
   const localOnly = {
-    repos: "Private workspace management",
+    repos: "Private workspace management and changes to the local checkout selection",
     tools: "Local MCP configuration and provider imports",
     compare: "Requires local Git branches",
     packages: "The Commerce sample has no package manifests",
@@ -454,6 +469,28 @@ async function checkDemo(page) {
     await demo.locator(".service-map").waitFor();
     await click("#view [data-folder]");
     await demo.locator('.file-row[data-file="orders/api.py"]').waitFor();
+    await route("directory");
+    await demo.getByText("My team",{exact:true}).waitFor();
+    await click('[data-do=repo-map][data-value=orders]');
+    await demo.getByRole("heading",{name:"Links for orders"}).waitFor();
+    assert.equal(await demo.locator(".dir-edge").count(),2);
+    await route("map");
+    await click('[data-do=level][data-value=team]');
+    await click('[data-do=focus][data-value="team:shop/shipping"]');
+    await demo.getByRole("heading",{name:"Links for shop/shipping"}).waitFor();
+    await demo.locator(".dir-filters [name=kind]").selectOption("event");
+    await demo.locator(".dir-filters [name=depth]").selectOption("2");
+    await demo.locator(".dir-filters [name=direction]").selectOption("dependencies");
+    await click(".dir-filters [type=submit]");
+    assert.equal(await demo.locator(".dir-edge").count(),1);
+    await click('.dir-proof [data-file="orders/api.py"]');
+    await demo.locator(".file-review mark").getByText(/broker.publish/).waitFor();
+    await click("#close");
+    await click('[data-do=level][data-value=service]');
+    await demo.locator(".dir-network").waitFor();
+    await click('[data-do=level][data-value=unresolved]');
+    await demo.getByText("Unresolved targets",{exact:true}).waitFor();
+    assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1));
     await route("connections");
     await demo.locator("#filter [name=first]").selectOption("");
     await demo.locator("#filter [name=second]").selectOption("");
@@ -693,6 +730,31 @@ async function checkEnterprise(page, base) {
     await fits();
     await click('[data-page="services"]:visible');
     await frame.locator('[data-service="orders/"]').waitFor();
+    await page.goto(base + "enterprise-dashboard.html?view=directory");
+    await frame.getByText("Index health",{exact:true}).first().waitFor();
+    await click('[data-do=tab][data-value=teams]');
+    await frame.getByText("Team directory",{exact:true}).waitFor();
+    await frame.locator('[data-task=find-team] input[name=query]').fill("PARTN");
+    await click('[data-task=find-team] button[type=submit]');
+    await frame.getByText("1 team",{exact:true}).waitFor();
+    assert.equal(await frame.locator("[data-do=team-filter]").count(),1);
+    await click('[data-do=team-map][data-value="team:shop/partners"]');
+    await frame.getByRole("heading",{name:"Links for shop/partners"}).waitFor();
+    await frame.getByText(/No matching connections/).waitFor();
+    await page.goto(base + "enterprise-dashboard.html?view=directory");
+    await frame.getByText("Index health",{exact:true}).first().waitFor();
+    await click('[data-do=tab][data-value=teams]');
+    await click('[data-do=team-filter][data-value="shop/orders"]');
+    assert.equal(await frame.locator(".dir-repo").count(),1);
+    await click('[data-do=tab][data-value=jobs]');
+    await frame.getByText("Indexing jobs",{exact:true}).waitFor();
+    assert.equal(await frame.locator(".dir-repo").count(),4);
+    assert.equal(await frame.locator("[data-do=queue],[data-do=repo],[data-do=assign],input[type=password]").count(),0);
+    await fits();
+    await click('[data-do=tab][data-value=overview]');
+    await click('[data-do=open-map][data-value=team]');
+    await frame.locator('.dir-network [data-value="team:shop/orders"]').waitFor();
+    await fits();
     await page.goto(base + "enterprise-dashboard.html?view=api");
     await frame.getByRole("heading", {name:"Exposed APIs", exact:true}).waitFor();
     await click('[data-catalog-section="topics"]');

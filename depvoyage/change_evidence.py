@@ -14,6 +14,9 @@ def generation():
 def visible_generation(db, token):
     if not token:
         return None
+    if db.execute("SELECT 1 FROM sqlite_temp_master WHERE name='org_snapshot'").fetchone():
+        ownership = db.execute("SELECT digest FROM org_snapshot").fetchone()[0]
+        token = hashlib.sha256(json.dumps([token, ownership]).encode()).hexdigest()
     if restricted(db):
         prefixes = list(db.execute("SELECT prefix FROM permitted ORDER BY prefix"))
         return hashlib.sha256(json.dumps([token, prefixes]).encode()).hexdigest()

@@ -1,6 +1,12 @@
 # Project updates
 
-## Unreleased · Service connections and client coverage · 27 December 2026
+## v1.1.9 · Team workspaces and Enterprise onboarding · 28 December 2026
+
+- Select repositories for [one team](architecture/SMALL_TEAM.md). Use [Dependency map](architecture/ORGANIZATION.md#trace-dependencies) in the CLI, full MCP profile, dashboard and Commerce demo to trace consumers, providers and unresolved targets with citations.
+- [Onboard an organization](architecture/ORGANIZATION.md) with team ownership, monorepo path overrides, GitHub and GitLab discovery, reviewed imports, parallel managed indexing and signed CI coverage. Check assignments and indexing health in **Teams & repositories**. The team map groups dependencies by assignment and retains file owners in the evidence.
+- Add optional [delegated administration](architecture/ORGANIZATION.md#control-access-and-delegated-administration), membership restrictions, audit history and directory-bound release checks. The Helm option uses one query replica. Keep the directory, worker caches and review state private. An unsigned local worker graph cannot pass a release gate. Existing installations retain their selection and permissions until configured. Back up state and [follow the upgrade steps](architecture/ORGANIZATION.md#upgrade-and-recover).
+
+## v1.1.8 · Service connections and client coverage · 27 December 2026
 
 - Use [Connections](README.md#explore-services-and-packages) to compare direct callers and providers for up to two services or teams, with source citations in the local dashboard and Commerce demo.
 - Link [inline TypeScript routes and Spring URI builders](architecture/ENTERPRISE.md#check-inferred-links), retain the root registry with folder selections and parse Go declarations without a final newline. Impact summaries show [visible client target names without an indexed service](architecture/ENTERPRISE.md#ask-who-is-affected).
@@ -316,5 +322,6 @@ Java projects can [group related source sets](architecture/PUBLIC_BENCHMARK.md#j
 | Generation checks across remote PR batches and guided investigations | v1.1.2 | Upgrade clients and servers together. Restart an interrupted review on a new snapshot. |
 | Configurable PR gates, saved draft comparisons and VS Code commands | v1.1.3 | Keep the default gate or list every required check. Reload the dashboard. Run the extension from source. |
 | Automatic agent lookup, service reconciliation and Git-bound SCIP refresh | v1.1.5 | Refresh indexes with the original options and matching exports. Republish shared replicas and restart MCP clients. |
+| Team workspace selection, dependency maps and Enterprise directories | v1.1.9 | [Upgrade clients and publishers](architecture/ORGANIZATION.md#upgrade-and-recover), refresh indexes and configure the directory before enabling team access checks. |
 
 See the [upgrade commands](README.md#upgrade-depvoyage) and [Enterprise backup instructions](architecture/ENTERPRISE.md#back-up-and-upgrade).

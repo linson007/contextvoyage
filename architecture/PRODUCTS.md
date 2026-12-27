@@ -4,15 +4,17 @@
 
 - **DepVoyage Teams**
 
-  Review a pull request on your laptop. Trace callers, check source lines and choose tests for a Markdown draft.
+  Connect one team’s local repositories. Trace callers across checkouts, check source lines and choose tests for a pull request.
 
   [Set up Teams](#review-a-change-with-teams) [Try the demo](https://linson007.github.io/depvoyage/dashboard.html?view=review)
 
 - **DepVoyage Enterprise**
 
-  Check how much of the declared release scope has been reviewed. Run a shared graph on your infrastructure to compare published commits, collect owner evidence and check a release plan in CI.
+  Onboard teams, assign repositories and map dependencies across the organization. Track indexing coverage, compare commits and collect owner evidence before a release.
 
   [Set up Enterprise](#coordinate-a-release-with-enterprise) [Try the dashboard](https://linson007.github.io/depvoyage/enterprise-dashboard.html)
+
+Explore [the repository map](https://linson007.github.io/depvoyage/dashboard.html?view=map) or [the Enterprise team directory](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory). To edit assignments and run Git indexing yourself, [start the disposable pilot](ORGANIZATION.md#try-the-commerce-pilot).
 
 ## Follow one Commerce release
 
@@ -35,8 +37,10 @@ You run the services and cover their operating costs. The shared Enterprise port
 | Capability | Teams | Enterprise |
 | --- | --- | --- |
 | Primary users | Developers and reviewers | Platform engineers and service owners |
-| Repository coverage | Selected local Git checkouts | Signed publications from participating repositories |
-| Storage | Private SQLite index | Central hub, typically PostgreSQL, with synchronized SQLite query hosts |
+| Ownership | One local team with file and service owner labels | Multiple teams, primary and contributing teams and path assignments |
+| Repository coverage | Selected local Git checkouts | Registered inventory with managed Git jobs or signed CI publishers |
+| Dependency map | Trace repository, service and owner relationships | Compare links across teams and check missing or stale publications |
+| Storage | Private SQLite index | Private directory with a local worker graph or a signed hub and synchronized query graph |
 | Agent access | Local MCP reads the selected index | Gateway grants limit each caller’s access |
 | Change review | Caller citations, owners, suggested tests and Markdown export | Adds expected commits, publication gaps and sync age |
 | Collaboration | Share a checkout list and an edited draft | Register reviewers and track migration evidence by release |
@@ -56,7 +60,7 @@ depvoyage team-review --workspace shop orders/src/pricing.py
 depvoyage web --workspace shop
 ```
 
-Open **Team review** and build a draft from your changed files. Use the owner and test sections to inspect callers in Cart and Support and decide what to verify. Select citations and tests, then download the edited draft. Run those tests separately. Check for missing repositories and remove private details before sharing. After edits, run `depvoyage refresh --workspace shop`.
+Choose **Team workspace** to see the selected repositories. Open **Dependency map** to follow consumer and provider links. Open **Team review** and build a draft from your changed files. Use the owner and test sections to inspect callers in Cart and Support and decide what to verify. Select citations and tests, then download the edited draft. Run those tests separately. Check for missing repositories and remove private details before sharing. After edits, run `depvoyage refresh --workspace shop`.
 
 These commands leave agent settings alone. [Connect an assistant](../README.md#connect-a-coding-agent) or [share a portable team.json](SMALL_TEAM.md#share-a-portable-workspace) so colleagues can index their own checkouts.
 
@@ -70,7 +74,9 @@ Time how long it takes reviewers to verify the first caller with their usual wor
 
 ## Coordinate a release with Enterprise
 
-If Cart and Support deploy independently, check which commits their owners verified. A platform operator sets up the hub once. Developers can keep using Teams.
+[Create an organization](ORGANIZATION.md) and onboard the Orders, Cart and Support teams. Register each repository once. Assign its primary team, other contributors and any path overrides. Use **Teams & repositories → Indexing** to check for missing revisions. A [managed worker](ORGANIZATION.md#index-and-refresh-repositories) can index reviewed Git sources on one trusted host.
+
+For independent releases, check which commits each owner verified. A platform operator sets up the signed hub once. Developers can keep using Teams.
 
 1. [Install the hub extra](ENTERPRISE.md#publish-from-each-repository) in a dedicated Python 3.12 environment, as used by the deployment image and CI examples.
 2. [Configure repository signing](ENTERPRISE.md#publish-from-each-repository) and [start the shared service](ENTERPRISE.md#run-the-shared-service). Publish each repository from trusted CI and synchronize the query host.
@@ -78,7 +84,7 @@ If Cart and Support deploy independently, check which commits their owners verif
 
 ```sh
 depvoyage --db graph.sqlite enterprise-review --expect expected.json orders/api.py
-depvoyage web --graph graph.sqlite
+depvoyage web --organization org.sqlite --graph graph.sqlite
 ```
 
 Open **Enterprise review** and check missing or stale commits. A local workspace alone shows **Team review**. Keep the operator dashboard private. Its notes stay local.
@@ -90,9 +96,9 @@ For shared decisions, [register a release](ENTERPRISE.md#register-a-release) and
 ### Enterprise pilot limits
 
 - **Release and deployment scope.** One active release per portal and SQLite state file. The hub tracks one deployed revision per repository and environment, including monorepos. Service-level approvals, regions, clusters, canaries and append-only deployment history are outside the pilot.
-- **Administration and access.** Operators register JSON plans and reviewer IDs through the CLI. The gate evaluates the newest decision for each repository and holds if that decision fails verification, evidence, reviewer or bundle checks. The portal accepts a pasted bearer token from one issuer and audience. Writes require repository access, reviewer registration and the `depvoyage:review` scope. Follow the [portal setup guide](ENTERPRISE.md#start-the-shared-portal) for access limits.
+- **Administration and access.** [Directory administrators and team operators](ORGANIZATION.md#control-access-and-delegated-administration) use separate scopes. Operators register JSON plans and reviewer IDs through the CLI. The gate evaluates the newest decision for each repository and holds if that decision fails verification, evidence, reviewer or bundle checks. The portal accepts a pasted bearer token from one issuer and audience. Writes require repository access, reviewer registration and the `depvoyage:review` scope. Follow the [portal setup guide](ENTERPRISE.md#start-the-shared-portal) for access limits.
 - **Release gate.** Protected CI reads local graph and state files on a trusted query host. It checks declared paths and repositories and flags extra repositories in the graph. The result is unsigned and local. Independently verify the plan covers the full diff and all affected services.
-- **Operations.** Helm deploys the ingest hub and query hosts. In the documented deployment, the hub writes to PostgreSQL and each query host maintains its own synchronized SQLite graph. Configure the portal separately and manage review-state backups, audit retention and source retention with the [operator guide](ENTERPRISE.md#operate-it). A highly available portal is outside the pilot.
+- **Operations.** Helm deploys the ingest hub and query hosts. In the documented deployment, the hub writes to PostgreSQL and each query host maintains its own synchronized SQLite graph. The optional organization directory requires one query replica. Configure the release portal separately and manage review-state backups, audit retention and source retention with the [operator guide](ENTERPRISE.md#operate-it). A highly available portal is outside the pilot.
 
 ## When should we use both?
 
@@ -102,4 +108,4 @@ Both review commands can succeed while reporting gaps. To hold a release, [run t
 
 ## Upgrade an existing installation
 
-[Upgrade to the latest release](../README.md#upgrade-depvoyage). Team reviews and shared release governance require v0.10.4 or later. The Enterprise **Organization** view requires v0.10.5 or later. See [release compatibility](../CHANGELOG.md#release-compatibility) for details. Preserve installed extras, refresh the workspace and restart running processes. Existing indexes at the current format need no migration. The portal stays disabled until configured. [Back up the review database](ENTERPRISE.md#back-up-and-upgrade) before upgrades.
+[Upgrade to the latest release](../README.md#upgrade-depvoyage). Team reviews and shared release governance require v0.10.4 or later. The Enterprise **Organization** view requires v0.10.5 or later. The [team directory, repository selection and dependency maps](ORGANIZATION.md) require v1.1.9 or later. See [release compatibility](../CHANGELOG.md#release-compatibility) for details. Preserve installed extras, refresh the workspace and restart running processes. Existing indexes at the current format need no migration. The new directory, authenticated portals and team access checks stay disabled until configured. [Back up an existing directory](ORGANIZATION.md#upgrade-and-recover) before changing serving versions. [Back up the review database](ENTERPRISE.md#back-up-and-upgrade) before upgrades.

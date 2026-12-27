@@ -145,14 +145,44 @@ def current(db):
     return validate(json.loads(row[0], object_pairs_hook=json_util.unique))
 
 
-def register(path, plan):
+def directory_gaps(directory, plan):
+    """Compare an independently supplied release plan with the expected organization inventory."""
+    from depvoyage import organization as org
+
+    entries = org.repositories(directory)
+    registered = plan["repositories"]
+    gaps = set()
+    if entries.keys() != registered.keys():
+        gaps.add("directory_inventory")
+    for name in entries.keys() & registered.keys():
+        primary = entries[name]["primary"]
+        if not primary or registered[name]["owner"] != "team:" + primary:
+            gaps.add("directory_ownership")
+    return gaps
+
+
+def register(path, plan, *, organization=None):
     validate(plan)
+    if organization:
+        from depvoyage import organization as org
+
+        with org.store(organization) as directory:
+            installation = org.installation(directory)
+            gaps = directory_gaps(directory, plan)
+            if gaps:
+                raise ValueError(
+                    "Check the organization directory and release plan: " + ", ".join(sorted(gaps))
+                )
     with store(path, create=True, write=True) as db:
         if db.execute("SELECT coalesce(max(version),0) FROM plans").fetchone()[0] >= plan["version"]:
             raise ValueError("Increase the policy version")
         db.execute(
             "INSERT INTO plans VALUES(?,?,?)", (plan["version"], stamp(), json.dumps(plan, sort_keys=True))
         )
+        if organization:
+            db.execute("""CREATE TABLE IF NOT EXISTS directory_requirements(
+                       version INTEGER PRIMARY KEY, installation TEXT NOT NULL)""")
+            db.execute("INSERT INTO directory_requirements VALUES(?,?)", (plan["version"], installation))
 
 
 def history(db, version, name, limit=50):
@@ -195,15 +225,40 @@ def bundles(db, plan):
     }
 
 
-def evaluate(state, path, version, base, head, *, details=False):
+def evaluate(state, path, version, base, head, *, details=False, organization=None):
     """Only the operator can evaluate the full registered domain. Never return individual findings to CI."""
     with store(state) as records, snapshot(path) as db:
         plan = current(records)
         if (version, base, head) != (plan["version"], plan["base"], plan["head"]):
             raise ValueError("Unexpected release")
+        checks = set()
+        if db.execute("SELECT 1 FROM metadata WHERE key='organization_worker'").fetchone():
+            checks.add("unsigned_worker")
+        binding = None
+        if records.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='directory_requirements'"
+        ).fetchone():
+            binding = records.execute(
+                "SELECT installation FROM directory_requirements WHERE version=?", (version,)
+            ).fetchone()
+        if binding and not organization:
+            checks.add("directory_required")
+        if organization:
+            from depvoyage import organization as org
+
+            with org.store(organization) as directory:
+                if binding and org.installation(directory) != binding[0]:
+                    checks.add("directory_mismatch")
+                org.bind(db, directory)
+                checks.update(directory_gaps(directory, plan))
+                for row in org.inventory(directory, db)["repositories"]:
+                    if row["status"] != "indexed" or (
+                        row["job"] and row["job"]["phase"] not in ("indexed", "published")
+                    ):
+                        checks.add("directory_freshness")
         result = change_report.build(db, plan["paths"], manifest(plan))
         pub = result["publication"]
-        gaps = set(result["gaps"])
+        gaps = set(result["gaps"]) | checks
         published = bundles(db, plan)
         pending = []
         registry = []
@@ -251,19 +306,25 @@ def evaluate(state, path, version, base, head, *, details=False):
         )
 
 
-def status(state, path):
+def status(state, path, *, organization=None):
     with store(state) as db:
         plan = current(db)
-    return evaluate(state, path, plan["version"], plan["base"], plan["head"], details=True)
+    return evaluate(
+        state, path, plan["version"], plan["base"], plan["head"], details=True, organization=organization
+    )
 
 
-def review(state, db, allowed, tools, actor, writable, action, args):
+def review(state, db, allowed, tools, actor, writable, action, args, *, owners=None):
     plan = current(state)
     version = plan["version"]
     repos = {k: r for k, r in plan["repositories"].items() if k in allowed}
     if not repos or "impact_summary" not in tools:
         raise PermissionError
     graph.restrict(db, list(repos))
+    if owners is not None:
+        from depvoyage import organization as org
+
+        org.bind(db, owners)
     db.execute("BEGIN")
     engine.require_current_index(db)
     summary = dashboard_views.freshness(db)
@@ -369,6 +430,9 @@ def review(state, db, allowed, tools, actor, writable, action, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument(
+        "--organization", type=Path, help="Require the registered inventory and primary teams"
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("register").add_argument("plan", type=Path)
     commands.add_parser("show")
@@ -384,12 +448,14 @@ def main():
     try:
         if args.command == "register":
             plan = json.loads(json_util.read_artifact(args.plan), object_pairs_hook=json_util.unique)
-            register(args.state, plan)
+            register(args.state, plan, organization=args.organization)
             result = {"registered": plan["version"]}
         elif args.command == "status":
-            result = status(args.state, args.graph)
+            result = status(args.state, args.graph, organization=args.organization)
         elif args.command == "gate":
-            result = evaluate(args.state, args.graph, args.version, args.base, args.head)
+            result = evaluate(
+                args.state, args.graph, args.version, args.base, args.head, organization=args.organization
+            )
         else:
             with store(args.state) as db:
                 result = (

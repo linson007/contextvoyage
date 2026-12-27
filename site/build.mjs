@@ -43,6 +43,7 @@ const groups = {
   },
   "Deploy & operate": {
     "GATEWAY.md": "Shared gateway",
+    ORGANIZATION: "Organization setup",
     ENTERPRISE: "DepVoyage Enterprise",
     IDENTITY: "Identity & access",
     OPERATIONS: "Operations",
@@ -74,8 +75,9 @@ function register(group, key, label) {
 for (const [group, items] of Object.entries(groups))
   for (const [key, label] of Object.entries(items)) register(group, key, label);
 Object.assign(pages.get("architecture/PRODUCTS.md"), {
-  description: "Compare local change review in DepVoyage Teams with shared release readiness, migration tracking and governance in Enterprise.",
+  description: "Compare one team’s local repository map with multi-team ownership, indexing and shared release readiness in Enterprise.",
 });
+pages.get("architecture/ORGANIZATION.md").description = "Onboard teams, assign repositories, index Git projects and trace dependencies in a private or shared DepVoyage installation.";
 pages.get("README.md").description = "Install or upgrade DepVoyage, connect a coding agent, and review changes with the local dashboard, CLI and MCP tools.";
 for (const file of files) {
   if (/^architecture\/[^/]+\.md$/.test(file) && !pages.has(file))
@@ -103,6 +105,7 @@ const catalog = [...pages.values()];
 const search = [];
 // These combinations are checked by the handlers after schema validation.
 const argumentNotes = {
+  dependency_map: "Use links to filter by relationship. Supply an exact focus for a direction or depth beyond one hop. Nodes and unresolved targets are separate sections.",
   impact_summary: "Choose exactly one of node, nodes, path, paths or service. File detail requires nodes grouped by service.",
   review_change: "Supply paths, a requirement or both. Conditions and removal previews require a requirement.",
   plan_business_change: "Use field and new_type together or request a removal. Both operations need a mode that includes native facts.",
@@ -248,11 +251,12 @@ for (const page of catalog) {
 // Reuse the shipped dashboard UI with read-only data from the built-in sample.
 const demo = execFileSync("python3", ["-m", "scripts.dashboard_demo"], { cwd: "..", encoding: "utf8" });
 writeFileSync("dist/commerce.js", "window.commerceData=" + demo + ";");
-for (const name of ["web.css", "web.tasks.js", "web.review.js", "web.js"]) copy("../depvoyage/" + name, name);
+for (const name of ["web.css", "web.tasks.js", "web.review.js", "web.organization.js", "web.js"]) copy("../depvoyage/" + name, name);
 for (const name of ["preview.css", "preview.js"]) copy(name, name);
 const workspace = read("depvoyage/web.html")
   .replace("<head>", `<head><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'">`)
   .replace('src="/web.tasks.js"', `src="web.tasks.js?v=${rev}"`)
+  .replace('src="/web.organization.js"', `src="web.organization.js?v=${rev}"`)
   .replace('src="/web.review.js"', `src="web.review.js?v=${rev}"`)
   .replace('href="/web.css"', `href="web.css?v=${rev}"`)
   .replace('<script defer src="/web.js"></script>', `<link rel="stylesheet" href="preview.css?v=${rev}">
@@ -275,7 +279,7 @@ if (portal.includes("password") || portal.includes("/review/")) throw Error("Une
 output.set("commerce-portal.html", portal);
 const demos = [
   ["dashboard.html", "Teams", "Teams dashboard", "commerce.html", "docs.html#open-the-local-dashboard"],
-  ["enterprise-dashboard.html", "Enterprise", "Enterprise dashboard", "commerce-enterprise.html", "enterprise.html#track-consumer-migrations"],
+  ["enterprise-dashboard.html", "Enterprise", "Enterprise dashboard", "commerce-enterprise.html", "organization.html"],
   ["review-portal.html", "Review portal", "Enterprise review portal", "commerce-portal.html", "enterprise.html#start-the-shared-portal"],
 ];
 for (const [url, label, title, frame, guide] of demos) {
@@ -310,6 +314,10 @@ search.push(
   ["Investigate a warehouse timeout", "Incidents · Commerce demo", "dashboard.html?view=traces"],
   ["Try Team review", "Change review · Commerce demo", "dashboard.html?view=review"],
   ["Compare service connections", "Callers, providers and teams · Commerce demo", "dashboard.html?view=connections"],
+  ["Trace repository dependencies", "Dependency map · Teams dashboard", "dashboard.html?view=map"],
+  ["Explore team ownership", "Teams, repositories and indexing · Enterprise dashboard", "enterprise-dashboard.html?view=directory"],
+  ["Trace cross-team dependencies", "Dependency map · Enterprise dashboard", "enterprise-dashboard.html?view=map"],
+  ["See a team workspace", "Indexed repositories · Teams dashboard", "dashboard.html?view=directory"],
 );
 output.set(comparison.url, layout(common, comparison,
   compare(common, JSON.parse(read("benchmarks/comparison.json")), plans)));

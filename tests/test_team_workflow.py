@@ -89,6 +89,57 @@ class TeamWorkflow(unittest.TestCase):
             config.write_text(json.dumps(dict(repositories=bad, hosts={})))
             self.cli("init", self.shop, "--team-config", config, "--yes", ok=False)
 
+    def test_empty_checkout_has_no_services_or_spurious_links(self):
+        self.repo(self.shop / "empty")
+        self.team()
+        workspace = web.Workspace(self.home, demo=False)
+        (key,) = workspace.repos
+        result = workspace.run("dependency_map", key, args={"section": "nodes"})
+        self.assertEqual(result["nodes"], ["cart", "empty", "orders", "support"])
+        self.assertIn({"name": "empty", "services": 0}, result["items"])
+        self.assertEqual(workspace.run("dependency_map", key, args={"focus": "empty"})["total"], 0)
+
+    def test_edit_workspace_repository_selection(self):
+        self.team()
+        workspace = web.Workspace(self.home, demo=False)
+        path = str(self.shop)
+        choices = workspace.run("team_checkouts", value=path)
+        self.assertEqual(choices["checked"], ["cart", "orders", "support"])
+        self.assertEqual(choices["preserved"], [])
+        selected = dict(only=["orders", "cart"], selection_id=choices["selection_id"])
+        preview = workspace.run("preview_scope", value=path, args=selected)
+        self.assertEqual(preview["repositories"], ["cart", "orders"])
+        key = workspace.run("add", value=path, args=selected)["key"]
+        self.assertEqual(workspace.selection(key)["only"], ["cart", "orders"])
+        self.assertTrue((self.shop / "support/run.py").is_file())
+        with self.assertRaisesRegex(ValueError, "changed"):
+            workspace.run("add", value=path, args=selected)
+        self.assertEqual(workspace.run("dependency_map", key)["total"], 1)
+        self.init(self.shop, "--only", "orders", "--only", ".")
+        choices = workspace.run("team_checkouts", value=path)
+        self.assertEqual(choices["checked"], ["orders"])
+        self.assertEqual(choices["preserved"], ["."])
+        selected["selection_id"] = choices["selection_id"]
+        workspace.run("add", value=path, args=selected)
+        self.assertEqual(workspace.selection(key)["only"], [".", "cart", "orders"])
+        self.assertEqual(
+            workspace.run("dependency_map", key, args={"section": "nodes"})["nodes"], ["cart", "orders"]
+        )
+        choices = workspace.run("team_checkouts", value=path)
+        selected["selection_id"] = choices["selection_id"]
+        self.repo(self.shop / "other")
+        with self.assertRaisesRegex(ValueError, "changed"):
+            workspace.run("add", value=path, args=selected)
+        config = self.root / "team.json"
+        config.write_text(json.dumps(dict(repositories=["orders"], hosts={"orders.local": "orders"})))
+        self.init(self.shop, "--team-config", config)
+        choices = workspace.run("team_checkouts", value=path)
+        selected["selection_id"] = choices["selection_id"]
+        with self.assertRaisesRegex(ValueError, "host"):
+            workspace.run("add", value=path, args=dict(selected, only=["cart"]))
+        workspace.run("add", value=path, args=selected)
+        self.assertEqual(workspace.selection(key)["team_hosts"], {"orders.local": "orders"})
+
     def test_scoped_baseline(self):
         from tests.test_hub import commit
 

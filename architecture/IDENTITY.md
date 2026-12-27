@@ -55,6 +55,12 @@ The supported profile follows [RFC 9068](https://www.rfc-editor.org/rfc/rfc9068.
 
 Only configured public keys are consulted. Obtain the JWKS through your trusted administrative process. Each call reloads the policy. There is no introspection or online revocation check. The default maximum lifetime is 3,600 seconds. Set `max_token_seconds` to a positive integer on the issuer policy to change it. Use `revoked_jti` with an array of token IDs for immediate offline denial. Remove expired IDs during regular policy maintenance. The verifier checks an optional integer `nbf` with no clock tolerance. Keep clocks synchronized. Subject grants accept the same [tool restrictions](../GATEWAY.md#limit-tools-and-check-service-health) as UID grants.
 
+## Link callers to teams
+
+Use the verified pseudonymous `caller_id` from a trusted gateway audit to configure [directory roles](ORGANIZATION.md#control-access-and-delegated-administration). Keep issuer groups and directory assignments separate. `depvoyage:read` is required. The optional `depvoyage:manage` and `depvoyage:admin` scopes only activate explicitly assigned privileges. The `depvoyage:review` scope remains independent.
+
+Before enabling `--enforce-access`, populate explicit access teams for every protected repository. Validate a positive read and a denial on each surface, including environment MCP endpoints. Grants can narrow again when membership changes. Keep a trusted operator recovery path.
+
 ## Grant access by group
 
 List folders for each group instead of each person. A caller receives the union of their groups. An entry under `subjects` replaces the group grants for that person, so an empty list blocks them.

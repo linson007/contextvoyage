@@ -7,7 +7,8 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from tests.test_governance import application
+from tests.test_governance import application, READ
+from tests.test_org_access import directory
 
 
 async def exchange(app, data):
@@ -32,7 +33,11 @@ async def exchange(app, data):
 
 if __name__ == "__main__":
     with TemporaryDirectory() as tmp:
-        app, sign, _ = application(Path(tmp))
-        print(json.dumps({name: sign(name) for name in ("orders", "shipping", "lead")}), flush=True)
+        app, sign, plan = application(Path(tmp))
+        app.organization = Path(tmp) / "org.sqlite"
+        directory(app.organization, plan)
+        tokens = {name: sign(name) for name in ("orders", "shipping", "lead")}
+        tokens["admin"] = sign("lead", READ + " depvoyage:admin")
+        print(json.dumps(tokens), flush=True)
         for line in sys.stdin:
             print(json.dumps(asyncio.run(exchange(app, json.loads(line)))), flush=True)

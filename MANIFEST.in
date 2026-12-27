@@ -4,6 +4,7 @@ include tests/mcp-v1.json
 recursive-include benchmarks *.py *.json *.cjs
 recursive-include architecture *.md *.png
 include scripts/check_dist.py
+include scripts/organization_demo.py
 include demo/orders/OrderController.java
 include demo/orders/application.properties
 include demo/partners/contracts.depvoyage.jsonl

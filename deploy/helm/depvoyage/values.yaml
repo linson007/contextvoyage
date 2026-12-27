@@ -21,6 +21,11 @@ query:
   replicas: 2
   # An existing Secret with issuer.json. See architecture/IDENTITY.md.
   secretName: depvoyage-issuer
+  # One persistent directory on one query replica. Provide an administrator
+  # caller ID in the same Secret under "administrator" for first setup.
+  organization:
+    enabled: false
+    name: Organization
   origin: ""  # https://context.example
   issuer: ""  # https://id.example
   jwksUrl: ""  # Leave empty to use only the keys inside issuer.json.

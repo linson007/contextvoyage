@@ -16,12 +16,14 @@ Start with [a first review](#run-a-first-review). You can [compare saved drafts]
 
 | Start with | When you need to | Setup |
 | --- | --- | --- |
-| [Teams](architecture/SMALL_TEAM.md) | Trace callers, choose tests and share a pull request draft | [Index local checkouts](#quick-start) with the core CLI |
-| [Enterprise](architecture/ENTERPRISE.md) | Verify revisions and collect owner evidence for a declared release plan | [Install the hub extra](architecture/PRODUCTS.md#coordinate-a-release-with-enterprise), configure signed publications and synchronize a query host |
+| [Teams](architecture/SMALL_TEAM.md) | Review one team’s selected repositories, trace callers and choose tests | [Index local checkouts](#quick-start) with the core CLI |
+| [Enterprise](architecture/ENTERPRISE.md) | Onboard multiple teams, connect their repositories and verify shared releases | [Create an organization](architecture/ORGANIZATION.md), then choose managed Git indexing or [signed publications](architecture/PRODUCTS.md#coordinate-a-release-with-enterprise) |
 
 The authenticated Enterprise portal is an optional self-hosted pilot with one active release per instance. The [release gate](architecture/ENTERPRISE.md#enforce-the-release-policy) runs separately in protected CI. See the [Enterprise pilot limits](architecture/PRODUCTS.md#enterprise-pilot-limits).
 
 ### Explore the dashboards
+
+Open the [Teams dependency map](https://linson007.github.io/depvoyage/dashboard.html?view=map) to follow an event between repositories. In the [Enterprise directory](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory), inspect team assignments and publication health. [Run the disposable Commerce pilot](architecture/ORGANIZATION.md#try-the-commerce-pilot) to try setup and indexing locally.
 
 Follow a cancellation from a [developer’s change review](https://linson007.github.io/depvoyage/dashboard.html?view=review) to the [Enterprise release overview](https://linson007.github.io/depvoyage/enterprise-dashboard.html) and the [service owner’s review portal](https://linson007.github.io/depvoyage/review-portal.html). Use the demo switcher to move between them. The three read-only demos use the same fictional Commerce workspace. [Walk through the example](architecture/PRODUCTS.md#follow-one-commerce-release).
 
@@ -218,6 +220,18 @@ In the dashboard, choose **Reindex** beside a repository or **Reindex all** to u
 **Concurrency and storage** You can refresh separate workspaces at the same time. One job at a time updates each workspace, including CLI and dashboard jobs. Watch mode skips a busy cycle. Parsing uses one worker for small scans and up to four for 128 or more files by default. Choose 1–16 workers with `--parallel` on `init` or `refresh`. Allow temporary disk space for the changed source, extracted facts and SQLite journal.
 
 Keep the private dashboard directory on a local disk. Managed indexes use SQLite WAL for concurrent readers. After upgrading, restart old dashboard and watch processes. If a reader blocks the first journal conversion, close it and run `depvoyage refresh` once. Keep the database and SQLite sidecar files together. Long-running readers can delay journal cleanup.
+
+## Map dependencies across repositories
+
+In **Team workspace**, one team shares a graph of selected checkouts. For a new workspace, choose **Manage → Workspaces → Choose repositories** under a trusted parent folder. Use **Team workspace → Edit repositories** to change the selection and review which checkouts will leave the index. Open **Dependency map** and choose a repository, service or team. Arrows run from consumer to provider. Choose **Used by** to see who depends on a change, then follow the file citations. Inspect **Unresolved** for gaps.
+
+```sh
+depvoyage dependency_map --workspace shop --section nodes
+depvoyage dependency_map --workspace shop --focus orders --direction dependents --depth 3
+depvoyage dependency_map --workspace shop --level team --kind event
+```
+
+For an [Enterprise pilot with local Git checkouts](architecture/ORGANIZATION.md#start-with-existing-git-checkouts), run `depvoyage web --organization org.sqlite --checkout-root ~/shop --worker-seconds 15` in a private operator directory. Onboard teams first. Register each repository once, including its primary team, contributors and any monorepo path assignments. [Configure a Git worker](architecture/ORGANIZATION.md#index-and-refresh-repositories) or [connect a synchronized hub graph](architecture/ORGANIZATION.md#connect-a-shared-graph) before expecting facts. Read [access and deployment limits](architecture/ORGANIZATION.md#control-access-and-delegated-administration) before serving an organization to others.
 
 ## Review files before changing them
 
@@ -422,7 +436,7 @@ Find in files searches the retained snapshot. Refresh the workspace after editin
 
 **Combined result** The agent sees 19 relationships supported by 26 citations. The warehouse rule blocks a partial release. Three carrier endpoints still need confirmation. These are results for the [fictional five-repository lab](architecture/PROVIDERS.md#what-changes-with-each-input).
 
-DepVoyage also runs independently. The native engine indexes local sources in SQLite and exposes 41 read-only MCP tools. No LLM or hosted database is required. For many teams and repositories, see the [shared service graph](architecture/ENTERPRISE.md).
+DepVoyage also runs independently. The native engine indexes local sources in SQLite and exposes 42 read-only MCP tools. No LLM or hosted database is required. For many teams and repositories, see the [shared service graph](architecture/ENTERPRISE.md).
 
 **Status** Stable local review workflow in 1.x. Shared deployments remain a pilot. DepVoyage finds candidate relationships. Review the cited evidence before treating a dependency as real.
 
@@ -655,6 +669,7 @@ The table covers the full source registry. The [generated MCP reference](https:/
 | `check_policy` | requirement, optional conditions | Evaluate visible native declarations |
 | `simulate_proposal` | operation, node, replacement unless removing a node | Inspect [current exposure and simulation limits](architecture/CONTEXT.md#proposal-limits) |
 | `review_change` | paths or requirement, optional analysis_mode, conditions and remove (the latter two require a requirement) | One indexed review with [owners, callers, suggested tests and policy checks](architecture/CONTEXT.md#review-changed-files-with-an-agent) |
+| `dependency_map` | optional level, section, focus, direction, depth, kind, offset, limit, expected_generation | [Trace repository, team or service dependencies](architecture/ORGANIZATION.md#trace-dependencies) with contract citations, visible nodes and unresolved targets |
 | `impact_summary` | node, nodes, path, paths or service, optional depth, group_by, offset, limit, expected_generation and detail (files for nodes grouped by service) | [Total affected services and teams](architecture/ENTERPRISE.md#ask-who-is-affected) by service depth, with evidence, paging and visible client target names absent from the index |
 | `list_services` | optional query, offset, limit and expected_generation | Services with their folders, hosts and owners |
 | `package_usage` | package, optional offset, limit and expected_generation | Repositories that depend on a package and the versions they request |

@@ -19,6 +19,9 @@ def check(directory):
         files = {name.partition("/")[2] for name in archive.getnames()}
         for name in (
             "setup.md",
+            "scripts/organization_demo.py",
+            "architecture/ORGANIZATION.md",
+            "architecture/dependency-map.png",
             "tests/__init__.py",
             "tests/support.py",
             "tests/mcp-v1.json",
@@ -78,7 +81,7 @@ from importlib.resources import files
 from importlib.metadata import version
 import depvoyage
 assert depvoyage.__version__ == version('depvoyage')
-for asset in ('web.html', 'web.css', 'web.js', 'web.review.js', 'web.tasks.js', 'web.portal.js', 'web.portal.html', 'sample.jsonl', 'sample.incident.jsonl', 'dashboard.html', 'compiler/analyze.cjs', 'compiler/AnalyzeJava.java',
+for asset in ('web.html', 'web.css', 'web.js', 'web.review.js', 'web.organization.js', 'web.directory.html', 'web.directory.js', 'web.tasks.js', 'web.portal.js', 'web.portal.html', 'sample.jsonl', 'sample.incident.jsonl', 'dashboard.html', 'compiler/analyze.cjs', 'compiler/AnalyzeJava.java',
               'compiler/analyze_go.go', 'compiler/package-lock.json', 'compiler/package.json'):
     assert files('depvoyage').joinpath(asset).is_file(), asset
 """,
@@ -95,6 +98,11 @@ for asset in ('web.html', 'web.css', 'web.js', 'web.review.js', 'web.tasks.js', 
         for cmd in commands:
             run(cmd, "--help")
         run("python", "-I", "-m", "depvoyage.providers", "--help")
+        org = ["depvoyage", "org", "--state", "directory.sqlite"]
+        run(*org, "init", "Commerce")
+        run(*org, "team", "shop", "Shop")
+        run(*org, "repo", "orders", "--primary", "shop")
+        assert json.loads(run(*org, "show"))["counts"]["registered"] == 1
         fixture = root / "example"
         shutil.copytree(Path(__file__).resolve().parents[1] / "example", fixture)
         run("depvoyage", "init", "example", "--home", "state", "--yes", "--client", "codex")
@@ -106,6 +114,10 @@ for asset in ('web.html', 'web.css', 'web.js', 'web.review.js', 'web.tasks.js', 
             result = json.loads(run("depvoyage", "--db", "check.sqlite", "index", "example"))
             if result["errors"] or result["reindexed"] != expected:
                 raise ValueError(result)
+        overview = json.loads(
+            run("depvoyage", "--db", "check.sqlite", "--organization", "directory.sqlite", "dependency_map")
+        )
+        assert overview["counts"]["repositories"] >= 2
         result = run(
             "depvoyage-pr", "check.sqlite", "check.sqlite", "--graph", "check.sqlite", "--junit", "gate.xml"
         )

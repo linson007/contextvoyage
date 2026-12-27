@@ -565,11 +565,23 @@ def register(actions):
             )
             cmd.add_argument("--watch", action="store_true", help="Refresh every 60 seconds until Ctrl+C")
         if name == "web":
+            organization_options(cmd)
             cmd.add_argument("--review-state", type=Path, help="Inspect a registered release with --graph")
             cmd.add_argument("--graph", type=Path, help="Open a local hub graph or replica read-only")
             cmd.add_argument("--port", type=int, default=8765)
             cmd.add_argument("--no-browser", action="store_true")
         cmd.set_defaults(project_command=True)
+
+
+def organization_options(parser):
+    from depvoyage import org_providers
+
+    parser.add_argument("--organization", type=Path, help="Create or open a private Enterprise directory")
+    org_providers.options(parser)
+    parser.add_argument("--worker-seconds", type=int, help="Run the Git worker at this polling interval")
+    parser.add_argument(
+        "--allow-local", action="store_true", help="Permit approved file URLs for a local pilot"
+    )
 
 
 INSTRUCTIONS = {
@@ -615,7 +627,7 @@ Obtain permission before refreshing an index or sharing any draft.""")
     if args.action == "init" and args.client and "none" in args.client and len(args.client) > 1:
         raise ValueError("Use --client none on its own.")
     workspace = web.Workspace(args.home, demo=False)
-    if args.action == "web" and args.graph:
+    if args.action == "web" and (args.graph or args.organization):
         return web.start(args)
     if args.action == "workspaces":
         if not workspace.repos:

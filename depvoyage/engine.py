@@ -1023,6 +1023,12 @@ def main():
     parser = argparse.ArgumentParser(prog="depvoyage", description=__doc__)
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--db", type=Path)
+    parser.add_argument(
+        "--organization",
+        dest="directory",
+        type=Path,
+        help="Overlay a trusted organization directory on graph reads",
+    )
     parser.add_argument("--views", type=Path, help="Trusted local snapshot catalog")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--view", help="Named revision set for a read or stdio session")
@@ -1031,9 +1037,10 @@ def main():
         "--allow", action="append", help="Restrict reads to a top-level directory (repeatable)"
     )
     actions = parser.add_subparsers(required=True, dest="action")
-    from depvoyage import onboarding
+    from depvoyage import onboarding, org_cli
 
     onboarding.register(actions)
+    org_cli.register(actions)
     for name, description in (
         ("team-review", "Draft a private change review from indexed files"),
         ("enterprise-review", "Compare a synchronized graph with expected repository revisions"),
@@ -1120,6 +1127,22 @@ def main():
     args = parser.parse_args()
     from depvoyage import views
 
+    if args.directory and (args.action in ("index", "org") or getattr(args, "project_command", False)):
+        parser.error("Use --organization before graph queries, or after web to administer a directory")
+    if args.action == "org":
+        if args.db or args.views or args.view or args.trace_service or args.allow:
+            parser.error("Use org --state and, optionally, --graph for a trusted query host")
+        try:
+            result = org_cli.run(args)
+            if result is not None:
+                print(json.dumps(result, indent=2))
+            return
+        except (ValueError, OSError, sqlite3.Error, KeyError, TypeError, RecursionError) as exc:
+            parser.error(str(exc))
+    if args.directory and not args.db and not args.views and not args.workspace:
+        from depvoyage.organization import graph_path
+
+        args.db = graph_path(args.directory)
     if args.action != "index" and not getattr(args, "project_command", False):
         selector = vars(args).pop("workspace")
         home = vars(args).pop("home")
@@ -1212,6 +1235,13 @@ def main():
             except (ValueError, sqlite3.Error) as exc:
                 parser.error(str(exc))
             graph.restrict(db, args.allow)
+            if args.directory:
+                from depvoyage import organization
+
+                try:
+                    organization.attach(db, args.directory)
+                except (ValueError, OSError, sqlite3.Error) as exc:
+                    parser.error(str(exc))
             if pins is not None:
                 db.execute("BEGIN")
                 try:
@@ -1251,6 +1281,8 @@ def main():
                     try:
                         request = None
                         request = json.loads(line)
+                        if args.directory:
+                            organization.attach(db, args.directory)
                         reply = dispatch(db, request, compact=args.compact, review_tools=args.review_tools)
                     except (json.JSONDecodeError, RecursionError):
                         reply = {
@@ -1277,7 +1309,7 @@ def main():
             if args.action == "review_change" and not kwargs.get("paths"):
                 kwargs.pop("paths", None)
             del kwargs["views"], kwargs["view"], kwargs["trace_service"]
-            del kwargs["db"], kwargs["action"], kwargs["allow"]
+            del kwargs["db"], kwargs["action"], kwargs["allow"], kwargs["directory"]
             try:
                 result = graph.run(db, "analyze_impact" if args.action == "query" else args.action, **kwargs)
             except ValueError as exc:

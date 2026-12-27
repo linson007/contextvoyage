@@ -3,11 +3,12 @@
 import json
 import sqlite3
 from contextlib import closing
+from datetime import datetime
 from itertools import permutations
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import dashboard_catalog, dashboard_search
+from depvoyage import dashboard_catalog, dashboard_search, graph, organization
 from depvoyage.change_report import markdown
 from depvoyage.web import Workspace
 
@@ -163,6 +164,14 @@ def snapshot(home):
     }
     sections = ("services", "files", "architecture", "folders", "guide")
     data = {
+        "dependencies": {
+            level: {
+                section: read("dependency_map", level=level, section=section)
+                for section in ("nodes", "links")
+            }
+            for level in ("team", "repository", "service")
+        },
+        "unresolved": read("dependency_map", section="unresolved"),
         "summary": summary,
         "runtime": read(
             "reconcile",
@@ -213,6 +222,41 @@ def snapshot(home):
         ],
     }
     data["release"] = release_sample(data)
+    # Mirror the synthetic staging publication metadata without exporting any admin identities.
+    published = data["release"]["freshness"]
+    with organization.store(home / "commerce-directory.sqlite", create=True, write=True) as records:
+        names = [r["name"] for r in published["repositories"]]
+        organization.mutate(records, "configure", dict(name="Commerce"))
+        organization.mutate(
+            records, "teams", {"teams": [dict(id="shop/" + n, name=n.title()) for n in names]}
+        )
+        organization.mutate(
+            records, "repositories", {"repositories": [dict(name=n, primary="shop/" + n) for n in names]}
+        )
+        directory = organization.inventory(records, admin=False)
+        for row in directory["repositories"]:
+            publication = next(r for r in published["repositories"] if r["name"] == row["name"])
+            row.update(
+                status=publication["status"],
+                revision=publication["revision"],
+                target=publication["target"],
+                checked=int(
+                    datetime.fromisoformat(publication["published"].replace("Z", "+00:00")).timestamp()
+                ),
+            )
+        directory["counts"].update(indexed=len(names), stale=1, missing=0)
+        data["directory"] = directory
+        # Apply the same owner fallbacks as the private organization dashboard.
+        # Even the unlinked partner rules have an assigned team in Enterprise.
+        with closing(sqlite3.connect((home / "demo.sqlite").as_uri() + "?mode=ro", uri=True)) as db:
+            organization.bind(db, records)
+            data["organization_dependencies"] = {
+                level: {
+                    section: graph.run(db, "dependency_map", level=level, section=section)
+                    for section in ("nodes", "links")
+                }
+                for level in ("team", "repository", "service")
+            }
     return data
 
 

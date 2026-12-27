@@ -172,6 +172,7 @@ def authorized(
     resource=None,
     issuer=None,
     environment=None,
+    organization=None,
 ):
     started = time.monotonic()
     principal = {"environment": environment} if environment else {}
@@ -201,6 +202,10 @@ def authorized(
             allowed = validated(subject if allowed is None else narrow(allowed, subject))
         elif token is not None or resource is not None:
             raise PermissionError("Federation is disabled")
+        if organization:
+            from depvoyage import organization as directory
+
+            allowed, records = directory.authorize(organization, principal.get("caller_id"), allowed)
         if request.get("method") == "tools/call" and request.get("params", {}).get("name") not in tools:
             raise PermissionError("Tool unavailable")
     except Exception:
@@ -213,6 +218,8 @@ def authorized(
                 db.set_progress_handler(lambda: time.monotonic() - started > 20, 10000)
                 engine.require_current_index(db)
                 graph.restrict(db, allowed)
+                if organization:
+                    directory.bind(db, records)
                 response = engine.dispatch(db, request)
                 if request.get("method") == "tools/list" and response and "result" in response:
                     response["result"]["tools"] = [t for t in graph.TOOLS if t["name"] in tools]
@@ -290,7 +297,14 @@ class Handler(socketserver.StreamRequestHandler):
         else:
             try:
                 with self.server.workers:
-                    response = authorized(*self.server.paths, uid, request, self.server.federation, token)
+                    response = authorized(
+                        *self.server.paths,
+                        uid,
+                        request,
+                        self.server.federation,
+                        token,
+                        organization=self.server.organization,
+                    )
             except OSError:
                 response = failure(request, "Peer identity unavailable")
             if "id" not in request:
@@ -303,7 +317,8 @@ class Gateway(socketserver.ThreadingUnixStreamServer):
     daemon_threads = True
     request_queue_size = 1024
 
-    def __init__(self, address, db, policy, log, federation=None, *, workers=16):
+    def __init__(self, address, db, policy, log, federation=None, *, workers=16, organization=None):
+        self.organization = organization
         self.federation = federation
         if federation is not None:
             check_file(federation.stat())
@@ -387,6 +402,9 @@ def main():
     serve.add_argument("--policy", type=Path, required=True)
     serve.add_argument("--audit", type=Path, required=True)
     serve.add_argument("--issuer-policy", type=Path, help="Require access tokens from this issuer policy")
+    serve.add_argument(
+        "--organization", type=Path, help="Use directory ownership and optional team access limits"
+    )
     serve.add_argument("--metrics-port", type=int, help="Expose Prometheus metrics on this loopback port")
     client = commands.add_parser("relay")
     client.add_argument("--socket", type=Path, required=True)
@@ -407,7 +425,13 @@ def main():
     if args.metrics_port:
         metrics.serve(args.db.resolve(), args.metrics_port)
     with Gateway(
-        args.socket, args.db, args.policy, args.audit, args.issuer_policy, workers=args.workers
+        args.socket,
+        args.db,
+        args.policy,
+        args.audit,
+        args.issuer_policy,
+        workers=args.workers,
+        organization=args.organization,
     ) as server:
         try:
             server.serve_forever()

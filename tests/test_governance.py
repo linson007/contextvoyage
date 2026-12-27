@@ -133,7 +133,7 @@ def application(home):
     return app, sign, plan
 
 
-def request(app, token, method="registry", params=None, origin=ORIGIN):
+def request(app, token, method="registry", params=None, origin=ORIGIN, path="/review/api"):
     frames = []
 
     async def receive():
@@ -151,7 +151,7 @@ def request(app, token, method="registry", params=None, origin=ORIGIN):
         (b"content-type", b"application/json"),
         (b"authorization", b"Bearer " + token.encode()),
     ]
-    asyncio.run(app(dict(type="http", method="POST", path="/review/api", headers=headers), receive, send))
+    asyncio.run(app(dict(type="http", method="POST", path=path, headers=headers), receive, send))
     return frames[0]["status"], json.loads(frames[1]["body"] or b"{}")
 
 

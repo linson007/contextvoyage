@@ -180,6 +180,9 @@ class Catalog:
     def __init__(self, db):
         checkout = db.execute("SELECT value FROM metadata WHERE key='root_checkout'").fetchone()
         self.checkout = checkout[0] if checkout else ""
+        self.directory = {}
+        if db.execute("SELECT 1 FROM sqlite_temp_master WHERE name='org_owners'").fetchone():
+            self.directory = {p: json.loads(v) for p, v in db.execute("SELECT path,owners FROM org_owners")}
         self.declared = []
         self.defaults = {}
         self.applications = {}
@@ -313,6 +316,13 @@ class Catalog:
 
     def owners(self, path, sites=None):
         """Return owners with the kind of record that named them."""
+        if self.directory:
+            # Explicit operator path assignments override repository-provided names.
+            current = path.rstrip("/")
+            while "/" in current:
+                if current in self.directory:
+                    return self.directory[current], "organization_path"
+                current = current.rpartition("/")[0]
         row = self.entry(path)
         if row and row.get("owner"):
             if sites is not None:
@@ -338,6 +348,8 @@ class Catalog:
                 if sites is not None:
                     sites.extend(self.owner_sites["svc_defaults", folder])
                 return [owner], "registry"
+        if "/" in path and (owners := self.directory.get(path.partition("/")[0])):
+            return owners, "organization"
         return [], None
 
     def claims(self, aliases=None):

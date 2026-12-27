@@ -1,4 +1,7 @@
 {{- $name := include "depvoyage.name" . -}}
+{{- if and .Values.query.organization.enabled (ne (int .Values.query.replicas) 1) -}}
+{{- fail "Set query.replicas=1 for the persistent organization directory" -}}
+{{- end -}}
 {{- $source := ternary " --source" "" .Values.query.source -}}
 {{- $keys := "" -}}
 {{- if .Values.query.jwksUrl -}}{{- $keys = printf " --url '%s'" .Values.query.jwksUrl -}}{{- end -}}
@@ -30,6 +33,15 @@ spec:
             # A volume driver can widen modes when it applies the group. Narrow them again.
             - umask 077; mkdir -p /state/private && chmod -R go-rwx /state/private
               && python -m depvoyage.jwks --source /secrets/issuer.json --policy /state/private/issuer.json{{ $keys }}
+              {{- if .Values.query.organization.enabled }}
+              && (test -e /state/private/organization.sqlite ||
+              python -m depvoyage org --state /state/private/organization.sqlite
+              init "$ORGANIZATION_NAME" --administrator "$(cat /secrets/administrator)")
+              && python -m depvoyage org --state /state/private/organization.sqlite show >/dev/null
+          env:
+            - name: ORGANIZATION_NAME
+              value: {{ required "Set query.organization.name" .Values.query.organization.name | quote }}
+              {{- end }}
           volumeMounts: &settings
             - {name: secrets, mountPath: /secrets, readOnly: true}
             - {name: state, mountPath: /state}
@@ -55,6 +67,9 @@ spec:
             - depvoyage.http_gateway
             - --token-grants-only
             - --db=/state/private/graph.sqlite
+            {{- if .Values.query.organization.enabled }}
+            - --organization=/state/private/organization.sqlite
+            {{- end }}
             - --audit=/state/private/requests.audit.jsonl
             - --federation=/state/private/issuer.json
             - --origin={{ required "Set query.origin" .Values.query.origin }}

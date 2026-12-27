@@ -1,8 +1,8 @@
 # One service graph for many teams
 
-**DepVoyage Enterprise** is free, self-hosted and [MIT-licensed](../LICENSE). Platform operators run the shared graph and service owners review releases. [Compare deployments](PRODUCTS.md), review the [Enterprise pilot limits](PRODUCTS.md#enterprise-pilot-limits) or [start with local Team reviews](SMALL_TEAM.md). For a first deployment, [configure publishers](#publish-from-each-repository), [run the hub](#run-the-shared-service) and [check revisions](#check-expected-revisions) before enabling the optional [review portal](#start-the-shared-portal).
+**DepVoyage Enterprise** is free, self-hosted and [MIT-licensed](../LICENSE). Platform operators run the shared graph and service owners review releases. [Compare deployments](PRODUCTS.md), review the [Enterprise pilot limits](PRODUCTS.md#enterprise-pilot-limits) or [start with local Team reviews](SMALL_TEAM.md). For a first deployment, [onboard teams and repositories](ORGANIZATION.md) and choose between managed Git and signed CI. For the shared service, [configure publishers](#publish-from-each-repository), [run the hub](#run-the-shared-service) and [check revisions](#check-expected-revisions) before enabling the optional [review portal](#start-the-shared-portal).
 
-Each repository publishes its own dependency facts after a merge. A central store keeps the latest good copy of each one. Query hosts combine them into a graph that agents, people and pull requests can ask who is affected by a change.
+With signed CI, each repository publishes its own dependency facts after a merge. A central store keeps the latest good copy of each one. Query hosts combine them into a graph that agents, people and pull requests can ask who is affected by a change.
 
 ```mermaid
 flowchart LR
@@ -16,6 +16,8 @@ flowchart LR
 ```
 
 Query hosts answer from a local copy, so they keep working while the store is down. If one repository sends unusable facts, the others still update.
+
+The [organization directory](ORGANIZATION.md#connect-a-shared-graph) reconciles the expected inventory with actual publications on one query host. Define primary owners, contributors and path overrides separately from repository read grants. Use [Dependency map](ORGANIZATION.md#trace-dependencies) to trace callers and providers by repository, service or team. For the single-host pilot, a managed Git worker can maintain a dedicated local graph without the ingest service.
 
 ## Start with a pilot
 
@@ -163,6 +165,8 @@ helm install depvoyage deploy/helm/depvoyage \
   --set query.origin=https://context.example --set query.issuer=https://id.example
 ```
 
+To bootstrap a persistent organization directory, [enable the single-replica Helm option](ORGANIZATION.md#deploy-the-directory-with-helm). The default chart leaves it disabled.
+
 Create three Secrets beforehand. Their names are in [values.yaml](../deploy/helm/depvoyage/values.yaml).
 
 | Secret | Contents |
@@ -306,6 +310,8 @@ Choose **Save notes** and **Download Markdown** separately. Rerunning or leaving
 Use this workflow for a controlled pilot on one query host. The private dashboard and its **Enterprise review** notes remain local. The optional portal at `/review` uses the HTTP gateway and stores shared decisions separately. The gateway reads one synchronized graph and one local governance database. Multiple independent replicas do not share review history.
 
 ### Register a release
+
+To require an exact inventory and matching primary teams, [bind this release to the organization directory](ORGANIZATION.md#bind-a-release-to-the-directory) at registration. Include the same `--organization` flag before `status` and `gate`. Missing or mismatched directories hold a bound release.
 
 Use the trusted operator account on the query host. Keep the release plan, state, graph, issuer policy and audit outside checkouts in a service-owned directory with mode 0700. Run `umask 077`. Obtain the complete repository inventory, change paths, full base and head commits and expected consumer revisions from the release owner. The proposed head must be published on the graph being checked. Use an isolated candidate graph for pre-merge pilots. A normal default branch graph can still be at the base.
 

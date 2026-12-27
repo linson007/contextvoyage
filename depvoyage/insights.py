@@ -190,8 +190,10 @@ PROVIDERS = {
     "grpc_go_handler",
     "go_http_handler",
     "publishes",
+    "declared_publish",
     "defines_table",
     "writes_table",
+    "declared_write",
     "provided_by",
     "resolves_field",
     "defined_in",
@@ -202,7 +204,9 @@ CONSUMERS = {
     "webclient_calls",
     "grpc_calls",
     "consumes",
+    "declared_consume",
     "reads_table",
+    "declared_read",
     "depends_on",
     "uses_operation",
     "uses_symbol",
@@ -218,17 +222,59 @@ def endpoints(db, catalog, group=None, evidence=None):
     ):
         if path.startswith("@") or dst.startswith("unresolved:"):
             continue
+        # A central manifest can describe a different repository. Only use a
+        # declaration as a local endpoint if its service matches the source.
+        if rel.startswith("declared_") and src != "service:" + catalog.service(path):
+            continue
         owner = group(path) if group else catalog.root(path)
         if rel in CONSUMERS:
             contract = dst
             consumers[dst][owner] = catalog.service(path)
         else:
-            contract = dst if rel in ("publishes", "defines_table", "writes_table", "resolves_field") else src
+            contract = (
+                dst
+                if rel
+                in (
+                    "publishes",
+                    "declared_publish",
+                    "defines_table",
+                    "writes_table",
+                    "declared_write",
+                    "resolves_field",
+                )
+                else src
+            )
             providers[contract][owner] = catalog.service(path)
 
         if evidence is not None:
             evidence.setdefault((owner, contract), []).append(dict(path=path, line=line, relation=rel))
     return providers, consumers
+
+
+def code_links(db, paths):
+    # Collapse repeated references before joining. A busy caller can reference
+    # the same symbol hundreds of times, but only one file pair is needed.
+    for source, target, line in db.execute("""
+        WITH callers AS (
+            SELECT path,symbol,min(line) AS line FROM bindings
+            WHERE role IN ('py_calls','py_receiver','imports_symbol') GROUP BY path,symbol
+        ), definitions AS (
+            SELECT DISTINCT path,symbol,role='package_definition' AS package FROM bindings
+            WHERE role IN ('definition','alias_definition','package_definition')
+        )
+        SELECT DISTINCT c.path,d.path,c.line FROM callers c JOIN definitions d ON d.symbol=c.symbol
+        WHERE c.path!=d.path AND (NOT d.package OR
+        substr(d.path,1,instr(d.path,'/'))!=substr(c.path,1,instr(c.path,'/'))) ORDER BY 1,2"""):
+        if source in paths and target in paths:
+            yield source, target, line
+    for path, dst, line in db.execute("""SELECT path,dst,min(line) FROM edges WHERE
+        rel IN ('java_calls','go_calls','ts_calls','calls') GROUP BY path,dst ORDER BY path,dst"""):
+        target = dst.partition(":")[2]
+        while path in paths and "." in target:
+            target = target.rpartition(".")[0]
+            if target in paths:
+                yield path, target, line
+                break
 
 
 def architecture(db, section, query, offset, limit, *, expanded=False):
@@ -299,29 +345,8 @@ def architecture(db, section, query, offset, limit, *, expanded=False):
                 for b in providers[contract]:
                     link(a, b, contract)
 
-    # Collapse repeated references before joining. A busy caller can reference
-    # the same symbol hundreds of times, but only one file pair is needed.
-    for source, target, line in db.execute("""
-        WITH callers AS (
-            SELECT path,symbol,min(line) AS line FROM bindings
-            WHERE role IN ('py_calls','py_receiver','imports_symbol') GROUP BY path,symbol
-        ), definitions AS (
-            SELECT DISTINCT path,symbol,role='package_definition' AS package FROM bindings
-            WHERE role IN ('definition','alias_definition','package_definition')
-        )
-        SELECT DISTINCT c.path,d.path,c.line FROM callers c JOIN definitions d ON d.symbol=c.symbol
-        WHERE c.path!=d.path AND (NOT d.package OR
-        substr(d.path,1,instr(d.path,'/'))!=substr(c.path,1,instr(c.path,'/'))) ORDER BY 1,2"""):
-        if source in paths and target in paths:
-            link(unit(source), unit(target), source + " → " + target, source, line)
-    for path, dst, line in db.execute("""SELECT path,dst,min(line) FROM edges WHERE
-        rel IN ('java_calls','go_calls','ts_calls','calls') GROUP BY path,dst ORDER BY path,dst"""):
-        target = dst.partition(":")[2]
-        while path in paths and "." in target:
-            target = target.rpartition(".")[0]
-            if target in paths:
-                link(unit(path), unit(target), path + " → " + target, path, line)
-                break
+    for source, target, line in code_links(db, paths):
+        link(unit(source), unit(target), source + " → " + target, source, line)
     for p, rel, dst, line in db.execute("""SELECT path,rel,dst,line FROM edges WHERE rel IN
         ('handles','consumes','publishes','declares_rpc','defines_operation','reads_table','writes_table')
         ORDER BY path,line,dst"""):

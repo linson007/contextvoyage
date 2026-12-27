@@ -48,13 +48,24 @@ class Application:
     """The service UID grant is a ceiling. Each token narrows it per request."""
 
     def __init__(
-        self, db, policy, audit, federation, origin, issuer, environments=None, *, review_state=None
+        self,
+        db,
+        policy,
+        audit,
+        federation,
+        origin,
+        issuer,
+        environments=None,
+        *,
+        review_state=None,
+        organization=None,
     ):
         if not re.fullmatch(r"https://[a-zA-Z0-9.-]+(?::[0-9]+)?", origin):
             raise ValueError("Use an HTTPS origin with no trailing slash")
         if urlsplit(issuer).scheme != "https" or not urlsplit(issuer).hostname:
             raise ValueError("Expected HTTPS issuer")
         self.review_state = review_state
+        self.organization = organization
         self.host = urlsplit(origin).netloc.lower()
         self.origin = origin
         self.resource = origin + "/mcp"
@@ -128,12 +139,13 @@ class Application:
                     "bearer_methods_supported": ["header"],
                 },
             )
-        if self.review_state and path.startswith("/review"):
+        directory = self.organization and path.startswith("/organization")
+        if directory or (self.review_state and path.startswith("/review")):
             from depvoyage import portal
 
             if method == "GET" and path in portal.ASSETS:
                 return await portal.asset(send, path)
-            if path != "/review/api" or method != "POST":
+            if path != ("/organization/api" if directory else "/review/api") or method != "POST":
                 return await reject(404)
             if headers.get("origin") != self.origin:
                 return await reject(403)
@@ -145,7 +157,11 @@ class Application:
                 return await reject(400)
             scheme, _, token = headers.get("authorization", "").partition(" ")
             status, result = await asyncio.to_thread(
-                portal.handle, self, token if scheme.lower() == "bearer" else None, call
+                portal.handle,
+                self,
+                token if scheme.lower() == "bearer" else None,
+                call,
+                directory=bool(directory),
             )
             return await respond(send, status, result)
         health = path == "/health" and method == "GET"
@@ -182,6 +198,7 @@ class Application:
             resource=self.resource,
             issuer=self.issuer,
             environment=environment,
+            organization=self.organization,
         )
         if reply is None:
             return await respond(send, 202)
@@ -220,6 +237,9 @@ def main():
     )
     parser.add_argument("--origin", required=True)
     parser.add_argument("--issuer", required=True)
+    parser.add_argument(
+        "--organization", type=Path, help="Enable the organization portal and directory access controls"
+    )
     parser.add_argument("--port", default=8177, type=int)
     parser.add_argument("--host", default="127.0.0.1", help="Bind address. Keep TLS and rate limits in front")
     parser.add_argument("--concurrency", default=32, type=int, choices=range(1, 257), metavar="1-256")
@@ -252,6 +272,7 @@ def main():
         args.issuer,
         environments,
         review_state=args.review_state,
+        organization=args.organization,
     )
     if args.metrics_port:
         metrics.serve(args.db.resolve(), args.metrics_port, args.metrics_host)

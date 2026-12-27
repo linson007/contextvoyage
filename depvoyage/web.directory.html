@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DepVoyage Enterprise · Organization</title>
+  <link rel="stylesheet" href="/organization/style.css">
+  <script defer src="/organization/organization.js"></script>
+  <script defer src="/organization/app.js"></script>
+</head>
+<body class="portal">
+  <header><strong>DepVoyage Enterprise</strong><button id="logout" hidden>Sign out</button></header>
+  <main id="content" class="dir-portal">
+    <h1>Teams &amp; repositories</h1>
+    <p id="message" role="alert"></p>
+    <form id="login" class="panel">
+      <h2>Open the organization directory</h2>
+      <p>Use a short-lived gateway token. This view includes only your whole-repository grants.</p>
+      <label for="token">Access token</label>
+      <div class="row"><input id="token" required type="password" autocomplete="off" maxlength="16384"><button class="primary">Sign in</button></div>
+    </form>
+    <div id="directory"></div>
+    <dialog><button id="close">Close</button><div id="details"></div></dialog>
+  </main>
+</body>
+</html>

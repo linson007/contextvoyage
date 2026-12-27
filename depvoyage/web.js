@@ -24,6 +24,8 @@ const esc = (v) =>
   );
 const pages = {
   home: ["Overview", "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
+  directory: ["Team workspace", "M9 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8M2 21v-2a6 6 0 0 1 6-5h2a6 6 0 0 1 6 5v2M16 4a4 4 0 0 1 0 8M17 14a6 6 0 0 1 5 6"],
+  map: ["Dependency map", "M3 9h6v6H3zM15 3h6v6h-6zM15 15h6v6h-6zM9 12h3M12 6v12M12 6h3M12 18h3"],
   health: ["Repository health", "M3 12h5l3-8 4 16 3-8h4"],
   symbols: ["Symbols", "M8 5l-6 7 6 7m8-14 6 7-6 7M14 3l-4 18"],
   architecture: ["Architecture", "M3 4h6v6H3zM15 4h6v6h-6zM9 15h6v6H9zM6 10v2h12v-2M12 12v3"],
@@ -395,7 +397,7 @@ function overview(result, service) {
     (info.attention ? attention() : "") + '<div class="metrics">' +
     cards + '</div><p>Contract evidence · ' + (contracts || "None found. Check code references and file coverage.") +
     '</p><div class="grid">' +
-    panel("Dependency map", graph(result.items,false,result.total) +
+    panel("Graph preview", graph(result.items,false,result.total) +
       "<p>Preview prioritizes HTTP and messaging links from the first 200 matches.</p>",
       '<div class="actions"><label class="map-choice">'+choices("service","All services",result.services,{service})+
       '</label><button class="link" data-map="'+esc(service)+'">Explore graph →</button></div>') +
@@ -465,7 +467,7 @@ async function watchJob(id, openAfter = null, startArgs = null) {
         if (job.state !== "completed") throw Error(job.phase || "Refresh status unavailable.");
         if (openAfter === serial) await select(id);
         else if (page === "repos") await render(page);
-        else if (key===id && ["home","files","health","links","symbols","architecture","packages","services"].includes(page))
+        else if (key===id && ["home","directory","map","files","health","links","symbols","architecture","packages","services"].includes(page))
           await render(page,currentFilter,currentOffset,currentDetail);
         else if (key===id) $(".coverage")?.insertAdjacentHTML("afterend",note("Refresh finished. Reopen this view to load the new snapshot."));
         return true;
@@ -542,9 +544,10 @@ function workspaces() {
     panel(
       "Add a local workspace",
       "<p>Enter a project folder or the parent of several checkouts for cross-repository analysis. Indexing stores searchable source and excerpts privately on this computer. Only add trusted folders.</p>" +
-        "<p>Git only includes the checkout itself or the immediate Git checkouts under a parent. Full refreshes discover new checkouts. For a fixed selection use <code>depvoyage init --only</code>.</p>" +
+        "<p>Each workspace starts with one team. Select Git checkouts only to discover new repositories on full refreshes. Choose repositories saves a fixed list.</p>" +
         form("add", prompt("path", "~/projects/my-service") +
-          '<select name="scope" aria-label="Index scope"><option value="saved">Saved scope or all supported files</option><option value="git">Git checkouts only</option></select>', "Add & index"),
+          '<select name="scope" aria-label="Index scope"><option value="saved">Saved scope or all supported files</option><option value="git">Git checkouts only</option><option value="pick">Choose repositories</option></select>', "Add & index") +
+        '<div id="pick-checkouts"></div>',
     ) +
     panel(
       "Your workspaces",
@@ -835,7 +838,7 @@ function peerLinks(peer) {
     ${l.evidence.map(e=>fileButton(e,relation(e.relation)+" · "+e.path+":"+e.line,e.line)).join(" ")}</details>`).join("");
 }
 function architecturePage(r, section, query, offset) {
-  const tabs = reportTabs({architecture:"Dependency map",services:"Services",folders:"Folders",files:"Files",guide:"Onboarding guide"}, section);
+  const tabs = reportTabs({architecture:"Connected groups",services:"Services",folders:"Folders",files:"Files",guide:"Onboarding guide"}, section);
   const controls = form("filter",prompt("query","Find a "+r.level,query,false),"Find");
   const unit = u => `<button data-unit="${esc(u.root || u.name)}">${esc(u.name)}${u.mutual ? " ↔" : ""}<small>${counted(u.links.length,"link")}</small></button>${peerLinks(u)}`;
   const lane = (title, neighbors, total) => `<div><h3>${title} · ${total}</h3>${neighbors.map(unit).join("") || "<p>None indexed</p>"}</div>`;
@@ -1438,13 +1441,26 @@ async function organization(items) {
   }
   const cards = metrics.map(([id,title,n]) =>
     `<button class="tile" data-page="${id}">${title}<strong>${n}</strong><span>${icon(id)}</span></button>`).join("");
-  return `<div class="metrics">${cards}</div>` +
+  let directory = "";
+  if (info.directory) {
+    const data = await api("organization", {method:"directory"});
+    const c = data.counts;
+    const map = await api("dependency_map", {level:"team",limit:1});
+    directory = panel(data.settings?.name || "Set up DepVoyage Enterprise",
+      (!data.settings ? "<p>Create your organization, onboard teams and assign repositories. Index their code to trace dependencies across teams.</p>" :
+        `<p>${c.teams} teams · ${c.registered} registered repositories · ${c.indexed} with snapshots · ${c.unassigned} unassigned · ${c.failed} failed jobs</p>
+        <p>${map.counts.services} services · ${map.total}${map.truncated?"+":""} cross-team links · ${map.counts.unresolved} unresolved targets</p>`) +
+      '<div class="actions">' + jump("map","Trace dependencies") + jump("services","View services") + '</div>',
+      `<button class="primary" data-page="directory">${data.settings ? "Teams & repositories" : "Start setup"}</button>`);
+    if (!data.settings || !c.registered) return directory;
+  }
+  return directory + `<div class="metrics">${cards}</div>` +
     panel("Deployment · " + (hub.environment || "Latest publications"),
       `<p>Sequence ${esc(hub.sequence)} · Last sync ${esc(hub.synced)}</p>` +
       attention.map(r => `<div class="list row"><b>${esc(r.name)}</b>${badge(r.status,"warn")}</div>`).join("") +
       jump("services","Service owners") + jump("architecture","Cross-service dependencies"),
       jump("freshness","Publication details")) + release +
-    panel("Dependency map", graph(items, false, Object.values(info.counts).reduce((a,b)=>a+b,0)), jump("links","Explore graph"));
+    panel("Graph preview", graph(items, false, Object.values(info.counts).reduce((a,b)=>a+b,0)), jump("links","Explore graph"));
 }
 
 function operatorReview(data) {
@@ -1780,6 +1796,14 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   if (offset && info && info.status.native.generation!==data.status.native.generation)
     throw Error("Index changed. Reopen the list to start from a consistent snapshot.");
   info = data;
+  if (!preview) {
+    $("aside .bottom").lastChild.textContent=info.enterprise ? " Enterprise graph" : " Local workspace";
+    const manage=$("header .primary");
+    manage.dataset.page=info.directory ? "directory" : "repos";
+    manage.textContent=info.directory ? "Manage teams" : "＋ Add workspace";
+  }
+  pages.directory[0] = info.enterprise ? "Teams & repositories" : "Team workspace";
+  $('nav [data-page="directory"]').lastChild.textContent = pages.directory[0];
   pages.home[0] = info.enterprise ? "Organization" : "Overview";
   $('nav [data-page="home"]').lastChild.textContent = pages.home[0];
   pages.review[0] = info.enterprise ? "Enterprise review" : "Team review";
@@ -1795,6 +1819,8 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   $("#crumb").textContent = label(key) + "  /  " + pages[id][0];
   const demo = key === "demo";
   const descriptions = {
+    directory: info.enterprise ? "Check team assignments, repository coverage and indexing progress." : "Explore repositories in your team's workspace.",
+    map: "Trace direct and indirect dependencies from consumers to providers, with evidence from the index.",
     review: info.enterprise ? "Compare expected revisions, investigate gaps and track consumer migrations." :
       "Prepare a Markdown draft for your pull request with affected teams, source citations and suggested tests.",
     health: "Choose a file to inspect its source, owners, impact and suggested tests.",
@@ -1818,6 +1844,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     tools: "Connect local exports and coding agents.",
   };
   let body = "";
+  if (id === "map" || id === "directory") body = '<div id="directory-panel"></div>';
   if (id === "api") {
     const filters = filter || {};
     const data = await api("api", {...filters, offset});
@@ -1923,14 +1950,33 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     "</h1>" +
     "</div><p>" +
     descriptions[id] +
-    "</p>" + coverageBar() +
-    (info.status.native.parse_errors
+    "</p>" + (id==="directory" ? "" : coverageBar()) +
+    (info.status.native.parse_errors && id!=="directory"
       ? note("Partial index. Check parser errors below.", "warn") +
         more(info.status.native.error_samples)
       : "") +
     body +
     '<div id="results"></div>';
   syncBasket();
+  if (id==="map" || id==="directory") {
+    await DirectoryUI.mount($("#directory-panel"), {
+      preview: Boolean(preview), team:!info.directory, enterprise:info.enterprise,
+      tab:id==="map"?"map":"overview",level:f.level || (info.enterprise?"team":"repository"),focus:f.focus,
+      request:(method,params) => method==="dependency_map" ? api(method,params) : api("organization",{method,params}),
+      cite:citation,openMap:(level,focus) => render("map",{level,focus}),
+      teamActions: !preview && !info.enterprise ? '<div class="actions">' +
+        (key in info.repos && !info.checkouts?.["."] ? '<button data-edit-repos class="primary">Edit repositories</button>' : "") +
+        jump("repos","Add a workspace") + "</div>" : "",
+    });
+    if (serial!==token) return;
+  }
+  if ($("#add")) {
+    const add=$("#add");
+    add.oninput=()=>{
+      $("#pick-checkouts").replaceChildren();
+      add.querySelector("button").textContent=add.elements.scope.value==="pick"?"Choose repositories":"Add & index";
+    };
+  }
   if ($(".map-choice select")) $(".map-choice select").onchange = e=>render("home",{service:e.target.value}).catch(fail);
   if ($("#compare-inventory")) $("#compare-inventory").onchange = e=>compareInventory(e.target);
   if ($("#path")) for (const input of $("#path").querySelectorAll("input")) input.setAttribute("list","endpoints");
@@ -2122,6 +2168,16 @@ document.onclick = async (e) => {
   const d = b.dataset,
     token = serial;
   try {
+    if ("editRepos" in d && !preview && key in info.repos) {
+      const path=info.repos[key];
+      await render("repos");
+      if(page!=="repos" || !$("#add")) return;
+      const add=$("#add");
+      add.elements.path.value=path;
+      add.elements.scope.value="pick";
+      add.requestSubmit();
+      return;
+    }
     if (d.pinned) {
       const line = Number(d.line);
       const repository = $("#compare select").value;
@@ -2396,8 +2452,37 @@ document.onsubmit = async (e) => {
     }
     if (id === "add") {
       const scope = {repos_only:a.scope==="git"};
+      if (a.scope==="pick") {
+        const picker=$("#pick-checkouts");
+        if (!picker.querySelector("input")) {
+          const result=await api("team_checkouts",{},a.path);
+          if (token!==serial || f.elements.path.value!==a.path || f.elements.scope.value!=="pick") return;
+          if (!result.names.length) throw Error("No immediate Git checkouts. Enter the parent folder.");
+          picker.selection=result;
+          picker.innerHTML='<p>Select repositories to index together. The saved list stays fixed on refresh.</p>'+
+            (result.preserved.length ? "<p>Other folders and root files kept in scope · "+esc(result.preserved.join(", "))+"</p>" : "")+
+            '<div class="dir-import">'+result.names.map(n=>`<label class="dir-check"><input type="checkbox" value="${esc(n)}" ${result.checked.includes(n)?"checked":""}>${esc(n)}</label>`).join("")+"</div>";
+          return;
+        }
+        scope.selection_id=picker.selection.selection_id;
+        scope.only=[...picker.querySelectorAll("input:checked")].map(el=>el.value);
+        if (!scope.only.length) throw Error("Select at least one repository.");
+      }
       const scan = await api("preview_scope",scope,a.path);
-      if (token!==serial || !confirm(`Index ${scan.count} supported files under ${a.path}?
+      let changes="";
+      if (scope.only) {
+        const result=$("#pick-checkouts")?.selection;
+        if(!result || f.elements.path.value!==a.path || f.elements.scope.value!=="pick") return;
+        const added=scope.only.filter(n=>!result.checked.includes(n));
+        const removed=result.checked.filter(n=>!scope.only.includes(n));
+        if (result.existing) changes=`Replace the saved selection with a fixed list?
+Added · ${added.join(", ") || "None"}
+Removed from the index · ${removed.join(", ") || "None"}
+Git files on disk are unchanged.
+
+`;
+      }
+      if (token!==serial || !confirm(changes+`Index ${scan.count} supported files under ${a.path}?
 Repositories · ${scan.repositories.join(", ") || "None"}
 Included · ${scan.only?.join(", ") || "All folders in scope"}
 Skipped · ${scan.skipped.unsupported_files} unsupported files
@@ -2490,7 +2575,7 @@ Keep the previous JSON to restore it.`)) return;
     if (request === requestId && (token === serial || ["filter","files","import","catalog-filter"].includes(id))) fail(err);
   } finally {
     btn.disabled = false;
-    btn.textContent = old;
+    btn.textContent = id==="add" && $("#pick-checkouts input") ? "Index selection" : old;
   }
 };
 render(preview?.initial).catch((err) =>

@@ -6,6 +6,12 @@ Include the commit or version, platform, affected entry point, expected access b
 
 The 1.x compatibility policy covers [local review workflows and MCP inputs](architecture/READINESS.md#compatibility-in-1x). Shared deployments remain controlled pilots. Security fixes target the main branch. There is currently no maintained backport series or guaranteed response time.
 
+## Organization administration
+
+Run the [organization directory and worker](architecture/ORGANIZATION.md) under a trusted operator account. Treat checkout caches, Git objects, role assignments, caller IDs, directory history, SQLite sidecars, provider settings and backups as private data. Keep directories mode 0700 and files mode 0600. Use reviewed Git sources and narrowly scoped read credentials. Approve provider origins, namespaces, Git configuration and signing destinations independently. Limit `--checkout-root` to a trusted, stable parent of approved Git checkouts. Use `--allow-local` only for disposable test catalogs. A local worker graph carries no signed ingest guarantee.
+
+Keep the private dashboard on loopback. Publish only the [authenticated gateway](GATEWAY.md#serve-a-team-directory) behind TLS. Separate read, team scheduling, directory administration, signing and release review. Recheck grants after membership changes. Ownership labels, including ones from code, do not authorize reads or approvals. Revocation cannot retract saved source or exported evidence. Pausing indexing retains prior snapshots. Revoke access and handle worker caches and backups separately during withdrawal.
+
 ## Operating boundaries
 
 Use `depvoyage-pr --summary-only` in jobs whose readers should see only counts. `--job-summary` and `--junit` also limit standard output to counts and fixed guidance. `--summary-only` rejects `--post`. The `--job-summary` and `--junit` options alone still allow a detailed `--post` comment. Explicit Markdown and JSON files retain full details. Keep detailed artifacts under the same access policy as the graph. Choose trusted output paths separate from worktrees and databases.

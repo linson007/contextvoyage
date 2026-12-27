@@ -2,6 +2,8 @@
 
 DepVoyage 1.0.0 establishes a stable local change review workflow. The shared gateway, publishing infrastructure and Enterprise portal remain controlled pilots. Production deployment needs evidence from your environment.
 
+For [organization pilots](ORGANIZATION.md), exercise an unassigned repository, a shared repository with two path owners, a failing fetch and a stale CI publication. Check that a restricted reader cannot see another team's records or edges. Rehearse restoring the directory alongside its graph and verify that a bound release holds without its directory. The optional directory is a single-host service.
+
 ## Compatibility in 1.x
 
 The supported local path is `init`, `doctor`, `refresh`, `review` for Git edits and `team-review` for indexed files on Linux and macOS. Keep existing command names, documented arguments and advisory exit semantics compatible within 1.x. A successful review means the report ran. It never establishes that deployment is safe.

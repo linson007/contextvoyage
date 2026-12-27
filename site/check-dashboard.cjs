@@ -80,7 +80,9 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
       if (!output) return;
       const viewport = page.viewportSize();
       await page.setViewportSize({...viewport, height});
-      await page.screenshot({path:output});
+      await page.mouse.move(viewport.width - 2, 2);
+      await page.locator("aside").evaluate(element => element.scrollTop=0);
+      await page.screenshot({path:output, animations:"disabled"});
       await page.setViewportSize(viewport);
     }
     await captureDashboard(process.env.PREVIEW, 1180);
@@ -176,7 +178,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.locator(".file-review").getByText("2 teams").waitFor();
     await page.locator('.file-review [data-file="orders/tests/test_cancel.py"]').first().waitFor();
     await page.getByText(/Suggested tests · 1/).waitFor();
-    await captureDashboard(process.env.FILE_PREVIEW, 1060);
+    await captureDashboard(process.env.FILE_PREVIEW, 1310);
     assert.match(await page.locator(".file-review [data-copy*='impact_summary --path']").first().getAttribute("data-copy"), /impact_summary --path=orders\/api.py/);
     await click('.file-review [data-file="warehouse/release.py"]');
     await page.locator(".file-review h2").getByText("warehouse/release.py").waitFor();
@@ -854,6 +856,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     }
     assert(await page.evaluate(() => document.querySelector("dialog").scrollWidth <= document.querySelector("dialog").clientWidth));
     assert.deepEqual(errors, []);
+    await require("./check-organization.cjs")(browser);
     console.log("Dashboard browser checks passed");
   } finally {
     if (browser) await browser.close();

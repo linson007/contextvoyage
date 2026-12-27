@@ -1,4 +1,7 @@
 header[hidden] { display: none; }
+.dir-ui .dir-heading { margin-top:8px; }
+.dir-ui .dir-tabs { margin-block:10px; }
+.dir-ui .dir-network { padding-block:4px; }
 aside { padding: 4px 12px 12px; }
 nav button { padding-block: 8px; margin: 2px 0; }
 nav small { margin-top: 12px; }
