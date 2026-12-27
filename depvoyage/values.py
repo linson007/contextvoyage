@@ -10,8 +10,9 @@ from urllib.parse import urlsplit
 
 UNKNOWN = "{}"
 LOOPBACK = {"localhost", "127.0.0.1", "0.0.0.0", "::1"}
-KEY = r"@?[\w.-]+"
+KEY = r"@?[\w.-]+(?:\.\*)?"
 REFERENCE = re.compile(r"\$\{(" + KEY + r")\}")
+CLIENT_KEY = re.compile(r"clients\.([\w-]+)(?:\.[\w-]+)+")
 CONSTANT = re.compile(r"(?:\w+\.)*(?:[A-Z][A-Z0-9_]{2,}|[A-Z]\w*)")
 NAMED = re.compile(r"topic|queue|url|uri|host|endpoint|channel|event", re.I)
 FUNCTIONS = {
@@ -30,10 +31,11 @@ def settle(value):
     """Choose a non-local default and keep only a leading configuration reference."""
     if value is None:
         return None
-    match = re.match(r"\$\{([\w.-]+):([^{}]*)\}", value)
+    match = re.match(r"\$\{([\w.-]+):(#\{null\}|[^{}]*)\}", value)
     default = None
     if match:
-        default = match[2]
+        # Spring reads `#{null}` as "no default".
+        default = None if match[2] == "#{null}" else match[2]
         value = "${" + match[1] + "}" + value[match.end() :]
     head = REFERENCE.match(value)
     start = head.end() if head else 0
@@ -410,6 +412,34 @@ class Values:
         finally:
             self.bound = previous
 
+    URI_BUILDER = re.compile(r"(?:org\.springframework\.web\.util\.)?UriComponentsBuilder")
+    URI_BUILDERS = {"fromHttpUrl", "fromUriString"}
+    URI_STEPS = (
+        "build",
+        "buildAndExpand",
+        "encode",
+        "expand",
+        "queryParam",
+        "queryParams",
+        "toString",
+        "toUri",
+        "toUriString",
+    )
+
+    def java_uri(self, node, depth):
+        """Read the base of a Spring URI builder whose trailing operations preserve the route."""
+        text, field = self.text, self.field
+        while node is not None and node.type == "method_invocation":
+            method = text(field(node, "name"))
+            owner = field(node, "object")
+            if method in self.URI_BUILDERS and self.URI_BUILDER.fullmatch(text(owner)):
+                args = [a for a in field(node, "arguments").named_children if a.type != "comment"]
+                return self.evaluate(args[0], depth + 1) if len(args) == 1 else None
+            if method not in self.URI_STEPS:
+                break
+            node = owner
+        return None
+
     @staticmethod
     def external(name):
         return "${@" + name + "}" if CONSTANT.fullmatch(name) else None
@@ -457,6 +487,18 @@ class Values:
             if kind == "method_invocation":
                 name = text(field(node, "object")) + "." + text(field(node, "name"))
             args = [a for a in field(node, "arguments").named_children if a.type != "comment"]
+            if kind == "method_invocation" and self.language == "java":
+                if found := self.java_uri(node, depth):
+                    return found
+                if (
+                    re.fullmatch(r"(?:this\.)?(?:env|environment)\.get(?:Required)?Property", name)
+                    and len(args) == 1
+                ):
+                    key = self.evaluate(args[0], depth + 1) or ""
+                    if re.fullmatch(r"[\w.-]+", key):
+                        return "${" + key + "}"
+                    if key.endswith(".{}") and CLIENT_KEY.fullmatch(key[:-3]):
+                        return "${" + key[:-2] + "*}"
             if name == "os.Getenv" and args and (key := self.string(args[0])):
                 return "${" + key + "}" if re.fullmatch(r"[\w.-]+", key) else None
             if name in ("String.format", "fmt.Sprintf") and args:

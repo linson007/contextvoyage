@@ -3,6 +3,7 @@
 import json
 import sqlite3
 from contextlib import closing
+from itertools import permutations
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -153,6 +154,13 @@ def snapshot(home):
     symbols = browse["symbols"]["items"]
     nodes.update(node for item in symbols for node in item["candidates"])
     services = read("services")["items"]
+    connections = read("connections")
+    targets = [s["root"] for s in connections["services"]] + connections["teams"]
+    connection_results = {
+        json.dumps(t, separators=(",", ":")): read("connections", targets=t)
+        for size in (1, 2)
+        for t in permutations(targets, size)
+    }
     sections = ("services", "files", "architecture", "folders", "guide")
     data = {
         "summary": summary,
@@ -173,6 +181,7 @@ def snapshot(home):
         "nodes": {node: read("expand_node", node=node) for node in sorted(nodes)},
         "services": services,
         "maps": {s["root"]: read("service_map", root=s["root"]) for s in services},
+        "connections": {"menu": connections, "results": connection_results},
         "reports": {s: read("components", section=s) for s in sections},
         "incidents": [
             read("diagnose_incident", trace=t["trace"], environment=t["environment"])

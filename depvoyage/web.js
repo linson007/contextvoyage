@@ -29,6 +29,7 @@ const pages = {
   architecture: ["Architecture", "M3 4h6v6H3zM15 4h6v6h-6zM9 15h6v6H9zM6 10v2h12v-2M12 12v3"],
   files: ["Files", "M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h6"],
   services: ["Services", "M3 3h7v7H3zM14 14h7v7h-7zM6 10v7h8M14 6h6v4"],
+  connections: ["Connections", "M4 6h5v5H4zM15 13h5v5h-5zM9 8h4a2 2 0 0 1 2 2v3"],
   packages: ["Packages", "M3 6l9-4 9 4v12l-9 4-9-4zM3 6l9 5 9-5M12 11v11"],
   links: [
     "Dependency graph",
@@ -1070,7 +1071,7 @@ function fileImpact(r, paths, offset) {
       coverageLabels[reason] || reason.replaceAll("_", " ")),
     outsideErrors(r), compilerWarning(r),
     r.parse_errors.in_scope && counted(r.parse_errors.in_scope, "file") + " could not be parsed in the reached services.",
-    r.unresolved_calls.total && counted(r.unresolved_calls.total, "call") + " could not be linked across the index.",
+    ...unresolvedMessages(r),
   ].filter(Boolean);
   const missing = r.unknown_paths.length ? `<div class="notice warn">
     <strong>${known.length ? "Incomplete analysis" : "No files matched"}</strong>
@@ -1086,7 +1087,7 @@ function fileImpact(r, paths, offset) {
   const step = (pos, title) => `<button type="button" data-impact-offset="${pos}">${title}</button>`;
   return panel("File impact", missing +
     (gaps.length ? `<div class="notice warn"><strong>Coverage gaps</strong>
-      <ul>${gaps.map(gap => `<li>${esc(gap)}</li>`).join("")}</ul></div>` : "") +
+      <ul>${gaps.map(gap => `<li>${esc(gap)}</li>`).join("")}</ul></div>` : "") + unindexedServices(r) +
     `<p><strong>Changed services</strong> · ${esc(r.changed_services.join(", ") || "None identified")}</p>
     <p><strong>Owners of changed files</strong> · ${esc(r.changed_owners.join(", ") || "None recorded")}</p>
     <details><summary>${counted(known.length, "indexed file")} checked</summary>
@@ -1102,6 +1103,20 @@ function fileImpact(r, paths, offset) {
       ${impactCitations(r.own_service_evidence)}</details>` : ""}
     ${testList(r.tests)}
     <p>Review the cited dependencies before acting. The index can miss callers.</p>` + more(r), edit);
+}
+
+function unresolvedMessages(r) {
+  const {total, not_indexed: missing = []} = r.unresolved_calls;
+  return [total && counted(total, "unresolved call") + " across the index",
+    missing.length && counted(missing.length, "client target name") + " without an indexed service"].filter(Boolean);
+}
+
+function unindexedServices(r) {
+  const missing = r.unresolved_calls.not_indexed || [];
+  return missing.length ? `<details><summary>Client targets without an indexed service</summary><ul>` +
+    missing.map(target => `<li>${esc(target.name)} · ${counted(target.calls, "call site")} · ` +
+      Object.entries(target.callers).map(([root, sites]) => `${esc(root || "Workspace")} (${sites})`).join(", ") + "</li>").join("") +
+    "</ul></details>" : "";
 }
 
 function setupImpact() {
@@ -1197,13 +1212,13 @@ function impactBody(r, reviewedFile = null) {
     ...r.search_incomplete.map((s) => s.replaceAll("_", " ")),
     outsideErrors(r), compilerWarning(r),
     r.parse_errors.in_scope && r.parse_errors.in_scope + " parse errors in reached services",
-    r.unresolved_calls.total && r.unresolved_calls.total + " unresolved calls across the index",
+    ...unresolvedMessages(r),
   ].filter(Boolean);
   const groups = r.groups.map((g) =>
     `<div class="list"><b>${esc(g.service)}</b> · ${owners(g)}<br>${links(g.evidence)}</div>`
   ).join("");
   return `${badge(counted(r.totals.own_service_files,"local file"))} ${badge(counted(r.totals.services,"other service"))} ${badge(counted(r.totals.teams,"team"))}
-    ${issues.length ? note(issues.join(" · "), "warn") : ""}
+    ${issues.length ? note(issues.join(" · "), "warn") : ""}${unindexedServices(r)}
     <p>Visible candidates only. Missing links can hide dependencies.</p>
     ${previousContracts(r)}${links(r.own_service_evidence)}
     ${groups || "<p>No other services found on this page.</p>"}
@@ -1264,6 +1279,35 @@ function catalogPage(data,f,offset) {
     (items || empty()) + pager(offset,data.next_offset,50),range(data,offset)+jump("services","Reset"));
 }
 
+const kindLabel = {api: "API", event: "Event or topic", database: "Database", grpc: "gRPC", code: "Code reference"};
+function connectionPeers(title, peers, viaLabel) {
+  const rows = peers.map(p => `<div class="list connection-peer"><button class="link" data-service="${esc(p.root)}">${esc(p.service)} →</button>
+    ${owners(p)}<p>${esc(viaLabel(p.via))}</p>` +
+    p.links.map(l => `<div>${badge(kindLabel[l.kind])} ${esc(nodeLabel(l.contract))} · ${counted(l.sites, "site")}<br>` +
+      l.evidence.map(e => fileButton(e, e.path + ":" + e.line, e.line)).join(" ") + "</div>").join("") + "</div>").join("");
+  return `<h3>${esc(title)} · ${peers.length}</h3>` + (rows || "<p>No indexed peers. Check coverage before ruling out a dependency.</p>");
+}
+function connectionsPage(data, f) {
+  const label = target => target.startsWith("team:") ? "Team " + target.slice(5) :
+    data.services.find(s => s.root === target)?.name || target || "Workspace";
+  const names = [...data.teams.map(t => [t, label(t)]),
+    ...data.services.map(s => ["service:" + s.root, s.name + " (" + (s.root || "workspace") + ")"])];
+  const from = root => "From " + label(root);
+  const to = root => "To " + label(root);
+  const picker = form("filter",
+    choices("first", "Choose a service or team", names, f) + choices("second", "Compare with (optional)", names, f) +
+    choices("direction", "Both directions", [["calls", "Calls"], ["called_by", "Called by"]], f), "Show");
+  const sides = data.targets.map(t => panel(label(t.target) + " · " + counted(t.services.length, "service"),
+    (t.calls ? connectionPeers("Calls", t.calls, from) : "") + (t.called_by ? connectionPeers("Called by", t.called_by, to) : "")));
+  const b = data.between;
+  const between = b ? panel("Links between the two",
+    (b.first_calls_second ? connectionPeers(label(b.first) + " calls " + label(b.second), b.first_calls_second, from) : "") +
+    (b.second_calls_first ? connectionPeers(label(b.second) + " calls " + label(b.first), b.second_calls_first, from) : "")) : "";
+  return panel("Select services or teams", `<div class="connections-picker">${picker}</div>` +
+    "<p>Links come from indexed API routes, topics, tables and code references. A missing link does not prove independence.</p>") +
+    (data.targets.length ? between + sides.join("") : "");
+}
+
 function mapPage(data, offset) {
   const r = data.impact;
   const lane = (title, peers) => `<div><h3>${title} · ${peers.length}</h3>` +
@@ -1274,7 +1318,7 @@ function mapPage(data, offset) {
     ...r.search_incomplete.map((v) => v.replaceAll("_", " ")),
     outsideErrors(r), compilerWarning(r),
     r.parse_errors.in_scope && r.parse_errors.in_scope + " parse errors in reached services",
-    r.unresolved_calls.total && r.unresolved_calls.total + " unresolved calls across the index",
+    ...unresolvedMessages(r),
     r.omitted_seeds && r.omitted_seeds + " starting nodes omitted",
   ].filter(Boolean);
   const rows = r.groups.map((g) =>
@@ -1290,7 +1334,7 @@ function mapPage(data, offset) {
     "<p>Direct contract and code links can differ from the downstream file traversal below. Arrows point from caller to provider. Select a service to explore its connections.</p>" +
     fileActions({path:data.entry}) + "<small>Suggested starting file · "+esc(data.entry)+"</small><br>" +
     `<button data-folder="${esc(data.root)}">Browse ${esc(data.root || "workspace")} files →</button>`, backToList("Catalog")) +
-    panel("Impact coverage", (issues.length ? note(issues.join(" · "), "warn") : "") +
+    panel("Impact coverage", (issues.length ? note(issues.join(" · "), "warn") : "") + unindexedServices(r) +
       (local ? `<p>Within this service · ${r.totals.own_service_files} files</p>${local}` : "") +
       `<p>${r.totals.services} other services · ${r.totals.teams} teams · ${r.totals.files} external files</p>` +
       (rows || "<p>No dependent services found. Missing links can hide dependencies.</p>") +
@@ -1713,7 +1757,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     project.value = key;
     return;
   }
-  if (["files","symbols","health","architecture","services","packages","links"].includes(page))
+  if (["files","symbols","health","architecture","services","packages","links","connections"].includes(page))
     positions.set(key+":"+page,{filter:currentFilter,offset:currentOffset,detail:currentDetail,top:window.scrollY});
   if (workspace !== key) {
     key = workspace;
@@ -1756,6 +1800,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     health: "Choose a file to inspect its source, owners, impact and suggested tests.",
     symbols: "Find declarations by name and inspect indexed callers and callees.",
     architecture: "Follow direct links between services or folders. Select a neighbor to change focus.",
+    connections: "Follow direct links between indexed services or teams.",
     compare: "Review the impact of a proposed change before merging.",
     files: "Select a file to check its owner, source and dependent services.",
     services: "Explore service ownership, direct links and downstream impact.",
@@ -1844,6 +1889,10 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   if (id==="services") {
     body = detail ? mapPage(await api("service_map",{root:filter,offset}),offset)
       : catalogPage(await api("services",{...f,offset}),f,offset);
+  }
+  if (id === "connections") {
+    const picked = [f.first, f.second].filter(Boolean).map(t => t.replace(/^service:/, ""));
+    body = connectionsPage(await api("connections", {targets: picked, direction: f.direction || "both"}), f);
   }
   if (id === "packages") {
     const data = detail

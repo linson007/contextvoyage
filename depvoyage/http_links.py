@@ -147,9 +147,17 @@ def link_clients(db, groups):
     proofs = set()
     settings = set()
 
-    def join(path, src, line, verb, host, route, exact=None, sites=()):
+    def join(path, src, line, verb, host, route, exact=None, sites=(), platform=""):
         host = services.workload(host)
         redirected = catalog.gateway(host, route)
+        if not redirected and platform:
+            # A runtime origin can use a reviewed service name, even without a gateway rewrite.
+            named = [row for row in catalog.declared if row.get("name") == platform]
+            if len(named) != 1:
+                return
+            redirected = named[0], route
+        if platform and redirected:
+            sites = catalog.owner_sites["svc_declared", redirected[0]["path"]]
         if redirected:
             level, prefixes, route = services.DECLARED, {redirected[0]["path"]}, redirected[1]
             if host == values.UNKNOWN:
@@ -213,8 +221,8 @@ def link_clients(db, groups):
                 join(path, src, line, verb, url.hostname, route, sites=sites)
     from depvoyage import ts_endpoints
 
-    for path, src, line, verb, route, sites in ts_endpoints.resolve(db):
-        join(path, src, line, verb, values.UNKNOWN, route, sites=sites)
+    for path, src, line, verb, route, sites, platform in ts_endpoints.resolve(db):
+        join(path, src, line, verb, values.UNKNOWN, route, sites=sites, platform=platform)
     for path, src, dst, line in db.execute(
         "SELECT path,src,dst,line FROM edges WHERE rel IN ('feign_calls','webclient_calls') AND dst GLOB 'service-http:*'"
     ):

@@ -17,11 +17,23 @@ class Assessment(TypedDict):
     warnings: list[str]
 
 
+class UnindexedService(TypedDict):
+    name: str
+    calls: int
+    callers: dict[str, int]
+
+
+class UnresolvedCalls(TypedDict):
+    total: int
+    services: int
+    not_indexed: list[UnindexedService]
+
+
 class ImpactFacts(TypedDict):
     complete: bool
     search_incomplete: list[str]
     parse_errors: dict[str, int]
-    unresolved_calls: dict[str, int]
+    unresolved_calls: UnresolvedCalls
     totals: dict[str, int]
     group_by: str
     groups: list[dict[str, Any]]
@@ -77,7 +89,7 @@ def assess(
         warnings.append("parse_errors")
     if result["parse_errors"]["elsewhere"]:
         warnings.append("other_parse_errors")
-    if result["unresolved_calls"]["total"]:
+    if result["unresolved_calls"]["total"] or result["unresolved_calls"].get("not_indexed"):
         warnings.append("unresolved_calls")
     if gaps:
         warnings.append("compiler_gaps")

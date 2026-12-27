@@ -6,7 +6,7 @@ from collections import defaultdict
 from copy import deepcopy
 from typing import Any, Iterator
 
-from depvoyage import change_evidence, evidence as evidence_info
+from depvoyage import change_evidence, evidence as evidence_info, not_indexed
 from depvoyage.assessment import ImpactOptions, ImpactResult, assess
 from depvoyage.relations import PROVENANCE, PROVIDER, SOURCE_DEPENDS, TARGET_DEPENDS
 from depvoyage.services import Catalog
@@ -331,6 +331,8 @@ def _summary_pages(
         "unresolved_calls": {
             "total": sum(unresolved.values()),
             "services": len(unresolved),
+            # Services the code calls by name that the index does not contain.
+            "not_indexed": not_indexed.targets(db, catalog),
         },
         "scope": "Candidate dependents. Totals count every match before paging. Missing links do not establish safety.",
     }

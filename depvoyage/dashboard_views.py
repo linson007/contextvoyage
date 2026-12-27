@@ -361,3 +361,104 @@ def services(db, query="", offset=0, status="", sort=""):
         key=lambda g: (-(g["errors"] + g["unowned"]) if sort == "risk" else 0, g["service"], g["root"])
     )
     return insights.page(items, offset, 50)
+
+
+KINDS = {
+    "topic": "event",
+    "table": "database",
+    "grpc": "grpc",
+    "http": "api",
+    "service-http": "api",
+    "route": "api",
+    "scoped-route": "api",
+}
+
+
+def contract_kind(contract):
+    """Name the kind of contract behind a service link, such as an API route or a topic."""
+    return KINDS.get(contract.partition(":")[0], "code")
+
+
+def connections(db, targets=(), direction="both"):
+    """Show who calls whom around one or two services or teams.
+
+    A target is a service root, or `team:<name>` for every service that team owns.
+    `calls` lists providers a target uses and `called_by` lists its consumers. With
+    two targets, `between` lists the links that run directly from one to the other.
+    """
+    if direction not in ("calls", "called_by", "both") or not isinstance(targets, (list, tuple)):
+        raise ValueError("Choose calls, called_by or both for one or two targets")
+    if len(targets) > 2 or not all(isinstance(t, str) for t in targets):
+        raise ValueError("Choose up to two services or teams")
+    units = insights.architecture(db, "services", "", 0, 1 << 30, expanded=True)["items"]
+    by_root = {u["root"]: u for u in units}
+    teams = sorted({o for u in units for o in u["owners"]})
+    result = dict(
+        services=[dict(root=u["root"], name=u["name"], owners=u["owners"]) for u in units],
+        teams=teams,
+        direction=direction,
+    )
+    members = {}
+    for target in dict.fromkeys(targets):
+        found = (
+            {u["root"] for u in units if target in u["owners"]}
+            if target.startswith("team:")
+            else {target} & by_root.keys()
+        )
+        if not found:
+            raise ValueError("Unknown service or team. Reload the catalog.")
+        members[target] = found
+
+    def peer(root, links):
+        unit = by_root[root]
+        return dict(
+            root=root,
+            service=unit["name"],
+            owners=unit["owners"],
+            links=[
+                dict(
+                    contract=link["contract"],
+                    kind=contract_kind(link["contract"]),
+                    evidence=link["evidence"][:3],
+                    sites=len(link["evidence"]),
+                )
+                for link in links
+            ],
+        )
+
+    def edges(source, sink):
+        """Links whose caller is in `source` and provider in `sink`."""
+        return {
+            (a, b["root"]): b["links"]
+            for a in source
+            for b in by_root[a]["dependencies"]
+            if b["root"] in sink
+        }
+
+    result["targets"] = []
+    for target, inside in members.items():
+        others = by_root.keys() - inside
+        entry = dict(target=target, services=sorted(inside))
+        if direction != "called_by":
+            entry["calls"] = sorted(
+                (dict(peer(b, links), via=a) for (a, b), links in edges(inside, others).items()),
+                key=lambda p: (p["root"], p["via"]),
+            )
+        if direction != "calls":
+            entry["called_by"] = sorted(
+                (dict(peer(a, links), via=b) for (a, b), links in edges(others, inside).items()),
+                key=lambda p: (p["root"], p["via"]),
+            )
+        result["targets"].append(entry)
+    if len(members) == 2:
+        (a, left), (b, right) = members.items()
+        between = result["between"] = dict(first=a, second=b)
+        if direction != "called_by":
+            between["first_calls_second"] = [
+                dict(peer(q, links), via=p) for (p, q), links in sorted(edges(left, right - left).items())
+            ]
+        if direction != "calls":
+            between["second_calls_first"] = [
+                dict(peer(q, links), via=p) for (p, q), links in sorted(edges(right, left - right).items())
+            ]
+    return result

@@ -1,0 +1,228 @@
+"""Synthetic fixtures for client resolution, coverage and service connections."""
+
+import json
+import sqlite3
+import tempfile
+import unittest
+from contextlib import closing
+from pathlib import Path
+
+from depvoyage import engine, graph
+from depvoyage.web import Workspace
+from tests.test_service_links import installed
+
+
+class ClientConnections(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.db = sqlite3.connect(":memory:")
+        self.addCleanup(self.db.close)
+
+    def write(self, path, source):
+        file = self.root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(source)
+        return file
+
+    def refresh(self, db=None, **options):
+        result = engine.index(db or self.db, self.root, **options)
+        self.assertFalse(result["errors"], result)
+
+    def linked_calls(self, db=None):
+        return (
+            (db or self.db)
+            .execute(
+                """SELECT c.src,c.dst,h.path FROM edges c JOIN edges h ON c.dst=h.src
+               WHERE c.rel='http_client' AND h.rel='http_handler' ORDER BY c.src,c.dst,h.path"""
+            )
+            .fetchall()
+        )
+
+    def test_folder_selection_keeps_root_registry(self):
+        registry = self.write(
+            "depvoyage.services.json",
+            json.dumps(
+                {"services": [{"path": "shop", "name": "checkout"}, {"path": "unused", "name": "archive"}]}
+            ),
+        )
+        self.write("shop/client.py", "def read(): pass\n")
+        self.write("unused/client.py", "def read(): pass\n")
+        self.write("scratch.py", "def read(): pass\n")
+        options = {"folder_selection": {"only": ["shop"]}}
+        self.refresh(**options)
+        self.assertEqual(
+            self.db.execute("SELECT path FROM files ORDER BY path").fetchall(),
+            [("depvoyage.services.json",), ("shop/client.py",)],
+        )
+        self.assertIn("checkout", {s["service"] for s in graph.run(self.db, "list_services")["services"]})
+        registry.unlink()
+        self.refresh(**options)
+        self.assertNotIn("checkout", {s["service"] for s in graph.run(self.db, "list_services")["services"]})
+
+    @unittest.skipUnless(installed("tree_sitter", "tree_sitter_go"), "Requires Go grammar")
+    def test_go_declaration_without_newline(self):
+        self.write(
+            "catalog/server.go",
+            'package catalog\nimport "net/http"\nfunc start() { http.HandleFunc("/books", list) }\ntype Book struct{}',
+        )
+        self.refresh()
+        self.assertIn(
+            ("catalog/server.go", 3),
+            self.db.execute(
+                "SELECT path,line FROM edges WHERE rel='handles' AND dst='route:ANY /books'"
+            ).fetchall(),
+        )
+
+    @unittest.skipUnless(
+        installed("tree_sitter", "tree_sitter_java", "yaml"), "Requires Java grammar and YAML"
+    )
+    def test_spring_builder_settings_and_runtime_variants(self):
+        java = "shop/client/src/main/java/Books.java"
+        self.write(
+            java,
+            """class Books {
+    RestTemplate http;
+    Environment env;
+    @Value("${clients.catalog.detail.read:#{null}}") String detail;
+    String key = "clients.catalog.detail";
+    void direct() {
+        http.getForObject(UriComponentsBuilder.fromUriString(detail)
+            .queryParam("size", 1).build().toUri(), String.class);
+    }
+    void required() {
+        http.getForObject(env.getRequiredProperty(key + ".read"), String.class);
+    }
+    void selected(String variant) {
+        http.getForObject(UriComponentsBuilder.fromHttpUrl(env.getProperty(key + "." + variant))
+            .build().toUriString(), String.class);
+    }
+    void unknown() {
+        http.getForObject(resolver.resolveUri(key, Mode.READ), String.class);
+    }
+    void changedRoute() {
+        http.getForObject(UriComponentsBuilder.fromUriString(detail).path("/other").build().toUri(), String.class);
+    }
+}""",
+        )
+        config = "shop/application/src/main/resources/application.yml"
+        content = (
+            "catalog-origin: https://catalog.example\n"
+            "clients.catalog.detail.read: ${catalog-origin}/books/42\n"
+            "clients.catalog.detail.browse: ${catalog-origin}/books/42\n"
+        )
+        settings = self.write(config, content)
+        self.write(
+            "shop/application/src/test/resources/application.yml",
+            "clients.catalog.detail.read: https://unrelated.example/books/42\n",
+        )
+        self.write("catalog/api.py", 'app = FastAPI()\n@app.get("/books/{id}")\ndef read(id): pass\n')
+        self.write(
+            "depvoyage.services.json",
+            json.dumps({"services": [{"name": "catalog", "path": "catalog", "hosts": ["catalog.example"]}]}),
+        )
+
+        def methods(db=None):
+            return {src.rpartition(".")[2] for src, _, _ in self.linked_calls(db)}
+
+        self.refresh()
+        self.assertEqual(methods(), {"direct", "required", "selected"})
+        proof = self.db.execute(
+            "SELECT symbol,line FROM bindings WHERE path=? AND role='spring_client_proof' ORDER BY line",
+            (java,),
+        ).fetchall()
+        self.assertEqual(proof, [(config, 2), (config, 3)])
+        with closing(sqlite3.connect(":memory:")) as restricted:
+            self.db.backup(restricted)
+            graph.restrict(restricted, ["shop/client", "catalog"])
+            self.assertFalse(methods(restricted))
+        for changed in (
+            content.splitlines(keepends=True)[:2],
+            [content, "clients.catalog.detail.extra: https://other.example/books/42\n"],
+            [content, "clients.catalog.detail.extra: ${MISSING_URL}\n"],
+        ):
+            with self.subTest(changed=changed):
+                settings.write_text("".join(changed))
+                self.refresh()
+                self.assertEqual(methods(), {"direct", "required"})
+                with closing(sqlite3.connect(":memory:")) as fresh:
+                    self.refresh(fresh)
+                    self.assertEqual(self.linked_calls(), self.linked_calls(fresh))
+
+    @unittest.skipUnless(installed("tree_sitter", "tree_sitter_typescript"), "Requires TypeScript grammar")
+    def test_inline_routes_missing_targets_and_registry_evidence(self):
+        caller = "shop/lib/books.ts"
+        other = "staff/lib/books.ts"
+        handler = "catalog/api.py"
+        self.write(
+            caller,
+            """function read(id) {
+  client({uri: `${env.platforms.catalog.baseUri}/books/${id}`, verb: "get"})
+  client({uri: `${env.platforms.recommendations.baseUri}/books/${id}`, verb: "get"})
+  client({uri: `${env.platforms.catalog.baseUri}/books/${id}`, verb: "delete"})
+  client({uri: `${env.platforms.catalog.baseUri}/magazines/${id}`, verb: "get"})
+}
+""",
+        )
+        self.write(other, 'client({uri: cfg.platforms.inventory.endpoints.stock, verb: "get"})\n')
+        self.write(
+            "shop/lib/books.test.ts", 'client({uri: cfg.platforms.testing.endpoints.stock, verb: "get"})\n'
+        )
+        self.write("catalog/api.py", 'app = FastAPI()\n@app.get("/books/{id}")\ndef read(id): pass\n')
+        self.write("alternatives/api.py", 'app = FastAPI()\n@app.get("/books/{id}")\ndef read(id): pass\n')
+        registry = self.write(
+            "depvoyage.services.json",
+            json.dumps({"services": [{"name": "catalog", "path": "catalog"}]}),
+        )
+        self.refresh()
+        expected = [(f"typescript:{caller}.read", "service-http:GET catalog/books/{}", handler)]
+        self.assertEqual(self.linked_calls(), expected)
+
+        def missing(db):
+            return graph.run(db, "impact_summary", path=caller)["unresolved_calls"]["not_indexed"]
+
+        self.assertEqual(
+            missing(self.db),
+            [
+                {"name": "inventory", "calls": 1, "callers": {"staff/": 1}},
+                {"name": "recommendations", "calls": 1, "callers": {"shop/": 1}},
+            ],
+        )
+        with closing(sqlite3.connect(":memory:")) as restricted:
+            self.db.backup(restricted)
+            graph.restrict(restricted, ["shop", "catalog"])
+            self.assertFalse(self.linked_calls(restricted))
+            self.assertEqual(
+                missing(restricted), [{"name": "recommendations", "calls": 1, "callers": {"shop/": 1}}]
+            )
+        registry.unlink()
+        self.refresh()
+        self.assertFalse(self.linked_calls())
+        with closing(sqlite3.connect(":memory:")) as fresh:
+            self.refresh(fresh)
+            self.assertEqual(missing(fresh), missing(self.db))
+
+    def test_dashboard_compares_service_and_team_with_evidence(self):
+        workspace = Workspace(self.root)
+        empty = workspace.run("connections")
+        self.assertFalse(empty["targets"])
+        self.assertIn("team:shop/shipping", empty["teams"])
+        targets = ["orders/", "team:shop/shipping"]
+        result = workspace.run("connections", args={"targets": targets})
+        inbound = result["between"]["second_calls_first"]
+        self.assertEqual([(row["via"], row["root"]) for row in inbound], [("shipping/", "orders/")])
+        event = next(link for link in inbound[0]["links"] if link["contract"] == "topic:order.cancelled")
+        self.assertEqual(event["kind"], "event")
+        self.assertEqual(
+            {site["path"] for site in event["evidence"]}, {"orders/api.py", "shipping/listener.py"}
+        )
+        self.assertTrue(all(site["digest"] and site["line"] > 0 for site in event["evidence"]))
+        incoming = workspace.run("connections", args={"targets": targets, "direction": "called_by"})
+        self.assertNotIn("calls", incoming["targets"][0])
+        self.assertEqual(incoming["between"]["second_calls_first"], inbound)
+        self.assertNotIn("first_calls_second", incoming["between"])
+        self.assertNotIn("between", workspace.run("connections", args={"targets": targets[:1] * 2}))
+        for bad in ({"direction": "invalid"}, {"targets": ["missing/"]}, {"targets": "orders/"}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                workspace.run("connections", args=bad)

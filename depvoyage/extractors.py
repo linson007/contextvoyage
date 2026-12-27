@@ -598,9 +598,11 @@ def properties(path, source, profile=None):
         if timeout:
             yield config(path, timeout[1]), "timeout_value", "duration:" + timeout[2], n
         match = re.fullmatch(r"\s*([\w.-]+)\s*=\s*(\S+)\s*", line)
-        kind = setting(match[1]) if match else None
         if not match:
             continue
+        key = match[1]
+        client = values.CLIENT_KEY.fullmatch(key)
+        kind = setting(key) or ("url" if client else None)
         value = match[2]
         if kind == "url" or (not kind and path.endswith("-application.properties")):
             value = expand(value, entries)
@@ -608,8 +610,8 @@ def properties(path, source, profile=None):
                 kind = "url"
         if kind:
             target = destination(path, kind, configured(value))
-            if target or profile:
-                yield config(path, match[1]), "resolves_to", target or f"unresolved:{path}:{n}", n
+            if target or profile or client:
+                yield config(path, key), "resolves_to", target or f"unresolved:{path}:{n}", n
 
 
 HTTP_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "TRACE", "CONNECT")

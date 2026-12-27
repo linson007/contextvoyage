@@ -543,6 +543,8 @@ class Workspace:
                 return dashboard_views.inventory(db, **args)
             if action == "service_map":
                 return dashboard_views.service_map(db, **args)
+            if action == "connections":
+                return dashboard_views.connections(db, **args)
             if action == "file_review":
                 result = dashboard_views.file_review(db, **args)
                 server = onboarding.server(path)

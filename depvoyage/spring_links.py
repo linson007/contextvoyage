@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import urlsplit
 
+from depvoyage import values
 from depvoyage.languages import field, string, text
 
 HOST = re.compile(r"[a-z][a-z0-9-]*")
@@ -75,10 +76,11 @@ def stream_bindings(path, fields):
 
 
 def application(path, source, profile=None):
-    from depvoyage.extractors import config, configured, destination, setting
+    from depvoyage.extractors import config, configured, destination, expand, setting
 
     fields = yaml_scalars(source, profile)
     yield from stream_bindings(path, fields)
+    entries = {key: value for key, (value, _) in fields.items()}
     for key, (value, line) in fields.items():
         if key == "server.servlet.context-path" and re.fullmatch(r"/[\w./-]*", value):
             yield config(path, key), "context_path", value, line
@@ -87,9 +89,11 @@ def application(path, source, profile=None):
         elif profile and key == "spring.application.name":
             yield "spring:" + path, "unresolved_application", f"unresolved:{path}:{line}", line
         kind = setting(key) if re.fullmatch(r"[\w.-]+", key) else None
+        if kind == "url" or (not kind and values.CLIENT_KEY.fullmatch(key)):
+            kind, value = "url", expand(value, entries)
         if kind and (target := destination(path, kind, configured(value))):
             yield config(path, key), "resolves_to", target, line
-        elif kind and profile:
+        elif kind and (profile or values.CLIENT_KEY.fullmatch(key)):
             yield config(path, key), "resolves_to", f"unresolved:{path}:{line}", line
 
 

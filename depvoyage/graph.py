@@ -558,7 +558,8 @@ TOOLS = [
     ),
     tool(
         impact_summary,
-        "Check visible callers and tests. Inspect analysis warnings and verify digests. Pin pages with expected_generation.",
+        "Check visible callers and tests. Inspect analysis warnings and unresolved_calls.not_indexed for coverage. "
+        "Verify digests and pin pages with expected_generation.",
         {
             "node": STRING,
             "nodes": {"type": "array", "items": STRING, "maxItems": 200},

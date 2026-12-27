@@ -400,6 +400,19 @@ form.row {
   justify-content: start;
   margin-top: 15px;
 }
+.connection-peer {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .connections-picker form.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  .connections-picker select {
+    width: 100%;
+  }
+}
 pre,
 code {
   font:

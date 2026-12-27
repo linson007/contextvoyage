@@ -1,5 +1,11 @@
 # Project updates
 
+## Unreleased · Service connections and client coverage · 27 December 2026
+
+- Use [Connections](README.md#explore-services-and-packages) to compare direct callers and providers for up to two services or teams, with source citations in the local dashboard and Commerce demo.
+- Link [inline TypeScript routes and Spring URI builders](architecture/ENTERPRISE.md#check-inferred-links), retain the root registry with folder selections and parse Go declarations without a final newline. Impact summaries show [visible client target names without an indexed service](architecture/ENTERPRISE.md#ask-who-is-affected).
+- Run a full `depvoyage refresh` with your saved options, or rerun the original standalone index command. Upgrade shared publishers and query hosts, rebuild snapshots and republish. The SQLite format remains 35 and existing MCP inputs still work.
+
 ## v1.1.7 · Java workspace refresh and service links · 27 December 2026
 
 - Save [Java compiler options](architecture/COMPILER.md#java-method-resolution) across CLI and dashboard refreshes. Impact summaries count service levels so long local call chains can reach downstream callers.

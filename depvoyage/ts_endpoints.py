@@ -9,12 +9,13 @@ A client library often keeps every URL in one configuration builder and calls it
     const settings = { platforms: { catalog: BOOKS(env) } }
     client({ uri: settings.platforms.catalog.endpoints.detail.replace(":id", id), verb: "get" })
 
-Each file contributes facts, and `resolve` joins them across the checkout. Three kinds of
+Each file contributes facts, and `resolve` joins them across the checkout. Four kinds of
 fact exist, all stored as bindings so incremental refresh and replicas keep working:
 
     svc_endpoint           [builder, key, template]      one table entry
     svc_endpoint_platform  [platform, builder]           `platform: BUILDER(env)`
     svc_endpoint_use       [verb, platform, key, table]  one call site
+    svc_endpoint_route     [verb, platform, route]      an inline path after a runtime base URI
 """
 
 import json
@@ -26,6 +27,8 @@ from depvoyage.languages import field, text
 
 CHAIN = re.compile(r"(?:\w+\.)*platforms\.(\w+)\.endpoints\.(\w+)")
 LOCAL = re.compile(r"endpoints\.(\w+)")
+# `${env.platforms.catalog.baseUri}/${env.tenant}/${env.zone}/books/${id}` keeps its literal route.
+BASE = re.compile(r"`\$\{(?:\w+\.)*platforms\.(\w+)\.baseUri\}((?:/(?:[\w.-]+|\$\{[^{}`]*\}))+)`")
 PARAMETER = re.compile(r"(?<=/):\w+")
 BUILDER = re.compile(r"[A-Z][A-Z0-9_]*")
 VERBS = {"get", "post", "put", "patch", "delete", "head", "options"}
@@ -139,6 +142,22 @@ def uses(root, ports, prefix, scope_of):
         if verb not in VERBS or uri is None:
             continue
         expression = text(uri)
+        if (
+            uri.type == "template_string"
+            and len(expression) <= LIMIT
+            and (inline := BASE.fullmatch(expression))
+        ):
+            # The route is written in place after a platform's base URI.
+            route = re.sub(r"\$\{[^{}]*\}", values.UNKNOWN, inline[2])
+            ports.append(
+                (
+                    json.dumps([verb, inline[1], route]),
+                    "svc_endpoint_route",
+                    ".".join(filter(None, (prefix, scope_name(call)))),
+                    call.start_point.row + 1,
+                )
+            )
+            continue
         # Allow `.replace(":x", y)` on the end. Nothing else may follow the key.
         base = re.sub(r"(?:\.replace\((?:[^()]|\([^()]*\))*\))+$", "", expression)
         chain, local = CHAIN.fullmatch(base), LOCAL.fullmatch(base)
@@ -208,7 +227,10 @@ def extract(path, language, root, evaluate, ports):
 
 
 def resolve(db):
-    """Return `(path, scope, line, verb, route, sites)` for each call whose endpoint is unambiguous.
+    """Return `(path, scope, line, verb, route, sites, platform)` for each call whose endpoint is unambiguous.
+
+    The last field names the platform when the route was written in place, so the caller can
+    match it to a registry service of the same name. Otherwise it is empty.
 
     A call joins only when exactly one builder is bound to the platform in its package
     and exactly one template exists for the key. The route starts at the first path
@@ -225,6 +247,11 @@ def resolve(db):
         builder, key, found = json.loads(symbol)
         entries[builder, key, package(path)][found].add((path, line))
     for path, symbol, scope, line in db.execute(
+        "SELECT path,symbol,node,line FROM bindings WHERE role='svc_endpoint_route' ORDER BY path,line"
+    ):
+        verb, platform, route = json.loads(symbol)
+        yield path, scope, line, verb.upper(), route, set(), platform
+    for path, symbol, scope, line in db.execute(
         "SELECT path,symbol,node,line FROM bindings WHERE role='svc_endpoint_use' ORDER BY path,line"
     ):
         verb, platform, key, table = json.loads(symbol)
@@ -236,7 +263,7 @@ def resolve(db):
         if len(found) == 1:
             template, sites = next(iter(found.items()))
             if route := route_of(template):
-                yield path, scope, line, verb.upper(), route, mapping | sites
+                yield path, scope, line, verb.upper(), route, mapping | sites, ""
 
 
 def package(path):
