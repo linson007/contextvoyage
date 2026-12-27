@@ -70,9 +70,9 @@ def repository_lookup(db, catalog):
     return repository, visible
 
 
-def collect(db, *, links=True):
+def collect(db, *, links=True, catalog=None, service_names=None):
     """Join citations at their actual ownership boundaries before projecting them to teams."""
-    catalog = Catalog(db)
+    catalog = catalog or Catalog(db)
     repository, checkouts = repository_lookup(db, catalog)
     files = {}
     endpoints = {}
@@ -88,9 +88,12 @@ def collect(db, *, links=True):
         assigned = owners
         if kind != "organization_path" and "/" in path:
             assigned = catalog.directory.get(path.partition("/")[0], owners)
+        service = catalog.root(path).rstrip("/") or "."
+        if service_names is not None and service not in service_names:
+            service_names[service] = catalog.component_name(path)
         endpoints[path] = Endpoint(
             repository(path),
-            catalog.root(path).rstrip("/") or ".",
+            service,
             tuple(sorted(assigned)),
             tuple(sorted(owners)),
         )
@@ -165,7 +168,7 @@ def collect(db, *, links=True):
 def distances(edges, level, focus, direction, depth):
     """Walk actual services in one direction at a time, never via unrelated services on a team."""
     if not focus:
-        return {edge: 1 for edge in edges}
+        return {(edge, None): 1 for edge in edges}
     hops = {}
     for mode in ("dependencies", "dependents") if direction == "both" else (direction,):
         outgoing = defaultdict(list)
@@ -178,7 +181,9 @@ def distances(edges, level, focus, direction, depth):
                 pending.append((edge, b.service, 1))
         while pending:
             edge, service, n = pending.popleft()
-            hops[edge] = min(n, hops.get(edge, n))
+            # A shared team may be present on both ends of this service edge.
+            # Preserve the walk direction until each visible pair has been projected.
+            hops.setdefault((edge, mode), n)
             if service in visited or n >= depth:
                 continue
             visited.add(service)
@@ -251,11 +256,17 @@ def dependency_map(
         if kind:
             edges = {edge: sites for edge, sites in edges.items() if contract_kind(edge[2]) == kind}
         hops = distances(edges, level, focus, direction, depth)
-        for edge in sorted(hops, key=lambda e: (hops[e], e)):
+        for (edge, mode), distance in sorted(hops.items(), key=lambda item: (item[1], item[0])):
             a, b, contract = edge
-            for source in a.labels(level):
-                for target in b.labels(level):
-                    if source == target or (focus and hops[edge] == 1 and focus not in (source, target)):
+            sources, targets = a.labels(level), b.labels(level)
+            if distance == 1 and focus:
+                if mode == "dependencies":
+                    sources = (focus,)
+                else:
+                    targets = (focus,)
+            for source in sources:
+                for target in targets:
+                    if source == target:
                         continue
                     identity = (source, target, a.service, b.service, contract)
                     if identity in seen:
@@ -270,7 +281,7 @@ def dependency_map(
                         dict(
                             source=source,
                             target=target,
-                            hops=hops[edge],
+                            hops=distance,
                             kind=contract_kind(contract),
                             contract=contract,
                             provider_candidates=ambiguous.get(contract, 1),

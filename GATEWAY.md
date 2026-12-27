@@ -20,6 +20,8 @@ For directory reads, grant `dependency_map`, `depvoyage:read` and at least one w
 
 Both gateways reload assignments on each request. Team access enforcement intersects explicit repository access and membership with existing grants. Enable federation first. A UID alone supplies no team identity. Empty access lists deny the repository in this mode. Verify a reader, team operator and revoked identity across MCP, directory and review before rollout. Local commands with direct database access run as the trusted operator.
 
+The private dashboard's [workspace actions](README.md#manage-repositories-and-delete-a-workspace) are available only on the operator host. The gateway exposes no endpoint for adding local checkouts or deleting local indexes. Review grants after any scope change. Stop the gateway before deleting its index and update the database path before restarting it. A file owner or directory assignment in **Connections** describes responsibility. Access still depends on grants and any configured membership checks.
+
 ## Sharing imported evidence
 
 Import [Graphify and Repowise exports](architecture/PROVIDERS.md#use-existing-exports) as the database operator. Agents behind the gateway can use `provider_status`, `explore_dependencies`, `provider_evidence` and `plan_business_change` against the resulting snapshot. A relationship needs both its source and peer files in the caller’s scope. If one side is absent, the agent cannot retrieve that link by its evidence key.

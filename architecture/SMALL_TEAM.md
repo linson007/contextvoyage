@@ -14,7 +14,7 @@ Start with a change whose callers you already know. For example, Orders calculat
 
 ## Work across repositories
 
-Every local workspace starts with one **My team** view. Index all relevant checkouts under one parent to resolve their relationships. Use **Manage → Workspaces → Choose repositories** for a new selection or **Team workspace → Edit repositories** to update a saved list. Open **Team workspace** to trace a repository, then **Dependency map** to see service or owner links. [Try this with Orders, Shipping and Warehouse](ORGANIZATION.md#one-team-and-many-repositories).
+Every local workspace starts with one **My team** view. Index all relevant checkouts under one parent to resolve their relationships. Use **Manage → Workspaces → Choose repositories** for a new selection or [change a saved workspace](#change-a-saved-workspace). Open **Team workspace** to trace a repository, then **Dependency map** to see service or owner links. [Try this with Orders, Shipping and Warehouse](ORGANIZATION.md#one-team-and-many-repositories).
 
 ```sh
 depvoyage dependency_map --workspace shop --focus orders --direction dependents --depth 2
@@ -60,6 +60,43 @@ depvoyage web --workspace shop
 ```
 
 The parent workspace has its own index. It does not inherit refreshes from the standalone Orders index. Check both caller names, CODEOWNERS and cited lines. Edit a route in Cart and refresh just Cart. Verify Support is unchanged. Use a full workspace refresh for checkout layout changes. Under **Services**, inspect the Orders map and impact coverage.
+
+## Change a saved workspace
+
+Run `depvoyage web --workspace shop` and open **Team workspace**. You can also use **Manage → Workspaces** to edit a different saved folder. The controls manage local indexes only. The [public demo](https://linson007.github.io/depvoyage/dashboard.html?view=connections) lets you explore the results.
+
+1. **Add repositories** lists immediate Git checkouts under the trusted parent. Clone a new checkout there first and reopen the list. Existing checkouts are selected. Check new ones and uncheck any you want to leave out. For a standalone Git root, select the checkout and its siblings in a separate parent workspace. If that parent is already saved, review its current selection before changing it.
+2. Select **Review changes**. Check the parent path, added and removed repositories, missing checkouts, affected HTTP aliases and count of supported files. **Save & reindex** updates this workspace. A stale selection or a busy writer requires another review.
+3. To remove one checkout directly, use **Remove from workspace** on its row, then **Remove & reindex**. A linked worktree group leaves together. Nested checkouts inside an omitted folder leave with it. Removing the last checkout keeps the workspace available for future additions.
+4. Wait for the full refresh, then check **Connections** and **Dependency map**. Failed or cancelled refreshes retain the prior index. Other workspaces keep their own snapshots. Rebuild review drafts that refer to earlier selections.
+
+The resulting list is fixed, including after a previous `--repos-only` setup. Selected loose folders, root files, directory exclusions and the root service registry keep their existing scope. To change those folder choices, use [the CLI picker](../README.md#choose-what-to-index). The dashboard removes aliases for omitted targets only after showing them for review. A portable `team.json` file stays unchanged, so edit it separately before reusing it.
+
+To verify the result or return to automatic discovery of immediate Git checkouts, run the appropriate commands below. The last command replaces the fixed list, so review the parent directory first.
+
+```sh
+depvoyage workspaces list
+depvoyage dependency_map --workspace shop --section nodes
+depvoyage init --workspace shop --repos-only --yes --client none
+```
+
+**Delete workspace** removes the saved entry, private index including retained source and imports, and indexing history. It clears this workspace’s saved searches and reviews in the current browser. Stop watchers, MCP readers and any gateway using the index before confirming. Back up any evidence you still need. Re-adding the same folder creates a new database path. **Remove from list only** keeps the private index, so record the path and manage retention separately. Both actions leave Git files, external configuration and other copies alone. [Check storage and access boundaries](../SECURITY.md#operating-boundaries).
+
+### Recover a discarded exclusion
+
+A checkout list controls which top-level folders to scan. An exclusion such as `docs` skips that directory name at every depth. The dashboard preserves the latter when you edit the former. If a checkout is itself named `docs`, review the exclusion first. `init --exclude` replaces the exclusion list and `init --clear-exclusions` explicitly clears it. Both retain the existing folder selection. `--all-folders` resets both choices.
+
+An older editor could discard exclusions. The intended names cannot be inferred from a saved list. Stop readers and check the original rules with the workspace owner. For an existing `shop` workspace with Orders and Cart, restore the full set of exclusions first. The example assumes `docs` is the only rule.
+
+```sh
+depvoyage init --workspace shop --exclude docs --yes --client none
+depvoyage init --workspace shop --only orders --only cart --yes --client none
+depvoyage refresh --workspace shop
+depvoyage doctor --workspace shop
+depvoyage list_files --workspace shop --limit 100
+```
+
+Check every page of paths for both checkouts. In **Files**, search for `docs/` and verify the excluded contents are absent. Check the saved rules under **Add repositories**. If excluded material was already indexed, review copies, client history and backups. Create a fresh private index when changing the retention boundary.
 
 ## Share a portable workspace
 

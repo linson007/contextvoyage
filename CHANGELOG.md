@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.11 · Manage workspaces and compare connected teams · 28 December 2026
+
+- [Add and remove repositories or delete a private workspace](README.md#manage-repositories-and-delete-a-workspace) from the dashboard. Review the affected index and host aliases before committing a change. Git files remain in place.
+- Preserve recursive exclusions when editing a saved selection. Restart the dashboard after upgrading. A rule already lost in an older version needs [explicit recovery](architecture/SMALL_TEAM.md#recover-a-discarded-exclusion). The existing index format and MCP inputs are unchanged.
+- [Expand team and service pairs](README.md#compare-team-connections) to see both directions, API calls, Kafka topics and other indexed contracts with source citations. Team filters now follow the selected direction even when a contributor is on both sides. The read-only Commerce demo includes Shipping’s HTTP request and event subscription.
+
 ## v1.1.10 · Directory save feedback · 28 December 2026
 
 - The [Enterprise directory](architecture/ORGANIZATION.md) shows when it is saving and disables its controls until the updated inventory arrives. This prevents missed tab changes during a slow save.

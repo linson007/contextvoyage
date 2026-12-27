@@ -81,7 +81,7 @@ from importlib.resources import files
 from importlib.metadata import version
 import depvoyage
 assert depvoyage.__version__ == version('depvoyage')
-for asset in ('web.html', 'web.css', 'web.js', 'web.review.js', 'web.organization.js', 'web.directory.html', 'web.directory.js', 'web.tasks.js', 'web.portal.js', 'web.portal.html', 'sample.jsonl', 'sample.incident.jsonl', 'dashboard.html', 'compiler/analyze.cjs', 'compiler/AnalyzeJava.java',
+for asset in ('web.html', 'web.css', 'web.js', 'web.workspaces.js', 'web.connections.js', 'web.review.js', 'web.organization.js', 'web.directory.html', 'web.directory.js', 'web.tasks.js', 'web.portal.js', 'web.portal.html', 'sample.jsonl', 'sample.incident.jsonl', 'dashboard.html', 'compiler/analyze.cjs', 'compiler/AnalyzeJava.java',
               'compiler/analyze_go.go', 'compiler/package-lock.json', 'compiler/package.json'):
     assert files('depvoyage').joinpath(asset).is_file(), asset
 """,

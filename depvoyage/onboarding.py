@@ -519,7 +519,12 @@ def register(actions):
                 "--exclude",
                 action="append",
                 metavar="NAME",
-                help="Skip this directory name at any depth (repeatable)",
+                help="Replace recursive directory exclusions, preserving the saved folder scope (repeatable)",
+            )
+            scope.add_argument(
+                "--clear-exclusions",
+                action="store_true",
+                help="Clear recursive exclusions while keeping the saved folder selection",
             )
             scope.add_argument(
                 "--repos-only",

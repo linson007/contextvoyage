@@ -342,6 +342,48 @@ class SetupTests(unittest.TestCase):
             self.cli("refresh", "--watch")
         self.assertEqual(self.indexed_paths(), {"docs/notes.md", "routes.py"})
 
+    def test_s1_saved_exclusions_survive_edit_restart_and_selective_refresh(self):
+        self.source.unlink()
+        for name in ("orders", "cart", "docs"):
+            repo = self.root / name
+            (repo / ".git").mkdir(parents=True)
+            (repo / "docs").mkdir()
+            (repo / "docs/private.py").write_text("private = True")
+            (repo / "api.py").write_text("def main(): pass")
+        with redirect_stderr(io.StringIO()) as error, self.assertRaises(SystemExit):
+            self.cli("init", "--clear-exclusions", "--client", "none", "--yes")
+        self.assertIn("saved workspace", error.getvalue())
+        self.cli("init", "--yes", "--client", "none", "--exclude", "docs")
+        for selected in (["orders", "cart"], ["orders"], ["cart", "orders"]):
+            workspace = web.Workspace(self.home, demo=False)
+            key = next(iter(workspace.repos))
+            with self.assertRaisesRegex(ValueError, "already saved"):
+                workspace.run("preview_scope", value=str(self.root), args={"repos_only": True})
+            options = workspace.run("workspace_checkouts", key)
+            args = dict(selection_id=options["selection_id"], only=selected)
+            with self.assertRaisesRegex(ValueError, "recursively excluded"):
+                workspace.run("preview_scope", value=str(self.root), args=dict(args, only=["docs"]))
+            preview = workspace.run("preview_scope", value=str(self.root), args=args)
+            self.assertEqual(preview["count"], len(selected))
+            workspace.run("add", value=str(self.root), args=args)
+            reopened = web.Workspace(self.home, demo=False)
+            saved = reopened.selection(key)
+            self.assertEqual(saved["exclude"], ["docs"])
+            self.assertEqual(self.indexed_paths(), {name + "/api.py" for name in selected})
+            for extra in ([], ["--repo", "orders"]):
+                self.cli("refresh", *extra)
+                with closing(sqlite3.connect(":memory:")) as fresh:
+                    engine.index(fresh, self.root, code=True, folder_selection=saved)
+                    self.assertEqual(
+                        self.indexed_paths(), {r[0] for r in fresh.execute("SELECT path FROM files")}
+                    )
+        self.cli("init", "--only", "orders", "--yes", "--client", "none")
+        self.assertEqual(self.indexed_paths(), {"orders/api.py"})
+        self.cli("init", "--clear-exclusions", "--yes", "--client", "none")
+        self.assertEqual(self.indexed_paths(), {"orders/api.py", "orders/docs/private.py"})
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.cli("init", "--only", "orders", "--exclude", "docs", "--yes")
+
     def test_explicit_folder_rules_and_dashboard_refresh(self):
         for name in ("api", "web"):
             (self.root / name / ".git").mkdir(parents=True)

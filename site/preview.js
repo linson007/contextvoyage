@@ -174,22 +174,7 @@ window.commercePreview = (() => {
         return {items,total:items.length};
       }
       case "service_map": return data.maps[args.root];
-      case "connections": {
-        const {menu, results} = data.connections;
-        const targets = [...new Set(args.targets)];
-        const found = targets.length ? results[JSON.stringify(targets)] : menu;
-        if (!found) throw Error("Choose a Commerce service or team.");
-        const direction = args.direction || "both";
-        const visible = (row, calls, calledBy) => {
-          const result = {...row};
-          if (direction === "called_by") delete result[calls];
-          if (direction === "calls") delete result[calledBy];
-          return result;
-        };
-        return {...found, direction,
-          targets: found.targets.map(t => visible(t, "calls", "called_by")),
-          between: found.between && visible(found.between, "first_calls_second", "second_calls_first")};
-      }
+      case "connections": return enterprise ? data.organization_connections : data.connections;
       case "components": {
         const report = data.reports[args.section];
         const items = report.items.filter(i => matches(i.root == null ? i.path : i.root + " " + i.name));

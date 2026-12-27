@@ -100,7 +100,7 @@ Run `npm ci --prefix site --ignore-scripts` and `node site/check-dashboard.cjs` 
 
 With the identity extra installed, run `node site/check-portal.cjs` to exercise both authenticated portals against disposable identities and an in-memory ASGI fixture. The public demo reuses the portal UI with read-only sample responses. It has no authenticated backend. The dashboard suite includes `node site/check-organization.cjs`, which creates a temporary organization, imports a synthetic Git catalog, indexes three Commerce repositories and checks the Teams selector.
 
-To refresh the tracked screenshots, use the bundled disposable Commerce sample. The dashboard, API and events catalog, file review and architecture map show the local dashboard, including local-only navigation. The change review shows the offline HTML report generated from the same synthetic workflow. Inspect the images before committing them, then rebuild the site.
+To refresh the tracked screenshots, use the bundled disposable Commerce sample. The dashboard, Connections, API and events catalog, file review and architecture map show the local dashboard, including local-only navigation. The change review shows the offline HTML report generated from the same synthetic workflow. Inspect the images before committing them, then rebuild the site.
 
 ```sh
 PREVIEW=architecture/dashboard.png \
@@ -109,6 +109,7 @@ MAP_PREVIEW=architecture/architecture-map.png \
 CHANGE_PREVIEW=architecture/change-review.png \
 API_PREVIEW=architecture/api-events.png \
 DEPENDENCY_PREVIEW=architecture/dependency-map.png \
+CONNECTIONS_PREVIEW=architecture/connections.png \
 node site/check-dashboard.cjs
 ```
 

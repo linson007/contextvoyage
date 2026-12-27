@@ -53,3 +53,11 @@ body[data-enterprise] .publication-list code { overflow-wrap: anywhere; }
   .grid > .panel { padding-block: 12px; }
   .canvas:not(.large) svg { height: 205px; }
 }
+
+/* Keep the connection summary and its expandable evidence together in the embedded demo. */
+#connection-view { margin-top:12px; }
+#connection-view .pair-tools { margin-block:12px; }
+@media (min-width:1051px) {
+  #connection-view .connection-filter { padding-block:12px; }
+  #connection-view .connection-pair > summary { padding-block:15px; }
+}

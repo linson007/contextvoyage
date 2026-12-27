@@ -123,7 +123,7 @@ The CLI scans for languages, then reports progress for each active Git checkout.
 
 #### Change a saved selection
 
-Run one of these commands from the same root. Each replaces the previous selection. Check `depvoyage init --help` for these options if you use a packaged release.
+Run one command at a time from the same root. Folder choices and recursive exclusions are saved separately. A new selection keeps existing exclusions unless you change them explicitly. Use `depvoyage init --help` to check your installed version.
 
 | Goal | Command |
 | --- | --- |
@@ -132,7 +132,10 @@ Run one of these commands from the same root. Each replaces the previous selecti
 | Keep a fixed list of top-level folders | `depvoyage init --only api --only billing` |
 | Include a folder and files directly in the root | `depvoyage init --only api --only .` |
 | Skip directory names at any depth, including inside repos | `depvoyage init --exclude docs --exclude archives` |
+| Clear recursive exclusions while keeping the folder selection | `depvoyage init --clear-exclusions` |
 | Restore the full project with standard skips | `depvoyage init --all-folders` |
+
+If an earlier dashboard edit already dropped an exclusion, DepVoyage cannot recover it automatically. [Restore the rules before reselecting repositories](architecture/SMALL_TEAM.md#recover-a-discarded-exclusion).
 
 A picker selection stays fixed when new top-level folders appear. With `--repos-only`, a root that is itself a Git checkout is indexed as a whole. Standard skips such as `.git`, `node_modules` and `build` still apply.
 
@@ -174,6 +177,21 @@ depvoyage query "orders" --workspace shop
 Use a unique folder name, an absolute root path or the ID from the list. If two roots share a name, use the path or ID. Add `--home PATH` after the command to select another dashboard catalog. The `web` command opens the selected workspace. You can still switch in the dashboard.
 
 The selector also works with `init` for existing workspaces, `worktrees select`, `compare`, all graph reads and `serve`. To create a workspace, use `depvoyage init /path/to/project`. Standalone `index` writes its own database. `upgrade` and `update` apply to the installed tool.
+
+## Manage repositories and delete a workspace
+
+Open `depvoyage web --workspace shop`. Go to **Team workspace** for the current selection or **Manage → Workspaces** for any saved workspace. Check the full path when names repeat.
+
+| Task | What to do |
+| --- | --- |
+| Add a repository | Clone it directly under the same trusted parent, such as `~/shop/payments`. Click **Add repositories**, check **payments**, then **Review changes → Save & reindex**. |
+| Remove a repository | Click **Remove from workspace** beside the checkout. Check which files and host aliases will leave the index, then select **Remove & reindex**. You can add it back later. |
+| Delete a workspace | Stop its readers and watchers. Choose **Delete workspace**, verify the folder and private index path, then confirm **Delete workspace**. This deletes the managed index and its job history. |
+| Keep the index | Under **Workspaces**, expand **Keep the private index on disk** and choose **Remove from list only**. Existing clients can still read the file. |
+
+Git checkouts stay on disk in all four cases. Editing a list saves a fixed selection and refreshes the entire workspace. Existing direct MCP clients can read newly indexed repositories. For a standalone Git root, **Add repositories** offers a separate parent workspace for sibling checkouts. The original index keeps its own scope. [Check selection, storage and recovery details](architecture/SMALL_TEAM.md#change-a-saved-workspace).
+
+Deleting a workspace clears saved reviews and searches in this browser for that workspace. Other browser profiles, backups, exports and external client settings are separate. Re-adding the folder creates a new index path. Update clients with `depvoyage connect --workspace shop --print`. Shared graphs and the public demo have no local deletion controls.
 
 ## Choose an active worktree
 
@@ -223,7 +241,7 @@ Keep the private dashboard directory on a local disk. Managed indexes use SQLite
 
 ## Map dependencies across repositories
 
-In **Team workspace**, one team shares a graph of selected checkouts. For a new workspace, choose **Manage → Workspaces → Choose repositories** under a trusted parent folder. Use **Team workspace → Edit repositories** to change the selection and review which checkouts will leave the index. Open **Dependency map** and choose a repository, service or team. Arrows run from consumer to provider. Choose **Used by** to see who depends on a change, then follow the file citations. Inspect **Unresolved** for gaps.
+In **Team workspace**, one team shares a graph of selected checkouts. For a new workspace, choose **Manage → Workspaces → Choose repositories** under a trusted parent folder. Use **Team workspace → Add repositories** or **Remove from workspace** to [change a saved selection](#manage-repositories-and-delete-a-workspace). Open **Dependency map** and choose a repository, service or team. Arrows run from consumer to provider. Choose **Used by** to see who depends on a change, then follow the file citations. Inspect **Unresolved** for gaps.
 
 ```sh
 depvoyage dependency_map --workspace shop --section nodes
@@ -353,7 +371,15 @@ For a new compact client, run `depvoyage init --yes --client codex --compact` fr
 
 Use [registry defaults](architecture/ENTERPRISE.md#name-your-services) to share owner, environment, database or Kafka cluster settings across modules. Open **Services** to check inferred or declared identities, owner sources and conflicting names. Copy the registry example to define unambiguous boundaries in `depvoyage.services.json`, adapt it to your project and run `depvoyage refresh`. The dependency map shows callers on the left and providers on the right. Select a neighbor to follow another connection. **Impact coverage** lists downstream services, evidence, parse errors, unresolved calls and any limits reached. A complete traversal can still miss dynamic dependencies.
 
-Open **Connections** to see direct callers or providers for a service or team. Choose a second target to see links between the two. Select a cited path to inspect it. In the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=connections), choose **orders** and **Team shop/shipping** to follow the `order.cancelled` topic. Team results combine the services with that indexed owner. Where two selections overlap, the comparison shows links from each selection to peers exclusive to the other.
+### Compare team connections
+
+Open **Connections** and choose a team or service. Expand a pair to inspect the contracts behind each arrow. In the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=connections), expand **Orders** and **Shipping**. Shipping calls `POST /v1/orders/cancel` and subscribes to `order.cancelled`. Select a file and line to inspect the caller, handler, publisher or subscriber.
+
+**Depends on** shows providers. **Used by** shows consumers. **Both ways** means each side depends on the other. Choose a second target to isolate one pair or use the type filters for APIs, Kafka, other events, gRPC, databases, packages and code. Kafka labels require a declared `kafka_cluster`. Generic topics appear under **Events**. These are direct links inferred or declared in the index. Check [team assignments, ambiguity and indirect paths](architecture/ORGANIZATION.md#trace-dependencies) before ruling out a dependency.
+
+[![The Orders and Shipping connection expanded to show its API call, cancellation event and source lines](architecture/connections.png)](architecture/connections.png)
+
+### Check package usage
 
 Open **Packages** to filter direct package declarations and compare versions by service. Select a declaration to see its source relationships. **Hub & freshness** shows per-repository timestamps and highlights pending, rejected and carried-forward facts. Hub and replica views include sync age and sequence when available. An indexed local checkout is a snapshot. Check selected files in Team review for subsequent edits.
 

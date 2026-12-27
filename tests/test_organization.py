@@ -225,6 +225,84 @@ class DependencyMaps(unittest.TestCase):
         with self.assertRaises(ValueError):
             graph.run(db, "dependency_map", depth=2)
 
+    def test_m2_common_contributor_preserves_direction_before_paging(self):
+        with org.store(self.state, write=True) as records:
+            org.mutate(records, "teams", dict(teams=[dict(id="common", name="Common")]))
+            org.mutate(
+                records,
+                "repositories",
+                dict(
+                    repositories=[
+                        dict(name=n, primary=t, paths={}, contributors=["common"] if n != "warehouse" else [])
+                        for n, t in [("orders", "shop"), ("shipping", "platform"), ("warehouse", "delivery")]
+                    ]
+                ),
+            )
+        org.attach(self.db, self.state)
+        focus = "team:common"
+
+        def pairs(direction):
+            args = dict(level="team", focus=focus, kind="event", limit=1, direction=direction)
+            page = graph.run(self.db, "dependency_map", **args)
+            rows = []
+            while True:
+                rows.extend((r["source"], r["target"]) for r in page["items"])
+                if page["next_offset"] is None:
+                    self.assertEqual(len(rows), page["total"])
+                    self.assertEqual(len(rows), len(set(rows)))
+                    return set(rows)
+                page = graph.run(
+                    self.db,
+                    "dependency_map",
+                    **args,
+                    offset=page["next_offset"],
+                    expected_generation=page["snapshot_info"]["generation"],
+                )
+
+        outgoing = {(focus, "team:shop")}
+        incoming = {("team:platform", focus), ("team:delivery", focus)}
+        self.assertEqual(pairs("dependencies"), outgoing)
+        self.assertEqual(pairs("dependents"), incoming)
+        self.assertEqual(pairs("both"), outgoing | incoming)
+        token = graph.run(self.db, "dependency_map", level="team")["snapshot_info"]["generation"]
+        with org.store(self.state, write=True) as records:
+            org.mutate(
+                records,
+                "repositories",
+                dict(repositories=[dict(name="shipping", primary="platform", contributors=[])]),
+            )
+        org.attach(self.db, self.state)
+        self.assertFalse(pairs("dependencies"))
+        with self.assertRaisesRegex(ValueError, "snapshot changed"):
+            graph.run(self.db, "dependency_map", expected_generation=token, offset=1)
+
+    def test_connections_follow_assigned_teams_and_path_overrides(self):
+        (self.root / "orders/CODEOWNERS").write_text("* @file-reviewers\n")
+        engine.index(self.db, self.root)
+        workspace = web.Workspace(self.home / "dashboard", demo=False, shared=self.path, directory=self.state)
+
+        def explore(consumer):
+            return workspace.run(
+                "connections",
+                "shared",
+                args=dict(targets=["team:" + consumer, "team:shop"], view="explore", direction="calls"),
+            )
+
+        result = explore("platform")
+        self.assertEqual(result["team_names"]["team:shop"], "Commerce")
+        self.assertNotIn("team:file-reviewers", result["teams"])
+        self.assertNotIn("c" * 64, json.dumps(result))
+        self.assertEqual(
+            {link["consumer"]["repository"] for link in result["links"]}, {"shipping", "warehouse"}
+        )
+        self.assertTrue(
+            all(link["provider"]["owners"] == ("team:file-reviewers",) for link in result["links"])
+        )
+        # Shipping's subscription is assigned to Platform by an explicit path rule.
+        self.assertEqual(
+            [link["consumer"]["repository"] for link in explore("delivery")["links"]], ["warehouse"]
+        )
+
     def test_empty_checkout_visibility_and_restricted_paths(self):
         for name in ("orders", "warehouse", "empty", "private"):
             subprocess.run(["git", "init", "-q", self.root / name], check=True)

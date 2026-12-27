@@ -15,7 +15,17 @@ def children(root):
     }
 
 
+def check_exclusions(names, excluded):
+    conflict = set(names).intersection(excluded)
+    if conflict:
+        raise ValueError(
+            f"These names are recursively excluded: {sorted(conflict)}. "
+            "Use init --exclude with the intended rules or --clear-exclusions before selecting them."
+        )
+
+
 def selected(root, scope):
+    check_exclusions(scope.get("only", ()), scope.get("exclude", ()))
     if "team_hosts" in scope:
         available = children(root)
         if any(not available.get(n) for n in scope["only"]):
@@ -23,7 +33,7 @@ def selected(root, scope):
     if scope.get("repos_only"):
         if (root / ".git").exists():
             return None
-        repos = {name for name, repo in children(root).items() if repo}
+        repos = {name for name, repo in children(root).items() if repo} - set(scope.get("exclude", ()))
         if not repos:
             raise ValueError("No Git repositories found directly under this folder.")
         return repos
@@ -57,8 +67,20 @@ def team(root, path):
 
 
 def choose(root, args, previous):
+    saved = previous or {}
+
+    def include(scope):
+        if saved.get("exclude"):
+            scope["exclude"] = saved["exclude"]
+            check_exclusions(scope.get("only", ()), scope["exclude"])
+        return scope
+
+    if getattr(args, "clear_exclusions", False):
+        if previous is None:
+            raise ValueError("Use --clear-exclusions with a saved workspace.")
+        return {k: v for k, v in saved.items() if k != "exclude"}
     if getattr(args, "team_config", None):
-        return team(root, args.team_config)
+        return include(team(root, args.team_config))
     if args.all_folders:
         return {}
     if args.only or args.exclude:
@@ -67,12 +89,17 @@ def choose(root, args, previous):
             unknown = set(names) - children(root).keys() - {"."}
             if unknown:
                 raise ValueError(f"Unknown or skipped top-level folders: {sorted(unknown)}")
-            return {"only": names}
+            return include({"only": names})
         if any(not name or "/" in name or name in (".", "..") for name in names):
             raise ValueError("--exclude expects a directory name")
-        return {"exclude": names}
+        scope = dict(saved, exclude=names)
+        if "only" in scope:
+            if set(scope.get("team_hosts", {}).values()).intersection(names):
+                raise ValueError("Remove the checkout's host aliases before excluding it.")
+            scope["only"] = [n for n in scope["only"] if n not in names]
+        return scope
     if args.repos_only:
-        return {"repos_only": True}
+        return include({"repos_only": True})
     if previous is not None and not args.reconfigure:
         return previous
     if args.yes or not sys.stdin.isatty():
@@ -84,7 +111,7 @@ def choose(root, args, previous):
         return {}
     entries = children(root)
     if not entries:
-        return {}
+        return include({})
     labels = {name: f"{name!r}/  {'Git repository' if repo else 'Folder'}" for name, repo in entries.items()}
     labels["."] = "Files directly in this folder"
     repos = {name for name, repo in entries.items() if repo}
@@ -100,7 +127,7 @@ def choose(root, args, previous):
     choices = pick(labels, checked)
     if not choices:
         raise ValueError("Select at least one folder or root files.")
-    return {"only": sorted(choices)}
+    return include({"only": sorted(choices)})
 
 
 def pick(labels, checked, *, title="Select what to index", optional=False, notes=()):

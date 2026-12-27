@@ -146,20 +146,16 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.waitForSelector("[data-copy]");
     assert.match(await page.locator("[data-copy]").first().getAttribute("data-copy"), /order.cancelled/);
     await route("connections");
-    await page.selectOption("#filter [name=first]", "service:orders/");
-    await page.selectOption("#filter [name=second]", "team:shop/shipping");
-    await click("#filter button");
-    await page.getByRole("heading", {name:"Links between the two"}).waitFor();
-    await click('#view [data-file="shipping/listener.py"]');
-    await page.locator(".file-review h2").getByText("shipping/listener.py").waitFor();
-    await click("#close");
-    await page.setViewportSize({width:390, height:840});
-    await page.selectOption("#filter [name=direction]", "called_by");
-    await click("#filter button");
-    await page.getByRole("heading", {name:/^Called by/}).first().waitFor();
-    assert.equal(await page.getByRole("heading", {name:/^Calls ·/}).count(), 0);
-    assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
-    await page.setViewportSize({width:1350, height:890});
+    await require("./check-connections.cjs")(page, async()=>{
+      await page.mouse.move(1340,10);
+      if (process.env.CONNECTIONS_PREVIEW) {
+        await page.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0);});
+        await captureDashboard(process.env.CONNECTIONS_PREVIEW,1110);
+      }
+      await page.setViewportSize({width:390,height:840});
+      assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+      await page.setViewportSize({width:1350,height:890});
+    });
     await route("tools");
     await page.waitForSelector("[data-copy]");
     assert.match(await page.locator("[data-copy]").first().getAttribute("data-copy"), /--compact/);
@@ -821,6 +817,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.setViewportSize({ width: 390, height: 840 });
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
     page.on("dialog", (d) => d.accept());
+    await click(".keep-index summary");
     await click("[data-remove]");
     await page.waitForSelector(".canvas");
     await page.setViewportSize({ width: 390, height: 840 });

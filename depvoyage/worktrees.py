@@ -135,6 +135,12 @@ def plan(root, skip, only, saved, *, choices=(), switch=None, interactive=False,
     if requested:
         raise ValueError("Worktree outside the indexed checkout selection: " + ", ".join(sorted(requested)))
     for name, old in saved.items():
+        # A deliberate scope edit can exclude an entire group, including its inactive worktrees.
+        if only is not None and all(
+            p != "." and p.partition("/")[0] not in only and (root / p / ".git").exists()
+            for p in old["members"]
+        ):
+            continue
         # A removed .git marker must not turn an excluded worktree into loose
         # workspace files on the next refresh.
         if len(old["members"]) > 1 and not listing:

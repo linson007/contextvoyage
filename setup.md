@@ -48,11 +48,13 @@ For optional Java call analysis, check for JDK 17+ and the `languages` extra. If
 
 ## Check linked Git worktrees
 
-On v0.8.0 and later, run `depvoyage worktrees list` from the workspace root. Keep the saved selection unless the user requests a change. When requested, use **Team workspace → Edit repositories** to preview a new fixed list or use `init --only` with the complete desired selection. Linked worktrees contribute one active checkout per repository. If several linked checkouts are present without the primary checkout, ask which path to use before running `depvoyage init --worktree PATH`. Stay inside the requested folder scope.
+On v0.8.0 and later, run `depvoyage worktrees list` from the workspace root. Keep the saved selection unless the user requests a change. When requested, use **Team workspace → Add repositories** or **Remove from workspace** to preview a fixed list. Review the parent path, checkouts and host aliases before reindexing. Alternatively use `init --only` with the complete desired selection. **Delete workspace** permanently removes the private index. Use it only for an explicit deletion request. [Check the effects on readers and external clients](README.md#manage-repositories-and-delete-a-workspace). Linked worktrees contribute one active checkout per repository. If several linked checkouts are present without the primary checkout, ask which path to use before running `depvoyage init --worktree PATH`. Stay inside the requested folder scope.
 
 To switch an initialized workspace, use `depvoyage worktrees select api api-feature` with the requested repository and checkout path. This refreshes the whole workspace. For a comparison of committed branches alone, use `depvoyage compare api --base main --head feature/payment` with the requested local refs. It leaves the active index unchanged.
 
 ## Refresh a workspace
+
+Keep recursive directory exclusions when changing the checkout list. An older dashboard may have discarded a rule. If this happened, stop sharing the index and [restore the approved exclusions](architecture/SMALL_TEAM.md#recover-a-discarded-exclusion). Do not infer missing rules. After a scope change, inspect `depvoyage dependency_map --workspace shop --section nodes` and verify the intended checkouts. Use **Connections** to compare teams or services and inspect the indexed API or topic citations. Report multiple possible providers and gaps. Use the map for indirect paths.
 
 Verify the saved workspace root before refreshing. A full refresh updates one workspace, including its selected repositories and loose files. On v0.9.0 or later, pass the exact root from any directory, for example `depvoyage refresh ~/projects/shop --repo api`. Use `depvoyage doctor ~/projects/shop` to check that same index.
 

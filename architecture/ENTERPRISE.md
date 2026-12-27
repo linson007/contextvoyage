@@ -95,6 +95,8 @@ clients:
       preview: ${catalog-origin}/books/42
 ```
 
+In **Connections**, expand a team pair to inspect consumers and providers together. A declared `kafka_cluster` qualifies matched topics and identifies the cluster. An unqualified topic appears as an event. Inspect [direct links and their assignment rules](ORGANIZATION.md#trace-dependencies) before using a match to identify reviewers.
+
 Run `depvoyage refresh` after edits, then check `depvoyage list_services` and the dashboard’s **API & events** and **Connections** views. Java, Go and TypeScript syntax extraction use the existing [optional language grammars](../README.md#what-the-graph-represents).
 
 ## Publish from each repository

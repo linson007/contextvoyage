@@ -226,3 +226,56 @@ class ClientConnections(unittest.TestCase):
         for bad in ({"direction": "invalid"}, {"targets": ["missing/"]}, {"targets": "orders/"}):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 workspace.run("connections", args=bad)
+
+    def test_dashboard_groups_both_directions_and_recognizes_declared_kafka(self):
+        from depvoyage import dashboard_views, web
+
+        web.sample(self.root, dashboard=True)
+        self.write("depvoyage.services.json", '{"services":[],"defaults":{"kafka_cluster":"commerce"}}')
+        self.write("shipping/tracking.py", '@app.get("/status")\ndef status(): pass')
+        self.write("orders/tracking.py", 'def track(): return requests.get("http://shipping/status")')
+        self.refresh()
+        targets = ["team:shop/orders", "team:shop/shipping"]
+        data = dashboard_views.connections(self.db, targets, view="explore")
+        self.assertEqual(data["kinds"], {"api": 2, "kafka": 1})
+        self.assertEqual(data["total"], 3)
+        calls = dashboard_views.connections(self.db, targets, "calls", view="explore")
+        self.assertEqual([r["consumer"]["service"] for r in calls["links"]], ["orders"])
+        inbound = dashboard_views.connections(self.db, targets, "called_by", view="explore", kind="kafka")
+        self.assertEqual(inbound["total"], 1)
+        event = inbound["links"][0]
+        self.assertEqual(
+            (event["cluster"], event["contract"]), ("commerce", "topic:commerce/order.cancelled")
+        )
+        self.assertEqual([e["relation"] for e in event["evidence"]], ["consumes", "publishes"])
+        self.assertTrue(all(e["line"] and e["digest"] and e["quality"] for e in event["evidence"]))
+        self.assertEqual(dashboard_views.connections(self.db, targets, view="explore", offset=2)["total"], 3)
+        graph.restrict(self.db, ["shipping", "orders"])
+        restricted = dashboard_views.connections(self.db, view="snapshot")
+        self.assertNotIn("warehouse", json.dumps(restricted))
+        with self.assertRaisesRegex(ValueError, "Unknown"):
+            dashboard_views.connections(self.db, ["team:shop/warehouse"], view="explore")
+        for invalid in (dict(offset=True), dict(offset=-1), dict(kind="invalid"), dict(view="other")):
+            with self.assertRaises(ValueError):
+                dashboard_views.connections(self.db, **invalid)
+
+    def test_paged_connections_fall_back_to_services(self):
+        from depvoyage import dashboard_views
+
+        self.write(
+            "store/main.py", "".join(f'@app.get("/route{i}")\ndef get{i}(): pass\n' for i in range(251))
+        )
+        self.write(
+            "cart/main.py",
+            "".join(f'def read{i}(): requests.get("http://store/route{i}")\n' for i in range(251)),
+        )
+        self.refresh()
+        page = dashboard_views.connections(self.db, view="explore")
+        self.assertEqual(page["default"], "cart/")
+        self.assertEqual(page["teams"], [])
+        self.assertEqual(page["total"], 251)
+        self.assertEqual(page["next_offset"], 250)
+        last = dashboard_views.connections(self.db, view="explore", offset=250)
+        self.assertEqual(len(last["links"]), 1)
+        self.assertIsNone(last["next_offset"])
+        self.assertEqual(len({link["contract"] for link in page["links"] + last["links"]}), 251)

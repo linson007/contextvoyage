@@ -38,7 +38,8 @@ You run the services and cover their operating costs. The shared Enterprise port
 | --- | --- | --- |
 | Primary users | Developers and reviewers | Platform engineers and service owners |
 | Ownership | One local team with file and service owner labels | Multiple teams, primary and contributing teams and path assignments |
-| Repository coverage | Selected local Git checkouts | Registered inventory with managed Git jobs or signed CI publishers |
+| Repository coverage | Add or remove local Git checkouts in a private workspace | Registered inventory with managed Git jobs or signed CI publishers |
+| Connections | Expand a pair of services or owner labels to inspect source | Compare assigned teams by API, event, database, package or code link |
 | Dependency map | Trace repository, service and owner relationships | Compare links across teams and check missing or stale publications |
 | Storage | Private SQLite index | Private directory with a local worker graph or a signed hub and synchronized query graph |
 | Agent access | Local MCP reads the selected index | Gateway grants limit each caller’s access |
@@ -60,7 +61,7 @@ depvoyage team-review --workspace shop orders/src/pricing.py
 depvoyage web --workspace shop
 ```
 
-Choose **Team workspace** to see the selected repositories. Open **Dependency map** to follow consumer and provider links. Open **Team review** and build a draft from your changed files. Use the owner and test sections to inspect callers in Cart and Support and decide what to verify. Select citations and tests, then download the edited draft. Run those tests separately. Check for missing repositories and remove private details before sharing. After edits, run `depvoyage refresh --workspace shop`.
+Choose **Team workspace** to see the selected repositories. [Add or remove checkouts](SMALL_TEAM.md#change-a-saved-workspace), then expand a pair under **Connections** to inspect the API or event behind it. Open **Dependency map** to follow consumer and provider links. Open **Team review** and build a draft from your changed files. Use the owner and test sections to inspect callers in Cart and Support and decide what to verify. Select citations and tests, then download the edited draft. Run those tests separately. Check for missing repositories and remove private details before sharing. After edits, run `depvoyage refresh --workspace shop`.
 
 These commands leave agent settings alone. [Connect an assistant](../README.md#connect-a-coding-agent) or [share a portable team.json](SMALL_TEAM.md#share-a-portable-workspace) so colleagues can index their own checkouts.
 

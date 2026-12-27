@@ -138,7 +138,7 @@ function compareRecords(old,now) {
     `<p>${esc(old.mode)} · ${esc(old.generation)} → ${esc(now.mode)} · ${esc(now.generation)}</p>`+
     sections.join("")+`<details><summary>Saved Markdown</summary><div class="review-findings"><pre>${esc(old.text)}</pre><pre>${esc(now.text)}</pre></div></details>`;
 }
-function historyKey() { return "depvoyage.review.v1."+key; }
+function historyKey(id=key) { return "depvoyage.review.v1."+id; }
 function drafts() {
   if (preview || key==="shared") return [];
   try { return JSON.parse(localStorage.getItem(historyKey()) || "[]"); } catch { return []; }

@@ -251,10 +251,12 @@ for (const page of catalog) {
 // Reuse the shipped dashboard UI with read-only data from the built-in sample.
 const demo = execFileSync("python3", ["-m", "scripts.dashboard_demo"], { cwd: "..", encoding: "utf8" });
 writeFileSync("dist/commerce.js", "window.commerceData=" + demo + ";");
-for (const name of ["web.css", "web.tasks.js", "web.review.js", "web.organization.js", "web.js"]) copy("../depvoyage/" + name, name);
+for (const name of ["web.css", "web.tasks.js", "web.review.js", "web.organization.js", "web.connections.js", "web.js"]) copy("../depvoyage/" + name, name);
 for (const name of ["preview.css", "preview.js"]) copy(name, name);
 const workspace = read("depvoyage/web.html")
   .replace("<head>", `<head><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'">`)
+  .replace('<script defer src="/web.workspaces.js"></script>', "")
+  .replace('src="/web.connections.js"', `src="web.connections.js?v=${rev}"`)
   .replace('src="/web.tasks.js"', `src="web.tasks.js?v=${rev}"`)
   .replace('src="/web.organization.js"', `src="web.organization.js?v=${rev}"`)
   .replace('src="/web.review.js"', `src="web.review.js?v=${rev}"`)
@@ -314,6 +316,7 @@ search.push(
   ["Investigate a warehouse timeout", "Incidents · Commerce demo", "dashboard.html?view=traces"],
   ["Try Team review", "Change review · Commerce demo", "dashboard.html?view=review"],
   ["Compare service connections", "Callers, providers and teams · Commerce demo", "dashboard.html?view=connections"],
+  ["Compare team connections", "APIs, events and Kafka topics · Enterprise dashboard", "enterprise-dashboard.html?view=connections"],
   ["Trace repository dependencies", "Dependency map · Teams dashboard", "dashboard.html?view=map"],
   ["Explore team ownership", "Teams, repositories and indexing · Enterprise dashboard", "enterprise-dashboard.html?view=directory"],
   ["Trace cross-team dependencies", "Dependency map · Enterprise dashboard", "enterprise-dashboard.html?view=map"],

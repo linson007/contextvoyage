@@ -33,13 +33,14 @@ from depvoyage import (
     org_providers,
     org_worker,
     organization,
+    workspace_admin,
     worktrees,
 )
 
 HERE = Path(__file__).parent
 
 
-def sample(root):
+def sample(root, *, dashboard=False):
     files = {
         "orders/CODEOWNERS": "* @shop/orders\n",
         "shipping/CODEOWNERS": "* @shop/shipping\n",
@@ -64,6 +65,11 @@ def cancel_shipment(event):
         "partners/rules.depvoyage.jsonl": (HERE / "sample.jsonl").read_text(),
         "partners/timeout.incident.jsonl": (HERE / "sample.incident.jsonl").read_text(),
     }
+    if dashboard:
+        files["shipping/listener.py"] += """
+def request_cancellation(order_id):
+    requests.post("http://orders/v1/orders/cancel", json={"order_id": order_id})
+"""
     for path, body in files.items():
         dest = root / path
         dest.parent.mkdir(exist_ok=True)
@@ -150,7 +156,7 @@ class Workspace:
         if not demo:
             return
         with TemporaryDirectory() as tmp:
-            sample(Path(tmp))
+            sample(Path(tmp), dashboard=True)
             self.index("demo", Path(tmp))
 
     def workspace_details(self, key):
@@ -252,17 +258,31 @@ class Workspace:
                 "Choose the parent of the repositories. Use init --only for folders inside one checkout."
             )
         available = folders.children(root)
-        names = {name for name, checkout in available.items() if checkout}
         scope = (self.selection(saved) or {}) if saved else {}
+        excluded = set(scope.get("exclude", []))
+        names = {name for name, checkout in available.items() if checkout} - excluded
+        details = self.workspace_details(saved) if saved else {}
+        groups = details.get("worktrees", {})
+        indexed = set(details.get("repositories") or {})
+        indexed.update(path for group in groups.values() for path in group["members"])
+        indexed = {path for path in indexed if "/" not in path and path != "."}
+        # Newly cloned siblings are candidates, not part of the last successful scan.
         if not saved or scope.get("repos_only"):
-            included = names if saved else set()
+            included = indexed
+        elif "only" in scope:
+            included = set(scope["only"])
         else:
-            included = set(scope.get("only", [*available, "."])) - set(scope.get("exclude", []))
-        current = json.dumps([str(root), saved, scope, available], sort_keys=True).encode()
+            included = (indexed | (available.keys() - names) | {"."}) - excluded
+        missing = included & (indexed - names)
+        current = json.dumps([str(root), saved, scope, available, sorted(indexed)], sort_keys=True).encode()
         return {
             "names": sorted(names),
             "checked": sorted(included & names),
-            "preserved": sorted(included - names),
+            "preserved": sorted(included - names - missing),
+            "missing": sorted(missing),
+            "hosts": scope.get("team_hosts", {}),
+            "excluded": sorted(excluded),
+            "linked": [sorted(g["members"]) for g in groups.values() if len(g["members"]) > 1],
             "existing": bool(saved),
             "selection_id": hashlib.sha256(current).hexdigest(),
         }
@@ -273,18 +293,26 @@ class Workspace:
             raise ValueError("The workspace or checkout list changed. Choose repositories again.")
         chosen = args["only"]
         available = set(choices["names"])
+        if isinstance(chosen, list) and all(isinstance(n, str) for n in chosen):
+            folders.check_exclusions(chosen, choices["excluded"])
         if (
             not isinstance(chosen, list)
-            or not chosen
+            or (not chosen and not saved)
             or args.get("repos_only")
             or any(not isinstance(n, str) or n not in available for n in chosen)
             or len(chosen) != len(set(chosen))
         ):
             raise ValueError("Choose distinct immediate Git checkouts under the workspace.")
         scope = (self.selection(saved) or {}) if saved else {}
-        if set(scope.get("team_hosts", {}).values()) - set(chosen):
-            raise ValueError("A team host maps to an omitted checkout. Update the team configuration first.")
-        scope.pop("exclude", None)
+        hosts = scope.get("team_hosts", {})
+        omitted = [host for host, target in hosts.items() if target not in chosen]
+        if omitted:
+            if args.get("drop_hosts") != sorted(omitted):
+                raise ValueError(
+                    "A team host maps to an omitted checkout. Update the team configuration first."
+                )
+            scope["team_hosts"] = {h: t for h, t in hosts.items() if h not in omitted}
+        # Exclusions can also suppress nested directories in every selected repository.
         scope.pop("repos_only", None)
         return {**scope, "only": sorted(chosen + choices["preserved"])}
 
@@ -328,13 +356,15 @@ class Workspace:
                         raise ValueError(
                             "Workspace already saved. Use init --repos-only to change its scope."
                         )
-                    selection = {"repos_only": True}
+                    selection = {**((self.selection(key) or {}) if key in repos else {}), "repos_only": True}
             elif repos.get(key) != str(root):
                 raise ValueError("Workspace removed. Reload the dashboard.")
-            if action == "remove":
-                self.publish(key, None)
-                lock.close()
-                return {"key": key}
+            if action in ("remove", "delete_workspace"):
+                with lock:
+                    if action == "delete_workspace":
+                        return workspace_admin.delete_workspace(self, key, args.get("confirmation"))
+                    self.publish(key, None)
+                    return {"key": key}
             job = jobs.Job(self.home, root, key, args)
             background = action in ("start", "start_add")
 
@@ -380,7 +410,9 @@ class Workspace:
         if "only" in args:
             scope = self.team_selection(root, args, saved)
         if args.get("repos_only"):
-            scope = {"repos_only": True}
+            if saved and not scope.get("repos_only"):
+                raise ValueError("Workspace already saved. Use init --repos-only to change its scope.")
+            scope = {**scope, "repos_only": True}
         only = folders.selected(root, scope)
         skipped = engine.skipped_counts()
         skip = engine.SKIP.union(scope.get("exclude", ()))
@@ -470,10 +502,26 @@ class Workspace:
     def _run(self, action, key, value, args):
         if key == "shared" and (
             not self.shared
-            or action in ("remove", "refresh", "start", "import", "remove_export", "cancel", "job")
+            or action
+            in (
+                "remove",
+                "delete_workspace",
+                "deletion_preview",
+                "workspace_checkouts",
+                "refresh",
+                "start",
+                "import",
+                "remove_export",
+                "cancel",
+                "job",
+            )
         ):
             raise ValueError("Shared graphs are read-only.")
-        if action in ("add", "remove", "refresh", "start", "start_add"):
+        if action == "deletion_preview":
+            return workspace_admin.deletion_preview(self, key)
+        if action == "workspace_checkouts":
+            return workspace_admin.repository_choices(self, key)
+        if action in ("add", "remove", "delete_workspace", "refresh", "start", "start_add"):
             return self.change(action, key, value, args)
         if action == "job":
             return jobs.status(self.home, key)
@@ -625,7 +673,14 @@ class Workspace:
             if action == "service_map":
                 return dashboard_views.service_map(db, **args)
             if action == "connections":
-                return dashboard_views.connections(db, **args)
+                result = dashboard_views.connections(db, **args)
+                if key == "shared" and self.directory and args.get("view") == "explore":
+                    with organization.store(self.directory) as records:
+                        labels = organization.teams(records)
+                        result["team_names"] = {
+                            t: labels[t[5:]]["name"] for t in result["teams"] if t[5:] in labels
+                        }
+                return result
             if action == "file_review":
                 result = dashboard_views.file_review(db, **args)
                 server = onboarding.server(path)
@@ -787,6 +842,8 @@ class Handler(BaseHTTPRequestHandler):
             "/web.tasks.js": ("web.tasks.js", "text/javascript"),
             "/web.organization.js": ("web.organization.js", "text/javascript"),
             "/web.review.js": ("web.review.js", "text/javascript"),
+            "/web.workspaces.js": ("web.workspaces.js", "text/javascript"),
+            "/web.connections.js": ("web.connections.js", "text/javascript"),
             "/web.js": ("web.js", "text/javascript"),
             "/web.css": ("web.css", "text/css"),
         }

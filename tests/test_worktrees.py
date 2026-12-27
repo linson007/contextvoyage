@@ -87,6 +87,18 @@ class Worktrees(unittest.TestCase):
         self.workspace.run("refresh", key)
         self.assertNotIn("api/app.py", self.files(key))
 
+    def test_explicit_dashboard_removal_keeps_both_linked_checkouts(self):
+        key = self.workspace.add(self.root, {"repos_only": True})["key"]
+        choices = self.workspace.run("workspace_checkouts", key)
+        self.assertEqual(choices["linked"], [["api", self.link.name]])
+        args = dict(selection_id=choices["selection_id"], only=[])
+        preview = self.workspace.run("preview_scope", value=choices["root"], args=args)
+        self.assertEqual(preview["repositories"], [])
+        self.workspace.run("add", value=choices["root"], args=args)
+        self.assertEqual(self.workspace.workspace_details(key)["worktrees"], {})
+        self.assertTrue((self.link / "app.py").is_file())
+        self.assertTrue((self.api / "app.py").is_file())
+
     def test_missing_selection_and_rollback(self):
         key = self.workspace.add(self.root, {})["key"]
         selection = {"switch": ["api", self.link.name]}

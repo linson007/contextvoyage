@@ -7,7 +7,7 @@ import stat
 import subprocess
 from pathlib import Path
 
-from depvoyage import dashboard_browse, engine, folders, graph, impact, insights, worktrees
+from depvoyage import dashboard_browse, dependency_map, engine, folders, graph, impact, insights, worktrees
 from depvoyage.services import Catalog
 
 
@@ -363,102 +363,150 @@ def services(db, query="", offset=0, status="", sort=""):
     return insights.page(items, offset, 50)
 
 
-KINDS = {
-    "topic": "event",
-    "table": "database",
-    "grpc": "grpc",
-    "http": "api",
-    "service-http": "api",
-    "route": "api",
-    "scoped-route": "api",
-}
+def connections(db, targets=(), direction="both", *, view="comparison", kind="", offset=0):
+    """Project the visible dependency map to service roots or assigned teams.
 
-
-def contract_kind(contract):
-    """Name the kind of contract behind a service link, such as an API route or a topic."""
-    return KINDS.get(contract.partition(":")[0], "code")
-
-
-def connections(db, targets=(), direction="both"):
-    """Show who calls whom around one or two services or teams.
-
-    A target is a service root, or `team:<name>` for every service that team owns.
-    `calls` lists providers a target uses and `called_by` lists its consumers. With
-    two targets, `between` lists the links that run directly from one to the other.
+    The interactive view pages individual edges, retaining endpoint-level owners.
+    With no filters it starts at the most connected team, falling back to a service.
+    The static site requests a single unfiltered snapshot of the small demo.
     """
     if direction not in ("calls", "called_by", "both") or not isinstance(targets, (list, tuple)):
         raise ValueError("Choose calls, called_by or both for one or two targets")
     if len(targets) > 2 or not all(isinstance(t, str) for t in targets):
         raise ValueError("Choose up to two services or teams")
-    units = insights.architecture(db, "services", "", 0, 1 << 30, expanded=True)["items"]
-    by_root = {u["root"]: u for u in units}
-    teams = sorted({o for u in units for o in u["owners"]})
+    if kind not in (*dependency_map.KINDS, "kafka", "") or type(offset) is not int or offset < 0:
+        raise ValueError("Choose a connection type and non-negative offset")
+    catalog, names = Catalog(db), {}
+    endpoints, _, edges, ambiguous, counts = dependency_map.collect(db, catalog=catalog, service_names=names)
+
+    def root(endpoint):
+        return "" if endpoint.service == "." else endpoint.service + "/"
+
+    services, teams = {}, set()
+    for endpoint in sorted(endpoints):
+        path = root(endpoint)
+        service = services.setdefault(path, dict(root=path, name=names[endpoint.service], owners=set()))
+        service["owners"].update(endpoint.owners)
+        teams.update(endpoint.teams)
+    for item in services.values():
+        item["owners"] = sorted(item["owners"])
     result = dict(
-        services=[dict(root=u["root"], name=u["name"], owners=u["owners"]) for u in units],
-        teams=teams,
-        direction=direction,
+        services=sorted(services.values(), key=lambda s: s["root"]), teams=sorted(teams), direction=direction
     )
-    members = {}
-    for target in dict.fromkeys(targets):
-        found = (
-            {u["root"] for u in units if target in u["owners"]}
-            if target.startswith("team:")
-            else {target} & by_root.keys()
-        )
-        if not found:
-            raise ValueError("Unknown service or team. Reload the catalog.")
-        members[target] = found
+    targets = list(dict.fromkeys(targets))
+    if any(t not in teams and t not in services for t in targets):
+        raise ValueError("Unknown service or team. Reload the catalog.")
 
-    def peer(root, links):
-        unit = by_root[root]
-        return dict(
-            root=root,
-            service=unit["name"],
-            owners=unit["owners"],
-            links=[
-                dict(
-                    contract=link["contract"],
-                    kind=contract_kind(link["contract"]),
-                    evidence=link["evidence"][:3],
-                    sites=len(link["evidence"]),
+    def belongs(endpoint, target):
+        return target in endpoint.teams if target.startswith("team:") else target == root(endpoint)
+
+    def matches(a, b, first, second=None):
+        if not belongs(a, first):
+            return False
+        if second is not None:
+            return belongs(b, second)
+        if first.startswith("team:"):
+            return not b.teams or any(team != first for team in b.teams)
+        return not belongs(b, first)
+
+    def category(contract, sites):
+        label = dependency_map.contract_kind(contract)
+        if label == "event":
+            cluster = catalog.setting(sites[0]["path"], "kafka_cluster")
+            if cluster and contract.startswith(f"topic:{cluster}/"):
+                return "kafka", cluster
+        return label, None
+
+    if view not in ("comparison", "explore", "snapshot"):
+        raise ValueError("Choose a connection view")
+    if view != "comparison":
+        scores = dict.fromkeys([*sorted(teams), *sorted(services)], 0)
+        for a, b, _ in edges:
+            for left, right in ((a, b), (b, a)):
+                for team in left.teams:
+                    if matches(left, right, team):
+                        scores[team] += 1
+                if left.service != right.service:
+                    scores[root(left)] += 1
+        ranked = [t for t in sorted(teams) if scores[t]] or list(scores)
+        default = max(ranked, key=scores.get, default=None)
+        if not targets and default is not None and view != "snapshot":
+            targets = [default]
+        rows, total, limit, kinds = [], 0, 250, {}
+        for (a, b, contract), sites in sorted(edges.items()):
+            if targets:
+                outgoing = direction != "called_by" and matches(a, b, *targets)
+                incoming = direction != "calls" and matches(b, a, *targets)
+                if not (outgoing or incoming):
+                    continue
+            label, cluster = category(contract, sites)
+            kinds[label] = kinds.get(label, 0) + 1
+            if kind and kind != label:
+                continue
+            total += 1
+            if offset < total <= offset + limit:
+                rows.append(
+                    dict(
+                        consumer=a._asdict(),
+                        provider=b._asdict(),
+                        evidence=sites,
+                        contract=contract,
+                        kind=label,
+                        cluster=cluster,
+                        candidates=ambiguous.get(contract, 1),
+                    )
                 )
-                for link in links
-            ],
+        return dict(
+            **result,
+            default=default,
+            kinds=kinds,
+            links=rows,
+            counts=counts,
+            total=total,
+            next_offset=offset + limit if offset + limit < total else None,
         )
 
-    def edges(source, sink):
-        """Links whose caller is in `source` and provider in `sink`."""
-        return {
-            (a, b["root"]): b["links"]
-            for a in source
-            for b in by_root[a]["dependencies"]
-            if b["root"] in sink
-        }
+    # Keep the existing service comparison response for dashboard API clients.
+    def peers(first, second=None, inbound=False):
+        groups = {}
+        for (a, b, contract), sites in sorted(edges.items()):
+            left, right = (b, a) if inbound else (a, b)
+            if not matches(left, right, first, second):
+                continue
+            via, path = root(left), root(right)
+            group = groups.setdefault(
+                (via, path),
+                dict(
+                    via=via,
+                    root=path,
+                    service=names[right.service],
+                    owners=services[path]["owners"],
+                    links=[],
+                ),
+            )
+            group["links"].append(
+                dict(
+                    contract=contract,
+                    kind=dependency_map.contract_kind(contract),
+                    sites=len(sites),
+                    evidence=sites,
+                )
+            )
+        return list(groups.values())
 
     result["targets"] = []
-    for target, inside in members.items():
-        others = by_root.keys() - inside
-        entry = dict(target=target, services=sorted(inside))
+    for target in targets:
+        entry = dict(target=target, services=sorted({root(e) for e in endpoints if belongs(e, target)}))
         if direction != "called_by":
-            entry["calls"] = sorted(
-                (dict(peer(b, links), via=a) for (a, b), links in edges(inside, others).items()),
-                key=lambda p: (p["root"], p["via"]),
-            )
+            entry["calls"] = peers(target)
         if direction != "calls":
-            entry["called_by"] = sorted(
-                (dict(peer(a, links), via=b) for (a, b), links in edges(others, inside).items()),
-                key=lambda p: (p["root"], p["via"]),
-            )
+            entry["called_by"] = peers(target, inbound=True)
         result["targets"].append(entry)
-    if len(members) == 2:
-        (a, left), (b, right) = members.items()
-        between = result["between"] = dict(first=a, second=b)
+    if len(targets) == 2:
+        first, second = targets
+        between = result["between"] = dict(first=first, second=second)
         if direction != "called_by":
-            between["first_calls_second"] = [
-                dict(peer(q, links), via=p) for (p, q), links in sorted(edges(left, right - left).items())
-            ]
+            between["first_calls_second"] = peers(first, second)
         if direction != "calls":
-            between["second_calls_first"] = [
-                dict(peer(q, links), via=p) for (p, q), links in sorted(edges(right, left - right).items())
-            ]
+            between["second_calls_first"] = peers(second, first)
     return result

@@ -176,6 +176,12 @@ const { chromium } = require("playwright-core"),
     assert.match(await guide.text(), /depvoyage refresh --repo api/);
     assert.match(await guide.text(), /depvoyage workspaces list/);
     await openSetupOptions();
+    await page.click('#setup a[href="docs.html#manage-repositories-and-delete-a-workspace"]');
+    await page.waitForURL("**/docs.html#manage-repositories-and-delete-a-workspace");
+    const operations = await page.locator("#manage-repositories-and-delete-a-workspace ~ .table table").first().innerText();
+    for (const name of ["Add repositories","Remove from workspace","Delete workspace","Remove from list only"]) assert.ok(operations.includes(name));
+    await page.goto(base);
+    await openSetupOptions();
     await page.click('#setup a[href="docs.html#select-a-workspace"]');
     await page.waitForURL("**/docs.html#select-a-workspace");
     const examples = page.locator("#select-a-workspace ~ pre code");
@@ -226,6 +232,7 @@ const { chromium } = require("playwright-core"),
     assert.match(await page.locator("#impact_summary + p + ul").innerText(), /paths · array of strings · 1–100 items/);
     await page.goto(base);
     for (const target of ["products.html", "small-team.html#draft-a-team-review", "vscode.html",
+      "small-team.html#change-a-saved-workspace", "enterprise-dashboard.html?view=connections",
       "enterprise.html#choose-pr-gate-checks", "review-portal.html", "dashboard.html?view=review",
       "organization.html", "enterprise-dashboard.html?view=directory", "enterprise-dashboard.html?view=map", "dashboard.html?view=directory"]) {
       await page.click(`#teams a[href="${target}"]`);
@@ -238,6 +245,7 @@ const { chromium } = require("playwright-core"),
       }
       if (target.includes("?")) {
         const titles = {"dashboard.html?view=review":"Team review", "dashboard.html?view=directory":"Team workspace",
+          "enterprise-dashboard.html?view=connections":"Connections",
           "enterprise-dashboard.html?view=directory":"Teams & repositories", "enterprise-dashboard.html?view=map":"Dependency map"};
         assert.equal(await page.frameLocator(".demo-page iframe").locator("h1").innerText(), titles[target]);
       }
@@ -326,6 +334,8 @@ const { chromium } = require("playwright-core"),
       ["impact_summary --expected_generation", "tools.html#impact_summary"],
       ["--analysis_mode", "tools.html#review_change"],
       ["partial cancellation", "dashboard.html?view=impact"],
+      ["delete a workspace", "docs.html#manage-repositories-and-delete-a-workspace"],
+      ["compare team connections", "enterprise-dashboard.html?view=connections"],
       ["compare service connections", "dashboard.html?view=connections"],
       ["dependency_map --direction", "tools.html#dependency_map"],
       ["trace repository dependencies", "dashboard.html?view=map"],
@@ -388,7 +398,7 @@ async function checkDemo(page) {
   // Every local view must be covered by the demo or have an explicit reason for exclusion.
   // The Enterprise demo adds hub freshness. Authentication and writes stay in check-portal.cjs.
   const localOnly = {
-    repos: "Private workspace management and changes to the local checkout selection",
+    repos: "Adding or removing local checkouts and deleting private indexes require the operator's filesystem",
     tools: "Local MCP configuration and provider imports",
     compare: "Requires local Git branches",
     packages: "The Commerce sample has no package manifests",
@@ -471,9 +481,11 @@ async function checkDemo(page) {
     await demo.locator('.file-row[data-file="orders/api.py"]').waitFor();
     await route("directory");
     await demo.getByText("My team",{exact:true}).waitFor();
+    assert.equal(await demo.locator("[data-edit-repos],[data-delete-workspace],[data-remove],script[src*='web.workspaces']").count(),0);
     await click('[data-do=repo-map][data-value=orders]');
     await demo.getByRole("heading",{name:"Links for orders"}).waitFor();
-    assert.equal(await demo.locator(".dir-edge").count(),2);
+    assert.equal(await demo.locator(".dir-edge").count(),3);
+    assert.equal(await demo.locator(".dir-edge").filter({hasText:"service-http:POST orders/v1/orders/cancel"}).count(),1);
     await route("map");
     await click('[data-do=level][data-value=team]');
     await click('[data-do=focus][data-value="team:shop/shipping"]');
@@ -492,26 +504,13 @@ async function checkDemo(page) {
     await demo.getByText("Unresolved targets",{exact:true}).waitFor();
     assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1));
     await route("connections");
-    await demo.locator("#filter [name=first]").selectOption("");
-    await demo.locator("#filter [name=second]").selectOption("");
-    await click("#filter button");
-    await demo.locator("#filter [name=first]").waitFor();
-    assert.equal(await demo.locator("#view h3").count(), 0);
-    await demo.locator("#filter [name=first]").selectOption("service:orders/");
-    await demo.locator("#filter [name=direction]").selectOption("called_by");
-    await click("#filter button");
-    await demo.locator("#view h3").getByText(/^Called by/).waitFor();
-    assert.equal(await demo.locator("#view h3").getByText(/^Calls/).count(), 0);
-    await demo.locator("#filter [name=second]").selectOption("team:shop/shipping");
-    await demo.locator("#filter [name=direction]").selectOption("");
-    await click("#filter button");
-    await demo.locator("#view h2").getByText("Links between the two").waitFor();
-    await demo.locator("#view h3").getByText(/^Team shop\/shipping calls orders/).waitFor();
-    assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1));
-    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/dv-connections-${width}.png`});
-    await demo.locator('#view button[data-file="shipping/listener.py"]').first().click();
-    await demo.locator(".file-review h2").getByText("shipping/listener.py").waitFor();
-    await click("#close");
+    await require("./check-connections.cjs")(demo,async()=>{
+      if (process.env.DEMO_SHOTS) {
+        await demo.locator("body").evaluate(b=>b.ownerDocument.defaultView.scrollTo(0,0));
+        await page.screenshot({path:`/tmp/dv-connections-${width}.png`});
+        await demo.locator("#connection-view").screenshot({path:`/tmp/dv-pairs-${width}.png`});
+      }
+    });
     assert.equal(await demo.locator("[data-pick], [data-export-page], [data-refresh]").count(), 0);
     await route("links");
     await demo.locator("#filter [name=relation]").selectOption("consumes");
@@ -527,7 +526,8 @@ async function checkDemo(page) {
     await click("#close");
     await click('[data-catalog-section="outbound"]');
     await demo.locator(".catalog-operation summary").getByText("https://wms.example/release").waitFor();
-    assert.equal(await demo.locator(".catalog-operation").count(), 2);
+    assert.equal(await demo.locator(".catalog-operation").count(), 3);
+    await demo.locator(".catalog-operation summary").getByText("http://orders/v1/orders/cancel",{exact:true}).waitFor();
     await demo.locator('#catalog-filter [name=unresolved]').check();
     await demo.locator(".catalog-status").getByText("No matches", {exact:true}).waitFor();
     await click("[data-catalog-reset]");
@@ -635,7 +635,10 @@ async function checkDemo(page) {
     await click("#close");
     await removal.selectOption("route:POST /v1/orders/cancel");
     await proposal.getByRole("button", {name:"Analyze proposal"}).click();
-    await demo.locator(".removal-impact").getByText(/no visible consumers/).waitFor();
+    await demo.locator(".removal-impact").getByText(/1 other service/).waitFor();
+    await click('.removal-impact [data-file="shipping/listener.py"]');
+    await demo.locator(".file-review mark").getByText(/requests.post.*orders\/cancel/).waitFor();
+    await click("#close");
     await removal.selectOption("");
     await demo.locator("#impact-requirement").selectOption("Audit cancellation endpoint");
     await proposal.getByRole("button", {name:"Analyze proposal"}).click();
@@ -734,6 +737,14 @@ async function checkEnterprise(page, base) {
     await frame.getByText("Index health",{exact:true}).first().waitFor();
     await click('[data-do=tab][data-value=teams]');
     await frame.getByText("Team directory",{exact:true}).waitFor();
+    await click('[data-do=team-links][data-value="team:shop/shipping"]');
+    await frame.locator('[data-peer="team:shop/orders"]').waitFor();
+    assert.equal(await frame.locator('#connection-filter [name=first]').inputValue(),"team:shop/shipping");
+    await click(".connection-pair summary");
+    assert.equal(await frame.locator(".pair-link").count(),2);
+    await fits();
+    await page.goto(base + "enterprise-dashboard.html?view=directory");
+    await click('[data-do=tab][data-value=teams]');
     await frame.locator('[data-task=find-team] input[name=query]').fill("PARTN");
     await click('[data-task=find-team] button[type=submit]');
     await frame.getByText("1 team",{exact:true}).waitFor();

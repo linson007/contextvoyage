@@ -208,7 +208,11 @@ function edges(items) {
 }
 function graph(items, large = false, total = items.length) {
   const core = items.filter(e=>/^(handles|consumes|publishes|calls_|(observed|declared)_(publish|consume))/.test(e.relation));
-  const selected = (!large && core.length ? core : items).slice(0,large ? 20 : 10);
+  const vertical = matchMedia("(max-width: 600px)").matches;
+  // Prioritize connected paths over isolated edges on the small overview canvas.
+  const connected = !large && vertical ? core.filter(e=>core.some(other=>other!==e &&
+    [other.source,other.target].some(id=>id===e.source || id===e.target))) : [];
+  const selected = (connected.length ? connected : !large && core.length ? core : items).slice(0,large ? 20 : 10);
   if (!selected.length) return note("No connections in this selection. Check Files for parse errors or clear the filters.");
   const nodes = new Map(),
     lines = [];
@@ -233,7 +237,6 @@ function graph(items, large = false, total = items.length) {
   const groups = columns.map((col) =>
     [...nodes.values()].filter((n) => n.rank === col),
   );
-  const vertical = matchMedia("(max-width: 600px)").matches;
   const w = vertical ? Math.max(...groups.map(g => g.length)) * 170 : columns.length * 186,
     h = vertical ? columns.length * 88 : Math.max(290, ...groups.map((g) => g.length * 96));
   groups.forEach((g, i) =>
@@ -435,8 +438,9 @@ function jobControls(id, job) {
     $("#compare button").disabled = !!job;
     $("#compare button").textContent = job ? "Waiting for refresh…" : "Compare revisions";
   }
-  for (const button of document.querySelectorAll("[data-refresh],[data-remove]")) {
-    if ((button.dataset.refresh || button.dataset.remove) !== id) continue;
+  for (const button of document.querySelectorAll("[data-refresh],[data-remove],[data-edit-repos],[data-delete-workspace]")) {
+    const d = button.dataset;
+    if ((d.refresh || d.remove || d.editRepos || d.deleteWorkspace) !== id) continue;
     button.disabled = !!job;
     if (button.dataset.repo === undefined) continue;
     const repo = button.dataset.repo;
@@ -467,7 +471,7 @@ async function watchJob(id, openAfter = null, startArgs = null) {
         if (job.state !== "completed") throw Error(job.phase || "Refresh status unavailable.");
         if (openAfter === serial) await select(id);
         else if (page === "repos") await render(page);
-        else if (key===id && ["home","directory","map","files","health","links","symbols","architecture","packages","services"].includes(page))
+        else if (key===id && ["home","directory","map","files","health","links","connections","symbols","architecture","packages","services"].includes(page))
           await render(page,currentFilter,currentOffset,currentDetail);
         else if (key===id) $(".coverage")?.insertAdjacentHTML("afterend",note("Refresh finished. Reopen this view to load the new snapshot."));
         return true;
@@ -500,74 +504,6 @@ function followJobs() {
   }
 }
 
-function worktreeRows(id, name, group) {
-  if (!group) return "";
-  const entries = Object.entries(group.members);
-  return `<div class="worktrees">${entries.map(([path, item]) => {
-    const current = path === group.active;
-    const branch = item.branch || (item.commit ? "Detached HEAD" : "Branch unavailable");
-    const revision = item.commit ? ` · <code title="${esc(item.commit)}">${esc(item.commit.slice(0, 10))}</code>` : "";
-    const pathLabel = entries.length > 1 || path !== name ? `<strong>${esc(path)}</strong> · ` : "";
-    const action = current
-      ? (entries.length > 1 ? badge("Active", "good") : "")
-      : `${badge("Excluded")} <button data-refresh="${id}" data-group="${esc(name)}" data-tree="${esc(path)}">Use this worktree</button>`;
-    return `<div class="row"><span>${pathLabel}${esc(branch)}${revision}</span><span>${action}</span></div>`;
-  }).join("")}</div>`;
-}
-
-function checkoutList(id) {
-  const { unavailable, repositories, indexed, times, worktrees } = info.workspaces[id];
-  if (unavailable) return note("Index unavailable. Try reindexing this workspace.", "warn");
-  if (!repositories) return "<p>Reindex this workspace to see its Git repositories.</p>";
-  const entries = Object.entries(repositories);
-  const groups = new Map(Object.entries(worktrees || {}).map(([name, group]) => [group.active, [name, group]]));
-  const stamp = indexed ? "<p>Last full refresh " + esc(new Date(indexed).toLocaleString()) + "</p>" : "";
-  if (!entries.length) return stamp + "<p>No Git checkouts in the indexed selection. See Overview for indexed folders.</p>";
-  const guide = !groups.size
-    ? "<p>Reindex all to group linked worktrees.</p>"
-    : [...groups.values()].some(([, group]) => Object.keys(group.members).length > 1)
-      ? "<p>Only the active worktree contributes to the graph. Switching refreshes the whole workspace and leaves Git files unchanged.</p>" : "";
-  return stamp + guide + `<details open><summary>${entries.length} Git ${entries.length === 1 ? "repository" : "repositories"}</summary>
-    <div class="checkouts">${entries.map(([path, { files, errors }]) => {
-      const [name, group] = groups.get(path) || [path];
-      const status = errors
-        ? badge(errors + (errors === 1 ? " error" : " errors"), "bad")
-        : files ? badge("Indexed", "good") : badge("No supported files");
-      return `<div class="row list"><div><b>${esc(name === "." ? label(id) + " (root)" : name)}</b>
-        ${times?.[path] ? `<p>Last indexed ${esc(new Date(times[path]).toLocaleString())}</p>` : ""}</div>
-        <span>${esc(files)} ${files === 1 ? "file" : "files"}　${status}
-          <button data-refresh="${id}" data-repo="${esc(path)}" aria-label="Reindex ${esc(path)}">Reindex</button></span>${worktreeRows(id, name, group)}</div>`;
-    }).join("")}</div></details>`;
-}
-function workspaces() {
-  return (
-    panel(
-      "Add a local workspace",
-      "<p>Enter a project folder or the parent of several checkouts for cross-repository analysis. Indexing stores searchable source and excerpts privately on this computer. Only add trusted folders.</p>" +
-        "<p>Each workspace starts with one team. Select Git checkouts only to discover new repositories on full refreshes. Choose repositories saves a fixed list.</p>" +
-        form("add", prompt("path", "~/projects/my-service") +
-          '<select name="scope" aria-label="Index scope"><option value="saved">Saved scope or all supported files</option><option value="git">Git checkouts only</option><option value="pick">Choose repositories</option></select>', "Add & index") +
-        '<div id="pick-checkouts"></div>',
-    ) +
-    panel(
-      "Your workspaces",
-      Object.entries(info.repos)
-        .map(
-          ([id, path]) =>
-            `<div class="list"><div class="row"><div><b>${esc(label(id))}</b> ${id === key ? badge("Current workspace", "good") : ""}<p>${esc(path)}</p>
-            ${info.workspaces[id].index ? `<small>Private index · ${esc(info.workspaces[id].index)} · ${(info.workspaces[id].bytes/1048576).toFixed(1)} MiB excluding journal</small>` : ""}
-            </div><div><button data-open="${id}">Open</button>
-              ${["files","compare","review","tools"].map(view=>`<button class="link" data-workspace="${id}" data-view="${view}">${esc(pages[view][0])}</button>`).join("")} <button data-refresh="${id}">Reindex all</button> <button data-remove="${id}">Remove</button></div></div>${checkoutList(id)}</div>`,
-        )
-        .join("") ||
-        "<p>Start with the commerce demo or add your first local folder above.</p>",
-    ) +
-    panel(
-      "Setup guide",
-      "<p>For pipx, run <code>pipx inject depvoyage 'depvoyage[languages]'</code>. In a virtual environment use <code>python -m pip install 'depvoyage[languages]'</code>. Restart the dashboard and refresh.</p><p>1. Add a folder, then check Index health for parser errors.</p><p>2. Select a node on the graph to see the source of a connection.</p><p>3. Reindex after edits. The dashboard reads the latest saved index for each query.</p><p>For Java, Kotlin, JavaScript, TypeScript, Go and YAML, install the language extra. Stop the old dashboard first and run these commands in your project.</p><pre>uv tool install --force --python 3.13 'depvoyage[languages]'\ndepvoyage refresh\ndepvoyage web</pre>",
-    )
-  );
-}
 function tools() {
   return (
     panel("Offline exports","<p>Import trusted Graphify or Repowise JSON up to 128 MiB. Exports can contain private source and paths. Readers with access to both files may see the link. Revision matching is automatic when available. Attest only after independently checking identical inputs when revisions are missing.</p><p>Stale links are excluded. Regenerate from the current snapshot. Keep the original JSON to restore an export by importing it again.</p>") +
@@ -1282,35 +1218,6 @@ function catalogPage(data,f,offset) {
     (items || empty()) + pager(offset,data.next_offset,50),range(data,offset)+jump("services","Reset"));
 }
 
-const kindLabel = {api: "API", event: "Event or topic", database: "Database", grpc: "gRPC", code: "Code reference"};
-function connectionPeers(title, peers, viaLabel) {
-  const rows = peers.map(p => `<div class="list connection-peer"><button class="link" data-service="${esc(p.root)}">${esc(p.service)} →</button>
-    ${owners(p)}<p>${esc(viaLabel(p.via))}</p>` +
-    p.links.map(l => `<div>${badge(kindLabel[l.kind])} ${esc(nodeLabel(l.contract))} · ${counted(l.sites, "site")}<br>` +
-      l.evidence.map(e => fileButton(e, e.path + ":" + e.line, e.line)).join(" ") + "</div>").join("") + "</div>").join("");
-  return `<h3>${esc(title)} · ${peers.length}</h3>` + (rows || "<p>No indexed peers. Check coverage before ruling out a dependency.</p>");
-}
-function connectionsPage(data, f) {
-  const label = target => target.startsWith("team:") ? "Team " + target.slice(5) :
-    data.services.find(s => s.root === target)?.name || target || "Workspace";
-  const names = [...data.teams.map(t => [t, label(t)]),
-    ...data.services.map(s => ["service:" + s.root, s.name + " (" + (s.root || "workspace") + ")"])];
-  const from = root => "From " + label(root);
-  const to = root => "To " + label(root);
-  const picker = form("filter",
-    choices("first", "Choose a service or team", names, f) + choices("second", "Compare with (optional)", names, f) +
-    choices("direction", "Both directions", [["calls", "Calls"], ["called_by", "Called by"]], f), "Show");
-  const sides = data.targets.map(t => panel(label(t.target) + " · " + counted(t.services.length, "service"),
-    (t.calls ? connectionPeers("Calls", t.calls, from) : "") + (t.called_by ? connectionPeers("Called by", t.called_by, to) : "")));
-  const b = data.between;
-  const between = b ? panel("Links between the two",
-    (b.first_calls_second ? connectionPeers(label(b.first) + " calls " + label(b.second), b.first_calls_second, from) : "") +
-    (b.second_calls_first ? connectionPeers(label(b.second) + " calls " + label(b.first), b.second_calls_first, from) : "")) : "";
-  return panel("Select services or teams", `<div class="connections-picker">${picker}</div>` +
-    "<p>Links come from indexed API routes, topics, tables and code references. A missing link does not prove independence.</p>") +
-    (data.targets.length ? between + sides.join("") : "");
-}
-
 function mapPage(data, offset) {
   const r = data.impact;
   const lane = (title, peers) => `<div><h3>${title} · ${peers.length}</h3>` +
@@ -1791,7 +1698,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   $("#error").textContent = "";
   dialog.close();
   view.textContent = "Reading index…";
-  const data = await api("summary", { overview: id === "home", details:["services","tools","impact","review"].includes(id), workspaces: id === "repos", compare: id === "compare", tools: id === "tools", search: id === "search", impact: id === "impact", traces:id==="traces" });
+  const data = await api("summary", { overview: id === "home", details:["services","tools","impact","review"].includes(id), workspaces: id === "repos", compare: id === "compare" || id === "directory", tools: id === "tools", search: id === "search", impact: id === "impact", traces:id==="traces" });
   if (serial !== token) return;
   if (offset && info && info.status.native.generation!==data.status.native.generation)
     throw Error("Index changed. Reopen the list to start from a consistent snapshot.");
@@ -1826,7 +1733,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     health: "Choose a file to inspect its source, owners, impact and suggested tests.",
     symbols: "Find declarations by name and inspect indexed callers and callees.",
     architecture: "Follow direct links between services or folders. Select a neighbor to change focus.",
-    connections: "Follow direct links between indexed services or teams.",
+    connections: "Choose a team or service, then expand a pair to inspect contracts and source lines.",
     compare: "Review the impact of a proposed change before merging.",
     files: "Select a file to check its owner, source and dependent services.",
     services: "Explore service ownership, direct links and downstream impact.",
@@ -1919,7 +1826,9 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   }
   if (id === "connections") {
     const picked = [f.first, f.second].filter(Boolean).map(t => t.replace(/^service:/, ""));
-    body = connectionsPage(await api("connections", {targets: picked, direction: f.direction || "both"}), f);
+    const data = await api("connections", {view:"explore", targets:picked, direction:f.direction || "both", kind:f.kind || "", offset});
+    if (serial!==token) return;
+    body = ConnectionUI.page(data, f, offset);
   }
   if (id === "packages") {
     const data = detail
@@ -1934,7 +1843,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   }
   if (id === "freshness") body = freshnessPage(await api("freshness"));
   if (serial !== token) return;
-  if (id === "repos") body = workspaces();
+  if (id === "repos" && !preview) body = workspaces();
   if (id === "tools") body = tools();
   if (id === "search")
     body = !info.status.native.source_search
@@ -1958,15 +1867,18 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     body +
     '<div id="results"></div>';
   syncBasket();
+  if (id==="connections") ConnectionUI.mount();
   if (id==="map" || id==="directory") {
     await DirectoryUI.mount($("#directory-panel"), {
       preview: Boolean(preview), team:!info.directory, enterprise:info.enterprise,
       tab:id==="map"?"map":"overview",level:f.level || (info.enterprise?"team":"repository"),focus:f.focus,
       request:(method,params) => method==="dependency_map" ? api(method,params) : api("organization",{method,params}),
       cite:citation,openMap:(level,focus) => render("map",{level,focus}),
-      teamActions: !preview && !info.enterprise ? '<div class="actions">' +
-        (key in info.repos && !info.checkouts?.["."] ? '<button data-edit-repos class="primary">Edit repositories</button>' : "") +
-        jump("repos","Add a workspace") + "</div>" : "",
+      openConnections:first=>render("connections",{first}),
+      repoAction: !preview && key in info.repos && !info.checkouts?.["."] ?
+        name=>info.checkouts?.[name]?.active ? removeRepositoryButton(key, info.checkouts[name].active) : "" : null,
+      teamActions: !preview && key in info.repos ? workspaceActions(key) :
+        (!preview && !info.enterprise ? jump("repos","Add a workspace") : ""),
     });
     if (serial!==token) return;
   }
@@ -2168,14 +2080,16 @@ document.onclick = async (e) => {
   const d = b.dataset,
     token = serial;
   try {
-    if ("editRepos" in d && !preview && key in info.repos) {
-      const path=info.repos[key];
-      await render("repos");
-      if(page!=="repos" || !$("#add")) return;
-      const add=$("#add");
-      add.elements.path.value=path;
-      add.elements.scope.value="pick";
-      add.requestSubmit();
+    if (!preview && (d.editRepos || d.deleteWorkspace)) {
+      const id=d.editRepos || d.deleteWorkspace;
+      if (!(id in info.repos)) return;
+      b.disabled=true;
+      try {
+        if (d.editRepos) await editRepositories(id, d.omit, token);
+        else await confirmWorkspaceDeletion(id, token);
+      } finally {
+        b.disabled=watching.has(id);
+      }
       return;
     }
     if (d.pinned) {
@@ -2460,6 +2374,7 @@ document.onsubmit = async (e) => {
           if (!result.names.length) throw Error("No immediate Git checkouts. Enter the parent folder.");
           picker.selection=result;
           picker.innerHTML='<p>Select repositories to index together. The saved list stays fixed on refresh.</p>'+
+            (result.excluded.length ? "<p>Excluded directory names · "+esc(result.excluded.join(", "))+". Use depvoyage init to change exclusions.</p>" : "")+
             (result.preserved.length ? "<p>Other folders and root files kept in scope · "+esc(result.preserved.join(", "))+"</p>" : "")+
             '<div class="dir-import">'+result.names.map(n=>`<label class="dir-check"><input type="checkbox" value="${esc(n)}" ${result.checked.includes(n)?"checked":""}>${esc(n)}</label>`).join("")+"</div>";
           return;

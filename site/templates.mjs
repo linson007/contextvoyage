@@ -53,6 +53,7 @@ export function home({ esc }, toolCount, latest, comparison) {
         <a href="docs.html#choose-what-to-index">Choose folders ${arrow}</a>
         <a href="docs.html#choose-an-active-worktree">Select a Git worktree ${arrow}</a>
         <a href="docs.html#select-a-workspace">Switch workspaces ${arrow}</a>
+        <a href="docs.html#manage-repositories-and-delete-a-workspace">Manage repositories and delete a workspace ${arrow}</a>
         <a href="docs.html#upgrade-depvoyage">Upgrade DepVoyage ${arrow}</a>
         <a href="readiness.html#compatibility-in-1x">Check 1.x compatibility ${arrow}</a>
       </div>
@@ -68,7 +69,7 @@ export function home({ esc }, toolCount, latest, comparison) {
       <a href="dashboard.html?view=map">${branch}<span>Trace repository dependencies<small>Follow an event from Orders to its consumers</small></span>${arrow}</a>
       <a href="dashboard.html?view=files">${cube}<span>Review a file<small>Find callers and tests for orders/api.py</small></span>${arrow}</a>
       <a href="dashboard.html?view=api">${branch}<span>Browse APIs and events<small>Find handlers, outbound calls and topic subscribers</small></span>${arrow}</a>
-      <a href="dashboard.html?view=connections">${branch}<span>Compare service connections<small>See how orders and shipping are linked</small></span>${arrow}</a>
+      <a href="dashboard.html?view=connections">${branch}<span>Compare service connections<small>Expand the API call and event between Orders and Shipping</small></span>${arrow}</a>
       <a href="dashboard.html?view=impact">${branch}<span>Check a proposed change<small>Can a paid order be partially cancelled?</small></span>${arrow}</a>
       <a href="dashboard.html?view=traces">${wave}<span>Investigate a failed request<small>Review the evidence for a warehouse timeout</small></span>${arrow}</a>
     </div>
@@ -84,6 +85,7 @@ export function home({ esc }, toolCount, latest, comparison) {
         <p>Select repositories for one team. Trace callers across local checkouts, verify source lines and find tests to run before merging.</p>
         <a href="dashboard.html?view=directory">Explore a team workspace ${arrow}</a>
         <a href="dashboard.html?view=review">Try Team review ${arrow}</a>
+        <a href="small-team.html#change-a-saved-workspace">Add or remove repositories ${arrow}</a>
         <a href="small-team.html#draft-a-team-review">Review your own code ${arrow}</a>
         <a href="vscode.html">Review in VS Code ${arrow}</a>
       </div>
@@ -93,6 +95,7 @@ export function home({ esc }, toolCount, latest, comparison) {
         <a href="organization.html">Onboard teams and repositories ${arrow}</a>
         <a href="enterprise-dashboard.html?view=directory">Explore team ownership ${arrow}</a>
         <a href="enterprise-dashboard.html?view=map">Trace cross-team dependencies ${arrow}</a>
+        <a href="enterprise-dashboard.html?view=connections">Compare team connections ${arrow}</a>
         <a href="enterprise-dashboard.html">Try the release dashboard ${arrow}</a>
         <a href="review-portal.html">Try the migration review portal ${arrow}</a>
         <a href="enterprise.html">Set up a shared graph ${arrow}</a>

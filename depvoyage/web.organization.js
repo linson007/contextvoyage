@@ -66,7 +66,7 @@ const DirectoryUI = (() => {
         <div>${left.map(n => node(n, "source")).join("")}</div>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>
         <div>${right.map(n => node(n, "target")).join("")}</div>
-      </div><small>Select a node to focus the map.${pairs.size > edges.length ? " Showing the first 10 pairs on this page." : ""}</small>`;
+      </div><small>Consumer → provider · Select a node to focus the map.${pairs.size > edges.length ? " Showing the first 10 pairs on this page." : ""}</small>`;
   }
 
   function mapView(data, options, cite) {
@@ -180,14 +180,15 @@ const DirectoryUI = (() => {
     return group("Git integrations",picker+review,status(items.length+" found"));
   }
 
-  function roster(data, {offset,query}) {
+  function roster(data, {offset,query}, connections) {
     const matches=data.teams.filter(t=>(t.name+" "+t.id).toLowerCase().includes(query.toLowerCase()));
     const filter=data.teams.length ? `<form data-task="find-team" class="dir-filters">
       ${input("query","Team name or ID",query)}${submit("Find team")}${button("tab","Clear","teams")}</form>` : "";
     const items = matches.slice(offset,offset + pageSize).map(t=>{
       const repos = data.repositories.filter(r=>r.primary===t.id || r.contributors.includes(t.id) || Object.values(r.paths).includes(t.id));
       const controls = (data.admin ? button("team","Edit team",t.id) : "") +
-        (repos.some(r=>r.revision) ? button("team-map","Team map","team:"+t.id) : "");
+        (repos.some(r=>r.revision) ? button("team-map","Team map","team:"+t.id) +
+          (connections ? button("team-links","Connections","team:"+t.id) : "") : "");
       return `<div class="list"><div class="row"><b>${h(t.name)}</b>${status(t.id)}</div>
         <p>${countLabel(repos.length,"repository","repositories")}${data.admin ? " · "+countLabel(t.owners.length,"owner")+" · "+countLabel(t.members.length,"member") : ""}</p>
         <div class="actions">${button("team-filter","View repositories",t.id)}${controls}</div></div>`;
@@ -330,12 +331,12 @@ const DirectoryUI = (() => {
         const result=await request("dependency_map",{section:"nodes",offset:state.offset,limit:pageSize});
         if (!active() || serial!==token) return;
         const items=result.items.map(r=>`<div class="list row"><b>${h(r.name==="."?"Workspace root":r.name)}</b>
-          <div class="actions">${status(countLabel(r.services,"service"))}${button("repo-map","Trace links",r.name)}</div></div>`).join("");
+          <div class="actions">${status(countLabel(r.services,"service"))}${button("repo-map","Trace links",r.name)}${config.repoAction?.(r.name) || ""}</div></div>`).join("");
         set(group(config.enterprise ? "Indexed repositories" : "My team",
           (config.enterprise ? "<p>Use web --organization to manage team assignments on the operator host.</p>" :
           "<p>One workspace connects your selected checkouts. File and service owner labels remain available for review.</p>") +
-          items + pager("list-page",state.offset,result.total),
-          button("open-map","Repository map","repository")) + (config.teamActions || ""));
+          (config.teamActions || "") + items + pager("list-page",state.offset,result.total),
+          button("open-map","Repository map","repository")));
         return;
       }
       if (!data || reload) data=await request("directory",{});
@@ -353,7 +354,7 @@ const DirectoryUI = (() => {
       if (state.tab==="teams") {
         if (data.admin) html+=(editing || !c.teams ? teamForm(editing||{}) : button("team","Add team","","primary"))+
           discovery(data,"teams",selection);
-        html+=roster(data,state);
+        html+=roster(data,state,config.openConnections);
       }
       if (state.tab==="repositories" || state.tab==="jobs") {
         if (state.tab==="repositories" && data.admin) {
@@ -471,6 +472,7 @@ const DirectoryUI = (() => {
       if(name==="open-map") return openMap(value);
       if(name==="repo-map") return openMap("repository",value);
       if(name==="team-map") return openMap("team",value);
+      if(name==="team-links" && config.openConnections) return config.openConnections(value);
       if(name==="unassigned" || name==="team-filter") {
         reset("repositories");
         state.filter=name==="unassigned"?"unassigned":"team:"+value;
