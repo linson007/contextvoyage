@@ -11,7 +11,14 @@ from depvoyage.change_review import review_change
 from depvoyage.context import file_at, find_symbol, locate_code, reconcile, references, search_code
 from depvoyage.dependency_map import KINDS, dependency_map
 from depvoyage.flow import inspect_flow
-from depvoyage.impact import impact_summary, list_files, list_services, package_usage, stale_repositories
+from depvoyage.impact import (
+    impact_summary,
+    list_files,
+    list_services,
+    package_usage,
+    stale_repositories,
+    uncertain_repositories,
+)
 from depvoyage.incidents import diagnose_incident
 from depvoyage.insights import list_symbols, workspace_report
 from depvoyage.java_context import neighbors as scip_neighbors
@@ -104,10 +111,10 @@ def fact(db, row, revisions):
                 result.update(conditional=True, default_line=n)
             else:
                 result["argument_line"] = n
-    if rel in ("spring_handler", "http_handler", "http_client"):
+    if rel in ("spring_handler", "http_handler", "http_client", "handles"):
         from depvoyage.spring_links import proof
 
-        if sites := proof(db, path, dst if rel == "http_client" else src, rel):
+        if sites := proof(db, path, dst if rel in ("http_client", "handles") else src, rel):
             result["configuration"] = sites
     if rel in OBSERVATIONS or rel in ("mentions", "constraint", "requires", "blocks", "supports"):
         result.update(get_evidence(db, path, line, digest))
@@ -315,6 +322,8 @@ def skipped_inputs(db):
 
 def index_status(db):
     """Aggregate only scoped tables. Revisions require a visible source path."""
+    from depvoyage import analysis_health, workspace_coverage
+
     metadata = dict(db.execute("SELECT key,value FROM metadata"))
     calls = {
         language + "_unresolved_calls": (
@@ -335,6 +344,8 @@ def index_status(db):
     return {
         "skipped": skipped_inputs(db),
         "coverage": COVERAGE,
+        "workspace_coverage": workspace_coverage.scope(db, metadata),
+        "repository_coverage": analysis_health.coverage(db),
         "generation": change_evidence.visible_generation(db, metadata.get("generation")),
         "last_completed_refresh": metadata.get("refreshed_at"),
         "mode": metadata.get("mode", "unknown"),
@@ -345,6 +356,7 @@ def index_status(db):
         "error_samples": [{"path": p, "error": e} for p, e in errors],
         "revisions": dict(revisions[:25]),
         "stale_repositories": sorted(behind)[:25],
+        "uncertain_repositories": sorted(uncertain_repositories(metadata) & visible)[:25],
         "semantic_vectors": db.execute("SELECT count(*) FROM concepts WHERE vector IS NOT NULL").fetchone()[
             0
         ],
@@ -842,8 +854,8 @@ TOOLS = [
     ),
     tool(
         check_policy,
-        "Check a requirement against declared rules in the visible graph.",
-        {"requirement": STRING, "conditions": CONDITIONS},
+        "Check declared rules for a requirement. Use an exact capability to resolve ambiguous wording.",
+        {"requirement": STRING, "conditions": CONDITIONS, "capability": STRING},
         ["requirement"],
     ),
     tool(
@@ -873,6 +885,7 @@ TOOLS = [
             "paths": {"type": "array", "items": STRING, "minItems": 1, "maxItems": 100},
             "requirement": STRING,
             "conditions": CONDITIONS,
+            "capability": STRING,
             "remove": STRING,
             "analysis_mode": {"type": "string", "enum": ["before", "proposed", "compare"]},
         },
@@ -991,14 +1004,24 @@ def restrict(db, prefixes):
         ):
             predicate = visible
             if table == "edges":
+                from depvoyage import spring_links
+
+                predicate += spring_links.guard_legacy_routes(db)
                 # A mounted URL can reveal a prefix from another checkout.
                 # Require the controller/client and every source of its inferred name.
-                predicate += """ AND (rel NOT IN ('spring_handler','http_handler','http_client') OR NOT EXISTS (
-                    SELECT 1 FROM main.bindings p WHERE p.role=CASE WHEN rel='spring_handler'
-                        THEN 'spring_proof' ELSE 'spring_client_proof' END
-                    AND p.path=main.edges.path AND p.node=CASE WHEN rel='http_client' THEN dst ELSE src END
+                predicate += """ AND (rel NOT IN ('spring_handler','http_handler','http_client','handles') OR NOT EXISTS (
+                    SELECT 1 FROM main.bindings p WHERE p.role IN ('route_context','spring_route_context',
+                        CASE WHEN rel='spring_handler' THEN 'spring_proof' ELSE 'spring_client_proof' END)
+                    AND p.path=main.edges.path AND p.node=CASE WHEN rel IN ('http_client','handles') THEN dst ELSE src END
                     AND NOT EXISTS (SELECT 1 FROM files f WHERE f.path=p.symbol)))"""
+            elif table in ("words", "concepts"):
+                predicate += f""" AND ((node NOT GLOB 'route:*' AND node NOT GLOB 'scoped-route:*')
+                    OR EXISTS (SELECT 1 FROM edges e WHERE e.path=main.{table}.path
+                       AND e.rel='handles' AND e.dst=main.{table}.node))"""
             elif table == "bindings":
+                predicate += """ AND (role NOT IN ('route_context','spring_route_context') OR
+                    (symbol IN (SELECT path FROM files) AND EXISTS (SELECT 1 FROM edges e
+                     WHERE e.path=main.bindings.path AND (e.src=main.bindings.node OR e.dst=main.bindings.node))))"""
                 predicate += """ AND (role NOT IN ('spring_proof','spring_client_proof','spring_lookup','spring_url_lookup')
                     OR EXISTS (SELECT 1 FROM edges e WHERE e.path=main.bindings.path
                     AND (e.src=main.bindings.node OR e.dst=main.bindings.node)

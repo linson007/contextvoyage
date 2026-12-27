@@ -9,7 +9,7 @@ from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from depvoyage import change_report, dashboard_views, engine, gateway, graph, json_util
+from depvoyage import analysis_health, change_report, dashboard_views, engine, gateway, graph, json_util
 
 STAGES = ("pending", "in progress", "blocked", "verified")
 
@@ -350,6 +350,8 @@ def review(state, db, allowed, tools, actor, writable, action, args, *, owners=N
         if action == "impact_summary":
             report = change_report.build(db, args["paths"])
             impact = report["impact"]
+            # This scoped endpoint does not return full graph symbols.
+            report.pop("consumer_comparison", None)
             for group in [{"evidence": impact["own_service_evidence"]}, *impact["groups"]]:
                 for fact in group["evidence"]:
                     fact.pop("source", None)
@@ -402,6 +404,9 @@ def review(state, db, allowed, tools, actor, writable, action, args, *, owners=N
                 owner=entry["owner"],
                 revision=entry["revision"],
                 actual=item.get("revision"),
+                uncertain=item.get("uncertain", False),
+                branch_heads=item.get("heads", []),
+                analysis=item.get("analysis") or analysis_health.resolve(None),
                 status=status,
                 observations=entry.get("observations", []),
                 write=can_write,
@@ -415,6 +420,7 @@ def review(state, db, allowed, tools, actor, writable, action, args, *, owners=N
         version=version,
         environment=plan["environment"],
         repositories=rows,
+        coverage=analysis_health.summarize(dict(row, revision=row["actual"]) for row in rows),
         paths=plan["paths"] if plan["change"] in repos else [],
         sync_status="current"
         if 0

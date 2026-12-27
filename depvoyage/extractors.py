@@ -582,9 +582,16 @@ def properties(path, source, profile=None):
         if match := re.fullmatch(r"\s*([\w.-]+)\s*=\s*(\S+)\s*", line):
             entries[match[1]] = match[2]
     for n, line in enumerate(lines, 1):
-        context = re.fullmatch(r"\s*server\.servlet\.context-path\s*=\s*(/[\w./-]*)\s*", line)
+        context = re.fullmatch(r"\s*server\.servlet\.context-path\s*[:=]\s*(.*?)\s*", line)
         if context:
-            yield config(path, "server.servlet.context-path"), "context_path", context[1], n
+            from depvoyage.spring_links import context_value
+
+            yield (
+                config(path, "server.servlet.context-path"),
+                "context_path",
+                context_value(path, context[1], n),
+                n,
+            )
         app = re.fullmatch(r"\s*spring\.application\.name\s*=\s*([a-z][a-z0-9-]*)\s*", line)
         if app:
             yield "spring:" + path, "application_name", "service:" + app[1], n
@@ -754,7 +761,6 @@ JAVASCRIPT = (
     "axios",
     "producer.send",
     "consumer.subscribe",
-    "express",
     "Router",
     "fastify",
     "TOPIC",
@@ -763,11 +769,19 @@ JAVASCRIPT = (
 )
 
 
+# Match module syntax or router calls. The word "expressions" in a library
+# comment is not evidence of an Express application.
+EXPRESS = re.compile(
+    r"""\b(?:require|import|from)\s*(?:\(\s*)?['"]express['"]|\bexpress\s*\("""
+    r"""|\b(?:app|router)\s*\.\s*(?:get|post|put|patch|delete|use|all|route)\s*\("""
+)
+
+
 def javascript(path, source, ports=None):
     from depvoyage.grpc_links import javascript as registrations
 
     yield from registrations(path, source)
-    if any(name in source for name in JAVASCRIPT):
+    if any(name in source for name in JAVASCRIPT) or EXPRESS.search(source):
         yield from compiled(path, source, ports=ports)
 
 

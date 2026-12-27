@@ -23,6 +23,7 @@ PROVENANCE = {
     "feign_calls": "inferred",
     "webclient_calls": "inferred",
     "application_name": "configuration",
+    "context_path": "configuration",
     "cloud_context": "configuration",
     "cloud_profile_context": "configuration",
     "http_handler": "inferred",
@@ -134,6 +135,7 @@ PROVIDER = {
     "resolves_to",
 }
 REMOVED = {
+    "context_path": "removed_context_path",
     "cloud_context": "removed_context_path",
     "cloud_profile_context": "removed_context_path",
     "accepts_body": "removed_body",
@@ -155,6 +157,7 @@ REMOVED = {
     "declares_avro": "removed_avro_record",
 }
 ADDED = {
+    "context_path": "added_context_path",
     "cloud_context": "added_context_path",
     "cloud_profile_context": "added_context_path",
     "declares_field": "added_field",

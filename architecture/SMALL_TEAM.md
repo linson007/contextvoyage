@@ -63,7 +63,9 @@ The parent workspace has its own index. It does not inherit refreshes from the s
 
 ## Change a saved workspace
 
-Run `depvoyage web --workspace shop` and open **Team workspace**. You can also use **Manage → Workspaces** to edit a different saved folder. The controls manage local indexes only. The [public demo](https://linson007.github.io/depvoyage/dashboard.html?view=connections) lets you explore the results.
+Run `depvoyage web --workspace shop` and open **Team workspace**. Choose **Manage workspaces** in the header or **Manage → Workspaces** to see all saved folders. The active workspace appears first. These controls require DepVoyage v1.1.11 or later. If they are missing, run `depvoyage --version`, upgrade using your original installer and restart the dashboard. The controls manage local indexes only. The [public demo](https://linson007.github.io/depvoyage/dashboard.html?view=connections) lets you explore the results.
+
+![Managing a private Commerce workspace with controls for adding repositories, removing one checkout and deleting the workspace](workspace-management.png)
 
 1. **Add repositories** lists immediate Git checkouts under the trusted parent. Clone a new checkout there first and reopen the list. Existing checkouts are selected. Check new ones and uncheck any you want to leave out. For a standalone Git root, select the checkout and its siblings in a separate parent workspace. If that parent is already saved, review its current selection before changing it.
 2. Select **Review changes**. Check the parent path, added and removed repositories, missing checkouts, affected HTTP aliases and count of supported files. **Save & reindex** updates this workspace. A stale selection or a busy writer requires another review.
@@ -80,7 +82,7 @@ depvoyage dependency_map --workspace shop --section nodes
 depvoyage init --workspace shop --repos-only --yes --client none
 ```
 
-**Delete workspace** removes the saved entry, private index including retained source and imports, and indexing history. It clears this workspace’s saved searches and reviews in the current browser. Stop watchers, MCP readers and any gateway using the index before confirming. Back up any evidence you still need. Re-adding the same folder creates a new database path. **Remove from list only** keeps the private index, so record the path and manage retention separately. Both actions leave Git files, external configuration and other copies alone. [Check storage and access boundaries](../SECURITY.md#operating-boundaries).
+**Delete workspace** removes the saved entry, private index including retained source and imports, and indexing history. It clears this workspace’s saved searches and reviews in the current browser. Stop watchers, MCP readers and any gateway using the index before confirming. Back up any evidence you still need. If an idle index still reports active readers on macOS, update the dashboard to v1.1.12 or later and restart it. Keep SQLite sidecar files with the index. Re-adding the same folder creates a new database path. **Remove from list only** keeps the private index, so record the path and manage retention separately. Both actions leave Git files, external configuration and other copies alone. [Check storage and access boundaries](../SECURITY.md#operating-boundaries).
 
 ### Recover a discarded exclusion
 
@@ -114,7 +116,7 @@ depvoyage init ~/shop --team-config team.json --client none --yes
 depvoyage doctor ~/shop
 ```
 
-Every entry must be a distinct immediate Git checkout. The root's loose files stay outside the selection. The host map links calls such as `http://orders.internal/orders` to handlers in Orders. Use an empty object for no aliases. A conflicting declared host can leave the call unresolved. Refreshes reuse the saved settings and reject missing checkouts. Rerun the init command to apply changes to the JSON. A new explicit folder selection replaces the team settings.
+Every entry must be a distinct immediate Git checkout. The root's loose files stay outside the selection. The host map links calls such as `http://orders.internal/orders` to handlers in Orders. Use an empty object for no aliases. A conflicting declared host can leave the call unresolved. Refreshes reuse the saved settings and reject missing checkouts in the current selection. Removing a checkout in the dashboard changes which repositories this index includes. The dashboard, `doctor` and review still compare the selection with the list imported from `team.json`. An omitted team checkout remains visible as a gap. Adding a checkout back does not restore a dropped host alias. Rerun the init command to apply the current JSON, restore aliases or establish the original inventory after upgrading an older edited workspace. A new explicit `init --only` selection replaces the team settings.
 
 When setup finds a linked producer and a caller in a different file, it prints a review command and caller line. Open the citation to check the dependency before relying on it.
 
@@ -125,6 +127,16 @@ A unique HTTP route moved within a service appears in `route_moves` with its ori
 Run `depvoyage review --workspace shop --repo orders --base main --explain` before refreshing to compare selected working files with a local branch tip. Use a full commit ID for a reproducible base. For a commit preview use `depvoyage review --workspace shop --staged --json`. Use `depvoyage worktrees list` for repository names. With multiple checkouts, select one for a custom base. Unborn branches require a first commit. Resolve conflicts and avoid symlinks.
 
 Each side reparses up to 100 selected paths in a temporary copy without compiler enrichment. Remaining files come from the saved index and can differ from either revision. The comparison needs disk space for a copy. File reads are sequential, so pause concurrent edits. Check `before`, `changes`, `impact`, `deleted_paths` and `gaps` together. For a single checkout, look under **Within changed services** in the base section for earlier local caller citations. A deletion can appear as an unknown current path. Moves may look like a removal and addition. An empty selection reports only input metadata. No tests run and an advisory report can exit zero with gaps. Use branch comparison for two full revisions or Team review for non-Git folders.
+
+### Review a changed servlet prefix
+
+With the [Java grammar](COMPILER.md) installed, index both Accounts and Cart before editing. For a controller with `@GetMapping("/users")` and a Cart client calling `https://accounts/v1/users`, change just `server.servlet.context-path=/v1` to `/v2` in the Accounts application settings. Run this in the workspace named `services`.
+
+```sh
+depvoyage review --workspace services --file accounts/src/main/resources/application.properties --explain
+```
+
+The Git selection still has one path. `effective_routes` connects the previous and current configuration lines to the unchanged controller. Check the Cart citation on the base side. A missing prefix means the controller uses its declared path. A conflicting or unresolved value produces `unresolved_route_context`. Confirm the active settings and rebuild both sides. Editing an unrelated property leaves the effective route unchanged.
 
 ## Draft a Team review
 
@@ -149,9 +161,19 @@ To build a change across views, choose **Add to review** beside files, declarati
 
 In **Files**, choose **Local Git changes** for indexed paths only. Open **Team review** to see unindexed changes as well. **Go to line** in file review uses retained source. Follow the ownership citation to check the matching rule where available.
 
-After a refresh, **Check previous callers** shows earlier route and publisher identifiers, owners and direct caller locations separately from current impact totals. Try `depvoyage team-review --workspace shop orders/api.py --json` after removing a publication. An unknown path can still have previous evidence. A parse failure alone produces no deletion claim.
+After a refresh, **Who to involve** distinguishes previous, retained and new relationships. **Check for a move or removal** identifies a disappearing route or publisher. Try `depvoyage team-review --workspace shop orders/api.py --json` after removing a publication. An unknown path can still have previous evidence. A parse failure alone produces no deletion claim.
 
-Refresh once before the change. A managed refresh examines up to 500 prior route and publication facts from changed files and retains up to 500 affected paths. Each report shows at most 20 missing contracts and 20 direct callers per contract. No-op refreshes preserve this information. Another edit to the same path replaces it. Reconfiguration, changed scope, a different active checkout or a parser rebuild can clear it. A moved endpoint can look like a removal. Compare the relevant Git revisions for a complete comparison of indexed changes. Historical details are unavailable to scoped readers and published graphs.
+![Team review showing Shipping and Warehouse as previous subscribers](consumer-review.png)
+
+Removing `order.cancelled` in the [Commerce example](#run-the-disposable-example) shows **2 previous consumers · 0 current consumers**. Check `shipping/listener.py:1` and `warehouse/release.py:1` on the base, involve both owners and verify `orders/tests/test_cancel.py`. A second contract used by Warehouse gives another row for that service. The distinct total counts Warehouse once. Missing ownership is flagged even when historical contact details exist. The test list combines suggestions from both sides without running them. **Policy not checked** means this review did not evaluate an explicit business requirement.
+
+The `consumer_comparison` fields `previous_count`, `current_count` and `union_count` count distinct visible service roots on each side and across the two. Rows preserve the contract, file, line, digest and owners for each revision. Counts reflect displayed evidence and can be partial. A null previous count means history is unavailable. Check the earlier Git revision instead of assuming zero. Saved drafts and downloaded Markdown carry these labels. Reopen a base file from the dashboard only when the indexed content still matches the citation.
+
+Ordinary service citations show up to three examples. A path review with test suggestions can include up to 20 per service to cover distinct contracts, with up to 500 additional citations across the response. If the comparison is partial, check the other callers and omitted paths before classifying a consumer as new or removed.
+
+**After upgrading**, refresh the intended scope once before editing. For indexed comparisons, the private baseline keeps one generation of up to 100 touched paths and 2,000 facts including settings and sampled evidence. A subsequent change can replace the baseline even when it touches another file. An older index, a different scope, a parser upgrade, a failed parse or an exhausted limit can leave `baseline_unavailable`. Use two pinned snapshots for missing history. A no-op refresh preserves a valid baseline. Restricted readers cannot request this private history.
+
+Separately, a managed refresh examines up to 500 prior route and publication facts from changed files and retains up to 500 affected paths. Each report shows at most 20 missing contracts and 20 direct callers per contract. No-op refreshes preserve this information. Another edit to the same path replaces it. Reconfiguration, changed scope, a different active checkout or a parser rebuild can clear it. A moved endpoint can look like a removal. Compare the relevant Git revisions for a complete comparison of indexed changes. Historical details are unavailable to scoped readers and published graphs.
 
 The file list comes from read-only local `git status`. The report starts from those paths in the last indexed snapshot. DepVoyage follows dependency links, looks up owners and ranks test candidates, then formats the results as Markdown. This works without an LLM or an API key. **Who to involve** shows the owners and source citations for potentially affected services. Refresh the workspace to bring new files and edits into the analysis. A deleted file can still point to evidence in the previous index. Use **Compare branches** for a committed base/head comparison.
 

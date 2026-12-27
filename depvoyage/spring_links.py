@@ -82,8 +82,8 @@ def application(path, source, profile=None):
     yield from stream_bindings(path, fields)
     entries = {key: value for key, (value, _) in fields.items()}
     for key, (value, line) in fields.items():
-        if key == "server.servlet.context-path" and re.fullmatch(r"/[\w./-]*", value):
-            yield config(path, key), "context_path", value, line
+        if key == "server.servlet.context-path":
+            yield config(path, key), "context_path", context_value(path, value, line), line
         if key == "spring.application.name" and HOST.fullmatch(value):
             yield "spring:" + path, "application_name", "service:" + value, line
         elif profile and key == "spring.application.name":
@@ -121,6 +121,35 @@ def shared_context(path, source, profile):
 class Mount(NamedTuple):
     prefix: str
     sites: tuple
+
+
+def context_value(path, value, line):
+    # Never persist dynamic configuration values as URLs.
+    return value if re.fullmatch(r"/[\w./-]*", value) else f"unresolved:{path}:{line}"
+
+
+def module_of(path):
+    marker = "src/main/java/" if path.endswith(".java") else "src/main/resources/"
+    module, sep, _ = path.rpartition(marker)
+    return module if sep else str(Path(path).parent)
+
+
+def local_mounts(db):
+    """Keep the input lines for each local prefix. A conflict is not an empty prefix."""
+    settings = defaultdict(list)
+    for path, value, line in db.execute(
+        "SELECT path,dst,line FROM edges WHERE rel='context_path' ORDER BY path,line"
+    ):
+        settings[module_of(path)].append((value, path, line))
+    result = {}
+    for module, rows in settings.items():
+        values = {value.rstrip("/") for value, _, _ in rows}
+        result[module] = (
+            Mount(next(iter(values)), tuple((path, n) for _, path, n in rows))
+            if len(values) == 1 and not rows[0][0].startswith("unresolved:")
+            else None
+        )
+    return result
 
 
 def mounts(db):
@@ -182,12 +211,53 @@ def record_mount(db, path, key, mount, role="spring_proof"):
     )
 
 
+def guard_legacy_routes(db):
+    """Hide derived routes on pre-proof indexes without modifying the saved data.
+
+    Called once per restricted connection after its visible files view exists.
+    New indexes retain exact configuration sites, including on synchronized replicas.
+    """
+    from depvoyage import change_evidence
+
+    versions = dict(
+        db.execute("SELECT key,value FROM main.metadata WHERE key IN ('extractors','hub_analysis')")
+    )
+    if (
+        ":http-routes2" in versions.get("extractors", "")
+        or versions.get("hub_analysis") == change_evidence.HUB_ANALYSIS
+    ):
+        return ""
+    hidden = {
+        module_of(path)
+        for (path,) in db.execute(
+            """SELECT path FROM main.edges e WHERE rel='context_path'
+               AND NOT EXISTS (SELECT 1 FROM files f WHERE f.path=e.path)"""
+        )
+    }
+    if not hidden:
+        return ""
+    # Older indexes have no site binding on either side of a local HTTP join.
+    # Keep raw request literals, but omit inferred matches to a hidden mount.
+    db.execute("CREATE TEMP TABLE hidden_controllers(path TEXT PRIMARY KEY)")
+    db.executemany(
+        "INSERT INTO hidden_controllers VALUES(?)",
+        (
+            (path,)
+            for (path,) in db.execute("SELECT path FROM main.files WHERE path GLOB '*.java'")
+            if module_of(path) in hidden
+        ),
+    )
+    return """ AND NOT (rel IN ('handles','http_handler','spring_handler') AND path IN hidden_controllers)
+               AND NOT (rel='http_client' AND dst IN (
+                  SELECT src FROM main.edges WHERE rel='http_handler' AND path IN hidden_controllers))"""
+
+
 def proof(db, path, key, relation):
     return [
         dict(path=site, line=line, digest=digest)
         for site, line, digest in db.execute(
             """SELECT DISTINCT b.symbol,b.line,f.digest FROM bindings b JOIN files f ON f.path=b.symbol
-               WHERE b.path=? AND b.node=? AND b.role=?
+               WHERE b.path=? AND b.node=? AND b.role IN (?, 'route_context', 'spring_route_context')
                ORDER BY b.symbol,b.line""",
             (path, key, "spring_proof" if relation == "spring_handler" else "spring_client_proof"),
         )
@@ -313,7 +383,7 @@ def webclient(node, resolver):
 
 def resolve(db):
     db.execute("DELETE FROM edges WHERE rel='spring_handler'")
-    db.execute("DELETE FROM bindings WHERE role IN ('spring_proof','spring_lookup')")
+    db.execute("DELETE FROM bindings WHERE role IN ('spring_proof','spring_lookup','spring_route_context')")
     apps = {}
     for path, dst in db.execute("SELECT path,dst FROM edges WHERE rel='application_name'"):
         module = path.rsplit("src/main/resources/", 1)[0]
@@ -337,6 +407,7 @@ def resolve(db):
         return len(claimed[host]) == 1
 
     mounted = mounts(db)
+    local = local_mounts(db)
     edges = []
     proofs = set()
     for path, src, dst, line in db.execute(
@@ -344,6 +415,8 @@ def resolve(db):
     ):
         module, sep, _ = path.rpartition("src/main/java/")
         hosts = apps.get(module, set())
+        if module in local and local[module] is None:
+            continue
         if not sep or len(hosts) != 1 or not owns(next(iter(hosts)), module):
             continue
         verb, _, route = dst.partition(":")[2].partition(" ")
@@ -356,6 +429,8 @@ def resolve(db):
         key = endpoint(verb, next(iter(hosts)), route)
         if key:
             edges.append((path, key, "spring_handler", src, line))
+            if module in local:
+                record_mount(db, path, key, local[module], "spring_route_context")
             if module in mounted and (path, key) not in proofs:
                 from depvoyage.context import endpoint_key
 

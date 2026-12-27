@@ -96,6 +96,7 @@ class WorkspaceAdmin(unittest.TestCase):
         choices = self.choices()
         self.assertEqual(choices["names"], ["cart", "orders"])
         self.assertEqual(choices["excluded"], ["private"])
+        self.assertEqual(choices["excluded_checkouts"], ["private"])
         self.change(choices, ["cart"])
         self.assertEqual(self.workspace.selection(self.key)["exclude"], ["private"])
         self.assertFalse(self.workspace.run("search_code", self.key, args={"query": "SECRET"})["matches"])
@@ -129,6 +130,23 @@ class WorkspaceAdmin(unittest.TestCase):
         self.assertNotEqual(new, self.key)
         self.workspace.run("remove", new)
         self.assertTrue((self.home / (new + ".sqlite")).exists())
+
+    def test_closed_sqlite_shared_memory_is_removed_with_rollback_support(self):
+        # Apple's SQLite may keep -shm even after exclusive access and a
+        # successful WAL -> DELETE transition on an otherwise idle workspace.
+        with closing(sqlite3.connect(self.index)) as db:
+            self.assertEqual(db.execute("PRAGMA journal_mode=DELETE").fetchone(), ("delete",))
+        sidecar = Path(str(self.index) + "-shm")
+        sidecar.write_bytes(bytes(32768))
+        sidecar.chmod(0o600)
+        preview = self.preview()
+        with patch.object(self.workspace, "publish", side_effect=OSError), self.assertRaises(OSError):
+            self.delete(preview)
+        self.assertTrue(sidecar.exists())
+        self.workspace.run("summary", self.key)
+        self.assertTrue(self.delete(self.preview())["deleted"])
+        self.assertFalse(sidecar.exists())
+        self.assertTrue(self.source.is_file())
 
     def test_stale_confirmation_active_index_and_rollback(self):
         preview = self.preview()

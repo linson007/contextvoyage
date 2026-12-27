@@ -29,6 +29,25 @@ The backend is opt-in and supports local .ts files. It omits project-specific pa
 
 Run `.venv/bin/python -m unittest tests.test_compiler -v` to exercise renamed imports, re-exports, unchanged checkouts, rollback, deletion and isolation between folders.
 
+## Trace a qualified API call
+
+Run this from a source checkout with the [optional language dependencies](../README.md#resolve-typescript-calls-across-files) and Node installed. The example expects sibling Git repositories `web` and `server` under a trusted parent. Use an empty private database outside the source tree.
+
+```sh
+npm ci --prefix depvoyage/compiler --ignore-scripts
+.venv/bin/python -m depvoyage --db /private/analysis.sqlite index /srv/shop --git --typescript --code
+.venv/bin/python -m depvoyage --db /private/analysis.sqlite dependency_map --kind api --focus web
+.venv/bin/python -m depvoyage --db /private/analysis.sqlite impact_summary --path server/openapi.yml
+.venv/bin/python -m depvoyage.publish_index --strict --output /private/replica.sqlite /private/analysis.sqlite
+.venv/bin/python -m depvoyage web --graph /private/replica.sqlite
+```
+
+For a supported TypeScript GET, `ts_http` points to the method and full HTTP URL. That same node starts `defines_operation` on the visible OpenAPI 3 specification. Matching includes scheme, host, port and path. Repeated callers can share one contract. A unique `implemented_by` candidate in the same checkout adds an inferred Java handler. The specification remains the provider citation if there is no unique visible handler. A different verb, host or hidden specification cannot supply that link.
+
+In **Connections**, expand a pair to check the caller, specification and optional handler. Compare the service and file owner on each side. TypeScript compiler diagnostics, declared contracts and inferred handlers have different evidence quality. A method pair in the [Petclinic evaluation](EVALUATION.md) and a grouped API contract count different things.
+
+The `--code` option retains searchable source so the dashboard can open all three citations. Protect both databases. Publish the replica again after each update. A standard managed refresh does not enable TypeScript compiler analysis. Keep using `--typescript` on this separate index. Source-free readers can trace only published facts. Check compiler coverage with the publisher and inspect cited lines at the indexed revision when source is unavailable. Update hub readers before republishing new Java handler facts.
+
 ## Unresolved TypeScript calls
 
 After indexing with `--typescript`, inspect `index_status.typescript_unresolved_calls`. Disabled or older indexes return null. The count covers visited call expressions in visible non-declaration files for which the checker and extractor could not select a supported local body. These diagnostics add no graph edges and do not affect parse errors or `unresolved_targets`. An HTTP edge can coexist with a missing local implementation.

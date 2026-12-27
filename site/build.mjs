@@ -249,7 +249,7 @@ for (const page of catalog) {
   output.set(page.url, layout(common, page, deploymentsPage));
 }
 // Reuse the shipped dashboard UI with read-only data from the built-in sample.
-const demo = execFileSync("python3", ["-m", "scripts.dashboard_demo"], { cwd: "..", encoding: "utf8" });
+const demo = execFileSync("python3", ["-m", "scripts.dashboard_demo"], { cwd: "..", encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
 writeFileSync("dist/commerce.js", "window.commerceData=" + demo + ";");
 for (const name of ["web.css", "web.tasks.js", "web.review.js", "web.organization.js", "web.connections.js", "web.js"]) copy("../depvoyage/" + name, name);
 for (const name of ["preview.css", "preview.js"]) copy(name, name);
@@ -280,7 +280,7 @@ const portal = read("depvoyage/web.portal.html")
 if (portal.includes("password") || portal.includes("/review/")) throw Error("Unexpected live portal markup");
 output.set("commerce-portal.html", portal);
 const demos = [
-  ["dashboard.html", "Teams", "Teams dashboard", "commerce.html", "docs.html#open-the-local-dashboard"],
+  ["dashboard.html", "Teams", "Teams dashboard", "commerce.html", "docs.html#review-two-repositories"],
   ["enterprise-dashboard.html", "Enterprise", "Enterprise dashboard", "commerce-enterprise.html", "organization.html"],
   ["review-portal.html", "Review portal", "Enterprise review portal", "commerce-portal.html", "enterprise.html#start-the-shared-portal"],
 ];
@@ -315,6 +315,8 @@ search.push(
   ["Provider benchmarks", "Compare", "compare.html#benchmarks"],
   ["Investigate a warehouse timeout", "Incidents · Commerce demo", "dashboard.html?view=traces"],
   ["Try Team review", "Change review · Commerce demo", "dashboard.html?view=review"],
+  ["Review an event removal", "Former consumers, reviewers and parse errors · Commerce demo", "dashboard.html?view=review"],
+  ["Set up two repositories", "First review · Commerce sample", "docs.html#review-two-repositories"],
   ["Compare service connections", "Callers, providers and teams · Commerce demo", "dashboard.html?view=connections"],
   ["Compare team connections", "APIs, events and Kafka topics · Enterprise dashboard", "enterprise-dashboard.html?view=connections"],
   ["Trace repository dependencies", "Dependency map · Teams dashboard", "dashboard.html?view=map"],
@@ -340,7 +342,7 @@ output.set(
 const suggested = [
   ["Install DepVoyage", "Quick start", "docs.html#install-it-yourself"],
   ["Connect a coding agent", "Quick start", "docs.html#connect-a-coding-agent"],
-  ["Review a partial cancellation", "Commerce demo", "dashboard.html?view=impact"],
+  ["Review an event removal", "Commerce demo", "dashboard.html?view=review"],
   ["MCP tool reference", "Reference", "tools.html"],
   ["Teams vs Enterprise", "Deployments", "products.html"],
 ];

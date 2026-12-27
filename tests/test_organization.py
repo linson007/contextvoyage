@@ -93,6 +93,17 @@ class Registry(unittest.TestCase):
             self.assertEqual("delivery", org.repositories(db)["unused"]["primary"])
             self.assertEqual(["shop"], org.repositories(db)["orders"]["access"])
 
+    def test_q1_bootstrap_requires_gateway_caller_id(self):
+        path = self.home / "bootstrap.sqlite"
+        with self.assertRaisesRegex(ValueError, "caller_id.*64 lowercase"):
+            with org.store(path, write=True, create=True) as db:
+                org.mutate(db, "configure", dict(name="Commerce", administrators=["username"]))
+        self.assertFalse(path.exists())
+        with org.store(path, write=True, create=True) as db:
+            org.mutate(db, "configure", dict(name="Commerce", administrators=["f" * 64]))
+        with org.store(path) as db:
+            self.assertEqual(org.settings(db)[1]["administrators"], ["f" * 64])
+
     def test_invalid_directory_edits(self):
         for item in (
             dict(name="../hidden"),

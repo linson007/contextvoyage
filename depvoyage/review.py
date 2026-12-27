@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import http.client
 import json
-import re
 import sqlite3
 import subprocess
 import sys
@@ -12,7 +11,8 @@ from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import behavior, compatibility, context, engine, evidence, git_sources, grading
+from depvoyage import behavior, compatibility, context, engine, evidence, git_sources, grading, http_links
+from depvoyage import route_changes
 from depvoyage.publish_index import reader
 from depvoyage.relations import ADDED, REMOVED
 from depvoyage.services import Catalog
@@ -73,11 +73,7 @@ def route_sites(db) -> dict:
             if configured[module] is None:
                 continue
             route = configured[module].prefix + route
-        # Traversal permits wildcard matches on partial segments. Contract
-        # comparison must retain literal suffixes and parameter constraints.
-        normalized = tuple(
-            "{}" if re.fullmatch(r"(?:\{\w+\}|<\w+>|:\w+)", part) else part for part in route.split("/")
-        )
+        normalized = http_links.segments(route)
         key = json.dumps((catalog.root(path), catalog.component_name(path), verb, normalized))
         sites[key].append((path, dst, line))
     return sites
@@ -151,6 +147,9 @@ def compare(base, head, report=None, checks=(), *, live=None, guards=False):
         unique_routes(base, set(changed)) if any(r["category"] == "removed_route" for r in findings) else {}
     )
     moves = reconcile_routes(routes, head, findings)
+    effective, comparison_gaps = route_changes.compare(
+        route_changes.snapshot(base, changed)[0], route_changes.snapshot(head, changed)[0], findings
+    )
     external = []
     if report is not None:
         for change in report["changes"]:
@@ -208,6 +207,8 @@ def compare(base, head, report=None, checks=(), *, live=None, guards=False):
         "changed": changed,
         "path_coverage": git_sources.path_coverage(base, head, changed),
         "route_moves": moves,
+        "effective_routes": effective,
+        "comparison_gaps": comparison_gaps,
         "parse_errors": errors,
         "resolved_parse_errors": sorted(old_errors.keys() & new.keys()),
         "check_errors": failures,

@@ -80,13 +80,13 @@ function sampling(counts) {
   return counts?.omitted ? `<p>Sampled ${counts.shown} of ${counts.total} citations · ${counts.omitted} omitted</p>` : "";
 }
 function reviewExtras(report) {
-  const section = (title,r) => `<div><h3>${title}</h3>${r ? `<p>${r.totals.services} other components · ${r.totals.own_service_files} local files</p>` +
-    r.groups.map(g=>`<details><summary>${esc(g.service)} · ${g.hops} hops</summary>${g.evidence.map(e=>`<p>${esc(e.source)} → ${esc(e.target)} · ${esc(e.path)}:${e.line}</p>`).join("")}${sampling(g.citations)}</details>`).join("") : "No selected files on this side"}</div>`;
+  const count = report.consumer_comparison;
+  const side = (title,value)=>`<div><h3>${title}</h3>${value == null ? "Unavailable" : counted(value,"linked service")}</div>`;
   const label = {before:"Before change · HEAD",proposed:"Proposed change · working files",compare:"Compare changes"};
   return (report.analysis_mode ? `<h3>${label[report.analysis_mode]}</h3>${note(report.scope_note)}
-    ${report.analysis_mode==="compare" ? `<div class="review-findings">${section("Before",report.before)}${section("After",report.impact)}</div>` : ""}
-    ${(report.route_moves||[]).map(m=>`<p>${badge("Moved route")} ${esc(m.route)} · ${esc(m.before)} → ${esc(m.after)}:${m.line}</p>`).join("")}
-    ${report.changes.map(c=>`<p>${badge(pretty(c.category))} ${esc(c.target)} · ${esc(c.path)}:${c.line}</p>`).join("")}` : "") +
+    ${report.analysis_mode==="compare" ? `<div class="review-findings">${side("Before",count?.previous_count)}${side("After",count?.current_count)}</div>` : ""}` : "") +
+    (report.route_moves||[]).map(m=>`<p>${badge("Moved route")} ${esc(m.route)} · ${esc(m.before)} → ${esc(m.after)}:${m.line}</p>`).join("") +
+    (report.changes||[]).filter(c=>!c.reason).map(c=>`<p>${badge(pretty(c.category))} ${esc(c.target)} · ${c.side==="base"?"Base":"Current"} · ${esc(c.path)}:${c.line}</p>`).join("") +
     (report.warning_actions||[]).map(w=>`<p>${badge(pretty(w.code))} ${esc(w.action)}</p>`).join("") +
     (report.related_policies||[]).map(p=>`<p>${badge(pretty(p.applicability||"unverified"))} ${esc(p.capability)} · ${esc(p.relation)} · ${esc(p.endpoint)}
       ${p.missing_conditions?.length ? " · Confirm "+esc(p.missing_conditions.join(", ")) : ""}${p.expires ? " · Expires "+esc(p.expires) : ""} · ${p.side==="base" ? "Base revision · "+esc(p.path)+":"+p.line : citation(p)}</p>`).join("") +
@@ -102,13 +102,20 @@ function reviewRecord(report) {
   const r=report.impact;
   const sides=[r,report.before].filter(Boolean);
   const groups=sides.flatMap(side=>side.groups);
+  const comparison=report.consumer_comparison;
+  const rows=comparison?.rows || [];
+  const sites=rows.flatMap(row=>[...(row.previous?.evidence || []),...(row.current?.evidence || [])]);
   return {
     generation:r.analysis.generation, paths:report.paths,mode:report.analysis_mode || "indexed",
-    services:r.groups.map(g=>g.service),
+    services:[...new Set((comparison ? rows : groups).map(g=>g.service))],
     evidence:{
-      "Component paths":groups.map(g=>g.root),
-      "Owners":[...r.changed_owners,...groups.flatMap(g=>g.owners)],
-      "Tests":sides.flatMap(side=>(side.tests?.candidates||[]).map(t=>t.path)),
+      "Component paths":(comparison ? rows : groups).map(g=>g.root),
+      "Owners":[...r.changed_owners,...(comparison?.contacts ?? groups.flatMap(g=>g.owners))],
+      "Tests":comparison?.tests.map(t=>t.path) ?? sides.flatMap(side=>(side.tests?.candidates||[]).map(t=>t.path)),
+      "Consumer counts":comparison ? ["Previous · "+(comparison.previous_count ?? "Unavailable"), "Current · "+comparison.current_count] : [],
+      "Consumers":rows.map(row=>[row.root,row.contract,row.status].join(" · ")),
+      "Revision citations":sites.map(e=>[e.side,e.path,e.line,e.relation,e.digest].join(" · ")),
+      "Effective routes":(report.effective_routes||[]).map(row=>[row.module,row.base.target,row.head.target].join(" · ")),
       "Moved routes":(report.route_moves||[]).map(m=>[m.route,m.before,m.after,m.line].join(" · ")),
       "Contracts":(report.changes||[]).map(c=>[c.category,c.target,c.path,c.line].join(" · ")),
       "Removed contracts":(report.removed_contracts||[]).map(c=>c.target),
@@ -141,7 +148,11 @@ function compareRecords(old,now) {
 function historyKey(id=key) { return "depvoyage.review.v1."+id; }
 function drafts() {
   if (preview || key==="shared") return [];
-  try { return JSON.parse(localStorage.getItem(historyKey()) || "[]"); } catch { return []; }
+  try {
+    const data = JSON.parse(localStorage.getItem(historyKey()) || "[]");
+    return Array.isArray(data) ? data.filter(d=>d && Array.isArray(d.paths) && typeof d.text==="string")
+      .map(d=>({...d, services:Array.isArray(d.services) ? d.services : [], mode:d.mode || "indexed"})).slice(0,5) : [];
+  } catch { return []; }
 }
 function historyPanel(edit=true) {
   if (preview || key==="shared") return "";

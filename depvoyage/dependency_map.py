@@ -5,7 +5,7 @@ from collections import defaultdict, deque
 from functools import lru_cache
 from typing import NamedTuple
 
-from depvoyage import change_evidence, evidence, insights, not_indexed
+from depvoyage import analysis_health, change_evidence, contracts, evidence, insights, not_indexed
 from depvoyage.services import Catalog
 
 MAX_LINKS = 100000
@@ -70,18 +70,38 @@ def repository_lookup(db, catalog):
     return repository, visible
 
 
+def uniform_ownership(catalog, path):
+    """Only reuse across siblings when no applicable CODEOWNERS rule depends on a name."""
+    return all(
+        rule == "*" for prefix in catalog.ancestors(path) for rule, *_ in catalog.rules.get(prefix, ())
+    )
+
+
 def collect(db, *, links=True, catalog=None, service_names=None):
     """Join citations at their actual ownership boundaries before projecting them to teams."""
     catalog = catalog or Catalog(db)
     repository, checkouts = repository_lookup(db, catalog)
     files = {}
     endpoints = {}
+    folders = {}
     errors = 0
+    # Link order is determined by sorted contracts and endpoints. Only the
+    # Connections view chooses a display name from the first path of a service.
+    order = " ORDER BY path" if service_names is not None else ""
     for path, digest, error in db.execute(
-        "SELECT path,digest,error FROM files WHERE path NOT GLOB '@*' ORDER BY path"
+        "SELECT path,digest,error FROM files WHERE path NOT GLOB '@*'" + order
     ):
         files[path] = digest
         errors += error is not None
+        # This lookup exists only during a single, already scoped collection. Keep
+        # individual digests and citations, and resolve exact operator file overrides.
+        folder = path.rpartition("/")[0]
+        reusable = path not in catalog.directory and "\n" not in path
+        if reusable and folder in folders:
+            previous = folders[folder]
+            if previous is not None:
+                endpoints[path] = previous
+                continue
         owners, kind = catalog.owners(path)
         # Directory assignments define organizational dependencies. Preserve the
         # actual file reviewers even if the repository's CODEOWNERS uses other IDs.
@@ -97,14 +117,19 @@ def collect(db, *, links=True, catalog=None, service_names=None):
             tuple(sorted(assigned)),
             tuple(sorted(owners)),
         )
+        if reusable and folder not in folders:
+            if len(folders) >= 4096:
+                folders.clear()
+            folders[folder] = endpoints[path] if uniform_ownership(catalog, path) else None
 
-    def cite(path, line, relation, contract):
+    def cite(path, line, relation, contract, **detail):
         return dict(
             path=path,
             line=line,
             digest=files[path],
             relation=relation,
             quality=evidence.quality(relation, contract),
+            **detail,
         )
 
     ambiguous = {}
@@ -124,14 +149,21 @@ def collect(db, *, links=True, catalog=None, service_names=None):
 
         for contract in sorted(providers.keys() & consumers.keys()):
             targets = sorted(b for b in providers[contract] if b)
-            services = {t.service for t in targets}
-            if len(services) > 1:
-                ambiguous[contract] = len(services)
+            candidates = insights.provider_count(contract, providers[contract], sites)
+            if candidates > 1:
+                ambiguous[contract] = candidates
             for a in sorted(a for a in consumers[contract] if a):
                 for b in targets:
                     if a == b:
                         continue
-                    yield a, b, contract, [witness(a, contract, False), witness(b, contract, True)]
+                    samples = [witness(a, contract, False), witness(b, contract, True)]
+                    if samples[1]["relation"] == "defines_operation":
+                        samples.extend(
+                            cite(**s, contract=contract)
+                            for s in sites[b, contract]
+                            if s["relation"] == "implemented_by"
+                        )
+                    yield a, b, contract, samples
         for source, target, line in insights.code_links(db, files):
             a, b = endpoints[source], endpoints[target]
             if a != b:
@@ -158,7 +190,9 @@ def collect(db, *, links=True, catalog=None, service_names=None):
             repositories=len(repositories),
             teams=len({team for e in endpoints.values() for team in e.teams}),
             unowned_services=len({e.service for e in endpoints.values() if not e.owners}),
+            api_evidence=contracts.coverage(db, files),
             parse_errors=errors,
+            coverage=analysis_health.coverage(db),
             unresolved=unresolved,
             truncated=truncated,
         ),
@@ -239,7 +273,34 @@ def dependency_map(
         return unresolved_page(db, offset, limit)
     if not focus and (depth != 1 or direction != "both"):
         raise ValueError("Choose a focus before tracing dependencies")
-    endpoints, repositories, edges, ambiguous, counts = collect(db, links=section == "links")
+    return render(
+        collect(db, links=section == "links"),
+        level=level,
+        section=section,
+        focus=focus,
+        direction=direction,
+        depth=depth,
+        kind=kind,
+        offset=offset,
+        limit=limit,
+    )
+
+
+def render(
+    projection,
+    *,
+    level="repository",
+    section="links",
+    focus=None,
+    direction="both",
+    depth=1,
+    kind=None,
+    offset=0,
+    limit=50,
+):
+    """Project a single visible snapshot to one map page without reading storage."""
+    endpoints, repositories, edges, ambiguous, counts = projection
+    counts = counts.copy()  # A capped team expansion must not mark another page as capped.
     nodes = sorted(
         repositories if level == "repository" else {name for e in endpoints for name in e.labels(level)}
     )

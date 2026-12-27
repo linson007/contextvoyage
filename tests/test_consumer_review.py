@@ -1,0 +1,198 @@
+"""R3 · One account of visible consumers for local, saved, MCP and CI review."""
+
+import json
+import sqlite3
+import tempfile
+import unittest
+from contextlib import closing
+from pathlib import Path
+
+from depvoyage import change_report, ci_report, engine, graph, pr_report, web
+from tests.test_hub import commit
+from tests.test_team_workflow import request
+
+PATH = "orders/api.py"
+OWNERS = ["team:shop/shipping", "team:shop/warehouse"]
+TEST = "orders/tests/test_cancel.py"
+
+
+class ConsumerReview(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.home = Path(temp.name).resolve()
+        self.root = self.home / "shop"
+        self.root.mkdir()
+        web.sample(self.root)
+        for folder in self.root.iterdir():
+            commit(folder, 1700000000)
+        self.workspace = web.Workspace(self.home / "private", demo=False)
+        self.key = self.workspace.add(self.root, {})["key"]
+        self.file = self.root / PATH
+
+    def change(self):
+        self.file.write_text(self.file.read_text().split("await")[0] + "pass\n")
+
+    def saved(self):
+        return self.workspace.run("change_review", self.key, args={"paths": [PATH]})
+
+    def managed(self):
+        self.workspace.run("refresh", self.key)
+        return self.saved()
+
+    def db(self):
+        return closing(sqlite3.connect(self.workspace.home / (self.key + ".sqlite")))
+
+    def assert_removal(self, report, markdown=None):
+        comparison = report["consumer_comparison"]
+        self.assertEqual(comparison["previous_count"], 2)
+        self.assertEqual(comparison["current_count"], 0)
+        self.assertEqual(comparison["union_count"], 2)
+        self.assertEqual(comparison["contacts"], OWNERS)
+        self.assertEqual([t["path"] for t in comparison["tests"]], [TEST])
+        self.assertEqual({c["status"] for c in comparison["rows"]}, {"prior_only"})
+        self.assertEqual({c["contract"] for c in comparison["rows"]}, {"topic:order.cancelled"})
+        if "summary" in report:
+            summary = report["summary"]
+            self.assertEqual(summary["services"], 2)
+            self.assertEqual(summary["teams"], 2)
+            self.assertEqual(summary["previous_consumers"], 2)
+            self.assertEqual(summary["current_consumers"], 0)
+            self.assertEqual(summary["prior_callers"], 2)
+            self.assertEqual(summary["tests"], [TEST])
+        if markdown:
+            self.assertIn("2 previous consumers · 0 current consumers", markdown)
+            self.assertIn("Policy not checked", markdown)
+            self.assertNotIn("No other visible service found", markdown)
+            for fragment in [*OWNERS, "shipping/listener.py:1", "warehouse/release.py:1", TEST]:
+                self.assertIn(fragment, markdown)
+
+    def test_r3_git_and_managed_removal(self):
+        first = self.saved()["report"]["consumer_comparison"]
+        self.assertIsNone(first["previous_count"])
+        self.assertEqual(first["current_count"], 2)
+        self.change()
+        args = dict(paths=[PATH], analysis_mode="compare")
+        draft = self.workspace.run("change_review", self.key, args=args)
+        self.assert_removal(draft["report"], draft["markdown"])
+        self.managed()
+        draft = self.managed()
+        self.assert_removal(draft["report"], draft["markdown"])
+        with self.db() as db:
+            for opts in ({}, {"compact": True}, {"review_tools": True}):
+                response = engine.dispatch(db, request(1, "review_change", **args), **opts)
+                result = json.loads(response["result"]["content"][0]["text"])
+                self.assert_removal(result)
+            graph.restrict(db, ["orders"])
+            restricted = graph.run(db, "review_change", **args)
+            self.assertIsNone(restricted["consumer_comparison"]["previous_count"])
+            self.assertNotIn("shipping", str(restricted))
+            self.assertNotIn("warehouse", str(restricted))
+
+    def test_r3_surviving_service_and_distinct_contracts(self):
+        old = self.file.read_text()
+        second = '    await broker.publish({}, topic="order.second")\n'
+        self.file.write_text(old + second)
+        subscriber = self.root / "warehouse/second.py"
+        subscriber.write_text('@broker.subscriber("order.second")\ndef listen(message): pass\n')
+        self.managed()
+        self.file.write_text(old.split("    await")[0] + second)
+        report = self.managed()["report"]
+        result = report["consumer_comparison"]
+        self.assertEqual(
+            (result["previous_count"], result["current_count"], result["union_count"]), (2, 1, 2)
+        )
+        self.assertEqual(
+            {(c["service"], c["contract"], c["status"]) for c in result["rows"]},
+            {
+                ("shipping", "topic:order.cancelled", "prior_only"),
+                ("warehouse", "topic:order.cancelled", "prior_only"),
+                ("warehouse", "topic:order.second", "retained"),
+            },
+        )
+        self.file.write_text(old + second)
+        again = self.managed()["report"]["consumer_comparison"]
+        self.assertEqual((again["previous_count"], again["current_count"], again["union_count"]), (1, 2, 2))
+        self.assertIn("new", {c["status"] for c in again["rows"]})
+
+    def test_r3_multiple_paths_preserve_available_consumers(self):
+        self.change()
+        test = self.root / TEST
+        test.write_text(test.read_text() + "\n# update expectations\n")
+        self.managed()
+        for paths in ([PATH, TEST], [PATH, "orders/CODEOWNERS"]):
+            with self.subTest(paths=paths), self.db() as db:
+                report = graph.run(db, "review_change", paths=paths, analysis_mode="compare")
+                rows = report["consumer_comparison"]
+                self.assertEqual(rows["previous_count"], 2)
+                self.assertEqual(rows["current_count"], 0)
+                self.assertEqual(rows["contacts"], OWNERS)
+                self.assertTrue(rows["partial"])
+                self.assertIn("baseline_unavailable", report["gaps"])
+                self.assertEqual({r["status"] for r in rows["rows"]}, {"previous"})
+        with self.db() as db:
+            db.execute(
+                "UPDATE review_baseline SET body=json_set(body,'$.generation','another') WHERE path=?",
+                (PATH,),
+            )
+            mixed = graph.run(db, "review_change", paths=[PATH, TEST], analysis_mode="compare")
+            self.assertIn("baseline_unavailable", mixed["gaps"])
+            self.assertIsNone(mixed["consumer_comparison"]["previous_count"])
+
+    def test_r3_more_than_three_distinct_contracts_in_one_service(self):
+        self.file.write_text(
+            self.file.read_text()
+            + "".join(f'    await broker.publish({{}}, topic="order.event{n}")\n' for n in range(6))
+        )
+        for n in range(6):
+            (self.root / f"shipping/event{n}.py").write_text(
+                f'@broker.subscriber("order.event{n}")\ndef listen(event): pass\n'
+            )
+        (self.root / "shipping/CODEOWNERS").write_text("listener.py @shop/shipping\nevent0.py @shop/zero\n")
+        self.managed()
+        self.change()
+        report = self.managed()["report"]
+        comparison = report["consumer_comparison"]
+        self.assertEqual(comparison["previous_count"], 2)
+        by_key = {r["contract"]: r["previous"] for r in comparison["rows"] if r["service"] == "shipping"}
+        self.assertEqual(len(by_key), 7)
+        self.assertEqual(by_key["topic:order.event0"]["owners"], ["team:shop/zero"])
+        self.assertEqual(by_key["topic:order.event1"]["owners"], [])
+        self.assertIn("missing_owners", report["gaps"])
+        self.assertEqual(by_key["topic:order.cancelled"]["owners"], ["team:shop/shipping"])
+
+    def test_r3_former_owner_and_generation(self):
+        self.change()
+        (self.root / "shipping/CODEOWNERS").unlink()
+        report = self.managed()["report"]
+        self.assertIn("missing_owners", report["gaps"])
+        self.assertIn("team:shop/shipping", report["consumer_comparison"]["contacts"])
+        self.assertIn("shipping", report["consumer_comparison"]["unowned"])
+        (self.root / "warehouse/release.py").write_text("pass\n")
+        latest = self.managed()["report"]
+        self.assertIsNone(latest["consumer_comparison"]["previous_count"])
+        self.assertIn("baseline_unavailable", latest["gaps"])
+
+    def test_r3_pr_check_is_independent(self):
+        with closing(sqlite3.connect(":memory:")) as base, closing(sqlite3.connect(":memory:")) as head:
+            engine.index(base, self.root)
+            self.change()
+            engine.index(head, self.root)
+            report = pr_report.build(base, head, base)
+            report["gate_checks"] = ["owners"]
+            self.assertFalse(ci_report.held(report))
+            self.assert_removal(report, pr_report.markdown(report))
+            for text in (ci_report.summary(report), pr_report.markdown(report)):
+                self.assertIn("Selected evidence checks passed", text)
+                self.assertIn("Contract review required", text)
+            public = ci_report.summary(report)
+            self.assertIn("Policy not checked", public)
+            for value in ("order.cancelled", "warehouse", "shipping", PATH):
+                self.assertNotIn(value, public)
+
+    def test_r3_no_history_is_not_measured_zero(self):
+        with self.db() as db:
+            result = graph.run(db, "review_change", paths=[PATH], analysis_mode="compare")
+            self.assertIn("baseline_unavailable", result["gaps"])
+            self.assertIsNone(result["consumer_comparison"]["previous_count"])
+            self.assertIn("Previous consumers unavailable", change_report.markdown(result))

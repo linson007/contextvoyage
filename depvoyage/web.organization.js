@@ -69,6 +69,27 @@ const DirectoryUI = (() => {
       </div><small>Consumer → provider · Select a node to focus the map.${pairs.size > edges.length ? " Showing the first 10 pairs on this page." : ""}</small>`;
   }
 
+  function healthDetails(analysis) {
+    if (!analysis) return "<small>Analysis unknown · no parser report</small>";
+    if (analysis.status === "ok") return `<small>${countLabel(analysis.files,"visible file")} · no reported parse errors</small>`;
+    if (analysis.status === "unknown") return `<p>Analysis unknown · ${h(analysis.reason)}</p>`;
+    const sites = (analysis.examples || []).map(f=>`<li><code>${h(f.path)}${f.line ? ":"+f.line : ""}</code></li>`).join("");
+    return `<details class="analysis-issue"><summary>${status("Degraded")} ${countLabel(analysis.parse_errors,"parse error")}</summary>
+      <p>Missing links may be caused by an unparsed file. Repair the input and publish the corrected revision.</p>
+      ${sites ? "<ul>"+sites+"</ul>" : ""}${analysis.truncated ? "<p>Showing the first eight files.</p>" : ""}
+      ${analysis.reason ? "<p>"+h(analysis.reason)+"</p>" : ""}</details>`;
+  }
+
+  function coverage(counts) {
+    if (!counts) return "";
+    const issues = counts.issues || [];
+    return `<div class="analysis-coverage"><p>${counts.indexed} indexed · ${counts.missing} missing · ${counts.stale} stale or pending · ${counts.degraded} degraded · ${counts.unknown} analysis unknown</p>
+      ${issues.map(r=>`<div class="list"><strong>${h(r.name)}</strong> · ${h(r.status)}
+        ${r.revision ? "<code>"+h(r.revision.slice(0,12))+"</code>" : ""}
+        ${healthDetails(r.analysis)}</div>`).join("")}
+      ${counts.truncated ? "<p>Showing the first 50 repositories needing attention.</p>" : ""}</div>`;
+  }
+
   function mapView(data, options, cite) {
     const {level, focus, direction, depth, kind, offset} = options;
     const picker = tabs(levels,level,"level");
@@ -103,14 +124,15 @@ const DirectoryUI = (() => {
       return `<div class="dir-edge list"><div class="row"><b>${h(clean(row.source))} → ${h(clean(row.target))}</b>
           <div>${status(row.kind)} ${status(row.hops === 1 ? "Direct" : row.hops+" hops")}</div></div>
         <code>${h(row.contract)}</code><p>${h(row.consumer.service)} → ${h(row.provider.service)}</p>
+        ${row.evidence.some(e=>e.ambiguous_implementation)?warn("Multiple implementations match this operation. Check the handler."):""}
         ${level!=="team" ? "<p>Teams · "+h(teams)+"</p>" : ""}
         ${owners!==teams ? "<p>File owners · "+h(owners)+"</p>" : ""}
-        ${row.provider_candidates>1?warn(row.provider_candidates+" visible services provide this contract. Verify the intended provider."):""}
+        ${row.provider_candidates>1?warn(row.provider_candidates+" visible providers match this contract. Verify the intended handler."):""}
         <div class="dir-proof">${paths}</div></div>`;
     }).join("");
     const isolated = !data.items.length ? `<p>No matching connections. Check the direction, indexed repositories and ownership.</p>` : "";
     return picker + group(focus ? "Links for " + clean(focus) : "Consumer and provider map",
-      filters + (hints.length ? warn(hints.join(" ")) : "") + diagram(data.items) + isolated +
+      filters + coverage(data.counts.coverage) + (data.counts.api_evidence ? `<p>${h(data.counts.api_evidence)}</p>` : "") + (hints.length ? warn(hints.join(" ")) : "") + diagram(data.items) + isolated +
       `<p class="dir-foot">${h(data.scope)}</p>`, status(data.total + (data.total===1 ? " link" : " links"))) +
       (evidence ? group("Relationship evidence", evidence + pager("map-page",offset,data.total)) : "");
   }
@@ -202,14 +224,16 @@ const DirectoryUI = (() => {
     const {offset,filter,query,tab} = state;
     const jobs = tab === "jobs";
     const filters = [["","All repositories"],["unassigned","Unassigned"],["unregistered","Unregistered"],
-      ["attention","Needs attention"],["managed","Managed Git"],["ci","CI publishers"],
+      ["attention","Needs attention"],["degraded","Degraded analysis"],["unknown","Unknown analysis"],["managed","Managed Git"],["ci","CI publishers"],
       ...data.teams.map(t=>["team:"+t.id,t.name])];
     const filtered = data.repositories.filter(r=>{
       if (!r.name.toLowerCase().includes(query.toLowerCase())) return false;
       switch(filter) {
         case "unassigned": return !r.primary;
         case "unregistered": return !r.registered;
-        case "attention": return r.status!=="indexed" || !r.registered || !r.primary || ["failed","retry","paused","cancelled"].includes(r.job?.phase);
+        case "degraded": return r.analysis?.status==="degraded";
+        case "unknown": return r.revision && (!r.analysis || r.analysis.status==="unknown");
+        case "attention": return r.status!=="indexed" || r.analysis?.status!=="ok" || !r.registered || !r.primary || ["failed","retry","paused","cancelled"].includes(r.job?.phase);
         case "managed": return r.managed;
         case "ci": return r.registered && !r.managed;
         case "": return true;
@@ -242,7 +266,9 @@ const DirectoryUI = (() => {
       return `<div class="list dir-repo"><div class="row">${name}<div>${status(r.status)} ${job && job.phase!==r.status ?status(job.phase):""}</div></div>
         <p>${h(r.primary || "Unassigned")} · ${r.registered ? r.managed?"Managed Git":"CI publication" : "Unregistered"}</p>
         <p><code>${h(r.revision?.slice(0,12)||"No applied commit")}</code> · ${h(when(r.checked))}</p>
-        ${r.target && r.target!==r.revision ? "<p>Awaiting revision <code>"+h(r.target.slice(0,12))+"</code></p>" : ""}
+        ${healthDetails(r.analysis)}
+        ${r.uncertain ? warn("Branch head uncertain. Verify the upstream ref and reconcile the hub.") : ""}
+        ${r.target && !r.uncertain && r.target!==r.revision ? "<p>Awaiting revision <code>"+h(r.target.slice(0,12))+"</code></p>" : ""}
         ${jobs ? jobText : details.length ? "<details><summary>Ownership and source</summary>" + details.map(line=>"<p>"+h(line)+"</p>").join("")+"</details>" : ""}
         <div class="actions">${controls.join("")}</div></div>`;
     });
@@ -273,6 +299,7 @@ const DirectoryUI = (() => {
         button("tab",(complete?"✓ ":i+1+" · ")+label,tab,complete?"dir-done":"")).join("")+"</div>" +
         "<p>Connect teams to repositories, then check their publications or managed Git jobs.</p>") : "") +
       group("Index health",`<p>${c.missing} missing · ${c.stale} stale, pending or rejected · ${c.active} active or queued · ${c.failed} failed jobs · ${c.unregistered} unregistered publications</p>
+        <p class="analysis-health">${c.degraded ?? "Unknown"} degraded · ${c.unknown ?? "Unknown"} analysis unknown. Open the repository inventory to inspect affected files.</p>
         <progress aria-label="Repository snapshots" max="${c.registered||1}" value="${c.indexed}"></progress>
         <p>${c.indexed} of ${c.registered} registered repositories have an applied revision. Older evidence may remain while updates are pending.</p>
         <div class="actions">${button("tab","Check jobs","jobs")}${button("open-map","Repository map","repository")}${button("open-map","Team map","team")}</div>`,
@@ -586,5 +613,5 @@ const DirectoryUI = (() => {
     };
     return draw();
   }
-  return {mount};
+  return {mount,coverage};
 })();

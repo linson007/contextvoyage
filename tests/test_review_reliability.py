@@ -137,6 +137,8 @@ class Reliability(unittest.TestCase):
         for before, after, moved in [
             ("/orders/{id}", "/orders/{order}", True),
             ("/orders/{id}.json", "/orders/{id}.xml", False),
+            ("/orders/{id}.json", "/orders/{order}.json", True),
+            ("/orders/{id:int}", "/orders/{other:int}", True),
             ("/orders/{id:int}", "/orders/{id:str}", False),
         ]:
             with self.subTest(before=before, after=after):
@@ -171,6 +173,7 @@ class Reliability(unittest.TestCase):
                 group["member_paths"] = paths
             return {
                 "groups": [group],
+                "snapshot_info": {"generation": "single-replica"},
                 "parse_errors": {},
                 "unresolved_calls": {"total": 0},
                 "search_incomplete": [],

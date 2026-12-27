@@ -7,7 +7,18 @@ import stat
 import subprocess
 from pathlib import Path
 
-from depvoyage import dashboard_browse, dependency_map, engine, folders, graph, impact, insights, worktrees
+from depvoyage import (
+    analysis_health,
+    change_evidence,
+    dashboard_browse,
+    dependency_map,
+    engine,
+    folders,
+    graph,
+    impact,
+    insights,
+    worktrees,
+)
 from depvoyage.services import Catalog
 
 
@@ -183,6 +194,8 @@ def freshness(db):
     meta = dict(db.execute("SELECT key,value FROM metadata"))
     times = json.loads(meta.get("checkout_times", "{}"))
     pending = json.loads(meta.get("hub_pending", "{}"))
+    heads = json.loads(meta.get("hub_heads", "{}"))
+    uncertain = impact.uncertain_repositories(meta)
     rejected = json.loads(meta.get("hub_rejected", "{}"))
     stale = impact.stale_repositories(meta)
     revisions = {p.rstrip("/") or ".": rev for p, rev in db.execute("SELECT prefix,head FROM revisions")}
@@ -190,9 +203,12 @@ def freshness(db):
         for prefix in shard["prefixes"]:
             times[prefix.rstrip("/")] = shard["refreshed_at"]
     names = set(times) | set(revisions) | stale | set(json.loads(meta.get("checkout_stats", "{}")))
+    if change_evidence.restricted(db):
+        names &= {prefix.partition("/")[0] for (prefix,) in db.execute("SELECT prefix FROM permitted")}
     manifest = json.loads(meta.get("hub_manifest", "{}"))
     members = {g["active"]: g["members"][g["active"]] for g in worktrees.load(db).values() if g["active"]}
     repositories = []
+    analysis = analysis_health.measure(db, revisions)
     for name in sorted(names):
         waiting = pending.get(name)
         target = waiting.get("revision") if isinstance(waiting, dict) else waiting
@@ -211,9 +227,12 @@ def freshness(db):
             dict(
                 name=name,
                 revision=revisions.get(name) or members.get(name, {}).get("commit"),
+                analysis=analysis_health.resolve(revisions.get(name), analysis.get(name)),
                 branch=members.get(name, {}).get("branch"),
                 target=target,
                 status=status,
+                uncertain=name in uncertain,
+                heads=heads.get(name, []),
                 error=rejected.get(name),
                 published=times.get(name, meta.get("full_refresh")),
             )

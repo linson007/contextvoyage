@@ -17,10 +17,18 @@ function draftForm() {
       <label><input type="checkbox" id="snapshot-details"> Include indexed branches, commits and file digests in Markdown</label>
       <p id="review-git-status" role="status"></p><div id="review-git-files"></div><div id="review-git-pages" class="row"></div>
       <details id="review-extra-paths"><summary>Add paths manually</summary>${paths}</details>` : paths;
-    return panel(local ? "Local Changes" : "Choose changed files", (local ?
+    return (preview ? scenarioReview() : "") +
+      panel(local ? "Local Changes" : preview ? "Review another sample file" : "Choose changed files", (local ?
       "<p>Select files from your active Git checkouts. Compare working edits directly or refresh before building an indexed draft.</p>" : "") +
-      "<p>DepVoyage builds the draft from indexed dependencies, owners and test candidates without an LLM.</p>" +
-      form("draft", fields, "Build review draft") + '<p id="draft-error" role="alert"></p>' +
+      (preview ? "<p>This separate Commerce snapshot also includes a Shipping API call to Orders. Select files to inspect current callers and tests.</p>" :
+        "<p>DepVoyage builds the draft from indexed dependencies, owners and test candidates without an LLM.</p>") +
+      form("draft", fields + (preview ? "" : `<details id="review-policy"><summary>Check a partner policy (optional)</summary>
+        <p>Specify the proposed action. Select the exact capability when wording could match several rules.</p>
+        <label for="review-requirement">Business requirement</label>
+        <input id="review-requirement" name="requirement" maxlength="512" placeholder="Allow partial order cancellation">
+        ${capabilityField("review-capability")}
+        <label for="review-conditions">Conditions (comma-separated)</label>
+        <input id="review-conditions" name="conditions" placeholder="paid, before_dispatch"></details>`), "Build review draft") + '<p id="draft-error" role="alert"></p>' +
       (preview ? "" : `<details class="review-file-picker">
         <summary>Find indexed files</summary>
         ${form("review-file-search", '<label>File name or path <input type="search" name="query" required></label>', "Find files")}
@@ -39,17 +47,18 @@ function draftForm() {
     jump("freshness", "Inspect publications"));
 }
 
-function publicationPanel(p) {
+function publicationPanel(p, coverage) {
   const issues = p.repositories.filter(r => r.status !== "matched" || r.parse_errors);
   const rows = p.repositories.map(r =>
     `<details class="list" data-issue="${r.status !== "matched" || !!r.parse_errors}">
       <summary>${badge(r.status.replaceAll("_", " "), r.status === "matched" && !r.parse_errors ? "good" : "warn")} ${esc(r.repository)}
         · ${counted(r.files, "file")} · ${counted(r.parse_errors, "parse error")}</summary>
-      <p>Publication · ${esc(r.publication_status)}</p>
+      <p>Publication · ${esc(r.publication_status)} · Analysis · ${esc(r.analysis?.status || "unknown")}</p>
       <p>Expected · <code>${esc(r.expected || "Unlisted")}</code></p>
       <p>Indexed · <code>${esc(r.actual || "Missing")}</code></p></details>`).join("");
   return panel("Repository coverage",
     `<p>${esc(p.environment || "Default environment")} · Sequence ${esc(p.sequence)} · Sync ${esc(p.sync_status)} · ${esc(p.synced)} · Limit ${p.max_sync_age_seconds}s</p>
+    ${DirectoryUI.coverage(coverage)}
     <label><input id="issuesOnly" type="checkbox"> Show only repositories needing attention</label>
     <div class="publication-list">${rows}</div>`,
     badge(issues.length + " of " + p.repositories.length + " need attention", issues.length ? "warn" : "good"));
@@ -132,7 +141,7 @@ function showEnterpriseDraft({report, markdown, choices}) {
     '<div class="review-counts">' + metrics.map(([n,label]) => `<div><strong>${n}</strong>${label}</div>`).join("") + "</div>" +
     (report.gaps.length ? note("Check before proceeding · " + report.gaps.map(g => g.replaceAll("_"," ")).join(" · "), "warn") : "") +
     (r.unknown_paths.length ? note("Unknown paths · " + r.unknown_paths.join(", "), "warn") : "") +
-    (p ? publicationPanel(p) : "") +
+    (p ? publicationPanel(p,report.repository_coverage) : "") +
     panel("Review evidence", `<p>Changed services · ${esc(r.changed_services.join(", ") || "Unknown")}</p>
       <p>Owners · ${esc(r.changed_owners.join(", ") || "None recorded")}</p>${impactBody(r)}` +
       (r.next_offset != null ? note("Showing the first 200 services. Continue in Impact analysis for additional consumers.", "warn") : ""),
@@ -212,8 +221,11 @@ function wireDraftEditor(markdown, entries = []) {
   };
 }
 
-function previousContracts(r) {
+function previousContracts(r, compact = false) {
   if (!r.removed_contracts?.length) return "";
+  if (compact) return `<section class="notice warn previous-contracts">
+    <h3>Check for a move or removal</h3>${r.removed_contracts.map(item=>
+    `<p><strong>${esc(item.target)}</strong> · Base · <code>${esc(item.path)}:${item.line}</code></p>`).join("")}</section>`;
   return `<section class="notice warn previous-contracts"><h3>Check previous callers</h3>
     <p>These contracts disappeared from the selected files. Check for moves before assuming a removal.
     Previous callers are excluded from current totals unless still linked.</p>
@@ -225,8 +237,121 @@ function previousContracts(r) {
     ${r.analysis.warnings.includes("prior_evidence_truncated") ? "<p>Previous evidence is truncated.</p>" : ""}</section>`;
 }
 
+function consumerCounts(comparison) {
+  if (!comparison) return "";
+  const label = (value, name) => value == null ? name[0].toUpperCase() + name.slice(1) + " consumers unavailable"
+    : counted(value, name+" consumer");
+  return `<p class="consumer-counts"><strong><span>${label(comparison.previous_count,"previous")}</span> · <span>${label(comparison.current_count,"current")}</span></strong>
+    ${comparison.partial ? badge("Partial evidence","warn") : ""}</p>`;
+}
+
+function revisionCitation(fact) {
+  return fact.side === "base" && !fact.matches_current
+    ? `<code>${esc(fact.path)}:${fact.line}</code>` : citation(fact);
+}
+
+function comparedConsumers(comparison, source=revisionCitation) {
+  if (!comparison) return "";
+  const names = {prior_only:"Previous only", retained:"Retained", new:"New", previous:"Previous", current:"Current"};
+  function side(data, title) {
+    if (!data) return "";
+    const contacts = source===revisionCitation ? owners(data) : "File reviewer · "+esc(data.owners.map(o=>o.replace(/^team:/,"@")).join(", ") || "unknown");
+    const latest = data.latest_owners;
+    return `<div class="consumer-revision">
+      <span>${title}</span><div><strong>${contacts}</strong>
+        ${latest && latest.join() !== data.owners.join() ? `<p>Now · ${owners({owners:latest})}</p>` : ""}
+        ${data.evidence.map(item=>source===revisionCitation ? `<p>${source(item)} · ${esc(relation(item.relation))}</p>` : source(item)).join("")}
+      </div></div>`;
+  }
+  return comparison.rows.map(row=>`<article class="consumer-row">
+    <div class="consumer-heading"><span>${row.accountable ? "Accountable team · " : ""}<strong>${esc(row.accountable || row.service)}</strong></span>${badge(names[row.status] || "Verify",row.status === "prior_only" ? "warn":"")}</div>
+    ${row.accountable ? "" : `<code>${esc(row.contract || row.root)}</code>`}
+    ${side(row.previous, "Base")}${side(row.current, "Current")}
+    </article>`).join("");
+}
+
+const reviewExamples = {
+  orders: ["Orders only","Only the publisher was indexed. Zero visible consumers leaves Shipping and Warehouse unchecked."],
+  shipping: ["With Shipping","Shipping subscribes to the event. Warehouse is still outside the selection."],
+  both: ["With Warehouse","Both subscribers are now in scope. Open their citations and verify the file reviewers."],
+  removed: ["Publisher removed","Orders stopped publishing the event. Shipping and Warehouse still subscribe. Verify both migrations before rollout."],
+  degraded: ["Shipping parse error","The publisher is present. A syntax error hid the Shipping subscription. Repair the listener and reindex before relying on the count."],
+};
+
+function scenarioReview() {
+  return `<details class="sample-walkthrough panel" open>
+    <summary>Who depends on <code>order.cancelled</code>?</summary>
+    <p>Switch between precomputed Commerce examples. Your repositories and indexes stay unchanged.</p>
+    <div class="sample-steps" role="group" aria-label="Commerce review example">
+      ${Object.entries(reviewExamples).map(([id,[name]])=>`<button type="button" data-example="${id}" aria-pressed="false">${name}</button>`).join("")}
+    </div>
+    <section id="sample-result" aria-live="polite" aria-atomic="true"></section>
+  </details>`;
+}
+
+function setupReviewExamples() {
+  const buttons = [...view.querySelectorAll("[data-example]")];
+  function show(id) {
+    const state = preview.scenarios[id], comparison = state.comparison;
+    for (const button of buttons) button.setAttribute("aria-pressed",String(button.dataset.example===id));
+    const source = ({path,line}) => `<details class="sample-source"><summary>${esc(path)}:${line}</summary>
+      ${numberedLines(state.sources[path],1,line)}</details>`;
+    $("#sample-result").innerHTML = `
+      <div class="sample-scope">
+        ${comparison.previous_count==null ? `<strong>${counted(comparison.current_count,"current consumer")}</strong>` : consumerCounts(comparison)}
+        <span>Selected repositories · ${esc(state.repositories.join(", "))}</span>
+      </div>
+      <p>${esc(reviewExamples[id][1])}</p>
+      ${state.parse_errors ? `<div class="sample-error"><strong>Shipping · 1 parse error</strong>${source({path:"shipping/listener.py",line:2})}</div>` : ""}
+      <div class="sample-consumers">${comparedConsumers(comparison,source)}</div>
+      <div class="sample-next"><strong>Suggested test · not run</strong>${comparison.tests.map(source).join("")}
+        <p>Run the Orders test, then verify the event payload independently with subscriber contract tests.</p></div>`;
+  }
+  for (const [i,button] of buttons.entries()) {
+    button.onclick = () => show(button.dataset.example);
+    button.onkeydown = e => {
+      const index = {ArrowLeft:(i+buttons.length-1)%buttons.length,ArrowRight:(i+1)%buttons.length,Home:0,End:buttons.length-1}[e.key];
+      if (!Number.isInteger(index)) return;
+      e.preventDefault();
+      buttons[index].focus();
+      buttons[index].click();
+    };
+  }
+  show("removed");
+}
+
+function effectiveRoutes(report) {
+  if (!report.effective_routes?.length) return "";
+  const view = (route, label, base) => {
+    const ref = item => base || report.analysis_mode ? `<code>${esc(item.path)}:${item.line}</code>` : citation(item);
+    return `<div><h4>${label}</h4><code>${esc(route.target)}</code>
+      <p>Configuration · ${route.configuration.map(ref).join(", ") || "No prefix"}</p>
+      <p>Handler · ${ref(route)}</p></div>`;
+  };
+  return report.effective_routes.map(row=>`<section class="effective-route">
+    <h3>Effective route changed · ${esc(row.module || "Project root")}</h3>
+    <p>${esc(row.reason)} changed the public path. Verify callers of the previous route.</p>
+    <div class="review-findings">${view(row.base,"Before",true)}${view(row.head,"After",false)}</div></section>`).join("");
+}
+
+function proposalReview(report) {
+  const policy = report.policy;
+  if (!policy) return "";
+  return `<section class="proposal-review"><h3>Partner policy · ${esc(pretty(policy.assessment))}</h3>
+    <p>${esc(policy.requirement)}</p>${policyIntent(policy.intent)}
+    <p>Conditions checked · ${esc(policy.conditions.join(", ") || "None supplied")}</p>
+    ${policy.checks.map(item=>`<div class="list">
+      <strong>${esc(impactNode(item.endpoint))}</strong> ${badge(pretty(item.status), ["blocked","conflict"].includes(item.status) ? "bad" : "")}
+      <p>${esc(item.owners?.map(impactNode).join(", ") || "Owner unknown")}</p>${policyReason(item)}
+      ${(item.rules || []).map(rule=>policyRule(rule,null,!!report.analysis_mode)).join("")}
+    </div>`).join("")}
+    <ul>${policy.actions.map(action=>`<li>${esc(action)}</li>`).join("")}</ul></section>`;
+}
+
 function showTeamDraft({report, markdown, choices}) {
   const r = report.impact;
+  const comparison = report.consumer_comparison;
+  const comparing = comparison?.previous_count != null;
   const known = report.paths.filter(path => !r.unknown_paths.includes(path));
   const gapLabels = {
     depth_limit: "The dependency search reached its depth limit.",
@@ -238,6 +363,8 @@ function showTeamDraft({report, markdown, choices}) {
     unresolved_calls: counted(r.unresolved_calls.total, "call") + " could not be linked across the index.",
     missing_owners: "Some affected services have no recorded owner.",
     more_services: "Showing up to 200 affected services. Use Impact analysis for the rest.",
+    baseline_unavailable: "Prior evidence is unavailable. Compare pinned Git revisions or establish a fresh baseline before editing.",
+    unresolved_route_context: "Resolve conflicting or dynamic servlet prefixes and reindex both revisions.",
   };
   const gaps = report.gaps.filter(gap => !["unknown_start","working_tree_changed","removed_contract","prior_evidence_truncated"].includes(gap)).map(gap => gapLabels[gap] || gap.replaceAll("_", " "));
   const compiler = compilerWarning(r);
@@ -248,14 +375,15 @@ function showTeamDraft({report, markdown, choices}) {
   const snapshot = report.snapshot;
   const stale = snapshot?.files.filter(f=>f.state!=="unchanged") || [];
   if (stale.length) gaps.unshift("The index differs from the working tree or could not be verified. Citations refer to indexed content.");
-  const metrics = [[report.summary?.services ?? r.totals.services, "Other services"], [r.own_service_evidence.length,"Local citations"],
-    [r.tests?.candidates.length || 0,"Suggested tests"], [report.gaps.length,"Review flags"]];
+  const suggested = {...r.tests, candidates:comparison?.tests ?? r.tests?.candidates ?? []};
+  const metrics = [[comparison?.union_count ?? r.totals.services, comparing ? "Distinct consumers" : "Other services"], [r.own_service_evidence.length,"Local citations"],
+    [suggested.candidates.length,"Suggested tests"], [report.gaps.length,"Review flags"]];
   const source = report.analysis_mode ? "Selected Git files · other files use the saved index" : preview ? "Commerce sample · fixed snapshot" :
     !snapshot ? "Indexed files · working tree unchecked" : stale.length ? "Working files differ or could not be checked" :
     snapshot.files.length ? "Selected files match the index at draft time" : "No working files verified";
   const next = stale.length ? "Before reindexing, compare your Git edits with HEAD using depvoyage review --explain." :
     unknown ? "Check the missing paths and workspace selection before relying on this review." :
-    r.removed_contracts?.length ? "Check previous callers against the earlier revision." :
+    comparison?.rows.some(row=>row.status === "prior_only") || r.removed_contracts?.length ? "Confirm that former consumers have migrated before removing the contract." :
     gaps.length ? "Resolve the coverage issues below before sharing." :
     r.groups.length ? "Verify the cited callers with their owners, then run the relevant tests." :
     r.own_service_evidence.length ? "Check the local citations below and confirm other repositories are in scope." :
@@ -268,7 +396,7 @@ function showTeamDraft({report, markdown, choices}) {
   const links = evidence => evidence.map(e => `<li>${citation(e)} <small>${
     e.relation === "consumes" && e.target.startsWith("topic:") ? "Subscribes to " + esc(e.target.slice(6)) :
       esc(e.relation.replaceAll("_", " "))}</small></li>`).join("");
-  const groups = r.groups.map(g => `<div class="list"><strong>${esc(g.service)}</strong>
+  const groups = comparing ? comparedConsumers(comparison) : r.groups.map(g => `<div class="list"><strong>${esc(g.service)}</strong>
     <small>${owners(g)}</small>${sampling(g.citations)}
     <details><summary>Dependency chain · ${g.hops} hops</summary>${g.evidence.map(e=>`<p>${esc(e.chain.join(" → "))} · ${esc(e.relation)} · ${esc(e.quality)}</p>`).join("")}</details>
     ${g.evidence.length ? `<ul>${links(g.evidence)}</ul>` : ""}</div>`).join("");
@@ -278,23 +406,28 @@ function showTeamDraft({report, markdown, choices}) {
   $("#results").innerHTML = `<div id="team-review-output">${panel("Change review summary", `
     <p><strong>${esc(r.changed_services.join(", ") || "Unknown service")}</strong> · ${esc(r.changed_owners.join(", ") || "No owner recorded")}
     · ${counted(known.length, "indexed file")}</p>
+    ${consumerCounts(comparison)}
     <div class="review-counts">${metrics.map(([n,label]) => `<div><strong>${n}</strong>${label}</div>`).join("")}</div>
     <div class="review-guidance"><strong>${source}</strong><p>${next}</p></div>
-    ${reviewExtras(report)}
-    <p id="previousReview" class="notice warn" hidden></p>${coverage}${previousContracts(r)}
-    ${snapshot ? `<p>Index updated ${esc(snapshot.indexed)} · selected files checked when the draft was built. Other files may have changed.</p>` : ""}
+    ${workspaceCoverage(report.workspace_coverage)}
+    ${proposalReview(report)}
+    ${DirectoryUI.coverage(report.repository_coverage)}
+    ${effectiveRoutes(report)}
+    <p id="previousReview" class="notice warn" hidden></p>${coverage}${previousContracts(r, comparing)}
+    <div class="review-findings"><div><h3>Who to involve</h3>
+    ${groups ? '<p>Ask these owners to verify compatibility at the cited lines.</p>' + groups :
+      '<p>No linked callers in this selection. Check known callers and related repositories.</p>'}</div>
+    <div>${testList(suggested)}<p class="policy-state">${report.policy ? esc(pretty(report.policy.assessment)) : "Policy not checked"}</p></div></div>
+    ${snapshot ? `<p>Index updated ${esc(snapshot.indexed?.slice(0,19).replace("T"," ") || "unknown")} UTC · selected files checked when the draft was built. Other files may have changed.</p>` : ""}
     <details><summary>Index coverage and exclusions</summary>
-      <p>Compilers · ${esc(info.status.native.enabled_compilers.join(", ") || "None enabled")}</p>
+      ${report.workspace_coverage ? "" : "<p>Compilers · "+esc(r.analysis?.enabled_compilers?.join(", ") || "None recorded")+"</p>"}
       ${report.skipped ? skippedInputs(report.skipped) : "Skipped inputs unavailable"}</details>
     ${snapshot ? `<details><summary>Indexed file versions</summary>${snapshot.files.map(f=>`<p>${fileButton(f,f.path)} · ${esc(f.state)}
       <small>${esc([f.indexed,f.branch,f.commit,f.digest].filter(Boolean).join(" · "))}</small></p>`).join("")}</details>` : ""}
-    <div class="review-findings"><div><h3>Who to involve</h3>
-    ${groups ? '<p>Ask the owners of these potentially affected services to review the cited dependencies.</p>' + groups :
-      '<p>No other services found in this index. Check known callers and related repositories.</p>'}</div>
-    <div>${testList(r.tests || {candidates: []})}</div></div>
+    ${reviewExtras(report)}
     <details class="review-scope" ${r.groups.length ? "" : "open"}><summary>Reviewed files and same-service evidence</summary>
     ${sampling(r.own_citations)}<ul>${known.map(path => `<li>${report.analysis_mode ? esc(path) : fileButton({path}, path)}</li>`).join("")}${links(r.own_service_evidence)}</ul>
-    </details><p>${report.analysis_mode ? "Verify Git citations on the selected side. Other files come from the saved index." : "Totals use the current index. Compare revisions to check for removed contracts."}</p>`, actions)}
+    </details><p>${report.analysis_mode ? "Verify Git citations on the selected side. Other files come from the saved index." : comparing ? "Historical evidence comes from the last managed refresh. A service may use multiple contracts." : "Totals use the current index. Compare revisions to check for removed contracts."}</p>`, actions)}
     <details id="team-markdown" class="panel"><summary>Markdown draft</summary>
     ${preview ? `<pre>${esc(markdown)}</pre>` : `<p>Check citations and remove private details before sharing.</p>
     <textarea id="markdown" aria-label="Markdown draft" rows="12"></textarea>`}</details></div>`;
@@ -352,11 +485,17 @@ function editedTeamDraft() {
 }
 
 function setupTeamReview() {
+  if (preview) setupReviewExamples();
   const form = $("#draft"), field = form.elements.paths, button = form.querySelector(".primary");
   const status = $("#draft-status"), error = $("#draft-error");
   const selected = new Set();
   const paths = () => [...new Set([...selected, ...changedPaths(field.value)])].sort();
-  const selection = () => JSON.stringify([paths(), $("#snapshot-details")?.checked,$("#review-mode")?.value]);
+  const intent = () => {
+    const requirement = $("#review-requirement")?.value.trim(), capability = $("#review-capability")?.value.trim();
+    const conditions = ($("#review-conditions")?.value || "").split(",").map(value=>value.trim()).filter(Boolean);
+    return { ...(requirement ? {requirement} : {}), ...(capability ? {capability} : {}), ...(conditions.length ? {conditions} : {}) };
+  };
+  const selection = () => JSON.stringify([paths(), $("#snapshot-details")?.checked,$("#review-mode")?.value,intent()]);
   const count = $("#review-selection");
   const updateCount = () => {
     if (!count) return;
@@ -378,6 +517,7 @@ function setupTeamReview() {
     status.textContent = stale ? "File selection changed. Build a new draft when ready." : "";
   };
   field.oninput = changed;
+  for (const input of form.querySelectorAll("#review-policy input")) input.oninput=changed;
   if ($("#snapshot-details")) $("#snapshot-details").onchange=changed;
   if ($("#review-mode")) $("#review-mode").onchange=changed;
   form.onreset = () => selected.clear();
@@ -386,6 +526,13 @@ function setupTeamReview() {
     e.stopPropagation();
     if (button.disabled) return;
     const files = paths(), submitted = selection();
+    const proposal = intent();
+    if ((proposal.capability || proposal.conditions) && !proposal.requirement) {
+      $("#review-policy").open = true;
+      error.textContent = "Enter a business requirement to check a capability or conditions.";
+      $("#review-requirement").focus();
+      return;
+    }
     if (!files.length || files.length > 100) {
       error.textContent = "Select or enter 1 to 100 file paths.";
       const first = $("#review-git-files input");
@@ -398,7 +545,7 @@ function setupTeamReview() {
     status.textContent = "Building review draft…";
     const current = () => field.isConnected && selection() === submitted;
     try {
-      const result = await api("change_review", {paths: files,analysis_mode:$("#review-mode")?.value, provenance:$("#snapshot-details")?.checked});
+      const result = await api("change_review", {paths: files,...proposal,analysis_mode:$("#review-mode")?.value, provenance:$("#snapshot-details")?.checked});
       if (!current()) return;
       if (!result.report.analysis_mode && !result.report.removed_contracts?.length && result.report.impact.unknown_paths.length === result.report.paths.length) {
         error.textContent = "No files matched this index. Refresh the workspace or choose indexed files.";
@@ -417,6 +564,7 @@ function setupTeamReview() {
         button.focus();
         return;
       }
+      if (preview) $(".sample-walkthrough").open = false;
       const heading = showTeamDraft(result);
       reviewed = submitted;
       status.textContent = "Review draft ready.";

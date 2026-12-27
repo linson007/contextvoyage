@@ -3,9 +3,9 @@
 import json
 import re
 from collections import deque
-from datetime import date, datetime, timezone
 
 from depvoyage import providers
+from depvoyage.review_guidance import applicability
 from depvoyage.relations import OBSERVATIONS
 
 MODES = {
@@ -232,6 +232,88 @@ def discovery_leads(db, requirement, mode):
     return leads
 
 
+NEGATION = re.compile(
+    r"\b(?:no|not|never|without|cannot|neither|nor|except|avoid|prevent|stop|deny|disable|disallow|forbid|prohibit|reject|exclude|remove|block)\b|n['’]t\b",
+    re.I,
+)
+
+
+def capability_selection(db, requirement, mode, capability):
+    """Use lexical matches for discovery. Only a clear, positive selection can control a policy."""
+    from depvoyage.graph import terms
+
+    text = requirement.strip()
+    alias = "alias:" + text
+    if capability:
+        if not capability.startswith("capability:") or not next(changes(db, capability, mode), None):
+            raise ValueError("Choose an accessible capability: node")
+        matches = [capability]
+    elif next(changes(db, alias, mode), None):
+        matches = [alias]
+    elif re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*-\d+", text):
+        matches = []
+    else:
+        tokens = terms(text)
+        matches = [
+            node
+            for node in ranked(db, requirement, mode)
+            if node.startswith(("capability:", "alias:"))
+            and (words := terms(node.partition(":")[2]))
+            and words <= tokens
+            and not re.fullmatch(r"alias:[A-Za-z][A-Za-z0-9_]*-\d+", node)
+        ]
+
+    # Resolve an alias only through visible declarations. A ticket with two destinations
+    # still requires a choice. A shorter name contained in a more specific one is a lead.
+    options = []
+    competing = set()
+    top = terms(matches[0].partition(":")[2]) if matches else set()
+    for node in matches[:6]:
+        targets = (
+            [node]
+            if node.startswith("capability:")
+            else [
+                row["target"]
+                for row in changes(db, node, mode)
+                if row["source"] == node
+                and row["relation"] == "alias"
+                and row["target"].startswith("capability:")
+            ]
+        )
+        for target in targets:
+            if target not in options:
+                options.append(target)
+            if node == matches[0] or not terms(node.partition(":")[2]) < top:
+                competing.add(target)
+    normalized = " ".join(text.casefold().split()).rstrip(".?!")
+    label = " ".join(matches[0].partition(":")[2].casefold().split()) if matches else ""
+    if NEGATION.search(text):
+        state = "negated"
+    elif capability:
+        state = "explicit"
+    elif not matches or not competing:
+        state = "unmapped"
+    elif len(competing) > 1 or len(matches) > 6:
+        state = "ambiguous"
+    elif matches[0] == alias or normalized in (
+        label,
+        "capability:" + label,
+        "allow " + label,
+        "enable " + label,
+    ):
+        state = "exact"
+    else:
+        state = "unconfirmed"
+    confirmed = state in ("explicit", "exact")
+    return matches, dict(
+        status=state,
+        capability=options[0] if confirmed and options else None,
+        candidates=options[:6],
+        truncated=len(options) > 6 or len(matches) > 6,
+        requires_confirmation=not confirmed,
+    )
+
+
 def plan_business_change(
     db,
     requirement,
@@ -245,31 +327,15 @@ def plan_business_change(
     *,
     _coverage=None,
 ):
-    from depvoyage.graph import simulate_change, terms
+    from depvoyage.graph import simulate_change
 
-    candidates = []
-    if capability:
-        if not capability.startswith("capability:") or not next(changes(db, capability, mode), None):
-            raise ValueError("Choose an accessible capability: node")
-        seeds = [capability]
-    else:
-        alias = "alias:" + requirement.strip()
-        if next(changes(db, alias, mode), None):
-            candidates = [alias]
-        elif not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*-\d+", requirement.strip()):
-            candidates = [
-                n
-                for n in ranked(db, requirement, mode)
-                if n.startswith(("capability:", "alias:"))
-                and terms(n.split(":", 1)[1])
-                and terms(n.split(":", 1)[1]) <= terms(requirement)
-                and not re.fullmatch(r"alias:[A-Za-z][A-Za-z0-9_]*-\d+", n)
-            ]
-        seeds = candidates[:1]
+    candidates, intent = capability_selection(db, requirement, mode, capability)
+    seeds = candidates[:1]
     result = explore(db, seeds, mode, depth, "forward", workflow=True)
     result.update(
         requirement=requirement,
         conditions=list(conditions),
+        intent=intent,
         alternatives=candidates[1:6] if not capability else [],
         coverage=_coverage if _coverage is not None else provider_status(db),
         scope="Candidate effects only. Verify matching capabilities and dated evidence. No result establishes safety.",
@@ -281,6 +347,7 @@ def plan_business_change(
     endpoints = set()
     constraints = []
     policies = {}
+    rules = {}
     owners = []
     for i, f in enumerate(result["evidence"]):
         src, rel, dst = f["source"], f["relation"], f["target"]
@@ -292,17 +359,30 @@ def plan_business_change(
             constraints.append({"endpoint": src, "rule": dst, "citation": i})
         if rel not in POLICIES or dst not in requested:
             continue
-        body = f["untrusted_excerpt"]
-        rule = json.loads(body)
-        if not set(rule.get("conditions", [])) <= set(conditions):
+        body = f.get("untrusted_excerpt")
+        details = applicability(body, conditions)
+        rule = json.loads(body) if body else {}
+        reference = rule.get("reference")
+        rules.setdefault(src, []).append(
+            dict(
+                citation=i,
+                path=f["path"],
+                line=f["line"],
+                digest=f["digest"],
+                relation=rel,
+                capability=dst,
+                reference=reference if isinstance(reference, str) else None,
+                **details,
+            )
+        )
+        if intent["requires_confirmation"] or details["applicability"] in ("unverified", "needs_conditions"):
             continue
-        state = rel
-        if rule.get("expires") and date.fromisoformat(rule["expires"]) < datetime.now(timezone.utc).date():
-            state = "expired"
+        state = "expired" if details["applicability"] == "expired" else rel
         policies.setdefault(src, {}).setdefault(state, []).append(i)
     decisions = []
     for url in sorted(endpoints):
         proof = policies.get(url, {})
+        declared = rules.get(url, [])
         if "blocks" in proof and "supports" in proof:
             state = "conflict"
         elif "blocks" in proof:
@@ -313,24 +393,48 @@ def plan_business_change(
             state = "expired"
         else:
             state = "unknown"
-        decisions.append({"endpoint": url, "status": state, "citations": proof})
+        reason = (
+            "intent_" + intent["status"]
+            if intent["requires_confirmation"]
+            else state
+            if state != "unknown"
+            else "missing_conditions"
+            if any(r["applicability"] == "needs_conditions" for r in declared)
+            else "unverified"
+            if declared
+            else "missing_rule"
+        )
+        decisions.append(
+            dict(
+                endpoint=url,
+                status=state,
+                reason=reason,
+                citations=proof,
+                rules=declared,
+                owners=sorted({item["owner"] for item in owners if item["entity"] == url}),
+            )
+        )
     unknowns = [d["endpoint"] for d in decisions if d["status"] in ("unknown", "expired")]
     blockers = [d for d in decisions if d["status"] in ("blocked", "conflict")]
     actions = [f"Resolve {d['status']} for {d['endpoint']}" for d in blockers]
     expired = [d["endpoint"] for d in decisions if d["status"] == "expired"]
-    actions.extend(
-        "Renew expired partner policy for " + url
-        if url in expired
-        else "Confirm partner capability for " + url
-        for url in unknowns
-    )
-    if (
-        result["alternatives"]
-        and not capability
-        and seeds
-        and len(terms(seeds[0].partition(":")[2])) == len(terms(result["alternatives"][0].partition(":")[2]))
-    ):
+    for item in decisions:
+        url = item["endpoint"]
+        if item["reason"] == "missing_conditions":
+            missing = sorted({name for rule in item["rules"] for name in rule.get("missing_conditions", [])})
+            actions.append(f"Confirm conditions for {url} · " + ", ".join(missing))
+        elif item["status"] == "expired":
+            actions.append("Renew expired partner policy for " + url)
+        elif item["status"] == "unknown":
+            actions.append("Confirm partner capability for " + url)
+    if intent["status"] == "negated":
+        actions.append(
+            "Confirm the intended action. A negated proposal cannot establish which positive policy applies."
+        )
+    elif intent["status"] == "ambiguous":
         actions.append("Multiple capabilities matched. Repeat with an explicit capability before acting.")
+    elif intent["status"] == "unconfirmed":
+        actions.append("Confirm the wording and choose an explicit capability before applying partner rules.")
     if remove:
         from depvoyage import removal
 

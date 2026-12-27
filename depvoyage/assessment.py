@@ -43,6 +43,7 @@ class ImpactFacts(TypedDict):
 
 
 class ImpactOptions(ImpactFacts, total=False):
+    repository_coverage: dict[str, Any]
     own_citations: dict[str, int]
     snapshot_info: dict[str, Any]
     removed_contracts: list[dict[str, Any]]
@@ -61,6 +62,12 @@ class ImpactResult(ImpactOptions):
 
 
 class ReviewOptions(TypedDict, total=False):
+    workspace_coverage: dict[str, Any]
+    policy: dict[str, Any]
+    effective_routes: list[dict[str, Any]]
+    consumer_comparison: dict[str, Any]
+    repository_coverage: dict[str, Any]
+    summary: dict[str, Any]
     snapshot_info: dict[str, Any]
     snapshot: dict[str, Any]
     baseline: dict[str, Any]

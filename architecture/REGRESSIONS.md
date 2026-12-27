@@ -2,6 +2,34 @@
 
 The compiler regressions cover scoped call resolution, data flow, evidence and parity between incremental refresh and a clean rebuild. This appendix also includes fixture results from the [public benchmarks](PUBLIC_BENCHMARK.md) and reproduction commands for the [gateway load runs](TEAM.md). Use the [contributor commands](../CONTRIBUTING.md#run-locally) to verify the current checkout.
 
+## Qualified HTTP regressions
+
+The [offline JavaScript tests](../tests/test_public_benchmark.py) cover prose about regular expressions, Express imports, HTTP routers, other JavaScript triggers and malformed application syntax. The [pinned evaluation](EVALUATION.md#recorded-local-run) previously failed on a vendored library. The new detector keeps the file in scope and invokes the application parser only on supported signals. The manual run recovered all 31 selected pairs and 30 grouped API contracts with zero parser errors across 266 files.
+
+[Caller joins](../tests/test_client_connections.py) distinguish `/books/47.json` from XML and TSV handlers, prefer exact literals, retain type constraints and report ties. [Map checks](../tests/test_contracts.py) cover hidden contracts, wrong hosts and verbs, missing handlers and multiple providers. [Publication checks](../tests/test_hub.py) use source-free signed replicas, restricted grants, delayed notifications and alternating pages.
+
+## Workspace and review regression cases
+
+These cases use generated repositories unless the test explicitly selects a pinned public project. The observations compare a failing fixture with the behavior the test now checks. A passing control applies to that fixture and scope.
+
+| ID | Finding | Expected result and control |
+| --- | --- | --- |
+| [S1](../tests/test_workspace_admin.py) | Editing a Git selection lost recursive exclusions, indexing two then four files. | The same selection indexes one then two. A changed checkout list invalidates the preview. A busy index blocks deletion while an idle SQLite shared-memory file is handled with the private index. |
+| [M1](../tests/test_contracts.py) | The spec showed an impacted caller and no API map link. | One qualified GET connects the caller and specification, with a unique handler when available. A PUT to the same path stays separate. [Signed replicas](../tests/test_hub.py) respect restricted grants. |
+| [M2](../tests/test_organization.py) | A shared contributor reversed the direction of some team results. | Common depends on Orders. Shipping and Warehouse depend on Common. One-row pages and the union retain those directions. |
+| [R1](../tests/test_client_connections.py) | A JSON request matched unrelated file suffixes. | XML and TSV handlers are excluded. Real ties remain ambiguous. |
+| [B1](../tests/test_public_benchmark.py) | Prose in a vendored file triggered an application parse error. | Keep the file and skip the unrelated parser. Malformed application syntax still reports an error. |
+| [F1](../tests/test_hub.py) | A late notification or an older ancestor with a later timestamp displaced the expected tip. | Publishing B after notifications C then B leaves C pending. Verified C clears it. A forced move requires reconciliation. |
+| [R2](../tests/test_effective_routes.py) | A servlet prefix edit produced no affected contracts. | A single changed configuration file explains both routes and the previous Cart caller. Unrelated modules stay quiet. Hidden prefixes stay private before and after refresh. |
+| [R3](../tests/test_consumer_review.py) | Removing an event lost former contacts on some review surfaces. | Two previous services, zero current, both contacts and one suggested test. Missing history has no numeric previous count. |
+| [H1](../tests/test_org_worker.py) | Three indexed revisions concealed a broken listener. | Affected repositories fall from one to zero after repair. Both event links return. [Restricted readers](../tests/test_org_access.py) see their own evidence only. |
+| [H2](../tests/test_workspace_coverage.py) | A readable index could contain no supported code. | Report the selected scope, explain unsupported input and suggest an eligible parent without changing scope. |
+| [F2](../tests/test_hub.py) | Alternating equivalent replicas interrupted paged reads. | The PR client and full MCP agree with one replica. Changed access, ownership, revision, pending or rejected state prevents continuation. |
+| [POL1](../tests/test_policy_intent.py) | Requirement wording could silently change which capability was checked. | Explicit capability and conditions recover Warehouse’s rule and the unresolved carrier. Ambiguity and negation request clarification. |
+| [D1](../site/check.cjs) | A single static snapshot could not show a lost subscriber. | Five read-only scenarios show how coverage changes the review. [Private dashboard checks](../site/check-dashboard.cjs) exercise actual indexing and saved reviews. |
+| [Q1](../tests/test_map_projection.py) | Uniform folder ownership was repeatedly evaluated for every file. | Reuse it within a read, preserve file-specific overrides and check the [measured limits](READINESS.md#measure-dependency-maps). |
+| [V1](../tests/test_study_protocol.py) | A partial trial set could be mistaken for a complete independent study. | Synthetic checks reject incomplete, changed or out-of-scope evidence. [Independent trials](READINESS.md#freeze-and-check-the-three-team-study) require separately approved data and reviewers. |
+
 ## Detailed coverage
 
 <details>

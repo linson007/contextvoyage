@@ -82,14 +82,17 @@ def measure(root):
     db = sqlite3.connect(":memory:")
     try:
         times = {}
+        health = {}
         for key in ("cold_ms", "unchanged_ms"):
             start = perf_counter()
             result = engine.index(db, root, True, typescript=True)
             times[key] = round(1000 * (perf_counter() - start), 2)
-            if result["errors"]:
-                raise ValueError(result["errors"])
-        if result["reindexed"] or result["removed"]:
-            raise ValueError("Expected a stable snapshot")
+            health[key.removesuffix("_ms")] = dict(
+                reindexed=result["reindexed"],
+                removed=result["removed"],
+                parse_errors=len(result["errors"]),
+                examples=result["errors"][:5],
+            )
         revisions = {prefix.rstrip("/"): sha for prefix, sha in db.execute("SELECT * FROM revisions")}
         if revisions != REVISIONS:
             raise ValueError("Unexpected revisions")
@@ -104,7 +107,32 @@ def measure(root):
                 (caller, f["target"]) for f in result["evidence"] if f["relation"] == "implemented_by"
             )
         hits = len(expected & actual)
+        links = graph.run(
+            db,
+            "dependency_map",
+            kind="api",
+            level="repository",
+            focus=CLIENT,
+            direction="dependencies",
+            limit=200,
+        )
+        cited = [
+            row
+            for row in links["items"]
+            if row["source"] == CLIENT
+            and row["target"] == SERVER
+            and [e["relation"] for e in row["evidence"][:2]] == ["ts_http", "defines_operation"]
+            and all(e["path"] and e["line"] > 0 and e["digest"] for e in row["evidence"])
+        ]
         return {
+            "index": health,
+            "stable": not health["unchanged"]["reindexed"] and not health["unchanged"]["removed"],
+            "api_map": dict(
+                visible_contracts=links["total"],
+                cited_angular_to_rest=len(cited),
+                example=cited[0] if cited else None,
+                truncated=links["truncated"] or links["next_offset"] is not None,
+            ),
             **times,
             "revisions": revisions,
             "files": db.execute("SELECT count(*) FROM files").fetchone()[0],
@@ -120,6 +148,18 @@ def measure(root):
         db.close()
 
 
+def passed(report):
+    return (
+        report["stable"]
+        and not any(row["parse_errors"] for row in report["index"].values())
+        and report["expected"] == report["hits"] == 31
+        and not report["missing"]
+        and not report["unexpected"]
+        and report["api_map"]["cited_angular_to_rest"] > 0
+        and not report["api_map"]["truncated"]
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     options = parser.add_mutually_exclusive_group(required=True)
@@ -132,5 +172,5 @@ if __name__ == "__main__":
             prepare(root)
         report = measure(root)
         print(json.dumps(report, indent=2))
-        if report["missing"] or report["unexpected"]:
+        if not passed(report):
             raise SystemExit(1)

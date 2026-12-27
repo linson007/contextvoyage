@@ -197,6 +197,7 @@ def initialize_schema(db: sqlite3.Connection) -> None:
         CREATE INDEX IF NOT EXISTS spring_client_proofs ON bindings(role) WHERE role='spring_client_proof';
         CREATE INDEX IF NOT EXISTS spring_url_lookup ON bindings(role) WHERE role='spring_url_lookup';
         CREATE INDEX IF NOT EXISTS route_facts ON bindings(role) WHERE role='http_route';
+        CREATE INDEX IF NOT EXISTS route_proofs ON bindings(role) WHERE role IN ('route_context','spring_route_context');
         CREATE INDEX IF NOT EXISTS reexports ON bindings(role) WHERE role IN ('reexport','alias_definition');
         CREATE INDEX IF NOT EXISTS http_links ON edges(rel) WHERE rel GLOB 'calls_*';
         CREATE INDEX IF NOT EXISTS http_joins ON edges(rel) WHERE rel IN ('http_client','http_handler','context_path');
@@ -285,7 +286,7 @@ def index(
             if not profile.replace("-", "").replace("_", "").isalnum():
                 raise ValueError("Expected one Spring profile name")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports1:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:go-eof1"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports1:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:go-eof1:js-web2:http-routes2"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -467,6 +468,10 @@ def index(
             "go_diagnostics": "enabled" if go else "disabled",
             "typescript_diagnostics": "enabled" if typescript else "disabled",
         }
+        if not git_mode:
+            from depvoyage import workspace_coverage
+
+            metadata["source_inventory"] = json.dumps(workspace_coverage.measure(db))
         if stage is not None:
             metadata["checkout_times"] = stage.timestamps(metadata["refreshed_at"])
             metadata["full_refresh"] = stage.full_refresh if job.targets else metadata["refreshed_at"]

@@ -13,7 +13,7 @@ from itertools import islice
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import checkouts, engine, gateway, hub, org_providers
+from depvoyage import analysis_health, checkouts, engine, gateway, hub, org_providers
 from depvoyage import organization as org
 
 MAX_ATTEMPTS = 3
@@ -57,7 +57,11 @@ def local_graph(state):
                     db.execute("INSERT INTO metadata VALUES('organization_worker',?)", (root.name,))
                 os.link(pending, path)
         gateway.check_file(path.lstat(), private=True)
-        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        # The new hard link has no shared-memory sidecar. Some SQLite
+        # builds need a writable handle to initialize WAL at the final path.
+        # Forbid graph writes until the installation check succeeds.
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True)) as db:
+            db.execute("PRAGMA query_only=ON")
             if not db.execute(
                 "SELECT 1 FROM metadata WHERE key='organization_worker' AND value=?", (root.name,)
             ).fetchone():
@@ -93,7 +97,7 @@ def claim(state, limit, now, cutoff):
         return jobs
 
 
-def complete(state, entry, attempt, phase, revision=None, error=None):
+def complete(state, entry, attempt, phase, revision=None, error=None, *, analysis=None):
     now = int(time.time())
     with org.store(state, write=True) as db:
         interval = org.settings(db)[1]["interval"]
@@ -106,8 +110,22 @@ def complete(state, entry, attempt, phase, revision=None, error=None):
                success=coalesce(?,success) WHERE name=? AND phase='running'""",
             (phase, due, now, error, revision, None if error else now, entry["name"]),
         )
+        if revision and analysis:
+            db.execute("""CREATE TABLE IF NOT EXISTS worker_analysis(
+                name TEXT PRIMARY KEY REFERENCES repositories(name), revision TEXT, files INTEGER, errors INTEGER)""")
+            db.execute(
+                "INSERT OR REPLACE INTO worker_analysis VALUES(?,?,?,?)",
+                (entry["name"], revision, analysis["files"], analysis["parse_errors"]),
+            )
         org.record_event(db, "worker", phase, entry["name"])
-    return {"name": entry["name"], "phase": phase, "attempt": attempt, "revision": revision, "error": error}
+    return {
+        "name": entry["name"],
+        "phase": phase,
+        "attempt": attempt,
+        "revision": revision,
+        "error": error,
+        "analysis": analysis,
+    }
 
 
 def publish(config, entry, payload, header):
@@ -142,11 +160,15 @@ def build(root, config, entry, allow_local):
     with closing(sqlite3.connect(target)) as db:
         engine.index(db, checkout, True)
         payload = hub.export(db, checkout, name)
-    header, _ = hub.load(payload)
+    header, rows = hub.load(payload)
+    files = rows["files"]
+    analysis = analysis_health.worker(
+        header["revision"], len(files), sum(error is not None for _, _, error in files)
+    )
     if "publish" in config:
         publish(config, entry, payload, header)
-        return header, None
-    return header, payload
+        return header, None, analysis
+    return header, payload, analysis
 
 
 def cycle(state, integrations, *, parallel=4, allow_local=False):
@@ -178,10 +200,10 @@ def cycle(state, integrations, *, parallel=4, allow_local=False):
                     for future in as_completed(futures):
                         entry, attempt = futures[future]
                         try:
-                            header, payload = future.result()
+                            header, payload, analysis = future.result()
                             if local and store.put(header, payload) not in ("published", "unchanged"):
                                 raise ValueError("Commit superseded")
-                            applied.append((entry, attempt, header["revision"]))
+                            applied.append((entry, attempt, header["revision"], analysis))
                         except Exception as exc:
                             # Do not persist remote messages, local paths, URLs, or Git stderr.
                             failure = (
@@ -197,15 +219,22 @@ def cycle(state, integrations, *, parallel=4, allow_local=False):
                     try:
                         rejected = set(hub.sync(store, graph)["rejected"])
                     except (sqlite3.Error, OSError, ValueError):
-                        rejected = {entry["name"] for entry, _, _ in applied}
-                for entry, attempt, revision in applied:
+                        rejected = {entry["name"] for entry, _, _, _ in applied}
+                for entry, attempt, revision, analysis in applied:
                     if entry["name"] in rejected:
                         results.append(
                             complete(state, entry, attempt, None, error="Graph synchronization failed")
                         )
                     else:
                         results.append(
-                            complete(state, entry, attempt, "indexed" if local else "published", revision)
+                            complete(
+                                state,
+                                entry,
+                                attempt,
+                                "indexed" if local else "published",
+                                revision,
+                                analysis=analysis,
+                            )
                         )
     return sorted(results, key=lambda row: row["name"])
 

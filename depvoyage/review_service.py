@@ -6,9 +6,187 @@ import json
 import sqlite3
 from typing import Any
 
-from depvoyage import change_evidence, evidence
+from depvoyage import change_evidence, evidence, route_changes
 from depvoyage.review_guidance import applicability, commands, guidance, mapping_suggestions
 from depvoyage.relations import ADDED, REMOVED
+
+
+def prior_evidence(db, path, row, facts, remaining):
+    """Store bounded pre-edit callers and test links, never source or a second index."""
+    from depvoyage import impact
+
+    empty = dict(groups=[], tests=[], partial=False)
+    if not row:
+        return empty, 0
+    if row[1] or not remaining:
+        return None, 0
+    # This cache compares published contracts. Avoid walking a workspace per
+    # ordinary source edit, especially for a large dependency update.
+    if not any(
+        rel in ("handles", "publishes", "defines_operation", "declares_rpc", "declares_field")
+        for _, rel, _ in facts
+    ):
+        return (empty if route_changes.modules(db, [path]) else None), 0
+    previous = impact.from_paths(db, [path], limit=min(200, remaining), suggest=True)
+    tests = previous.get("tests", {}).get("candidates", [])
+    cost = sum(1 + len(r["evidence"]) for r in previous["groups"]) + len(tests)
+    if cost > remaining:
+        return None, 0
+    return dict(
+        groups=previous["groups"],
+        tests=tests,
+        partial=previous["next_offset"] is not None or not previous["complete"],
+    ), cost
+
+
+def consumer_comparison(db, current, previous=None, *, routes=(), partial=False, excluded=()):
+    """Group evidence by stable service root and contract, then count distinct services."""
+    from depvoyage.services import Catalog
+
+    catalog = Catalog(db)
+    previous_known = previous is not None
+    by_contract = {}
+    missing = set()
+    tests = {}
+    roots = {"previous": set(), "current": set()}
+    contacts = set()
+    prior_sites = set()
+
+    def add(side, group, site, contract):
+        root = group["root"]
+        if root in excluded:
+            return
+        service = group["service"]
+        owners = set(site["owners"] if site and "owners" in site else group.get("owners", []))
+        roots[side].add(root)
+        contacts.update(owners)
+        if not owners:
+            missing.add(service)
+        record = by_contract.setdefault(
+            (root, contract), dict(root=root, service=service, contract=contract, previous=None, current=None)
+        )
+        if record[side] is None:
+            record[side] = dict(owners=[], owner_source=group.get("owner_source"), evidence=[])
+        data = record[side]
+        data["owners"] = sorted(owners | set(data["owners"]))
+        if not site:
+            return
+        identity = (site["path"], site["line"], site.get("digest"), site.get("relation"), site.get("target"))
+        if side == "previous":
+            prior_sites.add(identity)
+            # A historical contact remains useful even after ownership is removed.
+            file = db.execute("SELECT digest FROM files WHERE path=?", (site["path"],)).fetchone()
+            site = dict(site, matches_current=bool(file and file[0] == site.get("digest")))
+            if file:
+                current_owners = catalog.owners(site["path"])[0]
+                if not current_owners:
+                    missing.add(service)
+                contacts.update(current_owners)
+                data["latest_owners"] = sorted(set(data.get("latest_owners", [])) | set(current_owners))
+        if not any(
+            (s["path"], s["line"], s.get("digest"), s.get("relation"), s.get("target")) == identity
+            for s in data["evidence"]
+        ):
+            data["evidence"].append(dict(site, side="base" if side == "previous" else "head"))
+
+    for side, view in (("previous", previous or {}), ("current", current)):
+        partial |= view.get("next_offset") is not None or view.get("partial", False)
+        for test in view.get("tests", {}).get("candidates", []):
+            tests[test["path"]] = dict(test, side="base" if side == "previous" else "head")
+        for group in view.get("groups", []):
+            partial |= group.get("citations", {}).get("sampled", False)
+            for site in group.get("evidence", []) or [None]:
+                contract = (
+                    change_evidence.contract_id(site.get("chain", []), site.get("target")) if site else None
+                )
+                add(side, group, site, contract)
+    for transition in routes:
+        for key, side in (("base", "previous"), ("head", "current")):
+            entry = transition[key]
+            partial |= entry["truncated"]
+            for site in entry["callers"]:
+                if site["root"] != catalog.root(entry["path"]):
+                    add(side, site, site, site["target"])
+    rows = sorted(by_contract.values(), key=lambda row: (row["service"], row["root"], row["contract"] or ""))
+    for row in rows:
+        if row["current"] and row["previous"]:
+            status = "retained"
+        elif not previous_known or partial:
+            status = "current" if row["current"] else "previous"
+        else:
+            status = "new" if row["current"] else "prior_only"
+        row["status"] = status
+    return dict(
+        rows=rows,
+        previous_count=len(roots["previous"]) if previous_known else None,
+        current_count=len(roots["current"]),
+        union_count=len(roots["previous"] | roots["current"]),
+        contacts=sorted(contacts),
+        unowned=sorted(missing),
+        tests=list(tests.values()),
+        prior_callers=len(prior_sites),
+        partial=partial,
+        previous_generation=(previous or {}).get("analysis", {}).get("generation"),
+        current_generation=current.get("analysis", {}).get("generation"),
+    )
+
+
+def attach_comparison(db, result, previous=None):
+    comparison = consumer_comparison(
+        db,
+        result["impact"],
+        previous,
+        routes=result.get("effective_routes", []),
+        partial=any(
+            gap in result["gaps"]
+            for gap in (
+                "prior_evidence_truncated",
+                "changes_truncated",
+                "unresolved_route_context",
+                "baseline_unavailable",
+            )
+            if previous is not None
+        ),
+    )
+    result["consumer_comparison"] = comparison
+    if comparison["unowned"] and "missing_owners" not in result["gaps"]:
+        result["gaps"].append("missing_owners")
+
+
+def count_label(comparison):
+    def label(n, side):
+        return (
+            f"{side.title()} consumers unavailable"
+            if n is None
+            else f"{n} {side} consumer" + ("s" if n != 1 else "")
+        )
+
+    result = (
+        label(comparison["previous_count"], "previous")
+        + " · "
+        + label(comparison["current_count"], "current")
+    )
+    return result + (" · partial evidence" if comparison["partial"] else "")
+
+
+def comparison_markdown(comparison, code, *, tests=False):
+    """Render the two revision sides without exposing them in count-only CI output."""
+    yield f"**{count_label(comparison)}**"
+    if comparison["contacts"]:
+        yield "Review with " + ", ".join(code(o) for o in comparison["contacts"])
+    if comparison["unowned"]:
+        yield "Verify missing ownership for " + ", ".join(code(s) for s in comparison["unowned"])
+    for row in comparison["rows"][:200]:
+        if not row["previous"]:
+            continue
+        owners = ", ".join(code(o) for o in row["previous"]["owners"]) or "owner unknown"
+        yield f"- Base · {code(row['service'])} · {code(row['contract'] or 'linked evidence')} · {owners}"
+        for fact in row["previous"]["evidence"]:
+            yield f"  - {code(fact['path'] + ':' + str(fact['line']))} · {code(fact.get('relation', 'link'))}"
+    if len(comparison["rows"]) > 200:
+        yield "Additional consumers are in the JSON report."
+    if tests and comparison["tests"]:
+        yield "Suggested tests · " + ", ".join(code(t["path"]) for t in comparison["tests"])
 
 
 def capture(db, stage, metadata, reset):
@@ -33,7 +211,13 @@ def capture(db, stage, metadata, reset):
             continue
         if routes is None and any(rel == "handles" for _, rel, _ in facts):
             routes = review.unique_routes(db, set(stage.touched))
+        effective, cost = route_changes.snapshot(db, [path], remaining - len(facts))
+        remaining -= cost
+        consumers, cost = prior_evidence(db, path, row, facts, remaining - len(facts))
+        remaining -= cost
         body = dict(
+            consumers=consumers,
+            effective=effective,
             generation=metadata.get("generation"),
             indexed_at=metadata.get("refreshed_at"),
             digest=row[0] if row else None,
@@ -81,15 +265,21 @@ def differences(path, before, after, base_digest, head_digest):
             )
 
 
-def compare_saved(db, result):
+def compare_saved(db, result, *, required=True):
     from depvoyage import review
 
     available = (
         not change_evidence.restricted(db)
         and db.execute("SELECT 1 FROM sqlite_master WHERE name='review_baseline'").fetchone()
     )
+    if not available and not required:
+        return
     changes, missing = [], []
+    previous = {}
+    prior = dict(groups=[], tests={"candidates": []}, partial=False)
+    known = True
     baseline = None
+    mixed = False
     routes = {}
     for path in result["paths"]:
         row = available and db.execute("SELECT body FROM review_baseline WHERE path=?", (path,)).fetchone()
@@ -98,47 +288,79 @@ def compare_saved(db, result):
             missing.append(path)
             continue
         old = json.loads(row[0])
-        if old["error"] or not old["generation"]:
+        if baseline and old["generation"] != baseline["generation"]:
+            mixed = True
+        if old["error"] or not old["generation"] or mixed:
             missing.append(path)
             continue
         baseline = {k: old[k] for k in ("generation", "indexed_at")}
+        previous.update(old.get("effective", {}))
+        stored = old.get("consumers")
+        if stored is None:
+            known = False
+        else:
+            prior["groups"].extend(stored["groups"])
+            prior["tests"]["candidates"].extend(stored["tests"])
+            prior["partial"] |= stored["partial"]
         before = {(a, r, b): n for a, r, b, n in old["facts"]}
         routes.update({(path, dst, n): key for dst, n, key in old.get("routes", [])})
         changes.extend(
             differences(path, before, review.facts(db, path), old["digest"], current and current[0])
         )
+    if mixed:
+        # Corrupt or incompatible saved data cannot establish either side.
+        previous, changes, routes = {}, [], {}
+        baseline = None
+        missing = list(result["paths"])
+    if not baseline and not required and not result.get("removed_contracts") and not mixed:
+        return
     moves = review.reconcile_routes(routes, db, changes)
+    current_routes, _ = route_changes.snapshot(db, set(result["paths"]) - set(missing))
+    effective, gaps = route_changes.compare(previous, current_routes, changes)
+    result["gaps"].extend(gaps)
     result.update(
-        changes=changes[:200], route_moves=moves[:200], uncompared_paths=missing, comparison_baseline=baseline
+        effective_routes=effective,
+        changes=changes[:200],
+        route_moves=moves[:200],
+        uncompared_paths=missing,
+        comparison_baseline=baseline,
     )
-    if missing or not baseline:
+    if missing or not baseline or not known:
         result["gaps"].append("baseline_unavailable")
     if len(changes) > 200 or len(moves) > 200:
         result["gaps"].append("changes_truncated")
+    if baseline:
+        prior["analysis"] = baseline
+    if prior["partial"]:
+        result["gaps"].append("prior_evidence_truncated")
+    # A second file without history must not erase an independently verified
+    # subscription. Keep positive witnesses but never infer zero from a gap.
+    comparable = baseline and ((known and not missing and not gaps) or prior["groups"] or effective)
+    attach_comparison(db, result, prior if comparable else None)
 
 
 def decision(result: dict[str, Any]) -> dict[str, Any]:
-    impact = result["impact"]
-    sides = [impact] + ([result["before"]] if result.get("before") else [])
-    services = {row["root"] for side in sides for row in side["groups"]}
-    teams = {owner for side in sides for row in side["groups"] for owner in row["owners"]}
-    tests = {test["path"] for side in sides for test in side.get("tests", {}).get("candidates", [])}
+    comparison = result["consumer_comparison"]
     checks = result.get("policy", {}).get("checks", [])
     blockers = [r["endpoint"] for r in checks if r["status"] in ("blocked", "conflict")]
     unknowns = [r["endpoint"] for r in checks if r["status"] in ("unknown", "expired")]
-    prior = [site for row in result.get("removed_contracts", []) for site in row["callers"]]
+    tests = {test["path"] for test in comparison["tests"]}
     return dict(
+        **({"workspace_coverage": result["workspace_coverage"]} if result.get("workspace_coverage") else {}),
         paths=len(result["paths"]),
-        services=len(services),
-        teams=len(teams),
-        prior_callers=len(prior),
+        services=comparison["union_count"],
+        previous_consumers=comparison["previous_count"],
+        current_consumers=comparison["current_count"],
+        teams=len(comparison["contacts"]),
+        contacts=comparison["contacts"],
+        prior_callers=comparison["prior_callers"],
         related_policies=len(result.get("related_policies", [])),
         blockers=blockers,
         tests=sorted(tests),
         unknowns=unknowns,
         gaps=list(dict.fromkeys(result["gaps"])),
         policy_checked=bool(result.get("policy")),
-        partial=any(s["next_offset"] is not None for s in sides),
+        partial=comparison["partial"],
         state="BLOCKED" if blockers else "UNKNOWN" if unknowns or result["gaps"] else "REVIEW",
     )
 
@@ -161,10 +383,10 @@ def suggest_tests(db, paths):
     )
 
 
-def check_policy(db, requirement, conditions=()):
+def check_policy(db, requirement, conditions=(), capability=None):
     from depvoyage.planning import plan_business_change
 
-    return plan_business_change(db, requirement, conditions, mode="native")
+    return plan_business_change(db, requirement, conditions, mode="native", capability=capability)
 
 
 def simulate_proposal(

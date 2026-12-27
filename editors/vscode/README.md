@@ -15,6 +15,22 @@ Run a private CLI review from a trusted local VS Code workspace. This developmen
 4. Save a file and run **DepVoyage: Review Active File**, or run **DepVoyage: Review Staged Changes** from the Command Palette. For staged changes in a multi-root window, choose a registered workspace.
 5. Inspect the **DepVoyage** output channel. Check the selected files, warnings, owners and tests before sharing any output.
 
+## Try two repositories
+
+Use Git 2.28+ and a new directory name in a trusted folder.
+
+```sh
+depvoyage sample commerce
+cd commerce
+depvoyage init --only orders --only shipping --yes --client none
+depvoyage doctor
+depvoyage team-review --workspace "$PWD" orders/api.py
+```
+
+Open the indexed `commerce` folder in the extension development host. Select `orders/api.py` and run **DepVoyage: Review Active File**. Check the `order.cancelled` subscription at `shipping/listener.py:1`. The workspace includes only Orders and Shipping, so a count of one leaves wider coverage unknown. Check the selected repositories, supported source and last refresh in the draft. Use **Team workspace → Add repositories** in `depvoyage web` to include Warehouse and repeat.
+
+This example needs no compiler. Check [optional compiler requirements](../../architecture/COMPILER.md) for Java, TypeScript and Go. The private SQLite index stores searchable source. A connected agent has read access to the entire selection.
+
 ## Check the same change in the terminal
 
 From the indexed Git root, replace `src/pricing.py` with a saved path. The first command selects one working file and the second selects the staged changes.

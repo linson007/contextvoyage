@@ -58,10 +58,26 @@ def held(report: dict[str, Any]) -> bool:
     return any(count for _, count, _ in checks(report))
 
 
+def outcome(report: dict[str, Any]) -> str:
+    return "Selected evidence checks have flags" if held(report) else "Selected evidence checks passed"
+
+
+def review_status(report: dict[str, Any]) -> str:
+    review = (
+        "Contract review required"
+        if report.get("candidates")
+        or report.get("services")
+        or any(report.get("changed_contracts", {}).values())
+        else "Verify contract coverage"
+    )
+    return review + " · Policy not checked · Release approval remains with the reviewer."
+
+
 def summary(report: dict[str, Any]) -> str:
-    outcome = "Review required" if held(report) else "No gate flags"
     lines = [
-        f"## DepVoyage · {outcome}",
+        f"## DepVoyage · {outcome(report)}",
+        "",
+        review_status(report),
         "",
         path_summary(report),
         f"{report['changed_files']} indexed changes · {len(report['services'])} candidate services · {len(report['teams'])} known teams",

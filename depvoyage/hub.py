@@ -27,7 +27,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
-from depvoyage import change_evidence, context, engine, java_context, services
+from depvoyage import branch_heads, change_evidence, context, engine, java_context, services
 from depvoyage.gateway import check_file
 from depvoyage.impact import SOURCE_DEPENDS, TARGET_DEPENDS, adjacent
 from depvoyage.json_util import unique
@@ -68,6 +68,7 @@ RELATIONS = (
     SOURCE_DEPENDS
     | TARGET_DEPENDS
     | {
+        "implemented_by",
         "application_name",
         "context_path",
         "stream_binding",
@@ -527,6 +528,19 @@ class Store:
                 """CREATE TABLE IF NOT EXISTS hub_pending(repository TEXT PRIMARY KEY, revision TEXT NOT NULL,
                    seen_at TEXT NOT NULL)"""
             )
+            run("""CREATE TABLE IF NOT EXISTS hub_branch_heads(
+                repository TEXT PRIMARY KEY, state TEXT NOT NULL)""")
+            # A legacy pending row has no branch or ordering proof. Migrate
+            # it conservatively. Do not manufacture a match on first startup.
+            for repository, revision, seen, published in run("""
+                SELECT p.repository,p.revision,p.seen_at,b.revision FROM hub_pending p
+                JOIN hub_bundles b ON b.repository=p.repository
+                LEFT JOIN hub_branch_heads h ON p.repository=h.repository
+                WHERE h.repository IS NULL AND b.body IS NOT NULL""").fetchall():
+                state = branch_heads.load(run, repository)
+                ref = branch_heads.track(state, "legacy", "", published)
+                branch_heads.observe(ref, revision, None, True, revision, seen)
+                branch_heads.save(run, repository, state, published)
             # Recent commits stay available so an environment can run behind the newest one.
             run(
                 f"""CREATE TABLE IF NOT EXISTS hub_revisions(repository TEXT NOT NULL, revision TEXT NOT NULL,
@@ -558,14 +572,21 @@ class Store:
                 "SELECT digest,committed_at,body IS NULL,revision FROM hub_bundles WHERE repository=?",
                 (name,),
             ).fetchone()
+            state = branch_heads.remember(run, header)
+            preferred = branch_heads.preferred(state)
             status = "published"
             if current and not current[2] and current[0] == digest:
                 status = "unchanged"
             elif (
                 current
                 and not replace
+                and (current[2] or preferred != header["revision"])
                 and (
-                    current[1] > header["committed_at"]
+                    (
+                        preferred == current[3]
+                        and header["revision"] in branch_heads.ancestors(current[3], dict(state["parents"]))
+                    )
+                    or current[1] > header["committed_at"]
                     or (
                         current[1] == header["committed_at"]
                         and current[3] != header["revision"]
@@ -607,27 +628,58 @@ class Store:
                         ORDER BY committed_at DESC,revision LIMIT ?)""",
                     (name, name, name, KEEP_REVISIONS),
                 )
-            if status != "superseded":
-                run("DELETE FROM hub_pending WHERE repository=? AND revision=?", (name, header["revision"]))
+            published = header["revision"] if status == "published" else current[3]
+            branch_heads.publication(run, state, name, published)
         return status
 
-    def pending(self, repository, revision, stamp=None):
-        """Mark a pushed commit until its bundle arrives. The last good facts stay visible."""
+    def pending(
+        self,
+        repository,
+        revision,
+        stamp=None,
+        branch="main",
+        provider="operator",
+        before=None,
+        forced=False,
+        delivery=None,
+    ):
+        """Record a notification. Keep the historical stamp parameter for library callers."""
+        return self._record(repository, branch, revision, provider, False, before, forced, delivery)
+
+    def reconcile(self, repository, branch, revision, *, provider="operator"):
+        """Set an independently verified ref, without changing any signed publication."""
+        return self._record(repository, branch, revision, provider, True)
+
+    def _record(
+        self, repository, branch, revision, provider, verified, before=None, forced=False, delivery=None
+    ):
+        if (
+            not REVISION.fullmatch(revision)
+            or set(revision) == {"0"}
+            or not REPOSITORY.fullmatch(repository)
+            or not text(branch, 256)
+            or not branch.isprintable()
+            or provider not in ("operator", "github", "gitlab")
+        ):
+            raise ValueError("Expected a repository, provider, branch and full commit ID")
         with self.transaction() as run:
+            # Serialize with publication, withdrawal and competing deliveries on both stores.
+            run("UPDATE hub_state SET sequence=sequence WHERE id=1")
             row = run(
-                "SELECT revision,committed_at FROM hub_bundles WHERE repository=? AND body IS NOT NULL",
+                "SELECT revision FROM hub_bundles WHERE repository=? AND body IS NOT NULL",
                 (repository,),
             ).fetchone()
             if not row:
                 return "unknown_repository"
-            if row[0] == revision or (stamp is not None and stamp < row[1]):
-                return "current"
-            run(
-                """INSERT INTO hub_pending VALUES(?,?,?) ON CONFLICT(repository) DO UPDATE SET
-                   revision=excluded.revision,seen_at=excluded.seen_at""",
-                (repository, revision, now()),
-            )
-        return "pending"
+            state = branch_heads.load(run, repository)
+            if verified:
+                state["refs"].pop("legacy:", None)
+            ref = branch_heads.track(state, provider, branch, row[0])
+            if verified:
+                branch_heads.reconcile(ref, revision, now())
+            else:
+                branch_heads.observe(ref, revision, before, forced, delivery or revision, now())
+            return branch_heads.save(run, repository, state, row[0])
 
     def deploy(self, environment, repository, revision, at):
         """Record a rollout. An older or replayed event cannot replace a newer one."""
@@ -662,6 +714,7 @@ class Store:
                 (sequence, repository),
             ).rowcount
             run("DELETE FROM hub_pending WHERE repository=?", (repository,))
+            run("DELETE FROM hub_branch_heads WHERE repository=?", (repository,))
             run("DELETE FROM hub_revisions WHERE repository=?", (repository,))
             # An empty revision tells environment graphs to drop the repository too.
             run(
@@ -723,16 +776,22 @@ class Store:
 
     def status(self):
         with self.transaction() as run:
-            waiting = {
-                name: {"revision": revision, "seen_at": seen}
-                for name, revision, seen in run(
-                    "SELECT repository,revision,seen_at FROM hub_pending"
-                ).fetchall()
+            states = {
+                name: json.loads(value)
+                for name, value in run("SELECT repository,state FROM hub_branch_heads").fetchall()
             }
             rows = run(
                 """SELECT repository,revision,published_at,sequence FROM hub_bundles
                    WHERE body IS NOT NULL ORDER BY repository"""
             ).fetchall()
+            waiting, heads = {}, {}
+            for name, revision, _, _ in rows:
+                if name in states:
+                    refs, pending = branch_heads.summary(states[name], revision)
+                    if refs:
+                        heads[name] = refs
+                    if pending:
+                        waiting[name] = pending
             deployed = {}
             for environment, name, revision in run(
                 """SELECT environment,repository,revision FROM hub_deployments WHERE revision!=''
@@ -741,10 +800,18 @@ class Store:
                 deployed.setdefault(environment, {})[name] = revision
         return {
             "repositories": [
-                {"repository": r, "revision": v, "published_at": p, "sequence": s, "pending": waiting.get(r)}
+                {
+                    "repository": r,
+                    "revision": v,
+                    "published_at": p,
+                    "sequence": s,
+                    "pending": waiting.get(r),
+                    "heads": heads.get(r, []),
+                }
                 for r, v, p, s in rows
             ],
             "pending": waiting,
+            "heads": heads,
             "deployments": deployed,
         }
 
@@ -892,7 +959,8 @@ def sync(store, path, environment=None, source=False):
             rejected = json.loads(metadata.get("hub_rejected", "{}"))
             # Reconcile deletions absent from the restored store, even without tombstones.
             missing = (set(times) | set(previous) | set(rejected)) - manifest.keys()
-            changed = [name for name, row in manifest.items() if previous.get(name) != row]
+            upgrade = metadata.get("hub_analysis") != change_evidence.HUB_ANALYSIS
+            changed = [name for name, row in manifest.items() if upgrade or previous.get(name) != row]
 
             def merge(names):
                 """Apply repositories and refresh shared links inside one savepoint."""
@@ -914,7 +982,12 @@ def sync(store, path, environment=None, source=False):
                             clear(db, repository)
                             removed.append(repository)
                         else:
-                            apply(db, *load(bytes(body)))
+                            if hashlib.sha256(body).hexdigest() != manifest[repository][2]:
+                                raise ValueError("Publication digest does not match its manifest")
+                            header, rows = load(bytes(body))
+                            if header["repository"] != repository or header["revision"] != revision:
+                                raise ValueError("Publication does not match repository or revision")
+                            apply(db, header, rows)
                             applied[repository] = published
                     for _, resolve in engine.RESOLVERS:
                         resolve(db)
@@ -946,22 +1019,41 @@ def sync(store, path, environment=None, source=False):
                             raise
                         except Exception as exc:
                             rejected[repository] = str(exc)[:200] or type(exc).__name__
-            waiting = store.awaiting(environment) if environment else store.status()["pending"]
+            status = {} if environment else store.status()
+            waiting = store.awaiting(environment) if environment else status["pending"]
+            heads = status.get("heads", {})
             report["rejected"] = rejected
             report["pending"] = len(waiting)
+            if store.manifest(environment) != manifest:
+                raise sqlite3.OperationalError("Publication changed during sync. Retry.")
             token = metadata.get("generation")
-            if names or waiting != json.loads(metadata.get("hub_pending", "{}")) or not token:
+            if (
+                upgrade
+                or names
+                or waiting != json.loads(metadata.get("hub_pending", "{}"))
+                or heads != json.loads(metadata.get("hub_heads", "{}"))
+                or not token
+            ):
                 token = change_evidence.generation()
+                if "organization_worker" not in metadata:
+                    token = (
+                        change_evidence.synchronized_generation(
+                            db, manifest, environment, source, waiting, heads, rejected
+                        )
+                        or token
+                    )
             db.executemany(
                 "INSERT OR REPLACE INTO metadata VALUES(?,?)",
                 {
                     "generation": token,
+                    "hub_analysis": change_evidence.HUB_ANALYSIS,
                     "hub_sequence": str(sequence),
                     "hub_manifest": json.dumps(manifest),
                     "hub_synced_at": now(),
                     "checkout_times": json.dumps(times),
                     "hub_rejected": json.dumps(rejected),
                     "hub_pending": json.dumps(waiting),
+                    "hub_heads": json.dumps(heads),
                     "refreshed_at": now()
                     if report["applied"] or report["removed"]
                     else metadata["refreshed_at"],
@@ -972,7 +1064,7 @@ def sync(store, path, environment=None, source=False):
 
 
 def hook(policy, headers, body, provider):
-    """Return repository, commit and time from an authenticated push event."""
+    """Read an authenticated default-branch transition. Timestamps do not order pushes."""
     settings = policy.get(provider)
     if not isinstance(settings, dict):
         raise PermissionError("Webhook is not configured")
@@ -992,14 +1084,12 @@ def hook(policy, headers, body, provider):
     event = json.loads(body)
     if provider == "github":
         full, branch = event["repository"]["full_name"], event["repository"]["default_branch"]
-        revision, stamp = event["after"], (event.get("head_commit") or {}).get("timestamp")
+        revision = event["after"]
     else:
         if event.get("object_kind") != "push":
             return None
         full, branch = event["project"]["path_with_namespace"], event["project"]["default_branch"]
-        revision = event.get("checkout_sha") or "0" * 40
-        commits = event.get("commits") or [{}]
-        stamp = commits[-1].get("timestamp")
+        revision = event.get("checkout_sha") or event.get("after") or "0" * 40
     if event["ref"] != "refs/heads/" + branch or set(revision) == {"0"}:
         return None
     names = settings.get("repositories", {})
@@ -1009,8 +1099,17 @@ def hook(policy, headers, body, provider):
         return None
     if not REVISION.fullmatch(revision) or not REPOSITORY.fullmatch(name):
         raise ValueError("Invalid push event")
-    seconds = int(datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()) if stamp else None
-    return name, revision, seconds
+    before = event.get("before")
+    if before and not REVISION.fullmatch(before):
+        raise ValueError("Invalid previous commit")
+    if before and set(before) == {"0"}:
+        before = None
+    # Delivery identifiers disambiguate a genuine re-push after rollback.
+    # They are retry hints only. Never use a header to order or verify tips.
+    key = "x-github-delivery" if provider == "github" else "x-gitlab-event-uuid"
+    identifier = headers.get(key)
+    delivery = hashlib.sha256(identifier.encode() + b"\0" + body if identifier else body).hexdigest()
+    return name, revision, None, branch, provider, before, bool(event.get("forced")), delivery
 
 
 class Application:
@@ -1166,6 +1265,7 @@ def main():
         ("ingest", "Verify and store a bundle from disk"),
         ("sync", "Apply stored changes to a local graph"),
         ("status", "List stored repositories"),
+        ("reconcile", "Record a verified branch head after checking the authoritative ref"),
         ("remove", "Withdraw one repository"),
         ("serve", "Accept bundles and webhooks over HTTP"),
     ):
@@ -1185,6 +1285,13 @@ def main():
             item.add_argument("--interval", type=int, default=0, help="Repeat every number of seconds")
             item.add_argument("--environment", help="Build the graph of commits deployed to this environment")
             item.add_argument("--source", action="store_true", help="Keep published source searchable")
+        if name == "reconcile":
+            item.add_argument("--repository", required=True)
+            item.add_argument("--branch", required=True)
+            item.add_argument("--provider", choices=("github", "gitlab", "operator"), required=True)
+            item.add_argument(
+                "--revision", required=True, help="Full commit ID independently verified at the provider"
+            )
         if name == "remove":
             item.add_argument("repository")
         if name == "serve":
@@ -1259,6 +1366,16 @@ def main():
             ):
                 parser.error("Expected an environment, a repository and a full commit ID")
             print(json.dumps({"status": store.deploy(**event)}))
+        elif args.command == "reconcile":
+            print(
+                json.dumps(
+                    {
+                        "status": store.reconcile(
+                            args.repository, args.branch, args.revision, provider=args.provider
+                        )
+                    }
+                )
+            )
         elif args.command == "remove":
             print(json.dumps({"removed": store.remove(args.repository)}))
         else:

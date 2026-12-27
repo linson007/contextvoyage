@@ -6,13 +6,76 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from benchmarks.benchmark_incidents import build, resource
 from benchmarks.benchmark_public import score
-from depvoyage import engine, graph, incidents
+from depvoyage import engine, graph, incidents, extractors
+from tests.test_service_links import installed
 
 
 class PublicBenchmarkTests(unittest.TestCase):
+    def test_b1_javascript_express_detection(self):
+        with patch("depvoyage.extractors.compiled", return_value=()) as parse:
+            for body in (
+                "// regular expressions",
+                'const hint = "an expression";',
+                "// express delivery",
+                "const expression = 4;",
+            ):
+                with self.subTest(body=body):
+                    self.assertFalse(extractors.extract("lib.js", body))
+                    parse.assert_not_called()
+            for body in (
+                "const server = require('express')",
+                'import service from "express"',
+                "const api = express()",
+                "const r = express.Router()",
+                "router.get('/books', read)",
+                "app.post('/books', create)",
+                "const r = Router()",
+                "fastify()",
+                "fetch(url)",
+                "axios.get(url)",
+                "producer.send()",
+                "consumer.subscribe()",
+                "const query = gql(body)",
+            ):
+                with self.subTest(body=body):
+                    parse.reset_mock()
+                    extractors.extract("app.js", body)
+                    parse.assert_called_once()
+
+    @unittest.skipUnless(installed("tree_sitter", "tree_sitter_typescript"), "Install JS grammar")
+    def test_b1_javascript_real_syntax_and_invalid_router(self):
+        routes = extractors.extract("app.js", "function read(req,res) {} router.get('/books', read);")
+        self.assertTrue(any(r == "handles" and d == "route:GET /books" for _, r, d, _ in routes))
+        with self.assertRaises(SyntaxError):
+            extractors.extract("router.js", "const api = require('express'); api.get( ;")
+
+    def test_b1_independent_benchmark_checks(self):
+        from benchmarks.benchmark_petclinic import passed
+
+        clean = dict(
+            index={"cold": {"parse_errors": 0}, "unchanged": {"parse_errors": 0}},
+            stable=True,
+            hits=31,
+            expected=31,
+            unexpected=[],
+            missing=[],
+            api_map=dict(cited_angular_to_rest=30, truncated=False),
+        )
+        self.assertTrue(passed(clean))
+        for change in (
+            dict(index={"cold": {"parse_errors": 1}}),
+            dict(stable=False),
+            dict(hits=30),
+            dict(unexpected=["another"]),
+            dict(api_map={"cited_angular_to_rest": 0}),
+            dict(api_map={"cited_angular_to_rest": 30, "truncated": True}),
+        ):
+            self.assertFalse(passed(dict(clean, **change)))
+
     def test_exact_target_and_call_site(self):
         with TemporaryDirectory() as tmp, closing(sqlite3.connect(":memory:")) as db:
             root = Path(tmp)

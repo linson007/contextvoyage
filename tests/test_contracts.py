@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depvoyage import engine, graph
+from depvoyage import dashboard_views, engine, graph, insights, review_service
 from depvoyage.extractors import extract
 from tests.support import INSTALLED
 
@@ -84,16 +84,94 @@ class Handler implements InventoryApi {
                 )
                 return [f["target"] for f in result["evidence"] if f["relation"] == "implemented_by"]
 
+            engine.index(db, root)
+            self.assertIn("compiler off", graph.run(db, "dependency_map")["counts"]["api_evidence"])
             self.assertFalse(engine.index(db, root, typescript=True)["errors"])
             self.assertEqual(lookup(), ["java:server/Handler.java.Handler.getItem"])
             self.assertEqual(lookup("change"), [])
+
+            def links(level="repository"):
+                return graph.run(db, "dependency_map", level=level, kind="api")
+
+            def assert_caller():
+                for level in ("repository", "service"):
+                    rows = links(level)
+                    self.assertEqual(rows["total"], 1)
+                    row = rows["items"][0]
+                    self.assertEqual((row["source"], row["target"]), ("web", "server"))
+                    self.assertEqual(row["contract"], "http:GET https://warehouse.example/api/items/{}")
+                    self.assertEqual(row["provider_candidates"], 1)
+                    self.assertEqual(
+                        [(site["path"], site["line"], site["quality"]) for site in row["evidence"]],
+                        [
+                            ("web/items.ts", 4, "Compiler-resolved"),
+                            ("server/openapi.yml", 7, "Declared"),
+                            ("server/Handler.java", 3, "Inferred"),
+                        ],
+                    )
+                    self.assertTrue(all(site["digest"] for site in row["evidence"]))
+                connected = dashboard_views.connections(db, ["web/"], view="explore")
+                self.assertEqual(connected["links"][0]["evidence"], row["evidence"])
+                architecture = insights.architecture(db, "architecture", "web/", 0, 10, expanded=True)
+                self.assertEqual(
+                    architecture["items"][0]["dependencies"][0]["links"][0]["evidence"], row["evidence"]
+                )
+                impact = graph.run(db, "impact_summary", path="server/openapi.yml")
+                self.assertEqual([g["root"] for g in impact["groups"]], ["web/"])
+                (consumer,) = review_service.consumer_comparison(db, impact)["rows"]
+                self.assertEqual(consumer["contract"], row["contract"])
+
+            assert_caller()
+            db.execute("SAVEPOINT repeated")
+            db.execute("INSERT INTO edges SELECT * FROM edges WHERE rel IN ('ts_http', 'defines_operation')")
+            assert_caller()
+            db.execute("ROLLBACK TO repeated")
+            db.execute("RELEASE repeated")
+            self.assertEqual(engine.index(db, root, typescript=True)["reindexed"], 0)
+            assert_caller()
+            handler = root / "server/Handler.java"
+            original = handler.read_text()
+            handler.unlink()
+            engine.index(db, root, typescript=True)
+            self.assertEqual(
+                [s["relation"] for s in links()["items"][0]["evidence"]], ["ts_http", "defines_operation"]
+            )
+            handler.write_text(original)
+            other = root / "different/openapi.yml"
+            other.write_text(SPEC)
+            engine.index(db, root, typescript=True)
+            self.assertEqual([r["provider_candidates"] for r in links()["items"]], [2, 2])
+            architecture = insights.architecture(db, "architecture", "web/", 0, 10, expanded=True)
+            self.assertEqual(
+                [
+                    link["provider_candidates"]
+                    for other_service in architecture["items"][0]["dependencies"]
+                    for link in other_service["links"]
+                ],
+                [2, 2],
+            )
+            copy = sqlite3.connect(":memory:")
+            self.addCleanup(copy.close)
+            db.backup(copy)
+            graph.restrict(copy, ["web", "server"])
+            scoped_link = graph.run(copy, "dependency_map", kind="api")["items"][0]
+            self.assertEqual(scoped_link["provider_candidates"], 1)
+            scoped = insights.architecture(copy, "architecture", "web/", 0, 10, expanded=True)
+            self.assertEqual(scoped["items"][0]["dependencies"][0]["links"][0]["provider_candidates"], 1)
+            self.assertNotIn("different", str(scoped))
+            other.unlink()
             spec.write_text(SPEC.replace("warehouse.example", "inventory.example"))
             self.assertEqual(engine.index(db, root, typescript=True)["reindexed"], 1)
             self.assertEqual(lookup(), [])
+            self.assertFalse(links()["items"])
             spec.write_text(SPEC)
             engine.index(db, root, typescript=True)
+            assert_caller()
             graph.restrict(db, ["web"])
             self.assertEqual(lookup(), [])
+            self.assertFalse(links()["items"])
+            self.assertNotIn("server", str(links()))
+            self.assertNotIn("server", str(graph.run(db, "dependency_map", section="unresolved")))
 
     def test_impact_uses_request_bodies_only(self):
         source = """openapi: 3.0.1

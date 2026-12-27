@@ -13,7 +13,7 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import dashboard_browse, engine, graph, onboarding, web
+from depvoyage import dashboard_browse, dependency_map, engine, graph, onboarding, web
 
 
 def latency(samples):
@@ -157,20 +157,160 @@ def inventory(root, path, n, rounds):
     }
 
 
+def map_fixture(root, path, n, dense, topics=1):
+    """Seed 50 independent CODEOWNERS trees and real event contracts, plus inert inventory paths."""
+    for i in range(50):
+        folder = root / f"svc{i}"
+        folder.mkdir()
+        owners = f"* @group/team{i}" + (" @shared" if i % 2 == 0 else "")
+        (folder / "CODEOWNERS").write_text(owners + "\n")
+        if dense:
+            (folder / "events.py").write_text(
+                "".join(
+                    f'@broker.subscriber("event{j}")\ndef listen{j}(event): pass\n'
+                    f'def send{j}():\n    broker.publish("event{j}", 1)\n'
+                    for j in range(topics)
+                )
+            )
+    if not dense:
+        (root / "svc0/pub.py").write_text('def send():\n    broker.publish("event", 1)\n')
+        (root / "svc1/sub.py").write_text('@broker.subscriber("event")\ndef receive(event): pass\n')
+    with closing(sqlite3.connect(path)) as db, db:
+        engine.index(db, root)
+        db.executemany(
+            "INSERT INTO files VALUES(?,?,NULL)",
+            (
+                (f"svc{i % 50}/src/unit{i}." + ("py", "go", "java", "ts", "js")[i // 50 % 5], f"{i:064x}")
+                for i in range(n)
+            ),
+        )
+
+
+def map_benchmark(root, path, n, rounds, *, dense, restricted, topics=1):
+    """Time independent cold connections, then repeat the same work on one open connection."""
+    map_fixture(root, path, n, dense, topics)
+    size = 10 if restricted else 50
+    visible = {f"svc{i}" for i in range(size)}
+    expected = size * (size - 1) * topics if dense else 1
+    cap = dependency_map.MAX_LINKS
+    samples = {key: [] for key in ("collect", "render", "focus", "repeat_page", "shared_focus")}
+
+    def connect():
+        db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+        if restricted:
+            graph.restrict(db, sorted(visible))
+        return db
+
+    def timed(key, fn, *args, **kwargs):
+        start = time.perf_counter()
+        value = fn(*args, **kwargs)
+        samples[key].append((time.perf_counter() - start) * 1000)
+        return value
+
+    focus = dict(level="team", focus="team:group/team0", direction="dependents", limit=5)
+    shared = dict(level="team", focus="team:shared", direction="dependencies", limit=5)
+
+    # A sparse map uses offset 0 for the repeat. Dense maps continue from the first page.
+    def measure(db, cold):
+        with db:
+            db.execute("BEGIN")
+            page = timed("focus", graph.run, db, "dependency_map", **focus)
+            generation = page["snapshot_info"]["generation"]
+            assert generation and page["counts"]["parse_errors"] == 0
+            if expected < cap:
+                assert page["total"] == ((size - 1 + size // 2 - 1) * topics if dense else 1)
+            if cold:
+                return
+            projection = timed("collect", dependency_map.collect, db)
+            rendered = timed("render", dependency_map.render, projection, **focus)
+            assert all(page[key] == value for key, value in rendered.items())
+            assert len(projection[2]) == min(cap, expected)
+            assert projection[4]["truncated"] == (expected > cap)
+            assert projection[1] == visible
+            repeat = dict(focus, offset=page["next_offset"] or 0)
+            for key, query in (("repeat_page", repeat), ("shared_focus", shared)):
+                result = timed(key, graph.run, db, "dependency_map", expected_generation=generation, **query)
+                reference = dependency_map.render(projection, **query)
+                assert all(result[k] == value for k, value in reference.items())
+                for item in result["items"]:
+                    assert all(
+                        e["path"].partition("/")[0] in visible and e["digest"] for e in item["evidence"]
+                    )
+                if key == "repeat_page" and repeat["offset"]:
+                    assert not any(row in page["items"] for row in result["items"])
+                if key == "shared_focus" and expected < cap:
+                    assert result["total"] == ((size // 2) * (size - 1) * topics if dense else 0)
+            return dict(
+                files=page["counts"]["files"],
+                focus_total=page["total"],
+                shared_total=result["total"],
+                links=len(projection[2]),
+                truncated=page["truncated"],
+            )
+
+    for _ in range(rounds):
+        with closing(connect()) as db:
+            measure(db, True)
+    cold = latency(samples["focus"])
+    samples["focus"].clear()
+    with closing(connect()) as db:
+        graph.run(db, "dependency_map", **focus)
+        for _ in range(rounds):
+            checked = measure(db, False)
+    return dict(
+        fixture="dense" if dense else "sparse",
+        topics=topics if dense else 1,
+        restricted=restricted,
+        generated=n,
+        visible_repositories=size,
+        rounds=rounds,
+        cold_focus=cold,
+        warm={name: latency(times) for name, times in samples.items()},
+        checked=checked,
+        peak_process_mib=round(
+            resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            / (1024**2 if sys.platform == "darwin" else 1024),
+            1,
+        ),
+        scope="Cold means a new connection. The OS cache may be warm. Setup, transport and browser painting are excluded. Collection and rendering use one snapshot. Other reads include fresh collection.",
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--files", type=int, default=0, help="Seed this many mixed paths instead of starting MCP"
     )
     parser.add_argument("--rounds", type=int, default=20)
+    parser.add_argument(
+        "--map", choices=("sparse", "dense"), help="Measure map reads on 50 synthetic repositories"
+    )
+    parser.add_argument(
+        "--restricted", action="store_true", help="Grant access to the first ten repositories only"
+    )
+    parser.add_argument("--topics", type=int, default=1, help="Number of all-to-all topics in a dense map")
     args = parser.parse_args()
     if args.files < 0 or args.rounds < 1:
         parser.error("Use a positive round count and a nonnegative file count")
+    if args.restricted and not args.map:
+        parser.error("Use --restricted with --map")
+    if not 1 <= args.topics <= 50 or (args.topics != 1 and args.map != "dense"):
+        parser.error("Use 1 to 50 topics with --map dense")
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp) / "shop"
         path = Path(tmp) / "sample.sqlite"
         root.mkdir()
-        if args.files:
+        if args.map:
+            data = map_benchmark(
+                root,
+                path,
+                args.files,
+                args.rounds,
+                dense=args.map == "dense",
+                restricted=args.restricted,
+                topics=args.topics,
+            )
+        elif args.files:
             data = inventory(root, path, args.files, args.rounds)
         else:
             web.sample(root)

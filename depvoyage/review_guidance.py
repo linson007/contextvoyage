@@ -29,8 +29,10 @@ ACTIONS = {
     "selected_files_without_compiler": "Run a compiler-enabled build on the proposed revision.",
     "missing_owners": "Confirm reviewers for unowned components and update CODEOWNERS.",
     "working_tree_changed": "Refresh the workspace and rebuild this draft from the current files.",
+    "no_supported_source": "Choose a workspace with supported source files and review skipped extensions.",
     "unsupported_paths": "Review omitted Git paths manually, including configuration and generated code.",
     "baseline_unavailable": "Compare pinned Git revisions to recover the missing baseline.",
+    "unresolved_route_context": "Resolve conflicting or dynamic servlet prefixes and reindex both revisions.",
     "removed_contract": "Verify previous consumers against the base revision and check for a move.",
     "prior_evidence_truncated": "Inspect the base revision for additional callers.",
     "more_services": "Read the remaining impact pages using the same generation.",
@@ -40,6 +42,9 @@ ACTIONS = {
     "policy_limit": "Review fewer contracts at a time to see additional policy declarations.",
     "changes_truncated": "Split the selected paths and compare the remaining changes.",
     "check_sync_time": "Check the replica sync time and refresh the graph.",
+    "uncertain_branch_head": "Verify the current branch head at the provider, reconcile the hub and synchronize again.",
+    "repository_health_unknown": "Rebuild and publish file facts for the affected revisions.",
+    "missing_repositories": "Check the selected checkouts or synchronize missing publications before reviewing coverage.",
     "check_publications": "Compare published repository revisions with the expected revisions.",
 }
 

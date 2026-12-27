@@ -66,6 +66,16 @@ def team(root, path):
     return {"only": sorted(names), "team_hosts": hosts}
 
 
+def select_folders(scope, names):
+    """Adjust the local selection without rewriting a team's declared inventory."""
+    updated = dict(scope, only=sorted(names))
+    if "team_hosts" in scope:
+        # Existing team workspaces record the imported list in 'only'. Keep it
+        # separately as soon as the local choice can diverge.
+        updated.setdefault("team_expected", scope["only"])
+    return updated
+
+
 def choose(root, args, previous):
     saved = previous or {}
 
@@ -96,7 +106,7 @@ def choose(root, args, previous):
         if "only" in scope:
             if set(scope.get("team_hosts", {}).values()).intersection(names):
                 raise ValueError("Remove the checkout's host aliases before excluding it.")
-            scope["only"] = [n for n in scope["only"] if n not in names]
+            scope = select_folders(scope, (n for n in scope["only"] if n not in names))
         return scope
     if args.repos_only:
         return include({"repos_only": True})

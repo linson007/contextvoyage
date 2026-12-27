@@ -40,32 +40,33 @@ function checkoutList(id) {
           <button data-refresh="${id}" data-repo="${esc(path)}" aria-label="Reindex ${esc(path)}">Reindex</button> ${worktrees?.["."]?"":removeRepositoryButton(id, path)}</span>${worktreeRows(id, name, group)}</div>`;
     }).join("")}</div></details>`;
 }
+function savedWorkspace(id) {
+  const {index, bytes} = info.workspaces[id];
+  return `<div class="list"><div class="row">
+    <div><b>${esc(label(id))}</b><p>${esc(info.repos[id])}</p>
+    ${index ? `<small>Private index · ${esc(index)} · ${(bytes/1048576).toFixed(1)} MiB excluding journal</small>` : ""}
+    </div><div><button data-open="${esc(id)}">Open</button>
+      ${["files","compare","review","tools"].map(view=>`<button class="link" data-workspace="${esc(id)}" data-view="${view}">${esc(pages[view][0])}</button>`).join("")}
+      <button data-refresh="${esc(id)}">Reindex all</button></div>
+    </div>${workspaceActions(id)}${checkoutList(id)}
+    <details class="keep-index"><summary>Keep the private index on disk</summary><p>Remove the shortcut and keep the index for existing clients. You’ll need to manage the file separately.</p>
+      <button data-remove="${esc(id)}">Remove from list only</button></details></div>`;
+}
+
 function workspaces() {
+  const active = key in info.repos;
+  const others = Object.keys(info.repos).filter(id=>id!==key);
   return (
+    (active ? panel("Current workspace", `<div class="current-workspace">${savedWorkspace(key)}</div>`) : "") +
     panel(
       "Add a local workspace",
-      "<p>Enter a project folder or the parent of several checkouts for cross-repository analysis. Indexing stores searchable source and excerpts privately on this computer. Only add trusted folders.</p>" +
-        "<p>Each workspace starts with one team. Select Git checkouts only to discover new repositories on full refreshes. Choose repositories saves a fixed list.</p>" +
+      "<p>Choose a trusted project folder or a parent of several checkouts. Each workspace stores its own private, searchable index.</p>" +
+        "<p>Git checkouts only discovers new repositories on full refreshes. Choose repositories saves a fixed list.</p>" +
         form("add", prompt("path", "~/projects/my-service") +
           '<select name="scope" aria-label="Index scope"><option value="saved">Saved scope or all supported files</option><option value="git">Git checkouts only</option><option value="pick">Choose repositories</option></select>', "Add & index") +
         '<div id="pick-checkouts"></div>',
     ) +
-    panel(
-      "Your workspaces",
-      Object.entries(info.repos)
-        .map(
-          ([id, path]) =>
-            `<div class="list"><div class="row"><div><b>${esc(label(id))}</b> ${id === key ? badge("Current workspace", "good") : ""}<p>${esc(path)}</p>
-            ${info.workspaces[id].index ? `<small>Private index · ${esc(info.workspaces[id].index)} · ${(info.workspaces[id].bytes/1048576).toFixed(1)} MiB excluding journal</small>` : ""}
-            </div><div><button data-open="${id}">Open</button>
-              ${["files","compare","review","tools"].map(view=>`<button class="link" data-workspace="${id}" data-view="${view}">${esc(pages[view][0])}</button>`).join("")} <button data-refresh="${id}">Reindex all</button></div></div>
-              ${workspaceActions(id)}${checkoutList(id)}
-              <details class="keep-index"><summary>Keep the private index on disk</summary><p>Remove the shortcut and keep the index for existing clients. You’ll need to manage the file separately.</p>
-                <button data-remove="${id}">Remove from list only</button></details></div>`,
-        )
-        .join("") ||
-        "<p>Start with the commerce demo or add your first local folder above.</p>",
-    ) +
+    (others.length ? panel(active ? "Other workspaces" : "Your workspaces", others.map(savedWorkspace).join("")) : "") +
     panel(
       "Setup guide",
       "<p>For pipx, run <code>pipx inject depvoyage 'depvoyage[languages]'</code>. In a virtual environment use <code>python -m pip install 'depvoyage[languages]'</code>. Restart the dashboard and refresh.</p><p>1. Add a folder, then check Index health for parser errors.</p><p>2. Select a node on the graph to see the source of a connection.</p><p>3. Reindex after edits. The dashboard reads the latest saved index for each query.</p><p>For Java, Kotlin, JavaScript, TypeScript, Go and YAML, install the language extra. Stop the old dashboard first and run these commands in your project.</p><pre>uv tool install --force --python 3.13 'depvoyage[languages]'\ndepvoyage refresh\ndepvoyage web</pre>",
@@ -169,6 +170,7 @@ async function editRepositories(id, omit, token) {
         <strong>${esc(n)}</strong>${current.has(n)?badge("In workspace"):badge("Available","good")}</label>`).join("")}</div>` : "<p>No immediate Git checkouts found.</p>"}`}
     <div class="workspace-changes" role="status"></div>
     ${choices.excluded.length?`<p>Excluded directory names · ${esc(choices.excluded.join(", "))}. Use depvoyage init to change exclusions.</p>`:""}
+    ${choices.excluded_checkouts.length?`<p>Git checkouts blocked by those exclusions · ${esc(choices.excluded_checkouts.join(", "))}. To select one, first revise the recursive rules with <code>depvoyage init --exclude</code>.</p>`:""}
     ${preserved.length?`<p>Other folders and root files kept in scope · ${esc(preserved.join(", "))}</p>`:""}
     <p>Reindexing saves a fixed selection, updates searchable source and rebuilds connections. Your Git files stay on disk.</p>
     <div class="workspace-preview"></div>`,
@@ -196,11 +198,13 @@ async function editRepositories(id, omit, token) {
     const added=[...chosen].filter(n=>!current.has(n));
     const removed=[...checked.filter(n=>!chosen.has(n)),...missing];
     const dropped=dropHosts();
+    const absent=(choices.expected || []).filter(name=>!chosen.has(name));
     changes.innerHTML=`<strong>${chosen.size} selected</strong>
       ${added.length ? `<p>Added · ${esc(added.join(", "))}</p>` : ""}
       ${removed.length ? `<p>Removed from the index · ${esc(removed.join(", "))}</p>` : ""}
       ${dropped.length ? `<p>Host aliases removed from this index · ${esc(dropped.join(", "))}. Your team configuration file stays unchanged.</p>` : ""}
       ${missing.length ? `<p>Missing checkouts · ${esc(missing.join(", "))}</p>` : ""}
+      ${absent.length ? `<p>Outside this index but listed in your team configuration · ${esc(absent.join(", "))}</p>` : ""}
       ${!chosen.size && choices.existing ? "<p>No Git checkouts will remain. You can add repositories again later.</p>" : ""}`;
     submit.disabled=!(added.length || removed.length) || (!chosen.size && !choices.existing) ||
       Boolean(sibling && (chosen.size<2 || !chosen.has(sibling)));

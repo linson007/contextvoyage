@@ -4,7 +4,8 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from itertools import islice
 
-from depvoyage import context
+from depvoyage import context, contracts as openapi
+from depvoyage.evidence import quality
 from depvoyage.services import Catalog
 from depvoyage.test_selection import CODE, cochanges, is_support, is_test, java_tests
 
@@ -184,6 +185,7 @@ def workspace_report(db, section="health", query=None, offset=0, limit=20):
 # Join the declared contract to its consumers. Keep direction independent of
 # whether the contract is stored on the source or target side of a graph edge.
 PROVIDERS = {
+    "defines_operation",
     "http_handler",
     "spring_handler",
     "grpc_handler",
@@ -199,6 +201,7 @@ PROVIDERS = {
     "defined_in",
 }
 CONSUMERS = {
+    "ts_http",
     "http_client",
     "feign_calls",
     "webclient_calls",
@@ -215,6 +218,8 @@ CONSUMERS = {
 
 def endpoints(db, catalog, group=None, evidence=None):
     providers, consumers = defaultdict(dict), defaultdict(dict)
+    operations = defaultdict(set)
+    seen = set()
     roles = sorted(PROVIDERS | CONSUMERS)
     marks = ",".join("?" * len(roles))
     for path, src, rel, dst, line in db.execute(
@@ -226,10 +231,16 @@ def endpoints(db, catalog, group=None, evidence=None):
         # declaration as a local endpoint if its service matches the source.
         if rel.startswith("declared_") and src != "service:" + catalog.service(path):
             continue
+        # ts_http points at a qualified method + URL. In an OpenAPI declaration
+        # that same node is the *source*, not the operationId on the other end.
+        if rel == "defines_operation" and not (
+            src.startswith("http:") and dst.startswith(openapi.operation(path, ""))
+        ):
+            continue
         owner = group(path) if group else catalog.root(path)
         if rel in CONSUMERS:
             contract = dst
-            consumers[dst][owner] = catalog.service(path)
+            consumers[dst][owner] = catalog.root(path)
         else:
             contract = (
                 dst
@@ -244,11 +255,44 @@ def endpoints(db, catalog, group=None, evidence=None):
                 )
                 else src
             )
-            providers[contract][owner] = catalog.service(path)
+            providers[contract][owner] = catalog.root(path)
 
         if evidence is not None:
-            evidence.setdefault((owner, contract), []).append(dict(path=path, line=line, relation=rel))
+            key = owner, contract
+            if rel == "defines_operation":
+                operations[key].add(dst)
+            site = key, path, line, rel
+            if site not in seen:
+                seen.add(site)
+                evidence.setdefault(key, []).append(dict(path=path, line=line, relation=rel))
+    if operations:
+        handlers = openapi.implementations(db)
+        for key, names in operations.items():
+            # Repeated declarations and call sites must not multiply the link.
+            sites = evidence[key]
+            choices = {site for name in names for site in handlers.get(name, ())}
+            if len(names) == 1 and len(choices) == 1:
+                path, line, _ = choices.pop()
+                sites.append(dict(path=path, line=line, relation="implemented_by"))
+            elif len(choices) > 1 or len(names) > 1:
+                for site in sites:
+                    if site["relation"] == "defines_operation":
+                        site["ambiguous_implementation"] = True
     return providers, consumers
+
+
+def provider_count(contract, providers, sites):
+    """Count distinct visible services or competing handlers within one service."""
+    count = len(set(providers.values()))
+    if contract.startswith("service-http:"):
+        handlers = {
+            (s["path"], s["line"])
+            for endpoint in providers
+            for s in sites[endpoint, contract]
+            if s["relation"] in PROVIDERS
+        }
+        return max(count, len(handlers))
+    return count
 
 
 def code_links(db, paths):
@@ -327,6 +371,8 @@ def architecture(db, section, query, offset, limit, *, expanded=False):
         item["files"] += 1
         item["tests"] += int(is_test(path, annotated))
 
+    counts = {}
+
     def link(a, b, contract, path=None, line=1):
         if a != b and a in units and b in units:
             units[a]["dependencies"].setdefault(b, contract)
@@ -336,11 +382,17 @@ def architecture(db, section, query, offset, limit, *, expanded=False):
                 if path:
                     details.setdefault(contract, [dict(path=path, line=line, relation="code reference")])
                 else:
-                    details[contract] = evidence[a, contract] + evidence[b, contract]
+                    details[contract] = [s for s in evidence[a, contract] if s["relation"] in CONSUMERS] + [
+                        s
+                        for s in evidence[b, contract]
+                        if s["relation"] in PROVIDERS or s["relation"] == "implemented_by"
+                    ]
 
     if not folders or expanded:
         providers, consumers = endpoints(db, catalog, unit, evidence if expanded else None)
         for contract in sorted(providers.keys() & consumers.keys()):
+            if expanded:
+                counts[contract] = provider_count(contract, providers[contract], evidence)
             for a in consumers[contract]:
                 for b in providers[contract]:
                     link(a, b, contract)
@@ -383,7 +435,13 @@ def architecture(db, section, query, offset, limit, *, expanded=False):
             result["mutual"] = a in links[b]
         if expanded:
             result["links"] = [
-                dict(contract=c, evidence=[dict(e, digest=paths[e["path"]]) for e in sites])
+                dict(
+                    contract=c,
+                    provider_candidates=counts.get(c, 1),
+                    evidence=[
+                        dict(e, digest=paths[e["path"]], quality=quality(e["relation"], c)) for e in sites
+                    ],
+                )
                 for c, sites in sorted(details[a][b].items())
             ]
         return result
@@ -420,6 +478,7 @@ def architecture(db, section, query, offset, limit, *, expanded=False):
         item["dependencies"] = [neighbor(key, k, k) for k in sorted(item["dependencies"])[:cap]]
         item["dependents"] = [neighbor(k, key, k) for k in sorted(item["dependents"])[:cap]]
     result.update(
+        api_evidence=openapi.coverage(db, paths),
         clusters=clusters,
         level="file" if by_file else "folder" if folders else "service",
         links=sum(i["outgoing"] for i in units.values()),

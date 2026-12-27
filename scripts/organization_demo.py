@@ -3,32 +3,20 @@
 import argparse
 import json
 import os
-import subprocess
 from pathlib import Path
 
-from depvoyage.web import sample
+from depvoyage.onboarding import create_sample
 
 
 def create(home):
     home = home.resolve(strict=True)
     root = home / "shop"
-    root.mkdir(mode=0o700)
-    sample(root)
+    repositories = ("orders", "shipping", "warehouse")
+    create_sample(root, repositories)
     projects = {}
     teams = {}
-    env = {
-        "PATH": os.environ["PATH"],
-        "HOME": str(home),
-        "GIT_CONFIG_NOSYSTEM": "1",
-        "GIT_CONFIG_GLOBAL": os.devnull,
-        "GIT_AUTHOR_DATE": "1700000000 +0000",
-        "GIT_COMMITTER_DATE": "1700000000 +0000",
-    }
-    for name in ("orders", "shipping", "warehouse"):
+    for name in repositories:
         repo = root / name
-        git = ["git", "-C", str(repo), "-c", "user.name=Commerce", "-c", "user.email=demo@example.org"]
-        for args in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-qm", "Commerce example"]):
-            subprocess.run(git + args, env=env, check=True)
         projects[name] = repo.as_uri()
         teams["shop/" + name] = name.title()
     catalog = home / "catalog.json"

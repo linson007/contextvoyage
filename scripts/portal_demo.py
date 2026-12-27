@@ -3,7 +3,9 @@
 import asyncio
 import base64
 import json
+import sqlite3
 import sys
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -35,6 +37,10 @@ if __name__ == "__main__":
     with TemporaryDirectory() as tmp:
         app, sign, plan = application(Path(tmp))
         app.organization = Path(tmp) / "org.sqlite"
+        with closing(sqlite3.connect(app.paths[0])) as db, db:
+            db.execute(
+                "INSERT INTO files VALUES(?,?,?)", ("partners/invalid.py", "c" * 64, "SyntaxError at line 1")
+            )
         directory(app.organization, plan)
         tokens = {name: sign(name) for name in ("orders", "shipping", "lead")}
         tokens["admin"] = sign("lead", READ + " depvoyage:admin")

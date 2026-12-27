@@ -34,7 +34,7 @@ def check(request: Callable, api: str, slug: str, token: str, report: dict[str, 
         head_sha=sha,
         status="completed",
         conclusion=outcome,
-        output=dict(title="Dependency review", summary=ci_report.summary(report)),
+        output=dict(title=ci_report.outcome(report), summary=ci_report.summary(report)),
     )
     request(api, "POST", f"/repos/{slug}/check-runs", body, headers)
 

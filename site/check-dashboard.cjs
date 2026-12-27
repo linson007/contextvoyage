@@ -74,6 +74,8 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.waitForSelector(".canvas");
     assert.equal(new URL(page.url()).hash, "");
     await page.selectOption("#project", "demo");
+    await click("#firstReview summary");
+    assert.match(await page.innerText("#firstReview"), /shipping\/listener.py:1/);
     await click("#guide");
     await page.getByText("Suggested questions").waitFor();
     async function captureDashboard(output, height) {
@@ -383,6 +385,16 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await results.getByRole("button", {name:"Edit proposal"}).click();
     assert.equal(await requirement.evaluate(el => el === document.activeElement), true);
 
+    await requirement.fill("Can a paid order be partially cancelled?");
+    await proposalForm.getByRole("button", {name:"Analyze proposal"}).click();
+    await results.getByText(/These matches are suggestions/).waitFor();
+    const capability = proposalForm.getByLabel("Capability (optional)");
+    await capability.fill("capability:partial order cancellation");
+    await proposalForm.getByRole("button", {name:"Analyze proposal"}).click();
+    await results.getByText("Blocked", {exact:true}).last().waitFor();
+    await results.getByText(/No matching rule/).waitFor();
+    await capability.fill("");
+    await requirement.fill("Allow partial order cancellation");
     const removal = proposalForm.getByLabel("Proposed removal (optional)");
     await removal.fill("topic:order.cancelled");
     await proposalForm.getByRole("button", {name:"Analyze proposal"}).click();
@@ -822,6 +834,113 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.waitForSelector(".canvas");
     await page.setViewportSize({ width: 390, height: 840 });
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    // Real Git change, saved baseline and offline Markdown must name both former subscribers.
+    const store = path.join(home, "commerce-review");
+    execFileSync(python, ["-m", "depvoyage", "sample", store], {cwd:root});
+    await route("repos");
+    await page.fill("#add input", store);
+    await click("#add button");
+    await page.waitForSelector("[data-refresh]:enabled");
+    await route("home");
+    await page.locator(".workspace-coverage").getByText("Selected repositories (4)").waitFor();
+    assert.match(await page.innerText(".workspace-coverage"), /Wider coverage unknown/);
+    await route("review");
+    await click("#review-policy summary");
+    await page.fill("#review-capability","capability:partial order cancellation");
+    await page.fill("#review-conditions","paid, before_dispatch");
+    await buildDraft();
+    await page.getByText(/Enter a business requirement to check/).waitFor();
+    await page.fill("#review-requirement","Can a paid order be partially cancelled?");
+    await click("#review-extra-paths summary");
+    await page.fill("#review-paths","orders/api.py");
+    await page.selectOption("#review-mode","before");
+    await buildDraft();
+    await page.locator(".proposal-review").getByText(/Partner policy · blocked/).waitFor();
+    await page.locator(".proposal-review").getByText(/No matching rule/).waitFor();
+    await click(".proposal-review summary");
+    await page.locator(".proposal-review").getByText(/Fictional warehouse policy 42/).waitFor();
+    assert.match(await page.inputValue("#markdown"), /Fictional warehouse policy 42/);
+    await page.fill("#review-conditions","paid");
+    await page.locator("#previousReview").getByText(/selection changed/).waitFor();
+    await page.selectOption("#review-mode","");
+    await buildDraft();
+    await page.locator(".proposal-review").getByText(/Missing conditions/).waitFor();
+    await click(".proposal-review summary");
+    await click(".proposal-review [data-file]");
+    await page.locator(".file-review mark").getByText(/Fictional warehouse policy 42/).waitFor();
+    await click("#close");
+    await route("home");
+    const publisher = path.join(store,"orders/api.py");
+    fs.writeFileSync(publisher, fs.readFileSync(publisher,"utf8").split("    await")[0] + "    pass\n");
+    await route("review");
+    await page.locator('#review-git-files input[value="orders/api.py"]').check();
+    await page.selectOption("#review-mode","compare");
+    await buildDraft();
+    const countLine = "2 previous consumers · 0 current consumers";
+    async function checkDraft() {
+      await page.locator(".consumer-counts strong").getByText(countLine,{exact:true}).waitFor();
+      assert.equal(await page.locator(".consumer-row").count(),2);
+      assert.match(await page.innerText("#team-review-output .workspace-coverage"), /orders, partners, shipping, warehouse/);
+      const text = await page.innerText("#team-review-output");
+      const output = (await download("#saveReview")).toString();
+      for (const item of [countLine, "shipping/listener.py:1", "warehouse/release.py:1", "shop/shipping",
+        "shop/warehouse", "orders/tests/test_cancel.py", "Policy not checked"]) {
+        assert(text.includes(item), item);
+        assert(output.includes(item), item);
+      }
+      assert.doesNotMatch(text, /No other services found/);
+      await click("#openReviewDraft");
+      await click("#keep-draft");
+      await page.locator("#save-state").getByText("Saved in this browser.").waitFor();
+    }
+    await checkDraft();
+    await click('.consumer-row [data-file="shipping/listener.py"]');
+    await page.locator(".file-review mark").getByText(/@broker.subscriber/).waitFor();
+    await click("#close");
+    await page.selectOption("#review-mode","");
+    await buildDraft();
+    await click("#refresh-review");
+    await page.locator(".consumer-counts strong").getByText(countLine,{exact:true}).waitFor();
+    await checkDraft();
+    await click("#history > summary");
+    await click("#diff-history");
+    await page.locator("#history-diff").getByText(/Consumer counts · 0 added · 0 removed/).waitFor();
+    assert.match(await page.textContent("#history-diff"), /shop\/warehouse/);
+    await click("#history > summary");
+    await click("#team-markdown > summary");
+    for (const width of [1350, 390]) {
+      await page.setViewportSize({width,height:width===1350 ? 1090 : 890});
+      await page.locator("#team-review-output").evaluate(el=>el.scrollIntoView());
+      assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+      if (width===1350) {
+        const bottom=await page.locator(".consumer-row").last().evaluate(el=>el.getBoundingClientRect().bottom);
+        assert(bottom<=page.viewportSize().height, "Show both former subscribers in the review screenshot");
+      }
+      if (process.env.CONSUMER_PREVIEW) await page.screenshot({path:
+        width===1350 ? process.env.CONSUMER_PREVIEW : path.join(os.tmpdir(),"depvoyage-consumers-mobile.png")});
+    }
+    await click("#history > summary");
+    await click("#history > details:first-of-type > summary");
+    await click("[data-restore-review='0']");
+    assert((await download("#saveReview")).toString().includes(countLine));
+    // A configured inventory must survive a local deletion without changing the team file.
+    const inventory = path.join(home, "commerce-team.json");
+    const declared = {repositories:["orders","shipping","warehouse"],hosts:{"shipping.example":"shipping"}};
+    fs.writeFileSync(inventory,JSON.stringify(declared));
+    execFileSync(python, ["-m","depvoyage","init",store,"--team-config",inventory,"--home",home,
+      "--yes","--client","none","--parsers","skip"],{cwd:root});
+    await route("repos");
+    await click(".current-workspace [data-omit=shipping]");
+    const scopeEditor = page.locator("#workspace-editor");
+    await scopeEditor.getByText(/Outside this index but listed in your team configuration · shipping/).waitFor();
+    await scopeEditor.getByText(/Host aliases removed from this index · shipping.example/).waitFor();
+    await scopeEditor.getByRole("button",{name:"Remove & reindex"}).click();
+    await page.locator("#jobs .job").waitFor({state:"detached"});
+    await page.locator(".current-workspace [data-omit=shipping]").waitFor({state:"detached"});
+    await route("home");
+    await page.locator(".workspace-coverage").getByText(/Configured checkouts outside this index · shipping/).waitFor();
+    assert.deepEqual(JSON.parse(fs.readFileSync(inventory,"utf8")),declared);
+    assert(fs.existsSync(path.join(store,"shipping","listener.py")));
     // One Spring checkout. Name discovery works even in CI without optional grammars.
     await route("repos");
     const spring = path.join(home, "spring-shop");
@@ -833,7 +952,8 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     fs.writeFileSync(path.join(java, "TestConfig.java"), "class TestConfig {}");
     await page.fill("#add input", spring);
     await click("#add button");
-    await page.waitForSelector("[data-refresh]");
+    await page.locator("#project option:checked").filter({hasText:"spring-shop"}).waitFor({state:"attached"});
+    await page.waitForSelector("[data-refresh]:enabled");
     await route("traces");
     await page.getByRole("heading", {name: "No request traces in this workspace"}).waitFor();
     await page.getByText(/add normalized .incident.jsonl telemetry/).waitFor();
@@ -853,6 +973,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     }
     assert(await page.evaluate(() => document.querySelector("dialog").scrollWidth <= document.querySelector("dialog").clientWidth));
     assert.deepEqual(errors, []);
+    await require("./check-compiled.cjs")(browser);
     await require("./check-organization.cjs")(browser);
     console.log("Dashboard browser checks passed");
   } finally {

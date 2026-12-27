@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import NamedTuple
 
-from depvoyage import gateway, hub
+from depvoyage import analysis_health, change_evidence, gateway, hub
 
 TEAM = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
 ACTOR = re.compile(r"[0-9a-f]{64}")
@@ -92,6 +92,8 @@ def label(value):
 
 def identifier(value, pattern=TEAM):
     if not isinstance(value, str) or len(value) > 128 or not pattern.fullmatch(value):
+        if pattern is ACTOR:
+            raise ValueError("Use a verified gateway caller_id with 64 lowercase hexadecimal characters")
         raise ValueError("Invalid identifier")
     return value
 
@@ -368,11 +370,14 @@ def bind(db, records):
             grants.setdefault(p.partition("/")[0], []).append(p)
     rows = []
     catalog = records.entries if isinstance(records, Ownership) else repositories(records)
+    registered = []
     for name, record in catalog.items():
         prefix = name + "/"
         prefixes = grants.get(name, []) if grants is not None else None
         if prefixes == []:
             continue
+        if prefixes is None or prefix in prefixes:
+            registered.append((name,))
         owners = ([record["primary"]] if record["primary"] else []) + record["contributors"]
         if owners:
             rows.append((name, json.dumps(["team:" + o for o in owners])))
@@ -383,7 +388,10 @@ def bind(db, records):
     db.execute("CREATE TEMP TABLE IF NOT EXISTS org_owners(path TEXT PRIMARY KEY, owners TEXT)")
     db.execute("DELETE FROM org_owners")
     db.executemany("INSERT INTO org_owners VALUES(?,?)", rows)
-    digest = hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+    db.execute("CREATE TEMP TABLE IF NOT EXISTS org_registered(name TEXT PRIMARY KEY)")
+    db.execute("DELETE FROM org_registered")
+    db.executemany("INSERT INTO org_registered VALUES(?)", registered)
+    digest = hashlib.sha256(json.dumps([sorted(rows), sorted(registered)]).encode()).hexdigest()
     db.execute("CREATE TEMP TABLE IF NOT EXISTS org_snapshot(digest TEXT)")
     db.execute("DELETE FROM org_snapshot")
     db.execute("INSERT INTO org_snapshot VALUES(?)", (digest,))
@@ -426,6 +434,17 @@ def inventory(db, graph_db=None, *, visible=None, admin=True, managed=(), provid
     }
     if graph_db is not None:
         verify_graph(db, graph_db)
+        if change_evidence.restricted(graph_db):
+            full = {
+                p.rstrip("/")
+                for (p,) in graph_db.execute("SELECT prefix FROM permitted")
+                if p.count("/") == 1
+            }
+            visible = full if visible is None else set(visible) & full
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='worker_analysis'").fetchone():
+        for name, revision, files, errors in db.execute("SELECT * FROM worker_analysis"):
+            if name in jobs and jobs[name]["revision"] == revision and (visible is None or name in visible):
+                jobs[name]["analysis"] = analysis_health.worker(revision, files, errors)
     snapshot = freshness(graph_db) if graph_db is not None else {}
     indexed = {r["name"]: r for r in snapshot.pop("repositories", [])}
     now = int(time.time())
@@ -470,7 +489,12 @@ def inventory(db, graph_db=None, *, visible=None, admin=True, managed=(), provid
             enabled=entry.get("enabled", True),
             status=status,
             revision=actual.get("revision"),
+            analysis=analysis_health.resolve(
+                actual.get("revision"), actual.get("analysis"), (job or {}).get("analysis")
+            ),
             target=target,
+            uncertain=actual.get("uncertain", False),
+            heads=actual.get("heads", []),
             checked=checked,
             job=job,
             operate=admin or assigned in managed,
@@ -496,6 +520,8 @@ def inventory(db, graph_db=None, *, visible=None, admin=True, managed=(), provid
             registered=sum(r["registered"] for r in rows),
             unregistered=sum(not r["registered"] for r in rows),
             indexed=sum(r["registered"] and bool(r["revision"]) for r in rows),
+            degraded=sum(r["analysis"]["status"] == "degraded" for r in rows),
+            unknown=sum(bool(r["revision"]) and r["analysis"]["status"] == "unknown" for r in rows),
             stale=sum(r["status"] in ("stale", "rejected", "pending") for r in rows),
             unassigned=sum(not r["primary"] for r in rows),
             failed=sum(bool(r["job"] and r["job"]["phase"] == "failed") for r in rows),

@@ -102,3 +102,33 @@ def openapi(path, source):
                 ):
                     http = f"http:{verb.upper()} {base.rstrip('/')}{template}"
                     yield http, "defines_operation", target, key.start_mark.line + 1 if key else line
+
+
+def implementations(db):
+    """Collect only visible, checkout-qualified implementation candidates."""
+    candidates = {}
+    for path, node, target, line in db.execute(
+        "SELECT path,src,dst,line FROM edges WHERE rel='implemented_by' AND path NOT GLOB '@*'"
+    ):
+        # The Java extractor uses operation() too. Do not trust an unqualified
+        # method name, or a publication claiming another checkout's handler.
+        if node.startswith(operation(path, "")) and target.startswith(f"java:{path}."):
+            candidates.setdefault(node, set()).add((path, line, target))
+    return candidates
+
+
+def coverage(db, paths):
+    """Describe available TypeScript evidence without inferring missing providers."""
+    if not any(path.endswith(".ts") and not path.endswith(".d.ts") for path in paths):
+        return ""
+    settings = dict(
+        db.execute("SELECT key,value FROM metadata WHERE key IN ('mode','typescript_diagnostics')")
+    )
+    if settings.get("mode") == "hub":
+        return (
+            "Only published TypeScript calls are visible. Compiler coverage is unknown. "
+            "A specification can link without a visible handler."
+        )
+    if settings.get("typescript_diagnostics") != "enabled":
+        return "TypeScript compiler off. Index with --typescript to resolve supported OpenAPI consumers."
+    return "TypeScript compiler enabled. OpenAPI matches require the HTTP method and full URL."

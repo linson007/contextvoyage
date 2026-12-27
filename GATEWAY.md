@@ -12,11 +12,21 @@ To require both a trusted Unix account and a signed access token, see [federated
 
 After changing [service mappings](architecture/ENTERPRISE.md#name-your-services), test both full and restricted queries. A TypeScript endpoint-table link requires access to its builder and platform mapping. Registry defaults describe services and do not grant access. Keep Java source groups within one top-level folder.
 
+## Keep a review on one snapshot
+
+For a signed hub, check [branch expectations and reconciliation](architecture/OPERATIONS.md#reconcile-a-branch-head) independently of deployment and release pins. A stale or uncertain head can hide a consumer. `index_status` lists visible `uncertain_repositories`. Reviewers should restart after synchronization.
+
+Pass the first response's `snapshot_info.generation` as `expected_generation` on every subsequent page. Equivalent synchronized readers can serve one review when their publication digests, environment, source setting, assignments, freshness, analysis version and grants agree. A host-local last-refresh time can differ. Rejected publications and missing deployed facts can retain different last-good data. Those snapshots cannot establish cross-host equivalence. Restart from page one if a continuation is rejected.
+
+During a rolling upgrade use request affinity or a single query endpoint. Keep directory mode on one query replica. Rebuild and compare grants and page results on every host before balancing traffic. [Read the upgrade and rollback procedure](architecture/READINESS.md#upgrade-and-rollback).
+
 ## Serve a team directory
 
 For the [Enterprise directory](architecture/ORGANIZATION.md#control-access-and-delegated-administration), add `--organization /state/private/organization.sqlite` to the gateway command. The HTTPS gateway serves `/organization` and its same-origin API separately from `/review`. Forward both the page and its subpaths through the existing TLS proxy. Use a single authoritative directory. Keep the loopback operator dashboard private.
 
 For directory reads, grant `dependency_map`, `depvoyage:read` and at least one whole repository. Allow `file_at` and `impact_summary` separately for citation and impact controls. Partial grants still scope MCP reads to folders. Scoped maps only connect visible endpoints. Remote administrators also need `depvoyage:admin`, their registered caller ID and complete directory repository grants. Team owners with `depvoyage:manage` can queue or cancel managed jobs on their primary repositories. Neither role authorizes release decisions.
+
+Read **indexed**, **missing** and **stale** as revision coverage. **Degraded** means the applied revision has a visible parse failure. **Analysis unknown** means the host lacks the file facts to answer. See [analysis health and repair](architecture/ORGANIZATION.md#separate-applied-revisions-from-analysis-health). The directory, map and portal filter before counting. A source-free publication may carry path and parser metadata. Source access still requires permitted retained source.
 
 Both gateways reload assignments on each request. Team access enforcement intersects explicit repository access and membership with existing grants. Enable federation first. A UID alone supplies no team identity. Empty access lists deny the repository in this mode. Verify a reader, team operator and revoked identity across MCP, directory and review before rollout. Local commands with direct database access run as the trusted operator.
 

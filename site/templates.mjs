@@ -9,29 +9,29 @@ const branch = icon(
 const cube = icon('<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>');
 const wave = icon('<path d="M2 12h4l4-9 4 18 4-9h4"/>');
 const network = `<section class="network" aria-label="Interactive order cancellation example">
-  <div class="panelbar"><strong>Order cancellation</strong><span>Select a node</span></div>
+  <div class="panelbar"><strong>Before the event is removed</strong><span>Select a node</span></div>
   <div class="map">
     <svg class="routes" viewBox="0 0 500 280" preserveAspectRatio="none" aria-hidden="true">
       <path d="M250 54V115M250 145V169Q250 184 235 184H145Q130 184 130 199V230M250 169Q250 184 265 184H355Q370 184 370 199V230"/>
       <path class="route-flow" d="M250 54V115M250 145V169Q250 184 235 184H145Q130 184 130 199V230M250 169Q250 184 265 184H355Q370 184 370 199V230"/>
       <circle cx="250" cy="177" r="4"/>
     </svg>
-    <button class="stepnode api" data-caption="The order API publishes a cancellation event. Two subscribers act on it." aria-pressed="false">${cube} Orders API</button>
-    <button class="stepnode event" data-caption="Both subscribers receive order.cancelled. A partial quantity changes what each must handle." aria-pressed="false">${wave} order.cancelled</button>
-    <button class="stepnode wms" data-caption="The declared warehouse policy allows only whole reservations. A partial release needs a policy change." aria-pressed="true">${cube} Warehouse</button>
-    <button class="stepnode carrier" data-caption="Shipping calls the carrier. No matching declaration confirms support for partial cancellations." aria-pressed="false">${cube} Shipping</button>
-    <span class="state blocked">Policy constraint</span><span class="state unknown">Open question</span>
+    <button class="stepnode api" data-caption="Orders publishes order.cancelled at orders/api.py:3. Check both subscribers before removing that line." aria-pressed="false">${cube} Orders API</button>
+    <button class="stepnode event" data-caption="Two subscribers depend on order.cancelled. Confirm how each team will learn about cancellations after the change." aria-pressed="false">${wave} order.cancelled</button>
+    <button class="stepnode wms" data-caption="Warehouse owns warehouse/release.py:1. Ask @shop/warehouse to verify the replacement before removing the event." aria-pressed="true">${cube} Warehouse</button>
+    <button class="stepnode carrier" data-caption="Shipping owns shipping/listener.py:1. Ask @shop/shipping to verify that shipment cancellations still reach the carrier." aria-pressed="false">${cube} Shipping</button>
+    <span class="state blocked">Subscriber</span><span class="state unknown">Subscriber</span>
   </div>
-  <div class="caption" aria-live="polite">The declared warehouse policy allows only whole reservations. A partial release needs a policy change.</div>
+  <div class="caption" aria-live="polite">Warehouse owns warehouse/release.py:1. Ask @shop/warehouse to verify the replacement before removing the event.</div>
 </section>`;
 
 export function home({ esc }, toolCount, latest, comparison) {
   return `<main id="main">
   <div class="hero wrap">
     <div class="pitch">
-      <h1>See what your code change <em>could break.</em></h1>
-      <p>DepVoyage traces changes across repositories to affected callers, services and tests. Review the evidence in a local dashboard or bring it into your coding agent through MCP.</p>
-      <div class="actions"><a class="cta" href="#setup">Get started ${arrow}</a><a class="secondary" href="dashboard.html">Try the live demo ${arrow}</a></div>
+      <h1>Find the teams affected by an <em>API or event change.</em></h1>
+      <p>Follow a change across repositories. See current and former callers, open the source line and find the reviewer to contact.</p>
+      <div class="actions"><a class="cta" href="dashboard.html?view=review">Try the Commerce review ${arrow}</a><a class="secondary" href="docs.html#review-two-repositories">Set up two repositories ${arrow}</a></div>
     </div>
     ${network}
   </div>
@@ -62,15 +62,17 @@ export function home({ esc }, toolCount, latest, comparison) {
   <section class="wrap quick" id="dashboard" aria-labelledby="dashboard-title">
     <div>
       <h2 id="dashboard-title">Try it with sample code</h2>
-      <p>Follow an order cancellation in the read-only Commerce demo. Start with the repository map, then switch to Enterprise to see who owns each service and how teams coordinate a release.</p>
+      <p>Remove the publisher in a read-only Commerce example. See why two former subscribers still need a review and how a parse error can hide a dependency.</p>
+      <p>Use the source links to choose reviewers. Run independent contract tests to check actual API responses and event payloads.</p>
       <a href="docs.html#open-the-local-dashboard">Open the dashboard on your code ${arrow}</a>
     </div>
     <div id="review">
+      <a href="dashboard.html?view=review">${branch}<span>Review an event removal<small>Check former consumers, file reviewers and a suggested test</small></span>${arrow}</a>
       <a href="dashboard.html?view=map">${branch}<span>Trace repository dependencies<small>Follow an event from Orders to its consumers</small></span>${arrow}</a>
       <a href="dashboard.html?view=files">${cube}<span>Review a file<small>Find callers and tests for orders/api.py</small></span>${arrow}</a>
       <a href="dashboard.html?view=api">${branch}<span>Browse APIs and events<small>Find handlers, outbound calls and topic subscribers</small></span>${arrow}</a>
       <a href="dashboard.html?view=connections">${branch}<span>Compare service connections<small>Expand the API call and event between Orders and Shipping</small></span>${arrow}</a>
-      <a href="dashboard.html?view=impact">${branch}<span>Check a proposed change<small>Can a paid order be partially cancelled?</small></span>${arrow}</a>
+      <a href="dashboard.html?view=impact">${branch}<span>Check a proposed change<small>Allow partial order cancellation · paid, before dispatch</small></span>${arrow}</a>
       <a href="dashboard.html?view=traces">${wave}<span>Investigate a failed request<small>Review the evidence for a warehouse timeout</small></span>${arrow}</a>
     </div>
   </section>
@@ -91,7 +93,7 @@ export function home({ esc }, toolCount, latest, comparison) {
       </div>
       <div>
         <h3>Enterprise</h3>
-        <p>Onboard teams, assign repositories and track indexing. Trace dependencies across teams and verify release evidence.</p>
+        <p>Run a supervised pilot on your infrastructure. Onboard teams, assign repositories, track indexing and inspect release evidence together.</p>
         <a href="organization.html">Onboard teams and repositories ${arrow}</a>
         <a href="enterprise-dashboard.html?view=directory">Explore team ownership ${arrow}</a>
         <a href="enterprise-dashboard.html?view=map">Trace cross-team dependencies ${arrow}</a>
@@ -118,7 +120,7 @@ export function home({ esc }, toolCount, latest, comparison) {
             ([mode, r]) => `<div data-mode="${mode}" ${mode === "combined" ? "" : "hidden"}>
           <span class="eyebrow">Partial cancellation plan</span>
           <h3>Blocked by warehouse policy</h3>
-          <p>The WMS only accepts whole reservations. Ask Warehouse integrations to review partial releases.</p>
+          <p>For <code>partial order cancellation</code> with <code>paid</code> and <code>before_dispatch</code>, Warehouse integrations requires a whole reservation. Check the carrier separately.</p>
           <dl>${[
             ["Files", r.files],
             ["Relationships", r.relationships],
@@ -166,7 +168,7 @@ export function layout({ catalog, repo, rev, sourceRef, esc, groups, siteUrl }, 
     '<a class="brand" href="index.html"><img src="mark.svg" width="33" height="33" alt="">DepVoyage</a>';
   const title = esc(page
     ? page.title === "DepVoyage" ? page.title : page.title + " · DepVoyage"
-    : "DepVoyage · Know what breaks before you build");
+    : "DepVoyage · Find the teams affected by an API or event change");
   const nav = groups
     .map(
       (name) =>
@@ -182,7 +184,7 @@ export function layout({ catalog, repo, rev, sourceRef, esc, groups, siteUrl }, 
     : ""}`);
   const description = esc(page
     ? page.description ?? page.label + " · DepVoyage documentation for developers and coding agents."
-    : "Trace changes across repositories to affected callers, services and tests with the DepVoyage dashboard or your coding agent through MCP.");
+    : "Find the teams affected by an API or event change. Review current and former consumers with source citations in the local dashboard or through MCP.");
   const canonical = siteUrl + (page?.url ?? "");
   return `<!doctype html>
 <html lang="en"><head>

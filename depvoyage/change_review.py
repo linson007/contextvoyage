@@ -10,27 +10,38 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import evidence, review_service
+from depvoyage import evidence, review_service, route_changes
 
 
-def review_change(db, paths=None, requirement=None, conditions=(), remove=None, analysis_mode=None):
+def proposal(db, requirement, conditions=(), capability=None, remove=None):
+    from depvoyage import graph
+
+    if not requirement:
+        if conditions or capability or remove:
+            raise ValueError(
+                "Provide a business requirement for conditions, a capability or a proposed removal."
+            )
+        return None
+    return graph.run(
+        db,
+        "plan_business_change",
+        requirement=requirement,
+        conditions=list(conditions) if isinstance(conditions, tuple) else conditions,
+        mode="native",
+        **({"capability": capability} if capability is not None else {}),
+        **({"remove": remove} if remove is not None else {}),
+    )
+
+
+def review_change(
+    db, paths=None, requirement=None, conditions=(), remove=None, analysis_mode=None, capability=None
+):
     """Use only the caller's visible snapshot. The agent cannot select a checkout or revision."""
     from depvoyage import change_report, graph
 
-    if (conditions or remove) and not requirement:
-        raise ValueError("Provide a business requirement for conditions or a proposed removal.")
     if paths == [] or (not paths and not requirement):
         raise ValueError("Choose indexed paths or a business requirement.")
-    plan = None
-    if requirement:
-        plan = graph.run(
-            db,
-            "plan_business_change",
-            requirement=requirement,
-            conditions=list(conditions),
-            mode="native",
-            **({"remove": remove} if remove else {}),
-        )
+    plan = proposal(db, requirement, conditions, capability, remove)
     derived = paths is None
     if derived:
         paths = sorted(
@@ -61,14 +72,23 @@ def review_change(db, paths=None, requirement=None, conditions=(), remove=None, 
             removed_contracts=[],
             gaps=["no_mapped_implementation"],
         )
+        from depvoyage import workspace_coverage
+
+        if local_scope := workspace_coverage.scope(db):
+            result["workspace_coverage"] = local_scope
     result.update(
         mode="indexed",
         analysis_mode=analysis_mode or ("proposed" if requirement else "before"),
         derived_paths=derived,
     )
-    if result["analysis_mode"] == "compare":
+    if result["analysis_mode"] == "compare" and "comparison_baseline" not in result:
         review_service.compare_saved(db, result)
     review_service.enrich(db, result, tuple(conditions))
+    attach_policy(db, result, plan)
+    return result
+
+
+def attach_policy(db, result, plan):
     if plan:
         if plan["truncated"] or len(plan["evidence"]) > 50:
             result["gaps"].append("mapping_evidence_truncated")
@@ -78,9 +98,17 @@ def review_change(db, paths=None, requirement=None, conditions=(), remove=None, 
         ]
         result["policy"] = {
             key: plan[key]
-            for key in ("requirement", "conditions", "assessment", "actions", "alternatives", "truncated")
+            for key in (
+                "requirement",
+                "intent",
+                "conditions",
+                "assessment",
+                "actions",
+                "alternatives",
+                "truncated",
+            )
         }
-        if remove:
+        if "removal" in plan:
             result["removal"] = plan["removal"]
             result["gaps"].extend("removal_" + gap for gap in plan["removal"]["gaps"])
         checks = []
@@ -90,13 +118,19 @@ def review_change(db, paths=None, requirement=None, conditions=(), remove=None, 
                 for index in indices:
                     fact = plan["evidence"][index]
                     proofs.append({k: fact[k] for k in ("path", "line", "digest", "relation")})
-            checks.append(dict(endpoint=item["endpoint"], status=item["status"], evidence=proofs))
+            checks.append(
+                dict(
+                    evidence=proofs,
+                    **{key: item[key] for key in ("endpoint", "status", "reason", "rules", "owners")},
+                )
+            )
         result["policy"]["checks"] = checks
         if plan["assessment"] != "review_required":
             result["gaps"].append("policy_" + plan["assessment"])
+    if "consumer_comparison" not in result:
+        review_service.attach_comparison(db, result)
     result["summary"] = review_service.decision(result)
     result["next_steps"] = next_steps(result)
-    return result
 
 
 def next_steps(report):
@@ -106,7 +140,7 @@ def next_steps(report):
         steps.append("Check removed or modified contracts against prior callers and verify possible moves.")
     if report["gaps"]:
         steps.extend(row["action"] for row in report["warning_actions"])
-    if report["impact"]["groups"]:
+    if report["summary"]["services"]:
         steps.append("Verify the cited caller lines and confirm compatibility with the affected owners.")
     else:
         steps.append("Check for omitted repositories and runtime callers even when no services were found.")
@@ -134,6 +168,7 @@ def register(actions, workspace_options):
     cmd.add_argument("--staged", action="store_true", help="Use staged Git blobs and omit unstaged edits")
     cmd.add_argument("--file", action="append", help="Workspace-relative path to inspect (repeatable)")
     cmd.add_argument("--requirement", help="Evaluate declared policies for this business requirement")
+    cmd.add_argument("--capability", help="Confirm an exact visible capability: node for --requirement")
     cmd.add_argument(
         "--remove",
         help="Preview removal of a route, topic or field in the selected result with --requirement",
@@ -286,6 +321,8 @@ def local(source, root, args):
     paths, revisions, skipped = select(source, root, args)
     mode = "staged" if args.staged else "working"
     if not paths:
+        from depvoyage import workspace_coverage
+
         info = evidence.snapshot(source, {})
         info["baseline"] = revisions
         info["limitations"].append("unsupported_paths" if skipped else "no_changed_paths")
@@ -294,6 +331,7 @@ def local(source, root, args):
             analysis_mode=args.mode,
             paths=[],
             snapshot_info=info,
+            workspace_coverage=workspace_coverage.scope(source),
             skipped_paths=skipped,
             base_revisions=revisions,
             advisory=True,
@@ -301,6 +339,7 @@ def local(source, root, args):
     with TemporaryDirectory() as tmp, closing(sqlite3.connect(Path(tmp) / "review.sqlite")) as db:
         source.backup(db)
         db.execute("DROP TABLE IF EXISTS previous_contracts")
+        db.execute("DROP TABLE IF EXISTS review_baseline")
         apply(db, paths, root, "base")
 
         def files():
@@ -312,6 +351,7 @@ def local(source, root, args):
 
         base = files()
         previous = {p: review.facts(db, p) for p in base}
+        prior_routes = route_changes.snapshot(db, paths)[0] if args.mode == "compare" else {}
         routes = (
             review.unique_routes(db, base)
             if args.mode == "compare"
@@ -338,6 +378,7 @@ def local(source, root, args):
             "review_change",
             paths=sorted(paths),
             **({"remove": args.remove} if args.remove else {}),
+            **({"capability": args.capability} if getattr(args, "capability", None) is not None else {}),
             **(dict(requirement=args.requirement, conditions=args.conditions) if args.requirement else {}),
         )
         changes = []
@@ -356,6 +397,12 @@ def local(source, root, args):
                 )
             )
         moves = review.reconcile_routes(routes, db, changes)
+        if args.mode == "compare":
+            effective, gaps = route_changes.compare(
+                prior_routes, route_changes.snapshot(db, paths)[0], changes
+            )
+            result["effective_routes"] = effective
+            result["gaps"].extend(gaps)
         for item in changes:
             if item["category"] == "removed_publisher" and before:
                 item["consumers"] = [
@@ -405,6 +452,7 @@ def local(source, root, args):
                     dict.fromkeys(info["limitations"] + result["gaps"] + ["selected_git_overlay"])
                 ),
             )
+        review_service.attach_comparison(db, result, (before or {}) if args.mode == "compare" else None)
         result["summary"] = review_service.decision(result)
         result["next_steps"] = next_steps(result)
         return result
@@ -427,6 +475,10 @@ def render(result, explain):
     if result["skipped_paths"]:
         lines.append("Unsupported files omitted · " + names(result["skipped_paths"][:20]))
     if not result["paths"]:
+        from depvoyage import workspace_coverage
+
+        if local_scope := result.get("workspace_coverage"):
+            lines.extend(workspace_coverage.describe(local_scope, code))
         return "\n".join(lines + ["No supported changes selected."])
     summary = result["summary"]
     lines.extend(
@@ -468,7 +520,12 @@ def render(result, explain):
         if item.get("consumers"):
             lines.append("  - Removed event publication. Verify these sampled subscribers before merging.")
             lines.extend(f"    - {code(f['path'])} line {f['line']}" for f in item["consumers"])
-    if result["analysis_mode"] == "compare" and not result["changes"] and not result.get("route_moves"):
+    if (
+        result["analysis_mode"] == "compare"
+        and not result["changes"]
+        and not result.get("route_moves")
+        and not result["gaps"]
+    ):
         lines.append("No supported contract differences detected. Check coverage and unknown files.")
     before = result["before"]
     if before:
@@ -485,8 +542,8 @@ def render(result, explain):
             lines.append(f"- {code(group['service'])} · {names(group['owners'])}")
             for fact in group["evidence"]:
                 lines.append(f"  - {code(fact['path'] + ':' + str(fact['line']))} · {code(fact['relation'])}")
-        if not before["groups"]:
-            lines.append("No other service found on the base.")
+        if not before["groups"] and result["summary"].get("previous_consumers") == 0:
+            lines.append("No linked callers in the selected base files.")
     if result.get("removal"):
         preview = result["removal"]
         lines.extend(["", "## Proposed removal", code(preview["node"]), preview["status"], preview["scope"]])
@@ -499,14 +556,6 @@ def render(result, explain):
             lines.append(f"- Review with {code(group['service'])} · {names(group['owners'])}")
             for fact in group["evidence"]:
                 lines.append("  - " + code(fact["path"] + ":" + str(fact["line"])))
-    if result.get("policy"):
-        policy = result["policy"]
-        lines.extend(["", "## Declared policies", code(policy["requirement"]), policy["assessment"]])
-        for item in policy["checks"]:
-            lines.append(f"- {item['status']} · {code(item['endpoint'])}")
-            for proof in item["evidence"]:
-                lines.append("  - " + code(proof["path"] + ":" + str(proof["line"])))
-        lines.extend("- " + code(action) for action in policy["actions"])
     lines.extend(
         [
             "",
@@ -533,8 +582,8 @@ def command(workspace, key, root, args):
 
     if not key:
         raise ValueError("Run depvoyage init before review.")
-    if (args.conditions or args.remove) and not args.requirement:
-        raise ValueError("Supply --requirement with --conditions or --remove.")
+    if (args.conditions or args.remove or args.capability is not None) and not args.requirement:
+        raise ValueError("Supply --requirement with --conditions, --capability or --remove.")
     path = workspace.home / (key + ".sqlite")
     try:
         with (

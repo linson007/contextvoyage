@@ -1,5 +1,6 @@
 """Build the public dashboard from a fresh, isolated Commerce workspace."""
 
+import hashlib
 import json
 import sqlite3
 from contextlib import closing
@@ -7,7 +8,15 @@ from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import dashboard_catalog, dashboard_search, dashboard_views, graph, organization
+from depvoyage import (
+    analysis_health,
+    dashboard_catalog,
+    dashboard_search,
+    dashboard_views,
+    graph,
+    onboarding,
+    organization,
+)
 from depvoyage.change_report import markdown
 from depvoyage.web import Workspace
 
@@ -79,6 +88,17 @@ def release_sample(data):
                 published="2026-09-21T13:20:00Z",
             )
         )
+    for repo, row, status in zip(registry, publications, repositories):
+        health = dict(
+            status="ok",
+            files=row["files"],
+            parse_errors=0,
+            examples=[],
+            revision=repo["actual"],
+            origin="graph",
+        )
+        repo["analysis"] = row["analysis"] = status["analysis"] = health
+    coverage = analysis_health.summarize(repositories)
     publication = dict(
         **snapshot, sync_status="current", max_sync_age_seconds=3600, repositories=publications
     )
@@ -89,6 +109,7 @@ def release_sample(data):
             report,
             product="Enterprise",
             publication=publication,
+            repository_coverage=coverage,
             gaps=report["gaps"] + ["check_publications"],
         )
         change["enterprise"] = dict(report=shared, markdown=markdown(shared))
@@ -108,11 +129,107 @@ def release_sample(data):
     )
 
 
+def review_scenarios(home, directory):
+    """Independent synthetic snapshots. Share only scoped, digest-checked evidence."""
+    root = onboarding.create_sample(home / "checkouts")
+    publisher = root / "orders/api.py"
+    listener = root / "shipping/listener.py"
+    before = publisher.read_text()
+    teams = {row["id"]: row["name"] for row in directory["teams"]}
+    accountable = {row["name"]: teams[row["primary"]] for row in directory["repositories"]}
+    result = {}
+    for scenario, size, expected in (
+        ("orders", 1, 0),
+        ("shipping", 2, 1),
+        ("both", 3, 2),
+        ("removed", 3, 0),
+        ("degraded", 3, 1),
+    ):
+        publisher.write_text(before)
+        if scenario == "degraded":
+            listener.write_text('@broker.subscriber("order.cancelled")\ndef cancel_shipment(\n')
+        workspace = Workspace(home / scenario, demo=False)
+        names = ["orders", "shipping", "warehouse"][:size]
+        key = workspace.add(root, {"only": names})["key"]
+        args = dict(paths=["orders/api.py"])
+        if scenario == "removed":
+            publisher.write_text(before.split("    await broker.publish")[0] + "    pass\n")
+            args["analysis_mode"] = "compare"
+        report = workspace.run("change_review", key, args=args)["report"]
+        scoped = report["workspace_coverage"]
+        comparison = report["consumer_comparison"]
+        if (
+            scoped["repositories"] != names
+            or comparison["current_count"] != expected
+            or comparison["partial"]
+            or scoped["failed"] != int(scenario == "degraded")
+        ):
+            raise ValueError("Commerce scenario evidence changed: " + scenario)
+        if scenario == "removed" and (comparison["previous_count"] != 2 or len(comparison["tests"]) != 1):
+            raise ValueError("Missing previous consumers or test in the Commerce review")
+        sources = {}
+
+        def check(site):
+            path = site["path"]
+            if path not in ("shipping/listener.py", "warehouse/release.py", "orders/tests/test_cancel.py"):
+                raise ValueError("Unexpected Commerce evidence")
+            body = (root / path).read_bytes()
+            if hashlib.sha256(body).hexdigest() != site["digest"]:
+                raise ValueError("Mismatched Commerce citation")
+            sources[path] = body.decode().splitlines()
+
+        for row in comparison["rows"]:
+            row["accountable"] = accountable[row["root"].rstrip("/")]
+            for side in ("previous", "current"):
+                for site in (row[side] or {}).get("evidence", []):
+                    check(site)
+        for test in comparison["tests"]:
+            check(test)
+        if scenario == "degraded":
+            sources["shipping/listener.py"] = listener.read_text().splitlines()
+        result[scenario] = dict(
+            repositories=scoped["repositories"],
+            comparison={
+                k: comparison[k] for k in ("previous_count", "current_count", "rows", "tests", "partial")
+            },
+            sources=sources,
+            parse_errors=scoped["failed"],
+        )
+    return result
+
+
+def proposals(read):
+    """Store complete sample decisions, sharing unchanged evidence across removal previews."""
+    plans = []
+    for requirement in (
+        "Allow partial order cancellation",
+        "Can a paid order be partially cancelled?",
+        "Do not allow partial order cancellation",
+        "Audit cancellation endpoint",
+    ):
+        for capability in ("", "capability:partial order cancellation"):
+            for conditions in (["paid", "before_dispatch"], ["paid"], []):
+                args = dict(requirement=requirement, conditions=conditions)
+                if capability:
+                    args["capability"] = capability
+                plan = read("plan_business_change", **args)
+                variants = {}
+                for node in ("topic:order.cancelled", "route:POST /v1/orders/cancel"):
+                    removal = read("plan_business_change", **args, remove=node)
+                    if plan.keys() - removal.keys():
+                        raise ValueError("Unexpected change in sample evidence")
+                    variants[node] = {key: value for key, value in removal.items() if value != plan.get(key)}
+                plans.append(dict(capability=capability, plan=plan, removals=variants))
+    return plans
+
+
 def snapshot(home):
     workspace = Workspace(home)
     with closing(sqlite3.connect(home / "demo.sqlite")) as db, db:
         db.execute("UPDATE metadata SET value='commerce-sample' WHERE key='generation'")
-        db.execute("UPDATE metadata SET value='2026-09-21T14:15:00Z' WHERE key='refreshed_at'")
+        db.execute(
+            "UPDATE metadata SET value='2026-09-21T14:15:00Z' WHERE key IN ('refreshed_at','full_refresh')"
+        )
 
     def read(action, **args):
         result = workspace.run(action, args=args)
@@ -188,22 +305,7 @@ def snapshot(home):
             read("diagnose_incident", trace=t["trace"], environment=t["environment"])
             for t in summary["traces"]
         ],
-        "plans": [
-            read(
-                "plan_business_change", requirement="Allow partial order cancellation", conditions=conditions
-            )
-            for conditions in (["paid", "before_dispatch"], ["paid"], [])
-        ],
-        "removals": [
-            read("plan_business_change", requirement=requirement, conditions=conditions, remove=node)
-            for requirement in ("Allow partial order cancellation", "Audit cancellation endpoint")
-            for conditions in (["paid", "before_dispatch"], ["paid"], [])
-            for node in ("topic:order.cancelled", "route:POST /v1/orders/cancel")
-        ],
-        "unmapped": [
-            read("plan_business_change", requirement="Audit cancellation endpoint", conditions=plan)
-            for plan in (["paid", "before_dispatch"], ["paid"], [])
-        ],
+        "plans": proposals(read),
         "changes": [
             {
                 "paths": paths,
@@ -230,6 +332,7 @@ def snapshot(home):
             publication = next(r for r in published["repositories"] if r["name"] == row["name"])
             row.update(
                 status=publication["status"],
+                analysis=publication["analysis"],
                 revision=publication["revision"],
                 target=publication["target"],
                 checked=int(
@@ -238,6 +341,7 @@ def snapshot(home):
             )
         directory["counts"].update(indexed=len(names), stale=1, missing=0)
         data["directory"] = directory
+        data["scenarios"] = review_scenarios(home, directory)
         # Apply the same owner fallbacks as the private organization dashboard.
         # Even the unlinked partner rules have an assigned team in Enterprise.
         with closing(sqlite3.connect((home / "demo.sqlite").as_uri() + "?mode=ro", uri=True)) as db:
@@ -253,6 +357,11 @@ def snapshot(home):
                 }
                 for level in ("team", "repository", "service")
             }
+        coverage = analysis_health.summarize(published["repositories"])
+        data["organization_connections"]["counts"]["coverage"] = coverage
+        for sections in data["organization_dependencies"].values():
+            for result in sections.values():
+                result["counts"]["coverage"] = coverage
     return data
 
 

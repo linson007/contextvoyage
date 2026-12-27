@@ -1212,3 +1212,39 @@ button.workspace-danger.confirm:hover { background:#8b1e2e; }
   #connection-view .pair-types button svg { display:none; }
   .pair-types button { font-size:12px; }
 }
+
+.consumer-counts { margin: 14px 0 6px; font-size: 17px; color: #23345e; }
+.consumer-row { border-top: 1px solid var(--line); padding: 14px 0 8px; overflow-wrap:anywhere; }
+.consumer-heading { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+.consumer-heading strong { font-size:16px; color:#18234b; }
+.consumer-row > code { display:block; margin-top:4px; color:#584993; }
+.consumer-revision { display:grid; grid-template-columns:58px minmax(0,1fr); gap:10px; margin-top:10px; }
+.consumer-revision > span { color:#536481; font-size:13px; }
+.consumer-revision p { margin:3px 0; }
+.effective-route { padding:14px; margin:12px 0; background:#f8f8ff; border-left:3px solid var(--accent); }
+.effective-route :is(h3,h4) { margin:0 0 4px; }
+.effective-route :is(p,code) { overflow-wrap:anywhere; }
+.policy-state { color:var(--muted); margin-top:12px; }
+
+ .consumer-counts strong span { display:inline-block; }
+@media (max-width:560px) {
+  .review-actions button { font-size:13px; padding:7px 9px; }
+  #team-review-output .review-actions { gap:6px; }
+}
+
+.analysis-coverage, .analysis-issue { overflow-wrap:anywhere; margin-block:10px; }
+.analysis-coverage > p { font-weight:600; color:#374465; }
+.analysis-issue summary { color:#853e0c; }
+.analysis-issue ul { margin-block:6px; padding-left:18px; }
+.analysis-issue code { overflow-wrap:anywhere; }
+
+.workspace-coverage { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; overflow-wrap: anywhere; }
+.workspace-coverage p { margin: 3px 0; font-size: 14px; color: #384862; }
+#firstReview pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+
+#review-policy { width:100%; padding-block: 6px; }
+#review-policy label, #review-policy input { display:block; width:100%; max-width: 52rem; margin-top: 6px; }
+.proposal-review { overflow-wrap:anywhere; margin-block:16px; }
+.proposal-review .list > p { margin: 5px 0; }
+.proposal-review .impact-policy, .impact-policy summary { white-space:normal; overflow-wrap:anywhere; }

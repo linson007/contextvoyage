@@ -61,6 +61,52 @@ python3 -m depvoyage.sync /srv/checkouts --db /srv/private/live.sqlite --wal \
 
 A collector or export job must write the files. There is no network ingestion listener. Direct `.otlp.json` ingestion accepts `resourceSpans` and `resourceLogs`. Convert metrics, Alertmanager and Kubernetes exports to `.incident.jsonl` first with [the incident converter](INVESTIGATION.md#bring-runtime-evidence-into-a-local-index).
 
+## Reconcile a branch head
+
+Use `depvoyage-hub status` with the operator's private store. Compare the published SHA, each expected default branch, candidate revisions and independently supplied release or deployment SHA. A pending branch can be ahead or have an uncertain order. A delayed build, timestamp or retry cannot by itself resolve a conflict. The store keeps up to 64 recent ancestry records per repository, up to 64 deliveries and transitions per tracked branch, and up to 32 branches per repository. If the history is insufficient, check the authoritative ref.
+
+Forward `X-GitHub-Delivery` or `X-Gitlab-Event-UUID` unchanged with authenticated requests. Retry detection combines the delivery identifier with the payload. Missing identifiers fall back to identical payloads. A new push repeating the exact same transition after a rollback can then look like a retry. Recheck the authoritative branch after rollback. Delivery identifiers never determine ancestry or branch order.
+
+For example, on an operator machine with an approved remote named `origin` in the Orders checkout and `DEPVOYAGE_STORE` already configured, check GitHub's current main ref. Pause concurrent publications and deliveries while reconciling. Verify the remote identity and authorize the exact commit before recording the result.
+
+```sh
+depvoyage-hub status
+git remote get-url origin
+git ls-remote --exit-code origin refs/heads/main
+```
+
+Only after the lookup succeeds, set `VERIFIED_HEAD` to the full reviewed commit ID. For GitLab choose `--provider gitlab`. Do not reuse an older shell value after a failed lookup.
+
+```sh
+depvoyage-hub reconcile --provider github --repository orders --branch main --revision "$VERIFIED_HEAD"
+depvoyage-hub sync --db /private/graph.sqlite
+depvoyage-hub status
+```
+
+Reconciliation changes the expectation only. A matching, verified signed bundle still needs to be applied. An intentional rollback can require `depvoyage-hub ingest --replace --policy policy.json orders.bundle`. Verify the selected branch again after re-enabling deliveries. Repeat sync on each host, restart paged reads and recheck independent deployment and release plans. If the provider is unavailable, keep the warning and the existing evidence.
+
+### Upgrade the publication store
+
+Stop writers and back up the store and policies together. Use a consistent SQLite backup including committed WAL data or PostgreSQL's normal consistent backup process. Test restoration on an isolated copy. The first upgraded store connection creates `hub_branch_heads` in a transaction. A pending row from an older installation has no branch identity, so it remains uncertain until the operator reconciles the verified default branch. Existing bundles, deployment pins and signatures are retained. Use unique local names per upstream project.
+
+Upgrade ingest, synchronizers and readers together before switching publishers. Old readers can reject new implementation facts. Synchronize before resuming traffic. For rollback, stop all writers, restore the matching previous store and software, rebuild disposable query databases and verify current refs and deployment pins against the recovered state. Replay missed signed inputs from trusted artifacts. Avoid writing to upgraded state with older binaries.
+
+### Rehearse recovery on PostgreSQL
+
+Use a disposable store on an isolated host, populated only by your test publishers. Keep credentials in PostgreSQL service definitions or a private password file. Set `LAB_DATABASE` and `RESTORED_DATABASE` to different database names on this host. The restore target must be new and empty. Back up keys, policies, audit logs and directory state separately.
+
+```sh
+umask 077
+backup_dir=$(mktemp -d)
+pg_dump --format=custom --file="$backup_dir/hub.dump" --dbname="${LAB_DATABASE:?}" &&
+  createdb "${RESTORED_DATABASE:?}" &&
+  pg_restore --exit-on-error --no-owner --dbname="$RESTORED_DATABASE" "$backup_dir/hub.dump"
+```
+
+After all commands succeed, configure `DEPVOYAGE_STORE` for the restored database using the private test credentials. Run `depvoyage-hub status`, then `depvoyage-hub sync --db "$backup_dir/replica.sqlite"`. Compare every revision and environment pin with the pre-backup manifest. Check a known subscriber or API call, a pending branch and a denied read. Validate the independent latest refs before resuming publication. A database restore alone cannot recover an external identity policy.
+
+The optional hub integration suite **clears all publication tables**. For that suite only, create a separate empty throwaway database, install `requirements/identity.txt` and `requirements/postgres.txt`, set `DEPVOYAGE_TEST_POSTGRES` to its private PostgreSQL URL and run `python3 -m unittest -v tests.test_hub`. Unset the variable immediately after the run. Never use a shared or restored database for this command. See [deployment evidence and limits](READINESS.md#shared-deployment-rehearsal).
+
 ## Separate indexing workers and replicas
 
 On each worker, group non-overlapping repository checkouts under a parent directory. Preserve globally unique top-level names. Use identical code, parser, compiler and embedding settings. For example, one worker can index the orders and payment repositories while another indexes warehouse and shipping.

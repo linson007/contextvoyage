@@ -189,11 +189,10 @@ window.commercePreview = (() => {
           t.trace === args.trace && t.environment === args.environment)];
       case "plan_business_change": {
         const conditions = Array.isArray(args.conditions) ? args.conditions : [];
-        const plans = args.remove ? data.removals.filter(p => p.removal.node === args.remove) : [...data.plans, ...data.unmapped];
-        const plan = plans.find(plan =>
+        const item = data.plans.find(({plan,capability}) => capability === (args.capability || "") &&
           plan.requirement === args.requirement && plan.conditions.join() === conditions.join());
-        if (!plan) throw Error("Choose a sample order condition.");
-        return plan;
+        if (!item || (args.remove && !Object.hasOwn(item.removals,args.remove))) throw Error("Choose a sample proposal and conditions.");
+        return args.remove ? {...item.plan, ...item.removals[args.remove]} : item.plan;
       }
       case "change_review":
       case "impact_summary": {
@@ -260,6 +259,16 @@ window.commercePreview = (() => {
       review.textContent = "Review orders/api.py";
       title.querySelector("h1").after(review);
     }
+    if (id === "directory" && !enterprise) {
+      const hint = document.querySelector("#view > p");
+      hint.textContent = "This sample is read-only. ";
+      const guide = document.createElement("a");
+      guide.id = "workspace-guide";
+      guide.href = "small-team.html#change-a-saved-workspace";
+      guide.target = "_top";
+      guide.textContent = "How to add or remove repositories and delete a workspace";
+      hint.append(guide);
+    }
     if (id==="runtime") for (const input of document.querySelectorAll("#runtime-check input")) input.readOnly=true;
     if (id === "review") {
       const field = document.querySelector("#draft textarea");
@@ -277,9 +286,9 @@ window.commercePreview = (() => {
     }
     if (id === "impact") {
       const requirement = choices("requirement", "Sample proposal",
-        [data.plans[0], data.unmapped[0]].map(p => [p.requirement, p.requirement]));
+        [...new Set(data.plans.map(p=>p.plan.requirement))].map(value => [value, value]));
       const conditions = choices("conditions", "Order conditions",
-        data.plans.map(p => [p.conditions.join(","), p.conditions.join(", ").replaceAll("_", " ") || "No conditions"]));
+        [...new Set(data.plans.map(p=>p.plan.conditions.join(",")))].map(value=>[value,value.replaceAll(",",", ").replaceAll("_"," ") || "No conditions"]));
       const paths = choices("paths", "Sample changed files",
         data.changes.map(c => [c.paths.join("\n"), c.paths.join(" + ")]));
       const retirement = choices("retirement", "Proposed removal (optional)",
@@ -310,5 +319,5 @@ window.commercePreview = (() => {
   document.querySelector("aside .bottom").textContent = "Synthetic Commerce data · Read-only";
   document.querySelector("aside label").remove();
   document.querySelector("#project").hidden = true;
-  return {pages, run, prepare, initial, narrow};
+  return {pages, run, prepare, initial, narrow, scenarios:enterprise ? null : data.scenarios};
 })();

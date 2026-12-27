@@ -6,7 +6,7 @@ from collections import defaultdict
 from copy import deepcopy
 from typing import Any, Iterator
 
-from depvoyage import change_evidence, evidence as evidence_info, not_indexed
+from depvoyage import analysis_health, change_evidence, evidence as evidence_info, not_indexed
 from depvoyage.assessment import ImpactOptions, ImpactResult, assess
 from depvoyage.relations import PROVENANCE, PROVIDER, SOURCE_DEPENDS, TARGET_DEPENDS
 from depvoyage.services import Catalog
@@ -161,6 +161,14 @@ def traverse(db, seeds, depth, catalog, *, parents=None):
     return seen, rows, sorted(reasons)
 
 
+def uncertain_repositories(metadata):
+    return {
+        name
+        for name, row in json.loads(metadata.get("hub_pending", "{}")).items()
+        if isinstance(row, dict) and row.get("uncertain")
+    }
+
+
 def stale_repositories(metadata):
     stale = set()
     for field in ("hub_pending", "hub_rejected"):
@@ -254,9 +262,25 @@ def _summary_pages(
             nodes.append(parents[nodes[-1]])
         return list(reversed(nodes))
 
+    # Keep ordinary samples small. A review should also see different contracts
+    # from the same service even when one contract has many repeated witnesses.
+    extra_citations = 500
+
     def cite(entry, count=3):
+        nonlocal extra_citations
         result = []
-        for _, path, line, src, rel, dst in sorted(entry["facts"])[:count]:
+        contracts = set()
+        expanded = suggest and group_by == "service" and "root" in entry
+        for _, path, line, src, rel, dst in sorted(entry["facts"]):
+            if len(result) >= count and (not expanded or len(result) >= 20 or not extra_citations):
+                break
+            trace = chain(src, rel, dst)
+            contract = change_evidence.contract_id(trace)
+            if len(result) >= count:
+                if not contract or contract in contracts:
+                    continue
+                extra_citations -= 1
+            contracts.add(contract)
             digest = db.execute("SELECT digest FROM files WHERE path=?", (path,)).fetchone()
             result.append(
                 {
@@ -267,10 +291,12 @@ def _summary_pages(
                     "relation": rel,
                     "provenance": PROVENANCE.get(rel, "static"),
                     "quality": evidence_info.quality(rel, dst),
-                    "chain": chain(src, rel, dst),
+                    "chain": trace,
                     "target": dst,
                 }
             )
+            if expanded and set(owners_by_path[path]) != entry["owners"]:
+                result[-1]["owners"] = sorted(owners_by_path[path])
         return result
 
     if group_by == "team":
@@ -308,8 +334,11 @@ def _summary_pages(
         )
     )
     stale = stale_repositories(metadata)
-    if any(root.partition("/")[0] in stale for root in home | set(affected)):
+    reached = {root.partition("/")[0] for root in home | set(affected)}
+    if reached & stale:
         reasons.append("stale_repository")
+    if reached & uncertain_repositories(metadata):
+        reasons.append("uncertain_branch_head")
     errors: dict[str, int] = defaultdict(int)
     for (path,) in db.execute("SELECT path FROM files WHERE error IS NOT NULL"):
         errors[catalog.root(path)] += 1
@@ -351,6 +380,8 @@ def _summary_pages(
         return {"total": total, "shown": shown, "omitted": total - shown, "sampled": shown < total}
 
     common = ImpactResult(**result, analysis=analysis)
+    if repositories := analysis_health.coverage(db):
+        common["repository_coverage"] = repositories
     common["own_citations"] = sampling(
         sum(len(affected[root]["facts"]) for root in home if root in affected),
         len(common["own_service_evidence"]),

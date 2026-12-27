@@ -18,11 +18,14 @@ ingest:
     limits: {memory: 2Gi}
 
 query:
+  # Use 1 or request affinity through upgrades. Check equivalent signed snapshots
+  # and identical grants before balancing traffic. Directory mode requires 1.
   replicas: 2
   # An existing Secret with issuer.json. See architecture/IDENTITY.md.
   secretName: depvoyage-issuer
   # One persistent directory on one query replica. Provide an administrator
-  # caller ID in the same Secret under "administrator" for first setup.
+  # gateway audit caller_id (64 lowercase hex characters) in the same
+  # Secret under "administrator" for first setup.
   organization:
     enabled: false
     name: Organization

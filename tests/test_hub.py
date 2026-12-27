@@ -16,7 +16,7 @@ import unittest
 from contextlib import closing, redirect_stdout
 from unittest.mock import patch
 
-from tests.support import comparable
+from tests.support import INSTALLED, comparable
 from depvoyage import (
     audit_export,
     checkouts,
@@ -69,6 +69,7 @@ class Hub(Workspace):
         with store.transaction() as run:
             run("DELETE FROM hub_bundles")
             run("DELETE FROM hub_pending")
+            run("DELETE FROM hub_branch_heads")
             run("DELETE FROM hub_revisions")
             run("DELETE FROM hub_deployments")
             run("UPDATE hub_state SET sequence=0")
@@ -103,6 +104,61 @@ class Hub(Workspace):
     def callers(self):
         found = self.query("impact_summary", node="python:orders/api.py.read")
         return [group["service"] for group in found["groups"]]
+
+    @unittest.skipUnless(
+        INSTALLED and importlib.util.find_spec("tree_sitter_java") and importlib.util.find_spec("yaml"),
+        "Install language pack and TypeScript compiler",
+    )
+    def test_m1_qualified_api_replica_and_scoped_mcp(self):
+        from tests.test_contracts import SPEC
+
+        self.write(
+            {
+                "orders/contracts/openapi.yml": SPEC,
+                "orders/src/Handler.java": "class Handler implements InventoryApi { @Override public Item getItem() { return null; } }",
+                "cart/items.ts": """class Inventory {
+              base = 'https://warehouse.example/api/items/';
+              read(id: number) { return this.http.get(this.base + id); }
+              readAgain(id: number) { return this.http.get(this.base + id); }
+              change(id: number) { return this.http.put(this.base + id); }
+            }""",
+            }
+        )
+        for repo in ("cart", "orders"):
+            commit(self.root / repo, self.stamp)
+        self.assertFalse(engine.index(self.db, self.root, True, typescript=True)["errors"])
+        for repo in ("cart", "orders"):
+            self.publish(self.hub.export(self.db, self.root, repo))
+        self.hub.sync(self.store, self.graph)
+
+        def query(allow):
+            with closing(sqlite3.connect(self.graph)) as db:
+                graph.restrict(db, allow)
+                request = dict(
+                    jsonrpc="2.0",
+                    id=1,
+                    method="tools/call",
+                    params=dict(name="dependency_map", arguments=dict(kind="api")),
+                )
+                return json.loads(engine.dispatch(db, request)["result"]["content"][0]["text"])
+
+        result = query(["cart", "orders"])
+        self.assertEqual(result["total"], 1)
+        self.assertIn("published TypeScript", result["counts"]["api_evidence"])
+        self.assertEqual(
+            result["items"][0]["evidence"],
+            graph.run(self.db, "dependency_map", kind="api")["items"][0]["evidence"],
+        )
+        self.assertEqual(
+            [s["relation"] for s in result["items"][0]["evidence"]],
+            ["ts_http", "defines_operation", "implemented_by"],
+        )
+        limited = query(["cart", "orders/contracts"])
+        self.assertEqual(len(limited["items"][0]["evidence"]), 2)
+        self.assertNotIn("Handler", str(limited))
+        for scope in (["cart", "orders/src"], ["cart"], ["orders"]):
+            self.assertEqual(query(scope)["total"], 0)
+        self.assertNotIn("orders", str(query(["cart"])))
 
     def test_registry_defaults_are_scoped_to_the_publisher(self):
         payload = self.bundle(
@@ -573,6 +629,158 @@ class Hub(Workspace):
             with self.assertRaises(ValueError):
                 workspace.run("refresh", "shared")
 
+    def test_f1_delayed_notifications_and_reconciliation(self):
+        secret = self.home / "hook"
+        secret.write_text("s" * 32)
+        secret.chmod(0o600)
+        settings = dict(secret_file=str(secret), organizations=["shop"])
+        self.set_policy(github=settings, gitlab=settings)
+
+        def notify(provider, repo, rev, before=None, branch="main", forced=False, when=None, delivery=None):
+            event = dict(ref="refs/heads/" + branch, before=before, after=rev, forced=forced)
+            if provider == "github":
+                event.update(
+                    repository=dict(full_name="shop/" + repo, default_branch=branch),
+                    head_commit={"timestamp": when},
+                )
+                data = json.dumps(event).encode()
+                headers = {
+                    "X-Hub-Signature-256": "sha256=" + hmac.new(b"s" * 32, data, hashlib.sha256).hexdigest(),
+                    "X-GitHub-Event": "push",
+                }
+            else:
+                event.update(
+                    object_kind="push",
+                    checkout_sha=rev,
+                    project=dict(path_with_namespace="shop/" + repo, default_branch=branch),
+                    commits=[dict(timestamp=when)],
+                )
+                data = json.dumps(event).encode()
+                headers = {"X-Gitlab-Token": "s" * 32}
+            if delivery:
+                key = "X-GitHub-Delivery" if provider == "github" else "X-Gitlab-Event-UUID"
+                headers[key] = delivery
+            status, reply = self.call("/v1/webhooks/" + provider, data, headers)
+            self.assertEqual(status, 202)
+            return reply["status"]
+
+        for provider, repo, reverse in [
+            ("github", "orders", True),
+            ("gitlab", "cart", True),
+            ("github", "team-3", False),
+            ("gitlab", "team-4", False),
+        ]:
+            with self.subTest(provider=provider, delayed=reverse):
+                payloads = [
+                    self.bundle(repo, {"api.py": ORDERS + f"n={i}\n"}, stamp=1700000100) for i in range(3)
+                ]
+                a, b, c = [self.hub.load(p)[0]["revision"] for p in payloads]
+                self.publish(payloads[0])
+                transitions = [(a, b), (b, c)]
+                for old, new in reversed(transitions) if reverse else transitions:
+                    self.assertEqual(notify(provider, repo, new, old), "pending")
+                before = self.store.status()["pending"][repo]
+                notify(provider, repo, b, a)
+                self.assertEqual(self.store.status()["pending"][repo], before)
+                self.publish(payloads[1])
+                waiting = self.store.status()["pending"][repo]
+                self.assertEqual(waiting["revision"], c)
+                self.assertFalse(waiting["uncertain"])
+                self.hub.sync(self.store, self.graph)
+                self.assertIn(repo, self.query("index_status")["stale_repositories"])
+                self.publish(payloads[2])
+                self.assertNotIn(repo, self.store.status()["pending"])
+                self.assertEqual(notify(provider, repo, b, a), "current")
+                self.assertEqual(notify(provider, repo, b, c, forced=True), "pending")
+                self.assertTrue(self.store.status()["pending"][repo]["uncertain"])
+                self.hub.sync(self.store, self.graph)
+                self.assertIn(repo, self.query("index_status")["uncertain_repositories"])
+                self.assertIn(
+                    "uncertain_branch_head",
+                    self.query("impact_summary", path=repo + "/api.py")["search_incomplete"],
+                )
+                self.assertFalse(self.query("index_status", ["unrelated"])["uncertain_repositories"])
+                with self.assertRaisesRegex(ValueError, "full commit"):
+                    self.store.reconcile(repo, "main", "bad", provider=provider)
+                self.assertIn(repo, self.store.status()["pending"])
+                self.store.reconcile(repo, "main", b, provider=provider)
+                self.assertEqual(self.store.status()["pending"][repo]["revision"], b)
+                self.publish(payloads[1], replace=True)
+                self.assertNotIn(repo, self.store.status()["pending"])
+                # Re-pushing the same transition after a verified rollback
+                # may have identical JSON. Retry IDs and new deliveries differ.
+                self.assertEqual(notify(provider, repo, c, b, delivery="push-2"), "pending")
+                self.store.reconcile(repo, "main", b, provider=provider)
+                self.assertEqual(notify(provider, repo, c, b, delivery="push-2"), "current")
+                self.assertEqual(notify(provider, repo, c, b, delivery="push-3"), "pending")
+                self.store.reconcile(repo, "main", b, provider=provider)
+                self.assertEqual(notify(provider, repo, "f" * 40, branch="release"), "pending")
+                self.store.reconcile(repo, "main", b, provider=provider)
+                self.assertIn(repo, self.store.status()["pending"])
+                self.store.reconcile(repo, "release", b, provider=provider)
+                self.assertNotIn(repo, self.store.status()["pending"])
+
+    def test_f1_delayed_ancestor_cannot_displace_a_verified_tip(self):
+        # Three signed commits. The oldest has the newest wall-clock timestamp.
+        versions = [
+            self.bundle("orders", {"api.py": ORDERS + f"n={i}\n"}, stamp=stamp)
+            for i, stamp in enumerate([1700000500, 1700000100, 1700000101])
+        ]
+        a, b, c = [self.hub.load(p)[0]["revision"] for p in versions]
+        self.publish(versions[0])
+        self.store.pending("orders", c, before=b)
+        self.store.pending("orders", b, before=a)
+        self.publish(versions[1])
+        self.assertEqual(self.publish(versions[2]), "published")
+        self.assertEqual(self.publish(versions[0]), "superseded")
+        self.assertEqual(self.store.bundle("orders")[0], c)
+        self.assertNotIn("orders", self.store.status()["pending"])
+        # The operator can still approve that exact rollback after checking the ref.
+        self.store.reconcile("orders", "main", a)
+        self.assertEqual(self.publish(versions[0]), "published")
+        self.assertNotIn("orders", self.store.status()["pending"])
+
+    def test_f1_migrate_pending_and_reconcile_verified_tip(self):
+        first, second, third = [
+            self.bundle("orders", {"api.py": ORDERS + f"n={i}\n"}, stamp=1700000010) for i in range(3)
+        ]
+        a, b, c = [self.hub.load(p)[0]["revision"] for p in (first, second, third)]
+        self.publish(first)
+        with self.store.transaction() as run:
+            run("DELETE FROM hub_branch_heads")
+            run("INSERT INTO hub_pending VALUES(?,?,?)", ("orders", b, self.hub.now()))
+        target = os.environ.get("DEPVOYAGE_TEST_POSTGRES") or self.home / "store.sqlite"
+        with closing(self.hub.Store(target)) as new:
+            self.assertTrue(new.status()["pending"]["orders"]["uncertain"])
+            self.assertEqual(new.reconcile("orders", "main", c, provider="github"), "pending")
+            self.assertEqual(new.status()["pending"]["orders"]["revision"], c)
+            self.assertEqual(self.publish(third), "published")
+            self.assertNotIn("orders", new.status()["pending"])
+            self.assertEqual(self.publish(second), "superseded")
+            self.assertEqual(new.bundle("orders")[0], c)
+            self.assertNotEqual(a, c)
+
+    def test_f1_missing_order_retains_candidate_across_restart(self):
+        first, delay, tip = [self.bundle("orders", {"api.py": ORDERS + f"n={i}\n"}) for i in range(3)]
+        a, b, c = [self.hub.load(p)[0]["revision"] for p in (first, delay, tip)]
+        self.publish(first)
+        self.store.deploy("prod", "orders", a, 123)
+        self.store.pending("orders", c)
+        self.store.pending("orders", b, 1)
+        self.publish(delay)
+        target = os.environ.get("DEPVOYAGE_TEST_POSTGRES") or self.home / "store.sqlite"
+        with closing(self.hub.Store(target)) as restarted:
+            wait = restarted.status()["pending"]["orders"]
+            self.assertIn(c, wait["candidates"])
+            self.assertTrue(wait["uncertain"])
+            self.assertEqual(self.hub.sync(restarted, self.home / "prod", "prod")["pending"], 0)
+        self.publish(tip)
+        self.assertNotIn("orders", self.store.status()["pending"])
+        self.store.pending("orders", "c" * 40, 1)
+        self.assertTrue(self.store.status()["pending"]["orders"]["uncertain"])
+        self.store.remove("orders")
+        self.assertFalse(self.store.status()["pending"])
+
     def test_order_and_pending(self):
         new = self.bundle("orders", {"api.py": ORDERS})
         old = self.bundle("orders", {"api.py": "x = 1\n"}, stamp=1_600_000_000)
@@ -581,7 +789,8 @@ class Hub(Workspace):
         self.assertEqual(self.publish(old, replace=True), "published")
         self.publish(new)
         self.assertEqual(self.store.pending("orders", "b" * 40), "pending")
-        self.assertEqual(self.store.pending("orders", "c" * 40, 1), "current")
+        self.assertEqual(self.store.pending("orders", "c" * 40, 1), "pending")
+        self.assertTrue(self.store.status()["pending"]["orders"]["uncertain"])
         self.assertEqual(self.store.pending("none", "b" * 40), "unknown_repository")
         self.hub.sync(self.store, self.graph)
         self.assertEqual(self.query("index_status")["stale_repositories"], ["orders"])
@@ -624,6 +833,69 @@ class Hub(Workspace):
         with self.assertRaises(ValueError):
             self.hub.load(payload[:-20])
 
+    def test_f2_alternating_signed_replicas_and_invalidation(self):
+        from depvoyage import organization
+
+        names = ["orders", "cart", "team-ops"]
+        for repo in names:
+            self.publish(self.bundle(repo, {"api.py": ORDERS if repo == "orders" else CART}))
+        other = self.home / "second.sqlite"
+        for path in (self.graph, other):
+            self.hub.sync(self.store, path)
+
+        def query(path, tool="dependency_map", allow=names, owner=None, **kw):
+            with closing(sqlite3.connect(path)) as db:
+                graph.restrict(db, allow)
+                if owner:
+                    org = organization.Ownership(
+                        "", dict(orders=dict(primary=owner, contributors=[], paths={}))
+                    )
+                    organization.bind(db, org)
+                result = engine.dispatch(
+                    db, dict(jsonrpc="2.0", id=1, method="tools/call", params=dict(name=tool, arguments=kw))
+                )["result"]
+                if result.get("isError"):
+                    raise ValueError(result["content"][0]["text"])
+                return json.loads(result["content"][0]["text"])
+
+        first = query(self.graph, limit=1)
+        self.assertEqual(first["total"], 2)
+        token = first["snapshot_info"]["generation"]
+        self.assertNotEqual(first["snapshot_info"]["indexed_at"], query(other)["snapshot_info"]["indexed_at"])
+        second = query(other, limit=1, offset=1, expected_generation=token)
+        self.assertEqual(first["items"] + second["items"], query(self.graph)["items"])
+
+        def run(replicas):
+            calls = []
+
+            def gateway(**kw):
+                path = replicas[len(calls) % len(replicas)]
+                calls.append((path, kw["offset"]))
+                return query(path, "impact_summary", **dict(kw, limit=1))
+
+            gateway.remote = True
+            with patch.object(pr_report, "BATCH", 1):
+                result = pr_report.dependents(gateway, ["python:orders/api.py.read", "topic:other"], set())
+            self.assertEqual([offset for _, offset in calls], [0, 1, 0])
+            return result[:4]
+
+        self.assertEqual(run([self.graph]), run([self.graph, other]))
+        with self.assertRaisesRegex(ValueError, "snapshot changed"):
+            query(other, allow=names[:2], expected_generation=token)
+        assigned = query(self.graph, owner="supply")["snapshot_info"]["generation"]
+        query(other, owner="supply", expected_generation=assigned)
+        with self.assertRaisesRegex(ValueError, "snapshot changed"):
+            query(other, owner="fulfillment", expected_generation=assigned)
+        self.store.pending("orders", "a" * 40)
+        self.hub.sync(self.store, other)
+        with self.assertRaisesRegex(ValueError, "snapshot changed"):
+            query(other, expected_generation=token)
+        pending = query(other)["snapshot_info"]["generation"]
+        self.publish(self.bundle("cart", {"api.py": CART + "x = 3\n"}))
+        self.hub.sync(self.store, other)
+        with self.assertRaisesRegex(ValueError, "snapshot changed"):
+            query(other, expected_generation=pending)
+
     def test_failure_isolation(self):
         self.publish(self.bundle("orders", {"api.py": ORDERS}))
         self.publish(self.bundle("cart", {"run.py": CART}))
@@ -631,6 +903,7 @@ class Hub(Workspace):
         # This row passes schema validation and then breaks a resolver.
         self.publish(self.bundle("orders", {"go.mod": "module x\n", "api.py": ORDERS}))
         self.hub.sync(self.store, self.graph)
+        old_token = self.query("index_status")["generation"]
         lines = [json.loads(v) for v in gzip.decompress(self.store.bundle("orders")[3]).splitlines()]
         lines.append(["bindings", "orders/x.go", "nowire", "rpc_wire", "", 1])
         lines[0].update(rows=len(lines) - 1, committed_at=lines[0]["committed_at"] + 1)
@@ -639,6 +912,8 @@ class Hub(Workspace):
         report = self.hub.sync(self.store, self.graph)
         self.assertEqual(report["applied"], ["cart"])
         self.assertEqual(list(report["rejected"]), ["orders"])
+        with self.assertRaisesRegex(ValueError, "snapshot changed"):
+            self.query("dependency_map", expected_generation=old_token)
         self.assertEqual(self.callers(), ["cart"])
         self.assertEqual(self.query("index_status")["stale_repositories"], ["orders"])
         self.publish(self.bundle("orders", {"api.py": ORDERS + "x = 1\n"}))

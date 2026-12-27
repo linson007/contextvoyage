@@ -83,6 +83,18 @@ function eventView(repo) {
   header.append(node("h2",repo.name),node("span",repo.status.replaceAll("_"," "),"badge "+(repo.status==="indexed"?"good":"warn")));
   card.append(header,node("p",repo.domain + " · " + repo.owner),node("p","Expected · " + repo.revision),
     node("p","Indexed · " + (repo.actual || "Unavailable")));
+  const analysis = repo.analysis;
+  if (analysis?.status === "degraded") {
+    const details = node("details","","analysis-issue");
+    details.append(node("summary","Degraded · "+analysis.parse_errors+" parse errors"),
+      node("p","Unparsed files can hide consumers. Check this revision before review."));
+    for (const site of analysis.examples || []) details.append(node("code",site.path+(site.line ? ":"+site.line : "")));
+    if (analysis.truncated) details.append(node("p","First eight affected files shown."));
+    if (analysis.reason) details.append(node("p",analysis.reason));
+    card.append(details);
+  } else card.append(node("p",analysis?.status === "ok" ? "No reported parse errors" :
+    "Analysis unknown · "+(analysis?.reason || "No visible file facts.")));
+  if (repo.uncertain) card.append(node("p","Branch head uncertain. Verify the provider ref and reconcile the hub.","warn"));
   const history = node("details");
   history.append(node("summary","Migration history · " + (latest?.stage || "pending") + (latest && !latest.current ? " · recheck publication" : "")));
   for (const event of repo.history) {
@@ -225,6 +237,9 @@ async function show(tab) {
   }
   if (tab==="registry") {
     list(registry.repositories,eventView,"Filter by repository, owner, domain or status");
+    const c = registry.coverage;
+    if (c) $("#screen").prepend(node("p",c.indexed+" indexed · "+c.missing+" missing · "+c.stale+
+      " stale or pending · "+c.degraded+" degraded · "+c.unknown+" analysis unknown","analysis-health"));
     if (!sample) $("#screen").prepend(button("Download scoped baseline",async () => {
       const data = await call("baseline");
       if (!data) return;

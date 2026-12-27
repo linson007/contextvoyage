@@ -112,7 +112,7 @@ python -m pip install --upgrade "depvoyage[hub]"
 depvoyage-hub keygen orders.pem
 ```
 
-The hub policy lists which repositories each key may publish. The optional webhook settings mark a repository as out of date until its next build arrives.
+The hub policy lists which repositories each key may publish. The optional webhook settings record default-branch expectations independently of the latest signed publication.
 
 ```json
 {
@@ -125,7 +125,9 @@ Copy the [publishing workflow](../examples/ci/publish-facts.yml) into each repos
 
 To publish a signed bundle outside CI, run `depvoyage-hub push orders.bundle --url https://hub.example/v1/bundles` with the file produced by `depvoyage-hub export`. Substitute your ingest endpoint and check the returned `status` before assuming the publication is current.
 
-Bundles omit source chunks by default and retain `.depvoyage.jsonl` evidence lines, including observed service and topic metadata. Keep sensitive values out of manifests. Pass `--excerpts` to include the other cited lines, or see [source search](#share-searchable-source). The hub compares commit timestamps. When timestamps tie, only the same revision or a direct child of the stored revision can update the graph automatically. Review other tied revisions before overriding the selection. To accept a rollback, run `depvoyage-hub ingest --replace`.
+Bundles omit source chunks by default and retain `.depvoyage.jsonl` evidence lines, including observed service and topic metadata. Keep sensitive values out of manifests. Pass `--excerpts` to include the other cited lines, or see [source search](#share-searchable-source). Without a verified expectation the hub uses commit time to select a publication, breaking ties only for the same revision or a direct child. Publication time cannot establish a branch head. A single verified expectation can select its matching signed bundle even when clocks differ.
+
+Push events for GitHub and GitLab are tracked by repository, provider and default branch. The hub combines authenticated before/after transitions and signed parent evidence. An ambiguous order or forced update stays pending until resolved. A duplicate delivery cannot displace an expected descendant. Check `depvoyage-hub status` for heads, uncertainty and candidate commits. [Reconcile the verified ref](OPERATIONS.md#reconcile-a-branch-head) before a rollback. Environment deployments and expected release SHAs remain independent.
 
 No build system access? Run `python3 -m depvoyage.checkouts repos.json /srv/checkouts` to keep a set of approved clones up to date, then index that folder.
 
@@ -177,7 +179,19 @@ Create three Secrets beforehand. Their names are in [values.yaml](../deploy/helm
 | `depvoyage-publishers` | `policy.json` and any webhook secret files |
 | `depvoyage-issuer` | `issuer.json` with [folder and group grants](IDENTITY.md#grant-access-by-group) |
 
-Add an ingress with TLS and request limits, then allow it under `networkPolicy.ingressFrom`. Changes to `issuer.json` apply without a restart. Restart the ingest deployment after changing `policy.json`.
+Add an ingress with TLS and request limits, then allow it under `networkPolicy.ingressFrom`. Changes to `issuer.json` apply after the mounted Secret propagates and the access process reloads it. Verify a denial on each replica and each environment before relying on a revocation. Restart the ingest deployment after changing `policy.json`.
+
+For an upgrade, start with a [backed-up test store](OPERATIONS.md#upgrade-the-publication-store). Keep one query endpoint or use affinity through mixed versions. In the approved staging context with a private values file containing the registry, HTTPS addresses and Secret names, inspect the render before upgrading.
+
+```sh
+helm lint deploy/helm/depvoyage -f staging.yaml --set-string image.tag="${release_version:?}"
+helm template depvoyage deploy/helm/depvoyage -f staging.yaml --set-string image.tag="$release_version"
+helm upgrade depvoyage deploy/helm/depvoyage -f staging.yaml --set-string image.tag="$release_version" --wait
+kubectl rollout status deployment/depvoyage-ingest
+kubectl rollout status statefulset/depvoyage-query
+```
+
+Repeat the multi-page read on different replicas after sync and the same grant change on every host. Restart from the first page if the snapshot changes. A Helm rollback restores earlier manifests. Restore matching policies, store and directory backups separately before reopening traffic.
 
 To try it on one machine, use a file as the store.
 
@@ -190,6 +204,12 @@ depvoyage --db graph.sqlite impact_summary --service orders
 ### Withdraw a repository
 
 For a lasting withdrawal, revoke the repository’s publishing authorization in the hub policy and restart ingest first. Then run `depvoyage-hub remove --store store.sqlite orders` as a hub operator, using `--store` or `DEPVOYAGE_STORE` to select the intended hub store. The next successful sync removes the repository from the default graph and its environment graphs. Review separate retention for backups and exported snapshots.
+
+## Read route matches
+
+An exact literal route takes precedence. A request for `GET /books/47.json` can match `/books/{id}.json` at the resolved service. A different verb, another service or an XML suffix does not match. Placeholder names can change. Single-segment parameters retain prefixes, suffixes and supported integer, float, UUID and slug constraints. Unsupported converters, arbitrary regexes and catch-all patterns can leave a request unlinked.
+
+Equally specific handlers are candidates. The map flags multiple providers and shows a representative citation for each service pair. Check the route table and host aliases before relying on an inferred match. Refresh the entire workspace once after upgrading. Rebuild and republish signed inputs with the same settings where appropriate. The next hub sync recomputes derived links. Update the hub and readers before sending new Java implementation evidence.
 
 ## Ask who is affected
 
@@ -215,7 +235,15 @@ The default command prints private Markdown. To send that detailed report to Git
 
 The report covers what static analysis can see. An empty report does not mean a change is safe.
 
+### Read the two revision sides
+
+`consumer_comparison` groups visible evidence by service root and contract. Side counts are distinct services. A service visible on both sides counts once in the union, even if it uses several contracts. Base evidence retains its earlier digest and contacts. A missing owner calls for verification even when a previous contact is known. Shared-only matches cannot be placed on a revision from a different snapshot. Inspect `shared_only_count` and partial results. Null counts mean that evidence is unavailable. Check [citation and baseline limits](SMALL_TEAM.md#draft-a-team-review) before treating a partial comparison as a complete list.
+
+For example, changing `server.servlet.context-path` from `/v1` to `/v2` can move a Java controller from `GET /v1/users` to `GET /v2/users`. The report cites the unchanged controller and the configuration lines, queries the former route for Cart and preserves the number of changed Git paths. Use the same supported Java parser and profile on both revisions. Review missing inputs, conflicting prefixes and unresolved starts independently. [Try it locally](SMALL_TEAM.md#review-a-changed-servlet-prefix).
+
 ### Choose PR gate checks
+
+**Selected evidence checks passed** applies only to the selected flags. **Contract review required** asks reviewers to validate changes and consumers even on a successful check. **Policy not checked** means PR impact did not assess a business requirement. Run independent contract tests before approval. Count-only check summaries omit source names, owners and citations.
 
 By default, with `--gate` the command exits 2 for an unknown starting point, incomplete traversal, stale repositories in the impact set, changed files with parse errors, parse errors anywhere in the visible graph queried for impact or missing owners. A broken subscriber can lose its only edge. This wider parse check can also hold on unrelated failures. Unresolved calls, compiler diagnostics and aggregate count limitations remain advisory here. Without the flag, the same gaps appear in the report.
 
@@ -431,7 +459,7 @@ A sync compares the repository manifest with local state, including revisions an
 
 ## Operate it
 
-Publishers send complete fact bundles for their repositories. On sync, each query host stores the whole graph for its selected environment in SQLite. Sync compares repository manifests, applies changed bundles and refreshes links across the graph. Measure memory, storage and sync latency with representative bundles before expanding the pilot. The test matrix exercises the hub with SQLite. Cluster validation with PostgreSQL is a staging step.
+Publishers send complete fact bundles for their repositories. On sync, each query host stores the whole graph for its selected environment in SQLite. Sync compares repository manifests, applies changed bundles and refreshes links across the graph. Measure memory, storage and sync latency with representative bundles before expanding the pilot. The regular test matrix uses SQLite. A [disposable PostgreSQL and Helm rehearsal](READINESS.md#shared-deployment-rehearsal) covers a small fixture. Qualify your own staging topology separately.
 
 - **Freshness** `index_status` lists `stale_repositories`, where a newer commit is known or the last facts were unusable. `depvoyage-hub status` lists published bundles under `repositories`. Check `pending` and `deployments` separately for repositories without a published bundle.
 - **Metrics** Watch request errors, latency, graph age and `depvoyage_hub_sync_age_seconds` on the metrics port. An idle sync updates only the sync timestamp.
@@ -443,7 +471,7 @@ Publishers send complete fact bundles for their repositories. On sync, each quer
 
 - C#, Ruby, PHP, Scala, Rust, Swift and Terraform are not analyzed. Repositories in those languages appear only through formats such as OpenAPI, GraphQL and SQL.
 - Calls whose address is known only at run time stay unresolved. Add [trace evidence](../README.md#add-partner-and-runtime-evidence) for those.
-- URL prefixes kept in a separate Spring Cloud Config repository are not applied, so calls to those services can be missed. A URL variable that is assigned more than once also stays unresolved.
+- Spring Cloud Config prefixes require a unique matching application and supported shared configuration. Independent hub publishers cannot mount controllers in other repositories. A URL variable that is assigned more than once also stays unresolved.
 - Render and lint the Helm chart, then validate the image, chart, PostgreSQL and your identity provider together in staging.
 
 ## Publish checks and merge request notes

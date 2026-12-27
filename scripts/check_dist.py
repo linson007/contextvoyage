@@ -22,6 +22,8 @@ def check(directory):
             "scripts/organization_demo.py",
             "architecture/ORGANIZATION.md",
             "architecture/dependency-map.png",
+            "architecture/consumer-review.png",
+            "architecture/workspace-management.png",
             "tests/__init__.py",
             "tests/support.py",
             "tests/mcp-v1.json",
@@ -81,7 +83,7 @@ from importlib.resources import files
 from importlib.metadata import version
 import depvoyage
 assert depvoyage.__version__ == version('depvoyage')
-for asset in ('web.html', 'web.css', 'web.js', 'web.workspaces.js', 'web.connections.js', 'web.review.js', 'web.organization.js', 'web.directory.html', 'web.directory.js', 'web.tasks.js', 'web.portal.js', 'web.portal.html', 'sample.jsonl', 'sample.incident.jsonl', 'dashboard.html', 'compiler/analyze.cjs', 'compiler/AnalyzeJava.java',
+for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'workspace_coverage.py', 'web.html', 'web.css', 'web.js', 'web.workspaces.js', 'web.connections.js', 'web.review.js', 'web.organization.js', 'web.directory.html', 'web.directory.js', 'web.tasks.js', 'web.portal.js', 'web.portal.html', 'sample.jsonl', 'sample.incident.jsonl', 'dashboard.html', 'compiler/analyze.cjs', 'compiler/AnalyzeJava.java',
               'compiler/analyze_go.go', 'compiler/package-lock.json', 'compiler/package.json'):
     assert files('depvoyage').joinpath(asset).is_file(), asset
 """,
@@ -98,6 +100,35 @@ for asset in ('web.html', 'web.css', 'web.js', 'web.workspaces.js', 'web.connect
         for cmd in commands:
             run(cmd, "--help")
         run("python", "-I", "-m", "depvoyage.providers", "--help")
+        run("depvoyage", "sample", "commerce")
+        run(
+            "depvoyage",
+            "init",
+            "commerce",
+            "--home",
+            "team",
+            "--only",
+            "orders",
+            "--only",
+            "shipping",
+            "--yes",
+            "--client",
+            "none",
+        )
+        draft = json.loads(
+            run(
+                "depvoyage",
+                "team-review",
+                "--workspace",
+                "commerce",
+                "--home",
+                "team",
+                "orders/api.py",
+                "--json",
+            )
+        )
+        assert draft["consumer_comparison"]["current_count"] == 1
+        assert draft["workspace_coverage"]["repositories"] == ["orders", "shipping"]
         org = ["depvoyage", "org", "--state", "directory.sqlite"]
         run(*org, "init", "Commerce")
         run(*org, "team", "shop", "Shop")
@@ -121,7 +152,11 @@ for asset in ('web.html', 'web.css', 'web.js', 'web.workspaces.js', 'web.connect
         result = run(
             "depvoyage-pr", "check.sqlite", "check.sqlite", "--graph", "check.sqlite", "--junit", "gate.xml"
         )
-        if "No gate flags" not in result or 'failures="0"' not in (root / "gate.xml").read_text():
+        if (
+            "Selected evidence checks passed" not in result
+            or "Policy not checked" not in result
+            or 'failures="0"' not in (root / "gate.xml").read_text()
+        ):
             raise ValueError("Installed PR checks differ from the unchanged fixture")
         shutil.rmtree(fixture)
         request = {

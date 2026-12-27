@@ -98,13 +98,21 @@ def delete_workspace(workspace, key, confirmation):
             if db.execute("PRAGMA journal_mode=DELETE").fetchone()[0] != "delete":
                 raise ValueError("Close workspace clients and try again.")
             db.execute("BEGIN EXCLUSIVE")
-        if any(Path(str(index) + suffix).exists() for suffix in ("-wal", "-shm", "-journal")):
-            raise ValueError("Close workspace clients before deleting the index.")
+            if any(Path(str(index) + suffix).exists() for suffix in ("-wal", "-journal")):
+                raise ValueError("Close workspace clients before deleting the index.")
+            # SQLite on macOS can retain an idle shared-memory file after
+            # switching out of WAL mode. Hold the exclusive lock while moving
+            # it with the index, including rollback on a catalog write failure.
+            return discard(workspace, key, (index, Path(str(index) + "-shm"), index.with_suffix(".job")))
+    return discard(workspace, key, (index.with_suffix(".job"),))
+
+
+def discard(workspace, key, paths):
     # Keep any unrestored files in a private directory if rollback itself fails.
     tmp = Path(mkdtemp(prefix=".deleting-", dir=workspace.home))
     moved = []
     try:
-        for path in (index, index.with_suffix(".job")):
+        for path in paths:
             if regular(path):
                 backup = tmp / path.name
                 path.replace(backup)

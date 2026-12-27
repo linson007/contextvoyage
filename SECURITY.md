@@ -12,6 +12,8 @@ Run the [organization directory and worker](architecture/ORGANIZATION.md) under 
 
 Keep the private dashboard on loopback. Publish only the [authenticated gateway](GATEWAY.md#serve-a-team-directory) behind TLS. Separate read, team scheduling, directory administration, signing and release review. Recheck grants after membership changes. Ownership labels, including ones from code, do not authorize reads or approvals. Revocation cannot retract saved source or exported evidence. Pausing indexing retains prior snapshots. Revoke access and handle worker caches and backups separately during withdrawal.
 
+Analysis status can identify repositories and failed file paths on a specific revision even when source retention is disabled. Treat counts, worker state and samples as private metadata. Health summaries use authorized files and omit raw diagnostic strings. Subfolder grants do not grant directory access or repository-wide worker totals. [Check revision and parser health separately](architecture/ORGANIZATION.md#separate-applied-revisions-from-analysis-health). A successful job, a clean parser count and an unsigned worker snapshot cannot authorize a release.
+
 ## Operating boundaries
 
 Use `depvoyage-pr --summary-only` in jobs whose readers should see only counts. `--job-summary` and `--junit` also limit standard output to counts and fixed guidance. `--summary-only` rejects `--post`. The `--job-summary` and `--junit` options alone still allow a detailed `--post` comment. Explicit Markdown and JSON files retain full details. Keep detailed artifacts under the same access policy as the graph. Choose trusted output paths separate from worktrees and databases.

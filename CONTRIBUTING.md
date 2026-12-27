@@ -98,18 +98,20 @@ Open [the local preview](http://127.0.0.1:8000/). With Chrome installed and the 
 
 Run `npm ci --prefix site --ignore-scripts` and `node site/check-dashboard.cjs` with Chrome installed. Set `PYTHON` to an absolute interpreter path to test a specific environment. The check creates and removes its own temporary workspace.
 
-With the identity extra installed, run `node site/check-portal.cjs` to exercise both authenticated portals against disposable identities and an in-memory ASGI fixture. The public demo reuses the portal UI with read-only sample responses. It has no authenticated backend. The dashboard suite includes `node site/check-organization.cjs`, which creates a temporary organization, imports a synthetic Git catalog, indexes three Commerce repositories and checks the Teams selector.
+With the identity extra installed, run `node site/check-portal.cjs` to exercise both authenticated portals against disposable identities and an in-memory ASGI fixture. The public demo reuses the portal UI with read-only sample responses. It has no authenticated backend. With the language extra and TypeScript compiler installed, `node site/check-compiled.cjs` follows the caller, specification and Java handler in a published replica. The dashboard suite includes that check and `node site/check-organization.cjs`, which creates a temporary organization, imports a synthetic Git catalog, indexes three Commerce repositories and checks the Teams selector.
 
-To refresh the tracked screenshots, use the bundled disposable Commerce sample. The dashboard, Connections, API and events catalog, file review and architecture map show the local dashboard, including local-only navigation. The change review shows the offline HTML report generated from the same synthetic workflow. Inspect the images before committing them, then rebuild the site.
+To refresh the tracked screenshots, use the bundled disposable Commerce sample. The dashboard, Connections, API and events catalog, file review and architecture map show the local dashboard, including local-only navigation. The workspace editor uses portable sample paths. The consumer review shows both prior event subscribers and the suggested test. The change review shows the offline HTML report generated from the same synthetic workflow. Inspect the images before committing them, then rebuild the site.
 
 ```sh
 PREVIEW=architecture/dashboard.png \
 FILE_PREVIEW=architecture/file-review.png \
 MAP_PREVIEW=architecture/architecture-map.png \
 CHANGE_PREVIEW=architecture/change-review.png \
+CONSUMER_PREVIEW=architecture/consumer-review.png \
 API_PREVIEW=architecture/api-events.png \
 DEPENDENCY_PREVIEW=architecture/dependency-map.png \
 CONNECTIONS_PREVIEW=architecture/connections.png \
+WORKSPACE_PREVIEW=architecture/workspace-management.png \
 node site/check-dashboard.cjs
 ```
 

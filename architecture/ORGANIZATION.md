@@ -204,6 +204,22 @@ For a managed publishing worker, add this top-level field alongside `providers`.
 
 Run the worker with the same `--integrations` file. Only the signing host needs private keys. Use `--graph graph.sqlite` for dashboard reads in this mode. To process jobs in the private dashboard, also supply `--integrations providers.json --worker-seconds 30`. Verify the synchronized revision against independent CI records.
 
+### Separate applied revisions from analysis health
+
+After each batch, run `depvoyage org --state org.sqlite show`. For a signed deployment, add `--graph graph.sqlite` with the query host’s synchronized copy. In **Teams & repositories**, check **Index health**, then filter **Repositories** or **Indexing** by **Degraded analysis** or **Unknown analysis**.
+
+| Observation | Interpretation |
+| --- | --- |
+| Indexed | A registered repository has an applied revision. This count can include stale or degraded snapshots. |
+| Missing or stale | No revision is available, or the query host is waiting for a newer, accepted or recently verified publication. |
+| Degraded | At least one visible file failed to parse on this revision. The job can still succeed. Expand the error count for up to eight affected paths per repository. |
+| Analysis unknown | This revision lacks visible file facts and a matching worker report. Check the publisher and resynchronize. |
+| Failed job | A worker attempt exhausted its retries. Check the Git source and publication settings. An earlier revision may remain readable. |
+
+For example, breaking Shipping’s listener can leave **3 indexed · 1 degraded** and just Warehouse linked to Orders. Inspect the listed path on the applied commit, repair the file or parser environment, commit the fix and queue Shipping again. After publishing and synchronizing, check the exact revision and both links. A clean parser count alone cannot establish complete coverage. Summaries show the first 50 affected repositories. Open the directory for the remaining records.
+
+Visible graph file facts take precedence. A worker records only its latest successful revision and parse counts in an optional table in the private directory database. The table is created on the first successful publication after upgrade. Earlier directories remain readable. The fallback applies only to the identical commit and cannot supply file details. Source-free bundles can still include paths and parse failures. A file name does not grant source access. Back up the directory with its graph before rollout. An older worker ignores the extra table. Requeue after switching versions.
+
 ## Trace dependencies
 
 In the private operator dashboard, choose **Teams & repositories → Teams** and select **Connections** beside an indexed team. Or [open Connections directly](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=connections). Start with a team, pick an optional second team or service, and expand a pair. The arrow points from consumer to provider. A topic subscriber depends on the publisher, so the dependency arrow runs opposite to message delivery.
@@ -211,6 +227,8 @@ In the private operator dashboard, choose **Teams & repositories → Teams** and
 Each pair combines both directions. Filter by contract type and open a cited file to check the evidence. The team grouping follows path assignments, then primary and contributing teams, then file owners. Differing file owners appear beside the citation. A shared repository can contribute to several pairs. Select services to inspect links within a single team. When the peer has no team assignment, its service appears instead.
 
 Connections pages contain up to 250 direct links. A busy pair can continue on the next page. Multiple candidate providers are flagged. A missing link can reflect unindexed services, incomplete extraction or limited visibility. Use **Dependency map** for indirect paths and unresolved targets. The authenticated gateway provides scoped map access. Workspace changes stay on the private operator host.
+
+For a TypeScript consumer of an OpenAPI operation, [build a compiler-enabled index](COMPILER.md#trace-a-qualified-api-call). The map joins the exact method and qualified URL to the visible specification. The optional Java handler is inferred. A missing specification, unsupported dynamic URL or unpublished compiler fact can hide a link. A source-free worker supplies only the facts it extracted. Use the cited revision and file digest for independent verification.
 
 For example, add Common as a contributor to both Orders and Shipping. Shipping and Warehouse consume the Orders event. With Common focused on that event, **Depends on** shows Common → Orders. **Used by** shows Shipping → Common and Warehouse → Common. **Both** combines those three pairs. The shared contributor creates no self-link. After an assignment change, restart paging from the first page.
 
@@ -255,7 +273,7 @@ The portal hides identities and administrative events from non-administrators. P
 
 ### Deploy the directory with Helm
 
-Follow [shared service installation](ENTERPRISE.md#run-the-shared-service). Add an `administrator` key containing the initial verified caller ID to the existing query Secret. Add the following settings to the Helm installation command.
+Follow [shared service installation](ENTERPRISE.md#run-the-shared-service). Add an `administrator` key to the existing query Secret. Use a verified gateway audit `caller_id` consisting of 64 lowercase hexadecimal characters. A username, email or team slug fails initialization. Correct an invalid Secret and retry the query pod. A failed first bootstrap leaves no initialized directory. Add the following settings to the Helm installation command.
 
 ```sh
 --set query.organization.enabled=true --set query.replicas=1 --set-string query.organization.name=Commerce

@@ -75,7 +75,7 @@ export function compare({ repo, sourceRef }, { exports, modes }, plans) {
     </section>
     <section id="benchmarks">
       <h2>What changes when you combine them?</h2>
-      <p>These six runs use the same DepVoyage queries. Graphify adds the call that reveals a fourth endpoint. Repowise confirms three selected links. With both, the plan retains ${plans.combined.citations} citations across ${plans.combined.relationships} relationships.</p>
+      <p>These six runs use the same DepVoyage queries. The native-enabled modes also check “Allow partial order cancellation” with <code>paid</code> and <code>before_dispatch</code>. Graphify adds the call that reveals a fourth endpoint. Repowise confirms three selected links. With both, the plan retains ${plans.combined.citations} citations across ${plans.combined.relationships} relationships.</p>
       <div class="table"><table aria-label="DepVoyage evidence comparison"><thead><tr><th>Input</th><th>Links</th><th>Endpoints</th><th>False links</th><th>Plan citations</th></tr></thead><tbody>
         ${entries.map(([key, label]) => `<tr><td>${label}</td><td>${modes[key].hits.length}/6</td><td>${modes[key].endpoints}</td><td>${modes[key].false_links}/2</td><td>${plans[key]?.citations ?? "—"}</td></tr>`).join("")}
       </tbody></table></div>
@@ -87,6 +87,7 @@ export function compare({ repo, sourceRef }, { exports, modes }, plans) {
       <p>The sample trace records an HTTP 504 from the warehouse. <a href="providers.html#trace-a-failure-back-to-the-order-api">Follow the timeout back to the order API →</a></p>
       <h3>Reproduce the benchmark</h3>
       <p>Graphify 0.9.132 (code only) and Repowise 0.65.0 (mock embeddings, no prose) ran on the same curated Commerce fixture. DepVoyage used language parsers without the optional TypeScript compiler. The <a href="dashboard.html?view=review">Teams dashboard demo</a> uses a smaller Python sample with three services. Expand <a href="dashboard.html?view=connections">Connections</a> to see an API call and a shared event in that sample. Its counts differ from this five-repository lab.</p>
+      <p>A separate <a href="evaluation.html#recorded-local-run">pinned Petclinic run</a> found 31 of 31 selected Angular and Java method pairs with no extra pairs for those callers. The map grouped them into 30 API contracts. This development fixture does not estimate accuracy on other projects.</p>
       <p><a href="providers.html#reproduce-the-five-repository-lab">Run the lab →</a> · <a href="${repo}/blob/${sourceRef}/benchmarks/comparison.py">Export checks</a> · <a href="providers.html#comparison">Raw results and limitations</a></p>
     </section>
   </main>`;

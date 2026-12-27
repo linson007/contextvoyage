@@ -113,11 +113,14 @@ const ConnectionUI = (() => {
     const sides=[link.consumer,link.provider].map((node,i)=>{
       const id=serviceId(node);
       const site=link.evidence[i];
+      const spec=site?.relation==="defines_operation";
+      const implementation=spec && link.evidence.find(e=>e.relation==="implemented_by");
       const reviewers=node.owners.filter(o=>!node.teams.includes(o));
       return `<div class="pair-source">
-        <div><span>${roles[link.kind][i]}</span>
+        <div><span>${spec?"OpenAPI specification":roles[link.kind][i]}</span>
           <button class="link" data-service="${esc(id.slice(8))}" title="Open service">${esc(list.get(id).title)}</button></div>
         ${site ? citation(site) : "<small>No separate target citation</small>"}
+        ${implementation ? `<small>Inferred handler</small>${citation(implementation)}` : spec ? `<small>${site.ambiguous_implementation?"Multiple possible implementations":"No unique handler in scope"}</small>` : ""}
         ${reviewers.length ? `<small>File owners · ${esc(reviewers.map(o=>o.replace(/^team:/,"")).join(", "))}</small>`:""}
         </div>`;
     });
@@ -126,6 +129,7 @@ const ConnectionUI = (() => {
     return `<article class="pair-link">
       <div class="pair-contract" title="${esc(link.contract)}">${contract(link)}<small>${esc(quality)}</small></div>
       ${link.candidates>1 ? note(counted(link.candidates,"possible provider")+" for this contract. Check routing before relying on this link.","warn") : ""}
+      ${link.evidence[0]?.relation==="ts_http" ? "<p>The compiled request and declared operation share the same HTTP method and URL.</p>" : ""}
       <div class="pair-evidence">${sides.join("")}</div></article>`;
   }
 
@@ -166,6 +170,8 @@ const ConnectionUI = (() => {
       ${controls(list,f)}
       <div class="pair-tools"><div class="pair-types" role="group" aria-label="Connection type">${filters}</div>
         <span role="status">${counted(items.length,"pair")}${paged?" on this page":""}</span></div>
+      ${DirectoryUI.coverage(data.counts.coverage)}
+      ${data.counts.api_evidence ? `<p>${esc(data.counts.api_evidence)}</p>` : ""}
       ${data.counts.truncated ? note("The index has more candidate links than the map can show. This list is partial.","warn") : ""}
       ${paged ? `<p>Showing links ${offset+1}–${offset+data.links.length} of ${data.total}. A pair may continue on another page.</p>` : ""}
       ${items.map(pair=>card(pair,f,list)).join("") || empty}

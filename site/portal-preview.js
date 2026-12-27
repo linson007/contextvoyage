@@ -6,7 +6,8 @@ window.commercePortal = (method, args = {}) => {
   const cite = (hit) => ({...hit, digest: reviews[hit.path]?.source?.digest});
   switch (method) {
     case "registry":
-      return {version, environment, sync_status, paths: report.paths, repositories: registry, source: true, search: true};
+      return {version, environment, sync_status, paths: report.paths, repositories: registry,
+        coverage: report.repository_coverage, source: true, search: true};
     case "file_at": {
       const source = reviews[args.path]?.source;
       if (source && source.digest === args.revision_id) {

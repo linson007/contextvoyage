@@ -104,6 +104,29 @@ class DirectoryAccess(unittest.TestCase):
             organization=self.app.organization,
         )
 
+    def test_h1_only_visible_revisions_and_files(self):
+        with closing(sqlite3.connect(self.app.paths[0])) as db, db:
+            db.execute(
+                "UPDATE files SET error='SyntaxError at line 1: private diagnostic' WHERE path='shipping/listener.py'"
+            )
+        for action in ("directory", "dependency_map"):
+            code, body = self.query("lead", action)
+            self.assertEqual(code, 200)
+            counts = body["counts"] if action == "directory" else body["counts"]["coverage"]
+            self.assertEqual(counts["degraded"], 1)
+            self.assertIn("shipping/listener.py", json.dumps(body))
+            self.assertNotIn("private diagnostic", json.dumps(body))
+            code, scoped = self.query("orders", action)
+            self.assertEqual(code, 200)
+            counts = scoped["counts"] if action == "directory" else scoped["counts"]["coverage"]
+            self.assertEqual(counts["degraded"], 0)
+            self.assertNotIn("shipping", json.dumps(scoped))
+        for name in ("orders", "lead"):
+            status, body = request(self.app, self.sign(name), "registry", {})
+            self.assertEqual(status, 200)
+            self.assertEqual(body["coverage"]["degraded"], int(name == "lead"))
+            self.assertEqual("shipping/listener.py" in str(body), name == "lead")
+
     def test_scopes_and_controls(self):
         self.app.review_state = None
         status, row = self.query()

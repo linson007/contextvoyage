@@ -81,8 +81,23 @@ const { chromium } = require("playwright-core"),
     const robots = await page.request.get(base + "robots.txt");
     assert.match(await robots.text(), /^Sitemap: https:\/\/linson007\.github\.io\/depvoyage\/sitemap\.xml$/m);
     await page.goto(base);
+    if (process.env.DEMO_SHOTS) {
+      const previous = page.viewportSize();
+      for (const width of [1350, 390, 320]) {
+        await page.setViewportSize({width, height:850});
+        await page.locator(".hero").screenshot({path:`/tmp/depvoyage-hero-${width}.png`});
+      }
+      await page.setViewportSize(previous);
+    }
+    assert.equal(await page.innerText(".hero h1"), "Find the teams affected by an API or event change.");
     await page.locator(".hero .cta").click();
-    await page.waitForURL("**/#setup");
+    await page.waitForURL("**/dashboard.html?view=review");
+    await page.frameLocator(".demo-page iframe").locator("#sample-result .consumer-row").first().waitFor();
+    await page.goto(base);
+    await page.locator(".hero .secondary").click();
+    await page.waitForURL("**/docs.html#review-two-repositories");
+    await page.locator("#review-two-repositories").waitFor();
+    await page.goto(base);
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.locator("#setup .copy").click();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator("#setup code").textContent());
@@ -138,8 +153,8 @@ const { chromium } = require("playwright-core"),
     await checkDemo(page);
     await checkEnterprise(page, base);
     await page.goto(base);
-    assert.equal(await page.locator(".hero .secondary").getAttribute("href"), "dashboard.html");
-    for (const [view, title] of [["map", "Dependency map"], ["files", "Files"], ["api", "API & events"], ["connections", "Connections"], ["impact", "Impact analysis"], ["traces", "Incidents"]]) {
+    assert.equal(await page.locator(".hero .secondary").getAttribute("href"), "docs.html#review-two-repositories");
+    for (const [view, title] of [["review","Team review"], ["map", "Dependency map"], ["files", "Files"], ["api", "API & events"], ["connections", "Connections"], ["impact", "Impact analysis"], ["traces", "Incidents"]]) {
       await page.click(`#review a[href="dashboard.html?view=${view}"]`);
       await page.waitForURL(`**/dashboard.html?view=${view}`);
       const frame = page.frameLocator(".demo-page iframe");
@@ -482,6 +497,9 @@ async function checkDemo(page) {
     await route("directory");
     await demo.getByText("My team",{exact:true}).waitFor();
     assert.equal(await demo.locator("[data-edit-repos],[data-delete-workspace],[data-remove],script[src*='web.workspaces']").count(),0);
+    const localGuide = demo.getByRole("link",{name:/How to add or remove repositories/});
+    assert.equal(await localGuide.getAttribute("href"),"small-team.html#change-a-saved-workspace");
+    assert.equal(await localGuide.getAttribute("target"),"_top");
     await click('[data-do=repo-map][data-value=orders]');
     await demo.getByRole("heading",{name:"Links for orders"}).waitFor();
     assert.equal(await demo.locator(".dir-edge").count(),3);
@@ -569,6 +587,36 @@ async function checkDemo(page) {
     }
     assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1));
     await route("review");
+    const example = demo.locator("#sample-result"), steps = demo.locator(".sample-steps");
+    await example.getByText(/2 previous consumers/).waitFor();
+    assert.equal(await example.locator(".consumer-row").count(), 2);
+    assert.match(await example.innerText(), /0 current consumers/);
+    for (const [name, path] of [["shipping", "shipping/listener.py"],["warehouse","warehouse/release.py"]]) {
+      const consumer = example.locator(".consumer-row").filter({hasText:path});
+      assert.match(await consumer.innerText(), new RegExp("Accountable team · "+name, "i"));
+      assert.match(await consumer.innerText(), new RegExp("File reviewer · @shop/"+name));
+      await consumer.locator("summary").click();
+      await consumer.locator("mark").getByText(/subscriber.*order.cancelled/).waitFor();
+      await consumer.locator("summary").click();
+    }
+    await example.locator(".sample-next summary").click();
+    await example.locator(".sample-next mark").getByText(/cancel_order/).waitFor();
+    assert.ok(await demo.locator("body").evaluate(b=>b.scrollWidth<=b.clientWidth+1), "event review fits");
+    if (process.env.DEMO_SHOTS) await page.screenshot({path:`/tmp/depvoyage-event-review-${width}.png`});
+    await steps.getByText("Orders only").click();
+    await example.getByText("0 current consumers", {exact:true}).waitFor();
+    assert.equal(await example.locator(".consumer-row").count(), 0);
+    await page.keyboard.press("ArrowRight");
+    await example.getByText("1 current consumer", {exact:true}).waitFor();
+    await steps.getByText("With Warehouse").click();
+    await example.getByText("2 current consumers", {exact:true}).waitFor();
+    await page.keyboard.press("End");
+    await example.getByText(/1 parse error/).waitFor();
+    assert.equal(await example.locator(".consumer-row").count(),1);
+    await example.locator(".sample-error summary").press("Enter");
+    await example.locator(".sample-error mark").getByText(/def cancel_shipment/).waitFor();
+    await steps.getByText("Publisher removed").click();
+    await example.getByText(/2 previous consumers/).waitFor();
     await demo.getByRole("button", {name:"Build review draft", exact:true}).click();
     const summary = demo.getByRole("heading", {name:"Change review summary", exact:true});
     await summary.waitFor();
@@ -587,7 +635,8 @@ async function checkDemo(page) {
     assert.equal(await demo.locator('#history, a[href^="cursor:"], a[href^="vscode:"]').count(),0);
     // Regeneration and undo require a private editable draft.
     assert.equal(await demo.locator("#applyDraft, #undoDraft").count(), 0);
-    // Prior contracts require a private refresh. Commerce represents a single snapshot.
+    // This file picker uses a current snapshot. Separate read-only cases above model former subscribers.
+    // An arbitrary Git selection or workspace mutation needs a private index. Policy inputs use the Impact examples.
     assert.equal(await demo.locator(".previous-contracts").count(), 0);
     // The sample offers precomputed file sets. Live Git status and indexed-file search require a private workspace.
     assert.equal(await demo.locator("#saveReview, #markdown, #review-git-files, #review-file-search, #loadNotes, #draft [name=manifest]").count(), 0);
@@ -617,12 +666,28 @@ async function checkDemo(page) {
     await click(".impact-policy [data-file]");
     await demo.locator(".file-review h2").getByText("partners/rules.depvoyage.jsonl").waitFor();
     await click("#close");
+    const capability = proposal.getByLabel("Capability (optional)");
+    await demo.locator("#impact-requirement").selectOption("Can a paid order be partially cancelled?");
+    await proposal.getByRole("button", {name:"Analyze proposal"}).click();
+    await demo.locator("#results").getByText(/These matches are suggestions/).waitFor();
+    assert.equal(await demo.locator("#results .bad").count(), 0);
+    await capability.selectOption("capability:partial order cancellation");
+    await proposal.getByRole("button", {name:"Analyze proposal"}).click();
+    await demo.locator("#results").getByText("Blocked", {exact:true}).last().waitFor();
+    await demo.locator("#results").getByText(/No matching rule/).waitFor();
+    await demo.locator("#impact-requirement").selectOption("Do not allow partial order cancellation");
+    await proposal.getByRole("button", {name:"Analyze proposal"}).click();
+    await demo.locator("#results").getByText(/wording appears negative/).waitFor();
+    assert.equal(await demo.locator("#results .bad").count(), 0);
+    await capability.selectOption("");
+    await demo.locator("#impact-requirement").selectOption("Allow partial order cancellation");
     await demo.getByLabel("Order conditions").selectOption("paid");
     assert.equal(await demo.locator("#results h2").count(), 0);
     await proposal.getByRole("button", {name:"Analyze proposal"}).click();
     await demo.locator("#results").getByText("Needs confirmation", {exact:true}).first().waitFor();
     assert.equal(await demo.locator("#results .bad").count(), 0);
     assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1), "proposal impact");
+    await demo.locator("#results").getByText(/Missing conditions/).waitFor();
     if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/depvoyage-proposal-${width}.png`});
     const removal = proposal.getByLabel("Proposed removal (optional)");
     await removal.selectOption("topic:order.cancelled");

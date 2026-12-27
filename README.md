@@ -8,7 +8,7 @@ DepVoyage gives coding agents a way to trace dependencies across repositories an
 
 Start with a change that crosses repositories. Verify the caller at its cited line, identify the owner and run the suggested tests. Partner decisions require maintained capability mappings and policy declarations. When a proposal has no mapping, review the suggested source files and confirm any draft route mapping with its owner. The planner never writes a rule.
 
-Start with [a first review](#run-a-first-review). You can [compare saved drafts](architecture/SMALL_TEAM.md#compare-saved-reviews), [review a file in VS Code](editors/vscode/README.md) or give an agent the [focused review profile](architecture/CONTEXT.md#focused-review-profile). For CI, [choose which checks hold a pull request](architecture/ENTERPRISE.md#choose-pr-gate-checks). See [1.x compatibility and rollback](architecture/READINESS.md#compatibility-in-1x) before upgrading.
+Start with [two repositories and a known caller](#review-two-repositories) or [a first review in your own project](#run-a-first-review). You can [compare saved drafts](architecture/SMALL_TEAM.md#compare-saved-reviews), [review a file in VS Code](editors/vscode/README.md) or give an agent the [focused review profile](architecture/CONTEXT.md#focused-review-profile). For CI, [choose which checks hold a pull request](architecture/ENTERPRISE.md#choose-pr-gate-checks). See [1.x compatibility and rollback](architecture/READINESS.md#compatibility-in-1x) before upgrading.
 
 ## Choose a deployment
 
@@ -52,6 +52,31 @@ depvoyage web
 ```
 
 If you see a [folder picker](#choose-what-to-index), confirm what to include before [choosing your assistants](#connect-a-coding-agent). If the command is missing, run `uv tool update-shell` and open a new shell. For a local build, [install from this checkout](#install-from-this-checkout). Python 3.9+ with SQLite FTS5 works for the core CLI. For Java, Kotlin, Go, JavaScript, TypeScript or YAML, replace the first command with `uv tool install --python 3.13 'depvoyage[languages]'` to include the parsers.
+
+### Review two repositories
+
+Install the CLI and Git 2.28+ and choose a trusted directory. The sample command creates four local Commerce checkouts in a **new** folder and refuses to overwrite anything. Start by indexing only Orders and Shipping. No remote, compiler or agent is needed.
+
+```sh
+depvoyage sample commerce
+cd commerce
+depvoyage init --only orders --only shipping --yes --client none
+depvoyage doctor
+depvoyage team-review --workspace "$PWD" orders/api.py
+```
+
+Verify the `order.cancelled` subscription at `shipping/listener.py:1` and the reviewer `team:shop/shipping`. **One linked service** describes these two selected repositories. Open `depvoyage web` and use **Team workspace → Add repositories** to include Warehouse. Or run these commands from the same folder.
+
+```sh
+depvoyage init --only orders --only shipping --only warehouse --yes --client none
+depvoyage review --file orders/api.py --mode before
+```
+
+Confirm **two linked services** including `warehouse/release.py:1`. In this disposable sample, replace the `await broker.publish(...)` line in `orders/api.py` with an indented `pass` and run `depvoyage review --explain`. Look for **2 previous consumers · 0 current consumers**. Ask Shipping and Warehouse to verify migration and inspect the suggested test. A separate contract test can check a real message against each subscriber. A source link alone cannot confirm compatibility.
+
+**Check the scope.** A readable index can contain only documentation or configuration. `doctor` reports selected checkouts, supported source languages, parse failures, enabled compilers and the last refresh. It exits unsuccessfully without supported source files. Inspect skipped extensions, choose a supported project and reinitialize. Compiler enrichment for Java, TypeScript and Go has [additional requirements](architecture/COMPILER.md). The private SQLite index contains searchable source. A connected agent can read every selected file.
+
+`workspace_coverage` appears in local `index_status` and review summaries. Only an explicit [team configuration](architecture/SMALL_TEAM.md#share-a-portable-workspace) supplies an expected inventory. Otherwise **wider coverage unknown** means the index cannot establish which other repositories belong. A restricted reader receives no private selection list. Inside a verified child checkout, an explicit `--workspace` hint can help select the saved parent. The CLI keeps your current scope until you choose it. From the parent, `depvoyage review --workspace "$PWD" --file orders/api.py` selects that exact workspace.
 
 ### Run a first review
 
@@ -180,7 +205,11 @@ The selector also works with `init` for existing workspaces, `worktrees select`,
 
 ## Manage repositories and delete a workspace
 
-Open `depvoyage web --workspace shop`. Go to **Team workspace** for the current selection or **Manage → Workspaces** for any saved workspace. Check the full path when names repeat.
+Open `depvoyage web --workspace shop`. Choose **Manage workspaces** at the top of the private dashboard or **Manage → Workspaces** in the sidebar. The current workspace comes first. You can also edit it in **Team workspace**. Check the full path when names repeat.
+
+Missing the buttons? Run `depvoyage --version` in the shell that starts the dashboard. These controls require v1.1.11 or later. [Upgrade the installation](#upgrade-depvoyage), stop the old server and reopen the link from a fresh `depvoyage web` process. Check the running version under **Workspaces** in v1.1.12 or later. The public Commerce demo is read-only.
+
+To run the code in a DepVoyage source checkout while an older executable is on your path, run `python3 -m depvoyage --version` and `python3 -m depvoyage web --port 0` from the checkout root. Use an interpreter with the same optional parsers as the workspace before reindexing.
 
 | Task | What to do |
 | --- | --- |
@@ -284,6 +313,18 @@ Start with `before` to inspect existing callers on the Git base, `proposed` to i
 
 Review compares supported working files, including untracked files outside Git ignores, against HEAD. Use `--staged` for the Git index, or repeat `--file orders/api.py` with exact workspace paths to select files explicitly. The temporary comparison uses the saved workspace for everything else. Check [scope and limits](architecture/SMALL_TEAM.md#review-git-edits) before sharing. The last command prints an optional project prompt. Choose `codex`, `claude`, `cursor` or `copilot`. It writes no settings.
 
+In the [Commerce workspace](#review-two-repositories), add the partner declarations with a complete selection. Confirm which proposal you are testing.
+
+```sh
+depvoyage init --only orders --only shipping --only warehouse --only partners --yes --client none
+depvoyage review --mode before --file orders/api.py \
+  --requirement "Can a paid order be partially cancelled?" \
+  --capability "capability:partial order cancellation" \
+  --conditions paid --conditions before_dispatch
+```
+
+The corresponding [policy check](architecture/PROVIDERS.md#business-capability-registry) finds Warehouse's block and an unanswered carrier question. Use **Check a partner policy** in Team review or **Describe a change** in Impact analysis. Inspect the rule's source, owner, conditions and expiry. A missing rule and a missing condition need different follow-up. Ambiguous, negated or unconfirmed wording requires confirmation.
+
 In `review_change`, inspect `warning_actions`, missing policy conditions and suggested capability mappings. Check declared npm, pytest and tox settings before running a suggested command. [Team review](architecture/SMALL_TEAM.md#draft-a-team-review) compares any two saved drafts. For a trusted local folder, try the [VS Code extension](editors/vscode/README.md) from the checkout.
 
 For [pull request impact](architecture/ENTERPRISE.md#report-on-pull-requests), run `depvoyage-pr base.sqlite head.sqlite --graph graph.sqlite`. The local command reuses one traversal per contract batch across pages. Remote reviews pin the graph generation across pages and batches when the gateway returns a snapshot token. Restart on a mismatch. Use `--summary-only` for count-only logs, `--job-summary` for GitHub Actions and `--junit review.xml` for a CI test report. Include `--gate` to exit 2 on the default review flags. To replace those checks, repeat `--gate-on` for each check to enforce. For example, `--gate --gate-on coverage --gate-on changes` holds on coverage and changed-file parse errors only.
@@ -307,7 +348,9 @@ Managed `team-review --workspace shop` compares the selected indexed files again
 
 In **Team review**, start with the summary counts and the selected-file status. Open **Edit draft** to filter source citations and tests. **Undo regeneration** restores the preceding draft. [Review the limits](architecture/SMALL_TEAM.md#draft-a-team-review) before sharing.
 
-**Previous callers** · After refreshing a managed workspace, run `depvoyage team-review --workspace shop orders/api.py` for a modified or deleted file. If a route or event publication disappeared from that path, inspect **Check previous callers** in the dashboard or `removed_contracts` in JSON. These historical citations come from the earlier index. Verify moves and compare revisions before concluding that a contract was deleted. [Retention and coverage](architecture/SMALL_TEAM.md#draft-a-team-review) are limited.
+**Previous callers** · After refreshing a managed workspace, run `depvoyage team-review --workspace shop orders/api.py` for a modified or deleted file. If a route or event publication disappeared from that path, inspect **Who to involve** and **Check for a move or removal** in the dashboard or `consumer_comparison` and `removed_contracts` in JSON. These historical citations come from the earlier index. Verify moves and compare revisions before concluding that a contract was deleted. [Retention and coverage](architecture/SMALL_TEAM.md#draft-a-team-review) are limited.
+
+**Compare the revision sides** · Removing `order.cancelled` in Commerce leaves Shipping and Warehouse as previous subscribers. **2 previous consumers · 0 current consumers** keeps both contacts in the review. Unavailable history is shown separately. For a Spring change to `server.servlet.context-path` from `/v1` to `/v2`, review the [configuration and unchanged controller](architecture/SMALL_TEAM.md#review-a-changed-servlet-prefix) together. Refresh once after upgrading and before editing to establish a private baseline. A passing [evidence check](architecture/ENTERPRISE.md#choose-pr-gate-checks) still requires contract and owner review.
 
 Both commands accept 1–100 indexed paths and print to standard output. Add `--json` for structured results. They read one snapshot, execute no tests and post nothing. Exit zero means the report ran, even with gaps. Check `gaps` and the underlying evidence. The report shows up to 200 other services. For additional results, repeat the paths with `impact_summary --paths PATH` and use `--offset` with the reported next offset and `--expected_generation` with the first snapshot generation. For deleted files or removed contracts use [base and head comparison](architecture/ENTERPRISE.md#report-on-pull-requests).
 
@@ -365,7 +408,7 @@ The `serve` command starts a local MCP stdio server. For eight review tools, pre
 
 Print matching project instructions with `depvoyage connect --workspace shop --review-tools --instructions codex`. With source retention enabled, this local profile can use `get_evidence` to verify a `search_code` match by path, line and digest.
 
-For a new compact client, run `depvoyage init --yes --client codex --compact` from the intended workspace, or inspect `depvoyage connect --workspace shop --compact --print`. Existing client entries are preserved. Omit both profile flags for the full registry. Use **Integrations → Copy compact configuration** for the same 12-tool interface in a local agent. Compact mode limits tool discovery and calls. It preserves full access to the selected local index. Use the [gateway](GATEWAY.md) for scoped team access.
+For a new compact client, run `depvoyage init --yes --client codex --compact` from the intended workspace, or inspect `depvoyage connect --workspace shop --compact --print`. Existing client entries are preserved. Repeat initialization lists each matched client's saved profile. `depvoyage connect --instructions codex` uses that profile when it finds a matching project entry. Omit both profile flags for the full registry. Use **Integrations → Copy compact configuration** for the same 12-tool interface in a local agent. Compact mode limits tool discovery and calls. It preserves full access to the selected local index. Use the [gateway](GATEWAY.md) for scoped team access.
 
 ## Explore services and packages
 
@@ -571,7 +614,7 @@ npm ci --prefix depvoyage/compiler --ignore-scripts
 .venv/bin/python -m depvoyage --db demo.sqlite find_path "typescript:shipping/listener.ts.listen" "typescript:shipping/status.ts.lookup" --direction forward
 ```
 
-Use the same `--typescript` flag on subsequent index or sync commands. See [compiler analysis](architecture/COMPILER.md) for scope, incremental cost and evidence labels.
+To follow an HTTP request into a specification, [trace a qualified API call](architecture/COMPILER.md#trace-a-qualified-api-call). Use the same `--typescript` flag on subsequent index or sync commands. See [compiler analysis](architecture/COMPILER.md) for scope, incremental cost and evidence labels.
 
 With `--typescript`, the MCP tool `index_status` reports `typescript_unresolved_calls` for accessible files. Pass a sample’s `path`, `line` and `digest` to `get_evidence`. Indexing normalizes CRLF and standalone CR to LF. Sample lines count LF only, so Unicode line separators can make editor line numbers differ. The count includes external calls such as `fetch` when the snapshot lacks a supported local implementation.
 
@@ -692,10 +735,10 @@ The table covers the full source registry. The [generated MCP reference](https:/
 | `list_files` | optional query, folder, status, offset, limit and expected_generation | Visible paths, test labels and method locations, service owners, source availability, digests and diagnostics |
 | `explain_dependency` | node, end, optional depth | Trace one bounded chain of dependency evidence |
 | `suggest_tests` | paths | Find candidate tests and declared test commands without executing them |
-| `check_policy` | requirement, optional conditions | Evaluate visible native declarations |
+| `check_policy` | requirement, optional conditions and capability | Evaluate visible native declarations and inspect missing conditions |
 | `simulate_proposal` | operation, node, replacement unless removing a node | Inspect [current exposure and simulation limits](architecture/CONTEXT.md#proposal-limits) |
-| `review_change` | paths or requirement, optional analysis_mode, conditions and remove (the latter two require a requirement) | One indexed review with [owners, callers, suggested tests and policy checks](architecture/CONTEXT.md#review-changed-files-with-an-agent) |
-| `dependency_map` | optional level, section, focus, direction, depth, kind, offset, limit, expected_generation | [Trace repository, team or service dependencies](architecture/ORGANIZATION.md#trace-dependencies) with contract citations, visible nodes and unresolved targets |
+| `review_change` | paths or requirement, optional analysis_mode, capability, conditions and remove (the last three require a requirement) | One indexed review with [owners, callers, suggested tests and policy checks](architecture/CONTEXT.md#review-changed-files-with-an-agent) |
+| `dependency_map` | optional level, section, focus, direction, depth, kind, offset, limit, expected_generation | [Trace repository, team or service dependencies](architecture/ORGANIZATION.md#trace-dependencies) with contract citations, visible nodes and unresolved targets. [Compiled HTTP callers](architecture/COMPILER.md#trace-a-qualified-api-call) cite the specification and an optional inferred handler |
 | `impact_summary` | node, nodes, path, paths or service, optional depth, group_by, offset, limit, expected_generation and detail (files for nodes grouped by service) | [Total affected services and teams](architecture/ENTERPRISE.md#ask-who-is-affected) by service depth, with evidence, paging and visible client target names absent from the index |
 | `list_services` | optional query, offset, limit and expected_generation | Services with their folders, hosts and owners |
 | `package_usage` | package, optional offset, limit and expected_generation | Repositories that depend on a package and the versions they request |
@@ -844,7 +887,7 @@ The [additional compiler evaluation](architecture/PUBLIC_BENCHMARK.md#compiler-h
 
 For a proposed Python change, run `depvoyage --db index.sqlite python_impact shop/client.py Client.post` or call the same MCP tool with `path` and `symbol`. Reindex after upgrading. The tool separates resolved uses, import-only references and outgoing dependencies. In [six fresh PRs](architecture/PUBLIC_BENCHMARK.md#independent-pr-review), pre-edit neighbors missed both additional edits. With one proposed file change, the revised review found one of the two edits and suggested 15 unchanged files. Use these links to guide manual inspection.
 
-The [cross-repository evaluation](architecture/EVALUATION.md) traces Angular HTTP methods through OpenAPI v3 operations to inferred Java controller implementations. Run `.venv/bin/python -m benchmarks.benchmark_petclinic --fetch` with the optional compiler and language dependencies to reproduce it from two pinned public Git revisions.
+The [cross-repository evaluation](architecture/EVALUATION.md) traces Angular HTTP methods through OpenAPI v3 operations to inferred Java controller implementations. The 28 December check recovered 31 of 31 selected method pairs, with zero extra pairs for those callers and 30 grouped API contracts. It is a development fixture. Run `.venv/bin/python -m benchmarks.benchmark_petclinic --fetch` with the optional compiler and language dependencies to reproduce it from two pinned public Git revisions.
 
 ```sh
 .venv/bin/python -m unittest discover -v

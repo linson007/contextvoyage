@@ -4,7 +4,7 @@ import sqlite3
 import time
 from contextlib import closing
 
-from depvoyage import engine, gateway, graph, org_providers
+from depvoyage import context, engine, gateway, graph, org_providers
 from depvoyage import organization as org
 
 METHODS = org.WRITES | {"directory", "audit", "dependency_map", "impact_summary", "file_at"}
@@ -91,7 +91,9 @@ def shared(app, actor, allowed, scopes, tools, method, params, log):
                 engine.require_current_index(db)
                 if method == "directory":
                     result = org.inventory(records, db, visible=visible, admin=admin, managed=managed)
-                    result.update(source="file_at" in tools, impact="impact_summary" in tools)
+                    result.update(
+                        source="file_at" in tools and context.active(db), impact="impact_summary" in tools
+                    )
                 elif method in tools:
                     # Permissions and ownership are now bound to the graph connection.
                     # Let the worker finish jobs while this snapshot is traversed.

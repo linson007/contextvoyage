@@ -205,6 +205,7 @@ Use [stdio or the gateway](../README.md#connect-a-coding-agent). The default mod
   "name": "plan_business_change",
   "arguments": {
     "requirement": "Allow partial order cancellation",
+    "capability": "capability:partial order cancellation",
     "conditions": ["paid", "before_dispatch"],
     "field": "field:Order.quantity",
     "new_type": "string",
@@ -219,7 +220,19 @@ The [Python façade](../depvoyage/providers/__init__.py) exposes search, depende
 
 ## Business capability registry
 
-Start with the [fictional policy](../examples/partial.depvoyage.jsonl). Store reviewed declarations under a permitted path. The planner matches an exact ticket alias or ranks declared aliases and capabilities whose normalized terms occur in the requirement. It does not infer negation, legal applicability or missing business rules. Use `--capability` to pin a visible capability when wording is ambiguous. Conditions are explicit labels, not inferred facts.
+Start with the [fictional policy](../examples/partial.depvoyage.jsonl). Store reviewed declarations under a permitted path. The planner accepts an exact ticket alias, a capability name or a direct request such as “Allow partial order cancellation”. Other lexical matches are leads. Use `--capability` to select the intended visible capability for a paraphrase. The same optional field works in `plan_business_change`, `check_policy`, `review_change` and Git review. Enter the exact identifier in the **Capability** field on the private dashboard. The public sample offers fixed choices.
+
+Try this from the [Commerce sample](../README.md#review-two-repositories) after adding Warehouse and Partners.
+
+```sh
+depvoyage check_policy --workspace "$PWD" "Can a paid order be partially cancelled?" \
+  --capability "capability:partial order cancellation" \
+  --conditions paid --conditions before_dispatch
+```
+
+With both conditions the result identifies Warehouse integrations and `partners/rules.depvoyage.jsonl:2` as the source of the block. The carrier has no matching declaration. Omit `before_dispatch` to see `missing_conditions` for the Warehouse rule. The matching canonical request produces the same decision.
+
+Check `intent.status`, visible `candidates` and `requires_confirmation`. A competing capability, recognized negative wording or unconfirmed paraphrase leaves the decision open. Negation detection is a conservative English heuristic. Confirm the action with its owner and rephrase a negative proposal before testing the positive capability. Labels must be supplied explicitly. The planner cannot establish legal applicability, infer arbitrary intent or recover missing business rules.
 
 An endpoint may block or support a specific capability using `blocks` or `supports`. A rule applies when all declared labels occur in the request. Optional `expires` is inclusive through that UTC date. Expired evidence alone means unknown. Simultaneous support and denial return a conflict. A guide mention, runtime observation or generic constraint alone cannot authorize an operation. No assessment provides release approval. Keep a rule within 400 characters. Use `owned_by` to attach a team to a node.
 

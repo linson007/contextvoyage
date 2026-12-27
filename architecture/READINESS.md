@@ -15,8 +15,10 @@ The [MCP input baseline](../tests/mcp-v1.json) records the tool names, required 
 1. Record `depvoyage --version`, `depvoyage workspaces list`, optional dependencies, enabled compilers, dashboard home and project MCP settings. Choose a known file and save its current review privately.
 2. Stop watch jobs, dashboards, stdio servers and writers. Copy the complete private state directory, including SQLite sidecars, and project configuration into protected backup storage. Use a separate test home for a rehearsal. Avoid copying live databases.
 3. Upgrade with the original installer. For a pinned uv tool, set `VERSION` to the approved release and use `uv tool install --force "depvoyage==${VERSION:?}"` for core or `uv tool install --force "depvoyage[languages]==${VERSION:?}"` for the language extra. Preserve any other installed extras. Run `depvoyage doctor --workspace shop` and `depvoyage refresh --workspace shop`, replacing `shop` with a saved name. Run `depvoyage team-review --workspace shop orders/api.py --json` with your known path. Verify owners, callers, coverage and digest changes against the actual checkout. Restart the clients and repeat the check through MCP.
-4. A 0.10.18 workspace can refresh in place. For the 1.1 comparison workflow, refresh before editing to establish a managed baseline. Rebuild both [pinned Git indexes](CONTEXT.md#choose-the-right-revision) with matching options to count omitted paths. Previous callers need an indexed baseline before edits. Older or incompatible indexes may require a rebuild. Reapply optional imports at the correct revisions and check saved folder boundaries. The chart version and index format are independent of package versions.
+4. Disposable workspaces created by 0.10.0, 1.1.10 and 1.1.11 were refreshed in place and rolled back from separate backups. A 0.10.18 workspace can also refresh in place. For the 1.1 comparison workflow, refresh before editing to establish a managed baseline. Rebuild both [pinned Git indexes](CONTEXT.md#choose-the-right-revision) with matching options to count omitted paths. Previous callers need an indexed baseline before edits. Older or incompatible indexes may require a rebuild. Reapply optional imports at the correct revisions and check saved folder boundaries. The chart version and index format are independent of package versions.
 5. To roll back, stop the new processes, set aside the new state, reinstall the exact previous version with its original extras and restore its matching backup and client settings. Repeat the known-file check before resuming work. Keep evidence produced by different graph generations separate.
+
+Upgrade [hub state and branch expectations](OPERATIONS.md#reconcile-a-branch-head) on a restored copy first. Keep a single endpoint or affinity while versions differ. Run the same signed publication set on two isolated query hosts. Alternate full MCP map pages and PR batches and compare with one host. Then change a grant, assignment, publication, pending status or rejection and confirm continuation fails. The [local replica regression](../tests/test_hub.py) exercises SQLite query graphs. A production load balancer still needs its own test. The directory continues to require one authoritative query replica. For rollback, restore the matching store and policies, rebuild all query databases and discard old page tokens.
 
 For a shared deployment, rehearse the [operational procedures](OPERATIONS.md) separately. Check access and publication identity, republish and synchronize, then compare expected revisions under representative grants. A successful local restore does not validate shared recovery.
 
@@ -44,6 +46,32 @@ Run `python3 -m benchmarks.benchmark_release` for all six measurements. CI enfor
 The last command generates one topic with an independent subscriber file per service in memory. It compares every page, including membership details and digests, between separate impact queries and the local PR iterator. It alternates execution order and reports median total read time. Database setup, HTTP, discovery of changed contracts and report formatting are outside the timing.
 
 For a starting list, run `python3 -m benchmarks.benchmark_cases mine /path/to/repository --after 2026-01-01 --count 25` on an approved local history. Confirm the proposed pairs independently. Before measuring adoption, freeze at least 30 historical changes across teams. Include genuine no-impact cases, duplicate route names, missing parsers and dynamic calls. Have owners label callers, owners, tests and expected unknowns without seeing predictions. Hold back those labels from reviewers. Rotate editor search, ordinary agent search, compact MCP, full MCP and dashboard review across comparable tasks. Track setup time, time to first verified external caller, omitted and incorrect callers, unsupported assurances and reviewer corrections. Record model, tool, grant and snapshot versions. Keep the study private and advisory. Synthetic latency cannot establish reviewer productivity.
+
+### Measure dependency maps
+
+Run each workload alone. The map benchmark builds 50 synthetic repositories with shared team ownership. Sparse has one dependency. Dense uses an all-to-all event topic. `--restricted` grants only the first ten repositories. Every run checks visible counts, evidence, order and paging against the render of the same collection. [Separate regressions](../tests/test_map_projection.py) compare against per-file ownership and check grant, assignment and refresh changes.
+
+```sh
+for shape in sparse dense
+do
+  python3 -m benchmarks.benchmark_review --map "$shape" --files 100000 --rounds 20
+  python3 -m benchmarks.benchmark_review --map "$shape" --files 100000 --rounds 20 --restricted
+done
+python3 -m benchmarks.benchmark_review --map dense --topics 42 --files 100000 --rounds 1
+```
+
+A December 2026 development run on Apple silicon with Python 3.13.7 measured the following 20-round distributions. Times are median / p95 in milliseconds for the focused team read. Cold opens a SQLite connection with a potentially warm OS cache. Warm reuses a connection and collects the visible graph again on every read. Both exclude setup, network and browser work. Peak memory includes fixture construction.
+
+| Scope | Visible files | Links | Warm before optimization | Cold | Warm | Peak MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sparse | 100,052 | 1 | 382.86 / 389.60 | 77.39 / 80.35 | 75.45 / 76.42 | 73.1 |
+| Dense | 100,100 | 2,450 | 388.63 / 399.92 | 78.76 / 80.80 | 77.70 / 78.64 | 74.0 |
+| Sparse, restricted | 20,012 | 1 | 95.03 / 98.92 | 38.70 / 39.27 | 37.49 / 37.66 | 44.6 |
+| Dense, restricted | 20,020 | 90 | 95.94 / 101.72 | 39.09 / 39.46 | 37.94 / 38.23 | 44.4 |
+
+For the full dense case, median collection took 77.63 ms and rendering took 0.34 ms. A subsequent page took 78.01 ms and focusing on the shared team took 78.65 ms. Profiling located repeated owner and repository lookups across files. Collection reuses uniform folder ownership within one read, checks path-specific exceptions individually and skips unnecessary sorting. There is no shared grant cache. The separate 42-topic stress run reached the 100,000-link cap out of 102,900 candidate links and signalled truncation.
+
+Use 150 ms warm p95 and 250 MiB peak process memory as local regression targets for these single-topic fixtures. Measure your own directory, file-specific ownership rules and concurrent traffic before setting a service objective. Three alternating runs of the six release benchmarks on the same machine passed the runner budgets. The median of the three runs moved from 55.53 to 55.60 ms for Files, 72.64 to 71.90 ms after a write, 45.0 to 45.3 MiB, 6.78 to 7.15 ms for impact p95, 42.62 to 43.92 ms for paging and 5,922 to 5,983 compact bytes against v1.1.10.
 
 ### Verify pinned Git changes
 
@@ -75,6 +103,14 @@ Run `python3 -m benchmarks.benchmark_review_labels graph.sqlite labels.jsonl` fr
 
 Divide matched counts by reported counts for precision and by expected counts for recall. Leave zero denominators undefined. Check controls with unexpected predictions and incomplete or truncated reviews individually. The scorer measures the bounded review output. It cannot establish reviewer productivity, prove caller completeness or replace the independent label study above. Keep labels, snapshots and detailed failures private.
 
+## Shared deployment rehearsal
+
+In a December 2026 development rehearsal, the 36 hub tests ran against an isolated PostgreSQL 16.16 database. A custom-format backup of a two-repository test store restored into a fresh database. A new SQLite replica recovered both signed revisions, Cart's API call to Orders and the pending Orders branch. The rehearsal checked the project's public GitHub main ref before and after [reconciliation](OPERATIONS.md#reconcile-a-branch-head). The verified expectation remained pending until the corresponding signed publication arrived.
+
+A separate one-node kind cluster ran Kubernetes 1.34.0, Helm 4.2.3 and the local hub images. Two runs installed v1.1.11, published Orders and Cart, upgraded to a development build, rolled back and repeated the upgrade. The second run used the stamped v1.1.12 candidate. Two query replicas accepted the same scoped snapshot token after upgrade. An Orders-only reader saw no Cart evidence. Both hosts denied a revoked synthetic token after the Secret update while the restricted reader retained access. Observed delays of 62.1 and 56.2 seconds included Secret propagation and polling with `query.keySeconds=3`. These measurements give no upper bound on revocation delay. A separate single-replica directory retained two team assignments and two indexed revisions through a pod restart. The authenticated browser portal checks use disposable identities independently of the static preview.
+
+These checks used loopback requests, local storage and a test issuer. The GitHub and GitLab webhook delivery tests use authenticated synthetic events. Live webhook retries, a live GitLab ref, production identity, TLS ingress, load balancer routing, failover between nodes, recovery objectives and sustained load still need staging evidence. The [operator recovery guide](OPERATIONS.md#rehearse-recovery-on-postgresql) describes a disposable restore. Never treat a successful pod rollout as evidence that the graph is complete or current.
+
 ## Before expanding a pilot
 
 1. Assign service and data owners. Review [security boundaries](../SECURITY.md) and classify each source. Restrict index, backup, audit and report access. Verify a revoked user loses access across every replica and an unauthorized user receives no evidence.
@@ -99,3 +135,28 @@ A label row and one trial row follow. Use separate files. Replace these examples
 ```
 
 Collect exactly one adjudicated result per case for each workflow. Use `editor` for ordinary search, `agent` without DepVoyage, `compact` and `full` with MCP, and `dashboard` for a developer review. Use null for absent first verification and zero for unused tools or tokens. Keep incorrect suggestions in the found list. The scorer checks input completeness and prints aggregate metrics, including changes where compact or full MCP identified a labeled component missed by the unaided agent, or the dashboard identified one missed with editor search. Inspect misses and false assurances separately. The scorer cannot establish label independence. The bundled test exercises only synthetic inputs.
+
+### Freeze and check the three-team study
+
+The stricter protocol requires three teams, ten historical changes per team, exactly five changes in each category overall and five adjudicated workflows for each change. Use newly recruited teams and independent owner labels. Exclude all development fixtures and changes used to tune the product. Record the observation window and agree on what counts as a reviewer or rollout change in advance. Obtain permission for any eventual aggregate publication.
+
+Before showing predictions, an independent custodian adds a private `team` ID, `historical: true` and a `critical` subset of `affected` to each label. For instance, `"critical":["shipping"]` identifies a consumer whose omission requires investigation. Validate the 30 rows and store the digest in a separate protected record with the freeze time.
+
+```sh
+python3 -m benchmarks.benchmark_study labels.jsonl --freeze
+```
+
+After the reviewers finish, have an adjudicator verify each of the 150 trial rows and add `"adjudicated":true`. Record one follow-up row per team, using only its own opaque case IDs and the same observation window. Ask whether someone repeated the workflow without assistance and whether the team would pay to continue. Use `yes`, `no` or `undecided` for interest. Record elapsed setup and ongoing maintenance separately in minutes. Example fields follow.
+
+```json
+{"team":"t1","setup_minutes":18,"maintenance_minutes":12,"reviewer_changed_cases":["change-01"],"rollout_changed_cases":[],"unaided_repeat":true,"paid_interest":"undecided"}
+```
+
+Set `FROZEN_DIGEST` from the custodian's original record. Recomputing it from the current labels would defeat the freeze check.
+
+```sh
+python3 -m benchmarks.benchmark_study labels.jsonl trials.jsonl \
+  --frozen-digest "${FROZEN_DIGEST:?}" --adoption adoption.jsonl
+```
+
+The report gives workflow counts and denominators, first-evidence and total review medians, adoption aggregates and an `investigation_required` flag. A critical omission or false assurance requires private investigation before making stronger claims. A clean result cannot authorize release. The digest detects changed bytes, while independence, provenance and adjudication require human oversight. Keep trial details, label files, the register and digest private. Only publish approved aggregates with the sample size, missing evidence, selection method and limitations. No participant outcomes are bundled.

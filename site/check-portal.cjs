@@ -36,6 +36,8 @@ async function check() {
       assert.equal(await page.inputValue("#token"),"");
     };
     await login("shipping");
+    await page.locator(".analysis-health").getByText(/1 indexed .* 0 degraded/).waitFor();
+    assert(!((await page.innerText("#screen")).includes("partners/invalid.py")));
     assert.equal(await page.locator("#screen h2").count(),1);
     await page.selectOption("#screen select","verified");
     await page.fill("#screen form input","Validated in build 7");
@@ -49,6 +51,9 @@ async function check() {
     await page.getByText(/dispatch-v2/).waitFor();
     await page.click("#logout");
     await login("lead");
+    await page.locator(".analysis-health").getByText(/4 indexed .* 1 degraded/).waitFor();
+    await page.locator(".analysis-issue summary").click();
+    await page.locator(".analysis-issue").getByText("partners/invalid.py:1").waitFor();
     assert.equal(await page.locator("#screen h2").count(),4);
     assert.equal(await page.locator("#screen select").count(),0);
     await page.getByText(/Migration history · verified/).click();

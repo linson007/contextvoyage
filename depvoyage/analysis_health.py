@@ -1,0 +1,118 @@
+"""Revision coverage and parser health are independent, scoped observations."""
+
+from collections import defaultdict
+import re
+
+from depvoyage import change_evidence
+
+SAMPLES = 8
+
+
+def worker(revision, files, errors):
+    """A fallback summary contains no paths, source, or raw parser diagnostics."""
+    return dict(
+        revision=revision,
+        origin="worker",
+        files=files,
+        parse_errors=errors if files else None,
+        status=("degraded" if errors else "ok") if files else "unknown",
+        examples=[],
+        reason="Worker totals only. File details are unavailable on this query host.",
+    )
+
+
+def measure(db, revisions):
+    """Read through the visible files view. Never ascribe one commit's errors to another."""
+    if not db or not revisions:
+        return {}
+    counts = dict()
+    details = defaultdict(list)
+    full_root = "." in revisions and len(revisions) == 1
+    folder = "'.'" if full_root else "substr(path,1,instr(path,'/')-1)"
+    for name, total, errors in db.execute(
+        f"""SELECT {folder}, count(*), sum(error IS NOT NULL) FROM files
+            WHERE path NOT GLOB '@*' GROUP BY 1"""
+    ):
+        if name in revisions:
+            counts[name] = (total, errors)
+    if any(errors for _, errors in counts.values()):
+        for name, path, digest, error in db.execute(
+            f"""SELECT {folder},path,digest,error FROM files WHERE error IS NOT NULL
+                AND path NOT GLOB '@*' ORDER BY path"""
+        ):
+            if name not in revisions or len(details[name]) >= SAMPLES:
+                continue
+            line = re.search(r"\bat line (\d{1,8})", error)
+            details[name].append(dict(path=path, digest=digest, line=int(line[1]) if line else None))
+    result = {}
+    for name, revision in revisions.items():
+        total, errors = counts.get(name, (0, 0))
+        if not revision or not total:
+            continue
+        result[name] = dict(
+            revision=revision,
+            origin="graph",
+            status="degraded" if errors else "ok",
+            files=total,
+            parse_errors=errors,
+            examples=details[name],
+            truncated=errors > len(details[name]),
+        )
+    return result
+
+
+def resolve(revision, graph=None, last_job=None):
+    if revision:
+        for report in (graph, last_job):
+            if report and report["revision"] == revision and report["status"] != "unknown":
+                return report
+    return dict(
+        revision=revision,
+        status="unknown",
+        files=None,
+        parse_errors=None,
+        examples=[],
+        origin=None,
+        reason=(
+            "No visible file facts for this revision." if revision else "No applied revision to inspect."
+        ),
+    )
+
+
+def summarize(rows):
+    """Missing and stale describe publication. Degraded and unknown describe applied revisions."""
+    rows = list(rows)
+    issues = [
+        dict(name=r["name"], revision=r.get("revision"), status=r["status"], analysis=r["analysis"])
+        for r in rows
+        if not r.get("revision") or r["status"] != "indexed" or r["analysis"]["status"] != "ok"
+    ]
+    return dict(
+        indexed=sum(bool(r.get("revision")) for r in rows),
+        missing=sum(not r.get("revision") for r in rows),
+        stale=sum(r["status"] in ("stale", "pending", "rejected", "revision_mismatch") for r in rows),
+        degraded=sum(r["analysis"]["status"] == "degraded" for r in rows),
+        unknown=sum(bool(r.get("revision")) and r["analysis"]["status"] == "unknown" for r in rows),
+        issues=issues[:50],
+        truncated=len(issues) > 50,
+    )
+
+
+def coverage(db):
+    """Attach a bounded explanation to maps and reviews, including visible absent registrations."""
+    from depvoyage.dashboard_views import freshness
+
+    bound = db.execute("SELECT 1 FROM sqlite_temp_master WHERE name='org_registered'").fetchone()
+    shared = db.execute(
+        "SELECT 1 FROM metadata WHERE key IN ('hub_manifest','organization_worker','shards')"
+    ).fetchone()
+    if not bound and not shared:
+        return None
+    applied = {row["name"]: row for row in freshness(db)["repositories"]}
+    if bound:
+        for (name,) in db.execute("SELECT name FROM org_registered"):
+            applied.setdefault(name, dict(name=name, status="missing", revision=None, analysis=resolve(None)))
+    if change_evidence.restricted(db):
+        names = {p.rstrip("/") for (p,) in db.execute("SELECT prefix FROM permitted") if p.count("/") == 1}
+        applied = {n: r for n, r in applied.items() if n in names}
+    return summarize(applied[k] for k in sorted(applied))

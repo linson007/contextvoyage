@@ -1,5 +1,13 @@
 # Project updates
 
+## v1.1.12 · Review previous consumers and check coverage · 28 December 2026
+
+- Start a [two-repository review](README.md#review-two-repositories) with `depvoyage sample commerce`. The private dashboard puts **Manage workspaces** in the header and lists the current workspace first. On macOS, a closed SQLite shared-memory file no longer blocks deletion or initial worker indexing. Active readers, linked files and stale confirmations still prevent deletion.
+- Compare [previous and current consumers](architecture/SMALL_TEAM.md#draft-a-team-review), including former owners, tests and configuration-only Spring route changes. Git, saved reviews, MCP, PR summaries and the read-only Commerce walkthrough distinguish unavailable evidence from zero matches. Passing the selected evidence checks leaves contract review to the reviewer.
+- Follow [TypeScript, OpenAPI and Java citations](architecture/COMPILER.md) from Connections and dependency maps. Client matching respects literal route fragments, supported parameter types, verbs and service identity. Ordinary JavaScript prose no longer triggers the Express parser. See the [pinned evaluation](architecture/EVALUATION.md#recorded-local-run) and [map measurements](architecture/READINESS.md#measure-dependency-maps).
+- Check local scope and parser coverage, including [per-revision organization health](architecture/ORGANIZATION.md). Use the saved MCP profile when repeating setup. Select the business capability explicitly in policy checks when the requirement is ambiguous. See the [study protocol](architecture/READINESS.md#freeze-and-check-the-three-team-study) for independent validation.
+- Back up private state, restart the dashboard and perform a [full refresh before editing](architecture/READINESS.md#upgrade-and-rollback). Rebuild pinned snapshots with matching options. Upgrade signed publishers, synchronizers and readers together. Republish, verify [branch expectations](architecture/OPERATIONS.md) and restart paged reads. Ambiguous legacy notifications require reconciliation. Equivalent signed replicas now share a paging identity. Keep the directory on one query replica. Index format 35 and the chart version are unchanged.
+
 ## v1.1.11 · Manage workspaces and compare connected teams · 28 December 2026
 
 - [Add and remove repositories or delete a private workspace](README.md#manage-repositories-and-delete-a-workspace) from the dashboard. Review the affected index and host aliases before committing a change. Git files remain in place.

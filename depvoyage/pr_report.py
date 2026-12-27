@@ -11,9 +11,9 @@ from contextlib import closing
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from depvoyage import ci_publish, ci_report, review
+from depvoyage import change_evidence, ci_publish, ci_report, review, review_service, route_changes
 from depvoyage.assessment import parse_warning
-from depvoyage.impact import node_pages, path_nodes, traverse
+from depvoyage.impact import from_paths, node_pages, path_nodes, traverse
 from depvoyage.test_selection import exclude_from_package, java_tests
 from depvoyage.publish_index import reader
 from depvoyage.services import Catalog
@@ -100,7 +100,9 @@ def remote(url, token):
         )
         result = reply.get("result", {})
         if result.get("isError") or not result.get("content"):
-            raise ValueError("The shared graph rejected the impact query")
+            raise ValueError(
+                "The shared graph rejected the impact query. Restart the review on a synchronized replica."
+            )
         return json.loads(result["content"][0]["text"])
 
     run.remote = True
@@ -169,6 +171,8 @@ def dependents(run, nodes, own, *, snapshot=None):
                 options["expected_generation"] = generation
             if snapshot is not None and not snapshot:
                 snapshot.update(page.get("snapshot_info", {}))
+                if page.get("repository_coverage"):
+                    snapshot["repository_coverage"] = page["repository_coverage"]
             notes.update(page["search_incomplete"])
             if page.get("status") == "unknown_start":
                 notes.add("unknown_start")
@@ -177,8 +181,15 @@ def dependents(run, nodes, own, *, snapshot=None):
             requests += 1
             generations.add(generation)
             if requests > 1 and is_remote and None in generations:
-                notes.add("unverified_snapshot")
-            if len(snapshots) > 1 or len(generations) > 1:
+                raise ValueError(
+                    "Unverified impact snapshot. Synchronize the replicas and restart the review."
+                )
+            shared = bool(
+                generation
+                and generation.startswith(change_evidence.HUB_ANALYSIS)
+                and re.fullmatch(r"[a-f0-9]{64}", generation[len(change_evidence.HUB_ANALYSIS) :])
+            )
+            if (len(snapshots) > 1 and not shared) or len(generations) > 1:
                 raise ValueError("Impact snapshot changed during review. Retry.")
             errors = max(errors, sum(page["parse_errors"].values()))
             unresolved = max(unresolved, page["unresolved_calls"]["total"])
@@ -216,7 +227,7 @@ def dependents(run, nodes, own, *, snapshot=None):
         sorted(notes),
         errors,
         unresolved,
-        next(iter(snapshots), None),
+        min((stamp for stamp in snapshots if stamp), default=None),
         compiler_gaps,
     )
 
@@ -227,12 +238,56 @@ def build(base, head, run) -> dict:
     changed = comparison["changed"]
     before, first = contracts(base, changed)
     after, second = contracts(head, changed)
+    for transition in comparison["effective_routes"]:
+        before.update(transition["base"]["nodes"])
+        after.update(transition["head"]["nodes"])
     catalog = Catalog(head)
     own = {catalog.root(path) for path in changed}
     graph_snapshot: dict = {}
     services, notes, errors, unresolved, indexed, compiler_gaps = dependents(
         run, before | after, own, snapshot=graph_snapshot
     )
+    notes.extend(comparison["comparison_gaps"])
+    # Keep pinned evidence on its own revision. The shared graph can also
+    # contain callers from repositories absent from both supplied snapshots.
+    previous = from_paths(base, changed, limit=200, suggest=True)
+    current = from_paths(head, changed, limit=200, suggest=True)
+    consumers = review_service.consumer_comparison(
+        head,
+        current,
+        previous,
+        routes=comparison["effective_routes"],
+        excluded=own,
+        partial=bool(comparison["comparison_gaps"] or comparison["changed_parse_errors"]),
+    )
+    known = {s["root"] for s in services}
+    pinned = {row["root"] for row in consumers["rows"]}
+    consumers["shared_only_count"] = len(known - pinned)
+    if known - pinned:
+        consumers["partial"] = True
+        if not pinned:
+            consumers["previous_count"] = consumers["current_count"] = None
+    for row in consumers["rows"]:
+        if row["root"] in known:
+            continue
+        if len(services) >= MAX_SERVICES:
+            notes.append("service_limit")
+            break
+        known.add(row["root"])
+        origin = row["current"] or row["previous"]
+        facts = origin["evidence"]
+        services.append(
+            dict(
+                service=row["service"],
+                root=row["root"],
+                owners=origin["owners"],
+                evidence=facts,
+                hops=max(1, min((len(f.get("chain", [])) - 1 for f in facts), default=1)),
+                files=len({f["path"] for f in facts}),
+                files_lower_bound=True,
+                relations=sorted({f["relation"] for f in facts}),
+            )
+        )
     coverage = comparison["path_coverage"]
     if coverage and coverage["omitted"]:
         notes.append("unreviewed_paths")
@@ -247,6 +302,7 @@ def build(base, head, run) -> dict:
         "suggested_reviewers": sorted(
             {o for p in changed for o in catalog.owners(p)[0]}
             | {o for group in services for o in group["owners"]}
+            | set(consumers["contacts"])
         ),
         "changed_contracts": dict(
             added=sorted(n for n in after - before if not n.startswith("file:")),
@@ -256,10 +312,16 @@ def build(base, head, run) -> dict:
         "contracts": sorted(n for n in before | after if not n.startswith("file:")),
         "candidates": comparison["candidates"],
         "route_moves": comparison["route_moves"],
+        "effective_routes": comparison["effective_routes"],
         "changed_parse_errors": comparison["changed_parse_errors"],
         "services": services,
-        "teams": sorted({owner for item in services for owner in item["owners"]}),
-        "unowned": [item["service"] for item in services if not item["owners"]],
+        "consumer_comparison": consumers,
+        "teams": sorted(
+            {owner for item in services for owner in item["owners"]} | set(consumers["contacts"])
+        ),
+        "unowned": sorted(
+            {item["service"] for item in services if not item["owners"]} | set(consumers["unowned"])
+        ),
         "incomplete": sorted({*first, *second, *notes}),
         "graph_parse_errors": errors,
         "graph_indexed_at": indexed,
@@ -276,7 +338,24 @@ def code(value, limit=120):
 
 def markdown(report, rows=40, repository_url=None) -> str:
     services = report["services"]
-    lines = [MARKER, "## Dependency impact", "", ci_report.path_summary(report), ""]
+    lines = [
+        MARKER,
+        "## Dependency impact",
+        "",
+        ci_report.path_summary(report),
+        "",
+        ci_report.outcome(report),
+        ci_report.review_status(report),
+        "",
+    ]
+    if comparison := report.get("consumer_comparison"):
+        lines.extend(review_service.comparison_markdown(comparison, code, tests=True))
+        if comparison.get("shared_only_count"):
+            lines.append(
+                f"{comparison['shared_only_count']} services are visible only in the shared graph. "
+                "Their revision side is unknown."
+            )
+        lines.append("")
     if report.get("gate_checks"):
         lines.extend(["Selected gate checks · " + ", ".join(report["gate_checks"]), ""])
     if services:
@@ -290,6 +369,7 @@ def markdown(report, rows=40, repository_url=None) -> str:
         lines.append(
             "Suggested reviewers · " + ", ".join(code(o) for o in report["suggested_reviewers"][:20])
         )
+    lines.extend(route_changes.markdown(report, code))
     for move in report.get("route_moves", [])[:20]:
         lines.append(f"- Moved {code(move['route'])} from {code(move['before'])} to {code(move['after'])}")
     findings = [item for item in report["candidates"] if item["category"] != "added_dependency"]
@@ -326,8 +406,23 @@ def markdown(report, rows=40, repository_url=None) -> str:
         f"Shared graph · {code(report.get('graph_indexed_at') or 'time unavailable')} · working tree unchecked.",
     ]
     warnings = []
+    if visibility := (report.get("graph_snapshot") or {}).get("repository_coverage"):
+        lines.append(
+            f"Visible revisions · {visibility['indexed']} indexed · {visibility['missing']} missing · "
+            f"{visibility['stale']} stale or pending · {visibility['degraded']} degraded · {visibility['unknown']} unknown"
+        )
+        for issue in visibility["issues"]:
+            analysis = issue["analysis"]
+            detail = analysis.get("reason") or ", ".join(code(e["path"]) for e in analysis["examples"])
+            warnings.append(
+                f"{code(issue['name'])} · {code(issue['status'])} · analysis {code(analysis['status'])} {detail}"
+            )
     if report.get("compiler_gaps"):
         warnings.append(f"Compiler coverage gaps in the visible graph: {report['compiler_gaps']}.")
+    if "uncertain_branch_head" in report["incomplete"]:
+        warnings.append(
+            "Branch head uncertain. Verify the provider ref, reconcile the hub and synchronize again."
+        )
     if report["incomplete"]:
         warnings.append("Incomplete impact analysis " + code(", ".join(report["incomplete"])))
     if report["changed_parse_errors"]:

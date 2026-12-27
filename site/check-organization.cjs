@@ -89,6 +89,40 @@ async function check(browser) {
     await page.locator(".dir-repo").filter({hasText:"indexed"}).nth(2).waitFor({timeout:15000});
     assert.equal(await page.locator(".dir-repo").filter({hasText:"indexed"}).count(),3);
     await shot("jobs");
+    // H1. An indexed commit can still lose a link to a failed listener.
+    const listener = path.join(work,"shipping","listener.py");
+    const previous = fs.readFileSync(listener,"utf8");
+    const publishShipping = async (body, label)=>{
+      fs.writeFileSync(listener,body);
+      execFileSync("git",["-C",path.dirname(listener),"-c","user.name=Commerce","-c","user.email=demo@example.org",
+        "-c","commit.gpgsign=false","commit","-qam",label]);
+      const id=execFileSync("git",["-C",path.dirname(listener),"rev-parse","HEAD"],{encoding:"utf8"}).trim().slice(0,12);
+      await click('[data-do="queue"][data-value="shipping"]');
+      await page.locator(".dir-repo code").getByText(id,{exact:true}).waitFor({timeout:15000});
+    };
+    await publishShipping("def broken(:\n","Break synthetic listener");
+    await click(".analysis-issue summary");
+    await page.locator(".analysis-issue").getByText(/shipping\/listener.py/).waitFor();
+    await tab("overview");
+    await page.locator(".analysis-health").getByText(/1 degraded/).waitFor();
+    await btn("Team map");
+    await page.locator(".analysis-coverage").getByText(/3 indexed .* 1 degraded/).waitFor();
+    await click(".analysis-issue summary");
+    await page.locator(".analysis-issue").getByText(/shipping\/listener.py/).waitFor();
+    assert.equal(await page.locator(".dir-edge").count(),1);
+    await page.setViewportSize({width:360,height:800});
+    await fits();
+    await page.selectOption("#sections","directory");
+    await tab("repositories");
+    await page.selectOption(".dir-filters [name=filter]","degraded");
+    await submit("filter");
+    await page.waitForFunction(()=>document.querySelectorAll(".dir-repo").length===1);
+    await fits();
+    await tab("jobs");
+    await publishShipping(previous,"Restore synthetic listener");
+    assert.equal(await page.locator(".analysis-issue").count(),0);
+    await page.setViewportSize({width:1350,height:940});
+
     await tab("audit");
     await page.getByText("worker",{exact:false}).first().waitFor();
     await tab("settings");
@@ -201,7 +235,7 @@ async function check(browser) {
     await click("#close");
     await page.selectOption("#sections","directory");
     await page.getByText("My team",{exact:true}).waitFor();
-    assert.equal(await page.innerText("header .primary"),"＋ Add workspace");
+    assert.equal(await page.innerText("header .primary"),"Manage workspaces");
     assert.equal(await page.locator('[data-do="repo-map"]').count(),2);
     assert.doesNotMatch(await page.innerText(".dir-body"),/warehouse/);
     await fits();
@@ -209,12 +243,17 @@ async function check(browser) {
     const index=path.join(home,localId+".sqlite");
     const orderSource=path.join(work,"orders","api.py");
     const original=fs.readFileSync(orderSource,"utf8");
+    const excluded = path.join(work,"docs");
+    fs.mkdirSync(excluded);
+    execFileSync("git", ["-C",excluded,"init","-q"]);
     const editor=page.locator("#workspace-editor");
     const saved=()=>page.locator("#jobs .job").waitFor({state:"detached"});
     await btn("Add repositories");
     await editor.waitFor();
     assert.equal(await editor.locator("input:checked").count(),2);
     assert.match(await editor.innerText(),/Excluded directory names · docs/);
+    assert.match(await editor.innerText(),/Git checkouts blocked by those exclusions · docs/);
+    assert.equal(await editor.locator('input[value="docs"]').count(),0);
     assert.ok(await editor.locator("[type=submit]").isDisabled());
     await page.check('#workspace-editor input[value="warehouse"]');
     await page.uncheck('#workspace-editor input[value="shipping"]');
@@ -257,8 +296,12 @@ async function check(browser) {
     await btn("Remove payments from workspace");
     await editor.getByText(/Repositories after reindexing/).waitFor();
     await btn("Cancel");
-    await page.selectOption("#sections","repos");
+    await click("header .primary");
     await page.waitForSelector('[data-omit=payments]');
+    assert.match(await page.innerText("#view"),/DepVoyage v\d+\.\d+\.\d+/);
+    assert.equal(await page.locator("#view [data-delete-workspace]").first().getAttribute("data-delete-workspace"),localId);
+    assert.equal(await page.locator(".current-workspace [data-edit-repos]:not([data-omit])").count(),1);
+    assert.equal(await page.locator(".current-workspace [data-omit=payments]").count(),1);
     await shot("workspaces-small");
     await fits();
     await btn("Remove payments from workspace");
@@ -269,6 +312,22 @@ async function check(browser) {
     assert.ok(fs.existsSync(path.join(cloned,"billing.py")));
     await page.setViewportSize({width:1350,height:940});
     await shot("workspaces-list");
+    if (process.env.WORKSPACE_PREVIEW) {
+      // The fixture uses an OS-specific temporary directory. Show a portable sample path.
+      const confirmed=await page.locator(".current-workspace").evaluate((card,root)=>{
+        const walker=document.createTreeWalker(card,NodeFilter.SHOW_TEXT);
+        const replacements=[root,root.replace(/^\/private\//,"/")];
+        while(walker.nextNode()) {
+          const node=walker.currentNode;
+          for (const prefix of replacements) node.nodeValue=node.nodeValue.split(prefix).join("/tmp/commerce");
+        }
+        return card.innerText;
+      },fs.realpathSync(home));
+      assert.match(confirmed,/\/tmp\/commerce\/shop/);
+      assert.doesNotMatch(await page.innerText("body"),/depvoyage-org-|\/var\/folders|\/Users\//);
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await page.screenshot({path:process.env.WORKSPACE_PREVIEW,animations:"disabled"});
+    }
     await btn("Delete workspace");
     await editor.waitFor();
     assert.match(await editor.innerText(),/Git checkouts/);
@@ -279,6 +338,7 @@ async function check(browser) {
     await editor.getByRole("button",{name:"Delete workspace",exact:true}).click();
     await page.waitForFunction(()=>document.querySelector("#project")?.value==="demo" && document.querySelector("#add"));
     assert.equal(await page.locator("[data-delete-workspace]").count(),0);
+    assert.equal(await page.innerText("header .primary"),"＋ Add workspace");
     assert.equal(await page.evaluate(id=>localStorage.getItem("searches:"+id),localId),null);
     assert.ok(!fs.existsSync(index) && !fs.existsSync(path.join(home,localId+".job")));
     assert.equal(fs.readFileSync(orderSource,"utf8"),original);

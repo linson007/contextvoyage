@@ -4,7 +4,16 @@ import json
 import re
 from datetime import datetime, timezone
 
-from depvoyage import dashboard_views, graph, json_util, worktrees
+from depvoyage import (
+    analysis_health,
+    dashboard_views,
+    graph,
+    json_util,
+    review_service,
+    route_changes,
+    workspace_coverage,
+    worktrees,
+)
 from depvoyage.assessment import ReviewReport, parse_warning
 from depvoyage.pr_report import code
 
@@ -70,6 +79,10 @@ def publication_review(db, content):
                 files=files,
                 parse_errors=errors,
                 publication_status=row.get("status", "missing"),
+                analysis=row.get("analysis") or analysis_health.resolve(revision),
+                branch_heads=row.get("heads", []),
+                uncertain=row.get("uncertain", False),
+                revision_mismatch=bool(name in expected and revision and revision != expected[name]),
             )
         )
     return dict(
@@ -95,6 +108,8 @@ def build(db, paths, expect=None, *, root=None) -> ReviewReport:
             gaps.append("check_sync_time")
         if any(r["status"] != "matched" for r in publication["repositories"]):
             gaps.append("check_publications")
+        if any(r.get("uncertain") for r in publication["repositories"]):
+            gaps.append("uncertain_branch_head")
     report = ReviewReport(
         removed_contracts=impact.get("removed_contracts", []),
         product="Enterprise" if publication else "Team",
@@ -105,6 +120,18 @@ def build(db, paths, expect=None, *, root=None) -> ReviewReport:
         publication=publication,
         skipped=graph.skipped_inputs(db),
     )
+    if local := workspace_coverage.scope(db):
+        report["workspace_coverage"] = local
+        if not local["code_files"]:
+            gaps.append("no_supported_source")
+        if local["missing"]:
+            gaps.append("missing_repositories")
+    if coverage := impact.get("repository_coverage"):
+        report["repository_coverage"] = coverage
+        if coverage["unknown"]:
+            gaps.append("repository_health_unknown")
+        if coverage["missing"]:
+            gaps.append("missing_repositories")
     if root is not None:
         if (
             expect is not None
@@ -122,6 +149,10 @@ def build(db, paths, expect=None, *, root=None) -> ReviewReport:
             gaps.append("working_tree_changed")
             impact["analysis"]["warnings"].append("working_tree_changed")
             impact["analysis"]["evidence"] = "limited"
+    review_service.compare_saved(db, report, required=False)
+    if "consumer_comparison" not in report:
+        review_service.attach_comparison(db, report)
+    report["summary"] = review_service.decision(dict(report))
     report["snapshot_info"] = info = impact["snapshot_info"]
     info.update(
         working_tree=impact["analysis"]["working_tree"],
@@ -225,7 +256,10 @@ def markdown(report: ReviewReport, *, provenance=False, scope_note=None, choices
     if failures:
         notes.append(parse_warning(failures))
     lines[2:2] = [*("> " + line + "  " for line in notes), ""]
-    lines.append(f"- Enabled compilers recorded by the index: {names(analysis['enabled_compilers'])}")
+    if workspace := report.get("workspace_coverage"):
+        lines.extend("- " + line for line in workspace_coverage.describe(workspace, code))
+    else:
+        lines.append(f"- Enabled compilers recorded by the index: {names(analysis['enabled_compilers'])}")
     lines.append(f"- Compiler gaps in visible files: {analysis['compiler_gaps']}")
     skipped = report["skipped"]
     if skipped is not None:
@@ -248,6 +282,20 @@ def markdown(report: ReviewReport, *, provenance=False, scope_note=None, choices
             lines.append(
                 f"- {code(row['repository'])} · {row['status']} · local {code(row['local'] or '—')} · expected {code(row['expected'] or '—')}"
             )
+    if coverage := report.get("repository_coverage"):
+        lines.append(
+            f"- Visible revisions · {coverage['indexed']} indexed · {coverage['missing']} missing · "
+            f"{coverage['stale']} stale or pending · {coverage['degraded']} degraded · {coverage['unknown']} unknown"
+        )
+        for issue in coverage["issues"]:
+            health = issue["analysis"]
+            lines.append(
+                f"- {code(issue['name'])} · {code(issue['status'])} · analysis {code(health['status'])}"
+            )
+            if health.get("reason"):
+                lines.append("  - " + health["reason"])
+            for example in health["examples"]:
+                lines.append("  - Parse failure · " + code(example["path"]))
     pub = report["publication"]
     if pub:
         lines += [
@@ -296,10 +344,15 @@ def markdown(report: ReviewReport, *, provenance=False, scope_note=None, choices
                 "citation",
             )
 
-    lines += [
-        "",
-        "Current snapshot only for live totals. Previous evidence is limited. Compare revisions to check removals.",
-    ]
+    comparison = report.get("consumer_comparison")
+    if comparison:
+        lines += ["", "## Consumer review", "", *review_service.comparison_markdown(comparison, code)]
+    if policy := report.get("policy"):
+        lines.extend(policy_markdown(policy))
+    else:
+        lines += ["", "Policy not checked. Confirm applicable partner rules before rollout."]
+    if report.get("effective_routes"):
+        lines += ["", "## Effective routes", "", *route_changes.markdown(report, code)]
     if report.get("removed_contracts"):
         lines += ["", "## Previously indexed contracts missing from these files", ""]
         for item in report["removed_contracts"]:
@@ -315,13 +368,17 @@ def markdown(report: ReviewReport, *, provenance=False, scope_note=None, choices
     citations(impact["own_service_evidence"], impact.get("own_citations"))
     if not impact["own_service_evidence"]:
         lines.append("No local citations found.")
-    lines += ["", f"## Other affected services ({totals['services']})", ""]
+    lines += ["", "## Current service evidence", ""]
     for group in impact["groups"]:
         lines += [f"### {code(group['service'])}", "", f"Owners: {names(group['owners'])}", ""]
         citations(group["evidence"], group.get("citations"))
         lines.append("")
     if not impact["groups"]:
-        lines.append("No other visible service found.")
+        lines.append(
+            "See the effective route evidence above."
+            if comparison and comparison["current_count"]
+            else "No current links in this selection. Verify the base revision and any omitted callers."
+        )
     if impact["next_offset"] is not None:
         generation = impact["analysis"].get("generation")
         if generation:
@@ -333,10 +390,34 @@ def markdown(report: ReviewReport, *, provenance=False, scope_note=None, choices
             lines.append("More results available. Refresh and restart the review to verify page consistency.")
     lines += ["", "## Suggested tests", "", "No tests were run.", ""]
     tests = impact.get("tests", {})
-    for test in tests.get("candidates", []):
+    candidates = (comparison and comparison["tests"]) or tests.get("candidates", [])
+    for test in candidates:
         optional(f"- [ ] {code(test['path'])} · {code(test['reason'])}", "test")
-    if not tests.get("candidates"):
+    if not candidates:
         lines.append("No candidates found. Confirm coverage with the owners.")
     if tests.get("truncated"):
         lines.append("More test candidates exist.")
     return "\n".join(lines)
+
+
+def policy_markdown(policy):
+    """Use the same decision and source proofs for Git and indexed draft exports."""
+    intent = policy.get("intent", {})
+    yield from ("", "## Declared policies", "", code(policy["requirement"]), policy["assessment"])
+    yield f"- Capability · {code(intent.get('capability') or 'unconfirmed')} · {code(intent.get('status', 'unknown'))}"
+    yield f"- Conditions · {names(policy.get('conditions', []))}"
+    if intent.get("requires_confirmation"):
+        yield f"- Confirm a capability · {names(intent.get('candidates', []))}"
+    for item in policy.get("checks", []):
+        reason = item.get("reason", item["status"])
+        note = "" if reason == item["status"] else " · " + code(reason.replace("_", " "))
+        yield f"- {item['status']} · {code(item['endpoint'])}{note} · Owner {names(item.get('owners', []))}"
+        for rule in item.get("rules", []):
+            source = code(rule["path"] + ":" + str(rule["line"]))
+            missing = rule.get("missing_conditions", [])
+            yield (
+                f"  - {source} · {code(rule['relation'])} · {code(rule.get('reference') or 'no reference')} · "
+                f"{code(rule['applicability'])} · expires {code(rule.get('expires') or 'unspecified')}"
+                + (" · missing " + names(missing) if missing else "")
+            )
+    yield from ("- " + code(action) for action in policy.get("actions", []))

@@ -18,6 +18,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from depvoyage import (
+    __version__,
     dashboard_browse,
     dashboard_catalog,
     dashboard_search,
@@ -281,7 +282,9 @@ class Workspace:
             "preserved": sorted(included - names - missing),
             "missing": sorted(missing),
             "hosts": scope.get("team_hosts", {}),
+            "expected": scope.get("team_expected", scope.get("only")) if "team_hosts" in scope else None,
             "excluded": sorted(excluded),
+            "excluded_checkouts": sorted(name for name in excluded if available.get(name)),
             "linked": [sorted(g["members"]) for g in groups.values() if len(g["members"]) > 1],
             "existing": bool(saved),
             "selection_id": hashlib.sha256(current).hexdigest(),
@@ -314,7 +317,7 @@ class Workspace:
             scope["team_hosts"] = {h: t for h, t in hosts.items() if h not in omitted}
         # Exclusions can also suppress nested directories in every selected repository.
         scope.pop("repos_only", None)
-        return {**scope, "only": sorted(chosen + choices["preserved"])}
+        return folders.select_folders(scope, chosen + choices["preserved"])
 
     def publish(self, key, root):
         # Never wait for a workspace lock or parse files while holding this lock.
@@ -453,6 +456,15 @@ class Workspace:
         elif manifest is not None:
             raise ValueError("Open a synchronized graph to check repository revisions.")
         root = Path(self.repos[key]) if key in self.repos else None
+        requirement, capability, conditions = (
+            args.get("requirement"),
+            args.get("capability"),
+            args.get("conditions", []),
+        )
+        if not isinstance(conditions, list) or ((conditions or capability) and not requirement):
+            raise ValueError("Supply a business requirement and a list of conditions.")
+        if manifest and (requirement or capability or conditions):
+            raise ValueError("Review business intent separately from a synchronized release check.")
         if root and args.get("analysis_mode") in ("before", "proposed", "compare"):
             from depvoyage import change_review
 
@@ -462,8 +474,9 @@ class Workspace:
                 repo=None,
                 base=None,
                 staged=False,
-                requirement=None,
-                conditions=[],
+                requirement=requirement,
+                capability=capability,
+                conditions=conditions,
                 remove=None,
             )
             if (
@@ -480,9 +493,12 @@ class Workspace:
             return dict(report=report, markdown=change_review.render(report, True), choices=[])
         report = change_report.build(db, args["paths"], manifest, root=root)
         if not manifest:
-            from depvoyage import review_service
+            from depvoyage import change_review, review_service
 
-            review_service.enrich(db, report)
+            plan = change_review.proposal(db, requirement, conditions, capability)
+            review_service.enrich(db, report, tuple(conditions))
+            if plan:
+                change_review.attach_policy(db, report, plan)
         choices = []
         markdown = change_report.markdown(report, provenance=args.get("provenance"), choices=choices)
         return {"report": report, "markdown": markdown, "choices": choices}
@@ -707,6 +723,7 @@ class Workspace:
                     base = cache["summary"]
                 result = dict(
                     base,
+                    version=__version__,
                     repos=self.repos,
                     shared=bool(self.shared),
                     directory=key == "shared" and bool(self.directory),

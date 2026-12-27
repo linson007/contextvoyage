@@ -40,6 +40,63 @@ class ClientConnections(unittest.TestCase):
             .fetchall()
         )
 
+    def test_r1_qualified_http_constraints_and_ambiguous_templates(self):
+        def route(name, value, verb="get"):
+            self.write(name, f'@app.{verb}("/books/{value}")\ndef read(): pass\n')
+
+        def caller(ending):
+            self.write(
+                "cart/api.py", f'def fetch(): return requests.get("https://inventory.example/books/{ending}")'
+            )
+
+        self.write(
+            "depvoyage.services.json",
+            json.dumps({"services": [dict(path="store", name="catalog", hosts=["inventory.example"])]}),
+        )
+        for name, value in {
+            "json": "{id}.json",
+            "xml": "{id}.xml",
+            "tsv": "{id}.tsv",
+            "prefix": "v{id}.json",
+            "unknown": "{id:regex}.json",
+        }.items():
+            route("store/" + name + ".py", value)
+        route("other/get.py", "{id}.json")
+        route("store/post.py", "{id}.json", "post")
+        caller("47.json")
+
+        def check(*expected):
+            self.refresh()
+            actual = self.linked_calls()
+            with closing(sqlite3.connect(":memory:")) as fresh:
+                self.refresh(fresh)
+                self.assertEqual(actual, self.linked_calls(fresh))
+            self.assertEqual([row[2] for row in actual], ["store/" + name + ".py" for name in expected])
+            if expected:
+                row = graph.run(self.db, "dependency_map", kind="api")["items"][0]
+                self.assertEqual(row["provider_candidates"], len(expected))
+
+        check("json")
+        self.assertFalse(graph.run(self.db, "impact_summary", path="store/xml.py")["groups"])
+        route("store/json.py", "{renamed}.json")
+        check("json")
+        route("store/flask.py", "<int:pk>.json")
+        route("store/fast.py", "{pk:int}.json")
+        route("store/uuid.py", "{id:uuid}.json")
+        check("fast", "flask")
+        route("store/literal.py", "47.json")
+        check("literal")
+        caller("name.json")
+        check("json")
+        caller("v99.json")
+        check("prefix")
+        caller("47.xml")
+        check("xml")
+        caller("47")
+        check()
+        caller("47.tsv")
+        check("tsv")
+
     def test_folder_selection_keeps_root_registry(self):
         registry = self.write(
             "depvoyage.services.json",

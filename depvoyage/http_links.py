@@ -13,11 +13,8 @@ from depvoyage.spring_links import endpoint
 def resolve(db):
     from depvoyage.engine import store_edge
 
-    prefixes = defaultdict(set)
-    for path, value in db.execute("SELECT path,dst FROM edges WHERE rel='context_path'"):
-        prefixes[
-            path.split("src/main/resources/")[0] if "src/main/resources/" in path else str(Path(path).parent)
-        ].add(value)
+    local = spring_links.local_mounts(db)
+    db.execute("DELETE FROM bindings WHERE role='route_context'")
 
     mounts = defaultdict(set)
     for module, prefix in db.execute("SELECT symbol,node FROM bindings WHERE role='svc_mount'"):
@@ -29,10 +26,8 @@ def resolve(db):
     ):
         verb, _, route = raw[6:].partition(" ")
         if path.endswith(".java"):
-            module = path.split("src/main/java/")[0] if "src/main/java/" in path else str(Path(path).parent)
-            settings = prefixes[module]
-            if len(settings) == 1:
-                route = next(iter(settings)).rstrip("/") + route
+            if setting := local.get(spring_links.module_of(path)):
+                route = setting.prefix + route
         elif mounts and path.endswith((".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx")):
             module = path.rpartition(".")[0]
             found = mounts.get(module) or mounts.get(module.removesuffix("/index"), set())
@@ -45,6 +40,8 @@ def resolve(db):
         for path, owner, line in rows:
             # Preserve the historical node for unambiguous routes and manifest joins.
             target = f"route:{verb} {route}" if len(rows) == 1 else f"scoped-route:{verb} {path} {route}"
+            if path.endswith(".java") and (setting := local.get(spring_links.module_of(path))):
+                spring_links.record_mount(db, path, target, setting, "route_context")
             old = db.execute(
                 "SELECT dst FROM edges WHERE path=? AND src=? AND rel='handles' AND line=? AND (dst LIKE ? OR dst LIKE ?)",
                 (path, owner, line, f"route:{verb} %", f"scoped-route:{verb} %"),
@@ -59,31 +56,79 @@ def resolve(db):
             db.execute("DELETE FROM concepts WHERE path=? AND node=?", (path, old[0]))
             store_edge(db, path, owner, "handles", target, line)
 
-    link_clients(db, groups)
+    link_clients(db, groups, local)
+
+
+PARAMETER = re.compile(r"\{(?:\w+(?::(?P<brace>\w+))?)?\}|<(?:(?P<angle>\w+):)?\w+>|^:\w+")
+CONVERTERS = {
+    "int": re.compile(r"[0-9]+"),
+    "float": re.compile(r"[0-9]+(?:\.[0-9]+)?"),
+    "uuid": re.compile(r"[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}"),
+    "slug": re.compile(r"[-a-zA-Z0-9_]+"),
+}
+DYNAMIC = re.compile(r"[{}<>:*?()\[\]\\]")
 
 
 def segments(route):
-    """Normalize framework parameters. A partial segment also acts as a parameter."""
-    parts = re.sub(r"\{[^/{}]*\}|<[^/<>]*>", "{}", route).split("/")
-    return tuple("{}" if "{}" in p or re.match(r":\w", p) else p for p in parts)
+    """Discard parameter names, retaining the literal text and type constraints."""
+
+    def normalize(m):
+        kind = m["brace"] or m["angle"]
+        if kind is None or kind in ("str", "string"):
+            return "{}"
+        return "{:" + kind + "}" if kind in CONVERTERS else m[0]
+
+    return tuple(PARAMETER.sub(normalize, part) for part in route.split("/"))
+
+
+def specificity(parts, wanted):
+    exact = literal = typed = 0
+    for template, value in zip(parts, wanted):
+        if not DYNAMIC.search(template):
+            if template != value:
+                return None
+            exact += 1
+            continue
+        # One non-empty component. Do not run project regexes or guess the
+        # meaning of catch-alls, compound placeholders or unknown converters.
+        before, marker, rest = template.partition("{")
+        converter, end, after = rest.partition("}")
+        if not marker or not end or DYNAMIC.search(before + after):
+            return None
+        if not value.startswith(before) or not value.endswith(after):
+            return None
+        field = value[len(before) : len(value) - len(after)]
+        if not field:
+            return None
+        if converter:
+            rule = CONVERTERS.get(converter[1:]) if converter.startswith(":") else None
+            if not rule or not rule.fullmatch(field):
+                return None
+            typed += 1
+        elif field != "{}" and DYNAMIC.search(field):
+            return None
+        literal += len(before) + len(after)
+    return exact, literal, typed
 
 
 def match(templates, wanted):
-    """Prefer literal segments, as routers do. Keep every equally specific handler."""
+    """Prefer literal routes. Keep every equally specific candidate."""
     best = []
-    score = -1
+    score = (-1, -1, -1)
     for parts, handler in templates:
-        if len(parts) != len(wanted) or any(a != b and a != "{}" for a, b in zip(parts, wanted)):
+        if len(parts) != len(wanted):
             continue
-        exact = sum(p != "{}" for p in parts)
-        if exact > score:
-            best, score = [], exact
-        if exact == score:
+        candidate = specificity(parts, wanted)
+        if candidate is None:
+            continue
+        if candidate > score:
+            best, score = [], candidate
+        if candidate == score:
             best.append(handler)
     return best
 
 
-def link_clients(db, groups):
+def link_clients(db, groups, local):
     """Join through service IDs, keeping client and handler evidence independently scoped."""
     from depvoyage import context, services
     from depvoyage.worktrees import load
@@ -104,6 +149,8 @@ def link_clients(db, groups):
         for path, owner, line in rows:
             top = path.partition("/")[0] + "/" if "/" in path else path
             module = catalog.module(path)
+            if path.endswith(".java") and local.get(spring_links.module_of(path), True) is None:
+                continue
             if path.endswith(".java") and module in mounted:
                 if not mounted[module]:
                     continue
@@ -189,6 +236,11 @@ def link_clients(db, groups):
                     for config, number in sites:
                         settings.add((handler, config, "spring_client_proof", key, number))
                         settings.add((path, config, "spring_client_proof", key, number))
+                    if handler.endswith(".java") and (setting := local.get(spring_links.module_of(handler))):
+                        for config, number in setting.sites:
+                            settings.add((handler, config, "route_context", key, number))
+                            if not exact:
+                                settings.add((path, config, "route_context", key, number))
                     if handler.endswith(".java") and module in mounted:
                         proofs.add((handler, key, module))
                         if not exact:

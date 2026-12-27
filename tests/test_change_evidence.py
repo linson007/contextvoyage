@@ -108,8 +108,8 @@ class ChangeEvidence(unittest.TestCase):
             return graph.run(self.db, "impact_summary", **dict(kw, limit=1))
 
         run.remote = True
-        _, notes, *_ = pr_report.dependents(run, ["topic:order.cancelled"], set())
-        self.assertIn("unverified_snapshot", notes)
+        with self.assertRaisesRegex(ValueError, "Unverified impact snapshot"):
+            pr_report.dependents(run, ["topic:order.cancelled"], set())
 
     def test_same_oldest_shard_different_replica(self):
         shards = []

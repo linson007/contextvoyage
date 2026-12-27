@@ -306,6 +306,29 @@ function wireGraph(container=document) {
       }),
   );
 }
+function workspaceCoverage(scope) {
+  if (!scope || (key==="demo" && !scope.repository_count)) return "";
+  const names = values => values.map(value => '<code>' + esc(value) + '</code>').join(", ");
+  const repositories = scope.repositories || [], selected = scope.folders || [];
+  const sources = Object.entries(scope.languages).map(([lang,n]) => esc(lang)+" ("+n+")").join(", ");
+  const inventory = scope.expected == null ? "Wider coverage unknown. Check for omitted repositories." :
+    scope.missing.length ? "Configured checkouts outside this index · " + names(scope.missing) +
+      ". Check the selection or reapply your team configuration." : "All configured team checkouts were present.";
+  const skipped = Object.keys(scope.unsupported_extensions);
+  const time = value => esc(value?.slice(0,19).replace("T"," ") || "unknown") + (value ? " UTC" : "");
+  return '<section class="workspace-coverage" aria-label="Workspace coverage">' +
+    '<p><strong>Selected repositories (' + scope.repository_count + ')</strong> · ' +
+      (names(repositories) || "No Git checkouts recorded") +
+      (scope.truncated ? " · Showing the first 100 names per list" : "") + '</p>' +
+    (selected.length && selected.join("\n")!==repositories.join("\n") ? '<p>Selected folders · '+names(selected)+'</p>' : "") +
+    '<p>' + inventory + '</p>' +
+    (scope.code_files ? '<p>Supported source · ' + sources + " · " + scope.failed + " parse errors</p>" :
+      note("No supported source files. The index can be read. Select a supported project to check source callers." +
+        (skipped.length ? " Skipped extensions include " + skipped.join(", ") + "." : ""), "warn")) +
+    '<p>Compilers · '+esc(scope.compilers.join(", ") || "none enabled")+' · Last refresh · '+time(scope.refreshed_at)+
+      (scope.refreshed_at !== scope.full_refresh ? ' · Last full refresh · '+time(scope.full_refresh) : '')+'</p></section>';
+}
+
 function setupGuide() {
   if (key === "shared") return panel("Shared graph", jump("review", pages.review[0]) + jump("freshness", "Check synchronization") + jump("services", "Explore services"));
   const hidden = localStorage["guide:" + key] === "done";
@@ -319,10 +342,15 @@ function setupGuide() {
       "<li>" + jump("health","Review repository health") + " or " + jump("architecture","Explore the architecture") + "</li>" +
       "<li>" + jump("tools", "Copy your MCP configuration") +
       (key === "demo" ? " for this sample." : " or run <code>depvoyage connect</code> with claude, codex or cursor.") +
-      " Reload the agent and ask it to run <code>index_status</code>.</li></ol>";
+      " Reload the agent and ask it to run <code>index_status</code>.</li></ol>" +
+      '<details id="firstReview"><summary>Try a two-repository review</summary>' +
+      '<p>In a trusted folder with Git installed, create the Commerce sample in a new directory. Start with Orders and Shipping.</p>' +
+      '<pre>depvoyage sample commerce\ndepvoyage init commerce --only orders --only shipping --yes --client none\ndepvoyage doctor commerce\ndepvoyage team-review --workspace commerce orders/api.py</pre>' +
+      '<p>Verify <code>shipping/listener.py:1</code> subscribes to <code>order.cancelled</code>. Reopen the dashboard and add Warehouse to find the second consumer.</p>' +
+      '<p>The private SQLite index contains searchable source. Connected agents can read all selected files. This sample needs no compiler. Java, Go and TypeScript compiler analysis needs optional tools.</p></details>';
   return panel(
     hidden ? "Suggested questions" : "Get started",
-    steps + (info.suggestions.length ? "" : empty()) + info.suggestions.map(([question, filter]) =>
+    workspaceCoverage(info.status.native.workspace_coverage) + steps + (info.suggestions.length ? "" : empty()) + info.suggestions.map(([question, filter]) =>
       '<button class="link" data-filter="' + esc(filter) + '">' +
       esc(question) + " →</button>").join(" "),
     '<button class="link" id="guide">' + (hidden ? "Show setup" : "Dismiss setup") + "</button>",
@@ -712,7 +740,7 @@ function incidentResult(trace, environment, r) {
 function testList(tests, live = true) {
   if (!tests) return "";
   return `<h3>Suggested tests · ${tests.candidates.length}${tests.truncated ? "+" : ""}</h3>
-    ${tests.candidates.map(t => `<div class="list">${live ? fileButton(t, t.path, t.line) : esc(t.path)}
+    ${tests.candidates.map(t => `<div class="list">${live && t.side !== "base" ? fileButton(t, t.path, t.line) : (t.side === "base" ? "Base · " : "") + esc(t.path)}
     ${badge(t.reason.replaceAll("_"," "))} ${t.error ? badge("Parse error", "bad") : ""}</div>`).join("") || "<p>No matching tests found. Check the service test suite.</p>"}
     <p>Suggestions only. No tests were run.</p>${live ? '<button class="link" data-status="tests">Browse all test files →</button>' : ""}`;
 }
@@ -771,7 +799,9 @@ function healthPage(r,section,f,offset) {
 
 function peerLinks(peer) {
   return peer.links.map(l=>`<details><summary>${esc(nodeLabel(l.contract))}</summary>
-    ${l.evidence.map(e=>fileButton(e,relation(e.relation)+" · "+e.path+":"+e.line,e.line)).join(" ")}</details>`).join("");
+    ${l.provider_candidates>1 ? note(counted(l.provider_candidates,"possible provider")+" in scope. Verify the destination.","warn") : ""}
+    ${l.evidence.some(e=>e.ambiguous_implementation) ? note("Several handlers match the declared operation. Verify the implementation.","warn") : ""}
+    ${l.evidence.map(e=>fileButton(e,relation(e.relation)+" · "+e.path+":"+e.line,e.line)+(e.quality?" "+esc(e.quality):"")).join(" ")}</details>`).join("");
 }
 function architecturePage(r, section, query, offset) {
   const tabs = reportTabs({architecture:"Connected groups",services:"Services",folders:"Folders",files:"Files",guide:"Onboarding guide"}, section);
@@ -784,7 +814,7 @@ function architecturePage(r, section, query, offset) {
     ${r.level==="file" ? "" : `<button class="link" data-folder="${esc(u.root)}">Browse files →</button>`}${fileActions(u)}`;
   const first = r.items[0];
   const intro = panel(section==="guide" ? "Workspace guide" : "Explore by "+r.level,
-    controls + range(r,offset) + `<p>${r.total} matches · ${r.links} links · ${r.clusters} connected groups across the workspace</p>${esc(r.scope)}`,
+    controls + range(r,offset) + `<p>${r.total} matches · ${r.links} links · ${r.clusters} connected groups across the workspace</p>${esc(r.scope)} ${esc(r.api_evidence||"")}`,
     (query ? `<button class="link" data-section="${section}">Clear filter</button>` : "") + (section==="guide" ? `<button data-copy="${esc(r.markdown)}">Copy all matches as Markdown</button>` : ""));
   if (!first) return tabs + intro + empty();
   if (section==="guide") return tabs + intro + r.items.map(u => panel(u.name,
@@ -875,6 +905,7 @@ function impactForm() {
         <pre>{"source":"capability:order cancellation","relation":"implements","target":"route:POST /v1/orders/cancel"}</pre>` : ""}
       <datalist id="capabilities">${info.capabilities.map(c=>`<option value="${esc(impactNode(c))}">${esc(c)}</option>`).join("")}</datalist>
       <input list="capabilities" id="impact-requirement" name="requirement" required value="${demo ? "Allow partial order cancellation" : ""}">
+      ${capabilityField("impact-capability")}
       <label for="impact-conditions">${preview ? "Order conditions" : "Conditions (optional)"}</label>
       <input id="impact-conditions" name="conditions" ${preview ? "" : 'aria-describedby="impact-conditions-hint"'}
         value="${demo ? "paid, before_dispatch" : ""}">
@@ -924,6 +955,49 @@ function removalImpact(preview) {
   </section>`;
 }
 
+function capabilityField(id) {
+  const values = (info.capabilities || []).filter(c=>c.startsWith("capability:"));
+  const control = preview
+    ? `<select id="${id}" name="capability"><option value="">Match from wording</option>
+        <option value="capability:partial order cancellation">Partial order cancellation</option></select>`
+    : `<input id="${id}" list="${id}-ids" name="capability" placeholder="Match from wording" maxlength="512">
+       <datalist id="${id}-ids">${values.map(c=>`<option value="${esc(c)}"></option>`).join("")}</datalist>`;
+  return `<label for="${id}">Capability (optional)</label>${control}`;
+}
+
+function policyIntent(intent) {
+  if (!intent) return "";
+  const reason = {
+    ambiguous:"More than one capability fits. Choose the one you intend to change.",
+    negated:"The wording appears negative. Confirm the intended action before using a positive policy.",
+    unconfirmed:"These matches are suggestions. Choose an exact capability to check a rule.",
+    unmapped:"No visible capability matched. Check the rules and selected repositories.",
+  };
+  return intent.requires_confirmation ? note(reason[intent.status] || "Confirm the intended capability.", "warn") +
+    (intent.candidates?.length ? '<p>Possible capabilities · '+esc(intent.candidates.join(", "))+'</p>' : "") :
+    `<p><strong>Selected capability</strong> · ${esc(intent.capability)} · ${esc(intent.status)}</p>`;
+}
+
+function policyReason(system) {
+  const messages = {missing_rule:"No matching rule. Confirm with the partner.", missing_conditions:"Missing conditions. Confirm the labels before applying this rule.", unverified:"Rule details unavailable."};
+  return messages[system.reason] ? `<p>${messages[system.reason]}</p>` : "";
+}
+
+function policyRule(rule, fact, git=false) {
+  const applies = rule.applicability==="conditions_met";
+  const title = rule.applicability==="expired" ? "Expired policy" : !applies ? "Conditional policy" :
+    rule.relation==="blocks" ? "Blocking policy" : "Support policy";
+  const location = esc(rule.path)+":"+rule.line;
+  return `<details class="impact-policy"><summary>${title} · ${location}</summary>
+    <p>${esc(rule.reference || "No rule reference")} · ${esc(pretty(rule.applicability))}</p>
+    <p>Conditions · ${esc(rule.conditions?.join(", ") || "None required")}
+      ${rule.missing_conditions?.length ? " · Missing "+esc(rule.missing_conditions.join(", ")) : ""}
+      · Expires ${esc(rule.expires || "unspecified")}</p>
+    <p>${git ? "Check the selected Git side at " + location : citation(fact || rule)}
+      ${fact && !git ? addPath(rule.path) : ""}</p>
+    ${fact?.untrusted_excerpt ? "<pre>"+esc(fact.untrusted_excerpt)+"</pre>" : ""}</details>`;
+}
+
 function proposalImpact(r) {
   const outcome = {blocked: "Blocked", needs_confirmation: "Needs confirmation", review_required: "Review required"};
   const policy = {
@@ -932,12 +1006,7 @@ function proposalImpact(r) {
   };
   const systems = [...r.blockers, ...r.external_systems.filter(d => !r.blockers.some(b => b.endpoint === d.endpoint))]
     .map(d => {
-      const proofs = Object.entries(d.citations).flatMap(([kind, indices]) => indices.map(i => {
-        const fact = r.evidence[i];
-        const title = {blocks: "Blocking policy", supports: "Support policy", expired: "Expired policy"}[kind];
-        return `<details class="impact-policy"><summary>${title} · ${esc(fact.path)}:${fact.line}</summary>
-          <p>${citation(fact)} ${addPath(fact.path)}</p><pre>${esc(fact.untrusted_excerpt)}</pre></details>`;
-      })).join("");
+      const proofs = d.rules.map(rule => policyRule(rule, r.evidence[rule.citation])).join("");
       const calls = r.evidence.filter(e => e.target === d.endpoint && e.relation.startsWith("calls_"));
       const owners = r.owners.filter(o => o.entity === d.endpoint).map(o => impactNode(o.owner));
       const rules = r.constraints.filter(c => c.endpoint === d.endpoint);
@@ -945,7 +1014,7 @@ function proposalImpact(r) {
         <div class="row"><strong>${esc(impactNode(d.endpoint))}</strong>${badge(...policy[d.status])}</div>
         ${owners.length ? `<small>${esc(owners.join(", "))}</small>` : ""}
         ${rules.map(c => `<p>Recorded constraint: ${esc(impactNode(c.rule))} · ${citation(r.evidence[c.citation])} ${addPath(r.evidence[c.citation].path)}</p>`).join("")}
-        ${proofs}${impactCitations(calls.slice(0, 3))}
+        ${policyReason(d)}${proofs}${impactCitations(calls.slice(0, 3))}
       </div>`;
     }).join("");
   const coverage = [
@@ -953,7 +1022,7 @@ function proposalImpact(r) {
     r.coverage.native.parse_errors && "Some indexed files could not be parsed.",
     r.coverage.native.stale_repositories?.length && "Some repository snapshots are stale.",
   ].filter(Boolean);
-  return panel("Proposal impact",
+  return panel("Proposal impact", policyIntent(r.intent) +
     (r.matches.length ? `<p><strong>Matched capability</strong> · ${esc(r.matches.map(impactNode).join(", "))}</p>` :
       note("No indexed capability matched this requirement. Try the name of a capability declared in this workspace.", "warn")) +
     (r.discovery?.length ? `<h3>Possible starting files</h3><p>Check these source matches before mapping the proposal. They establish no partner policy.</p>
@@ -1004,6 +1073,7 @@ function fileImpact(r, paths, offset) {
     edge_limit: "The dependency search reached its link limit.",
     seed_limit: "Some starting points were omitted because the analysis limit was reached.",
     stale_repository: "A reached repository snapshot is stale.",
+    uncertain_branch_head: "Branch head uncertain. Verify the provider ref and reconcile the hub.",
   };
   const gaps = [
     ...r.search_incomplete.filter(reason => reason !== "unknown_start").map(reason =>
@@ -1129,7 +1199,8 @@ function setupImpact() {
         }
         const conditions = fields.conditions.value.split(",").map(condition => condition.trim()).filter(Boolean);
         const remove = fields.retirement.value.trim();
-        run("plan_business_change", {requirement, conditions, ...(remove ? {remove} : {})}, proposalImpact);
+        const capability = fields.capability.value.trim();
+        run("plan_business_change", {requirement, conditions, ...(capability ? {capability} : {}), ...(remove ? {remove} : {})}, proposalImpact);
       }
     });
   }
@@ -1401,7 +1472,9 @@ function freshnessPage(data) {
   const rows = data.repositories.map((r) =>
     `<div class="list" data-freshness="${esc(r.status)}"><div class="row"><b>${esc(r.name)}</b>${badge(r.status, r.status === "indexed" ? (hub?"good":"") : "bad")}</div>
       <p>${hub ? "Published" : "Indexed"} ${time(r.published)} · ${esc([r.branch,r.revision].filter(Boolean).join(" · ") || (hub ? "No applied revision" : "No indexed commit"))}</p>
-      ${r.target ? "<p>Waiting for " + esc(r.target) + "</p>" : ""}
+      ${r.uncertain ? note("Branch head uncertain. Check the provider ref and reconcile the hub before relying on this snapshot.","warn") : ""}
+      ${(r.heads||[]).map(hd=>`<p>${esc(hd.provider)} · ${esc(hd.branch||"unknown branch")} · ${hd.uncertain?"Unverified":"Expected"} <code>${esc(hd.candidates.join(", "))}</code></p>`).join("")}
+      ${r.target && !r.uncertain ? "<p>Waiting for " + esc(r.target) + "</p>" : ""}
       ${r.error ? note(r.error, "warn") : ""}</div>`).join("");
   const gaps = data.repositories.filter((r) => r.status !== "indexed").length;
   return panel(data.mode==="replica" ? "Replica synchronization" : hub ? "Hub synchronization" : "Index status",
@@ -1698,7 +1771,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   $("#error").textContent = "";
   dialog.close();
   view.textContent = "Reading index…";
-  const data = await api("summary", { overview: id === "home", details:["services","tools","impact","review"].includes(id), workspaces: id === "repos", compare: id === "compare" || id === "directory", tools: id === "tools", search: id === "search", impact: id === "impact", traces:id==="traces" });
+  const data = await api("summary", { overview: id === "home", details:["services","tools","impact","review"].includes(id), workspaces: id === "repos", compare: id === "compare" || id === "directory", tools: id === "tools", search: id === "search", impact: ["impact","review"].includes(id), traces:id==="traces" });
   if (serial !== token) return;
   if (offset && info && info.status.native.generation!==data.status.native.generation)
     throw Error("Index changed. Reopen the list to start from a consistent snapshot.");
@@ -1707,7 +1780,8 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     $("aside .bottom").lastChild.textContent=info.enterprise ? " Enterprise graph" : " Local workspace";
     const manage=$("header .primary");
     manage.dataset.page=info.directory ? "directory" : "repos";
-    manage.textContent=info.directory ? "Manage teams" : "＋ Add workspace";
+    manage.textContent=info.directory ? "Manage teams" :
+      Object.keys(info.repos).length ? "Manage workspaces" : "＋ Add workspace";
   }
   pages.directory[0] = info.enterprise ? "Teams & repositories" : "Team workspace";
   $('nav [data-page="directory"]').lastChild.textContent = pages.directory[0];
@@ -1729,6 +1803,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     directory: info.enterprise ? "Check team assignments, repository coverage and indexing progress." : "Explore repositories in your team's workspace.",
     map: "Trace direct and indirect dependencies from consumers to providers, with evidence from the index.",
     review: info.enterprise ? "Compare expected revisions, investigate gaps and track consumer migrations." :
+      preview ? "Inspect the source and ownership of an event change, then try a draft for another Commerce file." :
       "Prepare a Markdown draft for your pull request with affected teams, source citations and suggested tests.",
     health: "Choose a file to inspect its source, owners, impact and suggested tests.",
     symbols: "Find declarations by name and inspect indexed callers and callees.",
@@ -1747,7 +1822,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     impact: "Start with a proposal or with the files you expect to change.",
     runtime:"Review a dependency against the latest observations in a chosen environment.",
     traces: "Investigate a recorded request using imported telemetry. A trace follows a request across services and can show where it failed.",
-    repos: "Each workspace shares one index across its repositories.",
+    repos: `Add or remove repositories, manage private indexes or delete a local workspace. DepVoyage v${esc(info.version)}.`,
     tools: "Connect local exports and coding agents.",
   };
   let body = "";
@@ -1859,7 +1934,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     "</h1>" +
     "</div><p>" +
     descriptions[id] +
-    "</p>" + (id==="directory" ? "" : coverageBar()) +
+    "</p>" + (id==="directory" || (id==="review" && preview && !info.enterprise) ? "" : coverageBar()) +
     (info.status.native.parse_errors && id!=="directory"
       ? note("Partial index. Check parser errors below.", "warn") +
         more(info.status.native.error_samples)

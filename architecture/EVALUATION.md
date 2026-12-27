@@ -2,7 +2,7 @@
 
 **Question.** Given a TypeScript service method, which Java controller handles the HTTP operation? The evaluation uses two independently versioned public projects, [Spring PetClinic Angular](https://github.com/spring-petclinic/spring-petclinic-angular/tree/eefa436ea781674773cbf3496fe345dd075f382d) and [Spring PetClinic REST](https://github.com/spring-petclinic/spring-petclinic-rest/tree/476026ae8bc519b197bc70d55f936b3c6449972d).
 
-The [recorded evaluation snapshot](https://github.com/linson007/depvoyage/blob/6a77229/architecture/EVALUATION.md) was checked in on 24 December 2026 and pins the two source revisions above. The PetClinic, historical replay, Git timing, model classification and PRAXIS label figures below describe historical manual runs. The linked runners show how to reproduce them.
+The [recorded evaluation snapshot](https://github.com/linson007/depvoyage/blob/6a77229/architecture/EVALUATION.md) was checked in on 24 December 2026 and pins the two source revisions above. The PetClinic check was repeated on 28 December 2026. Historical replay, Git timing, model classification and PRAXIS label figures describe earlier manual runs. The linked runners show how to reproduce them.
 
 ## Which benchmark answers your question?
 
@@ -42,15 +42,21 @@ flowchart LR
 
 ## Recorded local run
 
+On 28 December 2026 the same check passed with a fresh fetch and with a prepared parent at the two pinned revisions. The following timings are from the fresh-fetch run using Python 3.13, the language extras and the pinned Node compiler. They describe one local run.
+
 | Measurement | Value |
 | --- | ---: |
-| Indexed files | 214 |
-| Cold indexing | 441 ms |
-| Unchanged refresh | 15 ms |
-| Median in-process query | 0.025 ms |
+| Indexed files including vendored inputs | 266 |
+| Parser errors on cold and unchanged runs | 0 |
+| Cold indexing | 991.05 ms |
+| Unchanged refresh | 8.99 ms, 0 reindexed, 0 removed |
+| Median in-process query | 0.141 ms |
 | Expected direct method pairs | 31 |
 | Recovered pairs | 31 |
 | Extra pairs for those callers | 0 |
+| Cited Angular → REST API contracts | 30 |
+
+The repository map groups repeated callers by HTTP contract. Its 30 visible links have both a compiler-resolved client site and a declared OpenAPI site. The method score counts the selected caller and handler pairs separately. The runner fails on parser errors, an unstable index, missed or unexpected pairs, or a missing or truncated map check. Use the manual [pinned workflow](../.github/workflows/petclinic.yml) to repeat the check. Missing upstream access or optional dependencies leave the result unverified.
 
 The [expectations](../benchmarks/benchmark_petclinic.py) cover owners, pets, pet types, specialties, vets and visits. For example, adding a pet belongs to the owner controller. The metric compares exact caller and handler identifiers. It counts every returned implementation within three forward hops for those callers. The [contract tests](../tests/test_contracts.py) separately exercise a wrong HTTP verb, changed host, same operation name in another repository and restricted access.
 
