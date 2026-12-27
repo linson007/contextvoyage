@@ -139,7 +139,7 @@ const { chromium } = require("playwright-core"),
     await checkEnterprise(page, base);
     await page.goto(base);
     assert.equal(await page.locator(".hero .secondary").getAttribute("href"), "dashboard.html");
-    for (const [view, title] of [["files", "Files"], ["api", "API & events"], ["impact", "Impact analysis"], ["traces", "Incidents"]]) {
+    for (const [view, title] of [["files", "Files"], ["api", "API & events"], ["connections", "Connections"], ["impact", "Impact analysis"], ["traces", "Incidents"]]) {
       await page.click(`#review a[href="dashboard.html?view=${view}"]`);
       await page.waitForURL(`**/dashboard.html?view=${view}`);
       const frame = page.frameLocator(".demo-page iframe");
@@ -316,6 +316,7 @@ const { chromium } = require("playwright-core"),
       ["impact_summary --expected_generation", "tools.html#impact_summary"],
       ["--analysis_mode", "tools.html#review_change"],
       ["partial cancellation", "dashboard.html?view=impact"],
+      ["compare service connections", "dashboard.html?view=connections"],
     ]) {
       await page.fill("dialog input", query);
       assert.equal(await page.locator(`.results a[href="${target}"]`).count(), 1);
@@ -453,6 +454,28 @@ async function checkDemo(page) {
     await demo.locator(".service-map").waitFor();
     await click("#view [data-folder]");
     await demo.locator('.file-row[data-file="orders/api.py"]').waitFor();
+    await route("connections");
+    await demo.locator("#filter [name=first]").selectOption("");
+    await demo.locator("#filter [name=second]").selectOption("");
+    await click("#filter button");
+    await demo.locator("#filter [name=first]").waitFor();
+    assert.equal(await demo.locator("#view h3").count(), 0);
+    await demo.locator("#filter [name=first]").selectOption("service:orders/");
+    await demo.locator("#filter [name=direction]").selectOption("called_by");
+    await click("#filter button");
+    await demo.locator("#view h3").getByText(/^Called by/).waitFor();
+    assert.equal(await demo.locator("#view h3").getByText(/^Calls/).count(), 0);
+    await demo.locator("#filter [name=second]").selectOption("team:shop/shipping");
+    await demo.locator("#filter [name=direction]").selectOption("");
+    await click("#filter button");
+    await demo.locator("#view h2").getByText("Links between the two").waitFor();
+    await demo.locator("#view h3").getByText(/^Team shop\/shipping calls orders/).waitFor();
+    assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1));
+    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/dv-connections-${width}.png`});
+    await demo.locator('#view button[data-file="shipping/listener.py"]').first().click();
+    await demo.locator(".file-review h2").getByText("shipping/listener.py").waitFor();
+    await click("#close");
+    assert.equal(await demo.locator("[data-pick], [data-export-page], [data-refresh]").count(), 0);
     await route("links");
     await demo.locator("#filter [name=relation]").selectOption("consumes");
     await click("#filter button");

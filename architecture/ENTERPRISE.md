@@ -74,11 +74,26 @@ Here the gateway host `{}` accepts a TypeScript endpoint table with a runtime ba
 ### Check inferred links
 
 - TypeScript clients can pass `{uri: settings.platforms.catalog.endpoints.detail, verb: "get"}`. The platform must map to one uppercase builder such as `BOOKS(env)` returning an `endpoints` object. DepVoyage looks for one template per key under the same package prefix before `/lib/`, or in the same directory otherwise. Dynamic keys and conflicting templates stay unresolved.
+- An inline TypeScript template such as the one below can use a matching gateway rule with host `{}` or a unique registry service named `catalog`. Interpolations occupying whole path segments can match handler parameters. The verb and route must match. Keep the registry in the index so the join can cite its source.
 - Spring URL properties may include same-file `${key}` references. Files ending in `-application.properties` can also supply URLs under role names. If a module lacks the key, a single distinct value under `src/main/resources` in the same top-level repository can supply it. Check runtime overrides separately.
+- Spring reads URL values under `clients.<service>.<setting>` in application YAML and properties. Supported Java expressions include `@Value` with `#{null}` as the default, `env.getProperty` and `environment.getRequiredProperty` with a single key, and selected `UriComponentsBuilder` chains. For a runtime suffix such as `env.getProperty("clients.catalog.detail." + variant)`, the index needs at least two visible suffixes in one main-resource module that all resolve to the same URL. Builder calls that change the path and custom resolver methods require other evidence.
 - In Spring YAML, `spring.cloud.stream.bindings.events.destination` maps a literal StreamBridge binding to its destination in that module. Input names ending in `-in` or `-in-0` and function input aliases identify consumers. Placeholders become `*` markers. Only identical normalized names join, and a placeholder alone is insufficient.
 - MyBatis mapper XML with a namespace contributes literal SQL table reads and writes. Inspect dynamic SQL separately.
 
-Run `depvoyage refresh` after edits, then check `depvoyage list_services` and the dashboard’s **API & events** catalog from the workspace.
+```typescript
+client({ uri: `${env.platforms.catalog.baseUri}/books/${id}`, verb: "get" })
+```
+
+```yaml
+catalog-origin: https://catalog.example
+clients:
+  catalog:
+    detail:
+      read: ${catalog-origin}/books/42
+      preview: ${catalog-origin}/books/42
+```
+
+Run `depvoyage refresh` after edits, then check `depvoyage list_services` and the dashboard’s **API & events** and **Connections** views. Java, Go and TypeScript syntax extraction use the existing [optional language grammars](../README.md#what-the-graph-represents).
 
 ## Publish from each repository
 
@@ -176,7 +191,7 @@ Choose one starting input for `impact_summary` from `node`, `nodes`, `path` or `
 
 For `impact_summary`, the first dependent evidence starts at level 1. Following calls inside the same service costs no additional depth. Crossing into another service adds one level. The `hops` field reports the lowest such level. For example, `depvoyage --db graph.sqlite impact_summary --service orders --depth 2` can follow several local calls before crossing a service boundary. Check `search_incomplete` for depth or edge limits. Evidence chains show up to 40 links. Other graph tools retain their own traversal limits.
 
-`unresolved_calls` counts edges from visible folders whose target node is unresolved. While it is above zero, a service missing from the list may still be affected.
+`unresolved_calls.total` counts unresolved edges from visible folders. `unresolved_calls.not_indexed` lists names inferred from visible TypeScript platforms and `clients.<service>.<setting>` references with no indexed service in that reader’s scope. Each entry includes distinct call-site counts and a breakdown by caller service root. The list spans the visible index, while impact groups start from the supplied input. Treat these names as leads. Runtime calls and other naming conventions can be missing, and a restricted view may omit the provider.
 
 `file_history` lists recent commits for a file or folder. Fetch enough commits in CI, because a shallow clone has less history.
 

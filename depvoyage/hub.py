@@ -357,6 +357,7 @@ def load(payload):
             "svc_endpoint": 3,
             "svc_endpoint_platform": 2,
             "svc_endpoint_use": 4,
+            "svc_endpoint_route": 3,
             "rpc_client": 3,
             "rpc_register": 2,
         }.get(role)

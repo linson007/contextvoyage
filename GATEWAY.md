@@ -97,6 +97,8 @@ A UID or federated subject may keep its existing folder array for all tools or u
 
 When adding [file review](architecture/CONTEXT.md#review-changed-files-with-an-agent) to an existing allowlist, check each permission separately. For example, `list_files` returns visible paths and digests, `impact_summary` reports candidate dependents and `file_at` reads retained source. A local `serve --compact` configuration connects directly to an index and does not apply gateway policy.
 
+`impact_summary` can also return client target names inferred from the reader’s allowed files. A visible caller can name a target outside the grant. Inline TypeScript joins that depend on a service registry, and Spring joins that depend on configuration, require access to their supporting files. Check both the caller and provider grants after refreshing shared indexes.
+
 The optional environment on `reconcile` is a freshness comparison. The reply can include all visible environments. Isolate sensitive telemetry using the same folder grants as other evidence. Grant `reconcile` separately for guided incident follow-up.
 
 The PR client uses `impact_summary` with `--hub-url` and a bearer token from `DEPVOYAGE_TOKEN`. Check [remote coverage and generation handling](architecture/ENTERPRISE.md#choose-pr-gate-checks) before enabling a required job.

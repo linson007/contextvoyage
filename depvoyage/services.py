@@ -436,6 +436,28 @@ def reference(catalog, facts, path, key, kind, sites=None):
         return only(value for _, _, value in rows)
 
     configured, environment, constants = facts
+    if key.endswith(".*"):
+        # A runtime suffix can select any visible variant in one main-resource module.
+        module, suffix = config(path, key[:-1]).rsplit("/", 1)
+        repo = path.partition("/")[0] + "/" if module != "config:." else "src/"
+        matches = defaultdict(dict)
+        for node, rows in configured.items():
+            owner, _, name = node.rpartition("/")
+            variant = name.removeprefix(suffix)
+            if variant == name or not re.fullmatch(r"[\w-]+", variant):
+                continue
+            visible = {
+                row for row in rows if row[0].startswith(repo) and "/src/main/resources/" in "/" + row[0]
+            }
+            if visible:
+                matches[owner][variant] = visible
+        variants = matches.get(module)
+        if variants is None and len(matches) == 1:
+            variants = next(iter(matches.values()))
+        if not variants or len(variants) < 2:
+            return None
+        value = select({row for rows in variants.values() for row in rows})
+        return value if value and value.startswith(kind + ":") else None
     if key.startswith("@"):
         name = key[1:]
         rows = constants.get(name) or constants.get(".".join(name.split(".")[-2:]), ())

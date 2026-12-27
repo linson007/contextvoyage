@@ -491,7 +491,10 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
         ".cjs": "typescript",
         ".jsx": "tsx",
     }[Path(path).suffix]
-    tree = parser(language).parse(source.encode())
+    # The Go grammar needs the final newline that gofmt always writes, or a trailing `type` fails.
+    tree = parser(language).parse(
+        (source + "\n" if language == "go" and not source.endswith("\n") else source).encode()
+    )
     check_syntax(path, tree)
 
     if (

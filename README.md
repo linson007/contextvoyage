@@ -134,6 +134,8 @@ Run one of these commands from the same root. Each replaces the previous selecti
 
 A picker selection stays fixed when new top-level folders appear. With `--repos-only`, a root that is itself a Git checkout is indexed as a whole. Standard skips such as `.git`, `node_modules` and `build` still apply.
 
+A folder selection retains the root `depvoyage.services.json` so selected folders keep their declared names, owners and service links. The registry can still contain declarations for folders outside the selection.
+
 The private index remembers your choice for future `init`, `refresh`, watch and dashboard refreshes. **Without a saved choice or explicit filter, `--yes` and non-interactive runs index the full project.** For unattended setup in a mixed folder, specify the scope explicitly.
 
 ```sh
@@ -336,6 +338,8 @@ For a new compact client, run `depvoyage init --yes --client codex --compact` fr
 ## Explore services and packages
 
 Use [registry defaults](architecture/ENTERPRISE.md#name-your-services) to share owner, environment, database or Kafka cluster settings across modules. Open **Services** to check inferred or declared identities, owner sources and conflicting names. Copy the registry example to define unambiguous boundaries in `depvoyage.services.json`, adapt it to your project and run `depvoyage refresh`. The dependency map shows callers on the left and providers on the right. Select a neighbor to follow another connection. **Impact coverage** lists downstream services, evidence, parse errors, unresolved calls and any limits reached. A complete traversal can still miss dynamic dependencies.
+
+Open **Connections** to see direct callers or providers for a service or team. Choose a second target to see links between the two. Select a cited path to inspect it. In the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=connections), choose **orders** and **Team shop/shipping** to follow the `order.cancelled` topic. Team results combine the services with that indexed owner. Where two selections overlap, the comparison shows links from each selection to peers exclusive to the other.
 
 Open **Packages** to filter direct package declarations and compare versions by service. Select a declaration to see its source relationships. **Hub & freshness** shows per-repository timestamps and highlights pending, rejected and carried-forward facts. Hub and replica views include sync age and sequence when available. An indexed local checkout is a snapshot. Check selected files in Team review for subsequent edits.
 
@@ -651,7 +655,7 @@ The table covers the full source registry. The [generated MCP reference](https:/
 | `check_policy` | requirement, optional conditions | Evaluate visible native declarations |
 | `simulate_proposal` | operation, node, replacement unless removing a node | Inspect [current exposure and simulation limits](architecture/CONTEXT.md#proposal-limits) |
 | `review_change` | paths or requirement, optional analysis_mode, conditions and remove (the latter two require a requirement) | One indexed review with [owners, callers, suggested tests and policy checks](architecture/CONTEXT.md#review-changed-files-with-an-agent) |
-| `impact_summary` | node, nodes, path, paths or service, optional depth, group_by, offset, limit, expected_generation and detail (files for nodes grouped by service) | [Total affected services and teams](architecture/ENTERPRISE.md#ask-who-is-affected) by service depth, with evidence and paging |
+| `impact_summary` | node, nodes, path, paths or service, optional depth, group_by, offset, limit, expected_generation and detail (files for nodes grouped by service) | [Total affected services and teams](architecture/ENTERPRISE.md#ask-who-is-affected) by service depth, with evidence, paging and visible client target names absent from the index |
 | `list_services` | optional query, offset, limit and expected_generation | Services with their folders, hosts and owners |
 | `package_usage` | package, optional offset, limit and expected_generation | Repositories that depend on a package and the versions they request |
 | `find_path` | node, end, optional direction and depth | One shortest path within traversal limits |
@@ -665,7 +669,7 @@ The equivalent CLI subcommands use the same names except `analyze_impact`, which
 
 ## Retrieve context for a particular change
 
-**Upgrading an index** Refresh existing workspaces with the same source, compiler, profile and retention flags. The new Spring extractor triggers a one-time refresh. Reimport matching optional artifacts, regenerate replicas and republish shared facts. The SQLite format remains 35. Restart clients to discover the additional compact tool.
+**Upgrading an index** Refresh existing workspaces with the same source, compiler, profile and retention flags. The Spring, TypeScript and Go extractor updates trigger a one-time refresh. Reimport matching optional artifacts, regenerate replicas and republish shared facts. The SQLite format remains 35. Restart clients after upgrading.
 
 [Agent context guide](architecture/CONTEXT.md) covers pinned Git revisions, independent PR views, deployment investigations, source retrieval, provider enrichment and review evaluation. See the [Spring agent comparison](architecture/SHADOW.md) and [HTTP gateway](GATEWAY.md#streamable-http). A native example with no external services follows.
 
@@ -753,7 +757,7 @@ Direct dependency edges cover literal requirements, PEP 621 project dependencies
 - **Java** recognizes common Spring mapping annotations, KafkaListener, kafkaTemplate.send and selected restTemplate methods. **TypeScript** recognizes consumer.subscribe and producer.send with literal topic objects, fetch and axios verbs. **Go** recognizes http.Get, Post and PostForm. These syntax patterns do not resolve receiver types or overloads.
 - **Additional syntax patterns** include Python requests sessions and request methods, self.client, literal APIRouter prefixes, Flask blueprint routes, KafkaProducer and AIOKafkaConsumer. Python joins cover checkout/src layouts, explicit checkout.module.function imports and one level of function re-exports through __init__.py. Dynamic receivers, wildcard exports, mount prefixes and shadowed variables can produce missing or spurious matches.
 - **Messaging and clients** include RabbitListener, StreamBridge, named KafkaTemplate variables, restTemplate.exchange, axios objects in JS, MJS, TS and TSX, Go HandleFunc, NewRequest and selected kafka-go literals. Kotlin supports selected literal Spring annotations, client calls and publishers. These are syntax candidates. No Kotlin build or compiler runs.
-- **Client configuration** includes TypeScript `{uri, verb}` calls and [endpoint tables with a declared gateway](architecture/ENTERPRISE.md#name-your-services). Spring properties can refer to a URL base in the same file. Cloud Stream YAML can link a StreamBridge send to a destination. MyBatis mapper XML contributes literal SQL table references.
+- **Client configuration** includes TypeScript `{uri, verb}` calls, [endpoint tables and inline platform routes](architecture/ENTERPRISE.md#check-inferred-links). Spring settings can refer to a URL base in the same file, and selected Spring URI builders can carry that configuration to a client. Cloud Stream YAML can link a StreamBridge send to a destination. MyBatis mapper XML contributes literal SQL table references.
 - **HTTP joins** require a matching method, route template and service host. Hosts resolve through the [service registry](architecture/ENTERPRISE.md#name-your-services), application names, folders and Kubernetes services. An ambiguous host stays unresolved. A Go handler without a method accepts any supported verb. Duplicate route declarations receive file-qualified identities. Check for aliases, ports, proxy rewrites and dynamic path parameters. Spring mappings include a literal `server.servlet.context-path` in module settings or a [uniquely matched shared file](architecture/CONTEXT.md#spring-service-identity).
 - **Coverage** includes parse failures, unsupported file counts and excluded folder names in unrestricted filesystem indexes. Git and restricted results omit aggregate skip counts. The default exclusions include `build`, `dist`, `venv` and `.opencode`. Filesystem scans also skip `target` beside a Maven `pom.xml`. Python impact reports unknown paths and symbols separately from parsing failures.
 - **gRPC** links Go clients to registered Go methods and selected JavaScript `addService` handlers through the fully qualified service and method. It uses checked-in `*_grpc.pb.go` constants and a root or nested `go.mod`. Protobuf service declarations add contract evidence. Dynamic dispatch and generated files missing from the checkout can leave gaps.

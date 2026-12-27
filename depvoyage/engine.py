@@ -127,7 +127,8 @@ def sources(
         if visit:
             visit(Path(directory), dirs, checkout)
         if only is not None and Path(directory) == root and "." not in only:
-            continue
+            # The registry describes boundaries between the selected folders, so keep it.
+            names = [name for name in names if name == services.FILE]
         for name in sorted(names):
             if supported(str((Path(directory) / name).relative_to(root))):
                 yield Path(directory) / name
@@ -284,7 +285,7 @@ def index(
             if not profile.replace("-", "").replace("_", "").isalnum():
                 raise ValueError("Expected one Spring profile name")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports1:java-tests1:rest-avro1:spring-cloud2:ts-client1:ts-endpoints1:java-bridge1"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports1:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:go-eof1"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:

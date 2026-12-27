@@ -309,6 +309,7 @@ search.push(
   ["Provider benchmarks", "Compare", "compare.html#benchmarks"],
   ["Investigate a warehouse timeout", "Incidents · Commerce demo", "dashboard.html?view=traces"],
   ["Try Team review", "Change review · Commerce demo", "dashboard.html?view=review"],
+  ["Compare service connections", "Callers, providers and teams · Commerce demo", "dashboard.html?view=connections"],
 );
 output.set(comparison.url, layout(common, comparison,
   compare(common, JSON.parse(read("benchmarks/comparison.json")), plans)));

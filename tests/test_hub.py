@@ -124,6 +124,42 @@ class Hub(Workspace):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "below"):
                 self.hub.load(changed)
 
+    @unittest.skipUnless(importlib.util.find_spec("tree_sitter_typescript"), "Requires TypeScript grammar")
+    def test_inline_client_route_and_unindexed_name_on_a_replica(self):
+        self.publish(
+            self.bundle(
+                "orders",
+                {
+                    "api.py": ORDERS,
+                    "depvoyage.services.json": {"services": [{"name": "orders", "path": "."}]},
+                },
+            )
+        )
+        self.publish(
+            self.bundle(
+                "cart",
+                {
+                    "read.ts": 'client({uri: `${env.platforms.orders.baseUri}/orders`, verb: "get"})\n'
+                    'client({uri: `${env.platforms.promotions.baseUri}/offers`, verb: "get"})\n',
+                },
+            )
+        )
+        self.hub.sync(self.store, self.graph)
+        self.assertEqual(self.callers(), ["cart"])
+        expected = [{"name": "promotions", "calls": 1, "callers": {"cart/": 1}}]
+        impact = self.query("impact_summary", allow=["cart"], path="cart/read.ts")
+        self.assertEqual(
+            impact["unresolved_calls"]["not_indexed"],
+            [
+                {"name": "orders", "calls": 1, "callers": {"cart/": 1}},
+                *expected,
+            ],
+        )
+        impact = self.query("impact_summary", allow=["orders"], path="orders/api.py")
+        self.assertFalse(impact["unresolved_calls"]["not_indexed"])
+        impact = self.query("impact_summary", path="cart/read.ts")
+        self.assertEqual(impact["unresolved_calls"]["not_indexed"], expected)
+
     def test_published_observation_uses_its_own_citation(self):
         item = dict(
             source="service:orders",
@@ -389,7 +425,7 @@ class Hub(Workspace):
         self.hub.sync(self.store, self.graph)
         found = self.query("impact_summary", node="python:orders/api.py.read")
         self.assertEqual([g["service"] for g in found["groups"]], ["cart", "team-web"])
-        self.assertEqual(found["unresolved_calls"], {"total": 1, "services": 1})
+        self.assertEqual(found["unresolved_calls"], {"total": 1, "services": 1, "not_indexed": []})
         status = self.query("index_status")
         self.assertEqual((status["unresolved_targets"], status["skipped"]), (1, None))
 
