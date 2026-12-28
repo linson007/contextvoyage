@@ -47,19 +47,34 @@ function draftForm() {
     jump("freshness", "Inspect publications"));
 }
 
+// A matching commit can still have missing or incomplete analysis.
+function publicationIssue(row) {
+  return row.status!=="matched" || !!row.parse_errors || row.analysis?.status!=="ok";
+}
+
 function publicationPanel(p, coverage) {
-  const issues = p.repositories.filter(r => r.status !== "matched" || r.parse_errors);
+  const issues = p.repositories.filter(publicationIssue);
+  const unlisted = p.repositories.filter(r=>r.status==="unlisted").length;
+  const unmatched = p.repositories.filter(r=>r.status!=="matched" && r.status!=="unlisted").length;
+  const summary = [
+    unlisted && (unlisted===1 ? "1 repository is" : unlisted+" repositories are")+" in the graph but absent from the plan.",
+    unmatched && (unmatched===1 ? "1 expected revision needs verification." : unmatched+" expected revisions need verification."),
+    issues.length>unlisted+unmatched && "Some matching revisions need analysis checks."
+  ].filter(Boolean).join(" ");
   const rows = p.repositories.map(r =>
-    `<details class="list" data-issue="${r.status !== "matched" || !!r.parse_errors}">
-      <summary>${badge(r.status.replaceAll("_", " "), r.status === "matched" && !r.parse_errors ? "good" : "warn")} ${esc(r.repository)}
-        · ${counted(r.files, "file")} · ${counted(r.parse_errors, "parse error")}</summary>
+    `<details class="list" data-issue="${publicationIssue(r)}">
+      <summary>${badge(r.status.replaceAll("_", " "), publicationIssue(r) ? "warn" : "good")} ${esc(r.repository)}
+        · ${counted(r.files, "file")} · ${counted(r.parse_errors, "parse error")}${r.analysis?.status!=="ok" ? " · Analysis "+esc(r.analysis?.status || "unknown") : ""}</summary>
       <p>Publication · ${esc(r.publication_status)} · Analysis · ${esc(r.analysis?.status || "unknown")}</p>
       <p>Expected · <code>${esc(r.expected || "Unlisted")}</code></p>
       <p>Indexed · <code>${esc(r.actual || "Missing")}</code></p></details>`).join("");
   return panel("Repository coverage",
-    `<p>${esc(p.environment || "Default environment")} · Sequence ${esc(p.sequence)} · Sync ${esc(p.sync_status)} · ${esc(p.synced)} · Limit ${p.max_sync_age_seconds}s</p>
-    ${DirectoryUI.coverage(coverage)}
+    `<p>${esc(p.environment || "Default environment")} · Sequence ${esc(p.sequence)} · Sync ${esc(p.sync_status)} · ${localTime(p.synced)} · Limit ${p.max_sync_age_seconds}s</p>
+    ${coverage ? "<h3>Graph health</h3>"+DirectoryUI.coverage(coverage) : ""}
+    <h3>Release plan</h3>
+    <p>${esc(summary || (p.repositories.length ? "All listed revisions match and have analysis coverage." : "No repositories to compare."))}</p>
     <label><input id="issuesOnly" type="checkbox"> Show only repositories needing attention</label>
+    <p id="coverage-empty" role="status" hidden>No repositories need attention in this report.</p>
     <div class="publication-list">${rows}</div>`,
     badge(issues.length + " of " + p.repositories.length + " need attention", issues.length ? "warn" : "good"));
 }
@@ -139,7 +154,7 @@ function showEnterpriseDraft({report, markdown, choices}) {
   const track = !preview && p && r.groups.length;
   $("#results").innerHTML =
     '<div class="review-counts">' + metrics.map(([n,label]) => `<div><strong>${n}</strong>${label}</div>`).join("") + "</div>" +
-    (report.gaps.length ? note("Check before proceeding · " + report.gaps.map(g => g.replaceAll("_"," ")).join(" · "), "warn") : "") +
+    (report.gaps.length ? note("Check before proceeding · " + report.gaps.map(g => g==="check_publications" ? "Compare repository revisions with the release plan" : g.replaceAll("_"," ")).join(" · "), "warn") : "") +
     (r.unknown_paths.length ? note("Unknown paths · " + r.unknown_paths.join(", "), "warn") : "") +
     (p ? publicationPanel(p,report.repository_coverage) : "") +
     panel("Review evidence", `<p>Changed services · ${esc(r.changed_services.join(", ") || "Unknown")}</p>
@@ -153,6 +168,7 @@ function showEnterpriseDraft({report, markdown, choices}) {
   if (!preview) wireDraftEditor(markdown, choices);
   if (p) $("#issuesOnly").onchange = e => {
     for (const row of document.querySelectorAll('[data-issue="false"]')) row.hidden = e.target.checked;
+    $("#coverage-empty").hidden = !e.target.checked || !!$('[data-issue="true"]');
   };
   if (track) wireTracker(report);
   $(".review-counts").scrollIntoView({block:"nearest"});

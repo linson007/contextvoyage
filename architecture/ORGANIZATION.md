@@ -40,6 +40,14 @@ depvoyage web
 
 The dashboard looks for a configured `organization.sqlite` under its home directory. Pass the same `--home` if you used one during setup. When browser setup saves a locally approved checkout parent, plain `web` starts a worker for that parent. For a separately named directory database or a dashboard whose worker is supervised separately, pass `--organization /path/to/org.sqlite`. For a synchronized deployment, use `web --organization org.sqlite --graph graph.sqlite`. To go directly to a Teams workspace, pass its path or use `depvoyage web --workspace NAME`.
 
+### Inspect coverage and queue selected jobs
+
+In **Teams & repositories → Overview**, **Registered** lists directory registrations. **With snapshots** lists registrations with an applied revision, which may be older than the latest publication. A repository can still appear in the graph after its registration is removed. Use **Unregistered** to investigate. **Organization → Repositories in graph** opens the graph inventory. Missing registrations and worker jobs have separate directory filters.
+
+Open an index health count to inspect the affected repositories. For example, open **Degraded analysis** to see parser errors. A matching commit can have incomplete coverage. Use **Trace links** to inspect a dependency and the browser’s Back button to return to the filtered list. In **Connections**, **Map all peers** keeps the first team or service, direction and relationship type. It expands the comparison to all peers. Kafka is grouped with other events on the map.
+
+In **Indexing**, enter a repository name or choose a filter, then press **Filter**. **Queue matching** includes every eligible match across all pages. Check the count and repository names before confirming. Already queued, running and paused jobs, CI publishers and jobs outside your permissions are excluded. To queue just one repository, use its **Index now** or **Retry now** button. Automatic refresh pauses while you edit filters or inspect a queue preview. If a refresh fails, the list shows the last successful results and retries the read. The dashboard never resubmits a queue action on a timer.
+
 ### Resume queued indexing
 
 **Index now** queues a managed repository for the organization’s Git worker. Check **Teams & repositories → Indexing** for worker and job status. If you set up local Git indexing with an older version, stop the dashboard and rerun setup once with the same dashboard home and the original trusted parent of your Git checkouts.
@@ -127,7 +135,7 @@ umask 077
 depvoyage web --organization org.sqlite --checkout-root ~/shop --worker-seconds 15
 ```
 
-Create the organization and add teams. Open **Repositories → Git integrations**, select the `local` provider and choose **Discover repositories**. Use the checkbox beside each checkout you want, choose its primary team and select **Import selected repositories**. Check **Indexing** before tracing links. Git reads committed HEAD from each selected checkout. The worker creates a private clone. Local edits and the original Teams selection stay separate. Only immediate Git checkouts with supported repository names are listed. Symlinked folders are skipped.
+Create the organization and add teams. Open **Repositories → Git integrations**, select the `local` provider and choose **Discover repositories**. Switching providers clears previous discovery results and selections. Discover again before importing. Use the checkbox beside each checkout you want, choose its primary team and select **Import selected repositories**. Check **Indexing** before tracing links. Git reads committed HEAD from each selected checkout. The worker creates a private clone. Local edits and the original Teams selection stay separate. Only immediate Git checkouts with supported repository names are listed. Symlinked folders are skipped.
 
 The explicit `--checkout-root` limits this provider to the chosen parent. Use the same trusted, stable directory on each run. Do not substitute a different folder with matching names. To run the coordinator separately, omit `--worker-seconds` and use `depvoyage org --state org.sqlite --checkout-root ~/shop worker --watch 15`. Newly discovered checkouts require review before registration.
 

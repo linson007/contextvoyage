@@ -239,7 +239,8 @@ const ConnectionUI = (() => {
       ${items.map(pair=>card(pair,f,list)).join("") || empty}
       ${paged ? pager(offset,data.next_offset,250) : ""}
       <p class="pair-foot">Consumer → provider · Direct links from indexed evidence.
-        ${jump("map","Explore the dependency map")}</p></section>`;
+        <button class="link" type="button" data-connection-map>Map all peers of ${esc(list.get(first).title)} →</button>
+        ${f.kind==="kafka" ? "The map groups Kafka with other events." : ""}</p></section>`;
   }
 
   function mount(data) {
@@ -266,6 +267,13 @@ const ConnectionUI = (() => {
           dialog.close();
           update({...f,kind:""},`[data-connection-target=${name}]`);
         });
+      }
+      if(b.hasAttribute("data-connection-map")) {
+        const level=isTeam(f.first) ? "team" : "service";
+        const focus=level==="team" ? f.first : f.first.slice(8).replace(/[/]$/,"") || ".";
+        const direction={both:"both",calls:"dependencies",called_by:"dependents"}[f.direction];
+        const kind=f.kind==="kafka" ? "event" : f.kind;
+        render("map",{mapState:{level,focus,direction,kind}}).catch(fail);
       }
       if(b.hasAttribute("data-swap-pair")) update({...f,first:f.second,second:f.first},"[data-swap-pair]");
       if(b.hasAttribute("data-pair-reset")) update({},"[data-connection-target=first]");

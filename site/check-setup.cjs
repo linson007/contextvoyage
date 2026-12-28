@@ -245,6 +245,19 @@ async function check(browser) {
       assert.equal(await page.isChecked("#local-worker"),false);
       await page.getByRole("button",{name:"Manage Enterprise"}).click();
       await page.locator(".dir-heading").getByText("Commerce").waitFor();
+      // Orders is published but no longer registered. The two registered
+      // repositories have no applied revision, even though the graph has one.
+      for (const [filter,count] of [["registered",2],["indexed",0],["unregistered",1],["missing",2]]) {
+        const metric=page.locator(`[data-do=inventory][data-value="${filter}"]`);
+        await metric.click();
+        assert.equal(await page.inputValue("[data-task=filter] select"),filter);
+        assert.equal(await page.locator(".dir-repo").count(),count);
+        await page.click('[data-do=tab][data-value=overview]');
+      }
+      await page.click('nav [data-page="home"]');
+      await page.click('[data-directory-filter="missing"]');
+      assert.equal(await page.inputValue("[data-task=filter] select"),"missing");
+      assert.equal(await page.locator(".dir-repo").count(),2);
       await page.click('[data-do=tab][data-value=jobs]');
       await page.getByText(/This dashboard has no Git worker/).waitFor();
       const warehouse = page.locator(".dir-repo").filter({hasText:"warehouse"});

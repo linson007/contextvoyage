@@ -546,7 +546,7 @@ async function checkDemo(page) {
         await page.screenshot({path:`/tmp/dv-connections-${width}.png`});
         await demo.locator("#connection-view").screenshot({path:`/tmp/dv-pairs-${width}.png`});
       }
-    });
+    },page);
     assert.equal(await demo.locator("[data-pick], [data-export-page], [data-refresh]").count(), 0);
     await route("links");
     await demo.locator("#filter [name=relation]").selectOption("consumes");
@@ -868,6 +868,19 @@ async function checkEnterprise(page, base) {
     assert.equal(await frame.locator("progress").getAttribute("value"), "2");
     assert.match(await frame.locator("#view").innerText(), /Deployment · staging/);
     await fits();
+    await click('[data-directory-filter="stale"]');
+    await frame.locator('.dir-repo').getByText("warehouse",{exact:true}).waitFor();
+    assert.equal(await frame.locator(".dir-repo").count(),1);
+    assert.equal(await frame.locator("[data-task=filter] select").inputValue(),"stale");
+    await click('[data-do=repo-map]');
+    await frame.getByRole("heading",{name:"Links for warehouse"}).waitFor();
+    await page.goBack();
+    await frame.locator('[data-task=filter]').waitFor();
+    assert.equal(await frame.locator("[data-task=filter] select").inputValue(),"stale");
+    assert.equal(await frame.locator(".dir-repo").count(),1);
+    await fits();
+    await page.goBack();
+    await frame.locator('[data-directory-filter="stale"]').waitFor();
     await click('.metrics [data-page="freshness"]');
     await frame.getByText("Hub synchronization").waitFor();
     await page.waitForURL("**/enterprise-dashboard.html?view=freshness");

@@ -1505,7 +1505,7 @@ async function organization(token) {
   const hub = sync.value || {repositories:[]};
   const attention = hub.repositories.filter(r => r.status !== "indexed");
   const metrics = !sync.value ? [] : [
-    ["freshness", "Repositories", hub.repositories.length],
+    ["freshness", "Repositories in graph", hub.repositories.length],
     ["freshness", "Sync issues", attention.length, "issues"],
   ];
   let release = "";
@@ -1513,17 +1513,19 @@ async function organization(token) {
     try {
       const policy = review.value;
       if (!policy) throw review.reason;
-      const remaining = policy.pending.length;
+      const pending = new Set(policy.pending);
+      const remaining = pending.size;
       const total = policy.registry.length;
       metrics.push(["review", "Evidence recorded", total - remaining, "recorded"], ["review", "Awaiting review", remaining, "pending"]);
-      const stages = policy.registry.map(r => `<div class="list row">
+      const stages = policy.registry.filter(r=>pending.has(r.name)).slice(0,5).map(r => `<div class="list row">
         <b>${esc(r.name)}</b><small>${esc(r.domain)} · ${esc(r.owner)}</small>
-        ${badge("Last stage · "+r.stage,policy.pending.includes(r.name) ? "warn" : "good")}
-        ${policy.pending.includes(r.name) ? badge("Verification required","warn") : ""}</div>`).join("");
+        ${badge("Last stage · "+r.stage)}
+        ${badge("Verification required","warn")}</div>`).join("");
       release = panel("Release readiness · Policy " + policy.version,
         `<p>${total - remaining} of ${total} repositories verified · ${esc(policy.report.paths.join(", "))}</p>
          <progress aria-label="Verified repositories" max="${total || 1}" value="${total - remaining}"></progress>` +
         (policy.gaps.length ? note(policy.gaps.map(g => g.replaceAll("_"," ")).join(" · "), "warn") : "") +
+        (remaining>5 ? "<p>First 5 of "+remaining+" awaiting verification</p>" : "") +
         stages + jump("review","Inspect release evidence"),
         badge(policy.decision.toUpperCase(),policy.decision === "pass" ? "good" : "bad"));
     } catch {
@@ -1543,16 +1545,23 @@ async function organization(token) {
     const map = dependencies.value;
     directory = panel(data.settings?.name || "Set up DepVoyage Enterprise",
       (!data.settings ? "<p>Create your organization, onboard teams and assign repositories. Index their code to trace dependencies across teams.</p>" :
-        `<p>${c.teams} teams · ${c.registered} registered repositories · ${c.indexed} with snapshots · ${c.unassigned} unassigned · ${c.failed} failed jobs</p>` +
+        `<p>${counted(c.teams,"team")} · ${c.indexed} of ${c.registered} registered repositories have a snapshot</p>` +
+        DirectoryUI.healthLinks(c,true) +
         (!map ? note("Dependency map unavailable.","warn") : `<p>${map.counts.services} services · ${map.total}${map.truncated?"+":""} cross-team links · ${map.counts.unresolved} unresolved targets</p>`)) +
       '<div class="actions">' + jump("map","Trace dependencies") + jump("services","View services") + '</div>',
       `<button class="primary" data-page="directory">${data.settings ? "Teams & repositories" : "Start setup"}</button>`);
-    if (!data.settings || !c.registered) return directory;
+    if (!data.settings || (!c.registered && !c.unregistered && !hub.repositories.length && !info.governance && sync.value))
+      return directory;
   }
-  return directory + `<div class="metrics">${cards}</div>` +
-    (!sync.value ? note("Publication status unavailable. Check Hub & freshness.","warn") : panel("Deployment · " + (hub.environment || "Latest publications"),
-      `<p>Sequence ${esc(hub.sequence)} · Last sync ${localTime(hub.synced)}</p>` +
-      attention.map(r => `<div class="list row"><b>${esc(r.name)}</b>${badge(r.status,"warn")}</div>`).join("") +
+  const synchronized = ["hub","replica"].includes(hub.mode);
+  const update = synchronized ? (hub.sequence!=null ? "Sequence "+esc(hub.sequence)+" · " : "")+
+    "Last sync "+localTime(hub.synced) : "Last graph update "+localTime(hub.refreshed);
+  return directory + (cards ? `<div class="metrics">${cards}</div>` : "") +
+    (!sync.value ? note("Publication status unavailable. Check Hub & freshness.","warn") : panel(synchronized ? "Deployment · " + (hub.environment || "Latest publications") : "Graph snapshot",
+      `<p>${update}</p>` +
+      (info.directory ? "<p>Graph counts cover publications and indexed repositories. Check the directory for missing snapshots and worker jobs.</p>" : "") +
+      (attention.length>5 ? "<p>First 5 of "+attention.length+" sync issues</p>" : "") +
+      attention.slice(0,5).map(r => `<div class="list row"><b>${esc(r.name)}</b>${badge(r.status,"warn")}</div>`).join("") +
       jump("services","Service owners") + jump("architecture","Cross-service dependencies"),
       jump("freshness","Publication details"))) + release +
     panel("Graph preview", !links.value ? note("Graph preview unavailable.","warn") : graph(links.value.items, false, Object.values(info.counts).reduce((a,b)=>a+b,0)), jump("links","Explore graph"));
@@ -1563,9 +1572,11 @@ function operatorReview(data) {
   const pub = data.report.publication;
   const publications = new Map(pub.repositories.map(r => [r.repository,r]));
   const rows = data.registry.map(r => {
-    const state = publications.get(r.name).status;
+    const publication = publications.get(r.name);
+    const state = publication?.status || "missing";
     return `<div class="list" data-pending="${pending.has(r.name)}">
-      <div class="row"><b>${esc(r.name)}</b>${badge(state.replaceAll("_"," "),state==="matched"?"good":"warn")}</div>
+      <div class="row"><b>${esc(r.name)}</b>${badge(state.replaceAll("_"," "),publication && !publicationIssue(publication)?"good":"warn")}</div>
+      ${state==="matched" && publicationIssue(publication) ? DirectoryUI.healthDetails(publication.analysis) : ""}
       <small>${esc(r.domain)} · ${esc(r.owner)} · Last stage · ${esc(r.stage)}${r.at ? " · "+localTime(r.at) : ""}</small>
       ${pending.has(r.name) ? badge("Verification required","warn") : badge("Evidence recorded","good")}</div>`;
   }).join("");
@@ -1576,9 +1587,39 @@ function operatorReview(data) {
     <div class="row"><label><input id="onlyPending" type="checkbox"> Awaiting verification (${pending.size})</label>
     <label><input id="onlyRecorded" type="checkbox"> Evidence recorded (${data.registry.length-pending.size})</label>
     <span id="review-count" role="status"></span>
-    <button data-page="review">Reload policy</button></div>
+    <button id="reload-policy">Reload policy</button></div>
     <div class="publication-list">${rows}</div>` +
     more(data),badge(data.decision.toUpperCase(),data.decision==="pass"?"good":"bad"));
+}
+
+// Refresh only the active policy. The independent plan, draft and migration notes
+// below it may contain edits the user has not downloaded yet.
+async function loadActivePolicy(target) {
+  const restoreFocus = target.contains(document.activeElement);
+  target.innerHTML = '<p role="status">Reading release policy…</p>';
+  try {
+    const policy = await api("governance_status");
+    if (!target.isConnected) return;
+    target.innerHTML = operatorReview(policy);
+    const pending = $("#onlyPending"), recorded = $("#onlyRecorded");
+    pending.checked = currentFilter.subset==="pending";
+    recorded.checked = currentFilter.subset==="recorded";
+    function applyReview() {
+      currentFilter = {subset:pending.checked ? "pending" : recorded.checked ? "recorded" : ""};
+      filterRows("[data-pending]","#review-count",row=>row.dataset.pending==="true" ? !recorded.checked : !pending.checked);
+    }
+    pending.onchange = ()=>{ recorded.checked=false; applyReview(); };
+    recorded.onchange = ()=>{ pending.checked=false; applyReview(); };
+    applyReview();
+  } catch {
+    if (!target.isConnected) return;
+    target.innerHTML = panel("Active release unavailable",
+      note("Check the registered plan and graph. Checking a separate plan below does not verify the active release.","warn"),
+      '<button id="reload-policy">Retry policy</button>');
+  }
+  const reload = target.querySelector("#reload-policy");
+  reload.onclick = ()=>loadActivePolicy(target);
+  if (restoreFocus) reload.focus({preventScroll:true});
 }
 
 function filterRows(selector,output,keep) {
@@ -1597,6 +1638,7 @@ function localTime(stamp) {
 function freshnessPage(data) {
   const time = localTime;
   const hub = ["hub","replica"].includes(data.mode);
+  const localGraph = !hub && info.enterprise;
   const age = (Date.now()-Date.parse(data.synced))/60000;
   const elapsed = !Number.isFinite(age) ? "unknown" : age<0 ? "future timestamp" : age>=1440 ? Math.floor(age/1440)+" days" : Math.floor(age)+" minutes";
   const statuses = new Map();
@@ -1604,24 +1646,29 @@ function freshnessPage(data) {
   const rows = data.repositories.map((r) =>
     `<div class="list" data-freshness="${esc(r.status)}"><div class="row"><b>${esc(r.name)}</b>${badge(r.status, r.status === "indexed" ? (hub?"good":"") : "bad")}</div>
       <p>${r.published ? (hub ? "Published " : "Indexed ")+time(r.published) : "Timestamp not recorded"} · ${esc([r.branch,r.revision].filter(Boolean).join(" · ") || (hub ? "No applied revision" : "No indexed commit"))}</p>
+      ${info.enterprise && r.revision ? DirectoryUI.healthDetails(r.analysis) : ""}
       ${r.uncertain ? note("Branch head uncertain. Check the provider ref and reconcile the hub before relying on this snapshot.","warn") : ""}
       ${(r.heads||[]).map(hd=>`<p>${esc(hd.provider)} · ${esc(hd.branch||"unknown branch")} · ${hd.uncertain?"Unverified":"Expected"} <code>${esc(hd.candidates.join(", "))}</code></p>`).join("")}
       ${r.target && !r.uncertain ? "<p>Waiting for " + esc(r.target) + "</p>" : ""}
       ${r.error ? note(r.error, "warn") : ""}</div>`).join("");
   const gaps = data.repositories.filter((r) => r.status !== "indexed").length;
   return panel(data.mode==="replica" ? "Replica synchronization" : hub ? "Hub synchronization" : "Index status",
-    (hub ? `<p>Environment · ${esc(data.environment || "Latest publications")} · Sequence ${esc(data.sequence)}</p>
-      <p>Last successful sync · ${time(data.synced)} · ${preview ? "Fixed sample snapshot" : "Sync age "+elapsed}</p>` : "<p>Indexed means captured at refresh time. It does not check subsequent edits. Build a Team review to verify selected local files.</p>"+jump("review","Check selected files")) +
+    (hub ? `<p>Environment · ${esc(data.environment || "Latest publications")}${data.sequence==null ? "" : " · Sequence "+esc(data.sequence)}</p>
+      <p>Last successful sync · ${time(data.synced)} · ${preview ? "Fixed sample snapshot" : "Sync age "+elapsed}</p>` :
+      localGraph ? "<p>Revisions reflect the last completed index. Check the directory for queued jobs and missing repositories.</p>" +
+        '<button data-page="directory" data-directory-tab="jobs">Check indexing</button>' :
+      "<p>Indexed means captured at refresh time. It does not check subsequent edits. Build a Team review to verify selected local files.</p>"+jump("review","Check selected files")) +
     `<p>Last graph update · ${time(data.refreshed)} · Checked ${esc(new Date().toLocaleString(undefined,{timeZoneName:"short"}))}</p>` +
-    (preview ? "<p>Read-only sample from the staging release.</p>" : key === "shared" ? "<p>Read-only snapshot. Reload to see the latest local sync.</p>" :
+    (preview ? "<p>Read-only sample from the staging release.</p>" : localGraph ? "" : key === "shared" ? "<p>Read-only snapshot. Reload to see the latest local sync.</p>" :
       "<p>To inspect a synchronized graph, start the dashboard with <code>depvoyage web --graph /path/to/graph.sqlite</code>.</p>"),
     '<button data-page="freshness">Reload status</button>') +
     panel("Repository freshness", (hub ? "<p>Pending awaits publication. Rejected requires a corrected publication. Stale means the applied revision is behind.</p>" : "") +
       '<label>Repository status <select id="fresh-filter"><option value="">All statuses</option>'+
       `<option value="issues">Sync issues (${gaps})</option>` +
-      [...statuses].map(([s,n])=>`<option value="${esc(s)}">${esc(s)} (${n})</option>`).join("")+'</select></label> <span id="fresh-count" role="status"></span>' + (rows || "<p>No Git repository records in this index. See Overview for indexed folders.</p>") +
+      [...statuses].map(([s,n])=>`<option value="${esc(s)}">${esc(s)} (${n})</option>`).join("")+'</select></label> <span id="fresh-count" role="status"></span>' + (rows || (info.enterprise ? "<p>No graph records in this scope. Check repository assignments and indexing.</p>" :
+        "<p>No Git repository records in this index. See Overview for indexed folders.</p>")) +
       (info.enterprise || key === "shared" ? jump("services","Inspect services") : jump("repos","Manage and reindex workspaces")),
-      badge(data.repositories.length + " repositories") + (gaps ? badge(gaps+" need attention","bad") : badge(hub?"No flagged revisions":"Snapshot only")));
+      badge(data.repositories.length + (data.repositories.length===1 ? " repository" : " repositories")) + (!data.repositories.length ? "" : gaps ? badge(gaps+" need attention","bad") : badge(hub?"No flagged revisions":"Snapshot only")));
 }
 
 const catalogSections = {
@@ -1973,9 +2020,13 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     workspaceGroup("Local checkouts",Object.keys(info.repos));
   project.value = key;
   updateSections(id);
-  document
-    .querySelectorAll("nav button")
-    .forEach((b) => b.classList.toggle("active", b.dataset.page === id));
+  if (!preview) document.title = pages[id][0]+" · DepVoyage";
+  for (const item of document.querySelectorAll("nav button")) {
+    const current = item.dataset.page===id;
+    item.classList.toggle("active",current);
+    if (current) item.setAttribute("aria-current","page");
+    else item.removeAttribute("aria-current");
+  }
   $("#crumb").textContent = label(key) + "  /  " + pages[id][0];
   const demo = key === "demo";
   const descriptions = {
@@ -2101,7 +2152,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   }
   if (id === "review") {
     body = draftForm();
-    if (info.governance) body = operatorReview(await api("governance_status")) + body;
+    if (info.governance) body = '<div id="active-policy"></div>' + body;
   }
   if (id === "freshness") body = freshnessPage(await api("freshness",teamArgs));
   if (serial !== token) return;
@@ -2162,6 +2213,8 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
       preview: Boolean(preview), team:!info.directory, enterprise:info.enterprise,
       operator: !preview && info.directory,
       tab:id==="map"?"map":f.tab || "overview",level:f.level || (info.enterprise?"team":"repository"),focus:f.focus,
+      listState:f.listState, mapState:f.mapState,
+      onView:state=>{ if (token===serial) currentFilter=state; },
       request:(method,params) => method==="dependency_map" ? api(method,params) : api("organization",{method,params}),
       onDirectory:key==="shared" ? name=>{
         info.organization_name = name;
@@ -2218,18 +2271,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     };
     loadBranches();
   }
-  if ($("#onlyPending")) {
-    const pending = $("#onlyPending"), recorded = $("#onlyRecorded");
-    pending.checked = f.subset==="pending";
-    recorded.checked = f.subset==="recorded";
-    function applyReview() {
-      currentFilter = {subset:pending.checked ? "pending" : recorded.checked ? "recorded" : ""};
-      filterRows("[data-pending]","#review-count",row=>row.dataset.pending==="true" ? !recorded.checked : !pending.checked);
-    }
-    pending.onchange = ()=>{ recorded.checked=false; applyReview(); };
-    recorded.onchange = ()=>{ pending.checked=false; applyReview(); };
-    applyReview();
-  }
+  if ($("#active-policy")) loadActivePolicy($("#active-policy"));
   if ($("#planFile")) $("#planFile").onchange = async e => {
     const file = e.target.files[0];
     if (!file) return;
@@ -2261,6 +2303,8 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   if (id === "review" && !info.enterprise) setupTeamReview();
   const status = $("#fresh-filter");
   if (status) {
+    if (f.subset && ![...status.options].some(option=>option.value===f.subset))
+      status.add(new Option(f.subset+" (0)",f.subset));
     status.value = f.subset || "";
     status.onchange = ()=>{
       currentFilter = {subset:status.value};
@@ -2477,10 +2521,11 @@ document.onclick = async (e) => {
         await render(d.page,state.filter,state.offset,state.detail);
         window.scrollTo(0,state.top);
       } else {
-        const reload = page===d.page && !b.closest("nav") && ["review","freshness"].includes(page);
+        const reload = page==="freshness" && d.page===page && !b.closest("nav");
         const globalLink = teamPages.has(d.page) && !b.closest("nav") &&
           ((page==="home" && info.enterprise) || b.closest("#found"));
-        await render(d.page,d.directoryTab ? {tab:d.directoryTab} : d.subset ? {subset:d.subset} : reload ? currentFilter : "",
+        const directory = {tab:d.directoryTab,listState:{filter:d.directoryFilter || ""}};
+        await render(d.page,d.directoryTab ? directory : d.subset ? {subset:d.subset} : reload ? currentFilter : "",
           0,false,key,globalLink ? {team:""} : {});
       }
     }

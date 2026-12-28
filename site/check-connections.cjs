@@ -6,7 +6,7 @@ async function chooseConnection(view,name,value) {
   await view.locator(`#connection-choices [data-connection-choice="${value}"]`).click();
 }
 
-module.exports=async function checkConnections(view, capture) {
+module.exports=async function checkConnections(view, capture, page=view) {
   const picker=view.locator("#connection-filter");
   const pairs=view.locator(".connection-pair");
   const shipping=view.locator('[data-peer="team:shop/shipping"]');
@@ -83,6 +83,17 @@ module.exports=async function checkConnections(view, capture) {
   assert.equal(await pairs.count(),1);
   assert.equal(await shipping.locator(".pair-link").count(),2);
   await fits();
+  await click('[data-link-kind="api"]');
+  await click("[data-connection-map]");
+  await view.getByRole("heading",{name:"Links for orders",exact:true}).waitFor();
+  const map = view.locator("[data-task=map]");
+  assert.equal(await map.locator("[name=direction]").inputValue(),"dependents");
+  assert.equal(await map.locator("[name=kind]").inputValue(),"api");
+  assert.equal(await view.locator(".dir-edge").count(),1);
+  await page.goBack();
+  await view.locator('[data-link-kind="api"][aria-pressed=true]').waitFor();
+  assert.equal(await picker.locator("[name=second]").inputValue(),"team:shop/shipping");
+  await click('[data-link-kind=""]');
   await choose("direction","both");
   await choose("second","");
   await choose("first","team:shop/orders");

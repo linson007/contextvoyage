@@ -202,7 +202,8 @@ const DirectoryUI = (() => {
        <div class="dir-import">${items.join("")}</div>` +
        (teams?"":select("primary","Assign selected projects to",teamChoices(data),primary)),"Import selected "+kind) :
        "<p>No visible matches from this provider.</p>";
-    return group("Git integrations",picker+review,status(items.length+" found"));
+    return group("Git integrations",picker+`<div class="dir-discovered">
+      <p>${h(selection.provider)} · ${items.length} found</p>${review}</div>`);
   }
 
   function roster(data, {offset,query}, connections) {
@@ -223,26 +224,44 @@ const DirectoryUI = (() => {
       status(countLabel(matches.length,"team")))+pager("list-page",offset,matches.length);
   }
 
+  // These predicates mirror organization.inventory. A snapshot is counted only
+  // for registered repositories, even if the graph still holds older publications.
+  const repositoryFilters = [
+    ["", "All repositories", () => true],
+    ["registered", "Registered", r=>r.registered],
+    ["indexed", "With snapshots", r=>r.registered && r.revision],
+    ["unassigned", "Unassigned", r=>!r.primary],
+    ["unregistered", "Unregistered", r=>!r.registered],
+    ["attention", "Needs attention", r=>r.status!=="indexed" || r.analysis?.status!=="ok" ||
+      !r.registered || !r.primary || ["failed","retry","paused","cancelled"].includes(r.job?.phase)],
+    ["missing", "Missing snapshot", r=>r.status==="missing"],
+    ["stale", "Stale, pending or rejected", r=>["stale","pending","rejected"].includes(r.status)],
+    ["degraded", "Degraded analysis", r=>r.analysis?.status==="degraded"],
+    ["unknown", "Unknown analysis", r=>r.revision && (!r.analysis || r.analysis.status==="unknown")],
+    ["active", "Running, queued or retrying", r=>["running","queued","retry"].includes(r.job?.phase)],
+    ["failed", "Failed jobs", r=>r.job?.phase==="failed"],
+    ["paused", "Paused or cancelled", r=>["paused","cancelled"].includes(r.job?.phase)],
+    ["managed", "Managed Git", r=>r.managed],
+    ["ci", "CI publishers", r=>r.registered && !r.managed],
+  ];
+  function matchingRepositories(data, {filter,query}) {
+    const match = filter.startsWith("team:")
+      ? r=>[r.primary,...r.contributors,...Object.values(r.paths)].includes(filter.slice(5))
+      : repositoryFilters.find(([id])=>id===filter)[2];
+    const term = query.toLowerCase();
+    return data.repositories.filter(r=>match(r) && r.name.toLowerCase().includes(term));
+  }
+  const canQueue = r=>r.operate && r.job && !["queued","running","paused"].includes(r.job.phase);
+  const clampPage = (offset,total)=>Math.min(offset, Math.max(0,Math.floor((total-1)/pageSize)*pageSize));
+
   function repositoryList(data, state, operator) {
-    const {offset,filter,query,tab} = state;
+    const {filter,query,tab} = state;
     const jobs = tab === "jobs";
-    const filters = [["","All repositories"],["unassigned","Unassigned"],["unregistered","Unregistered"],
-      ["attention","Needs attention"],["degraded","Degraded analysis"],["unknown","Unknown analysis"],["managed","Managed Git"],["ci","CI publishers"],
-      ...data.teams.map(t=>["team:"+t.id,t.name])];
-    const filtered = data.repositories.filter(r=>{
-      if (!r.name.toLowerCase().includes(query.toLowerCase())) return false;
-      switch(filter) {
-        case "unassigned": return !r.primary;
-        case "unregistered": return !r.registered;
-        case "degraded": return r.analysis?.status==="degraded";
-        case "unknown": return r.revision && (!r.analysis || r.analysis.status==="unknown");
-        case "attention": return r.status!=="indexed" || r.analysis?.status!=="ok" || !r.registered || !r.primary || ["failed","retry","paused","cancelled"].includes(r.job?.phase);
-        case "managed": return r.managed;
-        case "ci": return r.registered && !r.managed;
-        case "": return true;
-        default: return [r.primary,...r.contributors,...Object.values(r.paths)].includes(filter.slice(5));
-      }
-    });
+    const filters = [...repositoryFilters, ...data.teams.map(t=>["team:"+t.id,t.name])];
+    if (!filters.some(([id])=>id===filter)) filters.push([filter,"Unavailable team · "+clean(filter)]);
+    const filtered = matchingRepositories(data,state);
+    state.offset = clampPage(state.offset,filtered.length);
+    const offset = state.offset;
     const fields = `<form data-task="filter" class="dir-filters">
       ${input("query","Repository name",query)}${select("filter","Show",filters,filter)}
       ${submit("Filter")}${button("tab","Clear",tab)}</form>`;
@@ -270,15 +289,18 @@ const DirectoryUI = (() => {
         (job.error ? warn(job.error) : "") : "";
       return `<div class="list dir-repo"><div class="row">${name}<div>${status(r.status)} ${job && job.phase!==r.status ?status(job.phase):""}</div></div>
         <p>${h(r.primary || "Unassigned")} · ${r.registered ? r.managed?"Managed Git":"CI publication" : "Unregistered"}</p>
-        <p><code>${h(r.revision?.slice(0,12)||"No applied commit")}</code> · ${h(when(r.checked))}</p>
-        ${healthDetails(r.analysis)}
+        <p><code>${h(r.revision?.slice(0,12)||"No applied commit")}</code> · ${r.checked ? "Last checked " : ""}${h(when(r.checked))}</p>
+        ${r.revision ? healthDetails(r.analysis) : ""}
         ${r.uncertain ? warn("Branch head uncertain. Verify the upstream ref and reconcile the hub.") : ""}
         ${r.target && !r.uncertain && r.target!==r.revision ? "<p>Awaiting revision <code>"+h(r.target.slice(0,12))+"</code></p>" : ""}
         ${jobs ? jobText : details.length ? "<details><summary>Ownership and source</summary>" + details.map(line=>"<p>"+h(line)+"</p>").join("")+"</details>" : ""}
         <div class="actions">${controls.join("")}</div></div>`;
     });
-    const controls = jobs && data.repositories.some(r=>r.job && r.operate) ?
-      button("queue-all","Queue all eligible") : "";
+    const eligible = jobs ? filtered.filter(canQueue) : [];
+    const controls = eligible.length ? button("queue-all","Queue matching ("+eligible.length+")") : "";
+    const review = eligible.length>8 ?
+      `<details class="queue-preview"><summary>Review all ${eligible.length} queue targets</summary>
+        <p>${eligible.map(r=>h(r.name)).join(", ")}</p></details>` : "";
     const bulk = !jobs && data.admin && data.teams.length && entries.length ?
       `<div class="dir-filters">${button("all","Select page")}
       ${select("primary","Primary team for selection",teamChoices(data))}${button("assign","Assign selected")}</div>` +
@@ -289,12 +311,32 @@ const DirectoryUI = (() => {
         (data.repositories.some(r=>r.provider==="local") ?
           " For local checkouts, run depvoyage init from the original checkout parent and enable Git discovery and indexing, or start the existing worker." :
           " Start the worker with the organization’s original provider settings.")) : "";
-    const help = jobs ? workerHelp + `<p>${data.worker ? h(data.worker) + " " : ""}CI publishers run independently.
+    const help = jobs ? workerHelp +
+      (eligible.length ? "<p>Queue matching includes eligible managed repositories on all filtered pages. Already queued, running and paused jobs are excluded.</p>" : "") +
+      `<p>${data.worker ? h(data.worker) + " " : ""}CI publishers run independently.
         Published jobs still need synchronization on the query host.</p>` : "";
     return group(jobs?"Indexing jobs":"Repository inventory",
-      help + fields + bulk + (entries.join("") || "<p>No matching repositories.</p>") +
+      help + fields + review + bulk + (entries.join("") || (filter || query ?
+        "<p>No matching repositories. Clear the filters to view the full list.</p>" : "<p>No repositories in this directory yet.</p>")) +
       pager("list-page",offset,filtered.length),
-      `<div class="actions">${status(filtered.length+" matches")}${controls}${button("reload","Refresh")}</div>`);
+      `<div class="actions">${status(countLabel(filtered.length,"match","matches")+" of "+data.repositories.length)}${controls}${button("reload","Refresh")}</div>`);
+  }
+
+  const healthFilters = [
+    ["failed","failed jobs"], ["missing","missing"], ["stale","stale, pending or rejected"],
+    ["degraded","degraded"], ["unknown","analysis unknown"], ["active","active or queued"],
+    ["unregistered","unregistered publications"], ["unassigned","unassigned"]
+  ];
+  const healthTab = filter=>["active","failed","indexed"].includes(filter) ? "jobs" : "repositories";
+  function healthLinks(counts, home=false) {
+    const links = healthFilters.map(([id,name])=>{
+      if (!counts[id] || (id==="unassigned" && !home)) return "";
+      const label = counts[id]+" "+(counts[id]===1 ? name.replace(/s$/,"") : name);
+      return home
+        ? `<button data-page="directory" data-directory-tab="${healthTab(id)}" data-directory-filter="${id}">${h(label)}</button>`
+        : button("inventory",label,id);
+    }).join("");
+    return links ? '<div class="actions analysis-health">'+links+'</div>' : "";
   }
 
   const overview = data => {
@@ -302,17 +344,16 @@ const DirectoryUI = (() => {
     const stages = [
       [true, "Organization", "settings"],[c.teams, "Teams", "teams"],
       [c.registered && !c.unassigned,"Repositories","repositories"],
-      [c.indexed && c.indexed===c.registered && !c.stale && !c.active && !c.failed, "Indexing", "jobs"],
+      [c.indexed && c.indexed===c.registered && !c.stale && !c.active && !c.failed && !c.degraded && !c.unknown, "Indexing", "jobs"],
     ];
-    return `<div class="dir-stats">${metric("Teams",c.teams,"tab","teams")}${metric("Registered",c.registered,"tab","repositories")}
-      ${metric("With snapshots",c.indexed,"tab","jobs")}${metric("Unassigned",c.unassigned,"unassigned","")}</div>` +
+    return `<div class="dir-stats">${metric("Teams",c.teams,"tab","teams")}${metric("Registered",c.registered,"inventory","registered")}
+      ${metric("With snapshots",c.indexed,"inventory","indexed")}${metric("Unassigned",c.unassigned,"inventory","unassigned")}</div>` +
       (data.admin ? group("Onboarding", '<div class="dir-stages">' + stages.map(([complete,label,tab], i)=>
         button("tab",(complete?"✓ ":i+1+" · ")+label,tab,complete?"dir-done":"")).join("")+"</div>" +
         "<p>Connect teams to repositories, then check their publications or managed Git jobs.</p>") : "") +
-      group("Index health",`<p>${c.missing} missing · ${c.stale} stale, pending or rejected · ${c.active} active or queued · ${c.failed} failed jobs · ${c.unregistered} unregistered publications</p>
-        <p class="analysis-health">${c.degraded ?? "Unknown"} degraded · ${c.unknown ?? "Unknown"} analysis unknown. Open the repository inventory to inspect affected files.</p>
+      group("Index health",healthLinks(c) + `
         <progress aria-label="Repository snapshots" max="${c.registered||1}" value="${c.indexed}"></progress>
-        <p>${c.indexed} of ${c.registered} registered repositories have an applied revision. Older evidence may remain while updates are pending.</p>
+        <p>${c.registered ? c.indexed+" of "+c.registered+" registered repositories have an applied revision. Older evidence may remain while updates are pending." : "No repositories registered yet."}</p>
         <div class="actions">${button("tab","Check jobs","jobs")}${button("open-map","Repository map","repository")}${button("open-map","Team map","team")}</div>`,
         button("reload","Refresh"));
   };
@@ -320,8 +361,8 @@ const DirectoryUI = (() => {
   function mount(root, config) {
     const {request,cite} = config;
     let data, selection, editing, message="", generation, serial=0, timer, activeButton=null;
-    const state = {tab:config.tab || "overview",offset:0,filter:"",query:"",before:null};
-    const map = {level:config.level||"repository", focus:config.focus||"",direction:"both",depth:1,kind:"",offset:0};
+    const state = {tab:config.tab || "overview",offset:0,filter:"",query:"",before:null,...config.listState};
+    const map = {level:config.level||"repository", focus:config.focus||"",direction:"both",depth:1,kind:"",offset:0,...config.mapState};
     root.classList.add("dir-ui");
     root.innerHTML='<div class="dir-error" role="alert"></div><div class="dir-body">Reading inventory…</div>';
     const body = root.querySelector(".dir-body");
@@ -330,6 +371,7 @@ const DirectoryUI = (() => {
     const set = html => {
       if (!active()) return;
       body.innerHTML = html;
+      config.onView?.(state.tab==="map" ? {mapState:{...map}} : {listState:{...state}});
       error.textContent = "";
     };
     const reset = tab => {
@@ -343,6 +385,11 @@ const DirectoryUI = (() => {
       if (map.kind) args.kind=map.kind;
       return args;
     };
+    function filterChanged() {
+      const controls = body.querySelector('form[data-task="filter"]')?.elements;
+      return controls && (controls.query.value!==state.query || controls.filter.value!==state.filter);
+    }
+    let pollDelay=3000;
     const draw = async (reload=false) => {
       clearTimeout(timer);
       const token = ++serial;
@@ -378,8 +425,27 @@ const DirectoryUI = (() => {
         return;
       }
       const refreshDirectory = !data || reload;
-      if (refreshDirectory) data=await request("directory",{});
+      let fresh = data;
+      if (refreshDirectory) {
+        try {
+          fresh=await request("directory",{});
+        } catch (err) {
+          if (reload!=="poll") throw err;
+          if (!active() || serial!==token) return;
+          pollDelay=Math.min(30000,pollDelay*2);
+          error.textContent=err.message+" Showing the previous job list. Retrying in "+pollDelay/1000+" seconds.";
+          timer=setTimeout(poll,pollDelay);
+          return;
+        }
+      }
       if (!active() || serial!==token) return;
+      // A poll may finish while the user starts editing or submits another action.
+      if (reload==="poll" && pausePoll()) {
+        timer=setTimeout(poll,3000);
+        return;
+      }
+      data=fresh;
+      pollDelay=3000;
       if (refreshDirectory) config.onDirectory?.(data.settings?.name);
       if (!data.settings) {
         set(settingsForm(data));
@@ -424,18 +490,20 @@ const DirectoryUI = (() => {
         tabs(entries,state.tab,"tab") + (message?`<p role="status" class="dir-success">${h(message)}</p>`:"") + html);
       message="";
       // Refresh only the live job list. Leave an active filter or action alone.
-      if (!config.preview && state.tab==="jobs" && c.active) {
-        const poll=async()=>{
-          if (!active() || serial!==token) return;
-          if (activeButton || document.hidden || body.querySelector(".dir-filters:focus-within")) {
-            timer=setTimeout(poll,3000);
-            return;
-          }
-          try { await draw(true); }
-          catch (err) { if (active()) error.textContent=err.message; }
-        };
-        timer=setTimeout(poll,3000);
+      function pausePoll() {
+        return activeButton || document.hidden || filterChanged() ||
+          body.querySelector(".dir-filters:focus-within, details[open], [data-do=queue-all]:focus");
       }
+      async function poll() {
+        if (!active() || serial!==token) return;
+        if (pausePoll()) {
+          timer=setTimeout(poll,3000);
+          return;
+        }
+        try { await draw("poll"); }
+        catch (err) { if (active()) error.textContent=err.message; }
+      }
+      if (!config.preview && state.tab==="jobs" && c.active) timer=setTimeout(poll,3000);
     };
 
     async function save(method,params,tab) {
@@ -496,7 +564,7 @@ const DirectoryUI = (() => {
       }
       if (!active()) return;
       message=changed.length+" updated · "+changed.slice(0,4).join(", ")+(changed.length>4 ? "…" : "");
-      reset(tab);
+      if (!["queue","cancel"].includes(method)) reset(tab);
       await draw(true);
     }
 
@@ -508,6 +576,8 @@ const DirectoryUI = (() => {
     };
     async function action(name,value) {
       const {tab}=state;
+      if (filterChanged() && ["queue-all","assign","all","list-page","reload"].includes(name))
+        throw Error("Apply or clear the changed filters first.");
       if(name==="tab") reset(value);
       if(name==="list-page") state.offset=Number(value);
       if(name==="map-page") map.offset=Number(value);
@@ -517,9 +587,9 @@ const DirectoryUI = (() => {
       if(name==="repo-map") return openMap("repository",value);
       if(name==="team-map") return openMap("team",value);
       if(name==="team-links" && config.openConnections) return config.openConnections(value);
-      if(name==="unassigned" || name==="team-filter") {
-        reset("repositories");
-        state.filter=name==="unassigned"?"unassigned":"team:"+value;
+      if(name==="inventory" || name==="team-filter") {
+        reset(name==="inventory" ? healthTab(value) : "repositories");
+        state.filter=name==="inventory" ? value : "team:"+value;
       }
       if(name==="older") state.before=Number(value);
       if(name==="team") editing=data.teams.find(t=>t.id===value)||{};
@@ -560,9 +630,11 @@ const DirectoryUI = (() => {
         return save("assign",{names,primary},tab);
       }
       if(name==="queue-all") {
-        const names=data.repositories.filter(r=>r.job && r.operate && !["paused","running"].includes(r.job.phase)).map(r=>r.name);
+        const names=matchingRepositories(data,state).filter(canQueue).map(r=>r.name);
         if (!names.length) throw Error("No eligible managed repositories.");
-        if (confirm("Queue "+names.length+" managed repositories for indexing?")) return save("queue",{names},tab);
+        const sample=names.slice(0,8).join(", ")+(names.length>8 ? " and "+(names.length-8)+" more" : "");
+        if (confirm("Queue "+countLabel(names.length,"matching managed repository","matching managed repositories")+
+          " for indexing across all filtered pages?\n\n"+sample)) return save("queue",{names},tab);
         return;
       }
       if(name==="queue" || name==="cancel") return save(name,{names:[value]},tab);
@@ -596,15 +668,24 @@ const DirectoryUI = (() => {
         if(editing?.managed) repo.enabled=Boolean(a.enabled);
         return save(task,{repositories:[repo]},"repositories");
       }
-      if(task==="filter") Object.assign(state,{offset:0,filter:a.filter,query:a.query});
+      if(task==="filter") Object.assign(state,{offset:0,filter:a.filter,query:a.query.trim()});
       if(task==="find-team") Object.assign(state,{offset:0,query:a.query.trim()});
       if(task==="discover") {
-        const response=await request("discover",{provider:a.provider,kind:state.tab});
-        selection={provider:a.provider,items:response.items};
+        clearDiscovery();
+        const provider=body.querySelector('[data-task=discover] [name=provider]');
+        provider.disabled=true;
+        try {
+          const response=await request("discover",{provider:a.provider,kind:state.tab});
+          selection={provider:a.provider,items:response.items};
+        } finally {
+          provider.disabled=false;
+        }
       }
       if(task==="import") {
         const kind=state.tab;
-        const rows=fields.getAll("picked").map(i=>selection.items[Number(i)]);
+        if (!selection || body.querySelector('[data-task=discover] [name=provider]').value!==selection.provider)
+          throw Error("Discover records for the selected provider first.");
+        const rows=fields.getAll("picked").map(i=>({...selection.items[Number(i)]}));
         if (!rows.length) throw Error("Select new records to import.");
         if(kind==="repositories") rows.forEach(r=>r.primary=a.primary||null);
         return save(kind,{[kind]:rows},kind);
@@ -613,12 +694,19 @@ const DirectoryUI = (() => {
     }
     const run = async (target,task) => {
       if(activeButton) return;
+      const tabAction=target.closest(".dir-tabs") && target.dataset.do;
       activeButton=target;
       target.disabled=true;
       error.textContent="";
       try {
         await task();
-        if(active() && !target.isConnected) root.scrollIntoView({block:"start"});
+        if(active() && !target.isConnected) {
+          // Replacing the list also replaces the focused tab. Keep Tab and
+          // Shift+Tab moving from the section the user just opened.
+          if (tabAction && document.activeElement===document.body)
+            body.querySelector(`.dir-tabs [data-do="${tabAction}"][aria-pressed=true]`)?.focus({preventScroll:true});
+          root.scrollIntoView({block:"start"});
+        }
       } catch(err) {
         if (active()) {
           error.textContent=err.message;
@@ -635,6 +723,13 @@ const DirectoryUI = (() => {
       event.stopPropagation();
       run(b,()=>action(b.dataset.do,b.dataset.value));
     };
+    function clearDiscovery() {
+      selection=null;
+      body.querySelector(".dir-discovered")?.remove();
+    }
+    root.onchange = event => {
+      if (event.target.matches('[data-task=discover] [name=provider]')) clearDiscovery();
+    };
     root.onsubmit = event => {
       event.preventDefault();
       event.stopPropagation();
@@ -643,5 +738,5 @@ const DirectoryUI = (() => {
     };
     return draw();
   }
-  return {mount,coverage};
+  return {mount,coverage,healthLinks,healthDetails};
 })();

@@ -392,6 +392,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert.equal(await page.locator(".migration").count(), 2);
     await click("#issuesOnly");
     assert.equal(await page.locator("[data-issue]:visible").count(), 3);
+    await page.getByText("3 repositories are in the graph but absent from the plan.",{exact:true}).waitFor();
     await click("[data-issue]:visible summary");
     const first = page.locator(".migration").first();
     await first.locator("select").selectOption("Verified");
@@ -399,6 +400,25 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert.match(await page.innerText("#progress"), /1 of 2/);
     const editor = page.locator("#markdown");
     await editor.fill("Handwritten notes");
+    // Loading a live policy is independent of the separate draft, even on failure.
+    const offlinePolicy=request=>request.request().postDataJSON().action==="governance_status"
+      ? request.fulfill({status:503,json:{error:"Offline"}}) : request.continue();
+    await page.route("**/api",offlinePolicy);
+    try {
+      await click("#reload-policy");
+      await page.getByText("Active release unavailable",{exact:true}).waitFor();
+      assert.equal(await page.inputValue('#draft [name="manifest"]'),JSON.stringify(policy));
+      assert.equal(await editor.inputValue(),"Handwritten notes");
+    } finally {
+      await page.unroute("**/api",offlinePolicy);
+    }
+    await click("#reload-policy");
+    await page.getByText("Active release · Policy 1").waitFor();
+    assert(await page.isChecked("#onlyPending"));
+    assert.equal(await first.locator("input").inputValue(),"CI run 15");
+    assert.equal(await editor.inputValue(),"Handwritten notes");
+    assert.equal(await page.inputValue('#draft [name="paths"]'),"orders/api.py");
+    assert.equal(await page.inputValue('#draft [name="manifest"]'),JSON.stringify(policy));
     await page.fill("#draft [name=manifest]", "{}");
     await click("#draft button");
     await page.locator("#error").filter({hasText:/./}).waitFor();
@@ -434,6 +454,23 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.getByText("Inputs changed. The displayed review covers the previous plan.",{exact:true}).waitFor();
     assert.equal(await page.inputValue('#draft [name="paths"]'),"shipping/listener.py");
     assert.equal(await page.inputValue('#draft [name="manifest"]'),JSON.stringify(policy));
+    // A matching revision without implementation coverage must remain visible.
+    const unknownAnalysis=async request=>{
+      if (request.request().postDataJSON().action!=="change_review") return request.continue();
+      const response=await request.fetch(), data=await response.json();
+      const orders=data.report.publication.repositories.find(r=>r.repository==="orders");
+      orders.analysis={status:"unknown",reason:"Metadata only"};
+      return request.fulfill({response,json:data});
+    };
+    await page.route("**/api",unknownAnalysis);
+    try {
+      await click("#draft button");
+      await page.locator("[data-issue=true] summary").filter({hasText:"Analysis unknown"}).waitFor();
+      await click("#issuesOnly");
+      assert.equal(await page.locator("[data-issue]:visible").count(),4);
+    } finally {
+      await page.unroute("**/api",unknownAnalysis);
+    }
     await route("api");
     await page.getByLabel("Repository", {exact:true}).selectOption("@warehouse");
     await page.locator(".catalog-status").getByText("No matches", {exact:true}).waitFor();
@@ -1132,6 +1169,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert(await page.evaluate(() => document.querySelector("dialog").scrollWidth <= document.querySelector("dialog").clientWidth));
     assert.deepEqual(errors, []);
     await require("./check-compiled.cjs")(browser);
+    await require("./check-directory.cjs")(browser);
     await require("./check-organization.cjs")(browser);
     await require("./check-setup.cjs")(browser);
     console.log("Dashboard browser checks passed");

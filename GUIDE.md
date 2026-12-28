@@ -183,6 +183,8 @@ In **Organization**, open **Sync issues** to list the flagged repositories acros
 
 In **Files**, choose a service, then switch **Team**. The dashboard drops the old service and resets the page. Use the browser’s Back button to return to a previous section in the same tab. The dashboard keeps recent section filters in memory and leaves private paths and queries out of the URL.
 
+Open [directory health counts](architecture/ORGANIZATION.md#inspect-coverage-and-queue-selected-jobs) to see which repositories need attention. **Enterprise review → Reload policy** refreshes the active release while preserving your separate release plan, draft and migration notes. Check **Graph health** for indexing coverage and **Release plan** for revisions that are missing, unlisted or different from what you expected. Download edits before leaving the page.
+
 **Find anything** searches the workspace across teams. **Code search** uses the selected team and retained source. A team filter helps navigate the index and grants no permissions. **Dependency map** and **Connections** have their own selectors. The coverage bar reports indexed files across the graph. Each results list shows its own count.
 
 ## Select a workspace

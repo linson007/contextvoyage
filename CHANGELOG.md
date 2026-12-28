@@ -1,5 +1,12 @@
 # Project updates
 
+## v1.1.44 · Inspect Enterprise coverage and queue matching repositories · 29 December 2026
+
+- Open [directory counts](architecture/ORGANIZATION.md#inspect-coverage-and-queue-selected-jobs) to inspect the matching repositories. Return from dependency maps with the directory tab and filters intact.
+- **Queue matching** applies to eligible repositories across all filtered pages. Review the count and targets before confirming. Job updates preserve filters and recover from interrupted reads. Changing Git providers clears previous import choices.
+- Keep the first team or service, direction and relationship when opening the map from Connections. Keyboard focus stays on the selected directory tab.
+- [Enterprise review](GUIDE.md#explore-the-dashboards) keeps draft edits during policy refreshes and flags matched revisions with unknown analysis. Restart the dashboard or portal after upgrading. No index migration or permission changes are required.
+
 ## v1.1.43 · Resume Enterprise indexing · 29 December 2026
 
 - Plain `depvoyage web` resumes local Git indexing when browser setup has saved an approved checkout parent. **Teams & repositories → Indexing** explains when jobs are waiting for a worker. For an existing local setup, [enable Git discovery and indexing again once](architecture/ORGANIZATION.md#resume-queued-indexing) to save the approval and process the existing queue.

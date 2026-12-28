@@ -90,6 +90,21 @@ async function check(browser) {
     await page.locator(".dir-repo").filter({hasText:"indexed"}).nth(2).waitFor({timeout:15000});
     assert.equal(await page.locator(".dir-repo").filter({hasText:"indexed"}).count(),3);
     await shot("jobs");
+    // An unapplied filter must never queue the previous result set.
+    await page.fill('[data-task=filter] [name=query]',"shipping");
+    await click('[data-do="queue-all"]');
+    await page.locator(".dir-error").getByText(/Apply or clear/).waitFor();
+    await submit("filter");
+    const queued=page.waitForRequest(req=>req.url().endsWith("/api") && req.postDataJSON()?.args?.method==="queue");
+    let confirmation;
+    page.once("dialog",d=>{confirmation=d.message();return d.accept();});
+    await btn("Queue matching (1)");
+    assert.deepEqual((await queued).postDataJSON().args.params.names,["shipping"]);
+    assert.match(confirmation,/shipping/);
+    await page.locator(".dir-success").getByText(/1 updated .* shipping/).waitFor();
+    assert.equal(await page.inputValue('[data-task=filter] [name=query]'),"shipping");
+    await page.locator('[data-do=queue][data-value=shipping]').waitFor({timeout:15000});
+    await tab("jobs");
     // H1. An indexed commit can still lose a link to a failed listener.
     const listener = path.join(work,"shipping","listener.py");
     const previous = fs.readFileSync(listener,"utf8");
@@ -105,7 +120,10 @@ async function check(browser) {
     await click(".analysis-issue summary");
     await page.locator(".analysis-issue").getByText(/shipping\/listener.py/).waitFor();
     await tab("overview");
-    await page.locator(".analysis-health").getByText(/1 degraded/).waitFor();
+    await page.locator(".analysis-health").getByText(/1 degraded/).click();
+    assert.equal(await page.locator(".dir-repo").count(),1);
+    assert.match(await page.innerText(".dir-repo"),/shipping/);
+    await tab("overview");
     await btn("Team map");
     await page.locator(".analysis-coverage").getByText(/3 indexed .* 1 degraded/).waitFor();
     await click(".analysis-issue summary");
@@ -161,6 +179,12 @@ async function check(browser) {
     assert.equal(await page.inputValue("select[name=direction]"),"dependents");
     assert.equal(await page.inputValue("select[name=depth]"),"2");
     await shot("mobile");
+    await page.selectOption("#sections","files");
+    await page.locator("#files").waitFor();
+    await page.goBack();
+    await page.getByRole("heading",{name:"Links for shop/orders"}).waitFor();
+    assert.equal(await page.inputValue("select[name=direction]"),"dependents");
+    assert.equal(await page.inputValue("select[name=depth]"),"2");
     await page.selectOption("#sections","directory");
     await tab("teams");
     await click('[data-do=team-links][data-value="team:shop/orders"]');
