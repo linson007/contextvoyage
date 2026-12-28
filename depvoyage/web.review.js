@@ -245,6 +245,24 @@ function consumerCounts(comparison) {
     ${comparison.partial ? badge("Partial evidence","warn") : ""}</p>`;
 }
 
+function reviewDetails(changes, comparison, source=revisionCitation) {
+  const details = [];
+  for (const item of changes || []) {
+    if (item.category !== "changed_event_payload") continue;
+    const keys = (label, values) => values.length ? `<p>${label} · <code>${esc(values.join(", "))}</code></p>` : "";
+    details.push(`<div class="notice warn"><strong>Event payload changed · ${esc(item.target)}</strong>
+      ${source(item)}
+      ${keys("Removed keys",item.removed_keys)}${keys("Added keys",item.added_keys)}
+      <p>Payload compatibility unverified. Check each subscriber contract.</p></div>`);
+  }
+  for (const [side,title] of [["previous","Previous"],["current","Current"]]) {
+    const items = comparison?.selected_consumers?.[side];
+    if (items?.length) details.push(`<div class="notice"><strong>${title} consumers already in the change · ${items.length}</strong>
+      ${items.map(item=>`<p>${esc(item.service)} · ${source(item.evidence[0])}</p>`).join("")}</div>`);
+  }
+  return details.join("");
+}
+
 function revisionCitation(fact) {
   return fact.side === "base" && !fact.matches_current
     ? `<code>${esc(fact.path)}:${fact.line}</code>` : citation(fact);
@@ -252,7 +270,7 @@ function revisionCitation(fact) {
 
 function comparedConsumers(comparison, source=revisionCitation) {
   if (!comparison) return "";
-  const names = {prior_only:"Previous only", retained:"Retained", new:"New", previous:"Previous", current:"Current"};
+  const names = {stale:"Stale citation", prior_only:"Previous only", retained:"Retained", new:"New", previous:"Previous", current:"Current"};
   function side(data, title) {
     if (!data) return "";
     const contacts = source===revisionCitation ? owners(data) : "File reviewer · "+esc(data.owners.map(o=>o.replace(/^team:/,"@")).join(", ") || "unknown");
@@ -264,7 +282,7 @@ function comparedConsumers(comparison, source=revisionCitation) {
       </div></div>`;
   }
   return comparison.rows.map(row=>`<article class="consumer-row">
-    <div class="consumer-heading"><span>${row.accountable ? "Accountable team · " : ""}<strong>${esc(row.accountable || row.service)}</strong></span>${badge(names[row.status] || "Verify",row.status === "prior_only" ? "warn":"")}</div>
+    <div class="consumer-heading"><span>${row.accountable ? "Accountable team · " : ""}<strong>${esc(row.accountable || row.service)}</strong></span>${badge(names[row.status] || "Verify",["prior_only","stale"].includes(row.status) ? "warn":"")}</div>
     ${row.accountable ? "" : `<code>${esc(row.contract || row.root)}</code>`}
     ${side(row.previous, "Base")}${side(row.current, "Current")}
     </article>`).join("");
@@ -275,6 +293,7 @@ const reviewExamples = {
   shipping: ["With Shipping","Shipping subscribes to the event. Warehouse is still outside the selection."],
   both: ["With Warehouse","Both subscribers are now in scope. Open their citations and verify the file reviewers."],
   removed: ["Publisher removed","Orders stopped publishing the event. Shipping and Warehouse still subscribe. Verify both migrations before rollout."],
+  payload: ["Payload key renamed","The topic still reaches both services. Verify that each subscriber can read the new key before rollout."],
   unreadable: ["Publisher parse error","Orders could not be parsed. The two previous subscribers are still worth contacting. Repair the publisher before deciding whether the event was removed."],
   degraded: ["Shipping parse error","The publisher is present. A syntax error hid the Shipping subscription. Repair the listener and reindex before relying on the count."],
 };
@@ -303,6 +322,7 @@ function setupReviewExamples() {
         <span>Selected repositories · ${esc(state.repositories.join(", "))}</span>
       </div>
       <p>${esc(reviewExamples[id][1])}</p>
+      ${reviewDetails(state.changes,comparison,source)}
       ${id==="unreadable" ? `<div class="sample-error"><strong>Orders · 1 parse error</strong>${source({path:"orders/api.py",line:1})}</div>` : ""}
       ${state.parse_errors ? `<div class="sample-error"><strong>Shipping · 1 parse error</strong>${source({path:"shipping/listener.py",line:2})}</div>` : ""}
       <div class="sample-consumers">${comparedConsumers(comparison,source)}</div>
@@ -353,11 +373,15 @@ function proposalReview(report) {
 function showTeamDraft({report, markdown, choices}) {
   const r = report.impact;
   const comparison = report.consumer_comparison;
-  const comparing = comparison?.previous_count != null;
+  const comparing = comparison?.previous_count != null || comparison?.rows.some(row=>row.status === "stale");
   const known = report.paths.filter(path => !r.unknown_paths.includes(path));
   const gapLabels = {
     depth_limit: "The dependency search reached its depth limit.",
     edge_limit: "The dependency search reached its link limit.",
+    stale_callers: "Some cited callers differ from the index. Refresh the workspace before relying on them.",
+    caller_check_limit: "Only 200 cited files were checked. Refresh and verify the remaining callers.",
+    unresolved_events: "A dynamic event topic may hide callers. Verify the publisher and subscriptions.",
+    base_unresolved_events: "Check unresolved event topics in the previous revision.",
     stale_repository: "A repository snapshot is stale. Check Hub & freshness.",
     parse_errors: "Some files in the affected services could not be parsed.",
     base_parse_errors: "The previous revision could not be parsed. Verify the base before interpreting new links.",
@@ -396,6 +420,7 @@ function showTeamDraft({report, markdown, choices}) {
   const coverage = unknown || gaps.length ? `<section class="notice warn review-coverage">
     <h3>Check coverage before sharing</h3>${unknown}
     ${stale.map(f=>`<p>${badge(f.state,"bad")} ${fileButton(f,f.path)}</p>`).join("")}
+    ${(comparison?.caller_check?.changed || []).map(f=>`<p>${badge(f.state,"bad")} <code>${esc(f.path)}</code></p>`).join("")}
     ${stale.length ? '<button id="refresh-review" type="button">Reindex and rebuild draft</button>' : ""}
     ${gaps.length ? `<ul>${gaps.map(gap => `<li>${esc(gap)}</li>`).join("")}</ul>` : ""}</section>` : "";
   const links = evidence => evidence.map(e => `<li>${citation(e)} <small>${
@@ -412,6 +437,7 @@ function showTeamDraft({report, markdown, choices}) {
     <p><strong>${esc(r.changed_services.join(", ") || "Unknown service")}</strong> · ${esc(r.changed_owners.join(", ") || "No owner recorded")}
     · ${counted(known.length, "indexed file")}</p>
     ${consumerCounts(comparison)}
+    ${reviewDetails(report.changes,comparison)}
     <div class="review-counts">${metrics.map(([n,label]) => `<div><strong>${n}</strong>${label}</div>`).join("")}</div>
     <div class="review-guidance"><strong>${source}</strong><p>${next}</p></div>
     ${workspaceCoverage(report.workspace_coverage)}
@@ -421,6 +447,8 @@ function showTeamDraft({report, markdown, choices}) {
     <p id="previousReview" class="notice warn" hidden></p>${coverage}${previousContracts(r, comparing)}
     <div class="review-findings"><div><h3>Who to involve</h3>
     ${groups ? '<p>Ask these owners to verify compatibility at the cited lines.</p>' + groups :
+      comparison && Object.values(comparison.selected_consumers || {}).some(items=>items.length) ?
+      '<p>Check the consumers listed above. No additional external links found.</p>' :
       '<p>No linked callers in this selection. Check known callers and related repositories.</p>'}</div>
     <div>${testList(suggested)}<p class="policy-state">${report.policy ? esc(pretty(report.policy.assessment)) : "Policy not checked"}</p></div></div>
     ${snapshot ? `<p>Index updated ${esc(snapshot.indexed?.slice(0,19).replace("T"," ") || "unknown")} UTC · selected files checked when the draft was built. Other files may have changed.</p>` : ""}

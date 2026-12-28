@@ -45,6 +45,8 @@ class ImpactFacts(TypedDict):
 class ImpactOptions(ImpactFacts, total=False):
     repository_coverage: dict[str, Any]
     own_citations: dict[str, int]
+    selected_consumers: list[dict[str, Any]]
+    unresolved_events: bool
     snapshot_info: dict[str, Any]
     removed_contracts: list[dict[str, Any]]
     tests: dict[str, Any]
@@ -66,6 +68,7 @@ class ReviewOptions(TypedDict, total=False):
     policy: dict[str, Any]
     effective_routes: list[dict[str, Any]]
     consumer_comparison: dict[str, Any]
+    changes: list[dict[str, Any]]
     repository_coverage: dict[str, Any]
     summary: dict[str, Any]
     snapshot_info: dict[str, Any]
@@ -98,6 +101,8 @@ def assess(
         warnings.append("other_parse_errors")
     if result["unresolved_calls"]["total"] or result["unresolved_calls"].get("not_indexed"):
         warnings.append("unresolved_calls")
+    if result.get("unresolved_events"):
+        warnings.append("unresolved_events")
     if gaps:
         warnings.append("compiler_gaps")
     return {

@@ -36,6 +36,7 @@ def prior_evidence(db, path, row, facts, remaining):
         groups=previous["groups"],
         tests=tests,
         incomplete=any(previous["parse_errors"].values()),
+        unresolved_events=previous.get("unresolved_events", False),
         partial=previous["next_offset"] is not None or not previous["complete"],
     ), cost
 
@@ -52,19 +53,37 @@ def consumer_comparison(
         side
         for side, view in (("previous", previous), ("current", current))
         if view is not None
-        and (coverage_gap or view.get("incomplete") or any(view.get("parse_errors", {}).values()))
+        and (
+            coverage_gap
+            or view.get("incomplete")
+            or view.get("unresolved_events")
+            or any(view.get("parse_errors", {}).values())
+        )
     ]
     partial |= bool(incomplete)
     by_contract = {}
     missing = set()
     tests = {}
     roots = {"previous": set(), "current": set()}
+    included: dict[str, dict[str, Any]] = {"previous": {}, "current": {}}
     contacts = set()
     prior_sites = set()
+
+    def include(side, group, site):
+        root = group["root"]
+        if root in included[side]:
+            return
+        fact = dict(site, side="base" if side == "previous" else "head")
+        if side == "previous":
+            file = db.execute("SELECT digest FROM files WHERE path=?", (site["path"],)).fetchone()
+            fact["matches_current"] = bool(file and file[0] == site.get("digest"))
+        included[side][root] = dict(root=root, service=group["service"], evidence=[fact])
 
     def add(side, group, site, contract):
         root = group["root"]
         if root in excluded:
+            if site and contract:
+                include(side, group, site)
             return
         service = group["service"]
         owners = set(site["owners"] if site and "owners" in site else group.get("owners", []))
@@ -103,6 +122,8 @@ def consumer_comparison(
         partial |= view.get("next_offset") is not None or view.get("partial", False)
         for test in view.get("tests", {}).get("candidates", []):
             tests[test["path"]] = dict(test, side="base" if side == "previous" else "head")
+        for participant in view.get("selected_consumers", []):
+            include(side, participant, participant["evidence"][0])
         for group in view.get("groups", []):
             partial |= group.get("citations", {}).get("sampled", False)
             for site in group.get("evidence", []) or [None]:
@@ -136,6 +157,7 @@ def consumer_comparison(
         previous_count=count("previous") if previous_known else None,
         current_count=count("current"),
         union_count=len(roots["previous"] | roots["current"]),
+        selected_consumers={side: list(items.values()) for side, items in included.items()},
         contacts=sorted(contacts),
         unowned=sorted(missing),
         tests=list(tests.values()),
@@ -146,12 +168,13 @@ def consumer_comparison(
     )
 
 
-def attach_comparison(db, result, previous=None):
+def attach_comparison(db, result, previous=None, *, excluded=()):
     comparison = consumer_comparison(
         db,
         result["impact"],
         previous,
         routes=result.get("effective_routes", []),
+        excluded=excluded,
         coverage_gap=bool(
             {
                 "metadata_only_repositories",
@@ -177,6 +200,70 @@ def attach_comparison(db, result, previous=None):
         result["gaps"].append("missing_owners")
 
 
+def check_callers(db, root, result):
+    """Check unselected evidence only for private, local drafts. Never expand the selection."""
+    from depvoyage.dashboard_views import review_snapshot
+
+    if change_evidence.restricted(db):
+        raise ValueError("Caller checks require a private managed workspace")
+    comparison = result["consumer_comparison"]
+    selected = set(result["paths"])
+    rows = comparison["rows"]
+    # Historical evidence for a different revision cannot be compared to today's disk.
+    participants = comparison["selected_consumers"]
+    evidence = [row[side] for row in rows for side in ("previous", "current") if row[side]]
+    evidence.extend(item for items in participants.values() for item in items)
+    paths = sorted(
+        {
+            fact["path"]
+            for entry in evidence
+            for fact in entry["evidence"]
+            if fact["path"] not in selected and fact.get("matches_current", True)
+        }
+    )
+    if not paths:
+        return
+    checked = review_snapshot(db, root, paths[:200])["files"]
+    fresh = {f["path"] for f in checked if f["state"] == "unchanged"}
+    stale = set(paths) - fresh
+    comparison["caller_check"] = dict(
+        checked=len(checked),
+        unchecked=len(paths) - len(checked),
+        changed=[dict(path=f["path"], state=f["state"]) for f in checked if f["state"] != "unchanged"],
+    )
+    if not stale:
+        return
+    flags = []
+    if comparison["caller_check"]["changed"]:
+        flags.append("stale_callers")
+    if len(paths) > len(checked):
+        flags.append("caller_check_limit")
+    result["gaps"].extend(flags)
+    result["impact"]["analysis"]["warnings"].extend(flags)
+    result["impact"]["analysis"]["evidence"] = "limited"
+    comparison["partial"] = True
+    for side in ("previous", "current"):
+        for item in participants[side]:
+            if item["evidence"][0]["path"] in stale:
+                item["status"] = "stale"
+        verified = set()
+        affected = False
+        for row in rows:
+            sites = (row[side] or {}).get("evidence", [])
+            if any(f["path"] in stale for f in sites):
+                affected = True
+                row["status"] = "stale"
+            if any(f["path"] not in stale for f in sites):
+                verified.add(row["root"])
+        if affected:
+            if side not in comparison["incomplete_sides"]:
+                comparison["incomplete_sides"].append(side)
+            comparison[side + "_count"] = len(verified) or None
+    for row in rows:
+        if row["status"] in ("prior_only", "new"):
+            row["status"] = "previous" if row["previous"] else "current"
+
+
 def count_label(comparison):
     def label(n, side):
         prefix = "at least " if side in comparison.get("incomplete_sides", []) else ""
@@ -194,9 +281,33 @@ def count_label(comparison):
     return result + (" · partial evidence" if comparison["partial"] else "")
 
 
+def payload_markdown(items, code):
+    for item in items:
+        if item["category"] != "changed_event_payload":
+            continue
+        yield f"Event payload changed · {code(item['target'])} · {code(item['path'] + ':' + str(item['line']))}"
+        for key, label in (("removed_keys", "Removed keys"), ("added_keys", "Added keys")):
+            if item[key]:
+                yield f"- {label} · " + ", ".join(code(k) for k in item[key])
+        yield "Payload compatibility unverified. Check each subscriber contract."
+
+
 def comparison_markdown(comparison, code, *, tests=False):
     """Render the two revision sides without exposing them in count-only CI output."""
     yield f"**{count_label(comparison)}**"
+    if check := comparison.get("caller_check"):
+        if check["changed"] or check["unchecked"]:
+            yield "Indexed caller evidence is stale or unchecked. Refresh before relying on these links."
+            for item in check["changed"]:
+                yield f"- {code(item['path'])} · {item['state']}"
+            if check["unchecked"]:
+                yield f"- {check['unchecked']} additional cited files unchecked."
+    for side, items in comparison.get("selected_consumers", {}).items():
+        if items:
+            yield f"{side.title()} consumers already in the change · {len(items)}"
+            for entry in items:
+                fact = entry["evidence"][0]
+                yield f"- {code(entry['service'])} · {code(fact['path'] + ':' + str(fact['line']))}"
     if comparison["contacts"]:
         yield "Review with " + ", ".join(code(o) for o in comparison["contacts"])
     if comparison["unowned"]:
@@ -262,6 +373,7 @@ def capture(db, stage, metadata, reset):
 def differences(path, before, after, base_digest, head_digest):
     from depvoyage import review
 
+    yield from review.payload_changes(path, before, after, head_digest)
     for category, (src, rel, dst), side, line in review.candidates(before, after):
         yield dict(
             category=category,
@@ -276,6 +388,8 @@ def differences(path, before, after, base_digest, head_digest):
         )
     # Include additions to removal-only contracts without changing the PR gate.
     for src, rel, dst in sorted(after.keys() - before.keys()):
+        if review.uncertain_event(rel, dst, before):
+            continue
         if rel in REMOVED and rel not in ADDED and not any(r == rel and t == dst for _, r, t in before):
             yield dict(
                 category=REMOVED[rel].replace("removed_", "added_"),
@@ -329,6 +443,10 @@ def compare_saved(db, result, *, required=True):
             prior["groups"].extend(stored["groups"])
             prior["tests"]["candidates"].extend(stored["tests"])
             prior["partial"] |= stored["partial"]
+            if stored.get("unresolved_events"):
+                prior["unresolved_events"] = True
+                if "base_unresolved_events" not in result["gaps"]:
+                    result["gaps"].append("base_unresolved_events")
             if stored.get("incomplete"):
                 prior["incomplete"] = True
         if current and current[1]:
@@ -375,7 +493,11 @@ def compare_saved(db, result, *, required=True):
     # A second file without history must not erase an independently verified
     # subscription. Keep positive witnesses but never infer zero from a gap.
     comparable = baseline and ((known and not missing and not gaps) or prior["groups"] or effective)
-    attach_comparison(db, result, prior if comparable else None)
+    from depvoyage.services import Catalog
+
+    catalog = Catalog(db)
+    excluded = {catalog.root(p) for p in result["paths"]}
+    attach_comparison(db, result, prior if comparable else None, excluded=excluded)
     if prior.get("incomplete") and not comparable:
         result["consumer_comparison"]["partial"] = True
         result["consumer_comparison"]["incomplete_sides"].insert(0, "previous")
@@ -393,6 +515,7 @@ def decision(result: dict[str, Any]) -> dict[str, Any]:
         services=comparison["union_count"],
         previous_consumers=comparison["previous_count"],
         current_consumers=comparison["current_count"],
+        selected_consumers={side: len(items) for side, items in comparison["selected_consumers"].items()},
         teams=len(comparison["contacts"]),
         contacts=comparison["contacts"],
         prior_callers=comparison["prior_callers"],

@@ -90,6 +90,16 @@ def summary(report: dict[str, Any]) -> str:
     if "gate_checks" in report:
         omitted = [name for name in OPTIONS if name not in report["gate_checks"]]
         lines.append("\nOutside the selected gate · " + (", ".join(omitted) or "none"))
+    included = report.get("consumer_comparison", {}).get("selected_consumers", {})
+    if any(included.values()):
+        lines.append(
+            f"\nConsumers already in the change · {len(included['previous'])} previous · {len(included['current'])} current."
+        )
+    if report.get("unresolved_events"):
+        lines.append("\nPartial consumer evidence. Verify unresolved event names.")
+    payloads = sum(c["category"] == "changed_event_payload" for c in report.get("candidates", []))
+    if payloads:
+        lines.append(f"\nEvent payload changes · {payloads}. Verify subscriber compatibility.")
     label = "Visible graph" if "gate_checks" in report else "Advisory"
     lines.extend(
         [

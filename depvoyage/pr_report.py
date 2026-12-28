@@ -270,6 +270,8 @@ def build(base, head, run) -> dict:
         excluded=own | {catalog.root(path) for path in failed},
         partial=bool(comparison["comparison_gaps"] or comparison["changed_parse_errors"]),
     )
+    # Keep the operator's optional unresolved-call gate independent of coverage.
+    unresolved_events = bool(current.get("unresolved_events") or previous.get("unresolved_events"))
     known = {s["root"] for s in services}
     pinned = {row["root"] for row in consumers["rows"]}
     consumers["shared_only_count"] = len(known - pinned)
@@ -314,9 +316,18 @@ def build(base, head, run) -> dict:
             | {o for group in services for o in group["owners"]}
             | set(consumers["contacts"])
         ),
+        "unresolved_events": unresolved_events,
         "changed_contracts": dict(
-            added=sorted(n for n in additions if not n.startswith("file:")),
-            removed=sorted(n for n in before - after if not n.startswith("file:")),
+            added=sorted(
+                n
+                for n in additions - set(comparison["uncertain_topics"]["added"])
+                if not n.startswith("file:")
+            ),
+            removed=sorted(
+                n
+                for n in before - after - set(comparison["uncertain_topics"]["removed"])
+                if not n.startswith("file:")
+            ),
         ),
         "changed_files": len(changed),
         "unverified_contracts": {
@@ -364,6 +375,10 @@ def markdown(report, rows=40, repository_url=None) -> str:
     ]
     if comparison := report.get("consumer_comparison"):
         lines.extend(review_service.comparison_markdown(comparison, code, tests=True))
+        if report.get("unresolved_events"):
+            lines.append(
+                "Unresolved event names may hide subscribers. Verify the publisher and consumer contracts."
+            )
         if comparison.get("shared_only_count"):
             lines.append(
                 f"{comparison['shared_only_count']} services are visible only in the shared graph. "
@@ -391,7 +406,11 @@ def markdown(report, rows=40, repository_url=None) -> str:
             f"**{len(services)} other service{'s' * (len(services) != 1)}** and {teams} may depend on this change."
         )
     else:
-        lines.append("No dependent services were found. This does not prove the change is safe.")
+        lines.append(
+            "No additional external services were found. This does not prove the change is safe."
+            if comparison and any(comparison.get("selected_consumers", {}).values())
+            else "No dependent services were found. This does not prove the change is safe."
+        )
     if report.get("suggested_reviewers"):
         lines.append(
             "Suggested reviewers · " + ", ".join(code(o) for o in report["suggested_reviewers"][:20])
@@ -399,7 +418,12 @@ def markdown(report, rows=40, repository_url=None) -> str:
     lines.extend(route_changes.markdown(report, code))
     for move in report.get("route_moves", [])[:20]:
         lines.append(f"- Moved {code(move['route'])} from {code(move['before'])} to {code(move['after'])}")
-    findings = [item for item in report["candidates"] if item["category"] != "added_dependency"]
+    lines.extend(review_service.payload_markdown(report["candidates"], code))
+    findings = [
+        item
+        for item in report["candidates"]
+        if item["category"] not in ("added_dependency", "changed_event_payload")
+    ]
     if findings:
         lines += ["", "### Contract changes", ""]
         for item in findings[:20]:

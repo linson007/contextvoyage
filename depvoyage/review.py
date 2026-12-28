@@ -7,7 +7,7 @@ import json
 import sqlite3
 import subprocess
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import closing
 from pathlib import Path
 
@@ -28,7 +28,7 @@ def snapshot(db):
 
 
 def facts(db, path):
-    return {
+    result = {
         (a, r, b): line
         for a, r, b, line in db.execute(
             "SELECT src,rel,dst,line FROM edges WHERE path=? ORDER BY line", (path,)
@@ -36,10 +36,70 @@ def facts(db, path):
         if r in REMOVED or r in ADDED or r == "declares_type"
     }
 
+    if path.endswith(".py") and any(rel == "publishes" for _, rel, _ in result):
+        # Match only one unambiguous publication per topic and call site.
+        # Multiple shapes, unpacked keys and opaque payloads need a contract test.
+        sites = defaultdict(list)
+        for src, dst, line in db.execute(
+            "SELECT src,dst,line FROM edges WHERE path=? AND rel='publishes'", (path,)
+        ):
+            sites[dst].append((src, line))
+        uses = Counter(site for group in sites.values() for site in group)
+        shapes = defaultdict(list)
+        for src, symbol, line in db.execute(
+            "SELECT node,symbol,line FROM bindings WHERE path=? AND role='event_payload'", (path,)
+        ):
+            shapes[src, line].append(symbol)
+        for topic, locations in sites.items():
+            if len(locations) == 1 and topic.startswith("topic:"):
+                src, line = locations[0]
+                variants = shapes[src, line]
+                if len(variants) == 1 and uses[src, line] == 1:
+                    result[topic, "event_payload", variants[0]] = line
+    return result
+
+
+def payload_changes(path, before, after, digest):
+    def shapes(facts):
+        return {
+            topic: (set(json.loads(keys)), line)
+            for (topic, rel, keys), line in facts.items()
+            if rel == "event_payload"
+        }
+
+    old, new = shapes(before), shapes(after)
+    for topic in sorted(old.keys() & new.keys()):
+        prior, base_line = old[topic]
+        current, line = new[topic]
+        if current != prior:
+            yield dict(
+                category="changed_event_payload",
+                path=path,
+                side="head",
+                digest=digest,
+                line=line,
+                base_line=base_line,
+                source=topic,
+                relation="event_payload",
+                target=topic,
+                removed_keys=sorted(prior - current),
+                added_keys=sorted(current - prior),
+                compatibility="unverified",
+                quality="Inferred",
+            )
+
+
+def uncertain_event(rel, target, other):
+    return rel in ("publishes", "consumes") and (
+        target.startswith("unresolved:") or any(r == rel and t.startswith("unresolved:") for _, r, t in other)
+    )
+
 
 def candidates(before, after):
     for key in sorted(before.keys() - after.keys()):
         _a, rel, b = key
+        if uncertain_event(rel, b, after):
+            continue
         if rel in REMOVED:
             # A method rename on the same endpoint is not an endpoint removal.
             if rel in ("handles", "consumes", "publishes") and any(r == rel and t == b for _, r, t in after):
@@ -123,10 +183,18 @@ def compare(base, head, report=None, checks=(), *, live=None, guards=False):
     if guards and not (context.active(base) and context.active(head)):
         raise ValueError("Guard review requires --code on both snapshots")
     findings = []
+    uncertain_topics: dict[str, set[str]] = {"added": set(), "removed": set()}
     for path in changed:
         if guards:
             findings.extend(behavior.changes(base, head, path, old.get(path), new.get(path)))
         before, after = facts(base, path), facts(head, path)
+        for side, facts_here, opposite in (("added", after, before), ("removed", before, after)):
+            if any(r == "publishes" and t.startswith("unresolved:") for _, r, t in opposite):
+                uncertain_topics[side].update(
+                    t for _, r, t in facts_here if r == "publishes" and t.startswith("topic:")
+                )
+        for item in payload_changes(path, before, after, new.get(path)):
+            findings.append(dict(item, base_digest=old.get(path), head_digest=new.get(path)))
         for category, (src, rel, dst), side, line in candidates(before, after):
             digest = (old if side == "base" else new)[path]
             findings.append(
@@ -209,6 +277,7 @@ def compare(base, head, report=None, checks=(), *, live=None, guards=False):
         "route_moves": moves,
         "effective_routes": effective,
         "comparison_gaps": comparison_gaps,
+        "uncertain_topics": {side: sorted(topics) for side, topics in uncertain_topics.items()},
         "parse_errors": errors,
         "resolved_parse_errors": sorted(old_errors.keys() & new.keys()),
         "check_errors": failures,

@@ -24,6 +24,9 @@ class WarningAction(TypedDict):
 ACTIONS = {
     "parse_errors": "Fix parse failures in affected files and refresh before counting callers.",
     "other_parse_errors": "Inspect parse failures elsewhere in the workspace for missing consumers.",
+    "unresolved_events": "Resolve dynamic event names and refresh before deciding whether subscribers gained or lost a publisher.",
+    "stale_callers": "Cited callers differ from the saved index or could not be checked. Refresh and rebuild the review.",
+    "caller_check_limit": "Some cited files were not checked. Narrow the review and verify them separately.",
     "unresolved_calls": "Check unresolved targets against imports, aliases and runtime routes.",
     "compiler_gaps": "Rebuild with the project compiler and inspect unresolved call sites.",
     "selected_files_without_compiler": "Run a compiler-enabled build on the proposed revision.",

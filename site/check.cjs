@@ -634,6 +634,13 @@ async function checkDemo(page) {
     assert.doesNotMatch(await example.innerText(), /Previous only|0 current consumers/);
     await example.locator(".sample-error summary").click();
     await example.locator(".sample-error mark").getByText(/def broken/).waitFor();
+    await steps.getByText("Payload key renamed").click();
+    await example.getByText("2 current consumers", {exact:true}).waitFor();
+    await example.getByText("Removed keys · order_id").waitFor();
+    await example.getByText("Added keys · id").waitFor();
+    await example.locator(".notice summary").click();
+    await example.locator(".notice mark").getByText(/"id".*order_id/).waitFor();
+    assert.ok(await demo.locator("body").evaluate(b=>b.scrollWidth<=b.clientWidth+1), "payload review fits");
     await steps.getByText("Publisher removed").click();
     await example.getByText(/2 previous consumers/).waitFor();
     await demo.getByRole("button", {name:"Build review draft", exact:true}).click();

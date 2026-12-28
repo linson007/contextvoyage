@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.21 · Check event consumers across revisions · 28 December 2026
+
+- [Python event analysis](architecture/ACCURACY.md#python-event-coverage) follows each supported Kafka constructor topic and checks the receiver of subscription calls. Unresolved topics leave counts partial and preserve known evidence.
+- [Team review](architecture/SMALL_TEAM.md#draft-a-team-review) lists consumers included in a coordinated edit separately from external services. Private drafts check up to 200 additional cited caller files for stale evidence. Try **Payload key renamed** in the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=review) to see how a Python dictionary change can affect subscribers that still use the same topic.
+- Run a full `depvoyage refresh` before editing to rebuild affected facts and establish a new baseline. Restart running servers, rebuild both sides of pinned comparisons and republish shared indexes. The index format, dependencies and gateway permissions are unchanged.
+
 ## v1.1.20 · Stabilize the dashboard release check · 28 December 2026
 
 - The [dashboard browser check](CONTRIBUTING.md#dashboard-and-release-checks) waits for the Commerce review draft and its reindex before testing saved drafts. This release includes the dashboard team filters from v1.1.19.

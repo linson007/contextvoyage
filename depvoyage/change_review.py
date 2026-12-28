@@ -140,9 +140,11 @@ def next_steps(report):
         steps.append("Check removed or modified contracts against prior callers and verify possible moves.")
     if report["gaps"]:
         steps.extend(row["action"] for row in report["warning_actions"])
+    if any(report["summary"].get("selected_consumers", {}).values()):
+        steps.append("Verify consumers already included in this change against both revisions.")
     if report["summary"]["services"]:
         steps.append("Verify the cited caller lines and confirm compatibility with the affected owners.")
-    else:
+    elif not any(report["summary"].get("selected_consumers", {}).values()):
         steps.append("Check for omitted repositories and runtime callers even when no services were found.")
     if not report.get("policy"):
         steps.append("Supply a business requirement to check declared partner policies.")
@@ -444,6 +446,8 @@ def local(source, root, args):
                 result["gaps"].append("more_base_services")
         if skipped:
             result["gaps"].append("unsupported_paths")
+        review_service.attach_comparison(db, result, (before or {}) if args.mode == "compare" else None)
+        review_service.check_callers(db, root, result)
         for info in (result["snapshot_info"], result["impact"]["snapshot_info"]):
             info.update(
                 baseline=revisions,
@@ -452,7 +456,6 @@ def local(source, root, args):
                     dict.fromkeys(info["limitations"] + result["gaps"] + ["selected_git_overlay"])
                 ),
             )
-        review_service.attach_comparison(db, result, (before or {}) if args.mode == "compare" else None)
         result["summary"] = review_service.decision(result)
         result["next_steps"] = next_steps(result)
         return result
@@ -543,7 +546,11 @@ def render(result, explain):
             lines.append(f"- {code(group['service'])} · {names(group['owners'])}")
             for fact in group["evidence"]:
                 lines.append(f"  - {code(fact['path'] + ':' + str(fact['line']))} · {code(fact['relation'])}")
-        if not before["groups"] and result["summary"].get("previous_consumers") == 0:
+        if (
+            not before["groups"]
+            and result["summary"].get("previous_consumers") == 0
+            and not summary["selected_consumers"]["previous"]
+        ):
             lines.append("No linked callers in the selected base files.")
     if result.get("removal"):
         preview = result["removal"]

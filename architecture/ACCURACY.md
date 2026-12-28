@@ -14,3 +14,9 @@ Run `python3 -m benchmarks.benchmark_abstention` for the synthetic check. The Py
 A node listed in `unknown_nodes` or queried with status `unknown_node` is absent from the visible index. Inspect `search_incomplete` for traversal limits and `output_truncated` for clipped conflict evidence. Missing links never establish safety. Check parser errors, active compilers, revision and folder grants before acting.
 
 These samples do not estimate precision on a new organization. A stronger study needs independent reviewers to label unseen repositories, expected links and expected abstentions before predictions are inspected.
+
+## Python event coverage
+
+`KafkaConsumer("order.changed", "order.cancelled")` and `AIOKafkaConsumer` contribute each resolvable positional topic. Top-level imports and simple aliases from `kafka` and `aiokafka` are supported. A dynamic argument can leave the count partial even when a neighboring literal matches. A subscription call needs receiver evidence such as a known broker constructor or a conventional name like `broker` or `consumer`. This heuristic can miss wrappers, renamed objects, list-based subscriptions and runtime imports. A matching name alone cannot verify delivery.
+
+When one resolved publication per topic in a Python file has an inline dictionary on both revisions, [change review](SMALL_TEAM.md#draft-a-team-review) compares its top-level keys. The extracted shape stores up to 64 ASCII identifier keys of up to 64 characters each. The comparison omits unpacked dictionaries, dynamic keys, ambiguous sites and opaque arguments. Changes to nested fields, types or values can still break callers. Verify the serializer and run each consumer's contract tests. Missing findings give no compatibility guarantee.

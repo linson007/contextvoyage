@@ -206,7 +206,13 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.locator("#review-file-status").getByText(/already in Changed files/).waitFor();
     await click(".review-file-picker summary");
     const paths = page.getByLabel("Changed files", {exact:true});
-    const buildDraft = () => page.getByRole("button", {name:"Build review draft", exact:true}).click();
+    const buildDraft = async () => {
+      // Consecutive drafts can show the same counts. Wait for this submission
+      // to finish before changing the fixture or interacting with the editor.
+      const submit = page.getByRole("button", {name:"Build review draft", exact:true, disabled:false});
+      await submit.click();
+      await submit.waitFor();
+    };
     await paths.fill("missing.py");
     await buildDraft();
     await page.locator("#draft-error").getByText(/No files matched this index/).waitFor();
@@ -886,11 +892,21 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await click("#close");
     await route("home");
     const publisher = path.join(store,"orders/api.py");
-    fs.writeFileSync(publisher, fs.readFileSync(publisher,"utf8").split("    await")[0] + "    pass\n");
+    const originalPublisher = fs.readFileSync(publisher,"utf8");
+    fs.writeFileSync(publisher, originalPublisher.split("    await")[0] + "    pass\n");
     await route("review");
     await page.locator('#review-git-files input[value="orders/api.py"]').check();
     await page.selectOption("#review-mode","compare");
     const removedPublisher = fs.readFileSync(publisher,"utf8");
+    fs.writeFileSync(publisher, originalPublisher.replace('"order_id":','"id":'));
+    await buildDraft();
+    await page.locator("#team-review-output").getByText("Removed keys · order_id").waitFor();
+    await page.locator("#team-review-output").getByText("Added keys · id").waitFor();
+    assert.match(await page.inputValue("#markdown"), /Payload compatibility unverified/);
+    fs.writeFileSync(publisher, originalPublisher.replace('topic="order.cancelled"','topic=get_topic()'));
+    await buildDraft();
+    await page.locator("#team-review-output").getByText(/A dynamic event topic/).waitFor();
+    assert.doesNotMatch(await page.innerText("#team-review-output"), /Previous only|0 current consumers/);
     fs.writeFileSync(publisher, "def broken(:\n");
     await buildDraft();
     await page.locator(".consumer-counts").getByText("Current consumers unavailable").waitFor();

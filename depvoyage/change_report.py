@@ -156,6 +156,8 @@ def build(db, paths, expect=None, *, root=None) -> ReviewReport:
     review_service.compare_saved(db, report, required=False)
     if "consumer_comparison" not in report:
         review_service.attach_comparison(db, report)
+    if root is not None:
+        review_service.check_callers(db, root, report)
     report["summary"] = review_service.decision(dict(report))
     report["snapshot_info"] = info = impact["snapshot_info"]
     info.update(
@@ -351,6 +353,7 @@ def markdown(report: ReviewReport, *, provenance=False, scope_note=None, choices
     comparison = report.get("consumer_comparison")
     if comparison:
         lines += ["", "## Consumer review", "", *review_service.comparison_markdown(comparison, code)]
+    lines.extend(review_service.payload_markdown(report.get("changes", []), code))
     if policy := report.get("policy"):
         lines.extend(policy_markdown(policy))
     else:
@@ -383,6 +386,8 @@ def markdown(report: ReviewReport, *, provenance=False, scope_note=None, choices
             if comparison and comparison["current_count"] is None
             else "See the effective route evidence above."
             if comparison and comparison["current_count"]
+            else "No additional external links found. Check consumers already in the change."
+            if comparison and any(comparison.get("selected_consumers", {}).values())
             else "No current links in this selection. Verify the base revision and any omitted callers."
         )
     if impact["next_offset"] is not None:

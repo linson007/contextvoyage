@@ -69,18 +69,84 @@ class Extract(ast.NodeVisitor):
             value = (self.values.evaluate(base) or values.UNKNOWN).rstrip("/") + value
         return http_target(self.path, self.scope, verb.upper(), value, node.lineno, self.ports)
 
+    def kafka_consumer(self, node):
+        func = node.func
+        if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+            return (
+                func.value.id in self.kafka_modules
+                and not self.values.bound(func.value)
+                and func.attr in ("KafkaConsumer", "AIOKafkaConsumer")
+            )
+        return isinstance(func, ast.Name) and func.id in self.consumers and not self.values.bound(func)
+
+    def message_receiver(self, receiver, depth=0):
+        """Prefer a known constructor over a suggestive variable name."""
+        if depth > 5:
+            return False
+        if isinstance(receiver, ast.Call):
+            return self.kafka_consumer(receiver) or ast.unparse(receiver.func).split(".")[-1] in {
+                "KafkaBroker",
+                "RabbitBroker",
+                "RedisBroker",
+                "NatsBroker",
+                "Broker",
+                "Consumer",
+            }
+        if isinstance(receiver, ast.Name):
+            writes = self.values.bound(receiver)
+            if any(writes):
+                return len(writes) == 1 and self.message_receiver(writes[0], depth + 1)
+        if isinstance(receiver, (ast.Name, ast.Attribute)):
+            name = ast.unparse(receiver).split(".")[-1]
+            return bool(re.search(r"(?:^|_)(?:bus|broker|consumer|pubsub|subscriber|queue)$", name, re.I))
+        return False
+
+    def payload(self, node, method):
+        # Record only bounded identifier keys, never message values. The binding
+        # is local and matched with the resolved event by source and line.
+        index = 0 if method == "publish" and any(k.arg == "topic" for k in node.keywords) else 1
+        arg = next(
+            (k.value for k in node.keywords if k.arg in ("message", "value")),
+            node.args[index] if len(node.args) > index else None,
+        )
+        if not isinstance(arg, ast.Dict) or len(arg.keys) > 64:
+            return
+        keys = set()
+        for key in arg.keys:
+            if (
+                not isinstance(key, ast.Constant)
+                or not isinstance(key.value, str)
+                or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,63}", key.value)
+            ):
+                return
+            keys.add(key.value)
+        self.ports.append((json.dumps(sorted(keys)), "event_payload", self.scope, node.lineno))
+
     def integration(self, node):
-        constructor = ast.unparse(node.func).split(".")[-1]
-        if constructor in ("KafkaConsumer", "AIOKafkaConsumer") and node.args:
-            return "consumes", self.topic(
-                node, "consumes", literal(node, "topic")
-            ) or f"unresolved:{self.scope}:{node.lineno}"
+        if self.kafka_consumer(node):
+            # Each positional argument is a topic. Keep literal siblings even
+            # when a dynamic argument or a reference cannot be resolved.
+            for i, arg in enumerate(node.args):
+                line = arg.lineno
+                count = len(self.ports or ())
+                target = topic_target(
+                    self.path, self.scope, "consumes", self.values.evaluate(arg), line, self.ports
+                )
+                if not target:
+                    # A service binding can replace the line's unresolved edge.
+                    # A dynamic sibling on that line needs an independent marker.
+                    suffix = f":arg{i}" if len(node.args) > 1 and len(self.ports or ()) == count else ""
+                    target = f"unresolved:{self.scope}:{line}{suffix}"
+                self.edges.append((self.scope, "consumes", target, line))
+            return
         if not isinstance(node.func, ast.Attribute):
             return
         method = node.func.attr
         owner = ast.unparse(node.func.value)
         target = relation = None
         if method in {"publish", "subscriber", "subscribe"}:
+            if method != "publish" and not self.message_receiver(node.func.value):
+                return
             value = literal(node, "topic")
             # publish(message, topic=...) or publish(topic, message)
             if (
@@ -141,6 +207,8 @@ class Extract(ast.NodeVisitor):
                 key = literal(arg, "key")
                 if key:
                     target = config(self.path, key)
+        if relation == "publishes" and self.ports is not None:
+            self.payload(node, method)
         if relation:
             return relation, target or f"unresolved:{self.scope}:{node.lineno}"
 
@@ -205,6 +273,26 @@ class PythonGraph(Extract):
             "httpx.AsyncClient()",
         }
         self.producers = set()
+        self.consumers = {"KafkaConsumer", "AIOKafkaConsumer"}
+        self.kafka_modules = {"kafka", "aiokafka"}
+        for stmt in tree.body:
+            if isinstance(stmt, (ast.ImportFrom, ast.Import)):
+                for alias in stmt.names:
+                    name = alias.asname or alias.name.split(".")[0]
+                    self.consumers.discard(name)
+                    self.kafka_modules.discard(name)
+                    if isinstance(stmt, ast.Import):
+                        if alias.name in ("kafka", "aiokafka"):
+                            self.kafka_modules.add(name)
+                    elif (
+                        not stmt.level
+                        and (stmt.module or "").split(".")[0] in ("kafka", "aiokafka")
+                        and alias.name in ("KafkaConsumer", "AIOKafkaConsumer")
+                    ):
+                        self.consumers.add(name)
+            elif isinstance(stmt, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                self.consumers.discard(stmt.name)
+                self.kafka_modules.discard(stmt.name)
         self.routers = {"app": "", "router": ""}
         for stmt in ast.walk(tree):
             if (
@@ -424,6 +512,15 @@ class PythonValues(ast.NodeVisitor):
             self.visit(node.value)
         else:
             self.generic_visit(node)
+
+    def bound(self, node):
+        scope = self.scopes.get(node)
+        while True:
+            if (scope, node.id) in self.writes:
+                return self.writes[scope, node.id]
+            if scope is None:
+                return ()
+            scope = scope[1]
 
     def evaluate(self, node, scope=None, depth=0):
         if node is None or depth > 8:

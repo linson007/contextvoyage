@@ -145,6 +145,7 @@ def review_scenarios(home, directory):
         ("shipping", 2, 1),
         ("both", 3, 2),
         ("removed", 3, 0),
+        ("payload", 3, 2),
         ("unreadable", 3, None),
         ("degraded", 3, 1),
     ):
@@ -157,6 +158,9 @@ def review_scenarios(home, directory):
         args = dict(paths=["orders/api.py"])
         if scenario == "unreadable":
             publisher.write_text("def broken(:\n")
+            args["analysis_mode"] = "compare"
+        if scenario == "payload":
+            publisher.write_text(before.replace('"order_id":', '"id":'))
             args["analysis_mode"] = "compare"
         if scenario == "removed":
             publisher.write_text(before.split("    await broker.publish")[0] + "    pass\n")
@@ -195,9 +199,16 @@ def review_scenarios(home, directory):
             check(test)
         if scenario == "degraded":
             sources["shipping/listener.py"] = listener.read_text().splitlines()
-        if scenario == "unreadable":
+        changes = []
+        if scenario == "payload":
+            [change] = [c for c in report["changes"] if c["category"] == "changed_event_payload"]
+            if change["removed_keys"] != ["order_id"] or change["added_keys"] != ["id"]:
+                raise ValueError("Unexpected Commerce payload")
+            changes.append({k: change[k] for k in ("category", "path", "line", "target", "removed_keys", "added_keys")})
+        if scenario in ("unreadable", "payload"):
             sources["orders/api.py"] = publisher.read_text().splitlines()
         result[scenario] = dict(
+            changes=changes,
             repositories=scoped["repositories"],
             comparison={
                 k: comparison[k]

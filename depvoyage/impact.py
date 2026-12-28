@@ -8,7 +8,7 @@ from typing import Any, Iterator
 
 from depvoyage import analysis_health, change_evidence, evidence as evidence_info, not_indexed
 from depvoyage.assessment import ImpactOptions, ImpactResult, assess
-from depvoyage.relations import PROVENANCE, PROVIDER, SOURCE_DEPENDS, TARGET_DEPENDS
+from depvoyage.relations import PROVENANCE, PROVIDER, PUBLISHERS, SOURCE_DEPENDS, TARGET_DEPENDS
 from depvoyage.services import Catalog
 from depvoyage.test_selection import (
     exclude_from_package,
@@ -374,6 +374,42 @@ def _summary_pages(
     }
     compiler_gaps = db.execute("SELECT coalesce(sum(total),0) FROM call_gaps").fetchone()[0]
     if suggest and origin:
+        # Track reached providers separately from the set of selected service
+        # roots. A coordinated migration can include both ends of a contract.
+        publishers = defaultdict(set)
+        pending = False
+        for path, _, src, rel, dst in rows:
+            if rel in PUBLISHERS or rel == "handles":
+                publishers[dst].add(catalog.root(path))
+                if rel in PUBLISHERS and dst.startswith("unresolved:"):
+                    pending = True
+            elif rel in (
+                "http_handler",
+                "spring_handler",
+                "go_http_handler",
+                "grpc_handler",
+                "grpc_go_handler",
+            ):
+                publishers[src].add(catalog.root(path))
+        if not pending and any(n.startswith("topic:") for n in publishers):
+            pending = bool(
+                db.execute(
+                    "SELECT 1 FROM edges WHERE dst GLOB 'unresolved:*' AND rel='consumes' LIMIT 1"
+                ).fetchone()
+            )
+        if pending:
+            result["unresolved_events"] = True
+        if len(home) > 1:
+            included = []
+            for root in sorted(home & affected.keys()):
+                entry = affected[root]
+                consumer_facts = [fact for fact in entry["facts"] if publishers.get(fact[-1], set()) - {root}]
+                if consumer_facts:
+                    included.append(
+                        dict(root=root, service=entry["service"], evidence=cite({"facts": consumer_facts}, 1))
+                    )
+            if included:
+                result["selected_consumers"] = included
         result["tests"] = recommendations(db, catalog, origin, rows)
     analysis = assess(
         result,

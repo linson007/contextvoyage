@@ -197,6 +197,14 @@ def save(db, saved):
     for row in saved:
         path = row["path"]
         key = row.pop("route_key", None)
+        if row["relation"] == "publishes" and (
+            row["target"].startswith("unresolved:")
+            or db.execute(
+                "SELECT 1 FROM edges WHERE path=? AND rel='publishes' AND dst GLOB 'unresolved:*' LIMIT 1",
+                (path,),
+            ).fetchone()
+        ):
+            continue
         if db.execute("SELECT 1 FROM files WHERE path=? AND error IS NOT NULL", (path,)).fetchone():
             continue
         if not db.execute(
