@@ -42,6 +42,7 @@ export function home({ esc }, toolCount, latest, comparison) {
       <div class="setup-links">
         <a href="setup.html">Read the setup prompt ${arrow}</a>
         <a href="docs.html#install-it-yourself">Install it yourself ${arrow}</a>
+        <a href="organization.html#interactive-enterprise-setup">Set up Enterprise ${arrow}</a>
       </div>
     </div>
     <div class="terminal"><div class="terminalbar">Prompt for your coding agent</div><pre><code>Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this repository.</code></pre></div>
@@ -93,7 +94,7 @@ export function home({ esc }, toolCount, latest, comparison) {
       </div>
       <div>
         <h3>Enterprise</h3>
-        <p>Run a supervised pilot on your infrastructure. Onboard teams, assign repositories, track indexing and inspect release evidence together.</p>
+        <p>Choose Enterprise in <code>depvoyage init</code> to manage teams and assign repositories. Run the pilot on your infrastructure.</p>
         <a href="organization.html">Onboard teams and repositories ${arrow}</a>
         <a href="enterprise-dashboard.html?view=directory">Explore team ownership ${arrow}</a>
         <a href="enterprise-dashboard.html?view=map">Trace cross-team dependencies ${arrow}</a>

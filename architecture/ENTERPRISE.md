@@ -21,6 +21,8 @@ The [organization directory](ORGANIZATION.md#connect-a-shared-graph) reconciles 
 
 ## Start with a pilot
 
+Run `depvoyage init --enterprise` on the operator host to [create teams and assign repositories](ORGANIZATION.md#interactive-enterprise-setup). Use `--organization PATH` for an existing directory. Signing, gateway access and release policy are separate setup steps.
+
 1. Choose 20 to 50 connected services with active owners.
 2. Ask those teams to list their real dependencies before they see any results.
 3. Compare the lists with `impact_summary`. Record missed and wrong links.

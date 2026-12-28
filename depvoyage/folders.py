@@ -140,6 +140,11 @@ def choose(root, args, previous):
     return include({"only": sorted(choices)})
 
 
+def pick_one(title, labels, *, notes=()):
+    """A single choice with a numbered fallback. Q returns to the previous screen."""
+    return pick(labels, None, title=title, notes=notes)
+
+
 def pick(labels, checked, *, title="Select what to index", optional=False, notes=()):
     if sys.stdout.isatty() and os.environ.get("TERM") not in (None, "", "dumb"):
         try:
@@ -148,7 +153,7 @@ def pick(labels, checked, *, title="Select what to index", optional=False, notes
             pass
         else:
             try:
-                return curses.wrapper(menu, labels, checked.copy(), title, optional, notes)
+                return curses.wrapper(menu, labels, checked, title, optional, notes)
             except curses.error:
                 pass
     print(title)
@@ -156,11 +161,22 @@ def pick(labels, checked, *, title="Select what to index", optional=False, notes
         print(note)
     options = {str(i): name for i, name in enumerate(labels, 1)}
     for number, (name, label) in enumerate(labels.items(), 1):
-        print(f"{number}. [{'x' if name in checked else ' '}] {label}")
+        mark = "" if checked is None else f"[{'x' if name in checked else ' '}] "
+        print(f"{number}. {mark}{label}")
+    if checked is None:
+        while True:
+            reply = input("Choose a number [1] or Q to go back: ").strip().lower() or "1"
+            if reply == "q":
+                return None
+            if reply in options:
+                return options[reply]
+            print("Choose one of the listed numbers.")
     while True:
-        hint = "Enter or S to skip" if optional else "Enter to accept"
+        hint = "Enter to accept, N for none, S to skip" if optional else "Enter to accept"
         reply = input(f"{hint}, A for all, or list numbers to include (e.g. 1,3): ").strip()
-        if optional and reply.lower() == "s":
+        if optional and reply.lower() in ("s", "q"):
+            return checked
+        if optional and reply.lower() == "n":
             return set()
         if not reply:
             return checked
@@ -175,28 +191,42 @@ def menu(screen, labels, checked, title, optional, notes):
     import curses
 
     names = list(labels)
+    single = checked is None
+    original = checked
+    if not single:
+        checked = checked.copy()
     cursor = 0
     while True:
         height, width = screen.getmaxyx()
         if height < 5 + len(notes) or width < 24:
             raise curses.error()
         screen.erase()
-        screen.addnstr(0, 0, f"{title} ({len(checked)}/{len(names)})", width - 1)
+        heading = title if single else f"{title} ({len(checked)}/{len(names)})"
+        screen.addnstr(0, 0, heading, width - 1, curses.A_BOLD)
         for row, note in enumerate(notes, 1):
             screen.addnstr(row, 0, note, width - 1)
         visible = height - 3 - len(notes)
         start = max(0, cursor - visible + 1)
         for row, name in enumerate(names[start : start + visible], 1 + len(notes)):
-            line = f"[{'x' if name in checked else ' '}] {labels[name]}"
+            if single:
+                line = ("> " if name == names[cursor] else "  ") + labels[name]
+            else:
+                line = f"[{'x' if name in checked else ' '}] {labels[name]}"
             screen.addnstr(row, 0, line, width - 1, curses.A_REVERSE if name == names[cursor] else 0)
-        screen.addnstr(height - 2, 0, "Up/down move   Space toggle   A all   N none", width - 1)
+        hints = "Up/down move   Enter select" if single else "Up/down move   Space toggle   A all   N none"
+        screen.addnstr(height - 2, 0, hints, width - 1)
         footer = "Enter continue   S skip" if optional else "Enter continue   Q cancel"
-        screen.addnstr(height - 1, 0, footer, width - 1)
+        screen.addnstr(height - 1, 0, "Q back" if single else footer, width - 1)
         key = screen.getch()
         if key in (curses.KEY_UP, ord("k")):
             cursor = (cursor - 1) % len(names)
         elif key in (curses.KEY_DOWN, ord("j")):
             cursor = (cursor + 1) % len(names)
+        elif single:
+            if key in (10, 13, curses.KEY_ENTER):
+                return names[cursor]
+            if key in (ord("q"), ord("Q"), 27):
+                return None
         elif key == ord(" "):
             checked.symmetric_difference_update([names[cursor]])
         elif key in (ord("a"), ord("A")):
@@ -204,7 +234,7 @@ def menu(screen, labels, checked, title, optional, notes):
         elif key in (ord("n"), ord("N")):
             checked.clear()
         elif optional and key in (ord("s"), ord("S"), ord("q"), ord("Q"), 27):
-            return set()
+            return original
         elif key in (ord("q"), ord("Q"), 27):
             raise ValueError("Folder selection cancelled.")
         elif key in (10, 13, curses.KEY_ENTER) and (checked or optional):

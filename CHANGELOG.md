@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.14 · Choose Teams or Enterprise during setup · 28 December 2026
+
+- Run `depvoyage init` in a terminal or choose `--teams` or `--enterprise` directly. Unattended local commands keep the [Teams workflow](README.md#choose-a-deployment).
+- [Manage teams and repositories](architecture/ORGANIZATION.md#interactive-enterprise-setup) from the terminal. Link shared projects, edit ownership and distinguish removing one team from deleting the registration for everyone. Git files and existing publications remain.
+- [Back up the directory and upgrade its writers](architecture/ORGANIZATION.md#upgrade-and-recover) before deleting registrations. The first deletion records retired source identities. No new dependencies, index migration, MCP changes or gateway permissions are required.
+
 ## v1.1.13 · Review incomplete evidence · 28 December 2026
 
 - [Compare consumers](architecture/SMALL_TEAM.md#draft-a-team-review) without treating a parse failure as a removal or an addition. Recoverable callers keep their citations. The CLI labels unchecked policy, and the Commerce demo contrasts a broken publisher with a removed one.

@@ -4,6 +4,50 @@ Use [Teams](SMALL_TEAM.md) for one local team working across many checkouts. Use
 
 [Explore the read-only Commerce directory](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory) or [trace the cancellation event](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=map). The public demos have no live providers, credentials or editing controls.
 
+## Interactive Enterprise setup
+
+On a trusted operator machine, [install the CLI](../README.md#install-it-yourself) at v1.1.14 or later. Run `depvoyage init` and choose **Enterprise**. Use the arrow keys and Enter, or type a number in a basic terminal. **Q** goes back. The default directory is `~/.depvoyage/dashboard/organization.sqlite` or `organization.sqlite` under your custom `--home`. To manage an existing installation, supply its database explicitly.
+
+For example, with Git checkouts under `~/shop`, start in a private operator directory outside the checkouts. Use the same paths each time.
+
+```sh
+umask 077
+depvoyage init --enterprise \
+  --organization org.sqlite \
+  --checkout-root ~/shop
+```
+
+1. Name the organization. Choose **Add team**, enter a stable ID such as `shop/orders` and a display name such as Orders.
+2. Choose **Add repositories → Select local Git checkouts**. Select checkouts with Space, then press Enter. Only the selected projects are registered and queued. If you omitted the parent folder, the menu asks for it. Use the original trusted parent on every run.
+3. Go back and add a second team. **Link a registered repository** adds the team as a contributor if the repository already has a primary team. Otherwise it becomes primary.
+4. Select a team to edit its display name or select a repository to change the primary team, edit contributors, pause or resume managed indexing, or remove that team’s ownership. **All repositories** also lists unassigned entries.
+5. Choose **Finish setup**. Each completed action is already saved and audited. Rerun the same command to make changes. Check the directory and process queued work before expecting links in the dashboard.
+
+```sh
+depvoyage org --state org.sqlite show
+depvoyage org --state org.sqlite \
+  --checkout-root ~/shop worker
+depvoyage web --organization org.sqlite
+```
+
+The worker reads committed Git revisions. For [provider discovery](#configure-git-providers), replace `--checkout-root ~/shop` with `--integrations providers.json` in setup and on the worker. For a signed deployment, [open the synchronized graph](#connect-a-shared-graph). **Register a CI repository by name** records an expected publication. Configure CI independently. Setup starts no server, changes no assistant settings and grants no gateway access.
+
+### Remove ownership or delete a registration
+
+**Remove from** clears one primary or contributor assignment. It retains the job, other teams, path rules and access list. **Delete team** requires clearing every reference, including [path assignments](#create-an-organization-from-the-cli) and [access lists](#control-access-and-delegated-administration). Keep at least one team while repositories remain.
+
+**Delete registration for all teams** removes the directory record, its assignments, access list and job. Wait for any running job to finish. Type the exact repository name or team ID to confirm a deletion. Git checkouts, cached data, existing graph facts, audit history, gateway grants and signed publications remain. A retained publication can appear as unregistered. Review [withdrawal](ENTERPRISE.md#withdraw-a-repository), grants and release plans separately. To register the same repository again, use its original name and source, then restore assignments and access explicitly.
+
+### Unattended setup
+
+Without a terminal or with `--yes`, plain initialization uses Teams. Create a **new** organization without prompts using the command below. An existing path is refused. Follow with [team and repository commands](#create-an-organization-from-the-cli) or [import a reviewed inventory](#import-teams-and-projects).
+
+```sh
+depvoyage init --enterprise --yes \
+  --name Commerce \
+  --organization commerce.sqlite
+```
+
 ## Choose where to index
 
 | Workflow | What gets indexed | Where to start |
@@ -297,6 +341,8 @@ depvoyage-governance --state reviews.sqlite --organization org.sqlite gate \
 Supply the registered version, base and head from protected CI. A bound release holds on omitted or different directory identity, changed inventory or primary ownership, missing or stale publications, and incomplete managed jobs. The usual revision, evidence and review checks still apply. The [release gate](ENTERPRISE.md#enforce-the-release-policy) runs on a trusted query host. Use a signed hub graph for release decisions. The gate holds with `unsigned_worker` on the local worker graph, which does not verify signed provenance. Registering a later release is an explicit operator action. Existing unbound releases continue to work.
 
 ## Upgrade and recover
+
+- Back up the directory and upgrade all directory writers before deleting registrations. The first deletion adds a private `retired_sources` table to preserve source identities. Older versions ignore it. Stop directory edits if rolling back until the same source checks are in place. No index rebuild is needed for the picker.
 
 - Existing local selections and graph format 35 remain usable. Install the updated package with your existing extras and restart clients. Refresh the whole workspace, or update publishers, rebuild facts and synchronize shared hosts to pick up the latest relationship extraction.
 - The organization database is separate and opt-in. Register the existing team first when adopting Enterprise. Import the same repository names, check assignments and compare map citations before enabling narrower access. Keep the Teams indexes for local edits.

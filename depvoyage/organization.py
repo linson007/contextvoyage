@@ -30,6 +30,7 @@ SCHEMA = (
     """CREATE TABLE events(serial INTEGER PRIMARY KEY, at INTEGER, actor TEXT,
        action TEXT, target TEXT, version INTEGER)""",
 )
+# Only these actions are available to the dashboard and gateway.
 WRITES = frozenset({"configure", "teams", "repositories", "assign", "queue", "cancel", "remove_team"})
 
 
@@ -215,8 +216,30 @@ def batch(args, key):
     return rows
 
 
+def remove_repository(db, args):
+    """Retire the directory entry only. Never delete Git files, evidence or audit history."""
+    fields(args, ["name"])
+    name = identifier(args["name"], hub.REPOSITORY)
+    source = db.execute("SELECT provider,project FROM repositories WHERE name=?", (name,)).fetchone()
+    if source is None:
+        raise ValueError("Unknown repository")
+    if db.execute("SELECT 1 FROM queue WHERE name=? AND phase='running'", (name,)).fetchone():
+        raise ValueError("Wait for the running job to finish")
+    # Older directories acquire this table on the first removal. A retained graph
+    # can still contain facts for this name, so it must never label another source.
+    db.execute("""CREATE TABLE IF NOT EXISTS retired_sources(
+        name TEXT PRIMARY KEY, provider TEXT, project TEXT, UNIQUE(provider,project))""")
+    db.execute("INSERT INTO retired_sources VALUES(?,?,?)", (name, *source))
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='worker_analysis'").fetchone():
+        db.execute("DELETE FROM worker_analysis WHERE name=?", (name,))
+    db.execute("DELETE FROM queue WHERE name=?", (name,))
+    db.execute("DELETE FROM repositories WHERE name=?", (name,))
+    return [name]
+
+
 def save_repositories(db, edits):
     existing = repositories(db)
+    retired = db.execute("SELECT 1 FROM sqlite_master WHERE name='retired_sources'").fetchone()
     known = set(teams(db))
     if not known:
         raise ValueError("Onboard at least one team first")
@@ -232,6 +255,15 @@ def save_repositories(db, edits):
         source = row["provider"], row["project"]
         if old and source != (old["provider"], old["project"]):
             raise ValueError("Source already assigned. Register a distinct repository name")
+        if retired and not old:
+            previous = db.execute(
+                "SELECT name,provider,project FROM retired_sources WHERE name=? OR (provider=? AND project=?)",
+                (name, *source),
+            ).fetchall()
+            if previous:
+                if previous != [(name, *source)]:
+                    raise ValueError("Restore the original repository name and source together")
+                db.execute("DELETE FROM retired_sources WHERE name=?", (name,))
         try:
             db.execute(
                 """INSERT INTO repositories VALUES(?,?,?,?)
@@ -274,7 +306,7 @@ def mutate(db, action, args, *, actor="operator", expected=None):
     version, config = settings(db)
     if expected is not None and (type(expected) is not int or expected != version):
         raise ValueError("The directory changed. Reload before saving")
-    if action not in WRITES or (not config and action != "configure"):
+    if action not in WRITES | {"remove_repository"} or (not config and action != "configure"):
         raise ValueError("Configure the organization first")
     if action == "configure":
         changed = configure(db, args)
@@ -302,6 +334,8 @@ def mutate(db, action, args, *, actor="operator", expected=None):
                 raise ValueError("Keep at least one team for registered repositories")
             repository_record(record, known)
         changed = [key]
+    elif action == "remove_repository":
+        changed = remove_repository(db, args)
     elif action == "repositories":
         changed = save_repositories(db, batch(args, "repositories"))
     elif action == "assign":

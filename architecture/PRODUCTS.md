@@ -1,6 +1,6 @@
 # Teams vs Enterprise
 
-**Both deployments are free and open source.** Choose where to run DepVoyage based on who needs to review a change. You can use both together.
+**Both deployments are free and open source.** Run `depvoyage init` in a terminal to choose Teams or Enterprise. You can use both together.
 
 - **DepVoyage Teams**
 
@@ -55,7 +55,7 @@ Suppose Orders changes how it calculates prices. On macOS or Linux with uv insta
 
 ```sh
 uv tool install depvoyage
-depvoyage init ~/shop --yes --only orders --only cart --only support --client none
+depvoyage init --teams ~/shop --yes --only orders --only cart --only support --client none
 depvoyage doctor ~/shop
 depvoyage team-review --workspace shop orders/src/pricing.py
 depvoyage web --workspace shop
@@ -75,7 +75,7 @@ Time how long it takes reviewers to verify the first caller with their usual wor
 
 ## Coordinate a release with Enterprise
 
-[Create an organization](ORGANIZATION.md) and onboard the Orders, Cart and Support teams. Register each repository once. Assign its primary team, other contributors and any path overrides. Use **Teams & repositories → Indexing** to check for missing revisions. A [managed worker](ORGANIZATION.md#index-and-refresh-repositories) can index reviewed Git sources on one trusted host.
+Run `depvoyage init --enterprise` to [create an organization](ORGANIZATION.md#interactive-enterprise-setup) and onboard the Orders, Cart and Support teams. Register each repository once. Assign its primary team, other contributors and any path overrides. Use **Teams & repositories → Indexing** to check for missing revisions. A [managed worker](ORGANIZATION.md#index-and-refresh-repositories) can index reviewed Git sources on one trusted host.
 
 For independent releases, check which commits each owner verified. A platform operator sets up the signed hub once. Developers can keep using Teams.
 

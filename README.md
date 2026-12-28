@@ -14,10 +14,12 @@ Start with [two repositories and a known caller](#review-two-repositories) or [a
 
 **Free and open source for everyone.** [Teams and Enterprise](architecture/PRODUCTS.md) share the same [MIT-licensed codebase](LICENSE). Every feature is available without a license key, subscription or per-seat fee. You choose where to run DepVoyage and cover your infrastructure costs.
 
+Run `depvoyage init` in a terminal and choose **Teams** or **Enterprise** with the arrow keys and Enter. Basic terminals accept a number. You can use both on the same machine.
+
 | Start with | When you need to | Setup |
 | --- | --- | --- |
-| [Teams](architecture/SMALL_TEAM.md) | Review one team’s selected repositories, trace callers and choose tests | [Index local checkouts](#quick-start) with the core CLI |
-| [Enterprise](architecture/ENTERPRISE.md) | Onboard multiple teams, connect their repositories and verify shared releases | [Create an organization](architecture/ORGANIZATION.md), then choose managed Git indexing or [signed publications](architecture/PRODUCTS.md#coordinate-a-release-with-enterprise) |
+| [Teams](architecture/SMALL_TEAM.md) | Review one team’s selected repositories, trace callers and choose tests | `depvoyage init --teams` to [index local checkouts](#quick-start) |
+| [Enterprise](architecture/ENTERPRISE.md) | Onboard multiple teams, connect their repositories and verify shared releases | `depvoyage init --enterprise` to [manage teams and repositories](architecture/ORGANIZATION.md#interactive-enterprise-setup) |
 
 The authenticated Enterprise portal is an optional self-hosted pilot with one active release per instance. The [release gate](architecture/ENTERPRISE.md#enforce-the-release-policy) runs separately in protected CI. See the [Enterprise pilot limits](architecture/PRODUCTS.md#enterprise-pilot-limits).
 
@@ -43,13 +45,17 @@ For an unpublished checkout, use its local `setup.md` instead. The agent install
 
 ### Install it yourself
 
-Install [DepVoyage from PyPI](https://pypi.org/project/depvoyage/) with uv, then initialize **your project**.
+Install [DepVoyage from PyPI](https://pypi.org/project/depvoyage/) with uv. For a local project, choose **Teams** and open the dashboard after indexing.
 
 ```sh
 uv tool install depvoyage
 depvoyage init
 depvoyage web
 ```
+
+For **Enterprise**, add a team and select its repositories. Follow the [Enterprise setup guide](architecture/ORGANIZATION.md#interactive-enterprise-setup) to index them and open the organization dashboard. The plain `web` command above opens Teams.
+
+With `--yes`, noninteractive input or workspace options such as `--client` and `--only`, initialization continues directly with Teams unless you explicitly request Enterprise. Use `--teams` to skip just the deployment question.
 
 If you see a [folder picker](#choose-what-to-index), confirm what to include before [choosing your assistants](#connect-a-coding-agent). If the command is missing, run `uv tool update-shell` and open a new shell. For a local build, [install from this checkout](#install-from-this-checkout). Python 3.9+ with SQLite FTS5 works for the core CLI. For Java, Kotlin, Go, JavaScript, TypeScript or YAML, replace the first command with `uv tool install --python 3.13 'depvoyage[languages]'` to include the parsers.
 

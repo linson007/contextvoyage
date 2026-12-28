@@ -14,7 +14,7 @@ Start with a change whose callers you already know. For example, Orders calculat
 
 ## Work across repositories
 
-Every local workspace starts with one **My team** view. Index all relevant checkouts under one parent to resolve their relationships. Use **Manage → Workspaces → Choose repositories** for a new selection or [change a saved workspace](#change-a-saved-workspace). Open **Team workspace** to trace a repository, then **Dependency map** to see service or owner links. [Try this with Orders, Shipping and Warehouse](ORGANIZATION.md#one-team-and-many-repositories).
+Choose **Teams** in `depvoyage init` or run `depvoyage init --teams`. Every local workspace starts with one **My team** view. Index all relevant checkouts under one parent to resolve their relationships. Use **Manage → Workspaces → Choose repositories** for a new selection or [change a saved workspace](#change-a-saved-workspace). Open **Team workspace** to trace a repository, then **Dependency map** to see service or owner links. [Try this with Orders, Shipping and Warehouse](ORGANIZATION.md#one-team-and-many-repositories).
 
 ```sh
 depvoyage dependency_map --workspace shop --focus orders --direction dependents --depth 2

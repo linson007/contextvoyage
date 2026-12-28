@@ -182,6 +182,10 @@ const { chromium } = require("playwright-core"),
     assert.match(await guide.text(), /depvoyage init --yes --client codex/);
     assert.match(await guide.text(), /--repos-only/);
     assert.match(await guide.text(), /depvoyage worktrees list/);
+    await page.click('#setup a[href="organization.html#interactive-enterprise-setup"]');
+    await page.waitForURL("**/organization.html#interactive-enterprise-setup");
+    assert.match(await page.locator("#interactive-enterprise-setup ~ pre code").first().innerText(), /init --enterprise[\s\S]+--organization/);
+    await page.goto(base);
     const openSetupOptions = () => page.locator(".setup-options summary").click();
     await openSetupOptions();
     await page.click('#setup a[href="docs.html#choose-an-active-worktree"]');
@@ -346,6 +350,7 @@ const { chromium } = require("playwright-core"),
       ["VS Code extension", "vscode.html#depvoyage-for-visual-studio-code"],
       ["compare saved reviews", "small-team.html#compare-saved-reviews"],
       ["--gate-on", "enterprise.html#choose-pr-gate-checks"],
+      ["--enterprise", "organization.html#interactive-enterprise-setup"],
       ["impact_summary --expected_generation", "tools.html#impact_summary"],
       ["--analysis_mode", "tools.html#review_change"],
       ["partial cancellation", "dashboard.html?view=impact"],

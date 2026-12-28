@@ -491,7 +491,7 @@ def register(actions):
         description="Run uv tool upgrade depvoyage for the current uv tool installation.",
     ).set_defaults(project_command=True)
     for name, help_text in (
-        ("init", "Index a project and set up a coding agent"),
+        ("init", "Choose Teams for local indexing or Enterprise for team and repository setup"),
         ("refresh", "Refresh one workspace, optionally limited to selected repositories"),
         ("doctor", "Check index health and MCP"),
         ("connect", "Choose AI assistants or check project settings"),
@@ -527,6 +527,9 @@ def register(actions):
         else:
             cmd.add_argument("root", nargs="?", type=Path)
         if name == "init":
+            from depvoyage import init_setup
+
+            init_setup.options(cmd)
             cmd.add_argument(
                 "--worktree",
                 action="append",
@@ -576,7 +579,7 @@ def register(actions):
             cmd.add_argument(
                 "--yes", action="store_true", help="Skip prompts, install parsers only with --parsers install"
             )
-            cmd.add_argument("--parsers", choices=["ask", "install", "skip"], default="ask")
+            cmd.add_argument("--parsers", choices=["ask", "install", "skip"])
         if name == "refresh":
             cmd.add_argument(
                 "--repo",
@@ -737,8 +740,14 @@ Obtain permission before refreshing an index or sharing any draft.""")
             raise ValueError("Use --print or --status without client names.")
         if set(args.client) - CLIENTS.keys():
             raise ValueError("Choose claude, codex or cursor.")
-    if args.action == "init" and args.client and "none" in args.client and len(args.client) > 1:
-        raise ValueError("Use --client none on its own.")
+    if args.action == "init":
+        from depvoyage import init_setup
+
+        if not init_setup.use_teams(args):
+            return
+        args.parsers = args.parsers or "ask"
+        if args.client and "none" in args.client and len(args.client) > 1:
+            raise ValueError("Use --client none on its own.")
     workspace = web.Workspace(args.home, demo=False)
     if args.action == "web" and (args.graph or args.organization):
         return web.start(args)

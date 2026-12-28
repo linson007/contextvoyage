@@ -254,7 +254,7 @@ class SetupTests(unittest.TestCase):
         with (
             patch.object(sys.stdin, "isatty", return_value=True),
             patch.object(onboarding, "detected", side_effect=lambda name: name == "cursor"),
-            patch("builtins.input", side_effect=["1,2", ""]) as prompt,
+            patch("builtins.input", side_effect=["1", "1,2", "", "1"]) as prompt,
         ):
             output = self.cli("init")
             self.assertIn("1. [ ] Cursor", output)
@@ -267,7 +267,7 @@ class SetupTests(unittest.TestCase):
                 self.assertTrue((self.root / onboarding.CLIENTS[client]).is_file())
             self.assertFalse((self.root / ".codex/config.toml").exists())
             self.assertIn("Configured", self.cli("init"))
-            self.assertEqual(prompt.call_count, 2)
+            self.assertEqual(prompt.call_count, 4)
 
     def test_interactive_skip_decline_and_manual(self):
         self.cli("init", "--yes")
