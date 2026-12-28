@@ -22,7 +22,9 @@ These samples do not estimate precision on a new organization. A stronger study 
 
 On 28 December 2026 we tested DepVoyage against nine pinned public repositories. A team evaluating a new codebase should check its own framework's routes and calls. The first run on Kill Bill illustrates why. Default indexing left all eight routes unresolved while finding every selected call in pretix.
 
-### Reliability replay in v1.1.27
+### Reliability replay in build 1.1.27
+
+The [measured commit](https://github.com/linson007/depvoyage/commit/4787a212ad6617cdc70fef26da4a6d9eb04e90e2) was the 1.1.27 build. These analysis changes shipped in v1.1.28 with an additional fix for simultaneous SQLite store creation.
 
 We retained the original manifests and reran all nine projects after improving same-package JAX-RS resolution and syntax handling. The [recorded replay](../benchmarks/reliability_results.json) includes project revisions, timings, source checks, browser widths and the optional JDK result. The seven development repositories matched 54/54 relationships. Kill Bill and pretix now each match 8/8. These two projects have since been used for development. All nine are regression cases at this release.
 
@@ -72,7 +74,7 @@ The [original v1.1.26 results](../benchmarks/enterprise_results.json) include mi
 
 We also made three controlled edits to a temporary copy of Fineract's loan Avro schema. The comparison found the changed ID type, removed account number default and new field without a default. It still requested a compatibility check. Nested event payload tests use synthetic examples. This study provides no measured production rate for event compatibility, whole-repository precision or runtime reachability.
 
-From the tagged checkout you want to evaluate with Python 3.13, Node and Chrome installed, run these commands. The fetches use GitHub and the temporary indexes retain local source until cleanup.
+Use the measured commit for an exact replay or a release checkout to compare versions. With Python 3.13, Node and Chrome installed, run these commands. The fetches use GitHub and the temporary indexes retain local source until cleanup.
 
 ```sh
 python3 -m pip install -e '.[languages]'

@@ -48,6 +48,40 @@ def commit(repo, stamp):
     return subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
 
 
+class SQLiteStartup(Workspace):
+    def test_simultaneous_first_open(self):
+        from depvoyage import hub
+
+        path = self.home / "store.sqlite"
+        touch = type(path).touch
+
+        def create_first(other, *args, **kwargs):
+            # Another writer finishes between the existence check and exclusive create.
+            touch(other, mode=0o600, exist_ok=False)
+            with closing(sqlite3.connect(other)) as db:
+                db.execute("CREATE TABLE marker (id INTEGER)")
+            return touch(other, *args, **kwargs)
+
+        with patch.object(type(path), "touch", create_first), closing(hub.Store(path)) as store:
+            self.assertEqual(store.db.execute("SELECT count(*) FROM marker").fetchone(), (0,))
+            self.assertEqual(store.db.execute("SELECT sequence FROM hub_state").fetchall(), [(0,)])
+
+    def test_simultaneous_first_open_checks_permissions(self):
+        from depvoyage import hub
+
+        path = self.home / "store.sqlite"
+        touch = type(path).touch
+
+        def create_first(other, *args, **kwargs):
+            touch(other, mode=0o600, exist_ok=False)
+            other.chmod(0o644)
+            return touch(other, *args, **kwargs)
+
+        with patch.object(type(path), "touch", create_first), self.assertRaises(PermissionError):
+            hub.Store(path)
+        self.assertEqual(path.stat().st_size, 0)
+
+
 @unittest.skipUnless(SECURE, "Install requirements/identity.txt")
 class Hub(Workspace):
     def setUp(self):

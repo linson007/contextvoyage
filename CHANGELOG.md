@@ -1,6 +1,10 @@
 # Project updates
 
-## v1.1.27 · Resolve shared Java routes and review Protobuf changes · 28 December 2026
+## v1.1.28 · Resolve shared Java routes and review Protobuf changes · 28 December 2026
+
+This release includes the changes measured in [build 1.1.27](https://github.com/linson007/depvoyage/commit/4787a212ad6617cdc70fef26da4a6d9eb04e90e2). That build did not ship because concurrent signed deliveries exposed a race when creating a new SQLite publication store.
+
+- [Shared publication](architecture/ENTERPRISE.md) now allows simultaneous first connections to the same local store. Each connection checks ownership and permissions before opening the database.
 
 - [Java review](architecture/COMPILER.md#java-method-resolution) resolves a bounded set of same-package JAX-RS constants without a JDK. An edit to a shared path can now identify unchanged handlers. A specific javac failure degrades the affected compilation unit to syntax analysis and reports the missing call evidence.
 - [Nine-project replay](architecture/ACCURACY.md#enterprise-dashboard-study) matched 70 selected relationships across 23,102 indexed files. All 74 previous parser failures produced complete trees with targeted grammar retries. The earlier measurements and the remaining compiler gaps are recorded separately.

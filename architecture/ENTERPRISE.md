@@ -195,7 +195,7 @@ kubectl rollout status statefulset/depvoyage-query
 
 Repeat the multi-page read on different replicas after sync and the same grant change on every host. Restart from the first page if the snapshot changes. A Helm rollback restores earlier manifests. Restore matching policies, store and directory backups separately before reopening traffic.
 
-To try it on one machine, use a file as the store.
+To try it on one machine, use a file as the store. Concurrent first connections can share the new SQLite file. Each process must run as its owner, and the file must exclude group and other access. Keep the store in a private directory.
 
 ```sh
 depvoyage-hub ingest --store store.sqlite --policy policy.json orders.bundle

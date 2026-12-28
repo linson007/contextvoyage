@@ -508,7 +508,11 @@ class Store:
         else:
             path = Path(target)
             if not path.exists():
-                path.touch(mode=0o600, exist_ok=False)
+                try:
+                    path.touch(mode=0o600, exist_ok=False)
+                except FileExistsError:
+                    # A concurrent publisher may have created it. Validate either way.
+                    pass
             check_file(path.stat(), private=True)
             self.db = sqlite3.connect(path, timeout=20, isolation_level=None)
         blob = "BYTEA" if self.postgres else "BLOB"
