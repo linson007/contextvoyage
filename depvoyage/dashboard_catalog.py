@@ -242,12 +242,17 @@ def groups(
     unresolved=False,
     filters=None,
     options=None,
+    verbs=None,
     export=False,
 ):
     tokens = query.lower().split()
     result = {}
     for key, evidence in entries(db, kind, scopes, scope_filter=scope):
         group_scope, section, name, verb = key
+        if filters and filters.get("team") and filters["team"] not in evidence["teams"]:
+            continue
+        if verbs is not None:
+            verbs.add(verb)
         if options is not None:
             options.setdefault((evidence["path"], evidence["role"]), evidence)
         if not export and (
@@ -312,6 +317,7 @@ def browse(
         raise ValueError("Choose a catalog category and valid filters.")
     scopes = Scopes(db)
     options = {}
+    verbs = set()
     page = groups(
         db,
         kind,
@@ -323,12 +329,14 @@ def browse(
         unresolved=unresolved,
         filters=filters,
         options=options,
+        verbs=verbs,
     )
     return {
         "facets": facets(options.values()),
         "scope_label": scopes.label,
         "scopes": sorted(scopes.labels.items()),
         "methods": METHODS,
+        "available_methods": sorted(verbs),
         "items": page[offset : offset + PAGE_SIZE],
         "total": len(page),
         "next_offset": offset + PAGE_SIZE if offset + PAGE_SIZE < len(page) else None,

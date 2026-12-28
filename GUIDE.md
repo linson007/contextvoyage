@@ -179,6 +179,12 @@ Open the [Teams dependency map](https://linson007.github.io/depvoyage/dashboard.
 
 Follow a cancellation from a [developer’s change review](https://linson007.github.io/depvoyage/dashboard.html?view=review) to the [Enterprise release overview](https://linson007.github.io/depvoyage/enterprise-dashboard.html) and the [service owner’s review portal](https://linson007.github.io/depvoyage/review-portal.html). Use the demo switcher to move between them. The three read-only demos use the same fictional Commerce workspace. [Walk through the example](architecture/PRODUCTS.md#follow-one-commerce-release).
 
+In **Organization**, open **Sync issues** to list the flagged repositories across all teams. **Repositories** opens the full list. **Evidence recorded** and **Awaiting review** filter the active release according to the current policy. A repository’s last review stage can remain verified even when a new publication requires fresh evidence.
+
+In **Files**, choose a service, then switch **Team**. The dashboard drops the old service and resets the page. Use the browser’s Back button to return to a previous section in the same tab. The dashboard keeps recent section filters in memory and leaves private paths and queries out of the URL.
+
+**Find anything** searches the workspace across teams. **Code search** uses the selected team and retained source. A team filter helps navigate the index and grants no permissions. **Dependency map** and **Connections** have their own selectors. The coverage bar reports indexed files across the graph. Each results list shows its own count.
+
 ## Select a workspace
 
 A full refresh updates one workspace, including all repositories and loose files in its saved scope. For example, if `shop` and `billing` are separate workspaces and both contain an `api` checkout, refreshing `shop/api` leaves the billing index unchanged.

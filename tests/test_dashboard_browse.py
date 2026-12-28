@@ -159,6 +159,29 @@ class DashboardBrowse(unittest.TestCase):
         self.assertTrue(dashboard_search.eligible(self.db, {"team": orders})("app/main.py"))
         self.assertFalse(dashboard_search.eligible(self.db, {"team": orders})("app/worker/main.py"))
 
+        self.assertEqual(dashboard_search.options(self.db, orders)["folders"], ["app"])
+        self.assertEqual(dashboard_search.options(self.db, "team:jobs")["folders"], ["app/worker"])
+        cache = {}
+        for team, folder in [(orders, "app"), (orders, "app"), ("team:jobs", "app/worker"), (orders, "app")]:
+            files = dashboard_browse.browse(self.db, web.LINKS, "files", cache=cache, team=team)
+            self.assertEqual(files["folders"], [folder])
+            self.assertEqual(files["total"], 3 if team == orders else 2)
+            symbols = dashboard_browse.browse(self.db, web.LINKS, "symbols", cache=cache, team=team)
+            self.assertEqual(symbols["languages"], ["Python"])
+            self.assertEqual([r["path"] for r in symbols["items"]], [folder + "/main.py"])
+        self.assertEqual(dashboard_browse.browse(self.db, web.LINKS, "files", cache=cache)["total"], 6)
+
+    def test_dashboard_summary_only_includes_requested_data(self):
+        workspace = web.Workspace(self.root)
+
+        def request(**args):
+            return workspace.run("summary", "demo", args={"overview": False, **args})
+
+        for flag, name in [("files", "folders"), ("tools", "mcp"), ("traces", "traces")]:
+            self.assertNotIn(name, request(dashboard=True))
+            self.assertIn(name, request(dashboard=True, **{flag: True}))
+            self.assertIn(name, request())
+
     def test_component_evidence_full_guide_and_conflicts(self):
         files = {f"lib{n}/code.py": "pass" for n in range(32)}
         files.update(

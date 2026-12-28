@@ -118,8 +118,8 @@ class Inventory:
         return cls(rows, frozenset(java_tests(db)), catalog, rules)
 
 
-def records(db, catalog):
-    return iter(_inventory(Inventory.read(db, catalog))[0])
+def records(db, catalog, team=""):
+    return iter(_inventory(Inventory.read(db, catalog, team))[0])
 
 
 def _records(inputs):
@@ -384,7 +384,9 @@ def decorate(files, history, gaps, unresolved, sources, flags, ignored, changed,
 
 
 def symbols(db, files, filters, offset, links):
-    by_path = {f["path"]: f for f in files if matches(f, filters)}
+    scoped = {f["path"]: f for f in files}
+    declarations = set()
+    by_path = {path: f for path, f in scoped.items() if matches(f, filters)}
 
     def normalize(s):
         return re.sub(r"[\W_]", "", s.casefold())
@@ -394,6 +396,9 @@ def symbols(db, files, filters, offset, links):
     for path, start, end, kind, name in db.execute(
         "SELECT path,start,end,kind,name FROM regions WHERE name!=''"
     ):
+        if path not in scoped:
+            continue
+        declarations.add(path)
         kinds.add(kind)
         if path not in by_path or filters.get("kind") and kind != filters["kind"]:
             continue
@@ -413,6 +418,7 @@ def symbols(db, files, filters, offset, links):
     items.sort(key=lambda s: (s["rank"], s["name"].casefold(), s["path"], s["line"]))
     result = insights.page(items, offset, 25)
     result["kinds"] = sorted(kinds)
+    result.update(facets([scoped[path] for path in declarations]))
     retained = context.active(db)
     for s in result["items"]:
         s.update(by_path[s["path"]])
@@ -578,8 +584,14 @@ def browse(db, links, view, filters=None, offset=0, section="", changed=(), *, c
         raise ValueError("Invalid dashboard filters.")
     if section not in ("", "health", "changes", "debt"):
         raise ValueError("Unknown report section.")
-    if cache is None or team:
+    if cache is None:
         cache = {}
+    elif team:
+        # Retain at most one scoped inventory per reader snapshot. The reader
+        # invalidates the parent on database changes. Operator reads are ephemeral.
+        if cache.get("active_team") != team:
+            cache.update(active_team=team, team_cache={})
+        cache = cache["team_cache"]
     if (
         view == "files"
         and not section
@@ -611,4 +623,4 @@ def browse(db, links, view, filters=None, offset=0, section="", changed=(), *, c
                 ).fetchone()[0]
     else:
         raise ValueError("Unknown view.")
-    return deepcopy(dict(result, **options))
+    return deepcopy(dict(options, **result))

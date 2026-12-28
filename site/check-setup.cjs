@@ -254,9 +254,9 @@ async function check(browser) {
       await page.locator('[data-package="pypi:commerce-sdk"]').waitFor();
       assert.equal(await team.inputValue(),"");
       await team.selectOption("team:fulfillment");
-      await page.getByText(/No matching direct declarations/).waitFor();
+      await page.getByText(/No supported manifests indexed/).waitFor();
       await page.click('nav [data-page="files"]');
-      await page.getByText(/No matching indexed files/).waitFor();
+      await page.getByText(/No indexed files in this scope/).waitFor();
       assert.equal(await team.inputValue(),"team:fulfillment");
       await team.selectOption("");
       await page.locator('.file-row[data-file="orders/api.py"]').waitFor();

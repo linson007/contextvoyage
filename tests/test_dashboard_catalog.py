@@ -88,6 +88,8 @@ service Orders {
         )
         engine.index(self.db, self.root, code=True)
         self.assertEqual(self.names(), ["/orders"])
+        self.assertEqual(catalog.browse(self.db)["available_methods"], ["GET"])
+        self.assertEqual(catalog.browse(self.db, "outbound")["available_methods"], ["POST"])
         self.assertEqual(self.names(method="POST"), [])
         self.assertEqual(self.names(tests=True), ["/orders", "/test-only"])
         self.assertEqual(self.names("outbound"), ["https://carrier.example/tasks"])

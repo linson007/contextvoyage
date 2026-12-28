@@ -97,7 +97,7 @@ LINKS = """SELECT path,src,rel,dst,line FROM edges
       AND r.role IN ('py_calls','py_receiver')"""
 
 
-def summary(db, path, *, overview=True, trace_details=False):
+def summary(db, path, *, overview=True, trace_details=False, dashboard=False):
     status = graph.provider_status(db)
     counts = dict(db.execute(f"SELECT rel,count(*) FROM ({LINKS}) GROUP BY rel")) if overview else {}
     services = rows(
@@ -113,10 +113,14 @@ def summary(db, path, *, overview=True, trace_details=False):
         if trace_details
         else ""
     )
-    traces = rows(
-        db,
-        f"""SELECT trace,environment,max(at) AS latest,count(*) records{detail}
+    traces = (
+        []
+        if dashboard and not trace_details
+        else rows(
+            db,
+            f"""SELECT trace,environment,max(at) AS latest,count(*) records{detail}
         FROM incidents WHERE trace IS NOT NULL GROUP BY trace,environment ORDER BY latest DESC LIMIT 101""",
+        )
     )
     return dict(
         status=status,
@@ -129,7 +133,7 @@ def summary(db, path, *, overview=True, trace_details=False):
         folders=services,
         traces=traces,
         coverage=graph.COVERAGE,
-        mcp=onboarding.server(path),
+        mcp=None if dashboard else onboarding.server(path),
         suggestions=onboarding.suggestions(db) if overview else [],
     )
 
@@ -757,12 +761,16 @@ class Workspace:
                 return result
             if action == "summary":
                 overview = args.get("overview", True) or args.get("details", False)
+                dashboard = bool(args.get("dashboard"))
+                cache_key = "dashboard_summary" if dashboard else "summary"
                 if overview or args.get("traces"):
-                    base = summary(db, path, overview=overview, trace_details=args.get("traces"))
+                    base = summary(
+                        db, path, overview=overview, trace_details=args.get("traces"), dashboard=dashboard
+                    )
                 else:
-                    if "summary" not in cache:
-                        cache["summary"] = summary(db, path, overview=False)
-                    base = cache["summary"]
+                    if cache_key not in cache:
+                        cache[cache_key] = summary(db, path, overview=False, dashboard=dashboard)
+                    base = cache[cache_key]
                 result = dict(
                     base,
                     version=__version__,
@@ -797,6 +805,15 @@ class Workspace:
                     result["workspace_team"] = selection.get("team_name", Path(self.repos[key]).name)
                 elif key == "demo":
                     result["workspace_team"] = "Commerce"
+                if dashboard:
+                    if not args.get("files") and not args.get("overview"):
+                        result.pop("folders")
+                    if not args.get("traces"):
+                        result.pop("traces")
+                    if args.get("tools"):
+                        result["mcp"] = onboarding.server(path)
+                    else:
+                        result.pop("mcp")
                 if args.get("overview") and key in self.repos:
                     changes = dashboard_views.local_changes(db, Path(self.repos[key]))
                     paths = [
@@ -820,7 +837,9 @@ class Workspace:
                             FROM provider_links GROUP BY provider,artifact,revision,peer_revision ORDER BY provider,links DESC LIMIT 100""",
                         )
                 if args.get("search") and result["status"]["native"]["source_search"]:
-                    result["search"] = dashboard_search.options(db)
+                    team = args.get("team", "")
+                    selected = team if any(t == team for t, _ in result.get("team_options", [])) else ""
+                    result["search"] = dashboard_search.options(db, selected)
                 if (
                     args.get("search")
                     and worker_graph

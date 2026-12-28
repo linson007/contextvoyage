@@ -928,6 +928,7 @@ async function checkEnterprise(page, base) {
     assert.equal(await team.inputValue(),"team:shop/shipping");
     assert.equal(await frame.locator('.file-row[data-file^="orders/"]').count(),0);
     await fits();
+    await require("./check-enterprise-filters.cjs")(frame,true,page);
     await page.goto(base + "enterprise-dashboard.html?view=review");
     await click("#onlyPending");
     assert.equal(await frame.locator('[data-pending]:visible').count(), 2);

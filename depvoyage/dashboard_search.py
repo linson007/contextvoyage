@@ -125,14 +125,15 @@ def snippet(index, group, offsets, lines):
     return {"line": index + 1, "count": count, "lines": rows, "clipped": clipped}
 
 
-def options(db):
+def options(db, team=""):
     import importlib.util
 
-    files = list(dashboard_browse.records(db, Catalog(db)))
+    files = list(dashboard_browse.records(db, Catalog(db), team))
     scopes = dashboard_catalog.Scopes(db)
+    available = {scopes.for_path(f["path"]) for f in files}
     return dict(
         dashboard_browse.facets(files),
-        scopes=sorted(scopes.labels.items()),
+        scopes=sorted((k, v) for k, v in scopes.labels.items() if k in available),
         label=scopes.label,
         regex=importlib.util.find_spec("re2") is not None,
     )

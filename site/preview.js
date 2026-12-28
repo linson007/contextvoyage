@@ -107,9 +107,15 @@ window.commercePreview = (() => {
         const scenario = args.rename_topic ? "rename" : args.remove ? "remove" : "none";
         return data.tickets[scenario];
       }
-      case "summary": return {...data.summary, enterprise, directory:enterprise, governance: enterprise,
+      case "summary": {
+        const files = data.team_views[args.team]?.browse.files;
+        const search = args.search && files ? {...data.summary.search,
+          ...Object.fromEntries(["folders","services","languages","owners","roles"].map(k=>[k,files[k]])),
+          scopes:data.summary.search.scopes.filter(([root])=>files.items.some(f=>f.path.startsWith(root+"/")))} : data.summary.search;
+        return {...data.summary, search, enterprise, directory:enterprise, governance: enterprise,
         workspace_team: enterprise ? null : data.summary.workspace_team,
         team_options: enterprise ? data.directory.teams.map(t=>["team:"+t.id,t.name]) : []};
+      }
       case "organization":
         if (!enterprise || args.method !== "directory") throw Error("The Commerce sample is read-only.");
         return data.directory;
@@ -156,7 +162,8 @@ window.commercePreview = (() => {
         const {sections, methods, scopes, scope_label, page_size, citations} = enterprise ? data.organization_catalog : data.api;
         const tokens = (args.query || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
         const items = [], f=args.filters || {};
-        const evidenceRows=sections[kind].flatMap(item=>item.evidence);
+        const available = sections[kind].filter(item=>item.evidence.some(e=>!f.team || e.teams.includes(f.team)));
+        const evidenceRows=available.flatMap(item=>item.evidence).filter(e=>!f.team || e.teams.includes(f.team));
         const unique=k=>[...new Set(evidenceRows.flatMap(e=>e[k]))].sort();
         const facets={services:unique("service"),owners:unique("owners"),languages:unique("language"),roles:unique("role")};
         for (const item of sections[kind]) {
@@ -168,7 +175,7 @@ window.commercePreview = (() => {
             tokens.every(t => `${item.method} ${item.name} ${e.search}`.toLowerCase().includes(t)));
           if (evidence.length) items.push({...item, total: evidence.length, evidence: evidence.slice(0, citations)});
         }
-        return {methods, scopes, scope_label, facets, items: items.slice(offset, offset + page_size),
+        return {methods,available_methods:available.map(item=>item.method), scopes, scope_label, facets, items: items.slice(offset, offset + page_size),
           total: items.length, next_offset: offset + page_size < items.length ? offset + page_size : null};
       }
       case "expand_node": return data.nodes[args.node];
@@ -185,6 +192,8 @@ window.commercePreview = (() => {
       case "services": {
         const services = (data.team_views[args.team]?.services || data.services).filter(s => matches(s.service + " " + s.root));
         const items = services.filter(s=>!args.status || s.unowned);
+        items.sort((a,b)=>(args.sort==="risk" ? b.errors+b.unowned-a.errors-a.unowned : 0) ||
+          a.service.localeCompare(b.service) || a.root.localeCompare(b.root));
         return {items,total:items.length};
       }
       case "service_map": return data.maps[args.root];
@@ -333,5 +342,5 @@ window.commercePreview = (() => {
   document.querySelector("aside .bottom").textContent = "Synthetic Commerce data · Read-only";
   document.querySelector("aside label").remove();
   document.querySelector("#project").hidden = true;
-  return {pages, run, prepare, initial, narrow, scenarios:enterprise ? null : data.scenarios};
+  return {host, pages, run, prepare, initial, narrow, scenarios:enterprise ? null : data.scenarios};
 })();

@@ -349,6 +349,25 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.getByRole("heading", {name:"Organization", exact:true}).waitFor();
     await page.getByText("Release readiness · Policy 1").waitFor();
     assert.equal(await page.locator("progress").getAttribute("max"), "4");
+    await require("./check-enterprise-filters.cjs")(page,false);
+    // Unavailable sources must not masquerade as zero results or hide other panels.
+    const unavailable = request => ["freshness","inventory"].includes(request.request().postDataJSON().action)
+      ? request.fulfill({status:503,json:{error:"Offline"}}) : request.continue();
+    await page.route("**/api",unavailable);
+    try {
+      await route("home");
+      await page.getByText(/Publication status unavailable/).waitFor();
+      assert.equal(await page.locator(".tile[data-subset=issues]").count(),0);
+      await page.locator(".tile[data-subset=pending]").waitFor();
+      await click("[data-find]");
+      await page.fill("#finder input","shipping");
+      await click("#finder button");
+      await page.locator("#found").getByText(/Unavailable sources · Packages/).waitFor();
+      await page.locator('#found [data-file="shipping/listener.py"]').first().waitFor();
+      await click("#close");
+    } finally {
+      await page.unroute("**/api",unavailable);
+    }
     await route("repos");
     const currentGraph = page.locator(".current-workspace");
     await currentGraph.getByRole("heading",{name:"Shared graph",exact:true}).waitFor();

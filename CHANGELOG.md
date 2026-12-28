@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.41 · Follow Enterprise dashboard counts to matching records · 29 December 2026
+
+- Open [Organization](GUIDE.md#explore-the-dashboards) counts to see the matching repositories or release evidence. Switching teams clears filters from the previous team. Back and Forward restore recent section selections in the same tab.
+- Distinguish missing inventory, unavailable services and empty results. Search still shows matches when one source fails. The mobile menu groups pages by task.
+- Reuse the most recent team inventory within a private read snapshot and request trace details and agent settings only where needed. Restart the dashboard after upgrading. Existing indexes and permissions are unchanged.
+
 ## v1.1.40 · Trace Spring injection from Java calls · 28 December 2026
 
 - Inspect [Spring bean choices](architecture/SPRING.md) in the dashboard, CLI and MCP. Follow the injection and provider citations, check the reason for a match and see when a factory makes a runtime choice. The existing call graph retains other possible implementations.
