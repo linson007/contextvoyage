@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.16 · Load the full setup page on macOS · 28 December 2026
+
+- Fixed an intermittent startup problem when Chrome requested several scripts together. Both [browser setup](README.md#install-it-yourself) and the [private dashboard](README.md#open-the-local-dashboard) now accept the initial burst of connections.
+- Restart `depvoyage init` or `depvoyage web` after upgrading. Saved workspaces and organizations need no changes. Dependencies, permissions, the gateway and MCP are unchanged.
+
 ## v1.1.15 · Set up Teams and Enterprise in the browser · 28 December 2026
 
 - Run [`depvoyage init`](README.md#install-it-yourself) to choose a local workspace or an organization in the browser. Interactive setup falls back to the terminal over SSH or if the browser fails to launch. Use `--terminal` for the text menu. Unattended Teams setup is unchanged.

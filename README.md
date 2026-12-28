@@ -57,6 +57,8 @@ depvoyage init
 
 Keep the link private. Press **Ctrl+C** in the terminal to stop the dashboard. Rerun `depvoyage init` to choose again or `depvoyage web` to reopen Teams. [Upgrade](#upgrade-depvoyage) to v1.1.15 or later for browser setup.
 
+If the page stays on **Preparing your workspace…** on macOS, reopen the private link printed by the running command. Upgrade to v1.1.16 or later and restart setup to fix intermittent loading failures.
+
 Over SSH or if the browser cannot launch, interactive setup falls back to the terminal. Use `depvoyage init --web` to request the browser session explicitly, even with redirected input. With `--yes`, noninteractive input or workspace options such as `--client` and `--only`, plain initialization continues directly with Teams. Use `--teams` for the terminal folder and assistant pickers or `--enterprise` for the terminal organization menu.
 
 If the command is missing, run `uv tool update-shell` and open a new shell. For a local build, [install from this checkout](#install-from-this-checkout). Python 3.9+ with SQLite FTS5 works for the core CLI. For Java, Kotlin, Go, JavaScript, TypeScript or YAML, replace the first command with `uv tool install --python 3.13 'depvoyage[languages]'` to include the parsers.

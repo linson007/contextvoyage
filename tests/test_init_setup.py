@@ -2,10 +2,11 @@
 
 import io
 import os
+import socket
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -41,6 +42,14 @@ class InitSetup(unittest.TestCase):
             self.assertEqual(prompt.call_count, len(answers))
         return out.getvalue()
 
+    def test_browser_can_queue_all_dashboard_assets_before_accept(self):
+        # Model a cold load while the server is busy finishing the HTML response.
+        html = (web.HERE / "web.html").read_text()
+        assets = html.count("<script defer src=") + html.count('<link rel="stylesheet"')
+        with web.DashboardServer(("127.0.0.1", 0), web.Handler) as server, ExitStack() as pending:
+            for _ in range(assets):
+                pending.enter_context(socket.create_connection(server.server_address, timeout=2))
+
     def test_browser_is_default_and_terminal_fallback_has_no_side_effects(self):
         argv = ["depvoyage", "init", "--home", str(self.home)]
         with (
@@ -50,7 +59,7 @@ class InitSetup(unittest.TestCase):
             redirect_stdout(io.StringIO()) as output,
             patch.object(output, "isatty", return_value=True),
             patch.dict(os.environ, {"SSH_CONNECTION": "", "SSH_TTY": ""}),
-            patch.object(web_setup, "ThreadingHTTPServer") as server,
+            patch.object(web, "DashboardServer") as server,
             patch.object(web.webbrowser, "open", return_value=True) as launch,
             patch.object(folders, "pick_one", return_value=None) as terminal,
         ):
@@ -61,7 +70,7 @@ class InitSetup(unittest.TestCase):
             launch.return_value = False
             engine.main()
             terminal.assert_called_once()
-            with patch.object(web_setup, "ThreadingHTTPServer", side_effect=OSError("unavailable")):
+            with patch.object(web, "DashboardServer", side_effect=OSError("unavailable")):
                 engine.main()
             with patch.dict(os.environ, {"SSH_CONNECTION": "remote"}):
                 engine.main()

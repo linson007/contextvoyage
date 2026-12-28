@@ -4,7 +4,6 @@ import os
 import sys
 import threading
 from contextlib import closing
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from depvoyage import dashboard_browse, folders, onboarding, org_providers, org_worker, organization, web
@@ -15,7 +14,7 @@ def start(args):
     if not args.web and (os.environ.get("SSH_CONNECTION") or os.environ.get("SSH_TTY")):
         return False
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", 0), web.Handler)
+        server = web.DashboardServer(("127.0.0.1", 0), web.Handler)
     except OSError:
         if args.web:
             raise

@@ -831,6 +831,12 @@ class Workspace:
             return result
 
 
+class DashboardServer(ThreadingHTTPServer):
+    # Chrome can request the dashboard scripts and stylesheet in one burst.
+    # Five pending connections (the default on older Python) can drop a script on macOS.
+    request_queue_size = max(32, ThreadingHTTPServer.request_queue_size)
+
+
 class Handler(BaseHTTPRequestHandler):
     timeout = 10
 
@@ -944,7 +950,7 @@ def start(args, key=None):
                 raise SystemExit("Expected a synchronized hub graph or published replica.")
         key = "shared"
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+        server = DashboardServer(("127.0.0.1", args.port), Handler)
     except OSError as exc:
         raise SystemExit(f"{exc}. Try --port 0 for a free port.")
     with server, closing(dashboard_browse.Reader()) as reader:
