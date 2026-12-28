@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.17 · Align repository selection checkboxes · 28 December 2026
+
+- [Git integrations](architecture/ORGANIZATION.md#start-with-existing-git-checkouts) shows a left-aligned checkbox beside each discovered repository on desktop and mobile.
+
 ## v1.1.16 · Load the full setup page on macOS · 28 December 2026
 
 - Fixed an intermittent startup problem when Chrome requested several scripts together. Both [browser setup](README.md#install-it-yourself) and the [private dashboard](README.md#open-the-local-dashboard) now accept the initial burst of connections.

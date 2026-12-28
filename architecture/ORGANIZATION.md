@@ -100,7 +100,7 @@ umask 077
 depvoyage web --organization org.sqlite --checkout-root ~/shop --worker-seconds 15
 ```
 
-Create the organization and add teams. Choose **Repositories**, select the `local` provider, then **Discover repositories**. Review the list and import only the checkouts you want, grouped by primary team. Check **Indexing** before tracing links. Git reads committed HEAD from each selected checkout. The worker creates a private clone. Local edits and the original Teams selection stay separate. Only immediate Git checkouts with supported repository names are listed. Symlinked folders are skipped.
+Create the organization and add teams. Open **Repositories → Git integrations**, select the `local` provider and choose **Discover repositories**. Use the checkbox beside each checkout you want, choose its primary team and select **Import selected repositories**. Check **Indexing** before tracing links. Git reads committed HEAD from each selected checkout. The worker creates a private clone. Local edits and the original Teams selection stay separate. Only immediate Git checkouts with supported repository names are listed. Symlinked folders are skipped.
 
 The explicit `--checkout-root` limits this provider to the chosen parent. Use the same trusted, stable directory on each run. Do not substitute a different folder with matching names. To run the coordinator separately, omit `--worker-seconds` and use `depvoyage org --state org.sqlite --checkout-root ~/shop worker --watch 15`. Newly discovered checkouts require review before registration.
 

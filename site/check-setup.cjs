@@ -85,7 +85,26 @@ async function check(browser) {
       await page.getByText("Order desk",{exact:true}).waitFor();
       await action("team-filter","orders");
       assert.equal(await page.inputValue("[data-task=repositories] [name=primary]"),"orders");
+      await page.selectOption("[data-task=discover] [name=provider]","local");
       await submit("discover");
+      const choices=page.locator(".dir-import input[name=picked]");
+      await choices.first().waitFor();
+      assert.equal(await choices.count(),3);
+      for (const width of [1280,390,320]) {
+        await page.setViewportSize({width,height:860});
+        const boxes=await choices.evaluateAll(inputs=>inputs.map(input=>{
+          const box=input.getBoundingClientRect();
+          return {offset:box.left-input.parentElement.getBoundingClientRect().left,width:box.width};
+        }));
+        for (const box of boxes) {
+          assert.deepEqual(box,{offset:0,width:16},`Repository checkbox at ${width}px`);
+        }
+        assert(await page.locator(".dir-import").evaluate(list=>list.scrollWidth<=list.clientWidth));
+        if (process.env.SETUP_SHOTS) {
+          await page.locator(".dir-import").screenshot({path:path.join(os.tmpdir(),"dv-local-git-"+width+".png")});
+        }
+      }
+      await page.setViewportSize({width:1280,height:860});
       await page.check('[name=picked][value="0"]');
       assert.equal(await page.inputValue("[data-task=import] [name=primary]"),"orders");
       await submit("import");

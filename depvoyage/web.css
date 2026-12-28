@@ -1009,7 +1009,7 @@ nav button { margin: 2px 0; padding-block: 8px; }
 .dir-ui textarea { resize:vertical; font:13px/1.6 ui-monospace,monospace; padding:10px 12px; border:1px solid #dce1ec; border-radius:8px; color:inherit; }
 .dir-ui :is(button,input,select,textarea):focus-visible { outline:2px solid #4430cd; outline-offset:2px; }
 .dir-ui .dir-check, .dir-check { display:flex; align-items:center; gap:9px; margin:12px 0; font-size:14px; cursor:pointer; overflow-wrap:anywhere; }
-.dir-check input[type=checkbox] { accent-color:var(--accent); width:16px; height:16px; margin:0; flex-shrink:0; }
+.dir-check input[type=checkbox] { accent-color:var(--accent); flex:none; width:16px; height:16px; margin:0; padding:0; }
 .dir-import { margin:15px 0; padding:0 16px; max-height:320px; overflow:auto; border:1px solid var(--line); border-radius:10px; }
 .dir-fields, .dir-stats, .dir-stages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .dir-stats, .dir-stages { grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:14px; }
