@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.39 · Reopen the Enterprise dashboard · 31 December 2026
+
+- Plain `depvoyage web` reopens a saved [Enterprise organization](architecture/ORGANIZATION.md#reopen-the-enterprise-dashboard) under the selected dashboard home. Use a project path or `--workspace` to open Teams directly. Restart the dashboard after upgrading and continue with the existing organization and indexes.
+
 ## v1.1.38 · Plan changes from tickets · 28 December 2026
 
 - [Review a pasted ticket](GUIDE.md#plan-a-change-from-a-ticket), preview topic renames, inspect candidate Python guards and export private reports from the CLI or the new **Change Planner** dashboard page. Restart the dashboard after upgrading. The public Commerce demo offers three read-only scenarios. Existing indexes work. Guard inspection requires retained source.

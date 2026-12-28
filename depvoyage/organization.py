@@ -14,6 +14,7 @@ from typing import NamedTuple
 
 from depvoyage import analysis_health, change_evidence, gateway, hub
 
+DEFAULT_FILENAME = "organization.sqlite"
 TEAM = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
 ACTOR = re.compile(r"[0-9a-f]{64}")
 PROVIDER = re.compile(r"[a-z][a-z0-9_-]{0,39}")

@@ -106,6 +106,71 @@ class InitSetup(unittest.TestCase):
             self.assertIsNone(setup.workspace.integrations)
             worker.assert_not_called()
 
+    def test_web_reopens_configured_enterprise_from_dashboard_home(self):
+        project = self.root / "shop"
+        project.mkdir()
+        (project / "app.py").write_text("pass\n")
+        self.cli(project, "--yes", "--client", "none")
+
+        def launch(*flags):
+            argv = ["depvoyage", "web", "--no-browser", "--home", str(self.home), *map(str, flags)]
+            with (
+                patch.object(sys, "argv", argv),
+                patch.object(Path, "cwd", return_value=project),
+                patch.object(web, "DashboardServer"),
+                patch.object(web, "serve") as serve,
+                patch.object(web, "start_worker") as worker,
+            ):
+                engine.main()
+                server, key, _ = serve.call_args.args
+                worker.assert_not_called()
+                return server.workspace, key
+
+        workspace, local_key = launch()
+        self.assertIn(local_key, workspace.repos)
+        self.assertFalse(self.path.exists())
+        setup = web_setup.Setup(self.home, self.root, None)
+        setup.run("choose", args={"deployment": "enterprise"})
+        self.assertEqual(launch()[1], local_key)
+        with org.store(self.path, write=True) as db:
+            org.mutate(db, "configure", {"name": "Commerce"})
+            org.mutate(
+                db,
+                "teams",
+                {"teams": [{"id": "orders", "name": "Orders"}, {"id": "shipping", "name": "Shipping"}]},
+            )
+            org.mutate(
+                db,
+                "repositories",
+                {
+                    "repositories": [
+                        {"name": "orders", "primary": "orders"},
+                        {"name": "shipping", "primary": "shipping"},
+                    ]
+                },
+            )
+
+        workspace, key = launch()
+        self.assertEqual(key, "shared")
+        self.assertEqual(workspace.directory, self.path)
+        self.assertIn(local_key, workspace.repos)
+        summary = workspace.run("summary", key)
+        self.assertEqual(summary["organization_name"], "Commerce")
+        self.assertEqual(summary["team_options"], [("team:orders", "Orders"), ("team:shipping", "Shipping")])
+        directory = workspace.run("organization", key, args={"method": "directory"})
+        owners = {repo["name"]: repo["primary"] for repo in directory["repositories"]}
+        self.assertEqual(owners, {"orders": "orders", "shipping": "shipping"})
+
+        for flags, expected in [
+            (("--workspace", "shop"), local_key),
+            ((project,), local_key),
+            (("--graph", setup.workspace.shared), "shared"),
+        ]:
+            with self.subTest(flags=flags):
+                workspace, key = launch(*flags)
+                self.assertEqual(key, expected)
+                self.assertIsNone(workspace.directory)
+
     def test_picker_cancel_and_teams_defaults(self):
         output = self.cli(answers=["bad", "q"])
         self.assertIn("Teams", output)

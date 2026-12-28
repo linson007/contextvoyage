@@ -623,7 +623,11 @@ def register(actions):
 def organization_options(parser):
     from depvoyage import org_providers
 
-    parser.add_argument("--organization", type=Path, help="Create or open a private Enterprise directory")
+    parser.add_argument(
+        "--organization",
+        type=Path,
+        help="Create or open a private Enterprise directory. Plain web reopens a saved organization under --home.",
+    )
     org_providers.options(parser)
     parser.add_argument("--worker-seconds", type=int, help="Run the Git worker at this polling interval")
     parser.add_argument(

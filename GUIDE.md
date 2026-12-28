@@ -31,7 +31,7 @@ depvoyage init
 
 Choose **Set up Teams**. Review the path, [choose what to index](#choose-what-to-index) and confirm. To configure a new Codex entry for this workflow, run `depvoyage connect codex --review-tools` from the workspace root. See [connect a coding agent](#connect-a-coding-agent) for other clients and browser setup.
 
-Keep the link private. Press **Ctrl+C** in the terminal to stop the dashboard. Rerun `depvoyage init` to choose again or `depvoyage web` to reopen Teams. [Upgrade](#upgrade-depvoyage) to v1.1.15 or later for browser setup.
+Keep the link private. Press **Ctrl+C** in the terminal to stop the dashboard. Rerun `depvoyage init` to choose again. To reopen this Teams workspace, run `depvoyage web --workspace "$PWD"` from its root. [Upgrade](#upgrade-depvoyage) to v1.1.15 or later for browser setup.
 
 If the page stays on **Preparing your workspace…** on macOS, reopen the private link printed by the running command. Upgrade to v1.1.16 or later and restart setup to fix intermittent loading failures.
 
@@ -51,7 +51,7 @@ depvoyage doctor
 depvoyage team-review --workspace "$PWD" orders/api.py
 ```
 
-Verify the `order.cancelled` subscription at `shipping/listener.py:1` and the reviewer `team:shop/shipping`. **One linked service** describes these two selected repositories. Open `depvoyage web` and use **Team workspace → Add repositories** to include Warehouse. Or run these commands from the same folder.
+Verify the `order.cancelled` subscription at `shipping/listener.py:1` and the reviewer `team:shop/shipping`. **One linked service** describes these two selected repositories. Open `depvoyage web --workspace "$PWD"` and use **Team workspace → Add repositories** to include Warehouse. Or run these commands from the same folder.
 
 ```sh
 depvoyage init --only orders --only shipping --only warehouse --yes --client none
@@ -210,6 +210,8 @@ Use a unique folder name, an absolute root path or the ID from the list. If two 
 
 The selector also works with `init` for existing workspaces, `worktrees select`, `compare`, all graph reads and `serve`. To create a workspace, use `depvoyage init /path/to/project`. Standalone `index` writes its own database. `upgrade` and `update` apply to the installed tool.
 
+Plain `depvoyage web` opens Enterprise when the dashboard directory contains a configured organization. Pass a project path or `--workspace` to open Teams directly. [Reopen an Enterprise dashboard with its original indexing settings](architecture/ORGANIZATION.md#reopen-the-enterprise-dashboard).
+
 ## Manage repositories and delete a workspace
 
 Open `depvoyage web --workspace shop`. Choose **Manage workspaces** at the top of the private dashboard or **Manage → Workspaces** in the sidebar. The current workspace comes first. You can also edit it in **Team workspace**. Check the full path when names repeat.
@@ -293,7 +295,7 @@ For an [Enterprise pilot with local Git checkouts](architecture/ORGANIZATION.md#
 
 Try **Publisher removed** and **Publisher parse error** in the [Commerce team review](https://linson007.github.io/depvoyage/dashboard.html?view=review). Both show two previous consumers. Only the removal shows zero current consumers. In **Payload key renamed**, both subscribers remain linked. Open the Shipping citation to see why changing `order_id` to `id` needs a subscriber test. If parsing failed, repair the file and repeat the comparison. A count prefixed with **at least** includes only callers with evidence. **Policy not checked** means you still need to supply a business requirement to assess partner rules.
 
-**Try it in the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=files).** To run it locally, start `depvoyage web`. In either demo, open **Files** and search for `api.py`. Select `orders/api.py`. The report identifies two other services and two teams. Follow the citation to `warehouse/release.py` and inspect the suggested test in `orders/tests/test_cancel.py`. This demo uses different files from the [four-language example](#follow-a-change-across-four-languages).
+**Try it in the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=files).** To run it locally, start `depvoyage web` and choose **Commerce demo** in the Workspace picker. In either demo, open **Files** and search for `api.py`. Select `orders/api.py`. The report identifies two other services and two teams. Follow the citation to `warehouse/release.py` and inspect the suggested test in `orders/tests/test_cancel.py`. This demo uses different files from the [four-language example](#follow-a-change-across-four-languages).
 
 Open **Files** or select an indexed folder on Overview. Filter by path, folder or diagnostic status. Select a file to see [its impact and source preview](architecture/file-review.png), then follow a citation to its caller. When source was retained, use **Earlier lines** and **Later lines** to read 24 lines at a time. The highlighted line marks the start of the excerpt. Long files with more than 12 declarations have a shortcut to search **Symbols** within that file. Recent commits appear only when the snapshot has recorded history. Copy the CLI command or MCP call parameters to repeat the impact query. The CLI command contains local paths and requires the same machine and index.
 
@@ -459,7 +461,7 @@ After [installing DepVoyage](#install-it-yourself), run this command from your p
 depvoyage web
 ```
 
-The browser opens a private loopback link. Keep the terminal running. If the browser stays closed, use the printed link. Use `--port 0` to choose a free port or `--no-browser` to skip automatic launch. Press Ctrl+C to stop.
+The browser opens a private loopback link. If the dashboard has a saved Enterprise organization, it opens that organization first. Select **Commerce demo** in the Workspace picker for the walkthrough below. Keep the terminal running. If the browser stays closed, use the printed link. Use `--port 0` to choose a free port or `--no-browser` to skip automatic launch. Press Ctrl+C to stop.
 
 1. In **Commerce demo**, select **Try impact analysis**. Leave **Describe a change** selected and choose **Analyze proposal**. In **External systems**, open the warehouse policy citation and check the carrier call that still needs confirmation. Try the `paid` condition alone to see which policies apply. If you already know the files you plan to edit, choose **Check changed files** and run the file analysis instead.
 2. Open **Incidents** and choose **Inspect trace** on the staging sample. Read the likely warehouse timeout, then find the HTTP 504 and the linked timeout log under **Recorded evidence**. Under **Possible callers in source**, check the HTTP verb and **Caller unverified** status. Open `warehouse/release.py` to verify the call. The page investigates [imported request telemetry](architecture/INVESTIGATION.md#investigate-a-trace-in-the-dashboard).
@@ -505,7 +507,7 @@ python -m pip install 'depvoyage[regex]'
 depvoyage web
 ```
 
-Try `^async def cancel_.*` in the Commerce workspace. Patterns use RE2, with line anchors and support for matching across lines, for example `cancel_order.*:\n    await`. RE2 omits Java-style lookaround and backreferences. Use literal mode for **Whole words**. The browser demo provides Text and Ranked keywords.
+Select **Commerce demo** and try `^async def cancel_.*`. Patterns use RE2, with line anchors and support for matching across lines, for example `cancel_order.*:\n    await`. RE2 omits Java-style lookaround and backreferences. Use literal mode for **Whole words**. The browser demo provides Text and Ranked keywords.
 
 Find in files searches the retained snapshot. Refresh the workspace after editing files. Existing source-enabled indexes work after restarting the dashboard. For an external index without retained source, [enable source retention](architecture/CONTEXT.md#locate-code-and-request-small-slices) where authorized. Search covers retained comments and strings as text and cannot filter by syntax context. IDE state such as open editors, structural search and replace-in-files are outside the dashboard workflow.
 

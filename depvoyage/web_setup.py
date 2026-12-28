@@ -35,7 +35,7 @@ class Setup:
         self.home = home.expanduser().resolve()
         self.root = root
         self.parent = (root or Path.cwd()).expanduser().resolve()
-        self.directory = self.home / "organization.sqlite"
+        self.directory = self.home / organization.DEFAULT_FILENAME
         self.reader = reader
         self.lock = threading.Lock()
         self.stop = threading.Event()

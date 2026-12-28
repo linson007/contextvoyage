@@ -985,10 +985,22 @@ def main():
     start(args, key)
 
 
+def saved_organization(home):
+    path = home.resolve() / organization.DEFAULT_FILENAME
+    try:
+        with organization.store(path) as db:
+            if organization.settings(db)[1]:
+                return path
+    except FileNotFoundError:
+        pass
+    return None
+
+
 def start(args, key=None):
     shared = getattr(args, "graph", None)
     review_state = getattr(args, "review_state", None)
     directory = getattr(args, "organization", None)
+    root = getattr(args, "root", None)
     integrations = getattr(args, "integrations", None)
     if getattr(args, "checkout_root", None):
         integrations = org_providers.CheckoutRoot(args.checkout_root.expanduser().resolve(strict=True))
@@ -998,7 +1010,7 @@ def start(args, key=None):
     if getattr(args, "allow_local", False) and poll is None:
         raise SystemExit("Use --allow-local only with --worker-seconds.")
     if directory:
-        if args.workspace is not None or getattr(args, "root", None):
+        if args.workspace is not None or root:
             raise SystemExit("Choose either an organization or a workspace.")
         providers = org_providers.configuration(integrations) if integrations else None
         if poll is not None and (
@@ -1009,11 +1021,14 @@ def start(args, key=None):
             )
         with organization.store(directory, create=not directory.exists(), write=True):
             pass
+    elif not (shared or review_state or root) and args.workspace is None:
+        directory = saved_organization(args.home)
+    if directory:
         shared = shared or org_worker.local_graph(directory)
     if review_state and not shared:
         raise SystemExit("Use --review-state with --graph.")
     if shared:
-        if args.workspace is not None or getattr(args, "root", None):
+        if args.workspace is not None or root:
             raise SystemExit("Choose either --graph or a workspace.")
         shared = shared.resolve(strict=True)
         with closing(sqlite3.connect(shared.as_uri() + "?mode=ro", uri=True)) as db:

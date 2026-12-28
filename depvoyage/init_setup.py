@@ -117,7 +117,7 @@ def enterprise(args, interactive):
             "Unattended setup only creates an organization. Use org import to register repositories."
         )
 
-    path = (args.organization or args.home / "organization.sqlite").expanduser().absolute()
+    path = (args.organization or args.home / org.DEFAULT_FILENAME).expanduser().absolute()
     print(f"Enterprise directory · {path}")
     exists = path.exists()
     if exists and not interactive:

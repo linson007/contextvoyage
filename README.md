@@ -28,7 +28,7 @@ depvoyage review --explain
 
 Check for skipped files and parse errors before interpreting an empty result. Open a cited caller, confirm its owner and run the suggested tests. To review only what you staged against HEAD, use `depvoyage review --staged --explain`.
 
-Reviews leave the saved index intact. Run `depvoyage refresh` after editing to update it, then `depvoyage web` to explore the dashboard.
+Reviews leave the saved index intact. Run `depvoyage refresh` after editing to update it, then `depvoyage web --workspace "$PWD"` from the workspace root to explore the dashboard.
 
 ## Review two repositories
 
@@ -46,7 +46,7 @@ Look for the `order.cancelled` subscriber at `shipping/listener.py:1` and its ow
 
 ## Plan a change before editing
 
-Open **Change Planner** in `depvoyage web` or [try the Commerce scenario](https://linson007.github.io/depvoyage/dashboard.html?view=planner). [Analyze a ticket in the CLI](GUIDE.md#plan-a-change-from-a-ticket) with `depvoyage ticket --workspace "$PWD" "Cancel an order"`. Confirm suggested files with `--path` and save a private Markdown, HTML or JSON report. With retained source, `--rules` flags simple Python comparisons followed by a raise or a call. Verify these candidates by hand. Dynamic conditions and indirect effects can be missed.
+Open **Change Planner** in your Teams dashboard or [try the Commerce scenario](https://linson007.github.io/depvoyage/dashboard.html?view=planner). [Analyze a ticket in the CLI](GUIDE.md#plan-a-change-from-a-ticket) with `depvoyage ticket --workspace "$PWD" "Cancel an order"`. Confirm suggested files with `--path` and save a private Markdown, HTML or JSON report. With retained source, `--rules` flags simple Python comparisons followed by a raise or a call. Verify these candidates by hand. Dynamic conditions and indirect effects can be missed.
 
 ## Connect a coding agent
 

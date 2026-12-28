@@ -19,7 +19,7 @@ depvoyage init ~/shop
 3. In **Teams**, create each team with a stable ID such as `shop/orders` and a display name such as Orders. Use **Edit team** to update its details or **Remove team** to delete an unassigned team.
 4. Choose **View repositories** for a team. Its ID is preselected as the primary team for new entries. Use **Discover repositories**, check the projects and choose **Import selected repositories** for local Git. For signed CI, register each repository by name. Configure publication separately.
 5. Use **Edit repository** to change the primary team or add contributors. Use **Remove from team** to drop that assignment. To remove a registration for everyone, review the [deletion effects](#remove-ownership-or-delete-a-registration) first.
-6. Check **Indexing** for progress. With local discovery enabled, the worker checks for jobs every five seconds and reads committed revisions. Keep the link private. Press **Ctrl+C** in the terminal to stop the dashboard and worker. Rerun the same command with the original trusted folder and re-enable indexing to resume.
+6. Check **Indexing** for progress. With local discovery enabled, the worker checks for jobs every five seconds and reads committed revisions. Keep the link private. Press **Ctrl+C** in the terminal to stop the dashboard and worker. [Reopen the dashboard or resume indexing](#reopen-the-enterprise-dashboard) later.
 7. Once the revisions are indexed, open [**Repository health**](../GUIDE.md#repository-health-and-git-activity). Expand **By service** to see counts of code files, missing owners, test files and parse errors across the organization index. Filter the review queue by service to inspect individual files.
 
 Open **Manage → Workspaces** to see the current organization’s registered and published repositories, their teams and their index status. **Manage repositories** opens the repository inventory. The **Workspace** picker switches between the organization graph and any saved local workspaces.
@@ -28,7 +28,19 @@ Use **Files**, **Dependency map** and **API & events** to explore facts from man
 
 Use **Team** in the dashboard catalogs to focus on one team’s files, services, package declarations and other evidence. Repository assignments and the most specific path override determine team scope. CODEOWNERS and registry owners remain visible as reviewer labels. Shared graphs without an organization directory use indexed owner labels. The filter is a dashboard selection. Release checks, cross-team citations and gateway access retain their existing scope.
 
-For an existing custom directory, use [`depvoyage web --organization`](#start-with-existing-git-checkouts) with its original sources. For other providers, [configure Git integrations](#configure-git-providers). For a signed deployment, [connect a synchronized graph](#connect-a-shared-graph). Browser setup grants no gateway access and leaves assistant settings alone.
+Browser setup grants no gateway access and leaves assistant settings alone. For other providers, [configure Git integrations](#configure-git-providers). For a signed deployment, [connect a synchronized graph](#connect-a-shared-graph).
+
+### Reopen the Enterprise dashboard
+
+After creating an organization with `init`, reopen it from any folder with:
+
+```sh
+depvoyage web
+```
+
+The dashboard looks for a configured `organization.sqlite` under its home directory. Pass the same `--home` if you used one during setup. For a separately named directory database, pass `--organization /path/to/org.sqlite`. To go directly to a Teams workspace, pass its path or use `depvoyage web --workspace NAME`. Existing organizations can reopen after an upgrade without running setup again.
+
+Plain `web` opens the saved directory and local graph. To run the Git worker alongside the dashboard, rerun `init` from the original trusted checkout parent and enable local Git indexing, or [start the dashboard with the original Git source and a polling interval](#start-with-existing-git-checkouts). For a synchronized deployment, keep using `web --organization org.sqlite --graph graph.sqlite`.
 
 ### Manage an organization in the terminal
 

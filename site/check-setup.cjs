@@ -12,9 +12,9 @@ async function check(browser) {
   const work=path.join(lab,"shop"), home=path.join(lab,"private");
   const state=path.join(home,"organization.sqlite");
   const inventory=()=>JSON.parse(execFileSync(python,["-m","depvoyage","org","--state",state,"show"],{cwd:root}));
-  const session=async task=>{
-    const proc=spawn(python,["-m","depvoyage","init","--web","--home",home,work],
-      {cwd:root,stdio:["ignore","pipe","inherit"]});
+  const session=async (task,{reopen=false}={})=>{
+    const args=reopen ? ["web","--no-browser","--port","0"] : ["init","--web",work];
+    const proc=spawn(python,["-m","depvoyage",...args,"--home",home],{cwd:root,stdio:["ignore","pipe","inherit"]});
     const exit=once(proc,"exit");
     const page=await browser.newPage({viewport:{width:1280,height:860}});
     const errors=[];
@@ -25,7 +25,7 @@ async function check(browser) {
       const url=data[0].toString().split("\n")[1];
       assert.equal((await fetch(new URL("/api",url),{method:"POST",body:"{}"})).status,403);
       await page.goto(url);
-      await page.locator("[data-deployment=teams]").waitFor();
+      if (!reopen) await page.locator("[data-deployment=teams]").waitFor();
       assert.equal(new URL(page.url()).hash,"");
       await task(page);
       assert.deepEqual(errors,[]);
@@ -261,6 +261,18 @@ async function check(browser) {
       await team.selectOption("");
       await page.locator('.file-row[data-file="orders/api.py"]').waitFor();
     });
+    await session(async page=>{
+      await page.locator("#project option:checked").filter({hasText:/^Commerce$/}).waitFor({state:"attached"});
+      for (const width of [1280,390]) {
+        await page.setViewportSize({width,height:860});
+        if (width===1280) await page.click('nav [data-page="repos"]');
+        else await page.selectOption("#sections","repos");
+        const current=page.locator(".current-workspace");
+        await current.getByText("Fulfillment",{exact:true}).waitFor();
+        assert.equal(await page.inputValue("#project"),"shared");
+        assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1));
+      }
+    },{reopen:true});
     console.log("Teams and Enterprise browser setup passed");
   } finally {
     fs.rmSync(lab,{recursive:true,force:true});
