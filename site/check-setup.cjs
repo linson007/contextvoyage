@@ -68,6 +68,15 @@ async function check(browser) {
       assert(!fs.existsSync(state));
       assert(fs.existsSync(path.join(home,"repos.json")));
     });
+    // Cross the dashboard's detailed summary threshold using committed local files.
+    const orders=path.join(work,"orders");
+    const modules=path.join(orders,"modules");
+    fs.mkdirSync(modules);
+    for (let i=0;i<5000;i++) fs.writeFileSync(path.join(modules,`module_${i}.py`),`VALUE = ${i}\n`);
+    fs.writeFileSync(path.join(modules,"broken.py"),"def broken(:\n");
+    const git=["-C",orders,"-c","user.name=Commerce","-c","user.email=demo@example.org","-c","commit.gpgsign=false"];
+    execFileSync("git",[...git,"add","modules"]);
+    execFileSync("git",[...git,"commit","-qm","Expand synthetic index"]);
     await session(async page=>{
       const submit=task=>page.click('[data-task="'+task+'"] [type=submit]');
       const name=task=>'[data-task="'+task+'"] [name=name]';
@@ -109,8 +118,66 @@ async function check(browser) {
       assert.equal(await page.inputValue("[data-task=import] [name=primary]"),"orders");
       await submit("import");
       await action("tab","jobs");
-      await page.locator(".dir-repo").filter({hasText:"indexed"}).waitFor({timeout:18000});
+      await page.locator(".dir-repo").filter({hasText:"indexed"}).waitFor({timeout:30000});
       assert.equal(inventory().repositories[0].primary,"orders");
+      assert.equal(await page.inputValue("#project"),"shared");
+      assert.equal(await page.locator("#project option:checked").innerText(),"Commerce");
+      for (const width of [1280,390]) {
+        await page.setViewportSize({width,height:860});
+        if (width===1280) await page.click('nav [data-page="repos"]');
+        else await page.selectOption("#sections","repos");
+        await page.getByRole("heading",{name:"Current workspace",exact:true}).waitFor();
+        const current=page.locator(".current-workspace");
+        await current.getByText("Commerce",{exact:true}).waitFor();
+        await current.getByText("orders",{exact:true}).waitFor();
+        await current.getByText("indexed",{exact:true}).waitFor();
+        assert.equal(await current.locator("[data-delete-workspace], [data-edit-repos]").count(),0);
+        assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1));
+        if (process.env.SETUP_SHOTS) {
+          await current.screenshot({path:path.join(os.tmpdir(),`dv-enterprise-workspace-${width}.png`)});
+        }
+        await current.getByRole("button",{name:"Manage repositories",exact:true}).click();
+        await page.getByRole("heading",{name:"Repository inventory",exact:true}).waitFor();
+      }
+      await page.setViewportSize({width:1280,height:860});
+      await page.click('nav [data-page="health"]');
+      const queue=page.getByRole("heading",{name:"Review queue",exact:true});
+      await queue.or(page.locator("#error").filter({hasText:/\S/})).waitFor();
+      assert.equal(await page.innerText("#error"),"");
+      const codeTotal=page.locator(".tile").filter({hasText:"Code incl. tests"}).locator("strong");
+      const codeCount=Number(await codeTotal.innerText());
+      assert(codeCount>5000);
+      await page.locator("#view summary").filter({hasText:/^By service/}).click();
+      await page.locator('[data-area="orders"]').getByText(`${codeCount} code · 0 unowned · 1 tests · 1 errors`,{exact:true}).waitFor();
+      await page.selectOption('#filter [name="status"]',"errors");
+      await page.locator("#filter").getByRole("button",{name:"Filter",exact:true}).click();
+      await page.getByText("Showing 1–1 of 1",{exact:true}).waitFor();
+      await page.locator('[data-file="orders/modules/broken.py"]').waitFor();
+      assert.equal(Number(await codeTotal.innerText()),codeCount);
+      await page.setViewportSize({width:390,height:860});
+      for (const [section,title] of [["debt","Technical debt"],["changes","Git activity"]]) {
+        await page.click(`[data-section="${section}"][aria-pressed="false"]`);
+        await page.getByRole("heading",{name:title,exact:true}).waitFor();
+        assert.equal(Number(await codeTotal.innerText()),codeCount);
+        assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1));
+      }
+      const sections = await page.locator("#sections option").evaluateAll(items=>items.map(item=>[item.value,item.textContent]));
+      for (const [id,title] of sections) {
+        await page.selectOption("#sections",id);
+        const view = page.locator("#view");
+        await view.getByRole("heading",{name:title,level:1,exact:true}).waitFor();
+        if (id==="directory" || id==="map") await view.locator(".dir-body > *").first().waitFor();
+        assert.equal(await page.innerText("#error"),"",title);
+        assert.deepEqual((await view.locator(".dir-error").allTextContents()).filter(Boolean),[],title);
+        assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1),title);
+        if (id==="symbols") {
+          await view.getByText(/no published declarations/).waitFor();
+          assert.equal(await view.getByRole("button",{name:/Browse indexed files/}).getAttribute("data-page"),"files");
+        }
+        if (id==="compare") await view.getByText(/Branch comparison reads a Git checkout in a local workspace/).waitFor();
+      }
+      await page.setViewportSize({width:1280,height:860});
+      await page.click('nav [data-page="directory"]');
       await action("tab","teams");
       await action("team-filter","orders");
       page.once("dialog",d=>d.accept());
@@ -137,10 +204,19 @@ async function check(browser) {
       await page.locator("[data-task=teams] [name=id]:not([readonly])").waitFor();
       assert.equal(inventory().counts.teams,0);
     });
+    const org=["-m","depvoyage","org","--state",state];
+    execFileSync(python,[...org,"team","fulfillment","Fulfillment"],{cwd:root});
+    execFileSync(python,[...org,"repo","shipping","--primary","fulfillment"],{cwd:root});
     await session(async page=>{
       assert.equal(await page.isChecked("#local-worker"),false);
       await page.getByRole("button",{name:"Manage Enterprise"}).click();
       await page.locator(".dir-heading").getByText("Commerce").waitFor();
+      await page.click('nav [data-page="repos"]');
+      const repositories=page.locator(".current-workspace .checkouts .row");
+      await repositories.filter({hasText:"shipping"}).getByText("missing",{exact:true}).waitFor();
+      await repositories.filter({hasText:"shipping"}).getByText("Fulfillment",{exact:true}).waitFor();
+      await repositories.filter({hasText:"orders"}).getByText(/Unregistered/).waitFor();
+      await page.locator(".current-workspace").getByText("2 repositories",{exact:true}).waitFor();
     });
     console.log("Teams and Enterprise browser setup passed");
   } finally {

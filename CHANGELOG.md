@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.18 · Fix Enterprise dashboard views · 28 December 2026
+
+- [Repository Health](README.md#repository-health-and-git-activity) opens when the selected graph contains more than 5,000 indexed files. The review queue, Technical debt and Git activity show totals and per-service counts from the same snapshot as their file lists. Restart the dashboard after upgrading. Existing indexes and Enterprise assignments need no changes.
+- [Workspaces](README.md#manage-repositories-and-delete-a-workspace) shows the current Enterprise organization and its repositories, including jobs waiting to index. The workspace picker uses the organization name, and **Manage repositories** opens the inventory.
+- [Enterprise Review](README.md#team-and-enterprise-change-reviews) keeps the release plan when you choose another file from its evidence or a plan upload fails. **Symbols** links to available evidence on shared graphs without published declarations. **Compare branches** explains how to open a local Git workspace.
+
 ## v1.1.17 · Align repository selection checkboxes · 28 December 2026
 
 - [Git integrations](architecture/ORGANIZATION.md#start-with-existing-git-checkouts) shows a left-aligned checkbox beside each discovered repository on desktop and mobile.

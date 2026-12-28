@@ -297,6 +297,12 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.getByRole("heading", {name:"Organization", exact:true}).waitFor();
     await page.getByText("Release readiness · Policy 1").waitFor();
     assert.equal(await page.locator("progress").getAttribute("max"), "4");
+    await route("repos");
+    const currentGraph = page.locator(".current-workspace");
+    await currentGraph.getByRole("heading",{name:"Shared graph",exact:true}).waitFor();
+    assert.deepEqual(await currentGraph.locator(".checkouts b").allTextContents(),["orders","partners","shipping","warehouse"]);
+    await currentGraph.getByRole("button",{name:"Publication details",exact:false}).click();
+    await page.getByRole("heading",{name:"Hub synchronization",exact:true}).waitFor();
     await page.getByRole("button", {name: "Enterprise review", exact: true}).first().click();
     await page.fill("#draft [name=paths]", "orders/api.py");
     await page.getByText("Active release · Policy 1").waitFor();
@@ -306,6 +312,10 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     const policy = {environment:"prod", max_sync_age_seconds:3600, repositories:{orders:"1".repeat(40)}};
     await page.setInputFiles("#planFile", {name:"plan.json", mimeType:"application/json",
       buffer:Buffer.from(JSON.stringify(policy))});
+    await page.waitForFunction(value=>document.querySelector('#draft [name="manifest"]').value===value,JSON.stringify(policy));
+    await page.setInputFiles("#planFile", {name:"oversized.json", mimeType:"application/json",buffer:Buffer.alloc(65537,32)});
+    await page.locator("#error").getByText(/large manifests/).waitFor();
+    assert.equal(await page.inputValue('#draft [name="manifest"]'),JSON.stringify(policy));
     await click("#draft button");
     await page.waitForSelector(".migration");
     assert.equal(await page.locator(".migration").count(), 2);
@@ -348,6 +358,11 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert(await page.evaluate(() => document.body.scrollWidth <= document.body.clientWidth + 1));
     if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/depvoyage-enterprise.png",fullPage:true});
     await page.setViewportSize({width:1350,height:890});
+    await click('#results [data-file="shipping/listener.py"]');
+    await click('[data-draft-path="shipping/listener.py"]');
+    await page.getByText("Inputs changed. The displayed review covers the previous plan.",{exact:true}).waitFor();
+    assert.equal(await page.inputValue('#draft [name="paths"]'),"shipping/listener.py");
+    assert.equal(await page.inputValue('#draft [name="manifest"]'),JSON.stringify(policy));
     await route("api");
     await page.getByLabel("Repository", {exact:true}).selectOption("@warehouse");
     await page.locator(".catalog-status").getByText("No matches", {exact:true}).waitFor();

@@ -582,13 +582,15 @@ def browse(db, links, view, filters=None, offset=0, section="", changed=(), *, c
     if "inventory" not in cache:
         inputs = Inventory.read(db, Catalog(db))
         cache["inventory"] = inputs, _inventory(inputs)
-    inputs, (files, _, options) = cache["inventory"]
+    inputs, (files, readiness, options) = cache["inventory"]
     if view == "links":
         result = connections(db, files, filters, offset, links)
     elif view == "symbols":
         result = symbols(db, files, filters, offset, links)
     elif view in ("health", "files"):
         result = file_list(db, inputs, filters, offset, section, changed, cache)
+        if section:
+            result["readiness"] = readiness
     else:
         raise ValueError("Unknown view.")
     return deepcopy(dict(result, **options))

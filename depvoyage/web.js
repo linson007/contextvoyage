@@ -115,7 +115,8 @@ const form = (id, fields, title) =>
   title +
   "</button></form>";
 function label(k) {
-  if (k==="demo" || k==="shared") return k==="demo" ? "Commerce demo" : "Shared graph";
+  if (k==="demo") return "Commerce demo";
+  if (k==="shared") return info.organization_name || "Shared graph";
   const name=info.repos[k]?.split("/").pop();
   return Object.values(info.repos).filter(p=>p.split("/").pop()===name).length>1 ? info.repos[k] : name;
 }
@@ -763,8 +764,8 @@ function reportTabs(options, selected) {
 }
 
 function healthPage(r,section,f,offset) {
-  const c = info.readiness;
-  const metrics = [["Code incl. tests",c.code],["Parse errors",info.status.native.parse_errors],
+  const c = r.readiness;
+  const metrics = [["Code incl. tests",c.code],["Parse errors",r.counts.errors || 0],
     ["Unowned code",c.unowned],["Test files",c.tests]];
   const titles = {health:"Review queue",debt:"Technical debt",changes:"Git activity"};
   const statuses = section==="changes" ? ["errors","unresolved","unowned","test_support"] :
@@ -832,6 +833,8 @@ function architecturePage(r, section, query, offset) {
 }
 
 function comparePage() {
+  if (key==="shared") return note("Branch comparison reads a Git checkout in a local workspace. Select or add that workspace to compare commits.") +
+    jump("repos","Manage workspaces");
   const options = Object.entries(info.checkouts || {}).filter(([,g]) => g.active && g.members[g.active].commit)
     .map(([id,g]) => `<option value="${esc(id)}">${esc(g.active === "." ? label(key) : g.active)} · ${esc(g.members[g.active].branch || "detached")}</option>`).join("");
   if (!options) return note("Add or reindex a local Git checkout with commits to compare revisions.") + jump("repos","Manage workspaces");
@@ -1825,7 +1828,8 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     impact: "Start with a proposal or with the files you expect to change.",
     runtime:"Review a dependency against the latest observations in a chosen environment.",
     traces: "Investigate a recorded request using imported telemetry. A trace follows a request across services and can show where it failed.",
-    repos: `Add or remove repositories, manage private indexes or delete a local workspace. DepVoyage v${esc(info.version)}.`,
+    repos: (key==="shared" ? "Review the current graph’s repositories and manage local workspaces." :
+      "Add or remove repositories, manage private indexes or delete a local workspace.") + ` DepVoyage v${esc(info.version)}.`,
     tools: "Connect local exports and coding agents.",
   };
   let body = "";
@@ -1881,12 +1885,17 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   if (id==="symbols") {
     const filters = detail ? {...f,path:detail} : f;
     const r = await api("browse",{view:id,offset,filters});
+    if (serial!==token) return;
+    const emptySymbols = key==="shared" && !r.kinds.length && !info.status.native.source_search
+      ? note("This shared graph has no published declarations. Use a local workspace or a shared graph with published source to search symbols.") +
+        jump("files","Browse indexed files") + jump("links","Explore indexed dependencies")
+      : note("No matching parsed declarations. Clear filters, check skipped extensions and parser errors in Overview, then refresh.");
     body = panel("Declarations", (detail ? "<p>In <b>"+esc(detail)+"</b></p>" : "") +
       form("filter",prompt("query","Function, class or initials",f.query,false) +
         (detail ? "" : prompt("path","Path contains",f.path,false)) +
         choices("kind","All kinds",r.kinds,f) + facets(r,f,false) +
         choices("tests","Include tests",[["exclude","Exclude tests"]],f),"Search") +
-      (symbolRows(r) || note("No matching parsed declarations. Clear filters, check skipped extensions and parser errors in Overview, then refresh.")) +
+      (symbolRows(r) || emptySymbols) +
       pager(offset,r.next_offset,25),range(r,offset)+jump("symbols","Reset"));
   }
   if (id==="architecture") {
@@ -1921,7 +1930,11 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   }
   if (id === "freshness") body = freshnessPage(await api("freshness"));
   if (serial !== token) return;
-  if (id === "repos" && !preview) body = workspaces();
+  if (id === "repos" && !preview) {
+    const shared = key!=="shared" ? null : await (info.directory ? api("organization",{method:"directory"}) : api("freshness"));
+    if (serial!==token) return;
+    body = workspaces(shared);
+  }
   if (id === "tools") body = tools();
   if (id === "search")
     body = !info.status.native.source_search
@@ -1950,8 +1963,14 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     await DirectoryUI.mount($("#directory-panel"), {
       preview: Boolean(preview), team:!info.directory, enterprise:info.enterprise,
       operator: !preview && info.directory,
-      tab:id==="map"?"map":"overview",level:f.level || (info.enterprise?"team":"repository"),focus:f.focus,
+      tab:id==="map"?"map":f.tab || "overview",level:f.level || (info.enterprise?"team":"repository"),focus:f.focus,
       request:(method,params) => method==="dependency_map" ? api(method,params) : api("organization",{method,params}),
+      onDirectory:key==="shared" ? name=>{
+        info.organization_name = name;
+        const workspace = label(key);
+        project.querySelector('option[value="shared"]').textContent = workspace;
+        $("#crumb").textContent = workspace + "  /  " + pages[id][0];
+      } : undefined,
       cite:citation,openMap:(level,focus) => render("map",{level,focus}),
       openConnections:first=>render("connections",{first}),
       repoAction: !preview && key in info.repos && !info.checkouts?.["."] ?
@@ -2008,13 +2027,15 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     if (!file) return;
     e.target.value = "";
     const field = $("#draft [name=manifest]");
-    field.value = "";
     e.target.disabled = true;
     field.disabled = true;
     $("#draft button").disabled = true;
     try {
       if (file.size > 65536) throw Error("Use enterprise-review in the CLI for large manifests.");
-      field.value = await file.text();
+      const contents = await file.text();
+      if (token !== serial) return;
+      field.value = contents;
+      $("#error").textContent = "";
       field.dispatchEvent(new Event("input",{bubbles:true}));
     } catch (err) {
       if (token === serial) fail(err);
@@ -2197,7 +2218,7 @@ document.onclick = async (e) => {
     }
     if (d.draftPath) {
       if (/[\r\n]/.test(d.draftPath)) throw Error("Review requires one path per line.");
-      if (!$("#review-paths")) await render("review");
+      if (page !== "review") await render("review");
       if (page !== "review") return;
       dialog.close();
       const form = $("#draft"), field = form.elements.paths;
@@ -2231,7 +2252,7 @@ document.onclick = async (e) => {
       if (state && page!==d.page) {
         await render(d.page,state.filter,state.offset,state.detail);
         window.scrollTo(0,state.top);
-      } else await render(d.page);
+      } else await render(d.page,d.directoryTab ? {tab:d.directoryTab} : "");
     }
     if ("map" in d) await render("links",{service:d.map});
     if ("find" in d) openFinder();

@@ -424,7 +424,7 @@ async function checkDemo(page) {
   // The init chooser is a private launch screen outside the page registry. It needs local paths and writes.
   assert.equal(await demo.locator("[data-deployment], [data-do=remove-repository], [data-do=detach]").count(), 0);
   const localOnly = {
-    repos: "Adding or removing local checkouts and deleting private indexes require the operator's filesystem",
+    repos: "Lists the operator's active graph and saved workspaces, with private workspace and repository management links",
     tools: "Local MCP configuration and provider imports",
     compare: "Requires local Git branches",
     packages: "The Commerce sample has no package manifests",
@@ -851,6 +851,13 @@ async function checkEnterprise(page, base) {
     await click('[data-do=open-map][data-value=team]');
     await frame.locator('.dir-network [data-value="team:shop/orders"]').waitFor();
     await fits();
+    await page.goto(base + "enterprise-dashboard.html?view=health");
+    await frame.getByRole("heading", {name:"Review queue",exact:true}).waitFor();
+    await frame.locator("#view summary").filter({hasText:/^By service/}).click();
+    await frame.locator('[data-area="orders"]').getByText(/code .* tests .* errors/).waitFor();
+    await click('[data-section="debt"]');
+    await frame.getByRole("heading", {name:"Technical debt",exact:true}).waitFor();
+    await fits();
     await page.goto(base + "enterprise-dashboard.html?view=api");
     await frame.getByRole("heading", {name:"Exposed APIs", exact:true}).waitFor();
     await click('[data-catalog-section="topics"]');
@@ -867,6 +874,10 @@ async function checkEnterprise(page, base) {
     assert.match(await frame.locator("[data-issue=true]").innerText(), /Indexed · aaa/);
     assert.equal(await frame.locator('input[type=file], #saveNotes, #saveReview, .migration').count(), 0);
     await fits();
+    await click('#results [data-file="shipping/listener.py"]');
+    await click('[data-draft-path="shipping/listener.py"]');
+    await frame.getByRole("heading",{name:"Review evidence",exact:true}).waitFor();
+    assert.equal(await frame.locator('#draft [name="paths"]').inputValue(),"shipping/listener.py");
     await page.click('.demo-bar a[href="review-portal.html"]');
     await frame.locator("#screen > input").fill("blocked");
     assert.equal(await frame.locator("#screen section").count(), 1);

@@ -53,11 +53,30 @@ function savedWorkspace(id) {
       <button data-remove="${esc(id)}">Remove from list only</button></details></div>`;
 }
 
-function workspaces() {
-  const active = key in info.repos;
+function sharedWorkspace(data) {
+  const teams = new Map((data.teams || []).map(t=>[t.id,t.name]));
+  const repositories = data.repositories.map(repo=>{
+    const owner = teams.get(repo.primary) || repo.primary;
+    const job = repo.job?.phase;
+    const state = repo.status === "indexed" ? "good" : repo.status === "missing" ? "" : "warn";
+    return `<div class="list row"><div><b>${esc(repo.name)}</b>
+      ${info.directory ? `<small>${esc(owner || "Unassigned")}${repo.registered ? "" : " · Unregistered"}</small>` : ""}</div>
+      <div>${badge(repo.status,state)} ${job && job!==repo.status && job!=="indexed" ? badge(job) : ""}</div></div>`;
+  }).join("");
+  const action = info.directory
+    ? `<button class="primary" data-page="directory" data-directory-tab="repositories">${data.settings ? "Manage repositories" : "Set up Enterprise"}</button>`
+    : jump("freshness","Publication details");
+  const total = data.repositories.length;
+  return `<div class="list"><div class="row"><h3>${esc(label(key))}</h3>${action}</div>
+    ${total ? `<details open><summary>${total} ${total===1 ? "repository" : "repositories"}</summary>
+      <div class="checkouts">${repositories}</div></details>` : "<p>No repositories in this graph yet.</p>"}</div>`;
+}
+
+function workspaces(shared) {
+  const current = shared ? sharedWorkspace(shared) : key in info.repos ? savedWorkspace(key) : "";
   const others = Object.keys(info.repos).filter(id=>id!==key);
   return (
-    (active ? panel("Current workspace", `<div class="current-workspace">${savedWorkspace(key)}</div>`) : "") +
+    (current ? panel("Current workspace", `<div class="current-workspace">${current}</div>`) : "") +
     panel(
       "Add a local workspace",
       "<p>Choose a trusted project folder or a parent of several checkouts. Each workspace stores its own private, searchable index.</p>" +
@@ -66,7 +85,7 @@ function workspaces() {
           '<select name="scope" aria-label="Index scope"><option value="saved">Saved scope or all supported files</option><option value="git">Git checkouts only</option><option value="pick">Choose repositories</option></select>', "Add & index") +
         '<div id="pick-checkouts"></div>',
     ) +
-    (others.length ? panel(active ? "Other workspaces" : "Your workspaces", others.map(savedWorkspace).join("")) : "") +
+    (others.length ? panel(current ? "Other workspaces" : "Your workspaces", others.map(savedWorkspace).join("")) : "") +
     panel(
       "Setup guide",
       "<p>For pipx, run <code>pipx inject depvoyage 'depvoyage[languages]'</code>. In a virtual environment use <code>python -m pip install 'depvoyage[languages]'</code>. Restart the dashboard and refresh.</p><p>1. Add a folder, then check Index health for parser errors.</p><p>2. Select a node on the graph to see the source of a connection.</p><p>3. Reindex after edits. The dashboard reads the latest saved index for each query.</p><p>For Java, Kotlin, JavaScript, TypeScript, Go and YAML, install the language extra. Stop the old dashboard first and run these commands in your project.</p><pre>uv tool install --force --python 3.13 'depvoyage[languages]'\ndepvoyage refresh\ndepvoyage web</pre>",

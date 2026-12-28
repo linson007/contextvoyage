@@ -371,8 +371,10 @@ const DirectoryUI = (() => {
           button("open-map","Repository map","repository")));
         return;
       }
-      if (!data || reload) data=await request("directory",{});
+      const refreshDirectory = !data || reload;
+      if (refreshDirectory) data=await request("directory",{});
       if (!active() || serial!==token) return;
+      if (refreshDirectory) config.onDirectory?.(data.settings?.name);
       if (!data.settings) {
         set(settingsForm(data));
         return;

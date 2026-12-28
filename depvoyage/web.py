@@ -734,6 +734,10 @@ class Workspace:
                         or db.execute("SELECT 1 FROM metadata WHERE key='hub_synced_at'").fetchone()
                     ),
                 )
+                if self.directory:
+                    with organization.store(self.directory) as records:
+                        settings = organization.settings(records)[1]
+                        result["organization_name"] = settings["name"] if settings else None
                 if args.get("overview") and key in self.repos:
                     changes = dashboard_views.local_changes(db, Path(self.repos[key]))
                     paths = [

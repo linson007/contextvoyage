@@ -20,6 +20,11 @@ depvoyage init ~/shop
 4. Choose **View repositories** for a team. Its ID is preselected as the primary team for new entries. Use **Discover repositories**, check the projects and choose **Import selected repositories** for local Git. For signed CI, register each repository by name. Configure publication separately.
 5. Use **Edit repository** to change the primary team or add contributors. Use **Remove from team** to drop that assignment. To remove a registration for everyone, review the [deletion effects](#remove-ownership-or-delete-a-registration) first.
 6. Check **Indexing** for progress. With local discovery enabled, the worker checks for jobs every five seconds and reads committed revisions. Keep the link private. Press **Ctrl+C** in the terminal to stop the dashboard and worker. Rerun the same command with the original trusted folder and re-enable indexing to resume.
+7. Once the revisions are indexed, open [**Repository health**](../README.md#repository-health-and-git-activity). Expand **By service** to see counts of code files, missing owners, test files and parse errors across the organization index. Filter the review queue by service to inspect individual files.
+
+Open **Manage → Workspaces** to see the current organization’s registered and published repositories, their teams and their index status. **Manage repositories** opens the repository inventory. The **Workspace** picker switches between the organization graph and any saved local workspaces.
+
+Use **Files**, **Dependency map** and **API & events** to explore the facts from managed Git indexing. For **Symbols** or **Compare branches** on an operator machine, select a local workspace that includes the checkout. To search declarations in a shared graph, publish approved source from CI and [enable it on the query host](ENTERPRISE.md#share-searchable-source).
 
 For an existing custom directory, use [`depvoyage web --organization`](#start-with-existing-git-checkouts) with its original sources. For other providers, [configure Git integrations](#configure-git-providers). For a signed deployment, [connect a synchronized graph](#connect-a-shared-graph). Browser setup grants no gateway access and leaves assistant settings alone.
 

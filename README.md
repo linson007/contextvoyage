@@ -219,7 +219,9 @@ The selector also works with `init` for existing workspaces, `worktrees select`,
 
 Open `depvoyage web --workspace shop`. Choose **Manage workspaces** at the top of the private dashboard or **Manage → Workspaces** in the sidebar. The current workspace comes first. You can also edit it in **Team workspace**. Check the full path when names repeat.
 
-Missing the buttons? Run `depvoyage --version` in the shell that starts the dashboard. These controls require v1.1.11 or later. [Upgrade the installation](#upgrade-depvoyage), stop the old server and reopen the link from a fresh `depvoyage web` process. Check the running version under **Workspaces** in v1.1.12 or later. The public Commerce demo is read-only.
+In v1.1.18 and later, **Manage → Workspaces** in the private Enterprise dashboard shows the current organization and its repositories, including registrations waiting for an index. The **Workspace** picker uses the organization name. Choose **Manage repositories** to open the organization’s repository inventory. [Set up an Enterprise organization](architecture/ORGANIZATION.md#interactive-enterprise-setup).
+
+Missing the buttons? Run `depvoyage --version` in the shell that starts the dashboard. The local workspace controls require v1.1.11 or later. [Upgrade the installation](#upgrade-depvoyage), stop the old server and reopen the link from a fresh `depvoyage web` process. Check the running version under **Workspaces** in v1.1.12 or later. The public Commerce demo is read-only.
 
 To run the code in a DepVoyage source checkout while an older executable is on your path, run `python3 -m depvoyage --version` and `python3 -m depvoyage web --port 0` from the checkout root. Use an interpreter with the same optional parsers as the workspace before reindexing.
 
@@ -385,6 +387,8 @@ Technical debt flags long or branch-heavy functions, some exact duplicate source
 ### Symbols and architecture map
 
 Use **Symbols** to find a declaration and follow indexed calls. Try `cancelOrder` to find `cancel_order`, exclude tests and choose **Symbol impact**. Check the exact candidate before following the source. **File impact & tests** considers the entire containing file. From **Architecture** or **Services**, browse files under the selected folder, including nested folders. Open **Architecture** to [follow a dependency](architecture/architecture-map.png), switch between service, folder and file boundaries, or copy an onboarding guide as Markdown. The dashboard copies every matching component. Clear the filter for a workspace guide. CLI and MCP guides remain paged. Expand a peer’s links to check source citations. Groups ignore direction and include isolated units. Cycle warnings indicate mutual reachability through one or more direct links.
+
+On an Enterprise graph built by the local Git worker, use **Files** and **Dependency graph** to inspect published evidence. Use a local workspace or a [shared graph with approved source publication](architecture/ENTERPRISE.md#share-searchable-source) to browse declarations in **Symbols**.
 
 ### Compare branches and review suggested tests
 
