@@ -1,0 +1,25 @@
+{
+  "nestjs/nest": {
+    "revision": "9c589290e1de81708ee19043f4afed66b4876437",
+    "files": {
+      "integration/microservices/src/kafka-concurrent/kafka-concurrent.messages.controller.ts": [
+        [6,"negative"],[19,"consumes","math.sum.sync.number.wait"]
+      ],
+      "integration/microservices/src/kafka/kafka.messages.controller.ts": [
+        [9,"negative"],[14,"consumes","math.sum.sync.kafka.message"],[19,"consumes","math.sum.sync.without.key"],
+        [24,"consumes","math.sum.sync.plain.object"],[29,"consumes","math.sum.sync.array"],
+        [34,"consumes","math.sum.sync.string"],[44,"consumes","math.sum.sync.number"],[54,"consumes",null],
+        [59,"consumes","notify"],[65,"consumes","user.create"],[70,"consumes","business.create"]
+      ],
+      "integration/microservices/e2e/packet-metadata-kafka.spec.ts": [
+        [21,"negative"],[26,"consumes","packet-metadata.echo"],[31,"consumes","packet-metadata.record"],
+        [101,"publishes","packet-metadata.echo"],[113,"publishes","packet-metadata.echo"],
+        [132,"publishes","packet-metadata.record"],[136,"publishes","packet-metadata.record"],
+        [153,"publishes","packet-metadata.record"]
+      ],
+      "packages/microservices/client/client-kafka.ts": [
+        [340,"consumes",null],[566,"publishes",null],[584,"publishes",null],[645,"publishes",null]
+      ]
+    }
+  }
+}

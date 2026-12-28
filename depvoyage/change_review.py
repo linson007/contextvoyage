@@ -391,6 +391,7 @@ def local(source, root, args):
                 continue
             changes.extend(
                 review_service.differences(
+                    db,
                     path,
                     previous.get(path, {}),
                     review.facts(db, path),

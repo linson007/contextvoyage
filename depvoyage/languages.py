@@ -6,7 +6,7 @@ from threading import local
 
 from depvoyage.contracts import operation
 from depvoyage.test_selection import JAVA_TEST_METHODS
-from depvoyage import values
+from depvoyage import event_contracts, values
 from depvoyage.extractors import VERBS, constants, destination, http_target, topic_target
 
 REGION_TYPES = {
@@ -165,6 +165,55 @@ def request_verb(options, evaluate):
     return "get"
 
 
+def kafka_js(node, evaluate, path, scope, ports, receivers):
+    """KafkaJS options must be static. Keep dynamic array members unresolved."""
+    func = field(node, "function")
+    if not func or func.type != "member_expression":
+        return
+    method = text(field(func, "property"))
+    if method not in ("send", "subscribe", "emit", "emitBatch"):
+        return
+    receiver = text(field(func, "object"))
+    kind = event_contracts.receiver_type(receivers, node, receiver)
+    args = event_contracts.arguments(field(node, "arguments"))
+    line = node.start_point.row + 1
+    if kind == "ClientKafka" and method in ("send", "emit", "emitBatch") and args:
+        target = topic_target(path, scope, "publishes", evaluate(args[0]), line, ports)
+        if (
+            method != "emitBatch"
+            and len(args) == 2
+            and (payload := event_contracts.fields(args[1])) is not None
+        ):
+            # Nest can interpret key/value/headers as a transport envelope.
+            if "value" not in payload and "key" not in payload:
+                event_contracts.shape(ports, scope, line, payload.keys())
+        yield scope, "publishes", target or f"unresolved:{scope}:{line}", line
+        return
+    publishing = method == "send" and (receiver == "producer" or kind == "Producer")
+    if not publishing and not (method == "subscribe" and (receiver == "consumer" or kind == "Consumer")):
+        return
+    relation = "publishes" if publishing else "consumes"
+    if len(args) != 1 or args[0].type != "object":
+        if kind:
+            yield scope, relation, f"unresolved:{scope}:{line}", line
+        return
+    options = event_contracts.fields(args[0]) or {}
+    topics = options.get("topics")
+    candidates = [options.get("topic")]
+    if not publishing and topics:
+        candidates = (
+            event_contracts.arguments(topics) if topics.type == "array" and "topic" not in options else []
+        )
+    if publishing and ports is not None:
+        event_contracts.publication(ports, scope, line, node)
+    for i, arg in enumerate(candidates or [None]):
+        at = arg.start_point.row + 1 if arg and topics else line
+        count = len(ports or ())
+        target = topic_target(path, scope, relation, evaluate(arg), at, ports)
+        suffix = f":arg{i}" if len(candidates) > 1 and len(ports or ()) == count else ""
+        yield scope, relation, target or f"unresolved:{scope}:{at}{suffix}", at
+
+
 def call(node, publishers, clients, evaluate, bases):
     args = field(node, "arguments")
     first = next((arg for arg in args.named_children if arg.type != "comment"), None) if args else None
@@ -188,16 +237,6 @@ def call(node, publishers, clients, evaluate, bases):
             return "calls_" + method.split("For")[0], "url", value
     else:
         name = text(field(node, "function"))
-        if name in ("producer.send", "consumer.subscribe") and first and first.type == "object":
-            value = next(
-                (
-                    evaluate(field(pair, "value"))
-                    for pair in first.named_children
-                    if text(field(pair, "key")) == "topic"
-                ),
-                None,
-            )
-            return ("publishes" if name == "producer.send" else "consumes"), "topic", value
         if name in ("axios", "axios.request") and first and first.type == "object":
             fields = {
                 text(field(pair, "key")).strip("'\""): evaluate(field(pair, "value"))
@@ -412,6 +451,8 @@ class Web:
                 name, args = self.decorator(previous)
                 line = previous.start_point.row + 1
                 if name in ("EventPattern", "MessagePattern"):
+                    if self.ports is not None:
+                        event_contracts.handler_reads(self.ports, scope, line, node, java=False)
                     value = self.evaluate(args[0]) if args else None
                     target = topic_target(self.path, scope, "consumes", value, line, self.ports)
                     yield scope, "consumes", target or f"unresolved:{scope}:{line}", line
@@ -526,6 +567,11 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
     if ports is not None:
         constants(path, resolver.exported(path), ports)
     web = Web(path, language, tree.root_node, evaluate, ports)
+    receivers = {}
+    if language in ("typescript", "tsx") and any(
+        word in source for word in ("ClientKafka", "kafkajs", "kafka.interface")
+    ):
+        receivers = event_contracts.js_receivers(tree.root_node)
     if (
         language in ("typescript", "tsx")
         and ports is not None
@@ -543,6 +589,15 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
             len(raw[: offset * 2].decode("utf-16-le").encode()): value
             for offset, value in route_hints.items()
         }
+    sarama = False
+    if language == "go" and "sarama" in source:
+        from depvoyage.grpc_links import nodes
+
+        sarama = any(
+            string(field(spec, "path")) in ("github.com/IBM/sarama", "github.com/Shopify/sarama")
+            and text(field(spec, "name")) in ("", "sarama")
+            for spec in nodes(tree.root_node, "import_spec")
+        )
     clients = {"restTemplate"}
     publishers = {"kafkaTemplate", "streamBridge"}
     streams = {"streamBridge"}
@@ -607,6 +662,8 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
                             ):
                                 yield operation(path, text(field(node, "name"))), "implemented_by", scope, n
                     if name in LISTENERS:
+                        if ports is not None and node.type == "method_declaration":
+                            event_contracts.handler_reads(ports, scope, n, node, java=True)
                         target = topic_target(path, scope, "consumes", value, n, ports)
                         yield scope, "consumes", target or f"unresolved:{scope}:{n}", n
                     if name.endswith("Mapping") and name[:-7].lower() in VERBS:
@@ -626,6 +683,8 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
         elif node.type in ("method_invocation", "call_expression"):
             if web.active:
                 yield from web.route(node, scope)
+            if language in ("typescript", "tsx"):
+                yield from kafka_js(node, evaluate, path, scope, ports, receivers)
             if language == "java" and text(field(node, "name")) == "uri":
                 from depvoyage.spring_links import client_target, webclient
 
@@ -656,6 +715,8 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
                 result = call(node, publishers, clients, evaluate, web.bases)
             if result:
                 rel, kind, value = result
+                if rel == "publishes" and language == "java" and ports is not None:
+                    event_contracts.publication(ports, scope, line, node)
                 choices = ()
                 if language == "java" and body and (value is None or value.startswith(values.UNKNOWN)):
                     first = next((arg for arg in body.named_children if "comment" not in arg.type), None)
@@ -681,13 +742,12 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
                     else:
                         target = http_target(path, scope, rel[6:].upper(), candidate, line, ports)
                     yield scope, rel, target or f"unresolved:{scope}:{line}", line
-        elif (
-            language == "go"
-            and node.type == "composite_literal"
-            and "github.com/segmentio/kafka-go" in source
-        ):
+        elif language == "go" and node.type == "composite_literal":
             kind = text(field(node, "type"))
-            if kind in ("kafka.ReaderConfig", "kafka.Writer", "kafka.WriterConfig", "kafka.Message"):
+            if (
+                kind in ("kafka.ReaderConfig", "kafka.Writer", "kafka.WriterConfig", "kafka.Message")
+                and "github.com/segmentio/kafka-go" in source
+            ) or (kind == "sarama.ProducerMessage" and sarama):
                 for pair in field(node, "body").named_children:
                     if pair.type == "keyed_element" and text(field(pair, "key")) == "Topic":
                         value = field(pair, "value")
@@ -709,6 +769,29 @@ def kotlin(path, source, ports=None):
     """Literal Spring annotations and common client calls in Kotlin source."""
     tree = parser("kotlin").parse(source.encode())
     check_syntax(path, tree)
+
+    def function_id(node):
+        while node and node.type != "function_declaration":
+            node = node.parent
+        return node.id if node else None
+
+    receivers = set()
+    apply_blocks = set()
+    if any(
+        text(item).strip() == "import org.apache.kafka.clients.consumer.KafkaConsumer"
+        for item in tree.root_node.named_children
+    ):
+        from depvoyage.grpc_links import nodes
+
+        for decl in nodes(tree.root_node, "property_declaration"):
+            match = re.match(r"(?:val|var)\s+(\w+)\s*=\s*KafkaConsumer\s*[<(]", text(decl))
+            if match:
+                receivers.add((function_id(decl), match[1]))
+                for call_node in decl.named_children:
+                    if call_node.type == "call_expression" and text(call_node.named_children[0]).endswith(
+                        ".apply"
+                    ):
+                        apply_blocks.add(call_node.id)
 
     def visit(node, owner, prefix):
         if node.type in ("class_declaration", "function_declaration"):
@@ -755,7 +838,28 @@ def kotlin(path, source, ports=None):
                 if value and "$" in value:
                     value = None
                 line = node.start_point.row + 1
-                if name in ("kafkaTemplate.send", "streamBridge.send"):
+                # Only the immediate body of a known KafkaConsumer.apply block
+                # has an implicit receiver. A nested lambda can change it.
+                block = node.parent.parent if node.parent else None
+                implicit = block.parent if block and block.type == "annotated_lambda" else None
+                if (name == "subscribe" and implicit and implicit.id in apply_blocks) or (
+                    name.endswith(".subscribe") and (function_id(node), name[:-10]) in receivers
+                ):
+                    expr = arg.named_children[-1] if arg.named_children else None
+                    items = []
+                    if expr and expr.type == "call_expression" and text(expr.named_children[0]) == "listOf":
+                        items = event_contracts.arguments(expr.named_children[-1])
+                    for item in items or [None]:
+                        topic = string(item.named_children[-1]) if item and item.named_children else None
+                        if topic and "$" in topic:
+                            topic = None
+                        yield (
+                            owner,
+                            "consumes",
+                            destination(path, "topic", topic) or f"unresolved:{owner}:{line}",
+                            line,
+                        )
+                elif name in ("kafkaTemplate.send", "streamBridge.send"):
                     if (
                         name == "streamBridge.send"
                         and ports is not None

@@ -638,8 +638,14 @@ async function checkDemo(page) {
     await example.getByText("2 current consumers", {exact:true}).waitFor();
     await example.getByText("Removed keys · order_id").waitFor();
     await example.getByText("Added keys · id").waitFor();
-    await example.locator(".notice summary").click();
-    await example.locator(".notice mark").getByText(/"id".*order_id/).waitFor();
+    const publisher = example.locator(".notice details").filter({hasText:"orders/api.py:"});
+    const subscriber = example.locator(".notice details").filter({hasText:"shipping/listener.py:"});
+    await publisher.locator("summary").click();
+    await publisher.locator("mark").filter({hasText:/broker.publish.*"id".*order_id/}).waitFor();
+    await example.getByText(/Possible read of order_id/).waitFor();
+    await subscriber.locator("summary").click();
+    await subscriber.locator("mark").filter({hasText:/event\["order_id"\]/}).waitFor();
+    if (process.env.DEMO_SHOTS) await example.locator(".notice").screenshot({path:`/tmp/depvoyage-payload-${width}.png`});
     assert.ok(await demo.locator("body").evaluate(b=>b.scrollWidth<=b.clientWidth+1), "payload review fits");
     await steps.getByText("Publisher removed").click();
     await example.getByText(/2 previous consumers/).waitFor();

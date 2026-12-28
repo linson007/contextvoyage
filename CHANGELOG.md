@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.24 · Trace removed event keys to consumer code · 28 December 2026
+
+- [Event review](architecture/ACCURACY.md#cross-language-event-contracts) compares supported Python dictionaries, Java maps and JavaScript or TypeScript objects. A removed key can now point to the exact line where a subscriber on the same topic reads it. Try **Payload key renamed** in the [Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review).
+- Improved FastStream, KafkaJS and NestJS topic detection. The index recognizes Go Sarama producer messages and Kotlin Kafka consumer subscriptions. Two [reproducible benchmarks](architecture/ACCURACY.md#public-event-benchmark) exercise 25 pinned public files across five projects.
+- Run a full `depvoyage refresh` before editing. Rebuild base and head with matching settings, republish shared indexes and restart servers. Java, TypeScript, JavaScript, Go and Kotlin syntax checks use the existing `languages` extra. No index format, dependency or permission change is required.
+
 ## v1.1.23 · Enable code search for local Enterprise repositories · 28 December 2026
 
 - Opt in to [private Enterprise code search](architecture/ORGANIZATION.md#search-code-in-locally-managed-repositories) on the operator host. The local worker queues existing indexed repositories and retains committed source for text search and symbol browsing. Restart with the updated dashboard and worker, then opt in and check **Indexing**.

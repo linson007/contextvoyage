@@ -137,6 +137,7 @@ def review_scenarios(home, directory):
     publisher = root / "orders/api.py"
     listener = root / "shipping/listener.py"
     before = publisher.read_text()
+    listener_source = listener.read_text()
     teams = {row["id"]: row["name"] for row in directory["teams"]}
     accountable = {row["name"]: teams[row["primary"]] for row in directory["repositories"]}
     result = {}
@@ -150,6 +151,9 @@ def review_scenarios(home, directory):
         ("degraded", 3, 1),
     ):
         publisher.write_text(before)
+        listener.write_text(listener_source)
+        if scenario == "payload":
+            listener.write_text(listener_source.replace("json=event", 'json={"id": event["order_id"]}'))
         if scenario == "degraded":
             listener.write_text('@broker.subscriber("order.cancelled")\ndef cancel_shipment(\n')
         workspace = Workspace(home / scenario, demo=False)
@@ -204,8 +208,16 @@ def review_scenarios(home, directory):
             [change] = [c for c in report["changes"] if c["category"] == "changed_event_payload"]
             if change["removed_keys"] != ["order_id"] or change["added_keys"] != ["id"]:
                 raise ValueError("Unexpected Commerce payload")
+            [read] = change["consumer_reads"]
+            check(read)
             changes.append(
-                {k: change[k] for k in ("category", "path", "line", "target", "removed_keys", "added_keys")}
+                dict(
+                    {
+                        k: change[k]
+                        for k in ("category", "path", "line", "target", "removed_keys", "added_keys")
+                    },
+                    consumer_reads=[{k: read[k] for k in ("path", "line", "key")}],
+                )
             )
         if scenario in ("unreadable", "payload"):
             sources["orders/api.py"] = publisher.read_text().splitlines()

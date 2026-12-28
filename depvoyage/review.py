@@ -12,7 +12,7 @@ from contextlib import closing
 from pathlib import Path
 
 from depvoyage import behavior, compatibility, context, engine, evidence, git_sources, grading, http_links
-from depvoyage import route_changes
+from depvoyage import event_contracts, route_changes
 from depvoyage.publish_index import reader
 from depvoyage.relations import ADDED, REMOVED
 from depvoyage.services import Catalog
@@ -36,7 +36,9 @@ def facts(db, path):
         if r in REMOVED or r in ADDED or r == "declares_type"
     }
 
-    if path.endswith(".py") and any(rel == "publishes" for _, rel, _ in result):
+    if path.endswith((".py", ".ts", ".tsx", ".js", ".mjs", ".cjs", ".jsx", ".java")) and any(
+        rel == "publishes" for _, rel, _ in result
+    ):
         # Match only one unambiguous publication per topic and call site.
         # Multiple shapes, unpacked keys and opaque payloads need a contract test.
         sites = defaultdict(list)
@@ -59,7 +61,7 @@ def facts(db, path):
     return result
 
 
-def payload_changes(path, before, after, digest):
+def payload_changes(head, path, before, after, digest):
     def shapes(facts):
         return {
             topic: (set(json.loads(keys)), line)
@@ -72,8 +74,11 @@ def payload_changes(path, before, after, digest):
         prior, base_line = old[topic]
         current, line = new[topic]
         if current != prior:
+            reads, truncated = event_contracts.readers(head, topic, prior - current)
             yield dict(
                 category="changed_event_payload",
+                consumer_reads=reads,
+                consumer_reads_truncated=truncated,
                 path=path,
                 side="head",
                 digest=digest,
@@ -193,7 +198,7 @@ def compare(base, head, report=None, checks=(), *, live=None, guards=False):
                 uncertain_topics[side].update(
                     t for _, r, t in facts_here if r == "publishes" and t.startswith("topic:")
                 )
-        for item in payload_changes(path, before, after, new.get(path)):
+        for item in payload_changes(head, path, before, after, new.get(path)):
             findings.append(dict(item, base_digest=old.get(path), head_digest=new.get(path)))
         for category, (src, rel, dst), side, line in candidates(before, after):
             digest = (old if side == "base" else new)[path]

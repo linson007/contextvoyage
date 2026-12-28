@@ -473,7 +473,7 @@ class Values:
             if operator in ("||", "??") and left and REFERENCE.fullmatch(left) and "@" not in left:
                 return left[:-1] + ":" + right + "}" if right and "{" not in right else left
             return None
-        if kind in ("identifier", "field_identifier"):
+        if kind in ("identifier", "field_identifier", "shorthand_property_identifier"):
             return self.lookup(node, text(node), depth)
         if kind in ("field_access", "member_expression", "selector_expression"):
             name = text(node)

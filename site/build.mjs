@@ -315,7 +315,7 @@ search.push(
   ["Provider benchmarks", "Compare", "compare.html#benchmarks"],
   ["Investigate a warehouse timeout", "Incidents · Commerce demo", "dashboard.html?view=traces"],
   ["Try Team review", "Change review · Commerce demo", "dashboard.html?view=review"],
-  ["Review a payload key change", "Event subscribers and compatibility · Commerce demo", "dashboard.html?view=review"],
+  ["Review a payload key change", "Removed keys and subscriber reads · Commerce demo", "dashboard.html?view=review"],
   ["Review an event removal", "Former consumers, reviewers and parse errors · Commerce demo", "dashboard.html?view=review"],
   ["Set up two repositories", "First review · Commerce sample", "docs.html#review-two-repositories"],
   ["Compare service connections", "Callers, providers and teams · Commerce demo", "dashboard.html?view=connections"],

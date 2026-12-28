@@ -213,6 +213,11 @@ def check_callers(db, root, result):
     participants = comparison["selected_consumers"]
     evidence = [row[side] for row in rows for side in ("previous", "current") if row[side]]
     evidence.extend(item for items in participants.values() for item in items)
+    evidence.extend(
+        {"evidence": change["consumer_reads"]}
+        for change in result.get("changes", [])
+        if change.get("consumer_reads")
+    )
     paths = sorted(
         {
             fact["path"]
@@ -289,6 +294,11 @@ def payload_markdown(items, code):
         for key, label in (("removed_keys", "Removed keys"), ("added_keys", "Added keys")):
             if item[key]:
                 yield f"- {label} · " + ", ".join(code(k) for k in item[key])
+        for hit in item.get("consumer_reads", []):
+            location = hit["path"] + ":" + str(hit["line"])
+            yield f"- Possible read of {code(hit['key'])} · {code(location)}"
+        if item.get("consumer_reads_truncated"):
+            yield "Additional reads omitted. Check the remaining handlers."
         yield "Payload compatibility unverified. Check each subscriber contract."
 
 
@@ -370,10 +380,10 @@ def capture(db, stage, metadata, reset):
     return routes
 
 
-def differences(path, before, after, base_digest, head_digest):
+def differences(db, path, before, after, base_digest, head_digest):
     from depvoyage import review
 
-    yield from review.payload_changes(path, before, after, head_digest)
+    yield from review.payload_changes(db, path, before, after, head_digest)
     for category, (src, rel, dst), side, line in review.candidates(before, after):
         yield dict(
             category=category,
@@ -456,7 +466,7 @@ def compare_saved(db, result, *, required=True):
         before = {(a, r, b): n for a, r, b, n in old["facts"]}
         routes.update({(path, dst, n): key for dst, n, key in old.get("routes", [])})
         changes.extend(
-            differences(path, before, review.facts(db, path), old["digest"], current and current[0])
+            differences(db, path, before, review.facts(db, path), old["digest"], current and current[0])
         )
     if mixed:
         # Corrupt or incompatible saved data cannot establish either side.

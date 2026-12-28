@@ -116,7 +116,14 @@ WORKSPACE_PREVIEW=architecture/workspace-management.png \
 node site/check-dashboard.cjs
 ```
 
-To reproduce the additional call-site sample, install `h11==0.16.0` and `packaging==26.4` in a disposable environment and run `python -m benchmarks.benchmark_fresh_sites`. The first run found 9 of 10 manually labeled calls and 0 of 10 named distractors. The existing function-call scorer missed the SpecifierSet constructor at packaging/requirements.py line 153. These are selected sites in installed distributions outside the earlier benchmark set. They do not establish repository-wide precision or recall.
+To refresh the event payload screenshot, serve the site on port 8000 as described above and run the following commands. Inspect both images before staging the desktop screenshot and rebuilding the site.
+
+```sh
+DEMO_SHOTS=1 npm run check --prefix site
+cp /tmp/depvoyage-payload-1350.png architecture/event-payload.png
+```
+
+See the [event benchmarks](architecture/ACCURACY.md#public-event-benchmark) to replay the pinned Kafka samples. To reproduce the additional call-site sample, install `h11==0.16.0` and `packaging==26.4` in a disposable environment and run `python -m benchmarks.benchmark_fresh_sites`. The first run found 9 of 10 manually labeled calls and 0 of 10 named distractors. The existing function-call scorer missed the SpecifierSet constructor at packaging/requirements.py line 153. These are selected sites in installed distributions outside the earlier benchmark set. They do not establish repository-wide precision or recall.
 
 ## Expanded CI checks
 

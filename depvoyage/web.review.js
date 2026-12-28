@@ -253,6 +253,8 @@ function reviewDetails(changes, comparison, source=revisionCitation) {
     details.push(`<div class="notice warn"><strong>Event payload changed · ${esc(item.target)}</strong>
       ${source(item)}
       ${keys("Removed keys",item.removed_keys)}${keys("Added keys",item.added_keys)}
+      ${(item.consumer_reads || []).map(hit=>`<div>Possible read of <code>${esc(hit.key)}</code> ${source(hit)}</div>`).join("")}
+      ${item.consumer_reads_truncated ? "<p>Additional reads omitted. Check the remaining handlers.</p>" : ""}
       <p>Payload compatibility unverified. Check each subscriber contract.</p></div>`);
   }
   for (const [side,title] of [["previous","Previous"],["current","Current"]]) {

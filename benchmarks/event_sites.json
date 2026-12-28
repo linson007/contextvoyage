@@ -1,0 +1,43 @@
+{
+  "spring-projects/spring-kafka": {
+    "revision": "6b9112bce83e62db95231dbb3a30a75d1509e11c",
+    "files": {
+      "samples/sample-01/src/main/java/com/example/Application.java": [[62,"consumes","topic1"],[71,"consumes","topic1-dlt"],[79,"negative"],[84,"negative"]],
+      "samples/sample-01/src/main/java/com/example/Controller.java": [[28,"publishes","topic1"]],
+      "samples/sample-02/src/main/java/com/example/Controller.java": [[30,"publishes","foos"],[35,"publishes","bars"],[40,"publishes","bars"]],
+      "samples/sample-02/src/main/java/com/example/MultiMethods.java": [[23,"consumes","foos"],[23,"consumes","bars"]],
+      "samples/sample-03/src/main/java/com/example/Application.java": [[80,"consumes","topic2"],[83,"publishes","topic3"],[88,"consumes","topic3"]],
+      "samples/sample-03/src/main/java/com/example/Controller.java": [[32,"publishes","topic2"]],
+      "samples/sample-04/src/main/java/com/example/Application.java": [[37,"consumes","topic4"]],
+      "samples/sample-04/src/main/java/com/example/Controller.java": [[26,"publishes","topic4"]]
+    }
+  },
+  "tulios/kafkajs": {
+    "revision": "55b0b416308b9e597a5a6b97b0a6fd6b846255dc",
+    "files": {
+      "examples/admin.js": [[32,"negative"],[37,"negative"]],
+      "examples/consumer.js": [[32,"consumes","topic-test"]],
+      "examples/producer.js": [[48,"publishes","topic-test"]],
+      "types/tests.ts": [[63,"consumes","topic-test"],[79,"negative"],[135,"publishes","topic-test"],[279,"publishes","topic-name"]]
+    }
+  },
+  "ag2ai/faststream": {
+    "revision": "3045ce7d080d51ac60a5325f71dec81be79c79a9",
+    "files": {
+      "docs/docs_src/getting_started/publishing/kafka/broker.py": [[8,"consumes","test-topic"],[10,"publishes","another-topic"],[13,"consumes","another-topic"],[20,"publishes","test-topic"]],
+      "docs/docs_src/getting_started/publishing/kafka/decorator.py": [[8,"consumes","test-topic"],[9,"publishes","another-topic"],[14,"consumes","another-topic"],[21,"publishes","test-topic"]],
+      "docs/docs_src/getting_started/context/kafka/existed_context.py": [[13,"consumes","test-topic"],[21,"publishes","response"],[23,"consumes","response-topic"],[31,"publishes","response"]],
+      "docs/docs_src/getting_started/routers/kafka/delay_equal.py": [[9,"consumes","test-topic"],[10,"publishes","outer-topic"],[16,"negative"],[20,"publishes","test-topic"]],
+      "docs/docs_src/getting_started/routers/kafka/router_delay.py": [[17,"consumes","test-topic"],[21,"publishes","outer-topic"],[27,"negative"],[32,"publishes","test-topic"]]
+    }
+  },
+  "open-telemetry/opentelemetry-demo": {
+    "revision": "312df1f4dd3e8e32800bf1be195d85057e0daf20",
+    "files": {
+      "src/checkout/main.go": [[606,"publishes",null]],
+      "src/fraud-detection/src/main/kotlin/frauddetection/main.kt": [[70,"consumes",null],[93,"consumes",null]],
+      "src/frontend/pages/api/cart.ts": [[47,"negative"],[51,"negative"]],
+      "src/chatbot/src/opamp.py": [[104,"negative"]]
+    }
+  }
+}

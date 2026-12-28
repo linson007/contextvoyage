@@ -8,7 +8,7 @@ from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from depvoyage import deployment, flow
+from depvoyage import deployment, event_contracts, flow
 from depvoyage import schemas, services, values
 from depvoyage.contracts import openapi
 from depvoyage.java_context import maven
@@ -57,7 +57,11 @@ class Extract(ast.NodeVisitor):
                 (k.value for k in node.keywords if k.arg == "topic"), node.args[0] if node.args else None
             )
             # A lone publish argument is the message.
-            if relation == "publishes" and node.func.attr == "publish" and len(node.args) < 2:
+            if (
+                relation == "publishes"
+                and getattr(node.func, "attr", None) == "publish"
+                and len(node.args) < 2
+            ):
                 arg = next((k.value for k in node.keywords if k.arg == "topic"), None)
             value = self.values.evaluate(arg)
         return topic_target(self.path, self.scope, relation, value, node.lineno, self.ports)
@@ -79,10 +83,26 @@ class Extract(ast.NodeVisitor):
             )
         return isinstance(func, ast.Name) and func.id in self.consumers and not self.values.bound(func)
 
+    def faststream_receiver(self, receiver):
+        if not isinstance(receiver, ast.Name):
+            return False
+        writes = self.values.bound(receiver)
+        if len(writes) != 1:
+            return False
+        value = writes[0]
+        if value is None:
+            return receiver.id in self.injected_brokers
+        return isinstance(value, ast.Call) and self.faststream.get(ast.unparse(value.func)) in (
+            "KafkaRouter",
+            "KafkaBroker",
+        )
+
     def message_receiver(self, receiver, depth=0):
         """Prefer a known constructor over a suggestive variable name."""
         if depth > 5:
             return False
+        if self.faststream_receiver(receiver):
+            return True
         if isinstance(receiver, ast.Call):
             return self.kafka_consumer(receiver) or ast.unparse(receiver.func).split(".")[-1] in {
                 "KafkaBroker",
@@ -101,50 +121,98 @@ class Extract(ast.NodeVisitor):
             return bool(re.search(r"(?:^|_)(?:bus|broker|consumer|pubsub|subscriber|queue)$", name, re.I))
         return False
 
-    def payload(self, node, method):
+    def payload(self, node, method, faststream=False):
         # Record only bounded identifier keys, never message values. The binding
         # is local and matched with the resolved event by source and line.
-        index = 0 if method == "publish" and any(k.arg == "topic" for k in node.keywords) else 1
+        index = (
+            0 if method == "publish" and (faststream or any(k.arg == "topic" for k in node.keywords)) else 1
+        )
         arg = next(
             (k.value for k in node.keywords if k.arg in ("message", "value")),
             node.args[index] if len(node.args) > index else None,
         )
         if not isinstance(arg, ast.Dict) or len(arg.keys) > 64:
             return
-        keys = set()
-        for key in arg.keys:
-            if (
-                not isinstance(key, ast.Constant)
-                or not isinstance(key.value, str)
-                or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,63}", key.value)
-            ):
-                return
-            keys.add(key.value)
-        self.ports.append((json.dumps(sorted(keys)), "event_payload", self.scope, node.lineno))
+        keys = [key.value if isinstance(key, ast.Constant) else None for key in arg.keys]
+        event_contracts.shape(self.ports, self.scope, node.lineno, keys)
+
+    def subscription_topics(self, args, subscription_line=None):
+        # A decorator identifies the handler by its starting line, even for
+        # multiline subscriptions. KafkaConsumer arguments use their own lines.
+        for i, arg in enumerate(args):
+            line = subscription_line or arg.lineno
+            count = len(self.ports or ())
+            target = topic_target(
+                self.path, self.scope, "consumes", self.values.evaluate(arg), line, self.ports
+            )
+            if not target:
+                # A service binding can replace the line's unresolved edge.
+                # A dynamic sibling on that line needs an independent marker.
+                suffix = f":arg{i}" if len(args) > 1 and len(self.ports or ()) == count else ""
+                target = f"unresolved:{self.scope}:{line}{suffix}"
+            self.edges.append((self.scope, "consumes", target, line))
+
+    def faststream_topics(self, node, args):
+        # An empty or pattern-based subscription has no static topic.
+        keyword = next((k.value for k in node.keywords if k.arg == "topic"), None)
+        self.subscription_topics(args or [keyword], node.lineno)
 
     def integration(self, node):
         if self.kafka_consumer(node):
-            # Each positional argument is a topic. Keep literal siblings even
-            # when a dynamic argument or a reference cannot be resolved.
-            for i, arg in enumerate(node.args):
-                line = arg.lineno
-                count = len(self.ports or ())
-                target = topic_target(
-                    self.path, self.scope, "consumes", self.values.evaluate(arg), line, self.ports
-                )
-                if not target:
-                    # A service binding can replace the line's unresolved edge.
-                    # A dynamic sibling on that line needs an independent marker.
-                    suffix = f":arg{i}" if len(node.args) > 1 and len(self.ports or ()) == count else ""
-                    target = f"unresolved:{self.scope}:{line}{suffix}"
-                self.edges.append((self.scope, "consumes", target, line))
+            self.subscription_topics(node.args)
+            return
+        if (
+            isinstance(node.func, ast.Name)
+            and self.faststream.get(node.func.id) == "KafkaRoute"
+            and not self.values.bound(node.func)
+        ):
+            self.faststream_topics(node, node.args[1:])
+            for kw in node.keywords:
+                if kw.arg == "publishers" and isinstance(kw.value, (ast.Tuple, ast.List)):
+                    for pub in kw.value.elts:
+                        if (
+                            isinstance(pub, ast.Call)
+                            and isinstance(pub.func, ast.Name)
+                            and self.faststream.get(pub.func.id) == "KafkaPublisher"
+                            and not self.values.bound(pub.func)
+                        ):
+                            target = self.topic(pub, "publishes", literal(pub, "topic"))
+                            self.edges.append(
+                                (
+                                    self.scope,
+                                    "publishes",
+                                    target or f"unresolved:{self.scope}:{pub.lineno}",
+                                    pub.lineno,
+                                )
+                            )
             return
         if not isinstance(node.func, ast.Attribute):
             return
         method = node.func.attr
         owner = ast.unparse(node.func.value)
         target = relation = None
-        if method in {"publish", "subscriber", "subscribe"}:
+        faststream = method in ("publish", "publisher", "subscriber") and self.faststream_receiver(
+            node.func.value
+        )
+        if method == "subscriber" and faststream:
+            self.faststream_topics(node, node.args)
+            return
+        if method == "publisher" and faststream:
+            # FastStream decorators publish the handler's return value.
+            if node not in self.publisher_decorators:
+                return
+            relation = "publishes"
+            target = self.topic(node, relation, literal(node, "topic"))
+        elif method == "publish" and faststream:
+            arg = next(
+                (k.value for k in node.keywords if k.arg == "topic"),
+                node.args[1] if len(node.args) > 1 else None,
+            )
+            relation = "publishes"
+            target = topic_target(
+                self.path, self.scope, relation, self.values.evaluate(arg), node.lineno, self.ports
+            )
+        elif method in {"publish", "subscriber", "subscribe"}:
             if method != "publish" and not self.message_receiver(node.func.value):
                 return
             value = literal(node, "topic")
@@ -199,16 +267,17 @@ class Extract(ast.NodeVisitor):
                 target = "route:" + verbs[0].upper() + " " + prefix + route
             relation = "handles"
         if relation in ("publishes", "consumes") or (relation and relation.startswith("calls_")):
+            position = 1 if faststream and method == "publish" else 0
             arg = next(
                 (k.value for k in node.keywords if k.arg in ("topic", "url")),
-                node.args[0] if node.args else None,
+                node.args[position] if len(node.args) > position else None,
             )
             if isinstance(arg, ast.Call) and ast.unparse(arg.func) == "os.getenv":
                 key = literal(arg, "key")
                 if key:
                     target = config(self.path, key)
         if relation == "publishes" and self.ports is not None:
-            self.payload(node, method)
+            self.payload(node, method, faststream)
         if relation:
             return relation, target or f"unresolved:{self.scope}:{node.lineno}"
 
@@ -275,10 +344,20 @@ class PythonGraph(Extract):
         self.producers = set()
         self.consumers = {"KafkaConsumer", "AIOKafkaConsumer"}
         self.kafka_modules = {"kafka", "aiokafka"}
+        self.faststream = {}
+        self.publisher_decorators = set()
+        self.injected_brokers = set()
         for stmt in tree.body:
             if isinstance(stmt, (ast.ImportFrom, ast.Import)):
                 for alias in stmt.names:
                     name = alias.asname or alias.name.split(".")[0]
+                    self.faststream.pop(name, None)
+                    if (
+                        isinstance(stmt, ast.ImportFrom)
+                        and not stmt.level
+                        and stmt.module in ("faststream.kafka", "faststream.kafka.annotations", "faststream")
+                    ):
+                        self.faststream[name] = alias.name
                     self.consumers.discard(name)
                     self.kafka_modules.discard(name)
                     if isinstance(stmt, ast.Import):
@@ -291,6 +370,7 @@ class PythonGraph(Extract):
                     ):
                         self.consumers.add(name)
             elif isinstance(stmt, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                self.faststream.pop(stmt.name, None)
                 self.consumers.discard(stmt.name)
                 self.kafka_modules.discard(stmt.name)
         self.routers = {"app": "", "router": ""}
@@ -339,7 +419,37 @@ class PythonGraph(Extract):
             if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and n not in self.nested_locals
         }
         self.in_function, self.guards = True, []
+        injected = self.injected_brokers
+        self.injected_brokers = set()
+        for arg in node.args.args:
+            if (
+                self.faststream
+                and arg.annotation
+                and self.faststream.get(ast.unparse(arg.annotation)) == "KafkaBroker"
+            ):
+                self.injected_brokers.add(arg.arg)
+        for arg, default in zip(reversed(node.args.args), reversed(node.args.defaults)):
+            if (
+                arg.arg == "broker"
+                and isinstance(default, ast.Call)
+                and self.faststream.get(ast.unparse(default.func)) == "Context"
+            ):
+                self.injected_brokers.add(arg.arg)
+        for decorator in node.decorator_list:
+            if not isinstance(decorator, ast.Call) or not isinstance(decorator.func, ast.Attribute):
+                continue
+            if decorator.func.attr == "publisher":
+                self.publisher_decorators.add(decorator)
+            if (
+                self.ports is not None
+                and decorator.func.attr == "subscriber"
+                and self.message_receiver(decorator.func.value)
+            ):
+                event_contracts.python_reads(
+                    self.ports, self.scope + "." + node.name, decorator.lineno, node, self.unreachable
+                )
         super().visit_FunctionDef(node)
+        self.injected_brokers = injected
         self.in_function, self.guards, self.assigned = previous
 
     visit_AsyncFunctionDef = visit_FunctionDef
@@ -857,6 +967,9 @@ JAVASCRIPT = (
     "fetch",
     "axios",
     "producer.send",
+    "kafkajs",
+    "kafka.producer",
+    "kafka.consumer",
     "consumer.subscribe",
     "Router",
     "fastify",
