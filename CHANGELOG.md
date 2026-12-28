@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.20 · Stabilize the dashboard release check · 28 December 2026
+
+- The [dashboard browser check](CONTRIBUTING.md#dashboard-and-release-checks) waits for the Commerce review draft and its reindex before testing saved drafts. This release includes the dashboard team filters from v1.1.19.
+
 ## v1.1.19 · Team scope in the dashboard · 28 December 2026
 
 - [Filter dashboard catalogs by team](README.md#check-package-usage), including package declarations and version ranges. The Enterprise selector carries across catalogs. [Teams workspaces](architecture/SMALL_TEAM.md#work-across-repositories) automatically select the workspace team and accept an optional display name. Restart the dashboard after upgrading.

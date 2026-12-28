@@ -890,7 +890,6 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await route("review");
     await page.locator('#review-git-files input[value="orders/api.py"]').check();
     await page.selectOption("#review-mode","compare");
-    await buildDraft();
     const removedPublisher = fs.readFileSync(publisher,"utf8");
     fs.writeFileSync(publisher, "def broken(:\n");
     await buildDraft();
@@ -901,6 +900,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await buildDraft();
     const countLine = "2 previous consumers · 0 current consumers";
     async function checkDraft() {
+      await page.getByRole("button", {name:"Build review draft",exact:true}).and(page.locator(":enabled")).waitFor();
       await page.locator(".consumer-counts strong").getByText(countLine,{exact:true}).waitFor();
       assert.equal(await page.locator(".consumer-row").count(),2);
       assert.match(await page.innerText("#team-review-output .workspace-coverage"), /orders, partners, shipping, warehouse/);
@@ -923,7 +923,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.selectOption("#review-mode","");
     await buildDraft();
     await click("#refresh-review");
-    await page.locator(".consumer-counts strong").getByText(countLine,{exact:true}).waitFor();
+    await page.locator("#refresh-review").waitFor({state:"detached"});
     await checkDraft();
     await click("#history > summary");
     await click("#diff-history");
