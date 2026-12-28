@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import graph, hub, org_providers, org_worker, web
+from depvoyage import context, graph, hub, org_providers, org_worker, web
 from depvoyage import organization as org
 from tests.test_hub import commit
 
@@ -145,6 +145,39 @@ class Worker(unittest.TestCase):
     def snapshot(self):
         with closing(sqlite3.connect(self.graph)) as db:
             return graph.run(db, "dependency_map")
+
+    def test_enable_code_search_reindexes_the_same_revisions(self):
+        first = {job["name"]: job["revision"] for job in self.cycle()}
+        workspace = web.Workspace(
+            self.root / "dashboard", demo=False, shared=self.graph.resolve(), directory=self.state
+        )
+        summary = workspace.run("summary", key="shared", args={"search": True})
+        self.assertFalse(summary["status"]["native"]["source_search"])
+        self.assertEqual(workspace.run("enable_code_search", key="shared"), {"queued": 3})
+        self.assertEqual(workspace.run("enable_code_search", key="shared"), {"queued": 0})
+        self.assertEqual(self.snapshot()["total"], 2)
+        pending = workspace.run("summary", key="shared", args={"search": True})
+        self.assertFalse(pending["local_worker_search"]["has_source"])
+        (self.root / "orders" / "api.py").write_text("# unpublished_checkout_edit\n")
+        self.assertEqual({job["name"]: job["revision"] for job in self.cycle()}, first)
+        self.assertEqual(org_worker.local_graph(self.state), self.graph)
+        result = workspace.run("find_in_files", "shared", args={"query": "cancel_order"})
+        self.assertEqual(
+            [row["path"] for row in result["files"]], ["orders/api.py", "orders/tests/test_cancel.py"]
+        )
+        self.assertEqual(
+            workspace.run("find_in_files", "shared", args={"query": "unpublished_checkout_edit"})["files"], []
+        )
+        with closing(sqlite3.connect(self.graph)) as db:
+            self.assertTrue(context.active(db))
+            self.assertEqual(
+                graph.run(db, "index_status")["revisions"], {name + "/": rev for name, rev in first.items()}
+            )
+        replica = self.root / "replica.sqlite"
+        hub.prepare(replica)
+        workspace.shared = replica
+        with self.assertRaisesRegex(ValueError, "private local worker graph"):
+            workspace.run("enable_code_search", "shared")
 
     def test_checkout_with_only_ownership_metadata(self):
         self.cycle()

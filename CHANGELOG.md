@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.23 · Enable code search for local Enterprise repositories · 28 December 2026
+
+- Opt in to [private Enterprise code search](architecture/ORGANIZATION.md#search-code-in-locally-managed-repositories) on the operator host. The local worker queues existing indexed repositories and retains committed source for text search and symbol browsing. Restart with the updated dashboard and worker, then opt in and check **Indexing**.
+
 ## v1.1.22 · Check event consumers across revisions · 28 December 2026
 
 This release includes the changes from v1.1.21, which stopped at the package formatting check before publication.

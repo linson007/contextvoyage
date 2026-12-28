@@ -563,6 +563,13 @@ class Workspace:
         if key not in ("demo", "shared") and key not in self.repos:
             raise ValueError("Workspace unavailable. Switch workspaces.")
         path = self.shared if key == "shared" else self.home / (key + ".sqlite")
+        worker_graph = (
+            key == "shared" and self.directory and path == organization.graph_path(self.directory).resolve()
+        )
+        if action == "enable_code_search":
+            if not worker_graph or args:
+                raise ValueError("Use the private local worker graph to enable code search")
+            return org_worker.enable_code_search(self.directory)
         if action == "governance_status":
             if key != "shared" or not self.review_state:
                 raise ValueError("Open a private graph with --review-state.")
@@ -798,6 +805,15 @@ class Workspace:
                         )
                 if args.get("search") and result["status"]["native"]["source_search"]:
                     result["search"] = dashboard_search.options(db)
+                if (
+                    args.get("search")
+                    and worker_graph
+                    and db.execute("SELECT 1 FROM metadata WHERE key='organization_worker'").fetchone()
+                ):
+                    result["local_worker_search"] = {
+                        "has_source": bool(db.execute("SELECT 1 FROM chunks LIMIT 1").fetchone()),
+                        "running": bool(self.worker),
+                    }
                 if args.get("impact"):
                     result["capabilities"] = [
                         n

@@ -14,6 +14,8 @@ Use [interactive Enterprise setup](architecture/ORGANIZATION.md#interactive-ente
 
 Keep the private dashboard on loopback. Publish only the [authenticated gateway](GATEWAY.md#serve-a-team-directory) behind TLS. Separate read, team scheduling, directory administration, signing and release review. Recheck grants after membership changes. Ownership labels, including ones from code, do not authorize reads or approvals. Revocation cannot retract saved source or exported evidence. Pausing indexing retains prior snapshots. Revoke access and handle worker caches and backups separately during withdrawal.
 
+[Private Enterprise code search](architecture/ORGANIZATION.md#search-code-in-locally-managed-repositories) is an operator opt-in. Review repository sensitivity and who can read the graph, including existing local MCP clients, before you enable it. Treat the source-enabled graph, worker indexes, local publication store and backups as source archives. Back up the graph and worker state and upgrade all local workers before enabling it.
+
 Analysis status can identify repositories and failed file paths on a specific revision even when source retention is disabled. Treat counts, worker state and samples as private metadata. Health summaries use authorized files and omit raw diagnostic strings. Subfolder grants do not grant directory access or repository-wide worker totals. [Check revision and parser health separately](architecture/ORGANIZATION.md#separate-applied-revisions-from-analysis-health). A successful job, a clean parser count and an unsigned worker snapshot cannot authorize a release.
 
 ## Operating boundaries

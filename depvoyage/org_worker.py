@@ -13,7 +13,16 @@ from itertools import islice
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import analysis_health, checkouts, engine, gateway, hub, org_providers
+from depvoyage import (
+    analysis_health,
+    change_evidence,
+    checkouts,
+    context,
+    engine,
+    gateway,
+    hub,
+    org_providers,
+)
 from depvoyage import organization as org
 
 MAX_ATTEMPTS = 3
@@ -68,6 +77,30 @@ def local_graph(state):
                 raise ValueError("Use the dedicated worker graph or specify a separate --graph for reads")
             engine.require_current_index(db)
     return path
+
+
+def enable_code_search(state):
+    """Opt in on the dedicated operator graph and queue previously indexed checkouts."""
+    root = cache(state)
+    with exclusive(root / "coordinator.lock"):
+        path = local_graph(state)
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True)) as graph, graph:
+            with org.store(state, write=True) as records:
+                org.verify_graph(records, graph)
+                if not org.settings(records)[1]:
+                    raise ValueError("Set up the organization before enabling code search")
+                if context.active(graph):
+                    return {"queued": 0}
+                graph.execute("BEGIN IMMEDIATE")
+                queued = [name for (name,) in records.execute("SELECT name FROM queue WHERE phase='indexed'")]
+                context.configure(graph, True)
+                graph.execute(
+                    "INSERT OR REPLACE INTO metadata VALUES('generation',?)", (change_evidence.generation(),)
+                )
+                if queued:
+                    org.mutate(records, "queue", {"names": queued})
+                org.record_event(records, "operator", "enable_code_search", "organization")
+        return {"queued": len(queued)}
 
 
 def claim(state, limit, now, cutoff):
@@ -144,7 +177,7 @@ def publish(config, entry, payload, header):
         raise ValueError("Publication was not accepted")
 
 
-def build(root, config, entry, allow_local):
+def build(root, config, entry, allow_local, *, source=False):
     """Cache by immutable source identity. Only Git objects from committed HEAD are read."""
     name = entry["name"]
     url = org_providers.clone_url(config, entry, allow_local)
@@ -158,8 +191,8 @@ def build(root, config, entry, allow_local):
     gateway.check_file(target.lstat(), private=True)
     checkouts.update(checkout, name, url, "file" if url.startswith("file:") else "https:ssh")
     with closing(sqlite3.connect(target)) as db:
-        engine.index(db, checkout, True)
-        payload = hub.export(db, checkout, name)
+        engine.index(db, checkout, True, code=source)
+        payload = hub.export(db, checkout, name, source=source)
     header, rows = hub.load(payload)
     files = rows["files"]
     analysis = analysis_health.worker(
@@ -195,6 +228,10 @@ def cycle(state, integrations, *, parallel=4, allow_local=False):
             db.execute("UPDATE queue SET phase='queued',due=? WHERE phase='running'", (cutoff,))
         local = "publish" not in config
         graph = local_graph(state) if local else None
+        source = False
+        if local:
+            with closing(sqlite3.connect(graph.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+                source = context.active(db)
         with closing(hub.Store(root / "store.sqlite")) if local else nullcontext() as store:
             while jobs := claim(state, 64, int(time.time()), cutoff):
                 # Keep at most one payload per worker in memory, then resolve the batch together.
@@ -202,7 +239,7 @@ def cycle(state, integrations, *, parallel=4, allow_local=False):
                 applied = []
                 while wave := list(islice(pending, parallel)):
                     futures = {
-                        pool.submit(build, root, config, entry, allow_local): (entry, attempt)
+                        pool.submit(build, root, config, entry, allow_local, source=source): (entry, attempt)
                         for entry, attempt in wave
                     }
                     for future in as_completed(futures):
@@ -225,7 +262,7 @@ def cycle(state, integrations, *, parallel=4, allow_local=False):
                 rejected = set()
                 if local:
                     try:
-                        rejected = set(hub.sync(store, graph)["rejected"])
+                        rejected = set(hub.sync(store, graph, source=source)["rejected"])
                     except (sqlite3.Error, OSError, ValueError):
                         rejected = {entry["name"] for entry, _, _, _ in applied}
                 for entry, attempt, revision, analysis in applied:

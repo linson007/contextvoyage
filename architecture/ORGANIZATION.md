@@ -24,7 +24,7 @@ depvoyage init ~/shop
 
 Open **Manage → Workspaces** to see the current organization’s registered and published repositories, their teams and their index status. **Manage repositories** opens the repository inventory. The **Workspace** picker switches between the organization graph and any saved local workspaces.
 
-Use **Files**, **Dependency map** and **API & events** to explore the facts from managed Git indexing. For **Symbols** or **Compare branches** on an operator machine, select a local workspace that includes the checkout. To search declarations in a shared graph, publish approved source from CI and [enable it on the query host](ENTERPRISE.md#share-searchable-source).
+Use **Files**, **Dependency map** and **API & events** to explore facts from managed Git indexing. [Enable private code search](#search-code-in-locally-managed-repositories) to search text and declarations in the local worker graph. For **Compare branches**, select a local Teams workspace that includes the checkout. A synchronized graph needs approved source publication and [source enabled on the query host](ENTERPRISE.md#share-searchable-source).
 
 Use **Team** in the dashboard catalogs to focus on one team’s files, services, package declarations and other evidence. Repository assignments and the most specific path override determine team scope. CODEOWNERS and registry owners remain visible as reviewer labels. Shared graphs without an organization directory use indexed owner labels. The filter is a dashboard selection. Release checks, cross-team citations and gateway access retain their existing scope.
 
@@ -233,7 +233,21 @@ For a continuously running worker, run the following under your process supervis
 depvoyage org --state org.sqlite --integrations providers.json worker --watch 30 --parallel 4
 ```
 
-Each cycle processes due work in batches of up to 64, with 1–16 parallel Git indexers. It reads committed default-branch HEAD, uses incremental indexes and exports facts without full source. No local working edits, compiler flags or custom CI build steps are included. Use CI for those build settings. Interrupted jobs are reclaimed when the coordinator resumes. Failures retry after 60 and 120 seconds, then stop after the third attempt. A single-pass worker exits with status 2 when jobs fail. Inspect **Indexing** and the per-repository revision even when a previous good snapshot is still visible.
+Each cycle processes due work in batches of up to 64, with 1–16 parallel Git indexers. It reads committed default-branch HEAD, uses incremental indexes and exports facts. Searchable source is opt-in on the private local worker graph. Use CI for compiler flags or custom builds. Interrupted jobs are reclaimed when the coordinator resumes. Failures retry after 60 and 120 seconds, then stop after the third attempt. A single-pass worker exits with status 2 when jobs fail. Inspect **Indexing** and the per-repository revision even when a previous good snapshot is still visible.
+
+### Search code in locally managed repositories
+
+On the trusted operator host, open **Code search → Enable private code search** and confirm. The current worker queues previously indexed repositories again. Check **Teams & repositories → Indexing**, then reopen **Code search** after the relevant jobs finish. To do this from a terminal, use the same directory and trusted checkout parent as the running installation. Stop the existing worker before running a separate pass.
+
+```sh
+depvoyage org --state org.sqlite enable-code-search
+depvoyage org --state org.sqlite --checkout-root ~/shop worker
+depvoyage web --organization org.sqlite
+```
+
+For provider-backed managed repositories, use the original `--integrations` file instead of `--checkout-root` on the worker command. Search uses supported committed files from successful repository jobs. Check failed jobs and file coverage if evidence is missing. Paused or cancelled jobs keep their state until you resume or queue them.
+
+The opt-in persists. The worker graph, per-repository indexes, bundles and backups can contain source. See [source retention and rollout precautions](../SECURITY.md#organization-administration). For a rollback to a source-free installation or a worker version that predates this option, stop workers and restore the matching pre-opt-in graph and worker state. Handle source-enabled state and backups under your retention rules.
 
 ```sh
 depvoyage org --state org.sqlite settings Commerce --interval 3600 --stale-after 86400

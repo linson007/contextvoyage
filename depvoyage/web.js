@@ -1634,6 +1634,25 @@ function searchForm() {
   </form>`;
 }
 
+function codeSearchPage() {
+  const worker = info.local_worker_search;
+  const jobs = '<button class="link" data-page="directory" data-directory-tab="jobs">Check indexing →</button>';
+  const browse = jump("files","Find files") + jump("symbols","Find symbols");
+  if (info.status.native.source_search) {
+    if (worker && !worker.has_source) return panel("Code search enabled",
+      "<p>No searchable source has been indexed yet. Check repository jobs and supported inputs.</p>" +
+      (worker.running ? "" : "<p>Run the local Git worker to process the queued repositories.</p>") + jobs +
+      '<button data-page="search">Reload search</button>' + browse);
+    return panel("Find in files", (worker ? "<p>Search retained source from completed jobs at committed Git revisions.</p>" : "") + searchForm());
+  }
+  if (worker) return panel("Enable private code search",
+    "<p>Save searchable copies of committed source from managed repositories in the local worker graph. Enable this only on an approved private operator host. Readers of the graph can access retained source.</p>" + browse,
+    '<button class="primary" data-enable-code-search>Enable private code search</button>');
+  return panel("Source search unavailable", (key==="shared"
+    ? "<p>This query graph contains no searchable source. For approved repositories, publish with <code>--source</code> and synchronize the query graph with <code>--source</code>.</p>"
+    : "<p>This index has no searchable source. Browse indexed paths or declarations.</p>") + browse);
+}
+
 function searchMode(f) {
   const mode = f.elements.mode.value;
   f.querySelector(".search-switches").hidden = mode === "keywords";
@@ -1954,11 +1973,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     body = workspaces(shared);
   }
   if (id === "tools") body = tools();
-  if (id === "search")
-    body = !info.status.native.source_search
-      ? panel("Source search unavailable", "<p>This index has no searchable source. Browse indexed paths or declarations instead.</p>" +
-        jump("files","Find files") + jump("symbols","Find symbols"))
-      : panel("Find in files", searchForm());
+  if (id === "search") body = codeSearchPage();
   if (id === "impact") body = impactForm();
   if (id === "traces") body = incidentList();
   if (token !== serial) return;
@@ -2299,6 +2314,14 @@ document.onclick = async (e) => {
     }
     if ("map" in d) await render("links",{service:d.map});
     if ("find" in d) openFinder();
+    if ("enableCodeSearch" in d) {
+      if (!confirm("Store searchable copies of committed source from managed repositories in this private graph and worker storage?")) return;
+      b.disabled = true;
+      try {
+        await api("enable_code_search");
+        if (token === serial) await render("search");
+      } finally { b.disabled = false; }
+    }
     if ("ignore" in d) {
       const filters = Object.fromEntries(new FormData($("#filter")));
       filters.ignored = d.ignore ? [...changedPaths(filters.ignored || ""),d.ignore].join("\n") : "";

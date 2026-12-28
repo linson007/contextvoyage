@@ -192,6 +192,21 @@ async function check(browser) {
         if (id==="compare") await view.getByText(/Branch comparison reads a Git checkout in a local workspace/).waitFor();
       }
       await page.setViewportSize({width:1280,height:860});
+      await page.click('nav [data-page="search"]');
+      const enableSearch=page.getByRole("button",{name:"Enable private code search",exact:true});
+      page.once("dialog",d=>d.dismiss());
+      await enableSearch.click();
+      await enableSearch.waitFor();
+      page.once("dialog",d=>d.accept());
+      await enableSearch.click();
+      await enableSearch.waitFor({state:"detached"});
+      await page.click('nav [data-page="directory"]');
+      await action("tab","jobs");
+      await page.getByRole("button",{name:"Index now",exact:true}).waitFor({timeout:30000});
+      await page.click('nav [data-page="search"]');
+      await page.locator('#search [name="query"]').fill("cancel_order");
+      await page.locator("#search button.primary").click();
+      await page.locator("#results").getByText("orders/api.py",{exact:true}).waitFor();
       await page.click('nav [data-page="directory"]');
       await action("tab","teams");
       await action("team-filter","orders");

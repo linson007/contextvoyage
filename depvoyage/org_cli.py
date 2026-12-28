@@ -63,6 +63,9 @@ def register(actions):
         "--allow-local", action="store_true", help="Permit approved file URLs in a private catalog"
     )
     commands.add_parser("show", help="Compare the directory with the query host")
+    commands.add_parser(
+        "enable-code-search", help="Retain searchable source in the private local worker graph"
+    )
     events = commands.add_parser("audit", help="Read the latest administration events")
     events.add_argument("--before", type=int)
     events.add_argument("--limit", type=int, default=100)
@@ -101,6 +104,12 @@ def run(args):
         from depvoyage import org_worker
 
         return org_worker.command(args)
+    if op == "enable-code-search":
+        from depvoyage import org_worker
+
+        if args.graph or args.integrations:
+            raise ValueError("Enable code search on the private local worker graph using --state")
+        return org_worker.enable_code_search(state)
     if op == "discover":
         return {args.kind: org_providers.discover(args.integrations, args.provider, args.kind)}
     if op in ("audit", "show"):
