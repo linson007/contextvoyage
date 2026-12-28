@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.35 · Preserve Gradle links on minimal Python installations · 28 December 2026
+
+- [Gradle planning](architecture/COMPILER.md#plan-java-dependencies) reports an unavailable TOML parser and keeps literal dependencies. Use Python 3.11+ or install `tomli` on earlier Python versions for version catalog aliases. No new required package or index migration.
+- This release includes the changes listed below. The minimal Python 3.9 check held back publication of v1.1.34.
+
 ## v1.1.34 · Explain Java calls and relationship evidence · 28 December 2026
 
 - [Plan Java dependencies](architecture/COMPILER.md#plan-java-dependencies) offline from a local Maven reactor or Gradle build and an optional trusted artifact inventory. Direct source links respect module direction and top-level boundaries. Existing manifests still work.

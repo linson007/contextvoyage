@@ -147,14 +147,18 @@ def script(root, folder, stem):
     )
 
 
-def catalog(root):
+def catalog(root, gaps):
     file = local(root, root / "gradle/libs.versions.toml")
     if not file.exists():
         return {}
     try:
         import tomllib
     except ImportError:
-        import tomli as tomllib
+        try:
+            import tomli as tomllib
+        except ImportError:
+            gaps.append([".", "Gradle version catalog requires Python 3.11+ or tomli"])
+            return {}
     data = tomllib.loads(snapshot(file, MIB).decode())
     entries = {}
     for key, value in data.get("libraries", {}).items():
@@ -186,7 +190,7 @@ def gradle(root, gaps):
             if len(modules) >= 256:
                 raise ValueError("Too many Gradle modules")
             modules[":" + name["path"]] = subproject(root, root, name["path"].replace(":", "/"))
-    aliases = catalog(root)
+    aliases = catalog(root, gaps)
     for folder in modules.values():
         source = script(root, folder, "build")
         if re.search(r"""(?m)^apply\s+from:\s*['"]dependencies\.gradle['"]\s*$""", source):

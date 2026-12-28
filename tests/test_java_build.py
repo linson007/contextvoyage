@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import sqlite3
 import unittest
@@ -104,9 +105,32 @@ unused = "demo:unused:7"''',
         config, report = java_build.plan(
             self.root, "cart", {"demo:client:2": "a" * 64, "demo:base:9": "b" * 64}
         )
-        self.assertEqual(len(report["unresolved"]), 1)
         self.assertEqual(config["sources"], {"cart/app/src/main/java": ["cart/core/src/main/java"]})
-        self.assertEqual(set(config["libraries"]["cart/app/src/main/java"]), {"client-2.jar", "base-9.jar"})
+        expected = {"base-9.jar"}
+        if importlib.util.find_spec("tomllib") or importlib.util.find_spec("tomli"):
+            expected.add("client-2.jar")
+            self.assertEqual(len(report["unresolved"]), 1)
+        else:
+            self.assertEqual(len(report["unresolved"]), 3)
+        self.assertEqual(set(config["libraries"]["cart/app/src/main/java"]), expected)
+
+    def test_gradle_without_toml_preserves_literals(self):
+        self.write("cart/gradle/libs.versions.toml", '[libraries]\nlib = "demo:lib:1"')
+        self.write(
+            "cart/build.gradle",
+            """dependencies {
+            api(libs.lib)
+            implementation 'demo:core:2'
+        }""",
+        )
+        self.write("cart/src/main/java/App.java", "")
+        with patch.dict("sys.modules", {"tomllib": None, "tomli": None}):
+            config, report = java_build.plan(
+                self.root, "cart", {"demo:core:2": "a" * 64, "demo:lib:1": "b" * 64}
+            )
+        self.assertEqual(config["libraries"], {"cart/src/main/java": {"core-2.jar": "a" * 64}})
+        self.assertIn([".", "Gradle version catalog requires Python 3.11+ or tomli"], report["unresolved"])
+        self.assertEqual(len(report["unresolved"]), 2)
 
     @unittest.skipUnless(INSTALLED, "JDK and Java parser required")
     def test_plan_refresh_and_direction(self):

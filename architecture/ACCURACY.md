@@ -100,7 +100,7 @@ The [development replay](../benchmarks/bytecode_inherited.json) kept the origina
 
 The compiler now keeps the qualifying type and the declaring member separately. For example, the bytecode owner can be `Cursor` while the declaration belongs to `java.io.Closeable`. MyBatis Spring's library edge count rose to 326 with 2,857 unresolved invocations. Other project totals were unchanged. Much of each project remains outside the supplied classpath.
 
-To replay this revision with the same prerequisites below, use a checkout of `v1.1.34` and run `python3 -m benchmarks.benchmark_bytecode --fetch --dashboard --strict`. The `--frozen` analyzer check belongs to v1.1.33.
+To replay this revision with the same prerequisites below, use the measured [commit b307b66](https://github.com/linson007/depvoyage/commit/b307b66e98fb0b76283f4fadd28c9fcc068aef18) and run `python3 -m benchmarks.benchmark_bytecode --fetch --dashboard --strict`. The `--frozen` analyzer check belongs to v1.1.33.
 
 ### Reproduce the release replay
 
