@@ -52,6 +52,8 @@ Opting into `depvoyage-pr --cucumber-repo` reads changed tracked feature blobs e
 
 ### Shared release reviews
 
+Keep detailed PR diagnostics private. Missing contract names come from the supplied revisions and can reveal routes absent from the shared view. Use count-only publication for broader audiences. Inferred TypeScript links use only the caller’s visible declarations and requests. Verify the same grant scope on both revisions when investigating a missing caller.
+
 The public Commerce demos use synthetic data with network access to APIs disabled. Never put credentials, private graph exports or real release plans in public site assets.
 
 Use the [HTTP portal](architecture/ENTERPRISE.md#start-the-shared-portal) only behind a trusted same-origin TLS proxy. Keep the graph read-only and grant the service account write access to a separate private review database and audit file. Protect the service account as a policy administrator. Do not accept registration files from untrusted jobs. A reviewer can enter text visible to all authorized readers of the repository. Treat notes and artifact references as untrusted and keep exports within their audience. Previously delivered data cannot be revoked. Keep direct gate results in trusted CI and use separate compatibility and test checks.

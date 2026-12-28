@@ -179,6 +179,9 @@ def walk(db, seeds, depth, direction="both", end=None, *, code_only=False, relat
             ).fetchone()
         )
 
+    from depvoyage import contracts
+
+    inferred = None
     found = None
     budget = SEARCH_LIMIT if scan or end is not None else LIMIT
     while queue:
@@ -191,7 +194,20 @@ def walk(db, seeds, depth, direction="both", end=None, *, code_only=False, relat
                              WHERE src=? OR dst=? ORDER BY path,line,src,rel,dst LIMIT 5001""",
             (node, node),
         )
-        for i, row in enumerate(chain(scip_neighbors(db, node), py_links.neighbors(db, node), rows)):
+        if (
+            inferred is None
+            and not code_only
+            and (node.startswith("typescript:") or (node.startswith("http:") and "{}" in node))
+        ):
+            inferred = {}
+            for path, src, rel, dst, line in contracts.template_calls(db):
+                digest = db.execute("SELECT digest FROM files WHERE path=?", (path,)).fetchone()
+                if digest:
+                    edge = (src, rel, dst, path, line, digest[0])
+                    for endpoint in (src, dst):
+                        inferred.setdefault(endpoint, []).append(edge)
+        extra = inferred.get(node, ()) if inferred else ()
+        for i, row in enumerate(chain(scip_neighbors(db, node), py_links.neighbors(db, node), rows, extra)):
             if i == SEARCH_LIMIT:
                 reasons.add("adjacency_limit")
                 break
@@ -460,11 +476,14 @@ def field_impact(db, node, depth=6):
             "accepts_body",
             "defines_operation",
             "ts_http",
+            "ts_http_template",
         },
     )
     facts = result["evidence"]
     result["operations"] = sorted({f["source"] for f in facts if f["relation"] == "accepts_body"})
-    result["callers"] = sorted({f["source"] for f in facts if f["relation"] == "ts_http"})
+    result["callers"] = sorted(
+        {f["source"] for f in facts if f["relation"] in ("ts_http", "ts_http_template")}
+    )
     result["listed_required"] = any(f["relation"] == "requires_field" for f in facts)
     result["scope"] = (
         "Candidate JSON body writers. Check each payload. Missing required markers are inconclusive."

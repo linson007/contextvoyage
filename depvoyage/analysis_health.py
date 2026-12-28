@@ -4,20 +4,61 @@ from collections import defaultdict
 import re
 
 from depvoyage import change_evidence
+from depvoyage.test_selection import CODE
+
+CONTRACTS = frozenset(
+    {
+        "defines_operation",
+        "declares_rpc",
+        "declares_avro",
+        "declares_field",
+        "declares_type",
+        "declared_publish",
+        "declared_consume",
+        "declared_call",
+        "declared_read",
+        "declared_write",
+        "implements",
+        "supports",
+        "blocks",
+        "defines_table",
+    }
+)
+
+
+def contract_paths(db):
+    marks = ",".join("?" * len(CONTRACTS))
+    return db.execute(f"SELECT DISTINCT path FROM edges WHERE rel IN ({marks})", tuple(CONTRACTS))
+
+
+def coverage_kind(source, contract):
+    return "source" if source else "contract_only" if contract else "metadata_only"
+
+
+def health(kind, errors):
+    if errors:
+        return "degraded"
+    return "ok" if kind in ("source", "contract_only") else "unknown"
+
+
+METADATA_REASON = "Metadata only. Check skipped languages, repository selection and contract declarations."
 
 SAMPLES = 8
 
 
-def worker(revision, files, errors):
+def worker(revision, files, errors, kind=None):
     """A fallback summary contains no paths, source, or raw parser diagnostics."""
     return dict(
         revision=revision,
         origin="worker",
         files=files,
         parse_errors=errors if files else None,
-        status=("degraded" if errors else "ok") if files else "unknown",
+        coverage=kind,
+        status=health(kind, errors) if files else "unknown",
         examples=[],
-        reason="Worker totals only. File details are unavailable on this query host.",
+        reason=METADATA_REASON
+        if kind == "metadata_only"
+        else "Worker totals only. File details are unavailable on this query host.",
     )
 
 
@@ -29,13 +70,17 @@ def measure(db, revisions):
     details = defaultdict(list)
     full_root = "." in revisions and len(revisions) == 1
     folder = "'.'" if full_root else "substr(path,1,instr(path,'/')-1)"
-    for name, total, errors in db.execute(
-        f"""SELECT {folder}, count(*), sum(error IS NOT NULL) FROM files
+    code = " OR ".join(f"path GLOB '*{suffix}'" for suffix in CODE)
+    for name, total, errors, sources in db.execute(
+        f"""SELECT {folder}, count(*), sum(error IS NOT NULL), sum({code}) FROM files
             WHERE path NOT GLOB '@*' GROUP BY 1"""
     ):
         if name in revisions:
-            counts[name] = (total, errors)
-    if any(errors for _, errors in counts.values()):
+            counts[name] = (total, errors, sources)
+    contracts = set()
+    if any(not sources for _, _, sources in counts.values()):
+        contracts = {"." if full_root else path.partition("/")[0] for (path,) in contract_paths(db)}
+    if any(errors for _, errors, _ in counts.values()):
         for name, path, digest, error in db.execute(
             f"""SELECT {folder},path,digest,error FROM files WHERE error IS NOT NULL
                 AND path NOT GLOB '@*' ORDER BY path"""
@@ -46,13 +91,17 @@ def measure(db, revisions):
             details[name].append(dict(path=path, digest=digest, line=int(line[1]) if line else None))
     result = {}
     for name, revision in revisions.items():
-        total, errors = counts.get(name, (0, 0))
+        total, errors, sources = counts.get(name, (0, 0, 0))
         if not revision or not total:
             continue
+        kind = coverage_kind(sources, name in contracts)
         result[name] = dict(
+            coverage=kind,
+            code_files=sources,
+            reason=METADATA_REASON if kind == "metadata_only" else None,
             revision=revision,
             origin="graph",
-            status="degraded" if errors else "ok",
+            status=health(kind, errors),
             files=total,
             parse_errors=errors,
             examples=details[name],
@@ -64,7 +113,7 @@ def measure(db, revisions):
 def resolve(revision, graph=None, last_job=None):
     if revision:
         for report in (graph, last_job):
-            if report and report["revision"] == revision and report["status"] != "unknown":
+            if report and report["revision"] == revision and report.get("origin"):
                 return report
     return dict(
         revision=revision,

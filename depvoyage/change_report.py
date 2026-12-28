@@ -124,6 +124,10 @@ def build(db, paths, expect=None, *, root=None) -> ReviewReport:
         report["workspace_coverage"] = local
         if not local["code_files"]:
             gaps.append("no_supported_source")
+        if local["no_indexed_inputs"]:
+            gaps.append("empty_repositories")
+        if local["metadata_only"]:
+            gaps.append("metadata_only_repositories")
         if local["missing"]:
             gaps.append("missing_repositories")
     if coverage := impact.get("repository_coverage"):
@@ -375,7 +379,9 @@ def markdown(report: ReviewReport, *, provenance=False, scope_note=None, choices
         lines.append("")
     if not impact["groups"]:
         lines.append(
-            "See the effective route evidence above."
+            "Current consumers unavailable. Check coverage and parse errors."
+            if comparison and comparison["current_count"] is None
+            else "See the effective route evidence above."
             if comparison and comparison["current_count"]
             else "No current links in this selection. Verify the base revision and any omitted callers."
         )

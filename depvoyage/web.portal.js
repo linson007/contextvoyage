@@ -92,7 +92,7 @@ function eventView(repo) {
     if (analysis.truncated) details.append(node("p","First eight affected files shown."));
     if (analysis.reason) details.append(node("p",analysis.reason));
     card.append(details);
-  } else card.append(node("p",analysis?.status === "ok" ? "No reported parse errors" :
+  } else card.append(node("p",analysis?.status === "ok" ? (analysis.coverage === "contract_only" ? "Contract only" : "No reported parse errors") :
     "Analysis unknown · "+(analysis?.reason || "No visible file facts.")));
   if (repo.uncertain) card.append(node("p","Branch head uncertain. Verify the provider ref and reconcile the hub.","warn"));
   const history = node("details");

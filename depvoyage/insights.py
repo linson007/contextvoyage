@@ -2,7 +2,7 @@
 
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from itertools import islice
+from itertools import chain, islice
 
 from depvoyage import context, contracts as openapi
 from depvoyage.evidence import quality
@@ -202,6 +202,7 @@ PROVIDERS = {
 }
 CONSUMERS = {
     "ts_http",
+    "ts_http_template",
     "http_client",
     "feign_calls",
     "webclient_calls",
@@ -222,9 +223,8 @@ def endpoints(db, catalog, group=None, evidence=None):
     seen = set()
     roles = sorted(PROVIDERS | CONSUMERS)
     marks = ",".join("?" * len(roles))
-    for path, src, rel, dst, line in db.execute(
-        f"SELECT path,src,rel,dst,line FROM edges WHERE rel IN ({marks})", roles
-    ):
+    rows = db.execute(f"SELECT path,src,rel,dst,line FROM edges WHERE rel IN ({marks})", roles)
+    for path, src, rel, dst, line in chain(rows, openapi.template_calls(db)):
         if path.startswith("@") or dst.startswith("unresolved:"):
             continue
         # A central manifest can describe a different repository. Only use a

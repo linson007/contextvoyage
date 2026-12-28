@@ -612,9 +612,17 @@ async function checkDemo(page) {
     await example.getByText("2 current consumers", {exact:true}).waitFor();
     await page.keyboard.press("End");
     await example.getByText(/1 parse error/).waitFor();
+    await example.getByText("at least 1 current consumer").waitFor();
     assert.equal(await example.locator(".consumer-row").count(),1);
     await example.locator(".sample-error summary").press("Enter");
     await example.locator(".sample-error mark").getByText(/def cancel_shipment/).waitFor();
+    await steps.getByText("Publisher parse error").click();
+    await example.getByText("Current consumers unavailable").waitFor();
+    await example.getByText("Partial evidence").waitFor();
+    assert.equal(await example.locator(".consumer-row").count(),2);
+    assert.doesNotMatch(await example.innerText(), /Previous only|0 current consumers/);
+    await example.locator(".sample-error summary").click();
+    await example.locator(".sample-error mark").getByText(/def broken/).waitFor();
     await steps.getByText("Publisher removed").click();
     await example.getByText(/2 previous consumers/).waitFor();
     await demo.getByRole("button", {name:"Build review draft", exact:true}).click();

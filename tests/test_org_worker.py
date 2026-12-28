@@ -146,6 +146,30 @@ class Worker(unittest.TestCase):
         with closing(sqlite3.connect(self.graph)) as db:
             return graph.run(db, "dependency_map")
 
+    def test_checkout_with_only_ownership_metadata(self):
+        self.cycle()
+        repo = self.root / "shipping"
+        (repo / "listener.py").rename(repo / "listener.rs")
+        commit(repo, 1700000100)
+        self.queue("shipping")
+        (job,) = self.cycle()
+        self.assertEqual(job["analysis"]["status"], "unknown")
+        with org.store(self.state) as records, closing(sqlite3.connect(self.graph)) as db:
+            info = org.inventory(records, db)
+            self.assertEqual(info["counts"]["unknown"], 1)
+            org.bind(db, records)
+            result = graph.run(db, "review_change", paths=["orders/api.py"])
+            self.assertIn("repository_health_unknown", result["gaps"])
+            self.assertEqual(
+                result["repository_coverage"]["issues"][0]["analysis"]["coverage"], "metadata_only"
+            )
+            self.assertTrue(result["consumer_comparison"]["partial"])
+        (repo / "listener.rs").rename(repo / "listener.py")
+        commit(repo, 1700000200)
+        self.queue("shipping")
+        self.cycle()
+        self.assertEqual(self.snapshot()["total"], 2)
+
     def test_h1_revision_health_repair_and_missing_facts(self):
         self.cycle()
         listener = self.root / "shipping/listener.py"

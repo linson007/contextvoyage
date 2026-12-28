@@ -92,6 +92,26 @@ class WorkspaceCoverage(unittest.TestCase):
             for name in chosen:
                 self.assertIn(name, text)
 
+    def test_metadata_only_checkout_in_a_mixed_workspace(self):
+        web.sample(self.root)
+        shipping = self.root / "shipping"
+        (shipping / "listener.py").rename(shipping / "listener.rs")
+        for repo in self.root.iterdir():
+            commit(repo, 1700000000)
+        self.cli("init", "--only", "orders", "--only", "shipping", "--only", "partners", "--yes")
+        text = self.cli("doctor", exit_code=1)
+        self.assertIn("Metadata only", text)
+        result = json.loads(self.cli("review", "--file", "orders/api.py", "--json"))
+        coverage = result["workspace_coverage"]
+        self.assertEqual(coverage["metadata_only"], ["shipping"])
+        self.assertEqual(coverage["source_repositories"], ["orders"])
+        self.assertEqual(coverage["contract_only"], ["partners"])
+        self.assertIn("metadata_only_repositories", result["gaps"])
+        self.assertIsNone(result["summary"]["current_consumers"])
+        (shipping / "listener.rs").rename(shipping / "listener.py")
+        self.cli("refresh", "--repo", "shipping")
+        self.assertNotIn("Metadata only", self.cli("doctor"))
+
     def test_h2_explicit_inventory_and_restricted_reads(self):
         web.sample(self.root)
         for repo in self.root.iterdir():

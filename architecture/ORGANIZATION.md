@@ -213,8 +213,10 @@ After each batch, run `depvoyage org --state org.sqlite show`. For a signed depl
 | Indexed | A registered repository has an applied revision. This count can include stale or degraded snapshots. |
 | Missing or stale | No revision is available, or the query host is waiting for a newer, accepted or recently verified publication. |
 | Degraded | At least one visible file failed to parse on this revision. The job can still succeed. Expand the error count for up to eight affected paths per repository. |
-| Analysis unknown | This revision lacks visible file facts and a matching worker report. Check the publisher and resynchronize. |
+| Analysis unknown | Check for metadata-only coverage, absent file facts or worker totals without evidence of supported source or contracts. Verify the publisher and resynchronize. |
 | Failed job | A worker attempt exhausted its retries. Check the Git source and publication settings. An earlier revision may remain readable. |
+
+Inspect `analysis.coverage` on each applied revision. A `source` checkout contains supported code or tests. A `contract_only` checkout has recognized declarations without implementation files. A `metadata_only` checkout may contain CODEOWNERS alongside unsupported code. Count it as unknown, check the languages and exclusions, then reindex the intended source. Parser failures still take precedence as degraded. Worker totals alone cannot establish clean source coverage.
 
 For example, breaking Shipping’s listener can leave **3 indexed · 1 degraded** and just Warehouse linked to Orders. Inspect the listed path on the applied commit, repair the file or parser environment, commit the fix and queue Shipping again. After publishing and synchronizing, check the exact revision and both links. A clean parser count alone cannot establish complete coverage. Summaries show the first 50 affected repositories. Open the directory for the remaining records.
 
@@ -228,7 +230,7 @@ Each pair combines both directions. Filter by contract type and open a cited fil
 
 Connections pages contain up to 250 direct links. A busy pair can continue on the next page. Multiple candidate providers are flagged. A missing link can reflect unindexed services, incomplete extraction or limited visibility. Use **Dependency map** for indirect paths and unresolved targets. The authenticated gateway provides scoped map access. Workspace changes stay on the private operator host.
 
-For a TypeScript consumer of an OpenAPI operation, [build a compiler-enabled index](COMPILER.md#trace-a-qualified-api-call). The map joins the exact method and qualified URL to the visible specification. The optional Java handler is inferred. A missing specification, unsupported dynamic URL or unpublished compiler fact can hide a link. A source-free worker supplies only the facts it extracted. Use the cited revision and file digest for independent verification.
+For a TypeScript consumer of an OpenAPI operation, [build a compiler-enabled index](COMPILER.md#trace-a-qualified-api-call). The map prefers the exact method and qualified URL. It marks literal paths matched to a unique best visible template as inferred. The optional Java handler is inferred. A missing specification, unsupported dynamic URL or unpublished compiler fact can hide a link. A source-free worker supplies only the facts it extracted. Use the cited revision and file digest for independent verification.
 
 For example, add Common as a contributor to both Orders and Shipping. Shipping and Warehouse consume the Orders event. With Common focused on that event, **Depends on** shows Common → Orders. **Used by** shows Shipping → Common and Warehouse → Common. **Both** combines those three pairs. The shared contributor creates no self-link. After an assignment change, restart paging from the first page.
 

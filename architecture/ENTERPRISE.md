@@ -239,6 +239,8 @@ The report covers what static analysis can see. An empty report does not mean a 
 
 `consumer_comparison` groups visible evidence by service root and contract. Side counts are distinct services. A service visible on both sides counts once in the union, even if it uses several contracts. Base evidence retains its earlier digest and contacts. A missing owner calls for verification even when a previous contact is known. Shared-only matches cannot be placed on a revision from a different snapshot. Inspect `shared_only_count` and partial results. Null counts mean that evidence is unavailable. Check [citation and baseline limits](SMALL_TEAM.md#draft-a-team-review) before treating a partial comparison as a complete list.
 
+For `unknown_start`, inspect `unverified_contracts.base`, `.head` and `.both` in the detailed report. A base-only route can require an earlier publication to check former callers. A head-only route may need the proposed revision indexed. For either side, check visibility and publication identity first. A missing start in a responding graph does not establish that the service has no consumers. Older endpoints may return only the general flag. Count-only CI output omits contract names.
+
 For example, changing `server.servlet.context-path` from `/v1` to `/v2` can move a Java controller from `GET /v1/users` to `GET /v2/users`. The report cites the unchanged controller and the configuration lines, queries the former route for Cart and preserves the number of changed Git paths. Use the same supported Java parser and profile on both revisions. Review missing inputs, conflicting prefixes and unresolved starts independently. [Try it locally](SMALL_TEAM.md#review-a-changed-servlet-prefix).
 
 ### Choose PR gate checks

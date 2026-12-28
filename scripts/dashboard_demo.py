@@ -143,6 +143,7 @@ def review_scenarios(home, directory):
         ("shipping", 2, 1),
         ("both", 3, 2),
         ("removed", 3, 0),
+        ("unreadable", 3, None),
         ("degraded", 3, 1),
     ):
         publisher.write_text(before)
@@ -152,6 +153,9 @@ def review_scenarios(home, directory):
         names = ["orders", "shipping", "warehouse"][:size]
         key = workspace.add(root, {"only": names})["key"]
         args = dict(paths=["orders/api.py"])
+        if scenario == "unreadable":
+            publisher.write_text("def broken(:\n")
+            args["analysis_mode"] = "compare"
         if scenario == "removed":
             publisher.write_text(before.split("    await broker.publish")[0] + "    pass\n")
             args["analysis_mode"] = "compare"
@@ -161,11 +165,13 @@ def review_scenarios(home, directory):
         if (
             scoped["repositories"] != names
             or comparison["current_count"] != expected
-            or comparison["partial"]
+            or comparison["partial"] != (scenario in ("degraded", "unreadable"))
             or scoped["failed"] != int(scenario == "degraded")
         ):
             raise ValueError("Commerce scenario evidence changed: " + scenario)
-        if scenario == "removed" and (comparison["previous_count"] != 2 or len(comparison["tests"]) != 1):
+        if scenario in ("removed", "unreadable") and (
+            comparison["previous_count"] != 2 or len(comparison["tests"]) != 1
+        ):
             raise ValueError("Missing previous consumers or test in the Commerce review")
         sources = {}
 
@@ -187,10 +193,13 @@ def review_scenarios(home, directory):
             check(test)
         if scenario == "degraded":
             sources["shipping/listener.py"] = listener.read_text().splitlines()
+        if scenario == "unreadable":
+            sources["orders/api.py"] = publisher.read_text().splitlines()
         result[scenario] = dict(
             repositories=scoped["repositories"],
             comparison={
-                k: comparison[k] for k in ("previous_count", "current_count", "rows", "tests", "partial")
+                k: comparison[k]
+                for k in ("previous_count", "current_count", "rows", "tests", "partial", "incomplete_sides")
             },
             sources=sources,
             parse_errors=scoped["failed"],

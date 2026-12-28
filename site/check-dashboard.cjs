@@ -876,6 +876,14 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.locator('#review-git-files input[value="orders/api.py"]').check();
     await page.selectOption("#review-mode","compare");
     await buildDraft();
+    const removedPublisher = fs.readFileSync(publisher,"utf8");
+    fs.writeFileSync(publisher, "def broken(:\n");
+    await buildDraft();
+    await page.locator(".consumer-counts").getByText("Current consumers unavailable").waitFor();
+    assert.equal(await page.locator(".consumer-row").count(),2);
+    assert.doesNotMatch(await page.innerText("#team-review-output"), /Previous only|0 current consumers/);
+    fs.writeFileSync(publisher, removedPublisher);
+    await buildDraft();
     const countLine = "2 previous consumers · 0 current consumers";
     async function checkDraft() {
       await page.locator(".consumer-counts strong").getByText(countLine,{exact:true}).waitFor();

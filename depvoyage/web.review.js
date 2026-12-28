@@ -240,7 +240,7 @@ function previousContracts(r, compact = false) {
 function consumerCounts(comparison) {
   if (!comparison) return "";
   const label = (value, name) => value == null ? name[0].toUpperCase() + name.slice(1) + " consumers unavailable"
-    : counted(value, name+" consumer");
+    : consumerTotal(comparison, name, name+" consumer");
   return `<p class="consumer-counts"><strong><span>${label(comparison.previous_count,"previous")}</span> · <span>${label(comparison.current_count,"current")}</span></strong>
     ${comparison.partial ? badge("Partial evidence","warn") : ""}</p>`;
 }
@@ -275,6 +275,7 @@ const reviewExamples = {
   shipping: ["With Shipping","Shipping subscribes to the event. Warehouse is still outside the selection."],
   both: ["With Warehouse","Both subscribers are now in scope. Open their citations and verify the file reviewers."],
   removed: ["Publisher removed","Orders stopped publishing the event. Shipping and Warehouse still subscribe. Verify both migrations before rollout."],
+  unreadable: ["Publisher parse error","Orders could not be parsed. The two previous subscribers are still worth contacting. Repair the publisher before deciding whether the event was removed."],
   degraded: ["Shipping parse error","The publisher is present. A syntax error hid the Shipping subscription. Repair the listener and reindex before relying on the count."],
 };
 
@@ -298,10 +299,11 @@ function setupReviewExamples() {
       ${numberedLines(state.sources[path],1,line)}</details>`;
     $("#sample-result").innerHTML = `
       <div class="sample-scope">
-        ${comparison.previous_count==null ? `<strong>${counted(comparison.current_count,"current consumer")}</strong>` : consumerCounts(comparison)}
+        ${comparison.previous_count==null && !comparison.partial ? `<strong>${counted(comparison.current_count,"current consumer")}</strong>` : consumerCounts(comparison)}
         <span>Selected repositories · ${esc(state.repositories.join(", "))}</span>
       </div>
       <p>${esc(reviewExamples[id][1])}</p>
+      ${id==="unreadable" ? `<div class="sample-error"><strong>Orders · 1 parse error</strong>${source({path:"orders/api.py",line:1})}</div>` : ""}
       ${state.parse_errors ? `<div class="sample-error"><strong>Shipping · 1 parse error</strong>${source({path:"shipping/listener.py",line:2})}</div>` : ""}
       <div class="sample-consumers">${comparedConsumers(comparison,source)}</div>
       <div class="sample-next"><strong>Suggested test · not run</strong>${comparison.tests.map(source).join("")}
@@ -358,6 +360,8 @@ function showTeamDraft({report, markdown, choices}) {
     edge_limit: "The dependency search reached its link limit.",
     stale_repository: "A repository snapshot is stale. Check Hub & freshness.",
     parse_errors: "Some files in the affected services could not be parsed.",
+    base_parse_errors: "The previous revision could not be parsed. Verify the base before interpreting new links.",
+    metadata_only_repositories: "Check for unsupported or missing code in the metadata-only repositories.",
     other_parse_errors: outsideErrors(r),
     compiler_gaps: compilerWarning(r),
     unresolved_calls: counted(r.unresolved_calls.total, "call") + " could not be linked across the index.",
@@ -383,6 +387,7 @@ function showTeamDraft({report, markdown, choices}) {
     snapshot.files.length ? "Selected files match the index at draft time" : "No working files verified";
   const next = stale.length ? "Before reindexing, compare your Git edits with HEAD using depvoyage review --explain." :
     unknown ? "Check the missing paths and workspace selection before relying on this review." :
+    comparison?.partial ? "Verify incomplete evidence before interpreting missing callers." :
     comparison?.rows.some(row=>row.status === "prior_only") || r.removed_contracts?.length ? "Confirm that former consumers have migrated before removing the contract." :
     gaps.length ? "Resolve the coverage issues below before sharing." :
     r.groups.length ? "Verify the cited callers with their owners, then run the relevant tests." :

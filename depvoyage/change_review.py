@@ -481,14 +481,15 @@ def render(result, explain):
             lines.extend(workspace_coverage.describe(local_scope, code))
         return "\n".join(lines + ["No supported changes selected."])
     summary = result["summary"]
+    policy = f"{len(summary['blockers'])} blockers" if summary["policy_checked"] else "Policy not checked"
     lines.extend(
         [
             "",
-            f"**{summary['state']}** · {summary['paths']} selected files · {summary['services']} other services · {summary['teams']} teams · {len(summary['blockers'])} blockers · {len(summary['tests'])} suggested tests · {len(summary['gaps'])} coverage flags",
+            f"**{summary['state']}** · {summary['paths']} selected files · {summary['services']} other services · {summary['teams']} teams · {policy} · {len(summary['tests'])} suggested tests · {len(summary['gaps'])} coverage flags",
         ]
     )
     if summary["partial"]:
-        lines.append("Counts use the displayed pages only.")
+        lines.append("Evidence is incomplete. Verify coverage before interpreting missing callers.")
     for label, values in (
         ("BLOCKED", summary["blockers"]),
         ("UNKNOWN", summary["unknowns"]),

@@ -129,6 +129,7 @@ const ConnectionUI = (() => {
     return `<article class="pair-link">
       <div class="pair-contract" title="${esc(link.contract)}">${contract(link)}<small>${esc(quality)}</small></div>
       ${link.candidates>1 ? note(counted(link.candidates,"possible provider")+" for this contract. Check routing before relying on this link.","warn") : ""}
+      ${link.evidence[0]?.relation==="ts_http_template" ? "<p>Inferred from a literal request matching an OpenAPI path parameter. Verify the handler.</p>" : ""}
       ${link.evidence[0]?.relation==="ts_http" ? "<p>The compiled request and declared operation share the same HTTP method and URL.</p>" : ""}
       <div class="pair-evidence">${sides.join("")}</div></article>`;
   }

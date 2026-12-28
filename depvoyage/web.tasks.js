@@ -79,12 +79,18 @@ function editorLink(path,line) {
 function sampling(counts) {
   return counts?.omitted ? `<p>Sampled ${counts.shown} of ${counts.total} citations · ${counts.omitted} omitted</p>` : "";
 }
+function consumerTotal(comparison, side, unit) {
+  const n = comparison?.[side + "_count"];
+  if (n == null) return "Unavailable";
+  const qualifier = comparison.incomplete_sides?.includes(side) ? "at least " : "";
+  return qualifier + (unit ? counted(n,unit) : n);
+}
 function reviewExtras(report) {
   const count = report.consumer_comparison;
-  const side = (title,value)=>`<div><h3>${title}</h3>${value == null ? "Unavailable" : counted(value,"linked service")}</div>`;
+  const side = (title,name)=>`<div><h3>${title}</h3>${consumerTotal(count,name,"linked service")}</div>`;
   const label = {before:"Before change · HEAD",proposed:"Proposed change · working files",compare:"Compare changes"};
   return (report.analysis_mode ? `<h3>${label[report.analysis_mode]}</h3>${note(report.scope_note)}
-    ${report.analysis_mode==="compare" ? `<div class="review-findings">${side("Before",count?.previous_count)}${side("After",count?.current_count)}</div>` : ""}` : "") +
+    ${report.analysis_mode==="compare" ? `<div class="review-findings">${side("Before","previous")}${side("After","current")}</div>` : ""}` : "") +
     (report.route_moves||[]).map(m=>`<p>${badge("Moved route")} ${esc(m.route)} · ${esc(m.before)} → ${esc(m.after)}:${m.line}</p>`).join("") +
     (report.changes||[]).filter(c=>!c.reason).map(c=>`<p>${badge(pretty(c.category))} ${esc(c.target)} · ${c.side==="base"?"Base":"Current"} · ${esc(c.path)}:${c.line}</p>`).join("") +
     (report.warning_actions||[]).map(w=>`<p>${badge(pretty(w.code))} ${esc(w.action)}</p>`).join("") +
@@ -112,7 +118,7 @@ function reviewRecord(report) {
       "Component paths":(comparison ? rows : groups).map(g=>g.root),
       "Owners":[...r.changed_owners,...(comparison?.contacts ?? groups.flatMap(g=>g.owners))],
       "Tests":comparison?.tests.map(t=>t.path) ?? sides.flatMap(side=>(side.tests?.candidates||[]).map(t=>t.path)),
-      "Consumer counts":comparison ? ["Previous · "+(comparison.previous_count ?? "Unavailable"), "Current · "+comparison.current_count] : [],
+      "Consumer counts":comparison ? ["Previous · "+consumerTotal(comparison,"previous"), "Current · "+consumerTotal(comparison,"current")] : [],
       "Consumers":rows.map(row=>[row.root,row.contract,row.status].join(" · ")),
       "Revision citations":sites.map(e=>[e.side,e.path,e.line,e.relation,e.digest].join(" · ")),
       "Effective routes":(report.effective_routes||[]).map(row=>[row.module,row.base.target,row.head.target].join(" · ")),

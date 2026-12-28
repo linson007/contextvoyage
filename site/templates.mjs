@@ -62,7 +62,7 @@ export function home({ esc }, toolCount, latest, comparison) {
   <section class="wrap quick" id="dashboard" aria-labelledby="dashboard-title">
     <div>
       <h2 id="dashboard-title">Try it with sample code</h2>
-      <p>Remove the publisher in a read-only Commerce example. See why two former subscribers still need a review and how a parse error can hide a dependency.</p>
+      <p>Compare a removed publisher with a broken file in the read-only Commerce example. See who still subscribes and when the current count is unknown.</p>
       <p>Use the source links to choose reviewers. Run independent contract tests to check actual API responses and event payloads.</p>
       <a href="docs.html#open-the-local-dashboard">Open the dashboard on your code ${arrow}</a>
     </div>

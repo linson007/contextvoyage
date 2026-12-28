@@ -37,6 +37,13 @@ def batches(items, size=400):
 
 def adjacent(db, nodes):
     """Yield (affected node, cause, evidence) for one breadth-first level."""
+    from depvoyage import contracts
+
+    templates = {n for n in nodes if n.startswith("http:") and "{}" in n}
+    if templates:
+        for path, src, rel, dst, line in contracts.template_calls(db):
+            if dst in templates:
+                yield src, dst, (path, line, src, rel, dst)
     for batch in batches(nodes):
         marks = ",".join("?" * len(batch))
         for path, src, rel, dst, line in db.execute(

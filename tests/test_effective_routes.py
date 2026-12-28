@@ -83,6 +83,11 @@ class EffectiveRoutes(unittest.TestCase):
         for visible in (base, head):
             report = pr_report.build(base, head, lambda **kw: graph.run(visible, "impact_summary", **kw))
             self.assertEqual(report["changed_files"], 1)
+            self.assertIn("unknown_start", report["incomplete"])
+            side = "head" if visible is base else "base"
+            route = "/v2/users" if visible is base else "/v1/users"
+            self.assertIn("route:GET " + route, report["unverified_contracts"][side])
+            self.assertIn("Missing from shared graph", pr_report.markdown(report))
             self.transition(report)
             self.assertIn("service-http:GET accounts/v1/users", report["changed_contracts"]["removed"])
             self.assertIn("service-http:GET accounts/v2/users", report["changed_contracts"]["added"])

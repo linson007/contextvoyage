@@ -71,6 +71,7 @@ const DirectoryUI = (() => {
 
   function healthDetails(analysis) {
     if (!analysis) return "<small>Analysis unknown · no parser report</small>";
+    if (analysis.status === "ok" && analysis.coverage === "contract_only") return "<small>Contract only · no supported implementation files</small>";
     if (analysis.status === "ok") return `<small>${countLabel(analysis.files,"visible file")} · no reported parse errors</small>`;
     if (analysis.status === "unknown") return `<p>Analysis unknown · ${h(analysis.reason)}</p>`;
     const sites = (analysis.examples || []).map(f=>`<li><code>${h(f.path)}${f.line ? ":"+f.line : ""}</code></li>`).join("");
@@ -132,7 +133,8 @@ const DirectoryUI = (() => {
     }).join("");
     const isolated = !data.items.length ? `<p>No matching connections. Check the direction, indexed repositories and ownership.</p>` : "";
     return picker + group(focus ? "Links for " + clean(focus) : "Consumer and provider map",
-      filters + coverage(data.counts.coverage) + (data.counts.api_evidence ? `<p>${h(data.counts.api_evidence)}</p>` : "") + (hints.length ? warn(hints.join(" ")) : "") + diagram(data.items) + isolated +
+      filters + coverage(data.counts.coverage) +
+      (data.counts.metadata_only?.length ? warn("Metadata only · " + data.counts.metadata_only.join(", ")) : "") + (data.counts.api_evidence ? `<p>${h(data.counts.api_evidence)}</p>` : "") + (hints.length ? warn(hints.join(" ")) : "") + diagram(data.items) + isolated +
       `<p class="dir-foot">${h(data.scope)}</p>`, status(data.total + (data.total===1 ? " link" : " links"))) +
       (evidence ? group("Relationship evidence", evidence + pager("map-page",offset,data.total)) : "");
   }

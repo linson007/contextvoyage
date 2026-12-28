@@ -42,7 +42,9 @@ npm ci --prefix depvoyage/compiler --ignore-scripts
 .venv/bin/python -m depvoyage web --graph /private/replica.sqlite
 ```
 
-For a supported TypeScript GET, `ts_http` points to the method and full HTTP URL. That same node starts `defines_operation` on the visible OpenAPI 3 specification. Matching includes scheme, host, port and path. Repeated callers can share one contract. A unique `implemented_by` candidate in the same checkout adds an inferred Java handler. The specification remains the provider citation if there is no unique visible handler. A different verb, host or hidden specification cannot supply that link.
+For a supported TypeScript GET, `ts_http` points to the method and full HTTP URL. An exact match uses that node to start `defines_operation` on the visible OpenAPI 3 specification. Matching includes scheme, host, port and path. Repeated callers can share one contract. A unique `implemented_by` candidate in the same checkout adds an inferred Java handler. The specification remains the provider citation if there is no unique visible handler. A different verb, host or hidden specification cannot supply that link.
+
+An exact operation takes priority. Otherwise a literal GET to `https://warehouse.example/api/items/42` can match a declaration for `/api/items/{id}` on that server. The inferred `ts_http_template` link requires the same verb, scheme, authority and segment count. Each parameter takes one nonempty segment. More exact segments and then more literal characters win. Tied templates produce no inferred link. The match uses visible declarations at query time and does not validate parameter schemas, handler behavior or live traffic.
 
 In **Connections**, expand a pair to check the caller, specification and optional handler. Compare the service and file owner on each side. TypeScript compiler diagnostics, declared contracts and inferred handlers have different evidence quality. A method pair in the [Petclinic evaluation](EVALUATION.md) and a grouped API contract count different things.
 

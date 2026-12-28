@@ -92,8 +92,8 @@ async function check(browser) {
     // H1. An indexed commit can still lose a link to a failed listener.
     const listener = path.join(work,"shipping","listener.py");
     const previous = fs.readFileSync(listener,"utf8");
-    const publishShipping = async (body, label)=>{
-      fs.writeFileSync(listener,body);
+    const publishShipping = async (body, label, target=listener)=>{
+      fs.writeFileSync(target,body);
       execFileSync("git",["-C",path.dirname(listener),"-c","user.name=Commerce","-c","user.email=demo@example.org",
         "-c","commit.gpgsign=false","commit","-qam",label]);
       const id=execFileSync("git",["-C",path.dirname(listener),"rev-parse","HEAD"],{encoding:"utf8"}).trim().slice(0,12);
@@ -119,7 +119,15 @@ async function check(browser) {
     await page.waitForFunction(()=>document.querySelectorAll(".dir-repo").length===1);
     await fits();
     await tab("jobs");
+    const unsupported = path.join(work,"shipping","listener.rs");
+    const rename = (from,to)=>execFileSync("git",["-C",path.dirname(listener),"mv",from,to]);
+    rename(listener,unsupported);
+    await publishShipping("fn subscribe() {}\n","Keep only ownership metadata",unsupported);
+    await page.locator(".dir-repo").getByText(/Analysis unknown .* Metadata only/).waitFor();
+    await fits();
+    rename(unsupported,listener);
     await publishShipping(previous,"Restore synthetic listener");
+    assert.doesNotMatch(await page.innerText("body"), /Metadata only/);
     assert.equal(await page.locator(".analysis-issue").count(),0);
     await page.setViewportSize({width:1350,height:940});
 

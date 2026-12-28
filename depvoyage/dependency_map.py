@@ -5,7 +5,15 @@ from collections import defaultdict, deque
 from functools import lru_cache
 from typing import NamedTuple
 
-from depvoyage import analysis_health, change_evidence, contracts, evidence, insights, not_indexed
+from depvoyage import (
+    analysis_health,
+    change_evidence,
+    contracts,
+    evidence,
+    insights,
+    not_indexed,
+    workspace_coverage,
+)
 from depvoyage.services import Catalog
 
 MAX_LINKS = 100000
@@ -193,6 +201,7 @@ def collect(db, *, links=True, catalog=None, service_names=None):
             api_evidence=contracts.coverage(db, files),
             parse_errors=errors,
             coverage=analysis_health.coverage(db),
+            metadata_only=(workspace_coverage.scope(db) or {}).get("metadata_only", []),
             unresolved=unresolved,
             truncated=truncated,
         ),

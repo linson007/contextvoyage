@@ -89,6 +89,40 @@ class ConsumerReview(unittest.TestCase):
             self.assertNotIn("shipping", str(restricted))
             self.assertNotIn("warehouse", str(restricted))
 
+    def test_unreadable_side_is_not_a_removal_or_addition(self):
+        original = self.file.read_text()
+        self.file.write_text("def broken(:\n")
+        args = dict(paths=[PATH], analysis_mode="compare")
+
+        def check(draft, bad, good):
+            report = draft["report"]
+            comparison = report["consumer_comparison"]
+            self.assertIsNone(comparison[bad + "_count"])
+            self.assertEqual(comparison[good + "_count"], 2)
+            self.assertTrue(comparison["partial"])
+            self.assertEqual({row["status"] for row in comparison["rows"]}, {good})
+            self.assertEqual(comparison["contacts"], OWNERS)
+            self.assertIn(bad.title() + " consumers unavailable", draft["markdown"])
+            self.assertNotIn("0 blockers", draft["markdown"])
+            self.assertIn("Policy not checked", draft["markdown"])
+
+        check(self.workspace.run("change_review", self.key, args=args), "current", "previous")
+        check(self.managed(), "current", "previous")
+        commit(self.root / "orders", 1700000100)
+        self.file.write_text(original)
+        check(self.workspace.run("change_review", self.key, args=args), "previous", "current")
+        check(self.managed(), "previous", "current")
+
+    def test_unreadable_subscriber_leaves_a_lower_bound(self):
+        (self.root / "shipping/listener.py").write_text("def broken(:\n")
+        self.file.write_text(self.file.read_text() + "\n")
+        draft = self.managed()
+        comparison = draft["report"]["consumer_comparison"]
+        self.assertTrue(comparison["partial"])
+        self.assertEqual(comparison["current_count"], 1)
+        self.assertIn("at least 1 current consumer", draft["markdown"])
+        self.assertNotIn("prior_only", {row["status"] for row in comparison["rows"]})
+
     def test_r3_surviving_service_and_distinct_contracts(self):
         old = self.file.read_text()
         second = '    await broker.publish({}, topic="order.second")\n'
@@ -172,6 +206,25 @@ class ConsumerReview(unittest.TestCase):
         latest = self.managed()["report"]
         self.assertIsNone(latest["consumer_comparison"]["previous_count"])
         self.assertIn("baseline_unavailable", latest["gaps"])
+
+    def test_pr_unreadable_revision_preserves_known_consumers(self):
+        with closing(sqlite3.connect(":memory:")) as good, closing(sqlite3.connect(":memory:")) as bad:
+            engine.index(good, self.root)
+            self.file.write_text("def broken(:\n")
+            engine.index(bad, self.root)
+            broken = pr_report.build(good, bad, good)
+            self.assertTrue(ci_report.held(broken))
+            bad.rollback()
+            good.rollback()
+            repaired = pr_report.build(bad, good, good)
+            for report, side in ((broken, "current"), (repaired, "previous")):
+                comparison = report["consumer_comparison"]
+                self.assertTrue(comparison["partial"])
+                self.assertIsNone(comparison[side + "_count"])
+                self.assertEqual(comparison["union_count"], 2)
+                self.assertEqual(comparison["contacts"], OWNERS)
+                self.assertNotIn("order.cancelled", ci_report.summary(report))
+                self.assertFalse(any(report["changed_contracts"].values()))
 
     def test_r3_pr_check_is_independent(self):
         with closing(sqlite3.connect(":memory:")) as base, closing(sqlite3.connect(":memory:")) as head:

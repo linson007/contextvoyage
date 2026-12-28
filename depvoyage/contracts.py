@@ -104,6 +104,50 @@ def openapi(path, source):
                     yield http, "defines_operation", target, key.start_mark.line + 1 if key else line
 
 
+def template_calls(db):
+    """Join literal compiler calls to one best visible template, after exact matches."""
+    from collections import defaultdict
+
+    from depvoyage.http_links import specificity
+
+    def split(node):
+        # Keep method, scheme and entire authority together. Only path segments vary.
+        prefix, _, rest = node.partition("://")
+        authority, _, path = rest.partition("/")
+        parts = tuple(path.split("/"))
+        return (prefix, authority, len(parts)), parts
+
+    exact = set()
+    templates = defaultdict(dict)
+    for path, node, target in db.execute(
+        "SELECT path,src,dst FROM edges WHERE src GLOB 'http:*' AND rel='defines_operation'"
+    ):
+        if not target.startswith(operation(path, "")):
+            continue
+        exact.add(node)
+        if "{}" in node:
+            key, parts = split(node)
+            templates[key][node] = parts
+    if not templates:
+        return
+    for path, src, dst, line in db.execute(
+        "SELECT path,src,dst,line FROM edges WHERE rel='ts_http' AND dst GLOB 'http:*' ORDER BY path,line,src,dst"
+    ):
+        if dst in exact or "{" in dst or "}" in dst:
+            continue
+        key, parts = split(dst)
+        matches = {
+            template: score
+            for template, pattern in templates.get(key, {}).items()
+            if (score := specificity(pattern, parts)) is not None
+        }
+        if matches:
+            best = max(matches.values())
+            winners = [name for name, score in matches.items() if score == best]
+            if len(winners) == 1:
+                yield path, src, "ts_http_template", winners[0], line
+
+
 def implementations(db):
     """Collect only visible, checkout-qualified implementation candidates."""
     candidates = {}
@@ -131,4 +175,4 @@ def coverage(db, paths):
         )
     if settings.get("typescript_diagnostics") != "enabled":
         return "TypeScript compiler off. Index with --typescript to resolve supported OpenAPI consumers."
-    return "TypeScript compiler enabled. OpenAPI matches require the HTTP method and full URL."
+    return "TypeScript compiler enabled. OpenAPI matches require the HTTP method and full URL. Literal values matched to path parameters are inferred."

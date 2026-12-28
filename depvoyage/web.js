@@ -322,7 +322,10 @@ function workspaceCoverage(scope) {
       (scope.truncated ? " · Showing the first 100 names per list" : "") + '</p>' +
     (selected.length && selected.join("\n")!==repositories.join("\n") ? '<p>Selected folders · '+names(selected)+'</p>' : "") +
     '<p>' + inventory + '</p>' +
-    (scope.code_files ? '<p>Supported source · ' + sources + " · " + scope.failed + " parse errors</p>" :
+    (scope.no_indexed_inputs?.length ? note("No indexed files · " + scope.no_indexed_inputs.join(", ") + " · check empty or unsupported inputs", "warn") : "") +
+    (scope.metadata_only?.length ? note("Metadata only · " + scope.metadata_only.join(", ") + " · check skipped inputs and refresh", "warn") : "") +
+    (scope.contract_only?.length ? '<p>Contract only · '+names(scope.contract_only)+'</p>' : "") +
+    (scope.code_files ? '<p>Supported source at last refresh · ' + sources + " · " + scope.failed + " parse errors</p>" :
       note("No supported source files. The index can be read. Select a supported project to check source callers." +
         (skipped.length ? " Skipped extensions include " + skipped.join(", ") + "." : ""), "warn")) +
     '<p>Compilers · '+esc(scope.compilers.join(", ") || "none enabled")+' · Last refresh · '+time(scope.refreshed_at)+

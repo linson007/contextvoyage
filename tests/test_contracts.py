@@ -93,7 +93,7 @@ class Handler implements InventoryApi {
             def links(level="repository"):
                 return graph.run(db, "dependency_map", level=level, kind="api")
 
-            def assert_caller():
+            def assert_caller(quality="Compiler-resolved"):
                 for level in ("repository", "service"):
                     rows = links(level)
                     self.assertEqual(rows["total"], 1)
@@ -104,7 +104,7 @@ class Handler implements InventoryApi {
                     self.assertEqual(
                         [(site["path"], site["line"], site["quality"]) for site in row["evidence"]],
                         [
-                            ("web/items.ts", 4, "Compiler-resolved"),
+                            ("web/items.ts", 4, quality),
                             ("server/openapi.yml", 7, "Declared"),
                             ("server/Handler.java", 3, "Inferred"),
                         ],
@@ -167,11 +167,76 @@ class Handler implements InventoryApi {
             spec.write_text(SPEC)
             engine.index(db, root, typescript=True)
             assert_caller()
+            client = root / "web/items.ts"
+            client.write_text(
+                client.read_text().replace("this.base + id", "'https://warehouse.example/api/items/42'")
+            )
+            engine.index(db, root, typescript=True)
+            assert_caller("Inferred")
+            self.assertEqual(lookup(), ["java:server/Handler.java.Handler.getItem"])
             graph.restrict(db, ["web"])
             self.assertEqual(lookup(), [])
             self.assertFalse(links()["items"])
             self.assertNotIn("server", str(links()))
             self.assertNotIn("server", str(graph.run(db, "dependency_map", section="unresolved")))
+
+    def test_literal_http_call_matches_visible_template_only(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "server").mkdir()
+            (root / "web").mkdir()
+            spec = root / "server/openapi.yml"
+            spec.write_text(SPEC)
+            (root / "web/items.ts").write_text("class Inventory {}")
+            engine.index(db, root)
+            prefix = "http:GET https://warehouse.example/api/items/"
+            calls = [
+                prefix + "42",
+                prefix + "abc",
+                prefix + "42/details",
+                prefix,
+                prefix.replace("GET", "PUT") + "42",
+                prefix.replace("example", "example:8443") + "42",
+                prefix.replace("https", "http") + "42",
+                prefix.replace("warehouse", "elsewhere") + "42",
+            ]
+            for n, call in enumerate(calls, 1):
+                db.execute(
+                    "INSERT INTO edges VALUES(?,?,?,?,?)",
+                    ("web/items.ts", f"typescript:web/items.ts.client{n}", "ts_http", call, n),
+                )
+            db.commit()
+
+            def links():
+                return graph.run(db, "dependency_map", kind="api")["items"]
+
+            (row,) = links()
+            self.assertEqual(row["contract"], prefix + "{}")
+            self.assertEqual(row["evidence"][0]["quality"], "Inferred")
+            (group,) = graph.run(db, "impact_summary", path="server/openapi.yml")["groups"]
+            self.assertEqual({site["line"] for site in group["evidence"]}, {1, 2})
+            self.assertTrue(all(site["quality"] == "Inferred" for site in group["evidence"]))
+            walk = graph.run(
+                db, "expand_node", node="typescript:web/items.ts.client1", depth=2, direction="forward"
+            )
+            self.assertIn("defines_operation", {site["relation"] for site in walk["evidence"]})
+            spec.write_text(SPEC + "  /items/42:\n    get:\n      operationId: specific\n")
+            engine.index(db, root)
+            self.assertEqual(
+                {r["contract"]: r["evidence"][0]["line"] for r in links()},
+                {prefix + "{}": 2, prefix + "42": 1},
+            )
+            spec.write_text(SPEC + "  /{category}/42:\n    get:\n      operationId: alternative\n")
+            engine.index(db, root)
+            self.assertEqual(links()[0]["evidence"][0]["line"], 2)
+            self.assertEqual(len(links()), 1)
+            graph.restrict(db, ["web"])
+            self.assertEqual(links(), [])
+            walk = graph.run(db, "expand_node", node="typescript:web/items.ts.client1", depth=2)
+            self.assertNotIn("defines_operation", str(walk))
+            self.assertNotIn("ts_http_template", str(walk))
 
     def test_impact_uses_request_bodies_only(self):
         source = """openapi: 3.0.1

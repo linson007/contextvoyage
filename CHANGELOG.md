@@ -1,5 +1,12 @@
 # Project updates
 
+## v1.1.13 · Review incomplete evidence · 28 December 2026
+
+- [Compare consumers](architecture/SMALL_TEAM.md#draft-a-team-review) without treating a parse failure as a removal or an addition. Recoverable callers keep their citations. The CLI labels unchecked policy, and the Commerce demo contrasts a broken publisher with a removed one.
+- Identify [metadata-only repositories](architecture/ORGANIZATION.md) in mixed workspaces and shared deployments. Check the individual checkout even when the revision is indexed and other repositories parsed correctly.
+- Trace [literal TypeScript requests](architecture/COMPILER.md#trace-a-qualified-api-call) to a unique visible OpenAPI path template. [Detailed PR reports](architecture/ENTERPRISE.md#report-on-pull-requests) identify which revision supplied a contract missing from the queried graph. Gate behavior and count-only publication are unchanged.
+- Restart readers and workers after upgrading. Refresh the workspace before the next edit to populate coverage and saved comparison details. No new dependencies, permission changes, index migration or chart version change.
+
 ## v1.1.12 · Review previous consumers and check coverage · 28 December 2026
 
 - Start a [two-repository review](README.md#review-two-repositories) with `depvoyage sample commerce`. The private dashboard puts **Manage workspaces** in the header and lists the current workspace first. On macOS, a closed SQLite shared-memory file no longer blocks deletion or initial worker indexing. Active readers, linked files and stale confirmations still prevent deletion.

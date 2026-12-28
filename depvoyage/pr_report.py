@@ -143,7 +143,7 @@ def page_generation(page):
     return generation
 
 
-def dependents(run, nodes, own, *, snapshot=None):
+def dependents(run, nodes, own, *, snapshot=None, unknown=None):
     """Read every page and merge services found through several contracts."""
     services = {}
     notes = set()
@@ -165,6 +165,8 @@ def dependents(run, nodes, own, *, snapshot=None):
     options = {"detail": "files"} if len(nodes) > BATCH and not is_remote else {}
     for start in range(0, len(nodes), BATCH):
         for page in impact_pages(run, nodes[start : start + BATCH], options):
+            if unknown is not None:
+                unknown.update(set(page.get("unknown_nodes", [])) & set(nodes[start : start + BATCH]))
             generation = page_generation(page)
             # The iterator reads these options again for the next page and batch.
             if is_remote and page.get("snapshot_info", {}).get("generation"):
@@ -244,20 +246,28 @@ def build(base, head, run) -> dict:
     catalog = Catalog(head)
     own = {catalog.root(path) for path in changed}
     graph_snapshot: dict = {}
+    unknown: set[str] = set()
     services, notes, errors, unresolved, indexed, compiler_gaps = dependents(
-        run, before | after, own, snapshot=graph_snapshot
+        run, before | after, own, snapshot=graph_snapshot, unknown=unknown
     )
     notes.extend(comparison["comparison_gaps"])
     # Keep pinned evidence on its own revision. The shared graph can also
     # contain callers from repositories absent from both supplied snapshots.
-    previous = from_paths(base, changed, limit=200, suggest=True)
+    # compare() excludes failed head files from the diff. Still recover callers
+    # from their readable base without presenting the failed edit as a removal.
+    failed = comparison["changed_parse_errors"]
+    previous = from_paths(base, [*changed, *failed], limit=200, suggest=True)
+    recovered = set(comparison["resolved_parse_errors"])
+    additions = after - before
+    if recovered:
+        additions -= contracts(head, sorted(recovered))[0]
     current = from_paths(head, changed, limit=200, suggest=True)
     consumers = review_service.consumer_comparison(
         head,
         current,
         previous,
         routes=comparison["effective_routes"],
-        excluded=own,
+        excluded=own | {catalog.root(path) for path in failed},
         partial=bool(comparison["comparison_gaps"] or comparison["changed_parse_errors"]),
     )
     known = {s["root"] for s in services}
@@ -305,10 +315,14 @@ def build(base, head, run) -> dict:
             | set(consumers["contacts"])
         ),
         "changed_contracts": dict(
-            added=sorted(n for n in after - before if not n.startswith("file:")),
+            added=sorted(n for n in additions if not n.startswith("file:")),
             removed=sorted(n for n in before - after if not n.startswith("file:")),
         ),
         "changed_files": len(changed),
+        "unverified_contracts": {
+            side: sorted(n for n in unknown & scope if not n.startswith("file:"))
+            for side, scope in (("base", before - after), ("head", after - before), ("both", before & after))
+        },
         "contracts": sorted(n for n in before | after if not n.startswith("file:")),
         "candidates": comparison["candidates"],
         "route_moves": comparison["route_moves"],
@@ -356,6 +370,19 @@ def markdown(report, rows=40, repository_url=None) -> str:
                 "Their revision side is unknown."
             )
         lines.append("")
+    for side, label, action in (
+        ("base", "previous revision", "Check the previous publication and its caller evidence."),
+        ("head", "proposed revision", "Check that the proposed revision was published and synchronized."),
+        ("both", "both revisions", "Check the publications and repository grants for both revisions."),
+    ):
+        absent = report.get("unverified_contracts", {}).get(side, [])
+        if absent:
+            lines += [
+                f"**Missing from shared graph · {label}**",
+                ", ".join(code(n) for n in absent[:10]),
+                action + " Verify access before inferring no callers.",
+                "",
+            ]
     if report.get("gate_checks"):
         lines.extend(["Selected gate checks · " + ", ".join(report["gate_checks"]), ""])
     if services:

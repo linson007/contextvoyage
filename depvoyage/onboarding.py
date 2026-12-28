@@ -887,7 +887,7 @@ Obtain permission before refreshing an index or sharing any draft.""")
         print(f"MCP index_status OK · Files {status['files']} · Parse errors {status['parse_errors']}")
         print("Skipped", status["skipped"])
     coverage = status.get("workspace_coverage")
-    has_code = bool(coverage and coverage["code_files"])
+    has_code = bool(coverage and coverage["code_files"] and not coverage["metadata_only"])
     if coverage:
         for line in workspace_coverage.describe(coverage):
             print(line)

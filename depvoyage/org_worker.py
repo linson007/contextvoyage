@@ -163,7 +163,15 @@ def build(root, config, entry, allow_local):
     header, rows = hub.load(payload)
     files = rows["files"]
     analysis = analysis_health.worker(
-        header["revision"], len(files), sum(error is not None for _, _, error in files)
+        header["revision"],
+        len(files),
+        sum(error is not None for _, _, error in files),
+        analysis_health.coverage_kind(
+            any(path.endswith(analysis_health.CODE) for path, _, _ in files),
+            any(row[2] in analysis_health.CONTRACTS for row in rows["edges"]),
+        )
+        if files
+        else None,
     )
     if "publish" in config:
         publish(config, entry, payload, header)

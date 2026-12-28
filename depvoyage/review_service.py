@@ -35,16 +35,26 @@ def prior_evidence(db, path, row, facts, remaining):
     return dict(
         groups=previous["groups"],
         tests=tests,
+        incomplete=any(previous["parse_errors"].values()),
         partial=previous["next_offset"] is not None or not previous["complete"],
     ), cost
 
 
-def consumer_comparison(db, current, previous=None, *, routes=(), partial=False, excluded=()):
+def consumer_comparison(
+    db, current, previous=None, *, routes=(), partial=False, excluded=(), coverage_gap=False
+):
     """Group evidence by stable service root and contract, then count distinct services."""
     from depvoyage.services import Catalog
 
     catalog = Catalog(db)
     previous_known = previous is not None
+    incomplete = [
+        side
+        for side, view in (("previous", previous), ("current", current))
+        if view is not None
+        and (coverage_gap or view.get("incomplete") or any(view.get("parse_errors", {}).values()))
+    ]
+    partial |= bool(incomplete)
     by_contract = {}
     missing = set()
     tests = {}
@@ -116,10 +126,15 @@ def consumer_comparison(db, current, previous=None, *, routes=(), partial=False,
         else:
             status = "new" if row["current"] else "prior_only"
         row["status"] = status
+
+    def count(side):
+        return None if not roots[side] and side in incomplete else len(roots[side])
+
     return dict(
+        incomplete_sides=incomplete,
         rows=rows,
-        previous_count=len(roots["previous"]) if previous_known else None,
-        current_count=len(roots["current"]),
+        previous_count=count("previous") if previous_known else None,
+        current_count=count("current"),
         union_count=len(roots["previous"] | roots["current"]),
         contacts=sorted(contacts),
         unowned=sorted(missing),
@@ -137,6 +152,15 @@ def attach_comparison(db, result, previous=None):
         result["impact"],
         previous,
         routes=result.get("effective_routes", []),
+        coverage_gap=bool(
+            {
+                "metadata_only_repositories",
+                "empty_repositories",
+                "missing_repositories",
+                "repository_health_unknown",
+            }
+            & set(result["gaps"])
+        ),
         partial=any(
             gap in result["gaps"]
             for gap in (
@@ -155,10 +179,11 @@ def attach_comparison(db, result, previous=None):
 
 def count_label(comparison):
     def label(n, side):
+        prefix = "at least " if side in comparison.get("incomplete_sides", []) else ""
         return (
             f"{side.title()} consumers unavailable"
             if n is None
-            else f"{n} {side} consumer" + ("s" if n != 1 else "")
+            else f"{prefix}{n} {side} consumer" + ("s" if n != 1 else "")
         )
 
     result = (
@@ -284,17 +309,19 @@ def compare_saved(db, result, *, required=True):
     for path in result["paths"]:
         row = available and db.execute("SELECT body FROM review_baseline WHERE path=?", (path,)).fetchone()
         current = db.execute("SELECT digest,error FROM files WHERE path=?", (path,)).fetchone()
-        if not row or (current and current[1]):
+        if not row:
             missing.append(path)
             continue
         old = json.loads(row[0])
         if baseline and old["generation"] != baseline["generation"]:
             mixed = True
+        if old["error"]:
+            prior["incomplete"] = True
+            result["gaps"].append("base_parse_errors")
         if old["error"] or not old["generation"] or mixed:
             missing.append(path)
             continue
         baseline = {k: old[k] for k in ("generation", "indexed_at")}
-        previous.update(old.get("effective", {}))
         stored = old.get("consumers")
         if stored is None:
             known = False
@@ -302,6 +329,12 @@ def compare_saved(db, result, *, required=True):
             prior["groups"].extend(stored["groups"])
             prior["tests"]["candidates"].extend(stored["tests"])
             prior["partial"] |= stored["partial"]
+            if stored.get("incomplete"):
+                prior["incomplete"] = True
+        if current and current[1]:
+            missing.append(path)
+            continue
+        previous.update(old.get("effective", {}))
         before = {(a, r, b): n for a, r, b, n in old["facts"]}
         routes.update({(path, dst, n): key for dst, n, key in old.get("routes", [])})
         changes.extend(
@@ -312,7 +345,13 @@ def compare_saved(db, result, *, required=True):
         previous, changes, routes = {}, [], {}
         baseline = None
         missing = list(result["paths"])
-    if not baseline and not required and not result.get("removed_contracts") and not mixed:
+    if (
+        not baseline
+        and not required
+        and not result.get("removed_contracts")
+        and not mixed
+        and not prior.get("incomplete")
+    ):
         return
     moves = review.reconcile_routes(routes, db, changes)
     current_routes, _ = route_changes.snapshot(db, set(result["paths"]) - set(missing))
@@ -337,6 +376,9 @@ def compare_saved(db, result, *, required=True):
     # subscription. Keep positive witnesses but never infer zero from a gap.
     comparable = baseline and ((known and not missing and not gaps) or prior["groups"] or effective)
     attach_comparison(db, result, prior if comparable else None)
+    if prior.get("incomplete") and not comparable:
+        result["consumer_comparison"]["partial"] = True
+        result["consumer_comparison"]["incomplete_sides"].insert(0, "previous")
 
 
 def decision(result: dict[str, Any]) -> dict[str, Any]:

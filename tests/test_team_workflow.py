@@ -378,7 +378,9 @@ class TeamWorkflow(unittest.TestCase):
         after = impact()
         self.assertEqual([g["service"] for g in after["groups"]], ["support"])
         self.home = self.root / "rebuilt"
-        self.init(self.shop, "--repos-only")
+        self.cli("init", self.shop, "--yes", "--client", "none", "--repos-only")
+        # Cart's only remaining file is CODEOWNERS. Full and incremental reads must agree.
+        self.assertIn("Metadata only · 'cart'", self.cli("doctor", self.shop, ok=False))
         rebuilt = impact()
         for result in (rebuilt, after):
             info = result["snapshot_info"]

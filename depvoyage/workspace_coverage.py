@@ -21,19 +21,53 @@ LANGUAGES = {
 LIMIT = 100
 
 
-def measure(db):
-    """Count source inputs at refresh time, including files that failed to parse."""
+def checkouts(metadata):
+    trees = json.loads(metadata.get("worktrees", "{}"))
+    if trees:
+        return sorted(item["active"] for item in trees.values() if item.get("active"))
+    return sorted(json.loads(metadata.get("checkout_stats", "{}")) or {})
+
+
+def measure(db, repositories=None):
+    """Count supported inputs per active checkout, including failed source files."""
+    from depvoyage import analysis_health
+
+    if repositories is None:
+        repositories = checkouts(
+            dict(db.execute("SELECT key,value FROM metadata WHERE key IN ('worktrees','checkout_stats')"))
+        )
+    roots = set(repositories)
+
+    def checkout(path):
+        directory = path.rpartition("/")[0]
+        while directory:
+            if directory in roots:
+                return directory
+            directory = directory.rpartition("/")[0]
+        return "."
+
     counts = Counter()
     failed = 0
-    # The extension vocabulary is fixed. Do not pass paths or identifiers into SQL.
-    types = " ".join(f"WHEN path GLOB '*{suffix}' THEN '{suffix}'" for suffix in CODE)
-    for suffix, count, errors in db.execute(
-        f"SELECT CASE {types} END AS suffix, count(*), count(error) FROM files GROUP BY 1"
-    ):
-        if suffix:
-            counts[LANGUAGES[suffix]] += count
-            failed += errors
-    return dict(languages=dict(sorted(counts.items())), code_files=sum(counts.values()), failed=failed)
+    populated = set()
+    source = set()
+    for path, error in db.execute("SELECT path,error IS NOT NULL FROM files WHERE path NOT GLOB '@*'"):
+        root = checkout(path)
+        populated.add(root)
+        if path.endswith(CODE):
+            source.add(root)
+            counts[LANGUAGES["." + path.rsplit(".", 1)[1]]] += 1
+            failed += error
+    other = (roots & populated) - source
+    contracts = other & {checkout(p) for (p,) in analysis_health.contract_paths(db)} if other else set()
+    return dict(
+        languages=dict(sorted(counts.items())),
+        code_files=sum(counts.values()),
+        failed=failed,
+        source_repositories=sorted(source & roots)[:LIMIT],
+        no_indexed_inputs=sorted(roots - populated)[:LIMIT],
+        metadata_only=sorted(other - contracts)[:LIMIT],
+        contract_only=sorted(contracts)[:LIMIT],
+    )
 
 
 def scope(db, metadata=None):
@@ -51,15 +85,14 @@ def scope(db, metadata=None):
     if metadata.get("mode") != "filesystem":
         return None
     selection = json.loads(metadata.get("folder_selection", "{}"))
-    trees = json.loads(metadata.get("worktrees", "{}"))
-    repositories = sorted(item["active"] for item in trees.values() if item.get("active"))
-    if not trees:
-        repositories = sorted(json.loads(metadata.get("checkout_stats", "{}")) or {})
+    repositories = checkouts(metadata)
     folders = sorted(selection.get("only", []))
     expected = selection.get("team_expected", folders) if "team_hosts" in selection else None
     missing = sorted(set(expected) - set(repositories)) if expected is not None else None
     # Older local indexes can report coverage without rewriting the database.
-    sources = json.loads(metadata["source_inventory"]) if "source_inventory" in metadata else measure(db)
+    sources = json.loads(metadata.get("source_inventory", "{}"))
+    if "metadata_only" not in sources:
+        sources = measure(db, repositories)
     skipped = json.loads(metadata.get("skipped", "{}"))
     extensions = skipped.get("unsupported_files_by_extension", {})
     most_common = sorted(extensions, key=lambda ext: (-extensions[ext], ext))[:8]
@@ -98,9 +131,17 @@ def describe(info, quote=repr):
         yield "Check the workspace selection and rerun depvoyage init --team-config with the intended file."
     else:
         yield "All configured team checkouts were present at the last refresh."
+    if info.get("no_indexed_inputs"):
+        yield (
+            "No indexed files · " + names(info["no_indexed_inputs"]) + " · check empty or unsupported inputs"
+        )
+    if info.get("metadata_only"):
+        yield "Metadata only · " + names(info["metadata_only"]) + " · check skipped inputs and refresh"
+    if info.get("contract_only"):
+        yield "Contract only · " + names(info["contract_only"])
     if info["code_files"]:
         languages = ", ".join(f"{name} ({count})" for name, count in info["languages"].items())
-        yield f"Supported source files · {info['code_files']} · {languages} · {info['failed']} parse errors"
+        yield f"Supported source files at last refresh · {info['code_files']} · {languages} · {info['failed']} parse errors"
     else:
         yield "No supported source files. Check skipped extensions and use depvoyage init to select a supported project."
     yield "Compilers · " + (", ".join(info["compilers"]) or "none enabled")
