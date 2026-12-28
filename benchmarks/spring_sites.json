@@ -1,0 +1,58 @@
+{
+  "mall": {
+    "repo": "macrozheng/mall",
+    "revision": "dcaa93b3150352e5044708d7211b5bed0af4509f",
+    "root": "mall-portal/src/main/java/com/macro/mall/portal/",
+    "caller": "controller/OmsCartItemController.java",
+    "kind": "field",
+    "beans": {
+      "omsCartItemServiceImpl": ["service/impl/OmsCartItemServiceImpl.java", 27, 25, "single"],
+      "umsMemberServiceImpl": ["service/impl/UmsMemberServiceImpl.java", 39, 27, "single"]
+    },
+    "sites": [
+      [34, "add", "omsCartItemServiceImpl"],
+      [45, "list", "omsCartItemServiceImpl"],
+      [45, "getCurrentMember", "umsMemberServiceImpl"],
+      [53, "listPromotion", "omsCartItemServiceImpl"],
+      [62, "updateQuantity", "omsCartItemServiceImpl"],
+      [73, "getCartProduct", "omsCartItemServiceImpl"],
+      [81, "updateAttr", "omsCartItemServiceImpl"],
+      [92, "delete", "omsCartItemServiceImpl"],
+      [103, "clear", "omsCartItemServiceImpl"]
+    ]
+  },
+  "jhipster": {
+    "repo": "jhipster/jhipster-sample-app",
+    "revision": "cd6f935f6733d51b7051d1f50d418263ebc0dcd2",
+    "root": "src/main/java/io/github/jhipster/sample/",
+    "caller": "web/rest/UserResource.java",
+    "kind": "constructor",
+    "beans": {
+      "userService": ["service/UserService.java", 29, 72, "single"],
+      "mailService": ["service/MailService.java", 25, 72, "single"]
+    },
+    "sites": [
+      [103, "createUser", "userService"],
+      [104, "sendCreationEmail", "mailService"],
+      [139, "updateUser", "userService"],
+      [159, "getAllManagedUsers", "userService"],
+      [174, "getUserWithAuthoritiesByLogin", "userService"],
+      [187, "deleteUser", "userService"]
+    ]
+  },
+  "shopizer": {
+    "repo": "shopizer-ecommerce/shopizer",
+    "revision": "6a4a0a65a3408ee8f62597b51d1b3aac24b77dee",
+    "root": "sm-shop/src/main/java/com/salesmanager/shop/",
+    "caller": "mapper/catalog/ReadableProductImageMapper.java",
+    "kind": "field",
+    "beans": {
+      "img": ["application/config/LocationImageConfig.java", 25, 19, "qualifier"]
+    },
+    "sites": [
+      [32, "getContextPath", "img"],
+      [42, "buildProductImageUtils", "img"]
+    ],
+    "dynamic_factory": true
+  }
+}

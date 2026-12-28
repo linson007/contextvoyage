@@ -60,6 +60,32 @@ async function check({home, key, file, line, digest, expected, attribution}) {
         await page.getByText(`Java compiler analysis failed for ${attribution.calls} calls in ${attribution.files} files`).waitFor();
       }
       await fits();
+      if (attribution?.spring) {
+        const s = attribution.spring;
+        step(width+" Spring path");
+        await page.getByText("Spring injection sites",{exact:false}).first().waitFor();
+        await go("links");
+        await page.fill('#path [name=node]',s.start);
+        await page.fill('#path [name=end]',s.end);
+        await page.selectOption('#path [name=direction]',"forward");
+        await page.locator("#path button").last().click();
+        const detail=page.locator("#pathResult details").filter({has:page.locator(".spring-note")}).first();
+        await detail.locator(":scope > summary").click();
+        const note=detail.locator(".spring-note");
+        assert.equal(await note.locator("strong").innerText(),s.bean);
+        assert.equal((await note.innerText()).includes("at runtime"),s.dynamic);
+        await fits();
+        step(width+" Spring provider");
+        const link=note.locator('[data-file="'+s.path+'"]');
+        assert.equal(await link.getAttribute("data-digest"),s.digest);
+        assert.equal(Number(await link.getAttribute("data-line")),s.line);
+        await link.click();
+        await page.locator(".file-review pre mark").first().waitFor();
+        assert.equal(await page.locator(".file-review h2").textContent(),s.path);
+        assert.equal(Number.parseInt(await page.locator(".file-review pre mark").first().textContent(),10),s.line);
+        await fits();
+        await page.click("#close");
+      }
       step(width + " health");
       await go("health");
       await page.locator('.tile[data-status="tests"]').first().waitFor();

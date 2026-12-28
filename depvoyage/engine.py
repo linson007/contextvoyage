@@ -197,6 +197,7 @@ def initialize_schema(db: sqlite3.Connection) -> None:
         CREATE INDEX IF NOT EXISTS spring_proofs ON bindings(role) WHERE role IN ('spring_proof','spring_lookup');
         CREATE INDEX IF NOT EXISTS spring_client_proofs ON bindings(role) WHERE role='spring_client_proof';
         CREATE INDEX IF NOT EXISTS spring_url_lookup ON bindings(role) WHERE role='spring_url_lookup';
+        CREATE INDEX IF NOT EXISTS java_injections ON bindings(role,path) WHERE role GLOB 'java_spring_*';
         CREATE INDEX IF NOT EXISTS java_retry ON bindings(role) WHERE role='java_cast_retry';
         CREATE INDEX IF NOT EXISTS jaxrs_origins ON bindings(role) WHERE role='jaxrs_origin';
         CREATE INDEX IF NOT EXISTS jaxrs_pending ON bindings(role) WHERE role='jaxrs_pending';
@@ -230,6 +231,7 @@ def index(
     java_modules=False,
     java_groups=(),
     java_classpath=None,
+    spring_properties=None,
     go=False,
     embeddings=False,
     code=False,
@@ -315,18 +317,23 @@ def index(
                 raise ValueError("Install requirements/languages.txt for --go")
             compiler_versions[".go"] = "go5"
             compilers[".go"] = go_analysis.compile_files
+        if spring_properties is not None and not (java or java_modules):
+            raise ValueError("--spring-properties requires Java compiler analysis")
         if java or java_modules:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_java"):
                 raise ValueError("Install requirements/languages.txt for --java")
-            compiler_versions[".java"] = "java-modules6" if java_modules else "java7"
+            compiler_versions[".java"] = "java-modules7" if java_modules else "java8"
+            spring = java_analysis.spring_inputs(root, profile, spring_properties)
+            if spring:
+                compiler_versions[".java"] += ":spring:" + hashlib.sha256(spring).hexdigest()
             if groups:
                 compiler_versions[".java"] += (
                     ":" + hashlib.sha256(json.dumps(groups, sort_keys=True).encode()).hexdigest()
                 )
-            compilers[".java"] = java_analysis.compile_files
+            compilers[".java"] = partial(java_analysis.compile_files, spring=spring)
             if java_modules:
                 helper = stack.enter_context(TemporaryDirectory())
-                compile_java = partial(java_analysis.compile_files, helper=helper)
+                compile_java = partial(compilers[".java"], helper=helper)
                 if java_classpath is not None:
                     from depvoyage import java_libraries
 
@@ -828,6 +835,11 @@ def parse_file(path, data, extra=(), profile=None):
                 "java_receiver_local",
                 "java_receiver_array",
                 "java_receiver_argument",
+                "java_receiver_spring",
+                "java_spring_matched",
+                "java_spring_ambiguous",
+                "java_spring_missing",
+                "java_spring_conditional",
             }
             ports.extend(edge for edge in extra if edge[1] in metadata)
             extra = [edge for edge in extra if edge[1] not in metadata]
@@ -1136,6 +1148,9 @@ def main():
         "--typescript", action="store_true", help="Resolve calls with the TypeScript compiler"
     )
     indexing.add_argument("--spring-profile")
+    indexing.add_argument(
+        "--spring-properties", type=Path, help="Private JSON of explicit Spring condition inputs for Java"
+    )
     indexing.add_argument("--springdoc", type=Path, help="Revision-bound generated OpenAPI bundle")
     indexing.add_argument("--scip-manifest", type=Path, help="Revision-bound CI compiler exports for --git")
     indexing.add_argument(
@@ -1271,6 +1286,7 @@ def main():
                 region_chunks=args.region_chunks,
                 pins=args.revision,
                 profile=args.spring_profile,
+                spring_properties=args.spring_properties,
                 generated=args.springdoc,
                 scip_manifest=args.scip_manifest,
                 include=args.include,

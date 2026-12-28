@@ -216,13 +216,29 @@ function syncBasket() {
     b.setAttribute("aria-pressed",String(selected));
   }
 }
+function springNote(bean) {
+  if (!bean) return "";
+  const reasons = {single:"one matching type", qualifier:"@Qualifier or @Named",
+    primary:"@Primary", qualifier_primary:"qualifier and @Primary"};
+  const gaps = {missing:"No matching bean in this compiler unit.",
+    ambiguous:"Multiple beans match. Check the application context.",
+    conditional:"A condition needs runtime configuration."};
+  const detail = bean.status === "matched"
+    ? `<strong>${esc(bean.bean)}</strong> · ${esc(reasons[bean.reason])}<br>
+       ${bean.origin === "factory" ? "@Bean factory" : "Component"} · ${citation(bean.provider)}
+       ${bean.implementation === "dynamic" ? "<br>The factory determines the implementation at runtime." : ""}`
+    : esc(gaps[bean.status] || "Check the application context.");
+  return `<p class="confidence-note spring-note">Spring ${esc(bean.kind)} injection · ${citation(bean.injection)}<br>${detail}</p>`;
+}
+
 function confidenceNote(e) {
   if (!e.confidence) return "";
   const candidates = e.dispatch_candidates || [];
-  const basis = {local:"local allocation", argument:"indexed arguments", array:"array initializer"};
+  const basis = {local:"local allocation", argument:"indexed arguments", array:"array initializer", spring:"Spring injection"};
   const hint = id => e.receiver_candidates?.[id]
     ? " · suggested by "+esc(basis[e.receiver_candidates[id]]) : "";
   return `<p class="confidence-note">Evidence ${esc(e.confidence.score)}/4 · ${esc(e.confidence.reason)}</p>
+    ${springNote(e.spring_injection)}
     ${e.declared_by ? "<p class=confidence-note>Declared by <code>"+esc(e.declared_by)+"</code></p>" : ""}
     ${candidates.length ? "<p>Possible dispatch · "+esc(e.dispatch_confidence.score)+"/4</p><ul>"+
       candidates.map(id=>"<li>"+esc(nodeLabel(id))+hint(id)+"</li>").join("")+"</ul>" : ""}
@@ -438,10 +454,13 @@ function overview(result, service) {
     .join("");
   const failedJava = s.java_unresolved_calls?.attribution_failed;
   const retry = s.java_unresolved_calls?.cast_retry;
+  const injections = s.spring_injections;
   const health = [
     ["Parse errors", s.parse_errors, "errors"],
     ["Unresolved targets", r.edge_count ? s.unresolved_targets+" / "+r.edge_count+" edges · "+(100*s.unresolved_targets/r.edge_count).toFixed(1)+"%" : "No stored edges", "unresolved"],
     ...["typescript","java","go"].filter(k=>s[k+"_unresolved_calls"]).map(k=>[k+" compiler gaps",s[k+"_unresolved_calls"].count,"unresolved"]),
+    ...(injections ? [["Spring injection sites", (injections.matched || 0)+" of "+
+      Object.values(injections).reduce((a,b)=>a+b,0)+" matched"]] : []),
     ["Source search", s.source_search ? "Enabled" : "Disabled"],
   ]
     .map(

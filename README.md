@@ -64,6 +64,7 @@ Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this
 
 - [Full guide](GUIDE.md) · [Choose what to index](GUIDE.md#choose-what-to-index) · [Upgrade DepVoyage](GUIDE.md#upgrade-depvoyage)
 - [Team workflows](architecture/SMALL_TEAM.md) · [Enterprise deployments](architecture/ENTERPRISE.md) · [Shared gateway](GATEWAY.md)
+- [Spring dependency injection](architecture/SPRING.md) · [Java compiler analysis](architecture/COMPILER.md#java-method-resolution)
 - [How DepVoyage works](architecture/README.md) · [Accuracy and limits](architecture/ACCURACY.md) · [Project updates](CHANGELOG.md)
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)

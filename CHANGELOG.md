@@ -1,6 +1,12 @@
 # Project updates
 
-## v1.1.39 · Reopen the Enterprise dashboard · 31 December 2026
+## v1.1.40 · Trace Spring injection from Java calls · 28 December 2026
+
+- Inspect [Spring bean choices](architecture/SPRING.md) in the dashboard, CLI and MCP. Follow the injection and provider citations, check the reason for a match and see when a factory makes a runtime choice. The existing call graph retains other possible implementations.
+- Select a profile and supply explicit nonsecret property values to standalone Java indexing and Git sync. Keep property files outside the workspace. [Mall, JHipster and Shopizer](architecture/ACCURACY.md#spring-injection-validation) provide 17 pinned examples.
+- Run a full Java refresh after upgrading. Regenerate both sides of comparisons with matching settings, republish private indexes and restart readers. Nested grants omit Spring decisions. No change to the index format, chart version, permissions or required dependencies.
+
+## v1.1.39 · Reopen the Enterprise dashboard · 28 December 2026
 
 - Plain `depvoyage web` reopens a saved [Enterprise organization](architecture/ORGANIZATION.md#reopen-the-enterprise-dashboard) under the selected dashboard home. Use a project path or `--workspace` to open Teams directly. Restart the dashboard after upgrading and continue with the existing organization and indexes.
 

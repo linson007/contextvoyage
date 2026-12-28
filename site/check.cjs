@@ -109,7 +109,7 @@ const { chromium } = require("playwright-core"),
     const headingId = new URL(page.url()).hash.slice(1);
     assert.equal(await page.locator("h2").first().getAttribute("id"), headingId);
     await page.goBack();
-    for (const url of ["context.html", "context.html#review-a-change", "shadow.html"]) {
+    for (const url of ["context.html", "context.html#review-a-change", "shadow.html", "spring.html"]) {
       assert.equal(await page.locator(`.resource-list a[href="${url}"]`).count(), 1);
     }
     await page.click(".toggle");
@@ -236,7 +236,7 @@ const { chromium } = require("playwright-core"),
     await page.click('#setup a[href="setup.html"]');
     await page.waitForURL("**/setup.html");
     assert.equal(await page.locator('article a[href="enterprise.html#check-cucumber-steps"]').count(), 1);
-    for (const guide of ["vscode", "setup", "regressions", "organization"]) {
+    for (const guide of ["vscode", "setup", "regressions", "organization", "spring"]) {
       assert.equal(await page.locator(`#directory a[href="${guide}.html"]`).count(), 1);
     }
     await page.goto(base);
@@ -343,6 +343,9 @@ const { chromium } = require("playwright-core"),
     for (const [query, target] of [
       ["VS Code extension", "vscode.html#depvoyage-for-visual-studio-code"],
       ["compare saved reviews", "small-team.html#compare-saved-reviews"],
+      ["@Qualifier", "spring.html#how-resolution-works"],
+      ["--spring-properties", "spring.html#select-runtime-conditions"],
+      ["Spring injection validation", "accuracy.html#spring-injection-validation"],
       ["--gate-on", "enterprise.html#choose-pr-gate-checks"],
       ["--enterprise", "organization.html#manage-an-organization-in-the-terminal"],
       ["interactive enterprise setup", "organization.html#interactive-enterprise-setup"],
@@ -359,7 +362,7 @@ const { chromium } = require("playwright-core"),
       ["--worker-seconds", "organization.html#try-the-commerce-pilot"],
     ]) {
       await page.fill("dialog input", query);
-      assert.equal(await page.locator(`.results a[href="${target}"]`).count(), 1);
+      assert.equal(await page.locator(`.results a[href="${target}"]`).count(), 1, query);
     }
     await page.fill("dialog input", "--gate-o");
     assert.equal(await page.locator('.results a[href="enterprise.html#choose-pr-gate-checks"]').count(), 1);

@@ -207,6 +207,10 @@ The [Go suite](../tests/test_go.py) edits receiver declarations, embedded fields
 
 The resolved calls preserve positional argument and bidirectional return flow, including for parenthesized method expressions with an explicit receiver. Caller citations use the current digest and unresolved samples use UTF-16 columns. Refresh tests cover same-package and imported methods in one module, keep sibling repositories isolated, and compare each edited state with a clean rebuild. An unchanged refresh skips compilation. These cases cover static method selection. Runtime behavior such as nil pointers or missing map keys is outside their scope.
 
+## Spring injection controls
+
+Run `python3 -m unittest tests.test_spring_beans tests.test_java_receivers -v` with the JDK and language parsers. Exercise field and parameter injection, a unique primary, aliases, conditional selection, competing or missing beans, primary decorators, excluded factory methods, a dynamic factory, rewritten receivers, unchanged and edited refreshes, Git sync and restricted grants. Compare the [pinned source study](ACCURACY.md#spring-injection-validation) separately. A match requires the bean name and both declarations.
+
 ## Further Java and Go regression cases
 
 <details>

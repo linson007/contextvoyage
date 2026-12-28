@@ -318,6 +318,307 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
     // Keep possible bodies separate from the compile-time declaration. Index
     // concrete receivers once, including implementors that inherit their body.
     private final Map<TypeElement,List<TypeElement>> receivers = new HashMap<>();
+    // Source metadata only. Do not load Spring or reflect on application classes.
+    private final Spring spring = new Spring();
+
+    private final class Spring {
+        private static final String CONTEXT = "org.springframework.context.annotation.";
+        private static final String STEREO = "org.springframework.stereotype.";
+        private static final String WIRE = "org.springframework.beans.factory.annotation.";
+        private static final String CONDITION = "org.springframework.boot.autoconfigure.condition.";
+        private static final String UNKNOWN = "<unknown>";
+        private final Map<String,String> recognized = Map.ofEntries(
+            Map.entry("Service", STEREO), Map.entry("Repository", STEREO), Map.entry("Component", STEREO),
+            Map.entry("Controller", STEREO), Map.entry("RestController", "org.springframework.web.bind.annotation."),
+            Map.entry("Configuration", CONTEXT), Map.entry("Bean", CONTEXT), Map.entry("Primary", CONTEXT),
+            Map.entry("Profile", CONTEXT), Map.entry("Value", WIRE), Map.entry("Autowired", WIRE), Map.entry("Qualifier", WIRE),
+            Map.entry("SpringBootApplication", "org.springframework.boot.autoconfigure."),
+            Map.entry("ConditionalOnProperty", CONDITION));
+        private final Set<String> components = Set.of("Service", "Component", "Controller", "Repository",
+                "RestController", "Configuration", "SpringBootApplication");
+        private final Map<CompilationUnitTree,Set<String>> imports = new IdentityHashMap<>();
+        private final Map<String,String> properties = new HashMap<>();
+        private String profile = "";
+
+        private String annotation(TreePath path, AnnotationTree annotation) {
+            String name = annotation.getAnnotationType().toString();
+            String simple = name.substring(name.lastIndexOf('.') + 1);
+            if (simple.startsWith("Conditional") && !simple.equals("ConditionalOnProperty")) return "Conditional";
+            String pkg = recognized.get(simple);
+            boolean inject = simple.equals("Inject") || simple.equals("Named");
+            if (pkg == null && !inject) return "";
+            var unit = path.getCompilationUnit();
+            var symbol = trees.getElement(new TreePath(new TreePath(path, annotation), annotation.getAnnotationType()));
+            if (symbol instanceof TypeElement type && type.asType().getKind() == TypeKind.DECLARED)
+                name = type.getQualifiedName().toString();
+            if (name.equals(simple)) {
+                var available = imports.computeIfAbsent(unit, u -> {
+                    var result = new HashSet<String>();
+                    for (var item : u.getImports())
+                        if (!item.isStatic()) result.add(item.getQualifiedIdentifier().toString());
+                    return result;
+                });
+                for (String entry : available)
+                    if (entry.endsWith("." + simple)) { name = entry; break; }
+                if (name.equals(simple)) {
+                    if (inject && (available.contains("javax.inject.*") || available.contains("jakarta.inject.*")))
+                        return simple;
+                    if (!inject && available.contains(pkg + "*")) return simple;
+                    return "";
+                }
+            }
+            if (inject) return name.equals("javax.inject." + simple) || name.equals("jakarta.inject." + simple)
+                    ? simple : "";
+            return name.equals(pkg + simple) ? simple : "";
+        }
+
+        // Non-literal arguments must not turn into unqualified, unconditional defaults.
+        private List<String> values(AnnotationTree a, String key) {
+            if (a == null) return List.of();
+            for (var arg : a.getArguments()) {
+                String attr = "value";
+                if (arg instanceof AssignmentTree assign) {
+                    attr = assign.getVariable().toString();
+                    arg = assign.getExpression();
+                }
+                if (!attr.equals(key)) continue;
+                var items = arg instanceof NewArrayTree array ? array.getInitializers() : List.of(arg);
+                if (items == null) return List.of(UNKNOWN);
+                var result = new ArrayList<String>();
+                for (var item : items) {
+                    if (!(item instanceof LiteralTree literal) || literal.getValue() == null) return List.of(UNKNOWN);
+                    result.add(literal.getValue().toString());
+                }
+                return result;
+            }
+            return List.of();
+        }
+
+        private String scalar(AnnotationTree a, String key, String fallback) {
+            var items = values(a, key);
+            return items.isEmpty() ? fallback : items.size() == 1 ? items.get(0) : UNKNOWN;
+        }
+
+        private enum Active { YES, NO, UNKNOWN }
+        private Active condition(Map<String,AnnotationTree> tags) {
+            boolean uncertain = tags.containsKey("Conditional");
+            if (tags.containsKey("Profile")) {
+                var options = values(tags.get("Profile"), "value");
+                if (profile.isEmpty() || options.isEmpty() || options.stream().anyMatch(s -> !s.matches("!?[\\w.-]+")))
+                    uncertain = true;
+                else if (options.stream().noneMatch(s -> s.startsWith("!") ? !profile.equals(s.substring(1)) : profile.equals(s)))
+                    return Active.NO;
+            }
+            var rule = tags.get("ConditionalOnProperty");
+            if (rule != null) {
+                var keys = values(rule, "name");
+                if (keys.isEmpty()) keys = values(rule, "value");
+                String prefix = scalar(rule, "prefix", "");
+                if (!prefix.isEmpty() && !prefix.endsWith(".")) prefix += ".";
+                String expected = scalar(rule, "havingValue", "");
+                String missing = scalar(rule, "matchIfMissing", "false");
+                if (keys.isEmpty() || expected.equals(UNKNOWN) || expected.contains("${") || missing.equals(UNKNOWN))
+                    return Active.UNKNOWN;
+                for (String key : keys) {
+                    if (!properties.containsKey(prefix + key)) { uncertain = true; continue; }
+                    String actual = properties.get(prefix + key);
+                    boolean matches = actual == null ? missing.equals("true") :
+                            expected.isEmpty() ? !actual.equalsIgnoreCase("false") : actual.equalsIgnoreCase(expected);
+                    if (!matches) return Active.NO;
+                }
+            }
+            return uncertain ? Active.UNKNOWN : Active.YES;
+        }
+
+        private Map<String,AnnotationTree> tags(TreePath path, ModifiersTree mods) {
+            var result = new HashMap<String,AnnotationTree>();
+            for (var a : mods.getAnnotations()) {
+                String key = annotation(path, a);
+                if (!key.isEmpty() && result.put(key, a) != null) result.put("Conditional", a);
+            }
+            return result;
+        }
+
+        private record Bean(TypeMirror declared, TypeElement concrete, TreePath path, List<String> names,
+                            String qualifier, boolean primary, Active active) {}
+        private record Point(String kind, TreePath path, TypeMirror type, String qualifier, Active active) {}
+        private final List<Bean> beans = new ArrayList<>();
+        private final Map<Element,Point> points = new HashMap<>();
+        private final Map<Element,Element> assigned = new HashMap<>();
+        private final Set<Element> rewritten = new HashSet<>();
+
+        private String qualifier(Map<String,AnnotationTree> tags) {
+            var tag = tags.getOrDefault("Qualifier", tags.get("Named"));
+            if (tag == null) return "";
+            String value = scalar(tag, "value", UNKNOWN);
+            return value.matches("[\\w.$-]{1,160}") ? value : UNKNOWN;
+        }
+
+        private void register(TreePath path, TypeMirror type, TypeElement concrete, String fallback,
+                              AnnotationTree tag, Map<String,AnnotationTree> tags, Active active) {
+            if (active == Active.NO || type.getKind() != TypeKind.DECLARED) return;
+            var names = values(tag, "name");
+            if (names.isEmpty()) names = values(tag, "value");
+            if (names.isEmpty() || names.equals(List.of(""))) names = List.of(fallback);
+            String q = qualifier(tags);
+            if (q.equals(UNKNOWN) || names.stream().anyMatch(n -> !n.matches("[\\w.$-]{1,160}")))
+                active = Active.UNKNOWN;
+            beans.add(new Bean(type, concrete, path, names, q, tags.containsKey("Primary"), active));
+        }
+
+        private boolean inject(Map<String,AnnotationTree> tags) {
+            return tags.containsKey("Autowired") || tags.containsKey("Inject");
+        }
+
+        private void point(TreePath path, String kind, Map<String,AnnotationTree> tags, Active active) {
+            if (tags.containsKey("Value") || !(trees.getElement(path) instanceof VariableElement v)
+                    || v.asType().getKind() != TypeKind.DECLARED
+                    || v.getModifiers().contains(Modifier.STATIC) || active == Active.NO) return;
+            points.put(v, new Point(kind, path, v.asType(), qualifier(tags), active));
+        }
+
+        void collect(TreePath path, ClassTree node, TypeElement type) {
+            if (node.getModifiers().getAnnotations().isEmpty() || type.getNestingKind() == NestingKind.LOCAL
+                    || type.getNestingKind() == NestingKind.ANONYMOUS) return;
+            var labels = tags(path, node.getModifiers());
+            var component = labels.keySet().stream().filter(components::contains).sorted().findFirst();
+            if (component.isEmpty()) return;
+            var active = condition(labels);
+            if (active == Active.NO) return;
+            String name = type.getSimpleName().toString();
+            if (name.isEmpty()) return;
+            if (name.length() < 2 || !Character.isUpperCase(name.charAt(1)))
+                name = Character.toLowerCase(name.charAt(0)) + name.substring(1);
+            register(path, type.asType(), type, name, labels.get(component.get()), labels, active);
+            long constructors = node.getMembers().stream()
+                .filter(t -> t instanceof MethodTree m && m.getReturnType() == null).count();
+            long annotated = constructors > 1 ? node.getMembers().stream()
+                .filter(t -> t instanceof MethodTree m && m.getReturnType() == null
+                        && inject(tags(new TreePath(path, m), m.getModifiers()))).count() : 0;
+            for (var member : node.getMembers()) {
+                var child = new TreePath(path, member);
+                if (member instanceof VariableTree field) {
+                    var attrs = tags(child, field.getModifiers());
+                    if (inject(attrs) && !field.getModifiers().getFlags().contains(Modifier.FINAL))
+                        point(child, "field", attrs, active);
+                } else if (member instanceof MethodTree method) {
+                    var attrs = tags(child, method.getModifiers());
+                    boolean factory = attrs.containsKey("Bean");
+                    boolean constructor = method.getReturnType() == null;
+                    if (constructor && annotated > 1) continue;
+                    if (!factory && (method.getModifiers().getFlags().contains(Modifier.STATIC)
+                            || !(inject(attrs) || constructor && constructors == 1))) continue;
+                    var enabled = active;
+                    if (factory && trees.getElement(child) instanceof ExecutableElement fn) {
+                        var tag = attrs.get("Bean");
+                        String eligible = scalar(tag, "autowireCandidate", "true");
+                        if (eligible.equals("false")) continue;
+                        if (!eligible.equals("true") || !scalar(tag, "defaultCandidate", "true").equals("true"))
+                            enabled = Active.UNKNOWN;
+                        Active own = condition(attrs);
+                        if (own == Active.NO) continue;
+                        if (own == Active.UNKNOWN) enabled = own;
+                        TypeElement concrete = null;
+                        var block = method.getBody();
+                        if (block != null && block.getStatements().size() == 1
+                                && block.getStatements().get(0) instanceof ReturnTree ret && ret.getExpression() != null)
+                            concrete = allocationType(new TreePath(new TreePath(new TreePath(child, block), ret), ret.getExpression()));
+                        register(child, fn.getReturnType(), concrete, method.getName().toString(),
+                                attrs.get("Bean"), attrs, enabled);
+                    }
+                    for (var param : method.getParameters()) {
+                        var variable = new TreePath(child, param);
+                        point(variable, factory ? "factory" : constructor ? "constructor" : "method",
+                                tags(variable, param.getModifiers()), enabled);
+                    }
+                }
+            }
+        }
+
+        // A single straight-line assignment from an injected parameter may establish
+        // a field. Any second write (including one from another method) invalidates it.
+        void write(Element field, TreePath path) {
+            if (!(field instanceof VariableElement f) || f.getKind() != ElementKind.FIELD) return;
+            if (!rewritten.add(field)) { assigned.remove(field); return; }
+            if (!(path.getLeaf() instanceof AssignmentTree set) || !(set.getExpression() instanceof IdentifierTree)
+                    || !(path.getParentPath().getLeaf() instanceof ExpressionStatementTree)) return;
+            if (set.getVariable() instanceof MemberSelectTree member && !member.getExpression().toString().equals("this"))
+                return;
+            var block = path.getParentPath().getParentPath();
+            if (block == null || !(block.getLeaf() instanceof BlockTree) || block.getParentPath() == null
+                    || !(block.getParentPath().getLeaf() instanceof MethodTree)) return;
+            var parameter = trees.getElement(new TreePath(path, set.getExpression()));
+            if (points.containsKey(parameter) && !points.get(parameter).kind.equals("factory")
+                    && !f.getModifiers().contains(Modifier.STATIC) && !points.containsKey(field))
+                assigned.put(field, parameter);
+        }
+
+        private String location(TreePath path) {
+            var unit = path.getCompilationUnit();
+            long pos = trees.getSourcePositions().getStartPosition(unit, path.getLeaf());
+            return encode(names.get(unit.getSourceFile().toUri())) + "\t" + unit.getLineMap().getLineNumber(pos);
+        }
+
+        private record Match(String status, String reason, Bean bean) {}
+        private final Map<Point,Match> cache = new HashMap<>();
+
+        // Spring treats a self reference as a fallback. Leave it out of the
+        // ordinary candidates, even when a decorator is itself primary.
+        private boolean selfReference(Point point, Bean bean) {
+            TreePath owner = point.path.getParentPath();
+            if (point.kind.equals("factory")) return owner.getLeaf() == bean.path.getLeaf();
+            if (owner.getLeaf() instanceof MethodTree) owner = owner.getParentPath();
+            if (owner.getLeaf() == bean.path.getLeaf()) return true;
+            return bean.path.getLeaf() instanceof MethodTree factory
+                    && !factory.getModifiers().getFlags().contains(Modifier.STATIC)
+                    && owner.getLeaf() == bean.path.getParentPath().getLeaf();
+        }
+
+        private Match select(Point point) {
+            if (point.active == Active.UNKNOWN || point.qualifier.equals(UNKNOWN))
+                return new Match("conditional", "", null);
+            var matches = new ArrayList<Bean>();
+            for (var bean : beans) {
+                if (!types.isAssignable(bean.declared, point.type) || selfReference(point, bean)) continue;
+                if (!point.qualifier.isEmpty() && !bean.qualifier.equals(UNKNOWN) && !bean.names.contains(UNKNOWN)
+                        && !(bean.qualifier.isEmpty() ? bean.names.contains(point.qualifier)
+                                : bean.qualifier.equals(point.qualifier))) continue;
+                if (bean.active == Active.UNKNOWN) return new Match("conditional", "", null);
+                matches.add(bean);
+            }
+            if (matches.isEmpty()) return new Match("missing", "", null);
+            String reason = point.qualifier.isEmpty() ? "single" : "qualifier";
+            if (matches.size() > 1) {
+                matches.removeIf(b -> !b.primary);
+                if (matches.size() != 1) return new Match("ambiguous", "", null);
+                reason = point.qualifier.isEmpty() ? "primary" : "qualifier_primary";
+            }
+            return new Match("matched", reason, matches.get(0));
+        }
+
+        Allocation resolve(MethodInvocationTree site, String key, TreePath expression) {
+            if (points.isEmpty()) return null;
+            if (!(expression.getLeaf() instanceof IdentifierTree)
+                    && !(expression.getLeaf() instanceof MemberSelectTree ref && ref.getExpression().toString().equals("this")))
+                return null;
+            Element variable = trees.getElement(expression);
+            if (variable == null) return null;
+            variable = assigned.getOrDefault(variable, variable);
+            var point = points.get(variable);
+            if (point == null || unstable.contains(variable)) return null;
+            var match = cache.computeIfAbsent(point, this::select);
+            var bean = match.bean;
+            String info = point.kind + "\t" + location(point.path);
+            if (bean != null)
+                info += "\t" + match.reason + "\t" + encode(bean.names.get(0)) + "\t" + location(bean.path)
+                        + "\t" + (bean.path.getLeaf() instanceof MethodTree ? "factory" : "component")
+                        + "\t" + (bean.concrete == null ? "dynamic" : "concrete");
+            emit(site, key, "java_spring_" + match.status, info);
+            // Suppress ordinary argument hints when injection has no unique concrete choice.
+            return new Allocation(bean == null ? null : bean.concrete, "spring");
+        }
+    }
+
     private record Dispatch(TypeElement receiver, ExecutableElement target) {}
     private final Map<Dispatch,Set<String>> bodies = new HashMap<>();
 
@@ -376,7 +677,9 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             private void invalidate(ExpressionTree expr) {
                 TreePath path = new TreePath(getCurrentPath(), expr);
                 if (expr instanceof ArrayAccessTree slot) path = new TreePath(path, slot.getExpression());
-                unstable.add(trees.getElement(path));
+                var element = trees.getElement(path);
+                unstable.add(element);
+                spring.write(element, getCurrentPath());
             }
             public Void visitAssignment(AssignmentTree node, Void unused) {
                 invalidate(node.getVariable());
@@ -424,6 +727,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             public Void visitClass(ClassTree node, Void unused) {
                 if (trees.getElement(getCurrentPath()) instanceof TypeElement type
                         && type.getKind().isClass() && !type.getModifiers().contains(Modifier.ABSTRACT)) {
+                    spring.collect(getCurrentPath(), node, type);
                     var seen = new HashSet<TypeElement>();
                     var queue = new ArrayDeque<TypeMirror>();
                     queue.add(type.asType());
@@ -482,28 +786,30 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
 
     void dispatch(MethodInvocationTree site, ExecutableElement target) {
         var mods = target.getModifiers();
-        if (mods.contains(Modifier.STATIC) || mods.contains(Modifier.PRIVATE) || mods.contains(Modifier.FINAL)
+        if (mods.contains(Modifier.STATIC) || mods.contains(Modifier.PRIVATE)
                 || !(target.getEnclosingElement() instanceof TypeElement owner)) return;
+        String from = caller();
+        if (from == null) return;
+        String key = from + "\n" + method(target);
+        TreePath expression = null;
         if (site.getMethodSelect() instanceof MemberSelectTree member) {
             var expr = member.getExpression();
+            expression = new TreePath(new TreePath(getCurrentPath(), member), expr);
             if (expr instanceof IdentifierTree id && id.getName().contentEquals("super")
                     || expr instanceof MemberSelectTree s && s.getIdentifier().contentEquals("super")) return;
         }
         TypeElement type = receiver(site);
         if (type == null || !types.isSubtype(types.erasure(type.asType()), types.erasure(owner.asType()))) return;
+        Allocation injection = expression == null ? null : spring.resolve(site, key, expression);
+        if (mods.contains(Modifier.FINAL)) return;
         var classes = receivers.getOrDefault(type, List.of());
         if (!owner.getKind().isInterface() && classes.size() == 1 && classes.get(0).equals(type)) return;
-        String from = caller();
-        if (from == null) return;
         var call = new Dispatch(type, target);
         var all = bodies.computeIfAbsent(call, this::implementations);
-        String key = from + "\n" + method(target);
         for (var body : all) emit(site, key, "java_dispatch", body);
-        if (all.isEmpty() || all.contains("<limit>") ||
-                !(site.getMethodSelect() instanceof MemberSelectTree member)) return;
-        TreePath selector = new TreePath(getCurrentPath(), member);
-        Allocation selected = allocation(new TreePath(selector, member.getExpression()), 0);
-        if (selected == null || !classes.contains(selected.type)) return;
+        if (all.isEmpty() || all.contains("<limit>") || expression == null) return;
+        Allocation selected = injection == null ? allocation(expression, 0) : injection;
+        if (selected == null || selected.type == null || !classes.contains(selected.type)) return;
         var narrowed = implementations(call, List.of(selected.type));
         if (narrowed.size() == 1 && all.containsAll(narrowed))
             emit(site, key, "java_receiver_" + selected.basis, narrowed.iterator().next());
@@ -599,8 +905,15 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         List<Source> files = new ArrayList<>();
         Map<URI,String> names = new HashMap<>();
+        String profile = "";
+        Map<String,String> properties = new HashMap<>();
         for (String row; (row = input.readLine()) != null;) {
             String[] fields = row.split("\t", -1);
+            if (fields[0].equals("!profile")) { profile = decode(fields[1]); continue; }
+            if (fields[0].equals("!property")) {
+                properties.put(decode(fields[1]), fields.length == 2 ? null : decode(fields[2]));
+                continue;
+            }
             String name = decode(fields[0]);
             Source src = new Source(name, decode(fields[1]));
             names.put(src.toUri(), name);
@@ -652,6 +965,8 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             }
             var scanner = new AnalyzeJava(task, names);
             scanner.errors.putAll(errors);
+            scanner.spring.profile = profile;
+            scanner.spring.properties.putAll(properties);
             for (File file : classpath) {
                 String digest = file.getName().substring(0, 64);
                 try (var jar = new java.util.zip.ZipFile(file)) {

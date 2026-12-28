@@ -129,6 +129,7 @@ def refresh(
     java_modules=False,
     java_groups=(),
     java_classpath=None,
+    spring_properties=None,
     go=False,
     embeddings=False,
     code=False,
@@ -164,6 +165,7 @@ def refresh(
         java_modules=java_modules,
         java_groups=java_groups,
         java_classpath=java_classpath,
+        spring_properties=spring_properties,
         go=go,
         embeddings=embeddings,
         code=code,
@@ -192,6 +194,9 @@ def main():
     parser.add_argument("--max-age", type=int, default=86400, help="Observation lifetime in seconds")
     parser.add_argument("--interval", type=int, default=60, help="Seconds between refreshes")
     parser.add_argument("--spring-profile")
+    parser.add_argument(
+        "--spring-properties", type=Path, help="Private JSON of explicit Spring condition inputs for Java"
+    )
     parser.add_argument("--springdoc", type=Path)
     parser.add_argument(
         "--scip-manifest", type=Path, help="Reload a revision-bound compiler manifest each refresh"
@@ -288,6 +293,7 @@ def main():
                     scip_manifest=args.scip_manifest,
                     pins=pins,
                     profile=args.spring_profile,
+                    spring_properties=args.spring_properties,
                     generated=args.springdoc,
                     checkouts=args.checkout,
                 )

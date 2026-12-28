@@ -1,0 +1,182 @@
+{
+  "version": "1.1.39",
+  "analyzer_sha256": "829d05ae54a64d1b5798c3acfd9579cc1052988e6e6857ececd5ac60c0d0ec84",
+  "labels_sha256": "300cd14661baf9d1440f50cfe2b7cf8dbca0926d6e68dd49c31ec382d346beb5",
+  "projects": {
+    "mall": {
+      "revision": "dcaa93b3150352e5044708d7211b5bed0af4509f",
+      "only": "mall-portal",
+      "files": 95,
+      "errors": 0,
+      "unresolved_calls": 1307,
+      "sites": 9,
+      "matched": 9,
+      "results": [
+        {
+          "line": 34,
+          "method": "add",
+          "matched": true,
+          "actual": "omsCartItemServiceImpl",
+          "status": "matched",
+          "implementation": "concrete"
+        },
+        {
+          "line": 45,
+          "method": "list",
+          "matched": true,
+          "actual": "omsCartItemServiceImpl",
+          "status": "matched",
+          "implementation": "concrete"
+        },
+        {
+          "line": 45,
+          "method": "getCurrentMember",
+          "matched": true,
+          "actual": "umsMemberServiceImpl",
+          "status": "matched",
+          "implementation": "concrete"
+        },
+        {
+          "line": 53,
+          "method": "listPromotion",
+          "matched": true,
+          "actual": "omsCartItemServiceImpl",
+          "status": "matched",
+          "implementation": "concrete"
+        },
+        {
+          "line": 62,
+          "method": "updateQuantity",
+          "matched": true,
+          "actual": "omsCartItemServiceImpl",
+          "status": "matched",
+          "implementation": "concrete"
+        },
+        {
+          "line": 73,
+          "method": "getCartProduct",
+          "matched": true,
+          "actual": "omsCartItemServiceImpl",
+          "status": "matched",
+          "implementation": "concrete"
+        },
+        {
+          "line": 81,
+          "method": "updateAttr",
+          "matched": true,
+          "actual": "omsCartItemServiceImpl",
+          "status": "matched",
+          "implementation": "concrete"
+        },
+        {
+          "line": 92,
+          "method": "delete",
+          "matched": true,
+          "actual": "omsCartItemServiceImpl",
+          "status": "matched",
+          "implementation": "concrete"
+        },
+        {
+          "line": 103,
+          "method": "clear",
+          "matched": true,
+          "actual": "omsCartItemServiceImpl",
+          "status": "matched",
+          "implementation": "concrete"
+        }
+      ],
+      "spring_citation": true,
+      "dashboard_widths": []
+    },
+    "jhipster": {
+      "revision": "cd6f935f6733d51b7051d1f50d418263ebc0dcd2",
+      "only": "src",
+      "files": 489,
+      "errors": 0,
+      "unresolved_calls": 6507,
+      "sites": 6,
+      "matched": 6,
+      "results": [
+        {
+          "line": 103,
+          "method": "createUser",
+          "matched": true,
+          "actual": "userService",
+          "status": "matched",
+          "implementation": "concrete"
+        },
+        {
+          "line": 104,
+          "method": "sendCreationEmail",
+          "matched": true,
+          "actual": "mailService",
+          "status": "matched",
+          "implementation": "concrete"
+        },
+        {
+          "line": 139,
+          "method": "updateUser",
+          "matched": true,
+          "actual": "userService",
+          "status": "matched",
+          "implementation": "concrete"
+        },
+        {
+          "line": 159,
+          "method": "getAllManagedUsers",
+          "matched": true,
+          "actual": "userService",
+          "status": "matched",
+          "implementation": "concrete"
+        },
+        {
+          "line": 174,
+          "method": "getUserWithAuthoritiesByLogin",
+          "matched": true,
+          "actual": "userService",
+          "status": "matched",
+          "implementation": "concrete"
+        },
+        {
+          "line": 187,
+          "method": "deleteUser",
+          "matched": true,
+          "actual": "userService",
+          "status": "matched",
+          "implementation": "concrete"
+        }
+      ],
+      "spring_citation": true,
+      "dashboard_widths": []
+    },
+    "shopizer": {
+      "revision": "6a4a0a65a3408ee8f62597b51d1b3aac24b77dee",
+      "only": "sm-shop",
+      "files": 332,
+      "errors": 0,
+      "unresolved_calls": 13813,
+      "sites": 2,
+      "matched": 2,
+      "results": [
+        {
+          "line": 32,
+          "method": "getContextPath",
+          "matched": true,
+          "actual": "img",
+          "status": "matched",
+          "implementation": "dynamic"
+        },
+        {
+          "line": 42,
+          "method": "buildProductImageUtils",
+          "matched": true,
+          "actual": "img",
+          "status": "matched",
+          "implementation": "dynamic"
+        }
+      ],
+      "spring_citation": true,
+      "dashboard_widths": []
+    }
+  }
+}

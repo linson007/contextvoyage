@@ -7,6 +7,7 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Public HTTP study](EVALUATION.md) | 31 expected method pairs and a historical field change | Development regression on one application |
 | [Language checks](PUBLIC_BENCHMARK.md) | Direct calls in seven public projects | Compiler and syntax coverage vary |
 | [Additional Python sites](../benchmarks/fresh_sites.json) | 9 of 10 labeled calls found and 0 of 10 named distractors linked | Selected sites in h11 and packaging. A constructor was missed |
+| [Spring injection validation](#spring-injection-validation) | 17 selected calls through five beans in three projects | Source declarations and citations, without runtime or independent human confirmation |
 | [Java receivers and module visibility](#java-receivers-and-module-visibility) | 34 Java calls and 45 dependency checks across five projects | Selected from source before scoring, without independent human review |
 | [Java dispatch validation](#java-dispatch-validation) | 13 labeled call sites across two OPAL JCG suites | Externally authored examples, with separate first and tuned results |
 | [Published bytecode validation](#published-bytecode-validation) | 68 Java library calls and 30 JDK controls across three published projects | Independent bytecode labels with a separate development replay. Inherited methods can differ |
@@ -39,6 +40,26 @@ The [offline planner](COMPILER.md#plan-java-dependencies) identified the followi
 | Quartz | Maven | 7 | 11 | 1 |
 
 Dynamic Gradle includes, external parents and unavailable managed versions leave gaps. Zero links does not establish independence. For example, Kill Bill has unresolved compile dependencies. The last three projects used only the published study's approved inventory. Its bytecode replay uses explicit classpaths that can also include transitive dependencies. Reproduce these [coverage counts](../benchmarks/benchmark_java_build.py) with the [pinned checkout instructions](../CONTRIBUTING.md).
+
+## Spring injection validation
+
+We read the pinned Java files and froze the [expected sites](../benchmarks/spring_sites.json) before running [Spring resolution](SPRING.md). Each match requires the correct injection kind, bean name, selection reason, provider kind, construction mode, and the paths, lines and digests of both declarations. Several calls share the same provider. These projects appeared in earlier studies. This is a targeted regression sample with developer-prepared labels.
+
+| Source scope | Injection | Matched calls | Indexed files | Unresolved compiler calls |
+| --- | --- | ---: | ---: | ---: |
+| [Mall portal](https://github.com/macrozheng/mall/tree/dcaa93b3150352e5044708d7211b5bed0af4509f/mall-portal) | Autowired fields | 9/9 | 95 | 1,307 |
+| [JHipster sample](https://github.com/jhipster/jhipster-sample-app/tree/cd6f935f6733d51b7051d1f50d418263ebc0dcd2/src) | Constructor parameters assigned to fields | 6/6 | 489 | 6,507 |
+| [Shopizer storefront](https://github.com/shopizer-ecommerce/shopizer/tree/6a4a0a65a3408ee8f62597b51d1b3aac24b77dee/sm-shop) | Qualified field supplied by a factory | 2/2 | 332 | 13,813 |
+
+Shopizer's [image mapper](https://github.com/shopizer-ecommerce/shopizer/blob/6a4a0a65a3408ee8f62597b51d1b3aac24b77dee/sm-shop/src/main/java/com/salesmanager/shop/mapper/catalog/ReadableProductImageMapper.java#L19) requests `img`. The [factory](https://github.com/shopizer-ecommerce/shopizer/blob/6a4a0a65a3408ee8f62597b51d1b3aac24b77dee/sm-shop/src/main/java/com/salesmanager/shop/application/config/LocationImageConfig.java#L25) selects a cloud or local object from deployment settings. Both calls had to identify the factory without claiming either concrete implementation.
+
+The [first report](../benchmarks/spring_first.json) matched all sites. It carries a provisional 1.1.39 version from the development worktree. The published 1.1.39 covers a separate Enterprise change. Use the analyzer digest and [1.1.40 replay](../benchmarks/spring_results.json) for reproduction. The browser probe failed because it selected both a relationship summary and its nested source summary. We narrowed the browser selector and guarded against primary decorators selecting themselves. The replay kept the same predictions. All three private dashboards passed at 1350 and 390 pixels. Each check opened a path, verified the selected bean, followed a provider citation to the highlighted line and checked health, file search, impact and a caller citation. We allowed 120 seconds per browser action.
+
+The [runner](../benchmarks/benchmark_spring.py) verified clean revisions and indexed only the folders in the table with `--java-modules`. No external JARs, profile, property overrides or application builds were used. All 916 files indexed without parse errors. Unchanged refreshes reindexed and removed zero files. Unresolved calls across the selected folders remain substantial. The sample cannot measure whole-project coverage or identify the beans in a live deployment. [Synthetic controls](REGRESSIONS.md#spring-injection-controls) separately exercise competing primary beans and configuration changes.
+
+```sh
+python3 -m benchmarks.benchmark_spring --root /tmp/dv-spring-projects --fetch --dashboard --strict
+```
 
 ## Java receivers and module visibility
 

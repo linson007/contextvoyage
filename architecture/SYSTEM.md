@@ -42,6 +42,12 @@ flowchart TB
 
 Use local working files for unfinished edits. Use Git mode for reproducible committed snapshots. The optional poller reads local Git revisions and telemetry exports. It can select revisions from [Kubernetes deployment metadata](CONTEXT.md#choose-the-right-revision). For shared access, configure the [HTTP resource server](../GATEWAY.md#streamable-http) or Unix gateway. Only separate operator commands can request [model grading](CONTEXT.md#filter-review-suggestions-in-shadow-mode).
 
+## Spring injection evidence
+
+The [Java helper](../depvoyage/compiler/AnalyzeJava.java) first collects components, `@Bean` providers and injected variables within a compiler unit. For a call on an injected variable, it compares assignable types, literal qualifiers and explicit conditions, then checks for a unique primary. A factory can be identified even when its returned implementation depends on runtime state.
+
+The [Python compiler adapter](../depvoyage/java_analysis.py) verifies the source paths and suppresses evidence when several calls would collapse into the same stored site. The writer stores the result in `bindings` under the caller, declaration and source line. A Java compiler version change or a new property selection invalidates the compiler facts. The static `java_calls` edge keeps its declared endpoint. The query layer joins visible file digests to the injection and provider locations. Nested grants suppress the bindings. The [Spring guide](SPRING.md) covers the execution model, configuration and limitations.
+
 ## Managed workspaces and shared graphs
 
 The [local dashboard](../depvoyage/web.py) and project commands use a private catalog to select a workspace. [Refresh jobs](../depvoyage/jobs.py) stage files from its active worktrees and commit updates together. Readers can keep using the previous snapshot during parsing. A [selective refresh](../GUIDE.md#refresh-individual-repositories) retains the other checkouts, including their recorded history. The standalone `index` command writes to its own database.

@@ -20,6 +20,7 @@ Already using Graphify or Repowise and still piecing together changes or failure
 | Find a caller or review a pinned change | [Agent context and contract checks](CONTEXT.md) |
 | Compare native and enriched retrieval on Spring services | [Agent evaluation and incident replay](SHADOW.md) |
 | Understand what gets indexed and when | [System design](SYSTEM.md) |
+| Identify the Spring bean behind a Java call | [Spring dependency injection](SPRING.md) · [Three-project validation](ACCURACY.md#spring-injection-validation) |
 | Follow a compiler-resolved call | [Compiler analysis](COMPILER.md) |
 | Explore nested code decisions | [Directional slices](SLICES.md) |
 | Start with business language | [Local semantic discovery](DISCOVERY.md) |

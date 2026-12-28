@@ -30,6 +30,8 @@ Use `expand_node` for an exact ID or `find_path` for a bounded path. In the dash
 
 A conditional edge drops one level when above 1. `dispatch_confidence` applies only to the possible bodies. The original Java declaration retains its own score. When available, `receiver_candidates` identifies a suggested implementation and its [allocation evidence](COMPILER.md#java-method-resolution). The dashboard shows the reason beside that candidate. Keep other possible bodies in scope until confirmed. `path_confidence` is the minimum across the returned nonempty path. Shortest-path selection stays unchanged. Check freshness, omissions, and tests separately. A high score cannot turn a declaration into runtime evidence.
 
+For Spring calls, inspect `index_status.spring_injections` and `spring_injection` on individual Java links. Cite both `injection` and `provider` when reporting a match. Distinguish a named factory from its returned class. A `dynamic` implementation or an undecided condition needs deployment evidence. See [bean resolution and examples](SPRING.md).
+
 ### Cross-repository history
 
 Index a parent containing multiple Git checkouts with permission to retain source and commit subjects. Replace the example path with a visible indexed file.

@@ -1,5 +1,7 @@
 """Run the JDK helper with base64 framed UTF-8 source records."""
 
+import json
+import re
 import subprocess
 from base64 import b64decode, b64encode
 from collections import Counter, defaultdict
@@ -121,7 +123,58 @@ def original(number, insertions):
     return number
 
 
-def compile_files(files, *, diagnostics=None, helper=None, libraries=()):
+def spring_inputs(root, profile, properties):
+    """Frame the selected simulation inputs separately from Java sources. Never read environment settings."""
+    from depvoyage.java_libraries import snapshot
+    from depvoyage.json_util import unique
+
+    data = b"!profile\t" + b64encode(profile.encode()) + b"\n" if profile else b""
+    if properties is None:
+        return data
+    path = Path(properties)
+    if root in path.resolve().parents or path.parent.is_symlink():
+        raise ValueError("Keep Spring property selections outside indexed source")
+    settings = json.loads(snapshot(path, 65536), object_pairs_hook=unique)
+    if not isinstance(settings, dict) or not 1 <= len(settings) <= 256:
+        raise ValueError("Expected a JSON object with 1 to 256 Spring property selections")
+    for key, value in sorted(settings.items()):
+        if not re.fullmatch(r"[\w.-]{1,160}", key):
+            raise ValueError("Expected a literal Spring property key")
+        if isinstance(value, bool):
+            value = str(value).lower()
+        data += b"!property\t" + b64encode(key.encode())
+        if value is not None:
+            if not isinstance(value, str) or not re.fullmatch(r"[\w.-]{1,160}", value):
+                raise ValueError("Expected boolean, simple string or null for a Spring property")
+            data += b"\t" + b64encode(value.encode())
+        data += b"\n"
+    return data
+
+
+def spring_record(value, sources):
+    """Keep compiler locations and selection reasons. Property values stay out of the index."""
+    kind, site, line, *fields = value.split("\t")
+
+    def location(encoded, number):
+        path = b64decode(encoded, validate=True).decode()
+        if path not in sources or int(number) < 1:
+            raise ValueError("Unexpected Java bean citation")
+        return dict(path=path, line=int(number))
+
+    result = dict(kind=kind, injection=location(site, line))
+    if fields:
+        reason, name, provider, n, origin, implementation = fields
+        result.update(
+            reason=reason,
+            bean=b64decode(name, validate=True).decode(),
+            provider=location(provider, n),
+            origin=origin,
+            implementation=implementation,
+        )
+    return json.dumps(result, separators=(",", ":"))
+
+
+def compile_files(files, *, diagnostics=None, helper=None, libraries=(), spring=b""):
     sources = {}
     for path, data in files.items():
         try:
@@ -151,7 +204,7 @@ def compile_files(files, *, diagnostics=None, helper=None, libraries=()):
         command.extend(libraries)
 
         def run(replace=None, data=None):
-            payload = b"".join(
+            payload = spring + b"".join(
                 b64encode(path.encode())
                 + b"\t"
                 + b64encode(data if path == replace else sources[path])
@@ -211,16 +264,21 @@ def compile_files(files, *, diagnostics=None, helper=None, libraries=()):
         source = b64decode(src).decode()
         if path == retried and relation == b"java_path_hint":
             source = str(original(int(source), (offset for offset, _, _ in positions)))
-        result[path].append((source, relation.decode(), b64decode(dst).decode(), int(line)))
+        target = b64decode(dst).decode()
+        if relation.startswith(b"java_spring_"):
+            target = spring_record(target, sources)
+        result[path].append((source, relation.decode(), target, int(line)))
     # Storage collapses calls with identical endpoints on one line. A hint
     # for one receiver must not be applied to another such call.
     for path, rows in result.items():
-        if any(role.startswith("java_receiver_") for _, role, _, _ in rows):
+        if any(role.startswith(("java_receiver_", "java_spring_")) for _, role, _, _ in rows):
             counts = Counter(
                 (src + "\n" + dst, line) for src, role, dst, line in rows if role == "java_calls"
             )
             result[path] = [
-                row for row in rows if not row[1].startswith("java_receiver_") or counts[row[0], row[3]] == 1
+                row
+                for row in rows
+                if not row[1].startswith(("java_receiver_", "java_spring_")) or counts[row[0], row[3]] == 1
             ]
     if retried and diagnostics is not None:
         diagnostics.setdefault(retried, {})["cast_retry"] = [(row, col) for _, row, col in positions]

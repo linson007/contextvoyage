@@ -1298,6 +1298,7 @@ button.workspace-danger.confirm:hover { background:#8b1e2e; }
   .deployment-options h2 { margin-top: 8px; }
 }
 .confidence-note { overflow-wrap: anywhere; }
+.spring-note .link { max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:left; padding:0; }
 
 /* Change Planner */
 #planner.impact-form { max-width: 860px; }
