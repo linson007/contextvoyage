@@ -203,6 +203,29 @@ class AttributionStatus(Workspace):
 
 
 class Grammar(Workspace):
+    def test_explicit_xml_encoding(self):
+        source = """<?xml version="1.0" encoding='ISO-8859-1'?>
+<mapper namespace="catalog"><select id="café">SELECT * FROM items</select></mapper>"""
+        data = source.encode("latin-1")
+        parsed = engine.parse_file("catalog.xml", data)
+        self.assertIsNone(parsed.error)
+        self.assertEqual(parsed.source, source)
+        self.assertTrue(any(e[-1] == 2 for e in parsed.edges))
+        for invalid in [data.split(b"\n")[1], data.replace(b"ISO-8859-1", b"UTF-8")]:
+            self.assertIn("UnicodeDecodeError", engine.parse_file("catalog.xml", invalid).error)
+        self.assertIn("UnicodeDecodeError", engine.parse_file("catalog.txt", data).error)
+
+    @unittest.skipUnless(installed("tree_sitter_kotlin"), "Kotlin parser")
+    def test_kotlin_suspend_receiver_type(self):
+        source = """@GetMapping("/cart")
+fun list(work: suspend (Cart.(suspend () -> Unit) -> Unit)) {
+    run { work() }
+}
+"""
+        result = self.check_retry("kotlin", "Cart.kt", source, "work")
+        self.assertTrue(any(e[1] == "handles" and e[-1] == 1 for e in result.edges))
+        self.assertTrue(engine.parse_file("Cart.kt", source.replace("work()", "work(").encode()).error)
+
     def check_retry(self, lang, path, source, original):
         parser = languages.parser(lang)
         data = source.encode()

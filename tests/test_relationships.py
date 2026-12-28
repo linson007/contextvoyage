@@ -7,8 +7,53 @@ from contextlib import closing
 from copy import deepcopy
 from pathlib import Path
 
-from benchmarks import benchmark_dispatch, review_bytecode
+from benchmarks import benchmark_dispatch, benchmark_receivers, review_bytecode
 from depvoyage import engine, evidence, graph
+
+
+class ReceiverStudy(unittest.TestCase):
+    def test_unmatched_and_ambiguous_targets(self):
+        path = "src/test/java/Call.java"
+        labels = {path: [[1, 2, "app.Impl", "rate(int)"]]}
+        owner = "java:src/main/java/app/Impl.java.Impl."
+        with closing(sqlite3.connect(":memory:")) as db:
+            engine.initialize_schema(db)
+            db.execute("INSERT INTO files VALUES(?, 'digest',NULL)", (path,))
+
+            def exact():
+                return benchmark_receivers.dispatch(db, labels)["exact"]
+
+            self.assertEqual(exact(), 0)
+            for method, expected in [("rate(int)", 1), ("rate(long)", 0)]:
+                db.execute(
+                    "INSERT INTO edges(path,src,rel,dst,line) VALUES(?,'caller','java_calls',?,2)",
+                    (path, owner + method),
+                )
+                self.assertEqual(exact(), expected)
+
+    def test_locked_measurements(self):
+        labels = benchmark_receivers.labels()
+        folder = Path(benchmark_receivers.__file__).parent
+        first = json.loads((folder / "receiver_first.json").read_text())
+        replay = json.loads((folder / "receiver_results.json").read_text())
+        for measurement in (first, replay):
+            self.assertEqual(measurement["labels_sha256"], benchmark_receivers.LABELS)
+            self.assertEqual(set(measurement["projects"]), set(labels))
+            for name, spec in labels.items():
+                result = measurement["projects"][name]
+                self.assertEqual(result["revision"], spec["revision"])
+                self.assertEqual(result["dashboard_widths"], [1350, 390])
+                if "calls" in spec:
+                    sites = [(path, line) for path, rows in spec["calls"].items() for _, line, _, _ in rows]
+                    self.assertEqual([(r["path"], r["line"]) for r in result["dispatch"]["results"]], sites)
+                else:
+                    for kind in ("direct", "inherited", "hidden"):
+                        expected = sum(len(checks[kind]) for checks in spec["visibility"].values())
+                        self.assertEqual(
+                            result["visibility"]["scores"][kind], dict(checks=expected, matched=expected)
+                        )
+        self.assertFalse(benchmark_receivers.passed(first["projects"]["jsoup"]))
+        self.assertTrue(all(map(benchmark_receivers.passed, replay["projects"].values())))
 
 
 class Relationships(unittest.TestCase):

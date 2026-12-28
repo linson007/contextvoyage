@@ -454,6 +454,7 @@ async function checkDemo(page) {
     await demo.locator("dialog .confidence-note").first().waitFor();
     assert(await demo.locator("dialog").evaluate(d => d.scrollWidth <= d.clientWidth + 1));
     if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/depvoyage-confidence-${width}.png`});
+    await require("./check-receivers.cjs")(demo.locator("dialog:visible").first());
     assert.match(await demo.locator("dialog .confidence-note").first().innerText(), /Evidence [0-4]\/4/);
     await click('dialog [data-file="orders/api.py"]');
     assert.match(await demo.locator(".file-review").innerText(), /2 other services/);

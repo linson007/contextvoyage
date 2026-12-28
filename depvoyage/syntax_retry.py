@@ -40,6 +40,26 @@ def retry(parser, tree, language, path, source):
                 continue
             start, end = match.span("marker")
             data[node.start_byte + start : node.start_byte + end] = b" " * (end - start)
+    elif language == "kotlin":
+        # A parenthesized suspend function type can be parsed as nullable
+        # with a missing '?'. Leave the function type and all expressions intact.
+        for node in errors(tree.root_node):
+            parent = node.parent
+            if not (node.is_missing and node.type == "?" and parent and parent.type == "nullable_type"):
+                continue
+            children = parent.named_children
+            if len(children) != 2:
+                continue
+            modifier, wrapped = children
+            if (
+                modifier.type == "type_modifiers"
+                and modifier.text == b"suspend"
+                and wrapped.type == "parenthesized_type"
+                and wrapped.named_child_count == 1
+                and wrapped.named_children[0].type == "function_type"
+                and not wrapped.has_error
+            ):
+                data[modifier.start_byte : modifier.end_byte] = b"       "
     elif language == "go":
         for match in ALLOCATE.finditer(source):
             start = match.start()

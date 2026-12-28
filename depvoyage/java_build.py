@@ -1,11 +1,15 @@
 """Plan a single local Java reactor without evaluating build scripts or downloading artifacts."""
 
 import argparse
+import hashlib
 import json
 import re
-from collections import defaultdict
+from collections import defaultdict, deque
+from dataclasses import dataclass
+from itertools import chain
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Union
 
 from depvoyage import java_context, java_libraries
 from depvoyage.java_libraries import MIB, snapshot
@@ -33,15 +37,74 @@ def coordinate(row, props):
     )
 
 
-def maven(root, gaps):
+@dataclass(frozen=True)
+class Dependency:
+    target: Union[str, Path]
+    exported: bool
+    coordinate: str = ""
+    exclusions: frozenset = frozenset()
+
+
+def artifact(coordinate):
+    _, name, version = coordinate.split(":")
+    return f"{name}-{version}"
+
+
+@dataclass(frozen=True)
+class Managed:
+    version: str
+    scope: str
+    exclusions: frozenset
+
+
+def descriptors(lock, workspace):
+    """Read only hash-verified POMs explicitly approved outside indexed source."""
+    if not lock:
+        return {}
+    if workspace in lock.resolve().parents or lock.parent.is_symlink():
+        raise ValueError("Keep the POM lock outside indexed source")
+    pins = json.loads(snapshot(lock, MIB), object_pairs_hook=unique)
+    if not isinstance(pins, dict) or len(pins) > 256:
+        raise ValueError("Expected at most 256 approved POMs")
+    remaining = 32 * MIB
     models = {}
-    queue = [root]
+    for gav, digest in pins.items():
+        if not COORD.fullmatch(gav):
+            raise ValueError("Expected group:artifact:version for each POM")
+        data = snapshot(lock.parent / (artifact(gav) + ".pom"), min(MIB, remaining))
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError("Java dependency POM digest mismatch")
+        remaining -= len(data)
+        models[gav] = java_context.pom(java_context.xml_text(data))
+    return models
+
+
+def exclusions(entry, props):
+    excluded = set()
+    for row in entry.get("exclusions", ()):
+        pair = tuple(
+            "*" if row.get(k, "").strip() == "*" else java_context.interpolate(row.get(k, ""), props)
+            for k in ("groupId", "artifactId")
+        )
+        if not all(pair):
+            raise ValueError("Unresolved Maven exclusion")
+        excluded.add(pair)
+    return frozenset(excluded)
+
+
+def maven(root, gaps, approved, management, *, reactor, transitive):
+    models = dict(approved)
+    queue = [root] if reactor else []
+
+    def label(folder):
+        return str(folder.relative_to(root)) if isinstance(folder, Path) else folder
+
     while queue:
         folder = queue.pop()
-        if folder in models or len(models) >= 256:
+        if folder in models or len(models) - len(approved) >= 256:
             raise ValueError("Repeated or excessive reactor modules")
         file = local(root, folder / "pom.xml")
-        model = java_context.pom(snapshot(file, MIB).decode())
+        model = java_context.pom(java_context.xml_text(snapshot(file, MIB)))
         models[folder] = model
         for module in model["modules"]:
             queue.append(subproject(root, folder, module.strip()))
@@ -59,25 +122,32 @@ def maven(root, gaps):
         if "parent.artifactId" in project:
             relative = project.get("parent.relativePath", "../pom.xml").strip()
             parent = None
-            if relative and re.fullmatch(r"[\w./-]+", relative) and not relative.startswith("/"):
+            if (
+                isinstance(folder, Path)
+                and relative
+                and re.fullmatch(r"[\w./-]+", relative)
+                and not relative.startswith("/")
+            ):
                 # Normalize .. lexically. Never open or follow an unlisted parent.
                 import posixpath
 
                 path = Path(posixpath.normpath(folder / relative))
                 parent = path.parent if path.name == "pom.xml" else path
+            expected = coordinate(
+                {k.removeprefix("parent."): v for k, v in project.items() if k.startswith("parent.")},
+                model["properties"],
+            )
+            if parent not in models and expected in approved:
+                parent = expected
             if parent in models:
                 gav, context, defaults, inherited = inherit(parent, trail | {folder})
-                expected = coordinate(
-                    {k.removeprefix("parent."): v for k, v in project.items() if k.startswith("parent.")},
-                    model["properties"],
-                )
                 if gav != expected or not COORD.fullmatch(gav):
                     raise ValueError("Parent POM coordinates do not match")
                 props.update(context)
                 managed.update(defaults)
                 dependencies.update(inherited)
             else:
-                gaps.append([str(folder.relative_to(root)), "parent unavailable"])
+                gaps.append([label(folder), "parent unavailable"])
         props.update(model["properties"])
         for field in (
             "groupId",
@@ -92,11 +162,11 @@ def maven(root, gaps):
             seen = set()
             for row in rows:
                 if row.get("type", "jar").strip() != "jar" or "classifier" in row:
-                    gaps.append([str(folder.relative_to(root)), "unsupported artifact type or classifier"])
+                    gaps.append([label(folder), "unsupported artifact type or classifier"])
                     continue
                 key = coordinate(row, props).rsplit(":", 1)[0]
                 if not re.fullmatch(r"[\w.-]+:[\w.-]+", key):
-                    gaps.append([str(folder.relative_to(root)), "unresolved coordinates"])
+                    gaps.append([label(folder), "unresolved coordinates"])
                     continue
                 if key in seen:
                     raise ValueError("Duplicate Maven dependency")
@@ -108,10 +178,22 @@ def maven(root, gaps):
     by_id = defaultdict(list)
     for folder in models:
         gav = inherit(folder, set())[0]
-        if COORD.fullmatch(gav):
+        if isinstance(folder, str):
+            if gav != folder:
+                raise ValueError("Approved POM coordinates do not match")
+        elif COORD.fullmatch(gav):
             by_id[gav].append(folder)
     for folder in models:
         _, props, managed, dependencies = effective[folder]
+        if transitive and isinstance(folder, Path):
+            management[folder] = {
+                key: Managed(
+                    java_context.interpolate(row.get("version", ""), props),
+                    java_context.interpolate(row.get("scope", "compile"), props),
+                    exclusions(row, props),
+                )
+                for key, row in managed.items()
+            }
         for key, row in dependencies.items():
             entry = {**managed.get(key, {}), **row}
             scope = java_context.interpolate(entry.get("scope", "compile"), props)
@@ -119,11 +201,18 @@ def maven(root, gaps):
                 continue
             gav = coordinate(entry, props)
             if scope not in ("compile", "provided") or not COORD.fullmatch(gav):
-                gaps.append([str(folder.relative_to(root)), "unresolved compile dependency " + key])
+                gaps.append([label(folder), "unresolved compile dependency " + key])
             elif len(by_id[gav]) > 1:
                 raise ValueError("Ambiguous reactor dependency")
             else:
-                yield folder, by_id[gav][0] if by_id[gav] else gav
+                optional = java_context.interpolate(entry.get("optional", "false"), props).lower()
+                if optional not in ("true", "false"):
+                    gaps.append([label(folder), "unresolved optional flag " + key])
+                target = by_id[gav][0] if by_id[gav] and isinstance(folder, Path) else gav
+                blocked = frozenset()
+                if transitive:
+                    blocked = exclusions(row, props) | exclusions(managed.get(key, {}), props)
+                yield folder, Dependency(target, scope == "compile" and optional == "false", gav, blocked)
 
 
 def script(root, folder, stem):
@@ -214,52 +303,131 @@ def gradle(root, gaps):
                 continue
             for item in line.rstrip().removesuffix("}").split(";"):
                 match = re.fullmatch(
-                    r"(?:api|implementation|compileOnly|compileOnlyApi)\b\s*(.*)", item.strip()
+                    r"(api|implementation|compileOnly|compileOnlyApi)\b\s*(.*)", item.strip()
                 )
                 if not match:
                     continue
-                arg = match[1].strip()
+                exported = match[1] in ("api", "compileOnlyApi")
+                arg = match[2].strip()
                 if arg.startswith("(") and arg.endswith(")"):
                     arg = arg[1:-1].strip()
                 target = re.fullmatch(r"""project\(\s*(?:path\s*[:=]\s*)?['"](:[\w.:-]+)['"]\s*\)""", arg)
                 value = aliases.get(arg, arg[1:-1] if re.fullmatch(r"""['"][\w.:-]+['"]""", arg) else "")
                 if target and target[1] in modules:
-                    yield folder, modules[target[1]]
+                    yield folder, Dependency(modules[target[1]], exported)
                 elif isinstance(value, str) and COORD.fullmatch(value):
-                    yield folder, value
+                    yield folder, Dependency(value, exported, value)
                 else:
                     gaps.append([str(folder.relative_to(root)), "unresolved Gradle compile dependency"])
         if depth:
             gaps.append([str(folder.relative_to(root)), "unbalanced Gradle block"])
 
 
-def plan(workspace, project, inventory):
+def reachable(origin, graph, versions, *, maven_build):
+    """Breadth first in declaration order. Exclusion sets belong to paths, not artifacts."""
+    queue = deque((edge, (), frozenset()) for edge in graph[origin])
+    if len(queue) > 4096:
+        raise ValueError("Java dependency traversal limit exceeded")
+    selected = set()
+    seen = set()
+    chosen = {}
+    while queue:
+        edge, via, blocked = queue.popleft()
+        target = edge.target
+        if edge.coordinate:
+            group, name, version = edge.coordinate.split(":")
+            key = f"{group}:{name}"
+            if any(pair in blocked for pair in ((group, name), (group, "*"), ("*", name), ("*", "*"))):
+                continue
+            if via and key in versions:
+                managed = versions[key]
+                if managed.scope != "compile":
+                    continue
+                blocked = blocked | managed.exclusions
+                if managed.version and managed.version != version:
+                    if isinstance(target, Path):
+                        raise ValueError("Review conflicting managed Java dependency " + key)
+                    version = managed.version
+                    target = key + ":" + version
+            if chosen.setdefault(key, version) != version:
+                if not maven_build:
+                    raise ValueError("Resolve competing Gradle versions for " + key)
+                continue
+        if target == origin or target in via:
+            continue
+        blocked = blocked | edge.exclusions
+        state = (target, blocked)
+        if state in seen:
+            continue
+        if len(via) >= 32 or len(seen) >= 4096:
+            raise ValueError("Java dependency traversal limit exceeded")
+        seen.add(state)
+        if target not in selected:
+            selected.add(target)
+            yield target, via
+        for child in graph.get(target, ()):
+            if child.exported:
+                if len(queue) >= 4096:
+                    raise ValueError("Java dependency traversal limit exceeded")
+                queue.append((child, via + (target,), blocked))
+
+
+def plan(workspace, project, inventory, *, transitive=False, poms=None):
     if Path(project).is_absolute() or ".." in Path(project).parts:
         raise ValueError("Expected a workspace-relative project path")
     root = local(workspace, workspace / project)
     if not root.is_dir() or not isinstance(inventory, dict):
         raise ValueError("Expected project directory and coordinate inventory")
-    gaps, links = [], []
+    if poms and not transitive:
+        raise ValueError("Use --transitive with --poms")
+    approved = descriptors(poms, workspace)
+    gaps, links, inherited = [], [], []
     sources, libraries = defaultdict(set), defaultdict(dict)
-    resolver = maven if local(root, root / "pom.xml").is_file() else gradle
-    for folder, target in resolver(root, gaps):
-        if not local(root, folder / SOURCE).is_dir():
+    maven_build = local(root, root / "pom.xml").is_file()
+    graph = defaultdict(list)
+    management = {}
+    edges = maven(root, gaps, approved, management, reactor=maven_build, transitive=transitive)
+    if not maven_build:
+        edges = chain(edges, gradle(root, gaps))
+
+    def label(item):
+        return str((item / SOURCE).relative_to(workspace)) if isinstance(item, Path) else item
+
+    for folder, edge in edges:
+        if isinstance(folder, Path) and not local(root, folder / SOURCE).is_dir():
             continue
-        unit = str((folder / SOURCE).relative_to(workspace))
-        if isinstance(target, Path):
-            dep = str((target / SOURCE).relative_to(workspace))
-            if not local(root, target / SOURCE).is_dir() or unit.partition("/")[0] != dep.partition("/")[0]:
-                gaps.append([unit, "missing or out-of-scope source root " + dep])
+        if isinstance(edge.target, Path):
+            if (
+                not local(root, edge.target / SOURCE).is_dir()
+                or label(folder).partition("/")[0] != label(edge.target).partition("/")[0]
+            ):
+                gaps.append([label(folder), "missing or out-of-scope source root " + label(edge.target)])
                 continue
-            sources[unit].add(dep)
-            links.append([unit, dep])
-        else:
-            links.append([unit, target])
+        graph[folder].append(edge)
+
+    for folder, direct in graph.items():
+        if not isinstance(folder, Path):
+            continue
+        unit = label(folder)
+        paths = (
+            reachable(folder, graph, management.get(folder, {}), maven_build=maven_build)
+            if transitive
+            else ((edge.target, ()) for edge in direct)
+        )
+        for target, via in paths:
+            if via:
+                inherited.append(dict(source=unit, target=label(target), via=[label(x) for x in via]))
+            else:
+                links.append([unit, label(target)])
+            if isinstance(target, Path):
+                sources[unit].add(label(target))
+                continue
             if target not in inventory:
                 gaps.append([unit, "no trusted JAR for " + target])
                 continue
-            _, artifact, version = target.split(":")
-            name = f"{artifact}-{version}.jar"
+            if transitive and target not in approved:
+                gaps.append([unit, "no approved POM for " + target])
+            name = artifact(target) + ".jar"
             if name in libraries[unit]:
                 raise ValueError("Ambiguous JAR filename")
             libraries[unit][name] = inventory[target]
@@ -268,7 +436,12 @@ def plan(workspace, project, inventory):
         "sources": {k: sorted(v) for k, v in sources.items()},
         "libraries": dict(libraries),
     }
-    return manifest, dict(build=resolver.__name__, dependencies=sorted(links), unresolved=sorted(gaps))
+    report = dict(
+        build="maven" if maven_build else "gradle", dependencies=sorted(links), unresolved=sorted(gaps)
+    )
+    if transitive:
+        report["transitive"] = inherited
+    return manifest, report
 
 
 def main():
@@ -278,6 +451,12 @@ def main():
     parser.add_argument(
         "--inventory", type=Path, help="Trusted JSON mapping group:artifact:version to SHA-256"
     )
+    parser.add_argument(
+        "--transitive", action="store_true", help="Follow exported dependencies and report their paths"
+    )
+    parser.add_argument(
+        "--poms", type=Path, help="Trusted JSON mapping external coordinates to POM SHA-256 digests"
+    )
     parser.add_argument("--output", type=Path, help="Create a new classpath file beside the approved JARs")
     args = parser.parse_args()
     root = args.workspace.resolve()
@@ -286,7 +465,7 @@ def main():
         if root in args.inventory.resolve().parents:
             raise ValueError("Keep the trusted inventory outside indexed source")
         inventory = json.loads(snapshot(args.inventory, MIB), object_pairs_hook=unique)
-    manifest, report = plan(root, args.project, inventory)
+    manifest, report = plan(root, args.project, inventory, transitive=args.transitive, poms=args.poms)
     print(json.dumps(report, indent=2))
     if args.output:
         from tempfile import NamedTemporaryFile

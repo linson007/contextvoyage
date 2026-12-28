@@ -831,7 +831,13 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
 
 def kotlin(path, source, ports=None):
     """Literal Spring annotations and common client calls in Kotlin source."""
-    tree = parser("kotlin").parse(source.encode())
+    grammar = parser("kotlin")
+    data = source.encode()
+    tree = grammar.parse(data)
+    if tree.root_node.has_error:
+        from depvoyage.syntax_retry import retry
+
+        tree = retry(grammar, tree, "kotlin", path, data)
     check_syntax(path, tree)
 
     def function_id(node):

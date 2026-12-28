@@ -29,6 +29,7 @@ from depvoyage import (
     incidents,
     java_analysis,
     java_bridge,
+    java_context,
     py_links,
     schemas,
     semantic,
@@ -292,7 +293,7 @@ def index(
             if not profile.replace("-", "").replace("_", "").isalnum():
                 raise ValueError("Expected one Spring profile name")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:grammar-retry2:js-web3:http-routes5:event-contracts3:schema-fields3"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:grammar-retry3:xml-encoding1:js-web3:http-routes5:event-contracts3:schema-fields3"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -317,7 +318,7 @@ def index(
         if java or java_modules:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_java"):
                 raise ValueError("Install requirements/languages.txt for --java")
-            compiler_versions[".java"] = "java-modules5" if java_modules else "java6"
+            compiler_versions[".java"] = "java-modules6" if java_modules else "java7"
             if groups:
                 compiler_versions[".java"] += (
                     ":" + hashlib.sha256(json.dumps(groups, sort_keys=True).encode()).hexdigest()
@@ -616,7 +617,7 @@ def refresh_files(
         modified = old.pop(path, None) != digest or source_suffix(path) in refresh_suffixes
         if populate_code and not modified and path.endswith(context.SEARCHABLE):
             try:
-                source = data.decode().replace("\r\n", "\n").replace("\r", "\n")
+                source = source_text(path, data)
             except UnicodeDecodeError:
                 pass
             else:
@@ -804,19 +805,30 @@ class ParsedFile(NamedTuple):
     error: Optional[str]
 
 
+def source_text(path, data):
+    text = java_context.xml_text(data) if path.endswith(".xml") else data.decode()
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def parse_file(path, data, extra=(), profile=None):
     """Extract input facts without opening a database in a worker."""
     error = source = None
     regions, ports, flows, records, settings = [], [], [], [], []
     try:
-        source = data.decode().replace("\r\n", "\n").replace("\r", "\n")
+        source = source_text(path, data)
         if Path(path).name in MODULES:
             ports.append((Path(path).name, "svc_module", "", 1))
         if path.endswith(".incident.jsonl"):
             records = list(incidents.records(source))
         options = {"profile": profile} if profile else {}
         if extra and path.endswith(".java"):
-            metadata = {"java_declaration", "java_dispatch"}
+            metadata = {
+                "java_declaration",
+                "java_dispatch",
+                "java_receiver_local",
+                "java_receiver_array",
+                "java_receiver_argument",
+            }
             ports.extend(edge for edge in extra if edge[1] in metadata)
             extra = [edge for edge in extra if edge[1] not in metadata]
             hints = {int(src): dst[1:] for src, rel, dst, _ in extra if rel == "java_path_hint"}

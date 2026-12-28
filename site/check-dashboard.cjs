@@ -171,6 +171,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await click('[data-pick="orders/api.py"]');
     await click('[data-node="python:orders/api.py.cancel_order"]');
     await page.getByText("Callers & incoming links").waitFor();
+    await require("./check-receivers.cjs")(page.locator("dialog:visible").first());
     assert.match(await page.locator("dialog .confidence-note").first().innerText(), /Evidence [0-4]\/4/);
     await click('dialog [data-file="orders/tests/test_cancel.py"]');
     await page.locator(".file-review h2").getByText("orders/tests/test_cancel.py").waitFor();

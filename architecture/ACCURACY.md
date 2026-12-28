@@ -7,6 +7,7 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Public HTTP study](EVALUATION.md) | 31 expected method pairs and a historical field change | Development regression on one application |
 | [Language checks](PUBLIC_BENCHMARK.md) | Direct calls in seven public projects | Compiler and syntax coverage vary |
 | [Additional Python sites](../benchmarks/fresh_sites.json) | 9 of 10 labeled calls found and 0 of 10 named distractors linked | Selected sites in h11 and packaging. A constructor was missed |
+| [Java receivers and module visibility](#java-receivers-and-module-visibility) | 34 Java calls and 45 dependency checks across five projects | Selected from source before scoring, without independent human review |
 | [Java dispatch validation](#java-dispatch-validation) | 13 labeled call sites across two OPAL JCG suites | Externally authored examples, with separate first and tuned results |
 | [Published bytecode validation](#published-bytecode-validation) | 68 Java library calls and 30 JDK controls across three published projects | Independent bytecode labels with a separate development replay. Inherited methods can differ |
 | [Resolution replay](#resolution-replay) | Rechecked the same 126 sites after parser and link fixes, with and without Directus application prefixes | Development data with the original observations preserved |
@@ -39,6 +40,43 @@ The [offline planner](COMPILER.md#plan-java-dependencies) identified the followi
 
 Dynamic Gradle includes, external parents and unavailable managed versions leave gaps. Zero links does not establish independence. For example, Kill Bill has unresolved compile dependencies. The last three projects used only the published study's approved inventory. Its bytecode replay uses explicit classpaths that can also include transitive dependencies. Reproduce these [coverage counts](../benchmarks/benchmark_java_build.py) with the [pinned checkout instructions](../CONTRIBUTING.md).
 
+## Java receivers and module visibility
+
+We selected five repositories outside the earlier Java studies. We read the source and build declarations and froze the [revisions, sites and expected results](../benchmarks/receiver_sites.json) before measuring predictions. The labels were prepared during development. No independent reviewers have confirmed them. The [runner](../benchmarks/benchmark_receivers.py) verifies the label digest, checks for clean pinned sources before and after each measurement and checks the analyzer fingerprint.
+
+### Which Java method body is suggested?
+
+For each site we selected a visible allocation and a call through a declared type. The expected answer is the exact source path, declaring class and method, including the overload signature where applicable. A missing or additional target fails the site. The baseline uses all visible bodies or the resolved declaration when none are listed. The second column of scores prefers a [receiver suggestion](COMPILER.md#java-method-resolution) when available. Both use the same index. The full list remains visible in the product.
+
+| Pinned checkout | Hierarchy alone | With suggestions | Unresolved Java calls across the checkout |
+| --- | ---: | ---: | ---: |
+| [JUnit 4](https://github.com/junit-team/junit4/tree/05fe2a64f59127c02135be22f416e91260d6ede6) | 5/18 | 18/18 | 3,360 |
+| [jsoup](https://github.com/jhy/jsoup/tree/7c56eb26c8cc772c5c3d0e052dc076a128173c85) | 8/8 | 8/8 | 7,863 |
+| [Joda-Time](https://github.com/JodaOrg/joda-time/tree/290a451396637ed9ad52cce61e40382e8095d8fb) | 0/8 | 8/8 | 24,129 |
+
+These 34 calls favor visible construction sites. Several share a method or initializer. Of the 34, 21 had multiple possible bodies. The suggestions matched all 21 and preserved the other 13 matches. The study grouped `src/main/java` with `src/test/java` under `src`, without third-party JARs. It cannot estimate precision on arbitrary calls, runtime dispatch, framework injection or reflection. The [OPAL cases](#java-dispatch-validation) separately exercise argument and array tracking.
+
+### Which compile dependencies are visible?
+
+The [planner](COMPILER.md#follow-transitive-dependencies) used `--transitive` with no JAR or POM inventory. The checks cover selected direct dependencies, dependencies visible through intermediate modules and dependencies that should remain hidden. Each local result also has to agree with the proposed source list. External coordinates are checked in the report only. An inherited match requires a recorded intermediate path.
+
+| Pinned checkout | Consumers | Direct | Inherited | Correctly hidden | Unresolved plan entries |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Resilience4j](https://github.com/resilience4j/resilience4j/tree/e77f3536ac9b6c4764b1b8ac3dae0bca540768e4) | 4 | 5/5 | 13/13 | 11/11 | 49 |
+| [Apache Maven Resolver](https://github.com/apache/maven-resolver/tree/5550317b3b035bed4101caf7615ed1f9926263a9) | 3 | 3/3 | 5/5 | 8/8 | 45 |
+
+The 45 checks do not establish complete classpaths. Unresolved entries include unapproved libraries and unsupported build input. We did not run upstream build scripts. These two dashboards used standard workspace indexing separately from the planning checks.
+
+### First run and replay
+
+The [first run](../benchmarks/receiver_first.json) matched all 34 selected calls and 45 visibility checks. Strict mode failed on two other indexed files, an [XML charset fixture](https://github.com/jhy/jsoup/blob/7c56eb26c8cc772c5c3d0e052dc076a128173c85/src/test/resources/htmltests/xml-charset.xml) and a [Kotlin suspend function type](https://github.com/resilience4j/resilience4j/blob/e77f3536ac9b6c4764b1b8ac3dae0bca540768e4/resilience4j-kotlin/src/test/kotlin/io/github/resilience4j/kotlin/circuitbreaker/CoroutineCircuitBreakerTest.kt#L154). The first report carries a provisional `1.1.36` workspace version, distinct from the published documentation release. Use the analyzer fingerprint to identify that run. The [1.1.37 replay](../benchmarks/receiver_results.json) kept every prediction and cleared both file errors across 3,145 indexed files. XML now honors declared ISO-8859-1. Kotlin retries the parenthesized function type with the outer `suspend` modifier blanked for parsing, requires a clean second parse and preserves the original source.
+
+On both runs each unchanged refresh reindexed and removed zero files. All five private dashboards passed at 1350 and 390 pixels, including project identity, home, health, file search, digest, impact, exact source-line citation, layout and browser error checks. We allowed 120 seconds per browser action. The checks do not time user interactions. See [reproduction instructions](../CONTRIBUTING.md).
+
+```sh
+python3 -m benchmarks.benchmark_receivers --root /tmp/dv-java-projects --fetch --dashboard --strict
+```
+
 ## Java dispatch validation
 
 We used all 11 fixtures in the [virtual calls](https://github.com/opalj/JCG/blob/4737aac8c2652acded1c4505961b6af52d06ceeb/jcg_testcases/src/main/resources/java/VirtualCalls.md) and [Java 8 interface methods](https://github.com/opalj/JCG/blob/4737aac8c2652acded1c4505961b6af52d06ceeb/jcg_testcases/src/main/resources/java/Java8InterfaceMethods.md) suites of [OPAL JCG](https://github.com/opalj/JCG). The benchmark authors supply required and prohibited targets. They did not review DepVoyage. We selected these suites for inheritance and dispatch. They do not measure a whole application's call graph.
@@ -46,11 +84,12 @@ We used all 11 fixtures in the [virtual calls](https://github.com/opalj/JCG/blob
 | Evaluation | Exact sets | Required targets present | Prohibited targets returned | Other candidates |
 | --- | --- | --- | --- | --- |
 | [First measurement](../benchmarks/dispatch_first.json) | 10/13 | 13/13 | 1/7 | 2 |
-| [Development replay](../benchmarks/dispatch_results.json) | 11/13 | 13/13 | 0/7 | 2 |
+| [Class precedence replay](../benchmarks/dispatch_results.json) | 11/13 | 13/13 | 0/7 | 2 |
+| [Receiver suggestion replay](../benchmarks/dispatch_receiver_results.json) | 13/13 | 13/13 | 0/7 | 0 |
 
-The first run included an interface default alongside an inherited superclass body in J8DIM2. Applying class precedence per receiver removed that candidate. VC2 still includes a base-class method alongside the subclass method. VC4 includes both possible array elements. The analyzer does not propagate concrete allocations through parameters or track array indexes. Verify which implementation runs.
+The first run included an interface default alongside an inherited superclass body in J8DIM2. Applying class precedence per receiver removed that candidate. That replay kept an extra candidate in VC2 and VC4. The latest development replay uses a consistent concrete argument in VC2 and a literal array index in VC4. The full hierarchy still includes the other bodies. Verify which implementation runs.
 
-The [runner](../benchmarks/benchmark_dispatch.py) checks both fixture hashes, removes imports and answer annotations while keeping line numbers and indexes each example separately without executing the application. It compares the source owner and method at each labeled line, using the visible candidate set when present and otherwise the resolved declaration. A missing required or explicitly forbidden result fails the run. Additional candidates reduce the exact score even when the authors left them unclassified.
+The [runner](../benchmarks/benchmark_dispatch.py) checks both fixture hashes, removes imports and answer annotations while keeping line numbers and indexes each example separately without executing the application. It compares the source owner and method at each labeled line, using the suggested set if available, then the full set of visible bodies, then the resolved declaration. A missing required or explicitly forbidden result fails the run. Additional candidates reduce the exact score even when the authors left them unclassified.
 
 ```sh
 git clone https://github.com/opalj/JCG.git /tmp/depvoyage-jcg

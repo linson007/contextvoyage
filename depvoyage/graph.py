@@ -99,11 +99,15 @@ def fact(db, row, revisions):
     if rel in ("java_calls", "java_external_calls"):
         for role, target in db.execute(
             """SELECT DISTINCT role,node FROM bindings WHERE path=? AND symbol=? AND line=?
-               AND role IN ('java_declaration','java_dispatch') ORDER BY node""",
+               AND (role IN ('java_declaration','java_dispatch') OR role GLOB 'java_receiver_*')
+               ORDER BY role,node""",
             (path, src + "\n" + dst, line),
         ):
             if role == "java_declaration":
                 result["declared_by"] = target
+            elif role.startswith("java_receiver_"):
+                if target in result.get("dispatch_candidates", []):
+                    result.setdefault("receiver_candidates", {})[target] = role.removeprefix("java_receiver_")
             elif target == "<limit>":
                 result["dispatch_truncated"] = True
             else:
@@ -1092,7 +1096,8 @@ def restrict(db, prefixes):
                        AND e.rel='handles' AND e.dst=main.{table}.node))"""
             elif table == "bindings":
                 if nested:
-                    predicate += """ AND (role!='java_dispatch' OR node='<limit>' OR EXISTS (
+                    # A caller supplying an argument or declaring an array may lie outside a nested grant.
+                    predicate += """ AND role NOT GLOB 'java_receiver_*' AND (role!='java_dispatch' OR node='<limit>' OR EXISTS (
                         SELECT 1 FROM permitted WHERE substr(main.bindings.node,1,length(prefix)+5)='java:'||prefix))"""
                 predicate += """ AND (role NOT IN ('route_context','spring_route_context') OR
                     (symbol IN (SELECT path FROM files) AND EXISTS (SELECT 1 FROM edges e

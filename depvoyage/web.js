@@ -218,10 +218,13 @@ function syncBasket() {
 function confidenceNote(e) {
   if (!e.confidence) return "";
   const candidates = e.dispatch_candidates || [];
+  const basis = {local:"local allocation", argument:"indexed arguments", array:"array initializer"};
+  const hint = id => e.receiver_candidates?.[id]
+    ? " · suggested by "+esc(basis[e.receiver_candidates[id]]) : "";
   return `<p class="confidence-note">Evidence ${esc(e.confidence.score)}/4 · ${esc(e.confidence.reason)}</p>
     ${e.declared_by ? "<p class=confidence-note>Declared by <code>"+esc(e.declared_by)+"</code></p>" : ""}
     ${candidates.length ? "<p>Possible dispatch · "+esc(e.dispatch_confidence.score)+"/4</p><ul>"+
-      candidates.map(id=>"<li>"+esc(nodeLabel(id))+"</li>").join("")+"</ul>" : ""}
+      candidates.map(id=>"<li>"+esc(nodeLabel(id))+hint(id)+"</li>").join("")+"</ul>" : ""}
     ${e.dispatch_truncated ? "<p>Dispatch search limit reached.</p>" : ""}`;
 }
 function edges(items) {

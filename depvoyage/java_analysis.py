@@ -2,7 +2,7 @@
 
 import subprocess
 from base64 import b64decode, b64encode
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -212,6 +212,16 @@ def compile_files(files, *, diagnostics=None, helper=None, libraries=()):
         if path == retried and relation == b"java_path_hint":
             source = str(original(int(source), (offset for offset, _, _ in positions)))
         result[path].append((source, relation.decode(), b64decode(dst).decode(), int(line)))
+    # Storage collapses calls with identical endpoints on one line. A hint
+    # for one receiver must not be applied to another such call.
+    for path, rows in result.items():
+        if any(role.startswith("java_receiver_") for _, role, _, _ in rows):
+            counts = Counter(
+                (src + "\n" + dst, line) for src, role, dst, line in rows if role == "java_calls"
+            )
+            result[path] = [
+                row for row in rows if not row[1].startswith("java_receiver_") or counts[row[0], row[3]] == 1
+            ]
     if retried and diagnostics is not None:
         diagnostics.setdefault(retried, {})["cast_retry"] = [(row, col) for _, row, col in positions]
     return result

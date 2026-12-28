@@ -139,6 +139,7 @@ Each `--java-group` implies module mode. Supply all desired groups together to r
 - `java_calls` records a resolved local target. When a class declares multiple methods with the same name, the node includes parameter types to distinguish overloads.
 - DepVoyage also uses `java_calls` to connect a production method to nested syntax scopes such as a local variable holding a client response. This extra link is inferred from scope names and compiler evidence. For overloaded methods the call sites must fit one method span. Ambiguous matches and conventional test source trees are skipped.
 - `expand_node` and `find_path` can attach `dispatch_candidates` to a `java_calls` edge. Javac checks visible source implementations, including inherited class methods that take precedence over interface defaults. These possible bodies remain outside impact propagation. The search skips a site with more than 128 concrete receiver types or 32 distinct bodies and marks `dispatch_truncated`. Missing candidates do not rule out runtime dispatch. Multiple calls to the same declaration on a line can share candidates.
+- `receiver_candidates` maps a suggested body to `local`, `argument` or `array`. The dashboard shows the reason next to the candidate. The helper follows a concrete `new` through up to eight local steps, compares direct allocations supplied to static, final or private methods across the indexed unit, and checks a literal index into an initialized array. Reassignment, mixed or unknown arguments, method references, observed array writes or escapes and repeated calls to the same declaration on a line suppress the corresponding suggestion. Anonymous implementations and variable indexes are unsupported. Other callers and writes can exist outside this unit. Verify runtime behavior before excluding an implementation. Nested folder grants omit these hints.
 - `java_flows` represents simple arguments, locals and returned variables. `java_returns` connects a return value to a local variable or the caller's return.
 - The [public benchmark](PUBLIC_BENCHMARK.md#call-recovery-with-optional-analysis) records pinned call sites. Dynamic dispatch can still select another implementation at runtime.
 
@@ -162,12 +163,38 @@ python3 -m depvoyage.java_build . shop --inventory "$HOME/java-libs/inventory.js
 depvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/manifest.json"
 ```
 
-Review `dependencies` and `unresolved` before use. Only matched inventory entries and direct local source dependencies enter the plan. Empty plans, overlapping classes within one classpath, and digest failures stop creation. Output is exclusive. Choose a new filename when refreshing a plan. You can stage a reviewed plan as the managed `manifest.json` described below. Never use an inventory supplied by an untrusted checkout.
+Review `dependencies` and `unresolved` before use. By default the planner includes direct links only. Only approved JARs enter the classpath. Empty plans, overlapping classes within one classpath, and digest failures stop creation. Output is exclusive. Choose a new filename when refreshing a plan. You can stage a reviewed plan as the managed `manifest.json` described below. Never use an inventory supplied by an untrusted checkout.
 
 - **Maven** follows literal reactor modules and resolves parent POMs within that reactor by relative path and matching coordinates. An empty `relativePath` disables local inheritance. It handles project properties, parent dependencies and managed versions, and selects unclassified compile and provided JARs, including direct optional ones. A local producer must match group, artifact and version uniquely. A missing external parent can leave versions unresolved.
 - **Gradle** reads literal settings includes, top-level `dependencies` blocks, local `apply from: 'dependencies.gradle'`, project references and `gradle/libs.versions.toml` aliases for `api`, `implementation`, `compileOnly` and `compileOnlyApi`. Version catalogs require Python 3.11+ or the optional `tomli` package. Without either, the planner reports skipped aliases and still resolves literal dependencies. Nested closures, multiline declarations, interpolation, custom layouts and scripted dependencies may be skipped. Review the actual build for omissions. No code runs from the checkout.
-- **Scope** covers one build and conventional `src/main/java` roots, up to 256 modules and 64 direct source dependencies per consumer. A changed provider triggers recompilation of its connected group. Each consumer receives only its own approved libraries and direct source dependencies. Test roots, generated code, transitives, remote parents, BOM imports, profiles and plugin resolution require separate configuration. The ordinary package graph still reflects individual files.
+- **Scope** covers one build and conventional `src/main/java` roots, up to 256 modules and 64 visible source dependencies per consumer. A changed provider triggers recompilation of its connected group. Each consumer receives its own planned sources and approved libraries. Test roots, generated code, unlisted parents, BOM imports, profiles and plugin resolution require separate configuration. The ordinary package graph still reflects individual files.
 - **Refresh** the plan manually when modules, build files, inventory or revisions change. Verify it matches the indexed Git revision. A manifest is a static operator input. Indexing does not reevaluate the build. Refresh in full and repeat the option on standalone sync runs. Existing per-root manifests remain valid.
+
+### Follow transitive dependencies
+
+When `shop/app` uses `shop/core` and `core` exposes `shop/api`, inspect the path from `app` through `core` before adding `api` to its compiler inputs.
+
+```sh
+python3 -m depvoyage.java_build . shop --transitive
+python3 -m depvoyage.java_build . shop --transitive --output "$HOME/java-libs/expanded.json"
+depvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/expanded.json"
+```
+
+The report keeps direct `dependencies` separate. Each `transitive` entry lists a `source`, `target` and the intermediate modules or coordinates in `via` for the first selected path. An external coordinate can appear here without a corresponding JAR. Inspect `unresolved` and compare the result with the actual compile classpath. The generated `java-build-1` manifest contains the combined inputs per consumer.
+
+- For [Maven](https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html), only nonoptional compile dependencies propagate. A direct provided or optional dependency remains visible to its own consumer. Exclusions follow each path. The planner applies supported consumer management entries and selects the nearest version, breaking ties by declaration order. Conflicting managed versions for a local producer require review.
+- For [Gradle](https://docs.gradle.org/current/userguide/java_library_plugin.html), `api` and `compileOnlyApi` propagate to consumers. `implementation` and `compileOnly` stay local. Resolve competing versions before generating the plan. This approximation omits variants, constraints and custom resolution rules.
+- Traversal stops with an error beyond 32 links or 4,096 queued or visited dependency states per consumer. Cycles cannot add the consumer to its own inputs.
+
+To traverse an external artifact, independently approve its `artifact-version.pom` and record the SHA-256 of that file in `poms.json` under its exact `group:artifact:version`. Use the same JSON structure as the JAR inventory with separate digest values. Keep the lock beside the POMs outside the indexed workspace. Parent POMs also need pins. The planner checks coordinates, rejects DTDs, and accepts up to 256 descriptors of at most 1 MiB each and 32 MiB total. It never downloads missing files. A POM pin only authorizes metadata. Supply each approved JAR separately.
+
+```sh
+python3 -m depvoyage.java_build . shop --transitive \
+  --poms "$HOME/java-libs/poms.json" --inventory "$HOME/java-libs/inventory.json" \
+  --output "$HOME/java-libs/with-libraries.json"
+```
+
+See the [five-project validation](ACCURACY.md#java-receivers-and-module-visibility) for measured coverage and limitations.
 
 ## Java library calls
 

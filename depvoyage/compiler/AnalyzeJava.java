@@ -321,8 +321,106 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
     private record Dispatch(TypeElement receiver, ExecutableElement target) {}
     private final Map<Dispatch,Set<String>> bodies = new HashMap<>();
 
+    // These hints are bounded by the indexed unit. Keep the full hierarchy
+    // alongside them: public fields and public methods can have outside users.
+    private record Allocation(TypeElement type, String basis) {}
+    private final Set<Element> unstable = new HashSet<>();
+    private final Map<VariableElement,TypeElement> arguments = new HashMap<>();
+
+    private TypeElement allocationType(TreePath path) {
+        if (!(path.getLeaf() instanceof NewClassTree created) || created.getClassBody() != null) return null;
+        TypeMirror type = trees.getTypeMirror(path);
+        if (type == null || type.getKind() != TypeKind.DECLARED ||
+                !(types.asElement(type) instanceof TypeElement owner) || owner.getModifiers().contains(Modifier.ABSTRACT))
+            return null;
+        return owner;
+    }
+
+    private TreePath initializer(Element local) {
+        if (local == null || unstable.contains(local)) return null;
+        TreePath path = trees.getPath(local);
+        if (path == null || !(path.getLeaf() instanceof VariableTree decl) || decl.getInitializer() == null)
+            return null;
+        return new TreePath(path, decl.getInitializer());
+    }
+
+    private Allocation allocation(TreePath path, int depth) {
+        if (path == null || depth > 8) return null;
+        Tree expr = path.getLeaf();
+        if (expr instanceof ParenthesizedTree p)
+            return allocation(new TreePath(path, p.getExpression()), depth + 1);
+        if (expr instanceof IdentifierTree) {
+            Element v = trees.getElement(path);
+            if (v == null || unstable.contains(v)) return null;
+            if (v.getKind() == ElementKind.PARAMETER && arguments.containsKey(v))
+                return new Allocation(arguments.get(v), "argument");
+            if (v.getKind() == ElementKind.LOCAL_VARIABLE)
+                return allocation(initializer(v), depth + 1);
+        }
+        if (expr instanceof ArrayAccessTree slot && slot.getIndex() instanceof LiteralTree index
+                && index.getValue() instanceof Integer i && i >= 0) {
+            Element array = trees.getElement(new TreePath(path, slot.getExpression()));
+            TreePath init = initializer(array);
+            if (init != null && init.getLeaf() instanceof NewArrayTree items
+                    && items.getInitializers() != null && i < items.getInitializers().size()) {
+                TypeElement type = allocationType(new TreePath(init, items.getInitializers().get(i)));
+                if (type != null) return new Allocation(type, "array");
+            }
+        }
+        TypeElement type = allocationType(path);
+        return type == null ? null : new Allocation(type, "local");
+    }
+
     void collectReceivers(CompilationUnitTree unit) {
         new TreePathScanner<Void,Void>() {
+            private void invalidate(ExpressionTree expr) {
+                TreePath path = new TreePath(getCurrentPath(), expr);
+                if (expr instanceof ArrayAccessTree slot) path = new TreePath(path, slot.getExpression());
+                unstable.add(trees.getElement(path));
+            }
+            public Void visitAssignment(AssignmentTree node, Void unused) {
+                invalidate(node.getVariable());
+                return super.visitAssignment(node, unused);
+            }
+            public Void visitCompoundAssignment(CompoundAssignmentTree node, Void unused) {
+                invalidate(node.getVariable());
+                return super.visitCompoundAssignment(node, unused);
+            }
+            private void checkEscape(Tree node) {
+                var path = getCurrentPath();
+                if (path.getParentPath().getLeaf() instanceof ArrayAccessTree access && access.getExpression() == node)
+                    return;
+                if (trees.getElement(path) instanceof VariableElement v && v.asType().getKind() == TypeKind.ARRAY)
+                    unstable.add(v);
+            }
+            public Void visitIdentifier(IdentifierTree node, Void unused) {
+                checkEscape(node);
+                return super.visitIdentifier(node, unused);
+            }
+            public Void visitMemberSelect(MemberSelectTree node, Void unused) {
+                checkEscape(node);
+                return super.visitMemberSelect(node, unused);
+            }
+            public Void visitMemberReference(MemberReferenceTree node, Void unused) {
+                if (trees.getElement(getCurrentPath()) instanceof ExecutableElement fn)
+                    unstable.addAll(fn.getParameters());
+                return super.visitMemberReference(node, unused);
+            }
+            public Void visitMethodInvocation(MethodInvocationTree node, Void unused) {
+                if (trees.getElement(getCurrentPath()) instanceof ExecutableElement fn
+                        && !fn.isVarArgs() && fn.getParameters().size() == node.getArguments().size()
+                        && (fn.getModifiers().contains(Modifier.STATIC) || fn.getModifiers().contains(Modifier.PRIVATE)
+                            || fn.getModifiers().contains(Modifier.FINAL))
+                        && method(fn) != null) {
+                    for (int i = 0; i < node.getArguments().size(); i++) {
+                        var parameter = fn.getParameters().get(i);
+                        var type = allocationType(new TreePath(getCurrentPath(), node.getArguments().get(i)));
+                        if (type == null || !arguments.computeIfAbsent(parameter, p -> type).equals(type))
+                            unstable.add(parameter);
+                    }
+                }
+                return super.visitMethodInvocation(node, unused);
+            }
             public Void visitClass(ClassTree node, Void unused) {
                 if (trees.getElement(getCurrentPath()) instanceof TypeElement type
                         && type.getKind().isClass() && !type.getModifiers().contains(Modifier.ABSTRACT)) {
@@ -355,8 +453,11 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
     }
 
     Set<String> implementations(Dispatch call) {
+        return implementations(call, receivers.getOrDefault(call.receiver, List.of()));
+    }
+
+    Set<String> implementations(Dispatch call, List<TypeElement> classes) {
         var candidates = new TreeSet<String>();
-        var classes = receivers.getOrDefault(call.receiver, List.of());
         if (classes.size() > 128) return Set.of("<limit>");
         for (var type : classes) {
             // javac can expose both a superclass implementation and an
@@ -394,8 +495,18 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         if (!owner.getKind().isInterface() && classes.size() == 1 && classes.get(0).equals(type)) return;
         String from = caller();
         if (from == null) return;
-        for (var body : bodies.computeIfAbsent(new Dispatch(type, target), this::implementations))
-            emit(site, from + "\n" + method(target), "java_dispatch", body);
+        var call = new Dispatch(type, target);
+        var all = bodies.computeIfAbsent(call, this::implementations);
+        String key = from + "\n" + method(target);
+        for (var body : all) emit(site, key, "java_dispatch", body);
+        if (all.isEmpty() || all.contains("<limit>") ||
+                !(site.getMethodSelect() instanceof MemberSelectTree member)) return;
+        TreePath selector = new TreePath(getCurrentPath(), member);
+        Allocation selected = allocation(new TreePath(selector, member.getExpression()), 0);
+        if (selected == null || !classes.contains(selected.type)) return;
+        var narrowed = implementations(call, List.of(selected.type));
+        if (narrowed.size() == 1 && all.containsAll(narrowed))
+            emit(site, key, "java_receiver_" + selected.basis, narrowed.iterator().next());
     }
 
     boolean libraryCall(MethodInvocationTree site, Element symbol) {

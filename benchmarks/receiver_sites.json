@@ -1,0 +1,198 @@
+{
+  "junit": {
+    "repo": "junit-team/junit4",
+    "revision": "05fe2a64f59127c02135be22f416e91260d6ede6",
+    "calls": {
+      "src/test/java/junit/tests/extensions/ActiveTestTest.java": [
+        [30, 32, "junit.extensions.RepeatedTest", "run"],
+        [39, 41, "junit.extensions.RepeatedTest", "run"],
+        [48, 50, "junit.extensions.RepeatedTest", "run"]
+      ],
+      "src/test/java/junit/tests/extensions/RepeatedTestTest.java": [
+        [30, 31, "junit.extensions.RepeatedTest", "countTestCases"],
+        [30, 33, "junit.extensions.RepeatedTest", "run"],
+        [38, 39, "junit.extensions.RepeatedTest", "countTestCases"],
+        [38, 41, "junit.extensions.RepeatedTest", "run"],
+        [46, 47, "junit.extensions.RepeatedTest", "countTestCases"],
+        [46, 49, "junit.extensions.RepeatedTest", "run"]
+      ],
+      "src/test/java/junit/tests/framework/SuiteTest.java": [
+        [52, 53, "junit.framework.TestSuite", "run"],
+        [59, 60, "junit.framework.TestSuite", "run"],
+        [67, 68, "junit.framework.TestCase", "run(junit.framework.TestResult)"]
+      ],
+      "src/test/java/junit/tests/framework/TestCaseTest.java": [
+        [170, 172, "junit.framework.TestSuite", "run"]
+      ],
+      "src/test/java/org/junit/tests/running/classes/ParentRunnerTest.java": [
+        [50, 51, "org.junit.runners.ParentRunner", "setScheduler"],
+        [50, 63, "org.junit.runners.ParentRunner", "run"],
+        [250, 251, "org.junit.runners.ParentRunner", "run"]
+      ],
+      "src/test/java/org/junit/tests/running/classes/parent/ParentRunnerClassLoaderTest.java": [
+        [37, 39, "org.junit.runners.ParentRunner", "getDescription"],
+        [69, 70, "org.junit.runners.ParentRunner", "run"]
+      ]
+    }
+  },
+  "jsoup": {
+    "repo": "jhy/jsoup",
+    "revision": "7c56eb26c8cc772c5c3d0e052dc076a128173c85",
+    "calls": {
+      "src/main/java/org/jsoup/helper/HttpConnection.java": [
+        [83, 84, "org.jsoup.helper.HttpConnection", "url(java.lang.String)"],
+        [94, 95, "org.jsoup.helper.HttpConnection", "url(java.net.URL)"]
+      ],
+      "src/main/java/org/jsoup/parser/Parser.java": [
+        [171, 172, "org.jsoup.parser.TreeBuilder", "parse"]
+      ],
+      "src/test/java/org/jsoup/helper/HttpConnectionTest.java": [
+        [328, 331, "org.jsoup.helper.HttpConnection", "execute"]
+      ],
+      "src/test/java/org/jsoup/nodes/NodeTest.java": [
+        [331, 334, "org.jsoup.nodes.Node", "siblingIndex"],
+        [331, 335, "org.jsoup.nodes.Node", "siblingNodes"],
+        [331, 337, "org.jsoup.nodes.Node", "previousSibling"],
+        [331, 338, "org.jsoup.nodes.Node", "nextSibling"]
+      ]
+    }
+  },
+  "resilience": {
+    "repo": "resilience4j/resilience4j",
+    "revision": "e77f3536ac9b6c4764b1b8ac3dae0bca540768e4",
+    "citation": [
+      "resilience4j-spring-boot2/src/main/java/io/github/resilience4j/bulkhead/autoconfigure/BulkheadAutoConfiguration.java",
+      42
+    ],
+    "visibility": {
+      "resilience4j-spring-boot2": {
+        "direct": [
+          "resilience4j-spring",
+          "resilience4j-reactor"
+        ],
+        "inherited": [
+          "resilience4j-annotations",
+          "resilience4j-consumer",
+          "resilience4j-framework-common",
+          "resilience4j-circuitbreaker",
+          "resilience4j-bulkhead",
+          "resilience4j-retry",
+          "resilience4j-core"
+        ],
+        "hidden": [
+          "resilience4j-rxjava2",
+          "resilience4j-metrics",
+          "resilience4j-circularbuffer",
+          "resilience4j-test"
+        ]
+      },
+      "resilience4j-spring-cloud2": {
+        "direct": [
+          "resilience4j-spring-boot2"
+        ],
+        "inherited": [
+          "resilience4j-spring",
+          "resilience4j-framework-common",
+          "resilience4j-circuitbreaker",
+          "resilience4j-core"
+        ],
+        "hidden": [
+          "resilience4j-reactor",
+          "resilience4j-metrics",
+          "resilience4j-test"
+        ]
+      },
+      "resilience4j-reactor": {
+        "direct": [
+          "resilience4j-retry"
+        ],
+        "inherited": [
+          "resilience4j-core"
+        ],
+        "hidden": [
+          "resilience4j-test",
+          "resilience4j-circularbuffer"
+        ]
+      },
+      "resilience4j-feign": {
+        "direct": [
+          "resilience4j-retry"
+        ],
+        "inherited": [
+          "resilience4j-core"
+        ],
+        "hidden": [
+          "resilience4j-consumer",
+          "resilience4j-test"
+        ]
+      }
+    }
+  },
+  "resolver": {
+    "repo": "apache/maven-resolver",
+    "revision": "5550317b3b035bed4101caf7615ed1f9926263a9",
+    "citation": [
+      "maven-resolver-supplier/src/main/java/org/eclipse/aether/supplier/RepositorySystemSupplier.java",
+      138
+    ],
+    "visibility": {
+      "maven-resolver-demos/maven-resolver-demo-snippets": {
+        "direct": [
+          "maven-resolver-impl"
+        ],
+        "inherited": [
+          "maven-resolver-named-locks",
+          "org.apache.httpcomponents:httpclient:4.5.14",
+          "org.apache.httpcomponents:httpcore:4.4.16"
+        ],
+        "hidden": [
+          "maven-resolver-test-util",
+          "org.slf4j:slf4j-simple:1.7.36",
+          "commons-codec:commons-codec:1.17.1"
+        ]
+      },
+      "maven-resolver-supplier": {
+        "direct": [
+          "maven-resolver-transport-http"
+        ],
+        "inherited": [
+          "org.apache.httpcomponents:httpclient:4.5.14",
+          "org.apache.httpcomponents:httpcore:4.4.16"
+        ],
+        "hidden": [
+          "maven-resolver-test-util",
+          "javax.inject:javax.inject:1",
+          "commons-codec:commons-codec:1.17.1"
+        ]
+      },
+      "maven-resolver-named-locks-hazelcast": {
+        "direct": [
+          "maven-resolver-named-locks"
+        ],
+        "inherited": [],
+        "hidden": [
+          "maven-resolver-impl",
+          "maven-resolver-api"
+        ]
+      }
+    }
+  },
+  "joda": {
+    "repo": "JodaOrg/joda-time",
+    "revision": "290a451396637ed9ad52cce61e40382e8095d8fb",
+    "calls": {
+      "src/test/java/org/joda/time/TestDateTimeComparator.java": [
+        [344, 345, "org.joda.time.base.BaseDateTime", "getMillis"],
+        [344, 346, "org.joda.time.base.BaseDateTime", "getMillis"],
+        [345, 347, "org.joda.time.base.BaseDateTime", "getMillis"]
+      ],
+      "src/test/java/org/joda/time/tz/TestUTCProvider.java": [
+        [60, 61, "org.joda.time.tz.UTCProvider", "getAvailableIDs"],
+        [68, 69, "org.joda.time.tz.UTCProvider", "getZone"],
+        [68, 70, "org.joda.time.tz.UTCProvider", "getZone"],
+        [68, 71, "org.joda.time.tz.UTCProvider", "getZone"],
+        [68, 72, "org.joda.time.tz.UTCProvider", "getZone"]
+      ]
+    }
+  }
+}

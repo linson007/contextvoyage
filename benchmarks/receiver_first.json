@@ -1,0 +1,389 @@
+{
+  "version": "1.1.36",
+  "analyzer_sha256": "769eaa4084469232f7e27afe1d64ce711267a38b2e0ed26fdbc9a2050608a3b8",
+  "labels_sha256": "719a5ebc613bc30ba9cbc82c91017d84564b78d3a35bc1812877b02ee70733c5",
+  "projects": {
+    "junit": {
+      "revision": "05fe2a64f59127c02135be22f416e91260d6ede6",
+      "files": 495,
+      "errors": 0,
+      "dispatch": {
+        "sites": 18,
+        "hierarchy_exact": 5,
+        "exact": 18,
+        "suggested": 18,
+        "results": [
+          {
+            "path": "src/test/java/junit/tests/extensions/ActiveTestTest.java",
+            "line": 32,
+            "candidates": 9,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/junit/tests/extensions/ActiveTestTest.java",
+            "line": 41,
+            "candidates": 9,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/junit/tests/extensions/ActiveTestTest.java",
+            "line": 50,
+            "candidates": 9,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/junit/tests/extensions/RepeatedTestTest.java",
+            "line": 31,
+            "candidates": 7,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/junit/tests/extensions/RepeatedTestTest.java",
+            "line": 33,
+            "candidates": 9,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/junit/tests/extensions/RepeatedTestTest.java",
+            "line": 39,
+            "candidates": 7,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/junit/tests/extensions/RepeatedTestTest.java",
+            "line": 41,
+            "candidates": 9,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/junit/tests/extensions/RepeatedTestTest.java",
+            "line": 47,
+            "candidates": 7,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/junit/tests/extensions/RepeatedTestTest.java",
+            "line": 49,
+            "candidates": 9,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/junit/tests/framework/SuiteTest.java",
+            "line": 53,
+            "candidates": 9,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/junit/tests/framework/SuiteTest.java",
+            "line": 60,
+            "candidates": 9,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/junit/tests/framework/SuiteTest.java",
+            "line": 68,
+            "candidates": 9,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/junit/tests/framework/TestCaseTest.java",
+            "line": 172,
+            "candidates": 9,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/junit/tests/running/classes/ParentRunnerTest.java",
+            "line": 51,
+            "candidates": 1,
+            "hierarchy_exact": true,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/junit/tests/running/classes/ParentRunnerTest.java",
+            "line": 63,
+            "candidates": 1,
+            "hierarchy_exact": true,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/junit/tests/running/classes/ParentRunnerTest.java",
+            "line": 251,
+            "candidates": 1,
+            "hierarchy_exact": true,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/junit/tests/running/classes/parent/ParentRunnerClassLoaderTest.java",
+            "line": 39,
+            "candidates": 1,
+            "hierarchy_exact": true,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/junit/tests/running/classes/parent/ParentRunnerClassLoaderTest.java",
+            "line": 70,
+            "candidates": 1,
+            "hierarchy_exact": true,
+            "suggested": true,
+            "exact": true
+          }
+        ]
+      },
+      "unresolved_calls": 3360,
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "jsoup": {
+      "revision": "7c56eb26c8cc772c5c3d0e052dc076a128173c85",
+      "files": 164,
+      "errors": 1,
+      "dispatch": {
+        "sites": 8,
+        "hierarchy_exact": 8,
+        "exact": 8,
+        "suggested": 8,
+        "results": [
+          {
+            "path": "src/main/java/org/jsoup/helper/HttpConnection.java",
+            "line": 84,
+            "candidates": 1,
+            "hierarchy_exact": true,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/main/java/org/jsoup/helper/HttpConnection.java",
+            "line": 95,
+            "candidates": 1,
+            "hierarchy_exact": true,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/main/java/org/jsoup/parser/Parser.java",
+            "line": 172,
+            "candidates": 1,
+            "hierarchy_exact": true,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/jsoup/helper/HttpConnectionTest.java",
+            "line": 331,
+            "candidates": 1,
+            "hierarchy_exact": true,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/jsoup/nodes/NodeTest.java",
+            "line": 334,
+            "candidates": 1,
+            "hierarchy_exact": true,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/jsoup/nodes/NodeTest.java",
+            "line": 335,
+            "candidates": 1,
+            "hierarchy_exact": true,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/jsoup/nodes/NodeTest.java",
+            "line": 337,
+            "candidates": 1,
+            "hierarchy_exact": true,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/jsoup/nodes/NodeTest.java",
+            "line": 338,
+            "candidates": 1,
+            "hierarchy_exact": true,
+            "suggested": true,
+            "exact": true
+          }
+        ]
+      },
+      "unresolved_calls": 7863,
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "resilience": {
+      "revision": "e77f3536ac9b6c4764b1b8ac3dae0bca540768e4",
+      "visibility": {
+        "modules": 4,
+        "scores": {
+          "direct": {
+            "checks": 5,
+            "matched": 5
+          },
+          "inherited": {
+            "checks": 13,
+            "matched": 13
+          },
+          "hidden": {
+            "checks": 11,
+            "matched": 11
+          }
+        },
+        "failures": [],
+        "unresolved_entries": 49
+      },
+      "files": 1348,
+      "errors": 1,
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "resolver": {
+      "revision": "5550317b3b035bed4101caf7615ed1f9926263a9",
+      "visibility": {
+        "modules": 3,
+        "scores": {
+          "direct": {
+            "checks": 3,
+            "matched": 3
+          },
+          "inherited": {
+            "checks": 5,
+            "matched": 5
+          },
+          "hidden": {
+            "checks": 8,
+            "matched": 8
+          }
+        },
+        "failures": [],
+        "unresolved_entries": 45
+      },
+      "files": 740,
+      "errors": 0,
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "joda": {
+      "revision": "290a451396637ed9ad52cce61e40382e8095d8fb",
+      "files": 398,
+      "errors": 0,
+      "dispatch": {
+        "sites": 8,
+        "hierarchy_exact": 0,
+        "exact": 8,
+        "suggested": 8,
+        "results": [
+          {
+            "path": "src/test/java/org/joda/time/TestDateTimeComparator.java",
+            "line": 345,
+            "candidates": 7,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/joda/time/TestDateTimeComparator.java",
+            "line": 346,
+            "candidates": 7,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/joda/time/TestDateTimeComparator.java",
+            "line": 347,
+            "candidates": 7,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/joda/time/tz/TestUTCProvider.java",
+            "line": 61,
+            "candidates": 7,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/joda/time/tz/TestUTCProvider.java",
+            "line": 69,
+            "candidates": 7,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/joda/time/tz/TestUTCProvider.java",
+            "line": 70,
+            "candidates": 7,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/joda/time/tz/TestUTCProvider.java",
+            "line": 71,
+            "candidates": 7,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          },
+          {
+            "path": "src/test/java/org/joda/time/tz/TestUTCProvider.java",
+            "line": 72,
+            "candidates": 7,
+            "hierarchy_exact": false,
+            "suggested": true,
+            "exact": true
+          }
+        ]
+      },
+      "unresolved_calls": 24129,
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    }
+  }
+}

@@ -67,7 +67,7 @@ def measure(case, path, clean, labels):
                 if not row[2].endswith("." + name):
                     continue
                 fact = graph.fact(db, row, {})
-                for node in fact.get("dispatch_candidates", [row[2]]):
+                for node in fact.get("receiver_candidates") or fact.get("dispatch_candidates", [row[2]]):
                     owner = node.removeprefix(f"java:{path}.").rsplit(".", 1)[0]
                     found.add(path.split("/")[0] + "/" + owner)
             yield dict(

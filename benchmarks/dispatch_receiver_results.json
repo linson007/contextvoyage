@@ -1,0 +1,225 @@
+{
+  "version": "1.1.37",
+  "analyzer_sha256": "e897e70104c52578340ea909505d75a4048dbd839975af97a0468e80108fcbba",
+  "jcg": "4737aac8c2652acded1c4505961b6af52d06ceeb",
+  "suites": {
+    "VirtualCalls.md": "c1c12bc8aa2887e89294cbc79a3b30ef5d223388ba68bd864126e02105294686",
+    "Java8InterfaceMethods.md": "47f017513b113c9a97a25731bdc9ba87ecadd987428ac1322f794051a45175a7"
+  },
+  "sites": 13,
+  "exact": 13,
+  "expected": 13,
+  "missed": 0,
+  "prohibited": 7,
+  "forbidden": 0,
+  "extra": 0,
+  "results": [
+    {
+      "case": "VC1",
+      "line": 12,
+      "method": "target",
+      "expected": [
+        "vc/Class"
+      ],
+      "prohibited": [],
+      "predicted": [
+        "vc/Class"
+      ],
+      "missed": [],
+      "forbidden": [],
+      "extra": []
+    },
+    {
+      "case": "VC2",
+      "line": 11,
+      "method": "method",
+      "expected": [
+        "vc/SubClass"
+      ],
+      "prohibited": [],
+      "predicted": [
+        "vc/SubClass"
+      ],
+      "missed": [],
+      "forbidden": [],
+      "extra": []
+    },
+    {
+      "case": "VC3",
+      "line": 15,
+      "method": "method",
+      "expected": [
+        "vc/ClassImpl"
+      ],
+      "prohibited": [
+        "vc/Class"
+      ],
+      "predicted": [
+        "vc/ClassImpl"
+      ],
+      "missed": [],
+      "forbidden": [],
+      "extra": []
+    },
+    {
+      "case": "VC4",
+      "line": 18,
+      "method": "method",
+      "expected": [
+        "vc/Class"
+      ],
+      "prohibited": [],
+      "predicted": [
+        "vc/Class"
+      ],
+      "missed": [],
+      "forbidden": [],
+      "extra": []
+    },
+    {
+      "case": "J8DIM1",
+      "line": 10,
+      "method": "method",
+      "expected": [
+        "j8dim/Interface"
+      ],
+      "prohibited": [],
+      "predicted": [
+        "j8dim/Interface"
+      ],
+      "missed": [],
+      "forbidden": [],
+      "extra": []
+    },
+    {
+      "case": "J8DIM2",
+      "line": 19,
+      "method": "method",
+      "expected": [
+        "j8dim/SuperClass"
+      ],
+      "prohibited": [
+        "j8dim/Interface"
+      ],
+      "predicted": [
+        "j8dim/SuperClass"
+      ],
+      "missed": [],
+      "forbidden": [],
+      "extra": []
+    },
+    {
+      "case": "J8DIM3",
+      "line": 19,
+      "method": "method",
+      "expected": [
+        "j8dim/SuperClass"
+      ],
+      "prohibited": [
+        "j8dim/Interface"
+      ],
+      "predicted": [
+        "j8dim/SuperClass"
+      ],
+      "missed": [],
+      "forbidden": [],
+      "extra": []
+    },
+    {
+      "case": "J8DIM4",
+      "line": 14,
+      "method": "method",
+      "expected": [
+        "j8dim/Interface"
+      ],
+      "prohibited": [],
+      "predicted": [
+        "j8dim/Interface"
+      ],
+      "missed": [],
+      "forbidden": [],
+      "extra": []
+    },
+    {
+      "case": "J8DIM5",
+      "line": 26,
+      "method": "method",
+      "expected": [
+        "j8dim/DirectInterface"
+      ],
+      "prohibited": [
+        "j8dim/Interface1",
+        "j8dim/Interface2"
+      ],
+      "predicted": [
+        "j8dim/DirectInterface"
+      ],
+      "missed": [],
+      "forbidden": [],
+      "extra": []
+    },
+    {
+      "case": "J8DIM5",
+      "line": 27,
+      "method": "compute",
+      "expected": [
+        "j8dim/SuperClass"
+      ],
+      "prohibited": [
+        "j8dim/Interface1",
+        "j8dim/Interface2"
+      ],
+      "predicted": [
+        "j8dim/SuperClass"
+      ],
+      "missed": [],
+      "forbidden": [],
+      "extra": []
+    },
+    {
+      "case": "J8DIM6",
+      "line": 32,
+      "method": "method",
+      "expected": [
+        "j8dim/SomeInterface"
+      ],
+      "prohibited": [],
+      "predicted": [
+        "j8dim/SomeInterface"
+      ],
+      "missed": [],
+      "forbidden": [],
+      "extra": []
+    },
+    {
+      "case": "J8DIM6",
+      "line": 33,
+      "method": "method",
+      "expected": [
+        "j8dim/AnotherInterface"
+      ],
+      "prohibited": [],
+      "predicted": [
+        "j8dim/AnotherInterface"
+      ],
+      "missed": [],
+      "forbidden": [],
+      "extra": []
+    },
+    {
+      "case": "J8SIM1",
+      "line": 9,
+      "method": "method",
+      "expected": [
+        "j8sim/Interface"
+      ],
+      "prohibited": [],
+      "predicted": [
+        "j8sim/Interface"
+      ],
+      "missed": [],
+      "forbidden": [],
+      "extra": []
+    }
+  ]
+}

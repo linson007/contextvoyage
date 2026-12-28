@@ -379,7 +379,7 @@ The private dashboard lets you change the function length and control block thre
 
 Technical debt flags long or branch-heavy functions, some exact duplicate source files and private Python functions without indexed callers. Verify dynamic calls, decorators and framework behavior before deleting anything.
 
-**Relationship evidence** · Select a node to see a [score and explanation](architecture/CONTEXT.md#relationship-confidence) beside each link. The path view reports its weakest evidence. Possible Java implementations remain separate from static declarations. For Git indexes created with `--code`, use `file_history` on an exact file to investigate [repeated issues across repositories](architecture/CONTEXT.md#cross-repository-history). Check both commits before assuming a dependency.
+**Relationship evidence** · Select a node to see a [score and explanation](architecture/CONTEXT.md#relationship-confidence) beside each link. The path view reports its weakest evidence. For Java calls, the dashboard lists possible implementations alongside the static declaration. A suggestion explains which allocation, indexed arguments or array initializer supports it. Verify the runtime target before ruling out other bodies. For Git indexes created with `--code`, use `file_history` on an exact file to investigate [repeated issues across repositories](architecture/CONTEXT.md#cross-repository-history). Check both commits before assuming a dependency.
 
 **Git activity** ranks files by commit count. Refresh an existing workspace once to populate history. Managed workspaces retain commit IDs and timestamps for visible paths from up to 200 recent non-merge commits per checkout and 20 touches per file. Authors, messages and patches are omitted. Files that changed together at least twice appear together in file review. Shallow clones, renames and unavailable logs limit the results.
 
@@ -645,7 +645,7 @@ Add `--java` with JDK 17+ on PATH for [Java method resolution](architecture/COMP
 
 For JAX-RS resources, default indexing can follow [same-package path constants](architecture/COMPILER.md#java-method-resolution). For large Java repositories, `--java-modules` runs javac separately per conventional `src/<source-set>/java` tree. Standalone index and sync commands need the flag on each run. Separate compilation reduces work after edits and can miss calls between source sets. To resolve calls between selected source sets, pass `--java-group shop/api/src/main/java,shop/core/src/main/java` to `depvoyage index` or `depvoyage-sync`. See the [Kafka run](architecture/PUBLIC_BENCHMARK.md#java-source-sets).
 
-For Maven reactors and Gradle builds, inspect `python3 -m depvoyage.java_build . shop` from the directory containing the `shop` checkout. The [offline planner](architecture/COMPILER.md#plan-java-dependencies) resolves local module links and parent settings, matches approved libraries and reports omissions. Review and regenerate the plan after build changes.
+For Maven reactors and Gradle builds, inspect `python3 -m depvoyage.java_build . shop` from the directory containing the `shop` checkout. The [offline planner](architecture/COMPILER.md#plan-java-dependencies) resolves local module links and parent settings, matches approved libraries and reports omissions. Add `--transitive` to see which modules expose a dependency and follow the `via` path. External POMs require a separate `--poms` digest inventory. Review and regenerate the plan after build changes.
 
 For library calls, supply a [trusted, digest-pinned classpath](architecture/COMPILER.md#java-library-calls) with `depvoyage --db shop.sqlite index . --java-classpath /path/to/manifest.json`. The compiler can link a call to its qualifying library type, overloaded signature and exact archive. Inherited calls can also report the declaring type. Managed workspaces use a private manifest beside the index. No library downloads occur during indexing.
 
@@ -754,7 +754,7 @@ The table covers the full source registry. The [generated MCP reference](https:/
 | `index_status` | none | Refresh time, visible Git revisions, file counts, errors and unresolved references |
 | `discover` | intent | [Semantic matches from locally embedded labels](architecture/DISCOVERY.md) |
 | `analyze_impact` | intent, optional depth | Ranked starting nodes and nearby evidence |
-| `expand_node` | node, optional direction and depth | Local neighborhood, evidence scores and possible Java dispatch targets |
+| `expand_node` | node, optional direction and depth | Local neighborhood, evidence scores, possible Java dispatch targets and receiver suggestions |
 | `workspace_report` | optional section, query, offset, limit and expected_generation | Health, debt, changes, architecture, folders or a Markdown guide for visible files |
 | `list_symbols` | optional query, path, offset, limit and expected_generation | Named declarations with source locations and candidate IDs for expand_node |
 | `list_files` | optional query, folder, status, offset, limit and expected_generation | Visible paths, test labels and method locations, service owners, source availability, digests and diagnostics |
@@ -906,7 +906,7 @@ The converter keeps the latest HTTP client span per service, method and URL, dro
 
 [Seven-project public benchmark](architecture/PUBLIC_BENCHMARK.md) · [Original baseline](benchmarks/public_results.json)
 
-The [OPAL JCG dispatch study](architecture/ACCURACY.md#java-dispatch-validation) matched 10/13 target sets on its first run and 11/13 after correcting inherited method precedence. Two sites retain extra candidates. The separate 98-site library sample awaits independent reviewers.
+The [OPAL JCG dispatch study](architecture/ACCURACY.md#java-dispatch-validation) matched 10/13 target sets initially and 13/13 on a development replay using receiver suggestions. On [five further open-source projects](architecture/ACCURACY.md#java-receivers-and-module-visibility), the suggestions matched 34 selected call sites and the planner matched 45 visibility checks. These targeted examples have no independent human review. The separate 98-site library sample awaits independent reviewers.
 
 The [published bytecode evaluation](architecture/ACCURACY.md#published-bytecode-validation) compared 68 Java library calls against released Commons CSV, MyBatis Spring and Quartz binaries. The first complete run matched 61/68 exactly. A replay after correcting multiline citations matched 63/68. No library links appeared at 30 JDK controls. The [v1.1.34 replay](architecture/ACCURACY.md#inherited-calls-in-v1134) matched 68/68 after correcting inherited method ownership. These sites informed the fixes.
 

@@ -11,6 +11,16 @@ from xml.parsers import expat
 from depvoyage import scip
 
 
+def xml_text(data):
+    """Honor an explicit Latin-1 declaration without accepting arbitrary codec names."""
+    declaration = re.match(
+        rb"""<\?xml\s+version\s*=\s*(['"])1\.[01]\1\s+encoding\s*=\s*(['"])ISO-8859-1\2(?=\s|\?>)""",
+        data[:512],
+        re.I,
+    )
+    return data.decode("latin-1" if declaration else "utf-8")
+
+
 def pom(source):
     """Read the project model without evaluating plugins, profiles or external entities."""
     parser = expat.ParserCreate(namespace_separator=" ")
@@ -34,6 +44,9 @@ def pom(source):
             dependencies.append({})
         elif stack == management:
             managed.append({})
+        elif stack[-2:] == ["exclusions", "exclusion"] and stack[:-2] in (direct, management):
+            entries = dependencies if stack[:-2] == direct else managed
+            entries[-1].setdefault("exclusions", []).append({})
 
     def data(value):
         if not stack:
@@ -50,7 +63,10 @@ def pom(source):
             return
         if key not in fields:
             return
-        if stack[:-1] == direct:
+        if stack[-3:-1] == ["exclusions", "exclusion"] and stack[:-3] in (direct, management):
+            entries = dependencies if stack[:-3] == direct else managed
+            row = entries[-1]["exclusions"][-1]
+        elif stack[:-1] == direct:
             row = dependencies[-1]
         elif stack[:-1] == management:
             row = managed[-1]

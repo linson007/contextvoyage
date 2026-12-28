@@ -1,5 +1,12 @@
 # Project updates
 
+## v1.1.37 · Explain Java receivers and follow exported dependencies · 28 December 2026
+
+- Java call details now suggest an implementation from local construction, consistent arguments or an array initializer. The dashboard, CLI and MCP retain the [full set of possible targets](architecture/COMPILER.md#java-method-resolution). Nested grants omit the suggestion. Impact traversal stays unchanged.
+- Use the [offline planner](architecture/COMPILER.md#follow-transitive-dependencies) with `--transitive` to inspect compile dependency paths in Maven and Gradle. Supply `--poms` for separately verified external descriptors. Direct planning remains the default.
+- The [five-project study](architecture/ACCURACY.md#java-receivers-and-module-visibility) preserves the first run and replay. Fixed indexing of XML declaring ISO-8859-1 and a Kotlin grammar failure on parenthesized suspend functions. The [OPAL development replay](architecture/ACCURACY.md#java-dispatch-validation) now matches all 13 selected sites.
+- Review source retention for newly readable XML. Refresh indexes in full, rebuild both sides of comparisons with matching plans, republish shared indexes and restart readers. Regenerate plans to opt in to expanded visibility. Existing manifests remain valid. No change to index format, chart version, permissions or required dependencies.
+
 ## v1.1.36 · Shorter README · 28 December 2026
 
 - The [full user guide](GUIDE.md) now holds the detailed workflows and MCP input table. Published guide URLs are unchanged.
