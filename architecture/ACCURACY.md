@@ -7,6 +7,7 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Public HTTP study](EVALUATION.md) | 31 expected method pairs and a historical field change | Development regression on one application |
 | [Language checks](PUBLIC_BENCHMARK.md) | Direct calls in seven public projects | Compiler and syntax coverage vary |
 | [Additional Python sites](../benchmarks/fresh_sites.json) | 9 of 10 labeled calls found and 0 of 10 named distractors linked | Selected sites in h11 and packaging. A constructor was missed |
+| [Frozen source validation](#frozen-source-validation) | 90 selected relationships, 24 negative controls and 12 nonliteral route checks | Automated labels, including a Directus path mismatch. No independent human review |
 | [Enterprise dashboard study](#enterprise-dashboard-study) | Nine pinned repositories with separate scores for initial measurements, development and follow-up validation | Desktop and mobile browser checks plus selected source sites |
 | [Historical schema changes](#historical-schema-changes) | 37 expected differences across ten public Git commits | Selected Protobuf and Avro files. Compatibility still requires external checks |
 | [Public event benchmark](#public-event-benchmark) | 54 static sites, 13 negative controls and 8 dynamic calls across 25 public files | Selected examples and integration code used for development |
@@ -18,9 +19,56 @@ A node listed in `unknown_nodes` or queried with status `unknown_node` is absent
 
 These samples do not estimate precision on a new organization. A stronger study needs independent reviewers to label unseen repositories, expected links and expected abstentions before predictions are inspected.
 
+## Frozen source validation
+
+On 28 December 2026 we froze the analyzer before opening four repositories absent from the existing study. The first complete run scored **61/90 exact positive targets**, zero links at 24 negative controls and five explicit unresolved markers across 12 nonliteral route checks. Investigating the Directus results exposed a mismatch between controller paths and mounted URLs. The raw total includes that mismatch and is unsuitable as a general accuracy estimate.
+
+| Project and pinned source | Target | First exact matches | False links at controls | Explicit unresolved | Files | File errors |
+| --- | --- | --- | --- | --- | --- | --- |
+| [OpenMRS Core](https://github.com/openmrs/openmrs-core/tree/29ee09c12267235598a3673779b7a0a7dae23fbd) | Java static calls with `--java-modules` | 22/24 | 0/6 | — | 1,778 | 1 |
+| [NetBox](https://github.com/netbox-community/netbox/tree/d0ccb7fe26ce1ce9397ea8c2a02857287a751dd1) | Python cross-file calls | 21/24 | 0/6 | — | 1,665 | 0 |
+| [NodeBB](https://github.com/NodeBB/NodeBB/tree/b80642d60afaf5a097239e4abb6fccec7978275d) | JavaScript route registrations | 18/18 | 0/6 | 5/6 | 1,362 | 0 |
+| [Directus](https://github.com/directus/directus/tree/7ef25318fc81c6d713b03e8ba2cc78ee1989facf) | TypeScript route registrations | 0/24 | 0/6 | 0/6 | 3,782 | 7 |
+
+All four private dashboards passed in Chrome at 1350 and 390 pixels. Each run indexed the entire workspace with DepVoyage's default file filters, then verified that an unchanged refresh reindexed zero files. The browser checked overview, health, file search, digest, change impact, source highlighting, page width and errors. The index reproduced all 126 selected source lines. No upstream project build or test suite ran. Directus is an additional source-available example under [MSCL-1.0-GPL](https://github.com/directus/directus/blob/7ef25318fc81c6d713b03e8ba2cc78ee1989facf/license) at this revision.
+
+A fresh download reproduced every recorded field except elapsed times. Eight indexed files had syntax errors. All seven Directus errors occurred at [TypeScript type-only wildcard exports](https://github.com/directus/directus/blob/7ef25318fc81c6d713b03e8ba2cc78ee1989facf/sdk/src/index.ts#L9). OpenMRS had one error at an [annotated Java varargs declaration](https://github.com/openmrs/openmrs-core/blob/29ee09c12267235598a3673779b7a0a7dae23fbd/api/src/main/java/org/openmrs/api/db/hibernate/HibernateSessionFactoryBean.java#L83).
+
+### Where the first run disagreed
+
+- OpenMRS missed a static initialization block in [Daemon](https://github.com/openmrs/openmrs-core/blob/29ee09c12267235598a3673779b7a0a7dae23fbd/api/src/main/java/org/openmrs/api/context/Daemon.java#L74) and a field initializer in [Security](https://github.com/openmrs/openmrs-core/blob/29ee09c12267235598a3673779b7a0a7dae23fbd/api/src/main/java/org/openmrs/util/Security.java#L49). The JDK helper uses methods as callers. Neither site has a method caller. Across this workspace there were 80,789 unresolved invocations and zero attribution failures.
+- NetBox missed calls to `has_feature`, `normalize_port_mapping` and `compute_flow_rate_display`. NodeBB emitted `GET /test` for a router with a [computed debug mount](https://github.com/NodeBB/NodeBB/blob/b80642d60afaf5a097239e4abb6fccec7978275d/src/routes/debug.js#L34). The reference expected an explicit unresolved marker.
+- The Directus reference considered literal paths within each controller. DepVoyage included [application mounts](https://github.com/directus/directus/blob/7ef25318fc81c6d713b03e8ba2cc78ee1989facf/api/src/app.ts#L321-L405) declared in another file. A separate [post-run audit](../benchmarks/mounted_results.json) joined each controller import with its literal mount and matched **23/24** full paths. The remaining miss is [SEARCH /shares](https://github.com/directus/directus/blob/7ef25318fc81c6d713b03e8ba2cc78ee1989facf/api/src/controllers/shares.ts#L147). Six interpolated paths retained a symbolic UUID constraint without the expected unresolved marker. Those six are outside the mount audit. These observations do not verify runtime registration or feature flags.
+
+### Selection and reproduction
+
+The [reference generator](../benchmarks/reference_sites.py) reads source independently of DepVoyage. It uses simple declarations and explicitly imported public static Java methods, the Python standard library AST for directly imported functions and literal JavaScript and TypeScript router registrations. Negative controls include JDK calls, Python built-ins and middleware. For nonliteral expressions or mounts, the test requires explicit uncertainty. These rules exclude much of each repository. The same team chose the rules and inspected disagreements. A third party has yet to adjudicate the labels.
+
+We ranked eligible locations within each category by SHA-256 of a fixed seed, revision, path, line and relation. We kept up to 24 positives, six controls and six nonliteral checks per project. The [locked manifest](../benchmarks/frozen_sites.json) includes the eligible counts. A second scorer compared exact target sets, including unexpected targets. Both scorers read the same graph. The [first complete results](../benchmarks/frozen_results.json) include the hashes of the 135 tracked analyzer files as a group and the manifest. The first attempt at reading back a dashboard graph stopped because multiple SQLite files existed. The runner now opens the registered graph. Neither the analyzer nor the labels changed during this evaluation.
+
+From a full Git checkout of `v1.1.29` with Python 3.13, the `languages` extra, JDK 21, Node, Chrome and `npm ci --prefix site --ignore-scripts`, run the following. Fetching creates temporary copies of the pinned source.
+
+```sh
+python3 -m benchmarks.benchmark_frozen --fetch --frozen --dashboard
+```
+
+Use `--root /path/to/checkouts` instead of `--fetch` for clean directories named `openmrs`, `netbox`, `nodebb` and `directus`. Use `python3 -m benchmarks.reference_sites --root /path/to/checkouts` to regenerate the labels without running the analyzer. Reproduce the separate Directus check with `python3 -m benchmarks.audit_mounted_routes --repo /path/to/checkouts/directus`. Omit `--frozen` when comparing a newer analyzer. Add `--strict` to fail on any discrepancy or file error. The recorded results intentionally fail strict scoring. Browser failures cause a nonzero exit even without `--strict`.
+
 ## Enterprise dashboard study
 
 On 28 December 2026 we tested DepVoyage against nine pinned public repositories. A team evaluating a new codebase should check its own framework's routes and calls. The first run on Kill Bill illustrates why. Default indexing left all eight routes unresolved while finding every selected call in pretix.
+
+### Java compiler recovery
+
+The [v1.1.29 replay](../benchmarks/compiler_results.json) reran all 1,976 Kill Bill files with `--java-modules` on Temurin 21.0.7. A [bounded retry](COMPILER.md#java-method-resolution) at three casts in one file recovered the source set where a javac exception previously prevented analysis of 4,374 invocations across 182 files. The failed-attribution count fell to zero. Both Chrome widths showed the retry notice and all eight selected routes still matched.
+
+Within `util/src/main/java` the graph stored **1,066 distinct Java call edges**. The compiler still reported **3,208 unresolved calls** there and 104,867 across the entire repository, including external libraries and JDK calls without indexed declarations. Calls and edges have different units. Repeated edges on the same line collapse, and a local target may lack a represented caller, for example in an initializer.
+
+The [mapper sample](../benchmarks/compiler_sites.json) checked five recovered local targets and two calls without local targets against the [original source](https://github.com/killbill/killbill/blob/36c3921d0d81cdad34371925ce828382d4336764/util/src/main/java/org/killbill/billing/util/dao/EntityHistoryModelDaoMapper.java#L42-L58). All seven matched, including the retained lines. These are regression cases selected during diagnosis. Reproduce with the full command below. Using `--only jaxrs` skips the affected source set.
+
+```sh
+python3 -m benchmarks.benchmark_enterprise --fetch --holdout --project killbill --java-modules --dashboard --strict
+```
 
 ### Reliability replay in build 1.1.27
 
@@ -85,7 +133,7 @@ python3 -m benchmarks.benchmark_enterprise --fetch --holdout --dashboard
 python3 -m benchmarks.benchmark_enterprise --fetch --holdout --project killbill --only jaxrs --java-modules --dashboard
 ```
 
-Use `--project shopizer` to select a project, or replace `--fetch` with `--root /path/to/checkouts` for clean, pinned folders named by manifest key. Omit `--dashboard` to skip Chrome. Browser failures fail the run. Add `--strict` to fail on file errors, unmatched labels, unexpected links or missing citations. Both default sets passed strict mode on v1.1.27. The full optional JDK run also checks for compiler attribution failures in strict mode and fails that check on Temurin 21.0.7. Both original sets had file errors on v1.1.26.
+Use `--project shopizer` to select a project, or replace `--fetch` with `--root /path/to/checkouts` for clean, pinned folders named by manifest key. Omit `--dashboard` to skip Chrome. Browser failures fail the run. Add `--strict` to fail on file errors, unmatched labels, unexpected links or missing citations. Both default sets passed strict mode on v1.1.27. The full optional JDK run failed strict attribution checks with build 1.1.27 on Temurin 21.0.7. It passed in v1.1.29 on the same JDK. Both original sets had file errors on v1.1.26.
 
 ## Historical schema changes
 

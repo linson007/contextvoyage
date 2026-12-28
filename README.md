@@ -898,7 +898,9 @@ The converter keeps the latest HTTP client span per service, method and URL, dro
 
 [Seven-project public benchmark](architecture/PUBLIC_BENCHMARK.md) · [Original baseline](benchmarks/public_results.json)
 
-The [nine-project replay](architecture/ACCURACY.md#enterprise-dashboard-study) matched 70 selected relationships, with 19 negative controls and 23,102 files indexed. The optional Kill Bill compiler run still reported 4,374 calls without attribution. A [historical schema replay](architecture/ACCURACY.md#historical-schema-changes) matched 37 selected differences in ten public commits. These are development checks, with earlier misses preserved.
+The [frozen study](architecture/ACCURACY.md#frozen-source-validation) tested four additional repositories, including 126 source checks and eight dashboard layouts. OpenMRS Core matched 22/24 Java calls, NetBox 21/24 Python calls and NodeBB 18/18 literal routes. The initial Directus labels omitted the application mounts. A separate check against the mount table matched 23/24 routes. Read the raw score and remaining gaps before using these examples in an evaluation.
+
+The [nine-project replay](architecture/ACCURACY.md#enterprise-dashboard-study) matched 70 selected relationships, with 19 negative controls and 23,102 files indexed. The [Kill Bill compiler replay](architecture/ACCURACY.md#java-compiler-recovery) recovered 1,066 distinct call edges in the affected source set. Another 3,208 calls there still lacked a local declaration. A [historical schema replay](architecture/ACCURACY.md#historical-schema-changes) matched 37 selected differences in ten public commits. These are development checks, with earlier misses preserved.
 
 The [earlier call benchmark](benchmarks/priority_results.json) recovered **9/9 cross-service calls and 9/9 local calls** selected across seven projects. These development cases test specific regressions. Nine file errors remain, and the results cannot establish general accuracy. The [live payment test](architecture/PUBLIC_BENCHMARK.md#live-payment-test) runs separately and requires explicit opt-in.
 

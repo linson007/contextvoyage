@@ -66,6 +66,61 @@ def attribution_gaps(sources, diagnostics):
             }
 
 
+BRIDGE = b"(java.lang.Object)"
+
+
+def receiver_casts(data):
+    """Bridge only ((Type) variable).method(...) in the source that crashed javac.
+
+    The outer cast still determines the receiver type. Never change a call
+    argument, target type or overload by replacing a cast with its operand.
+    """
+    from depvoyage.grpc_links import nodes
+    from depvoyage.languages import field, parser
+
+    root = parser("java").parse(data).root_node
+    if root.has_error or b"\\u" in data:
+        return []
+    sites = []
+    for call in nodes(root, "method_invocation"):
+        obj = field(call, "object")
+        if obj is None or obj.type != "parenthesized_expression" or obj.named_child_count != 1:
+            continue
+        cast = obj.named_children[0]
+        if cast.type != "cast_expression" or cast.named_child_count != 2:
+            continue
+        target, value = cast.named_children
+        if target.type != "type_identifier" or value.type != "identifier":
+            continue
+        sites.append(value.start_byte)
+        if len(sites) > 16:
+            return []
+    return sorted(sites)
+
+
+def bridge(data, sites):
+    # javac reports UTF-16 offsets for annotation hints and columns for calls.
+    # Map both back to the input. No newlines or source files are introduced.
+    pieces, positions = [], []
+    prev = offset = 0
+    for start in sites:
+        chunk = data[prev:start]
+        pieces.extend([chunk, BRIDGE])
+        offset += len(chunk.decode().encode("utf-16-le")) // 2
+        line = data.count(b"\n", 0, start) + 1
+        column = len(data[data.rfind(b"\n", 0, start) + 1 : start].decode().encode("utf-16-le")) // 2 + 1
+        positions.append((offset, line, column))
+        prev = start
+    return b"".join([*pieces, data[prev:]]), positions
+
+
+def original(number, insertions):
+    for start in insertions:
+        if number >= start:
+            number -= len(BRIDGE)
+    return number
+
+
 def compile_files(files, *, diagnostics=None, helper=None):
     sources = {}
     for path, data in files.items():
@@ -73,13 +128,9 @@ def compile_files(files, *, diagnostics=None, helper=None):
             sources[path] = data.decode().replace("\r\n", "\n").replace("\r", "\n").encode()
         except UnicodeError:
             continue
-    payload = b"".join(
-        b64encode(path.encode()) + b"\t" + b64encode(body) + b"\n"
-        for path, body in sorted(sources.items())
-        if not path.endswith("/module-info.java")
-    )
+    paths = sorted(path for path in sources if not path.endswith("/module-info.java"))
     result = defaultdict(list)
-    if not payload:
+    if not paths:
         return result
     with TemporaryDirectory() as temp:
         command = ["java", "--class-path", temp, str(SCRIPT)]
@@ -94,20 +145,36 @@ def compile_files(files, *, diagnostics=None, helper=None):
                     timeout=120,
                 )
             command = ["java", "-cp", helper, "AnalyzeJava"]
-        output = subprocess.run(
-            command,
-            cwd=temp,
-            input=payload,
-            stdout=subprocess.PIPE,
-            check=True,
-            timeout=120,
-        ).stdout
-    if output.splitlines() == [b"attribution_failed"]:
-        attribution_gaps(sources, diagnostics)
-        return result
+
+        def run(replace=None, data=None):
+            payload = b"".join(
+                b64encode(path.encode())
+                + b"\t"
+                + b64encode(data if path == replace else sources[path])
+                + b"\n"
+                for path in paths
+            )
+            return subprocess.run(
+                command, cwd=temp, input=payload, stdout=subprocess.PIPE, check=True, timeout=120
+            ).stdout.splitlines()
+
+        retried, positions = None, []
+        output = run()
+        if len(output) == 1 and output[0].startswith(b"attribution_failed\t"):
+            path = b64decode(output[0].split(b"\t")[1], validate=True).decode()
+            if path not in paths:
+                raise ValueError("Unexpected Java retry source")
+            sites = receiver_casts(sources[path])
+            if sites:
+                retried = path
+                data, positions = bridge(sources[path], sites)
+                output = run(path, data)
+        if len(output) == 1 and output[0].partition(b"\t")[0] == b"attribution_failed":
+            attribution_gaps(sources, diagnostics)
+            return result
     # A per-unit gaps record terminates its bounded sequence of site records.
     samples = []
-    for record in output.splitlines():
+    for record in output:
         if record.startswith(b"site\t"):
             _, line, column, reason, name = record.split(b"\t")
             samples.append(
@@ -124,6 +191,11 @@ def compile_files(files, *, diagnostics=None, helper=None):
             path = b64decode(file).decode()
             if path not in sources or len(samples) != min(25, int(count)):
                 raise ValueError("Unexpected Java diagnostics")
+            if path == retried:
+                for site in samples:
+                    site["column"] = original(
+                        site["column"], (col for _, row, col in positions if row == site["line"])
+                    )
             if diagnostics is not None:
                 diagnostics[path] = {"count": int(count), "samples": samples}
             samples = []
@@ -132,5 +204,10 @@ def compile_files(files, *, diagnostics=None, helper=None):
         path = b64decode(file).decode()
         if path not in files or not relation.startswith(b"java_") or int(line) < 1:
             raise ValueError("Unexpected Java compiler output")
-        result[path].append((b64decode(src).decode(), relation.decode(), b64decode(dst).decode(), int(line)))
+        source = b64decode(src).decode()
+        if path == retried and relation == b"java_path_hint":
+            source = str(original(int(source), (offset for offset, _, _ in positions)))
+        result[path].append((source, relation.decode(), b64decode(dst).decode(), int(line)))
+    if retried and diagnostics is not None:
+        diagnostics.setdefault(retried, {})["cast_retry"] = [(row, col) for _, row, col in positions]
     return result

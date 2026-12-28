@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.29 · Recover Java compiler links and measure four new projects · 28 December 2026
+
+- The [Java helper](architecture/COMPILER.md#java-method-resolution) retries one specific javac failure on simple receiver casts. The [Kill Bill replay](architecture/ACCURACY.md#java-compiler-recovery) recovered 1,066 distinct call edges in the affected source set. It still reported 3,208 unresolved calls there. Look for `cast_retry` in `index_status` and the private dashboard notice.
+- A [frozen evaluation](architecture/ACCURACY.md#frozen-source-validation) compares 126 selected sites in OpenMRS Core, NetBox, NodeBB and Directus. It preserves all first-run mismatches and a separate audit of Directus controller mounts.
+- Refresh existing Java compiler workspaces in full, rebuild comparison snapshots, republish affected shared indexes and restart readers. Index format, optional dependencies, permissions and chart version are unchanged.
+
 ## v1.1.28 · Resolve shared Java routes and review Protobuf changes · 28 December 2026
 
 This release includes the changes measured in [build 1.1.27](https://github.com/linson007/depvoyage/commit/4787a212ad6617cdc70fef26da4a6d9eb04e90e2). That build did not ship because concurrent signed deliveries exposed a race when creating a new SQLite publication store.

@@ -196,6 +196,7 @@ def initialize_schema(db: sqlite3.Connection) -> None:
         CREATE INDEX IF NOT EXISTS spring_proofs ON bindings(role) WHERE role IN ('spring_proof','spring_lookup');
         CREATE INDEX IF NOT EXISTS spring_client_proofs ON bindings(role) WHERE role='spring_client_proof';
         CREATE INDEX IF NOT EXISTS spring_url_lookup ON bindings(role) WHERE role='spring_url_lookup';
+        CREATE INDEX IF NOT EXISTS java_retry ON bindings(role) WHERE role='java_cast_retry';
         CREATE INDEX IF NOT EXISTS jaxrs_origins ON bindings(role) WHERE role='jaxrs_origin';
         CREATE INDEX IF NOT EXISTS jaxrs_pending ON bindings(role) WHERE role='jaxrs_pending';
         CREATE INDEX IF NOT EXISTS route_facts ON bindings(role) WHERE role='http_route';
@@ -313,7 +314,7 @@ def index(
         if java or java_modules:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_java"):
                 raise ValueError("Install requirements/languages.txt for --java")
-            compiler_versions[".java"] = "java-modules2" if java_modules else "java3"
+            compiler_versions[".java"] = "java-modules3" if java_modules else "java4"
             if groups:
                 compiler_versions[".java"] += (
                     ":" + hashlib.sha256(json.dumps(groups, sort_keys=True).encode()).hexdigest()
@@ -732,7 +733,14 @@ def store_compiled(db, files, analyze):
     facts = analyze(files, diagnostics=diagnostics)
     for path, data in files.items():
         extra = list(dict.fromkeys(facts.get(path, [])))
-        store_file(db, path, data, hashlib.sha256(data).hexdigest(), extra, gaps=diagnostics.get(path))
+        gaps = diagnostics.get(path, {})
+        retry = gaps.pop("cast_retry", ())
+        store_file(db, path, data, hashlib.sha256(data).hexdigest(), extra, gaps=gaps)
+        if retry:
+            db.executemany(
+                "INSERT INTO bindings VALUES(?,?,'java_cast_retry','',?)",
+                ((path, str(col), line) for line, col in retry),
+            )
     return len(files)
 
 

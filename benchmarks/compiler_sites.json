@@ -1,0 +1,15 @@
+{
+  "revision": "36c3921d0d81cdad34371925ce828382d4336764",
+  "prefix": "util/src/main/java/",
+  "files": {
+    "util/src/main/java/org/killbill/billing/util/dao/EntityHistoryModelDaoMapper.java": [
+      [42, "java_calls", "java:util/src/main/java/org/killbill/billing/util/dao/MapperBase.java.MapperBase.getUUID"],
+      [43, "java_calls", null],
+      [45, "java_calls", "java:util/src/main/java/org/killbill/billing/util/dao/MapperBase.java.MapperBase.getDateTime"],
+      [53, "java_calls", null],
+      [55, "java_calls", "java:util/src/main/java/org/killbill/billing/util/entity/dao/EntityModelDaoBase.java.EntityModelDaoBase.setRecordId"],
+      [57, "java_calls", "java:util/src/main/java/org/killbill/billing/util/entity/dao/EntityModelDao.java.EntityModelDao.getAccountRecordId"],
+      [58, "java_calls", "java:util/src/main/java/org/killbill/billing/util/entity/dao/EntityModelDaoBase.java.EntityModelDaoBase.setAccountRecordId"]
+    ]
+  }
+}

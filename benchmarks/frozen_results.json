@@ -1,0 +1,492 @@
+{
+  "version": "1.1.29",
+  "analyzer_sha256": "4079a88c4be192bdacf2aff58076347ddfbd1c88955df01b97f9e3dc5d2e1ca8",
+  "labels_sha256": "36f075b67190b079872f5e9818be9c590f725b509d08d0b887c8f7aeaf5f9943",
+  "projects": {
+    "directus": {
+      "expected": 24,
+      "matched": 0,
+      "negatives": 6,
+      "false_links": 0,
+      "dynamic": 6,
+      "flagged": 0,
+      "citations": 36,
+      "redacted": 0,
+      "checked_lines": 36,
+      "gaps": [
+        {
+          "path": "api/src/controllers/activity.ts",
+          "line": 47,
+          "role": "handles",
+          "missing": [
+            "route:GET /"
+          ],
+          "extra": [
+            "route:GET /activity"
+          ]
+        },
+        {
+          "path": "api/src/controllers/assets.ts",
+          "line": 86,
+          "role": "handles",
+          "missing": [
+            "route:POST /files"
+          ],
+          "extra": [
+            "route:POST /assets/files"
+          ]
+        },
+        {
+          "path": "api/src/controllers/collections.ts",
+          "line": 88,
+          "role": "handles",
+          "missing": [
+            "route:PATCH /"
+          ],
+          "extra": [
+            "route:PATCH /collections"
+          ]
+        },
+        {
+          "path": "api/src/controllers/collections.ts",
+          "line": 140,
+          "role": "handles",
+          "missing": [
+            "route:DELETE /:collection"
+          ],
+          "extra": [
+            "route:DELETE /collections/:collection"
+          ]
+        },
+        {
+          "path": "api/src/controllers/dashboards.ts",
+          "line": 16,
+          "role": "handles",
+          "missing": [
+            "route:POST /"
+          ],
+          "extra": [
+            "route:POST /dashboards"
+          ]
+        },
+        {
+          "path": "api/src/controllers/dashboards.ts",
+          "line": 76,
+          "role": "handles",
+          "missing": [
+            "route:GET /:pk"
+          ],
+          "extra": [
+            "route:GET /dashboards/:pk"
+          ]
+        },
+        {
+          "path": "api/src/controllers/deployment-webhooks.ts",
+          "line": 15,
+          "role": "handles",
+          "missing": [
+            "route:POST /:provider"
+          ],
+          "extra": [
+            "route:POST /deployments/webhooks/:provider"
+          ]
+        },
+        {
+          "path": "api/src/controllers/deployment.ts",
+          "line": 42,
+          "role": "handles",
+          "missing": [
+            "route:POST /"
+          ],
+          "extra": [
+            "route:POST /deployments"
+          ]
+        },
+        {
+          "path": "api/src/controllers/deployment.ts",
+          "line": 100,
+          "role": "handles",
+          "missing": [
+            "route:GET /:provider"
+          ],
+          "extra": [
+            "route:GET /deployments/:provider"
+          ]
+        },
+        {
+          "path": "api/src/controllers/deployment.ts",
+          "line": 211,
+          "role": "handles",
+          "missing": [
+            "route:PATCH /:provider/projects"
+          ],
+          "extra": [
+            "route:PATCH /deployments/:provider/projects"
+          ]
+        },
+        {
+          "path": "api/src/controllers/extensions.ts",
+          "line": 152,
+          "role": "handles",
+          "missing": [
+            "unresolved"
+          ],
+          "extra": [
+            "route:GET /extensions/registry/extension/:pk(${@UUID_REGEX})"
+          ]
+        },
+        {
+          "path": "api/src/controllers/extensions.ts",
+          "line": 293,
+          "role": "handles",
+          "missing": [
+            "unresolved"
+          ],
+          "extra": [
+            "route:DELETE /extensions/:pk(${@UUID_REGEX})"
+          ]
+        },
+        {
+          "path": "api/src/controllers/files.ts",
+          "line": 132,
+          "role": "handles",
+          "missing": [
+            "route:POST /"
+          ],
+          "extra": [
+            "route:POST /files"
+          ]
+        },
+        {
+          "path": "api/src/controllers/files.ts",
+          "line": 260,
+          "role": "handles",
+          "missing": [
+            "route:PATCH /"
+          ],
+          "extra": [
+            "route:PATCH /files"
+          ]
+        },
+        {
+          "path": "api/src/controllers/files.ts",
+          "line": 296,
+          "role": "handles",
+          "missing": [
+            "route:PATCH /:pk"
+          ],
+          "extra": [
+            "route:PATCH /files/:pk"
+          ]
+        },
+        {
+          "path": "api/src/controllers/flows.ts",
+          "line": 46,
+          "role": "handles",
+          "missing": [
+            "unresolved"
+          ],
+          "extra": [
+            "route:POST /flows/trigger/:pk(${@UUID_REGEX})"
+          ]
+        },
+        {
+          "path": "api/src/controllers/folders.ts",
+          "line": 163,
+          "role": "handles",
+          "missing": [
+            "route:DELETE /"
+          ],
+          "extra": [
+            "route:DELETE /folders"
+          ]
+        },
+        {
+          "path": "api/src/controllers/metrics.ts",
+          "line": 11,
+          "role": "handles",
+          "missing": [
+            "route:GET /"
+          ],
+          "extra": [
+            "route:GET /metrics"
+          ]
+        },
+        {
+          "path": "api/src/controllers/operations.ts",
+          "line": 92,
+          "role": "handles",
+          "missing": [
+            "route:PATCH /"
+          ],
+          "extra": [
+            "route:PATCH /operations"
+          ]
+        },
+        {
+          "path": "api/src/controllers/panels.ts",
+          "line": 176,
+          "role": "handles",
+          "missing": [
+            "route:DELETE /:pk"
+          ],
+          "extra": [
+            "route:DELETE /panels/:pk"
+          ]
+        },
+        {
+          "path": "api/src/controllers/relations.ts",
+          "line": 47,
+          "role": "handles",
+          "missing": [
+            "route:GET /:collection/:field"
+          ],
+          "extra": [
+            "route:GET /relations/:collection/:field"
+          ]
+        },
+        {
+          "path": "api/src/controllers/relations.ts",
+          "line": 120,
+          "role": "handles",
+          "missing": [
+            "route:PATCH /:collection/:field"
+          ],
+          "extra": [
+            "route:PATCH /relations/:collection/:field"
+          ]
+        },
+        {
+          "path": "api/src/controllers/shares.ts",
+          "line": 147,
+          "role": "handles",
+          "missing": [
+            "route:SEARCH /"
+          ],
+          "extra": []
+        },
+        {
+          "path": "api/src/controllers/shares.ts",
+          "line": 149,
+          "role": "handles",
+          "missing": [
+            "unresolved"
+          ],
+          "extra": [
+            "route:GET /shares/info/:pk(${@UUID_REGEX})"
+          ]
+        },
+        {
+          "path": "api/src/controllers/shares.ts",
+          "line": 198,
+          "role": "handles",
+          "missing": [
+            "unresolved"
+          ],
+          "extra": [
+            "route:GET /shares/:pk(${@UUID_REGEX})"
+          ]
+        },
+        {
+          "path": "api/src/controllers/shares.ts",
+          "line": 250,
+          "role": "handles",
+          "missing": [
+            "unresolved"
+          ],
+          "extra": [
+            "route:PATCH /shares/:pk(${@UUID_REGEX})"
+          ]
+        },
+        {
+          "path": "api/src/controllers/translations.ts",
+          "line": 163,
+          "role": "handles",
+          "missing": [
+            "route:DELETE /"
+          ],
+          "extra": [
+            "route:DELETE /translations"
+          ]
+        },
+        {
+          "path": "api/src/controllers/users.ts",
+          "line": 127,
+          "role": "handles",
+          "missing": [
+            "route:GET /:pk"
+          ],
+          "extra": [
+            "route:GET /users/:pk"
+          ]
+        },
+        {
+          "path": "api/src/controllers/users.ts",
+          "line": 291,
+          "role": "handles",
+          "missing": [
+            "route:POST /invite"
+          ],
+          "extra": [
+            "route:POST /users/invite"
+          ]
+        },
+        {
+          "path": "api/src/controllers/versions.ts",
+          "line": 86,
+          "role": "handles",
+          "missing": [
+            "route:GET /:pk"
+          ],
+          "extra": [
+            "route:GET /versions/:pk"
+          ]
+        }
+      ],
+      "revision": "7ef25318fc81c6d713b03e8ba2cc78ee1989facf",
+      "cold_seconds": 9.877,
+      "refresh_seconds": 0.394,
+      "files": 3782,
+      "errors": 7,
+      "dashboard_widths": [
+        1350,
+        390
+      ],
+      "exact_matches": 0,
+      "unexpected_targets": 29
+    },
+    "netbox": {
+      "expected": 24,
+      "matched": 21,
+      "negatives": 6,
+      "false_links": 0,
+      "dynamic": 0,
+      "flagged": 0,
+      "citations": 30,
+      "redacted": 0,
+      "checked_lines": 30,
+      "gaps": [
+        {
+          "path": "netbox/extras/models/models.py",
+          "line": 1023,
+          "role": "py_calls",
+          "missing": [
+            "python:netbox/netbox/models/features.py.has_feature"
+          ],
+          "extra": []
+        },
+        {
+          "path": "netbox/ipam/graphql/filters.py",
+          "line": 474,
+          "role": "py_calls",
+          "missing": [
+            "python:netbox/ipam/utils.py.normalize_port_mapping"
+          ],
+          "extra": []
+        },
+        {
+          "path": "netbox/utilities/templatetags/helpers.py",
+          "line": 387,
+          "role": "py_calls",
+          "missing": [
+            "python:netbox/netbox/ui/attrs.py.compute_flow_rate_display"
+          ],
+          "extra": []
+        }
+      ],
+      "revision": "d0ccb7fe26ce1ce9397ea8c2a02857287a751dd1",
+      "cold_seconds": 40.519,
+      "refresh_seconds": 0.297,
+      "files": 1665,
+      "errors": 0,
+      "dashboard_widths": [
+        1350,
+        390
+      ],
+      "exact_matches": 21,
+      "unexpected_targets": 0
+    },
+    "nodebb": {
+      "expected": 18,
+      "matched": 18,
+      "negatives": 6,
+      "false_links": 0,
+      "dynamic": 6,
+      "flagged": 5,
+      "citations": 30,
+      "redacted": 0,
+      "checked_lines": 30,
+      "gaps": [
+        {
+          "path": "src/routes/debug.js",
+          "line": 12,
+          "role": "handles",
+          "missing": [
+            "unresolved"
+          ],
+          "extra": [
+            "route:GET /test"
+          ]
+        }
+      ],
+      "revision": "b80642d60afaf5a097239e4abb6fccec7978275d",
+      "cold_seconds": 3.445,
+      "refresh_seconds": 0.307,
+      "files": 1362,
+      "errors": 0,
+      "dashboard_widths": [
+        1350,
+        390
+      ],
+      "exact_matches": 18,
+      "unexpected_targets": 1
+    },
+    "openmrs": {
+      "expected": 24,
+      "matched": 22,
+      "negatives": 6,
+      "false_links": 0,
+      "dynamic": 0,
+      "flagged": 0,
+      "citations": 30,
+      "redacted": 0,
+      "checked_lines": 30,
+      "gaps": [
+        {
+          "path": "api/src/main/java/org/openmrs/api/context/Daemon.java",
+          "line": 74,
+          "role": "java_calls",
+          "missing": [
+            "java:api/src/main/java/org/openmrs/api/db/hibernate/HibernateContextDAO.java.HibernateContextDAO.setDaemonCallerKey"
+          ],
+          "extra": []
+        },
+        {
+          "path": "api/src/main/java/org/openmrs/util/Security.java",
+          "line": 49,
+          "role": "java_calls",
+          "missing": [
+            "java:api/src/main/java/org/openmrs/security/NoContextPasswordEncoderFactory.java.NoContextPasswordEncoderFactory.create"
+          ],
+          "extra": []
+        }
+      ],
+      "revision": "29ee09c12267235598a3673779b7a0a7dae23fbd",
+      "cold_seconds": 40.651,
+      "refresh_seconds": 0.229,
+      "files": 1778,
+      "errors": 1,
+      "java_unresolved_calls": 80789,
+      "java_cast_retry": null,
+      "java_attribution_failure_files": 0,
+      "java_attribution_failure_calls": 0,
+      "java_modules": true,
+      "dashboard_widths": [
+        1350,
+        390
+      ],
+      "exact_matches": 22,
+      "unexpected_targets": 0
+    }
+  }
+}

@@ -39,7 +39,8 @@ def verify(root, spec):
         root, "status", "--porcelain", "--ignored", "--untracked-files=all"
     ):
         raise ValueError(f"Use a clean, pinned checkout of {spec['repo']} including no ignored files.")
-    for path, labels in spec["files"].items():
+    files = {**spec["files"], **spec.get("compiler_sample", {}).get("files", {})}
+    for path, labels in files.items():
         blob = git_sources.git(root, "cat-file", "blob", "HEAD:" + path)
         lines = blob.decode("utf-8-sig").splitlines()
         if blob != (root / path).read_bytes() or not all(
@@ -181,6 +182,19 @@ def avro_probe(source):
         return sorted(found)
 
 
+def compiler_sample(db, root, sample):
+    """Separate stored edges, missing declarations and exact call-site checks."""
+    prefix = sample["prefix"]
+    report = score(db, root, sample["files"])
+    report["edges"] = db.execute(
+        "SELECT count(*) FROM edges WHERE rel='java_calls' AND path GLOB ?", (prefix + "*",)
+    ).fetchone()[0]
+    report["unresolved"] = db.execute(
+        "SELECT coalesce(sum(total),0) FROM call_gaps WHERE path GLOB ?", (prefix + "*",)
+    ).fetchone()[0]
+    return report
+
+
 def measure(root, home, spec, browser, java_modules=False, only=None):
     verify(root, spec)
     if only and not all(path.partition("/")[0] == only for path in spec["files"]):
@@ -206,7 +220,12 @@ def measure(root, home, spec, browser, java_modules=False, only=None):
         )
         attribution = None
         if java_modules:
-            attribution = graph.unresolved_calls(db, ".java").get("attribution_failed", {})
+            unresolved = graph.unresolved_calls(db, ".java")
+            attribution = dict(unresolved.get("attribution_failed", {}), retry=unresolved.get("cast_retry"))
+            report["java_unresolved_calls"] = unresolved["count"]
+            report["java_cast_retry"] = attribution["retry"]
+            if "compiler_sample" in spec:
+                report["compiler_sample"] = compiler_sample(db, root, spec["compiler_sample"])
             report["java_attribution_failure_files"] = attribution.get("files", 0)
             report["java_attribution_failure_calls"] = attribution.get("calls", 0)
     for path in spec["files"]:
@@ -249,6 +268,11 @@ def main():
     args = cli.parse_args()
     manifest = holdout if args.holdout else LABELS
     labels = json.loads(manifest.read_text())
+    if args.holdout and args.java_modules and not args.only:
+        sample = json.loads(LABELS.with_name("compiler_sites.json").read_text())
+        if labels["killbill"]["revision"] != sample["revision"]:
+            raise ValueError("Compiler sample requires its original revision")
+        labels["killbill"]["compiler_sample"] = sample
     if args.project and set(args.project) - labels.keys():
         cli.error("Choose from " + ", ".join(labels))
     reports = {}
@@ -276,6 +300,8 @@ def main():
         r["errors"]
         or r["gaps"]
         or r.get("java_attribution_failure_calls")
+        or r.get("compiler_sample", {}).get("gaps")
+        or r.get("compiler_sample", {}).get("checked_lines") != r.get("compiler_sample", {}).get("citations")
         or r["checked_lines"] != r["citations"] + r["redacted"]
         for r in reports.values()
     ):

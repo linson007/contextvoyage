@@ -288,6 +288,20 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             manager.setLocation(StandardLocation.SOURCE_PATH, List.of());
             var task = (JavacTask) compiler.getTask(null, manager, diagnostic -> {},
                 List.of("-proc:none", "-implicit:none"), null, files);
+            // Identify the current source only. Never return compiler facts from
+            // a failed task. A possible retry starts in a new JVM.
+            class ActiveSource implements TaskListener {
+                String path;
+                public void started(TaskEvent event) {
+                    if (event.getKind() == TaskEvent.Kind.ANALYZE)
+                        path = names.get(event.getSourceFile().toUri());
+                }
+                public void finished(TaskEvent event) {
+                    if (event.getKind() == TaskEvent.Kind.ANALYZE) path = null;
+                }
+            }
+            var active = new ActiveSource();
+            task.addTaskListener(active);
             var units = task.parse();
             try {
                 task.analyze();
@@ -298,7 +312,11 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
                 if (!(cause instanceof NullPointerException) || Arrays.stream(cause.getStackTrace())
                         .noneMatch(frame -> frame.getClassName().equals("com.sun.tools.javac.code.Types")
                                 && frame.getMethodName().equals("sideCast"))) throw failure;
-                System.out.println("attribution_failed");
+                boolean cast = Arrays.stream(cause.getStackTrace()).anyMatch(frame ->
+                        frame.getClassName().equals("com.sun.tools.javac.comp.Attr")
+                        && frame.getMethodName().equals("visitTypeCast"));
+                System.out.println("attribution_failed" +
+                        (cast && active.path != null ? "\t" + encode(active.path) : ""));
                 return;
             }
             var scanner = new AnalyzeJava(task, names);

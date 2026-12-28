@@ -424,6 +424,7 @@ function overview(result, service) {
     )
     .join("");
   const failedJava = s.java_unresolved_calls?.attribution_failed;
+  const retry = s.java_unresolved_calls?.cast_retry;
   const health = [
     ["Parse errors", s.parse_errors, "errors"],
     ["Unresolved targets", r.edge_count ? s.unresolved_targets+" / "+r.edge_count+" edges · "+(100*s.unresolved_targets/r.edge_count).toFixed(1)+"%" : "No stored edges", "unresolved"],
@@ -454,6 +455,7 @@ function overview(result, service) {
     panel(
       "Index health",
       health +
+        (retry ? `<p class="notice warn">Java compiler retry · ${esc(retry.casts)} receiver casts. Verify these inferred calls against a project build.</p>` : "") +
         (failedJava ? `<p class="notice warn">Java compiler analysis failed for ${esc(failedJava.calls)} calls in ${esc(failedJava.files)} files. Only syntax evidence is available for those calls.</p>` : "") +
         '<button class="list row" data-status="tests">Test files <span class="link">Browse tests →</span></button>' +
         "<p>Last indexed</p><b>" +

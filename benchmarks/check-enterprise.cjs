@@ -51,6 +51,9 @@ async function check({home, key, file, line, digest, expected, attribution}) {
       await page.goto(url);
       await page.locator(".canvas").first().waitFor();
       assert.equal(await page.inputValue("#project"),key);
+      if (attribution?.retry) {
+        await page.getByText(`Java compiler retry · ${attribution.retry.casts} receiver casts`).waitFor();
+      }
       if (attribution?.calls) {
         await page.getByText(`Java compiler analysis failed for ${attribution.calls} calls in ${attribution.files} files`).waitFor();
       }

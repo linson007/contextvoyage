@@ -1,0 +1,222 @@
+{
+  "scope": "Post-run Directus literal registration audit, excluding middleware and nonliteral routes.",
+  "revision": "7ef25318fc81c6d713b03e8ba2cc78ee1989facf",
+  "matched": 23,
+  "expected": 24,
+  "sites": [
+    {
+      "path": "api/src/controllers/activity.ts",
+      "line": 47,
+      "mount_line": 350,
+      "target": "route:GET /activity",
+      "actual": [
+        "route:GET /activity"
+      ]
+    },
+    {
+      "path": "api/src/controllers/assets.ts",
+      "line": 86,
+      "mount_line": 352,
+      "target": "route:POST /assets/files",
+      "actual": [
+        "route:POST /assets/files"
+      ]
+    },
+    {
+      "path": "api/src/controllers/collections.ts",
+      "line": 88,
+      "mount_line": 353,
+      "target": "route:PATCH /collections",
+      "actual": [
+        "route:PATCH /collections"
+      ]
+    },
+    {
+      "path": "api/src/controllers/collections.ts",
+      "line": 140,
+      "mount_line": 353,
+      "target": "route:DELETE /collections/:collection",
+      "actual": [
+        "route:DELETE /collections/:collection"
+      ]
+    },
+    {
+      "path": "api/src/controllers/dashboards.ts",
+      "line": 16,
+      "mount_line": 355,
+      "target": "route:POST /dashboards",
+      "actual": [
+        "route:POST /dashboards"
+      ]
+    },
+    {
+      "path": "api/src/controllers/dashboards.ts",
+      "line": 76,
+      "mount_line": 355,
+      "target": "route:GET /dashboards/:pk",
+      "actual": [
+        "route:GET /dashboards/:pk"
+      ]
+    },
+    {
+      "path": "api/src/controllers/deployment-webhooks.ts",
+      "line": 15,
+      "mount_line": 321,
+      "target": "route:POST /deployments/webhooks/:provider",
+      "actual": [
+        "route:POST /deployments/webhooks/:provider"
+      ]
+    },
+    {
+      "path": "api/src/controllers/deployment.ts",
+      "line": 42,
+      "mount_line": 356,
+      "target": "route:POST /deployments",
+      "actual": [
+        "route:POST /deployments"
+      ]
+    },
+    {
+      "path": "api/src/controllers/deployment.ts",
+      "line": 100,
+      "mount_line": 356,
+      "target": "route:GET /deployments/:provider",
+      "actual": [
+        "route:GET /deployments/:provider"
+      ]
+    },
+    {
+      "path": "api/src/controllers/deployment.ts",
+      "line": 211,
+      "mount_line": 356,
+      "target": "route:PATCH /deployments/:provider/projects",
+      "actual": [
+        "route:PATCH /deployments/:provider/projects"
+      ]
+    },
+    {
+      "path": "api/src/controllers/files.ts",
+      "line": 132,
+      "mount_line": 364,
+      "target": "route:POST /files",
+      "actual": [
+        "route:POST /files"
+      ]
+    },
+    {
+      "path": "api/src/controllers/files.ts",
+      "line": 260,
+      "mount_line": 364,
+      "target": "route:PATCH /files",
+      "actual": [
+        "route:PATCH /files"
+      ]
+    },
+    {
+      "path": "api/src/controllers/files.ts",
+      "line": 296,
+      "mount_line": 364,
+      "target": "route:PATCH /files/:pk",
+      "actual": [
+        "route:PATCH /files/:pk"
+      ]
+    },
+    {
+      "path": "api/src/controllers/folders.ts",
+      "line": 163,
+      "mount_line": 366,
+      "target": "route:DELETE /folders",
+      "actual": [
+        "route:DELETE /folders"
+      ]
+    },
+    {
+      "path": "api/src/controllers/metrics.ts",
+      "line": 11,
+      "mount_line": 382,
+      "target": "route:GET /metrics",
+      "actual": [
+        "route:GET /metrics"
+      ]
+    },
+    {
+      "path": "api/src/controllers/operations.ts",
+      "line": 92,
+      "mount_line": 386,
+      "target": "route:PATCH /operations",
+      "actual": [
+        "route:PATCH /operations"
+      ]
+    },
+    {
+      "path": "api/src/controllers/panels.ts",
+      "line": 176,
+      "mount_line": 387,
+      "target": "route:DELETE /panels/:pk",
+      "actual": [
+        "route:DELETE /panels/:pk"
+      ]
+    },
+    {
+      "path": "api/src/controllers/relations.ts",
+      "line": 47,
+      "mount_line": 392,
+      "target": "route:GET /relations/:collection/:field",
+      "actual": [
+        "route:GET /relations/:collection/:field"
+      ]
+    },
+    {
+      "path": "api/src/controllers/relations.ts",
+      "line": 120,
+      "mount_line": 392,
+      "target": "route:PATCH /relations/:collection/:field",
+      "actual": [
+        "route:PATCH /relations/:collection/:field"
+      ]
+    },
+    {
+      "path": "api/src/controllers/shares.ts",
+      "line": 147,
+      "mount_line": 403,
+      "target": "route:SEARCH /shares",
+      "actual": []
+    },
+    {
+      "path": "api/src/controllers/translations.ts",
+      "line": 163,
+      "mount_line": 391,
+      "target": "route:DELETE /translations",
+      "actual": [
+        "route:DELETE /translations"
+      ]
+    },
+    {
+      "path": "api/src/controllers/users.ts",
+      "line": 127,
+      "mount_line": 404,
+      "target": "route:GET /users/:pk",
+      "actual": [
+        "route:GET /users/:pk"
+      ]
+    },
+    {
+      "path": "api/src/controllers/users.ts",
+      "line": 291,
+      "mount_line": 404,
+      "target": "route:POST /users/invite",
+      "actual": [
+        "route:POST /users/invite"
+      ]
+    },
+    {
+      "path": "api/src/controllers/versions.ts",
+      "line": 86,
+      "mount_line": 406,
+      "target": "route:GET /versions/:pk",
+      "actual": [
+        "route:GET /versions/:pk"
+      ]
+    }
+  ]
+}

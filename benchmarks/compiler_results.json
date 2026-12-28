@@ -1,0 +1,49 @@
+{
+  "version": "1.1.29",
+  "labels_sha256": "fc543db1669f1196798ea61f6f0bc79e74bcc60a4c9dd521695121ad7230a6b6",
+  "projects": {
+    "killbill": {
+      "expected": 8,
+      "matched": 8,
+      "negatives": 2,
+      "false_links": 0,
+      "dynamic": 0,
+      "flagged": 0,
+      "citations": 10,
+      "redacted": 0,
+      "checked_lines": 10,
+      "gaps": [],
+      "revision": "36c3921d0d81cdad34371925ce828382d4336764",
+      "cold_seconds": 63.37,
+      "refresh_seconds": 0.375,
+      "files": 1976,
+      "errors": 0,
+      "java_unresolved_calls": 104867,
+      "java_cast_retry": {
+        "files": 1,
+        "casts": 3
+      },
+      "compiler_sample": {
+        "expected": 5,
+        "matched": 5,
+        "negatives": 2,
+        "false_links": 0,
+        "dynamic": 0,
+        "flagged": 0,
+        "citations": 7,
+        "redacted": 0,
+        "checked_lines": 7,
+        "gaps": [],
+        "edges": 1066,
+        "unresolved": 3208
+      },
+      "java_attribution_failure_files": 0,
+      "java_attribution_failure_calls": 0,
+      "java_modules": true,
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    }
+  }
+}

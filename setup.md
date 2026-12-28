@@ -58,7 +58,7 @@ For one checkout, use the client command below. For a requested multi-repository
 
 Preserve any saved selection unless the user requests a change. An explicit filter replaces it. If the installed CLI lacks a requested filter, do not silently index a broader folder. For interactive setup, `depvoyage init --reconfigure` opens the picker. The private index keeps the selection across CLI and dashboard refreshes.
 
-For Java, check `java_unresolved_calls.attribution_failed` in `index_status` before relying on compiler links. A resolved route or zero file errors can coexist with missing compiler calls. Review `effective_routes` when path constants change. For Protobuf number or RPC signature changes, inspect both values and verify generated clients and external compatibility separately.
+For Java, check `java_unresolved_calls` in `index_status`. Report the unresolved count, `attribution_failed` for failed analysis and `cast_retry` for inferred calls that need build verification. A resolved route or zero file errors can coexist with missing compiler calls. Review `effective_routes` when path constants change. For Protobuf number or RPC signature changes, inspect both values and verify generated clients and external compatibility separately.
 
 For optional Java call analysis, check for JDK 17+ and the `languages` extra. If requested and supported by `--help`, use `--java-modules` on `init` or a full `refresh`. Repeat `--java-group` for known groups of source roots within a single top-level folder. Later CLI and dashboard refreshes reuse the choice. Use `depvoyage refresh --no-java-modules` to clear it. After upgrading the extractors, run a full refresh before selecting individual repositories.
 

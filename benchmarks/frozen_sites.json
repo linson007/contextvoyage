@@ -1,0 +1,840 @@
+{
+  "directus": {
+    "files": {
+      "api/src/controllers/activity.ts": [
+        [
+          11,
+          "handles",
+          null
+        ],
+        [
+          47,
+          "handles",
+          "route:GET /"
+        ]
+      ],
+      "api/src/controllers/assets.ts": [
+        [
+          86,
+          "handles",
+          "route:POST /files"
+        ]
+      ],
+      "api/src/controllers/collections.ts": [
+        [
+          88,
+          "handles",
+          "route:PATCH /"
+        ],
+        [
+          140,
+          "handles",
+          "route:DELETE /:collection"
+        ]
+      ],
+      "api/src/controllers/dashboards.ts": [
+        [
+          14,
+          "handles",
+          null
+        ],
+        [
+          16,
+          "handles",
+          "route:POST /"
+        ],
+        [
+          76,
+          "handles",
+          "route:GET /:pk"
+        ]
+      ],
+      "api/src/controllers/deployment-webhooks.ts": [
+        [
+          15,
+          "handles",
+          "route:POST /:provider"
+        ]
+      ],
+      "api/src/controllers/deployment.ts": [
+        [
+          25,
+          "handles",
+          null
+        ],
+        [
+          42,
+          "handles",
+          "route:POST /"
+        ],
+        [
+          100,
+          "handles",
+          "route:GET /:provider"
+        ],
+        [
+          211,
+          "handles",
+          "route:PATCH /:provider/projects"
+        ]
+      ],
+      "api/src/controllers/extensions.ts": [
+        [
+          152,
+          "handles",
+          "unresolved"
+        ],
+        [
+          293,
+          "handles",
+          "unresolved"
+        ]
+      ],
+      "api/src/controllers/files.ts": [
+        [
+          23,
+          "handles",
+          null
+        ],
+        [
+          132,
+          "handles",
+          "route:POST /"
+        ],
+        [
+          260,
+          "handles",
+          "route:PATCH /"
+        ],
+        [
+          296,
+          "handles",
+          "route:PATCH /:pk"
+        ]
+      ],
+      "api/src/controllers/flows.ts": [
+        [
+          46,
+          "handles",
+          "unresolved"
+        ]
+      ],
+      "api/src/controllers/folders.ts": [
+        [
+          163,
+          "handles",
+          "route:DELETE /"
+        ]
+      ],
+      "api/src/controllers/metrics.ts": [
+        [
+          11,
+          "handles",
+          "route:GET /"
+        ]
+      ],
+      "api/src/controllers/notifications.ts": [
+        [
+          14,
+          "handles",
+          null
+        ]
+      ],
+      "api/src/controllers/operations.ts": [
+        [
+          92,
+          "handles",
+          "route:PATCH /"
+        ]
+      ],
+      "api/src/controllers/panels.ts": [
+        [
+          176,
+          "handles",
+          "route:DELETE /:pk"
+        ]
+      ],
+      "api/src/controllers/permissions.ts": [
+        [
+          16,
+          "handles",
+          null
+        ]
+      ],
+      "api/src/controllers/relations.ts": [
+        [
+          47,
+          "handles",
+          "route:GET /:collection/:field"
+        ],
+        [
+          120,
+          "handles",
+          "route:PATCH /:collection/:field"
+        ]
+      ],
+      "api/src/controllers/shares.ts": [
+        [
+          147,
+          "handles",
+          "route:SEARCH /"
+        ],
+        [
+          149,
+          "handles",
+          "unresolved"
+        ],
+        [
+          198,
+          "handles",
+          "unresolved"
+        ],
+        [
+          250,
+          "handles",
+          "unresolved"
+        ]
+      ],
+      "api/src/controllers/translations.ts": [
+        [
+          163,
+          "handles",
+          "route:DELETE /"
+        ]
+      ],
+      "api/src/controllers/users.ts": [
+        [
+          127,
+          "handles",
+          "route:GET /:pk"
+        ],
+        [
+          291,
+          "handles",
+          "route:POST /invite"
+        ]
+      ],
+      "api/src/controllers/versions.ts": [
+        [
+          86,
+          "handles",
+          "route:GET /:pk"
+        ]
+      ]
+    },
+    "java_modules": false,
+    "population": {
+      "dynamic": 11,
+      "negative": 33,
+      "positive": 254
+    },
+    "repo": "directus/directus",
+    "revision": "7ef25318fc81c6d713b03e8ba2cc78ee1989facf"
+  },
+  "netbox": {
+    "files": {
+      "netbox/core/api/views.py": [
+        [
+          277,
+          "py_calls",
+          "python:netbox/core/utils.py.requeue_rq_job"
+        ]
+      ],
+      "netbox/core/models/jobs.py": [
+        [
+          437,
+          "py_calls",
+          "python:netbox/utilities/rqworker.py.get_queue_for_model"
+        ]
+      ],
+      "netbox/core/views.py": [
+        [
+          304,
+          "py_calls",
+          "python:netbox/utilities/htmx.py.htmx_partial"
+        ],
+        [
+          646,
+          "py_calls",
+          "python:netbox/core/utils.py.stop_rq_job"
+        ]
+      ],
+      "netbox/dcim/forms/mixins.py": [
+        [
+          90,
+          "py_calls",
+          "python:netbox/utilities/templatetags/builtins/filters.py.bettertitle"
+        ]
+      ],
+      "netbox/dcim/management/commands/trace_paths.py": [
+        [
+          134,
+          "py_calls",
+          "python:netbox/dcim/utils.py.create_cablepaths"
+        ]
+      ],
+      "netbox/dcim/models/cables.py": [
+        [
+          505,
+          "py_calls",
+          "python:netbox/utilities/serialization.py.serialize_object"
+        ]
+      ],
+      "netbox/dcim/models/module_moves.py": [
+        [
+          957,
+          "py_calls",
+          null
+        ]
+      ],
+      "netbox/extras/api/serializers_/scripts.py": [
+        [
+          82,
+          "py_calls",
+          null
+        ]
+      ],
+      "netbox/extras/events.py": [
+        [
+          101,
+          "py_calls",
+          "python:netbox/utilities/serialization.py.serialize_object"
+        ]
+      ],
+      "netbox/extras/forms/model_forms.py": [
+        [
+          281,
+          "py_calls",
+          null
+        ],
+        [
+          487,
+          "py_calls",
+          null
+        ]
+      ],
+      "netbox/extras/forms/reports.py": [
+        [
+          49,
+          "py_calls",
+          "python:netbox/utilities/datetime.py.local_now"
+        ]
+      ],
+      "netbox/extras/models/mixins.py": [
+        [
+          296,
+          "py_calls",
+          "python:netbox/extras/utils.py.filename_from_model"
+        ]
+      ],
+      "netbox/extras/models/models.py": [
+        [
+          1023,
+          "py_calls",
+          "python:netbox/netbox/models/features.py.has_feature"
+        ]
+      ],
+      "netbox/extras/views.py": [
+        [
+          2001,
+          "py_calls",
+          "python:netbox/utilities/templatetags/builtins/filters.py.render_markdown"
+        ]
+      ],
+      "netbox/ipam/graphql/filters.py": [
+        [
+          474,
+          "py_calls",
+          "python:netbox/ipam/utils.py.normalize_port_mapping"
+        ]
+      ],
+      "netbox/netbox/api/fields.py": [
+        [
+          133,
+          "py_calls",
+          null
+        ]
+      ],
+      "netbox/netbox/middleware.py": [
+        [
+          255,
+          "py_calls",
+          "python:netbox/utilities/api.py.is_graphql_request"
+        ]
+      ],
+      "netbox/netbox/models/mixins.py": [
+        [
+          64,
+          "py_calls",
+          "python:netbox/utilities/conversion.py.to_grams"
+        ]
+      ],
+      "netbox/netbox/tables/columns.py": [
+        [
+          324,
+          "py_calls",
+          null
+        ]
+      ],
+      "netbox/netbox/ui/attrs.py": [
+        [
+          807,
+          "py_calls",
+          "python:netbox/utilities/data.py.resolve_attr_path"
+        ]
+      ],
+      "netbox/netbox/views/generic/bulk_views.py": [
+        [
+          740,
+          "py_calls",
+          "python:netbox/utilities/permissions.py.get_permission_for_model"
+        ]
+      ],
+      "netbox/netbox/views/generic/object_views.py": [
+        [
+          454,
+          "py_calls",
+          "python:netbox/utilities/htmx.py.htmx_partial"
+        ]
+      ],
+      "netbox/netbox/views/misc.py": [
+        [
+          122,
+          "py_calls",
+          "python:netbox/utilities/paginator.py.get_paginate_count"
+        ]
+      ],
+      "netbox/utilities/forms/fields/content_types.py": [
+        [
+          20,
+          "py_calls",
+          "python:netbox/utilities/object_types.py.object_type_name"
+        ]
+      ],
+      "netbox/utilities/querysets.py": [
+        [
+          171,
+          "py_calls",
+          "python:netbox/utilities/permissions.py.qs_filter_from_constraints"
+        ]
+      ],
+      "netbox/utilities/templatetags/builtins/filters.py": [
+        [
+          72,
+          "py_calls",
+          "python:netbox/utilities/string.py.title"
+        ]
+      ],
+      "netbox/utilities/templatetags/buttons.py": [
+        [
+          142,
+          "py_calls",
+          "python:netbox/utilities/views.py.get_action_url"
+        ]
+      ],
+      "netbox/utilities/templatetags/helpers.py": [
+        [
+          387,
+          "py_calls",
+          "python:netbox/netbox/ui/attrs.py.compute_flow_rate_display"
+        ]
+      ]
+    },
+    "java_modules": false,
+    "population": {
+      "dynamic": 0,
+      "negative": 866,
+      "positive": 493
+    },
+    "repo": "netbox-community/netbox",
+    "revision": "d0ccb7fe26ce1ce9397ea8c2a02857287a751dd1"
+  },
+  "nodebb": {
+    "files": {
+      "src/routes/admin.js": [
+        [
+          94,
+          "handles",
+          "unresolved"
+        ],
+        [
+          97,
+          "handles",
+          "unresolved"
+        ],
+        [
+          111,
+          "handles",
+          "unresolved"
+        ],
+        [
+          113,
+          "handles",
+          "unresolved"
+        ]
+      ],
+      "src/routes/api.js": [
+        [
+          16,
+          "handles",
+          "route:GET /api/config"
+        ],
+        [
+          18,
+          "handles",
+          "route:GET /api/self"
+        ],
+        [
+          19,
+          "handles",
+          "route:GET /api/user/uid/:uid"
+        ],
+        [
+          20,
+          "handles",
+          "route:GET /api/user/username/:username"
+        ],
+        [
+          21,
+          "handles",
+          "route:GET /api/user/email/:email"
+        ],
+        [
+          23,
+          "handles",
+          "route:GET /api/categories/:cid/moderators"
+        ],
+        [
+          24,
+          "handles",
+          "route:GET /api/recent/posts/:term?"
+        ],
+        [
+          25,
+          "handles",
+          "route:GET /api/unread/total"
+        ],
+        [
+          26,
+          "handles",
+          "route:GET /api/topic/teaser/:topic_id"
+        ],
+        [
+          27,
+          "handles",
+          "route:GET /api/topic/pagination/:topic_id"
+        ],
+        [
+          40,
+          "handles",
+          "route:POST /api/post/upload"
+        ],
+        [
+          41,
+          "handles",
+          "route:POST /api/topic/thumb/upload"
+        ],
+        [
+          42,
+          "handles",
+          "route:POST /api/user/:userslug/uploadpicture"
+        ]
+      ],
+      "src/routes/authentication.js": [
+        [
+          23,
+          "handles",
+          null
+        ],
+        [
+          176,
+          "handles",
+          "route:POST /register"
+        ],
+        [
+          177,
+          "handles",
+          "route:POST /register/complete"
+        ],
+        [
+          178,
+          "handles",
+          "route:POST /register/abort"
+        ],
+        [
+          179,
+          "handles",
+          "route:POST /login"
+        ],
+        [
+          180,
+          "handles",
+          "route:POST /logout"
+        ]
+      ],
+      "src/routes/debug.js": [
+        [
+          12,
+          "handles",
+          "unresolved"
+        ],
+        [
+          34,
+          "handles",
+          null
+        ]
+      ],
+      "src/routes/helpers.js": [
+        [
+          40,
+          "handles",
+          "unresolved"
+        ]
+      ],
+      "src/routes/index.js": [
+        [
+          201,
+          "handles",
+          null
+        ],
+        [
+          207,
+          "handles",
+          null
+        ],
+        [
+          223,
+          "handles",
+          null
+        ],
+        [
+          237,
+          "handles",
+          null
+        ]
+      ]
+    },
+    "java_modules": false,
+    "population": {
+      "dynamic": 23,
+      "negative": 20,
+      "positive": 18
+    },
+    "repo": "NodeBB/NodeBB",
+    "revision": "b80642d60afaf5a097239e4abb6fccec7978275d"
+  },
+  "openmrs": {
+    "files": {
+      "api/src/main/java/org/openmrs/Concept.java": [
+        [
+          1182,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/util/LocaleUtility.java.LocaleUtility.getDefaultLocale"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/aop/AuthorizationAdvice.java": [
+        [
+          101,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.getAuthenticatedUser"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/context/Daemon.java": [
+        [
+          74,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/db/hibernate/HibernateContextDAO.java.HibernateContextDAO.setDaemonCallerKey"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/context/ServiceContext.java": [
+        [
+          530,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/messagesource/impl/DefaultMessageSourceServiceImpl.java.DefaultMessageSourceServiceImpl.getInstance"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/db/hibernate/HibernateUserDAO.java": [
+        [
+          531,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/util/Security.java.Security.encodePassword"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/db/hibernate/HibernateUserSecurityStateDAO.java": [
+        [
+          190,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.getAuthenticatedUser"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/impl/AdministrationServiceImpl.java": [
+        [
+          874,
+          "java_calls",
+          null
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/impl/CohortServiceImpl.java": [
+        [
+          64,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.requirePrivilege"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/impl/ConceptServiceImpl.java": [
+        [
+          559,
+          "java_calls",
+          null
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/impl/ConditionServiceImpl.java": [
+        [
+          120,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/Condition.java.Condition.newInstance"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/impl/DatatypeServiceImpl.java": [
+        [
+          96,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.getRegisteredComponents"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/impl/EncounterServiceImpl.java": [
+        [
+          275,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.requirePrivilege"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/impl/MedicationDispenseServiceImpl.java": [
+        [
+          101,
+          "java_calls",
+          null
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/impl/PatientServiceImpl.java": [
+        [
+          317,
+          "java_calls",
+          null
+        ],
+        [
+          671,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.getPersonService"
+        ],
+        [
+          735,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.getConditionService"
+        ],
+        [
+          1432,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.requirePrivilege"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/impl/UserServiceImpl.java": [
+        [
+          1204,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.getMailProperties"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/api/impl/VisitServiceImpl.java": [
+        [
+          399,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.flushSession"
+        ],
+        [
+          411,
+          "java_calls",
+          null
+        ]
+      ],
+      "api/src/main/java/org/openmrs/layout/LayoutTemplate.java": [
+        [
+          133,
+          "java_calls",
+          null
+        ]
+      ],
+      "api/src/main/java/org/openmrs/messagesource/impl/MutableResourceBundleMessageSource.java": [
+        [
+          181,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/module/ModuleFactory.java.ModuleFactory.getStartedModules"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/module/ModuleFactory.java": [
+        [
+          834,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.getLocale"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/propertyeditor/PersonEditor.java": [
+        [
+          38,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.getPersonService"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/scheduler/jobrunr/JobRunrSchedulerService.java": [
+        [
+          359,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.getAuthenticatedUser"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/scheduler/tasks/ProcessHL7InQueueTask.java": [
+        [
+          56,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.closeSession"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/util/OpenmrsClassLoader.java": [
+        [
+          659,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/module/ModuleUtil.java.ModuleUtil.expandJar"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/util/OpenmrsUtil.java": [
+        [
+          760,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.getConceptService"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/util/Security.java": [
+        [
+          49,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/security/NoContextPasswordEncoderFactory.java.NoContextPasswordEncoderFactory.create"
+        ]
+      ],
+      "api/src/main/java/org/openmrs/validator/ConceptAttributeTypeValidator.java": [
+        [
+          44,
+          "java_calls",
+          "java:api/src/main/java/org/openmrs/api/context/Context.java.Context.getConceptService"
+        ]
+      ]
+    },
+    "java_modules": true,
+    "population": {
+      "dynamic": 0,
+      "negative": 141,
+      "positive": 298
+    },
+    "repo": "openmrs/openmrs-core",
+    "revision": "29ee09c12267235598a3673779b7a0a7dae23fbd"
+  }
+}

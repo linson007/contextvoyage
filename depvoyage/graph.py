@@ -296,6 +296,13 @@ def unresolved_calls(db, suffix=".ts"):
         if len(samples) == 25:
             break
     report = {"count": total, "samples": samples, "truncated": total > len(samples)}
+    if suffix == ".java":
+        files, casts = db.execute(
+            """SELECT count(DISTINCT path),count(*) FROM bindings JOIN files USING(path)
+               WHERE role='java_cast_retry' AND path GLOB '*.java'"""
+        ).fetchone()
+        if casts:
+            report["cast_retry"] = {"files": files, "casts": casts}
     if suffix == ".java" and total:
         # A failed attribution invalidates the whole compiler unit. Count all
         # affected files in the caller's scope, even beyond the sample limit.
