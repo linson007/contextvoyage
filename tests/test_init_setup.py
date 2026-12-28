@@ -112,7 +112,7 @@ class InitSetup(unittest.TestCase):
         (project / "app.py").write_text("pass\n")
         self.cli(project, "--yes", "--client", "none")
 
-        def launch(*flags):
+        def launch(*flags, with_worker=False):
             argv = ["depvoyage", "web", "--no-browser", "--home", str(self.home), *map(str, flags)]
             with (
                 patch.object(sys, "argv", argv),
@@ -123,7 +123,11 @@ class InitSetup(unittest.TestCase):
             ):
                 engine.main()
                 server, key, _ = serve.call_args.args
-                worker.assert_not_called()
+                if with_worker:
+                    worker.assert_called_once()
+                    self.assertEqual(worker.call_args.args[0], server.workspace)
+                else:
+                    worker.assert_not_called()
                 return server.workspace, key
 
         workspace, local_key = launch()
@@ -160,6 +164,28 @@ class InitSetup(unittest.TestCase):
         directory = workspace.run("organization", key, args={"method": "directory"})
         owners = {repo["name"]: repo["primary"] for repo in directory["repositories"]}
         self.assertEqual(owners, {"orders": "orders", "shipping": "shipping"})
+
+        demo = self.root / "demo"
+        demo.mkdir()
+        organization_demo.create(demo)
+        parent = demo / "shop"
+        setup = web_setup.Setup(self.home, parent, None)
+        with patch.object(web, "start_worker") as worker:
+            setup.run("choose", args={"deployment": "enterprise", "local": True})
+            worker.assert_called_once()
+        approval = org_worker.cache(self.path) / web.CHECKOUT_SOURCE_FILE
+        self.assertEqual(approval.stat().st_mode & 0o777, 0o600)
+        workspace, key = launch(with_worker=True)
+        self.assertEqual(workspace.integrations.root, parent)
+        self.assertIsNone(launch("--organization", self.path)[0].integrations)
+
+        moved = parent.rename(parent.with_name("moved"))
+        parent.symlink_to(moved, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "trusted parent"):
+            workspace.integrations.projects()
+        directory = workspace.run("organization", key, args={"method": "directory"})
+        self.assertEqual(directory["providers"], ["local"])
+        self.assertNotIn(str(parent), str(directory))
 
         for flags, expected in [
             (("--workspace", "shop"), local_key),

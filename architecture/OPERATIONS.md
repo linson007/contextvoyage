@@ -14,7 +14,7 @@ depvoyage org --state org.sqlite audit --limit 25
 depvoyage --db graph.sqlite --organization org.sqlite dependency_map --section unresolved
 ```
 
-For a missing publication, check the expected name, publisher authorization and sync status. For a failed managed job, check provider access, Git credentials, disk space and key bindings before retrying. A cancelled job needs an explicit queue action. Consult the [schedule and retry rules](ORGANIZATION.md#index-and-refresh-repositories). A visible earlier revision may be stale.
+For a queued job, check **Teams & repositories → Indexing** and [resume the Git worker](ORGANIZATION.md#resume-queued-indexing) with the approved source. For a missing publication, check the expected name, publisher authorization and sync status. For a failed managed job, check provider access, Git credentials, disk space and key bindings before retrying. A cancelled job needs an explicit queue action. Consult the [schedule and retry rules](ORGANIZATION.md#index-and-refresh-repositories). A visible earlier revision may be stale.
 
 ## Troubleshoot a busy local workspace
 

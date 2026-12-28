@@ -239,16 +239,23 @@ async function check(browser) {
     const org=["-m","depvoyage","org","--state",state];
     execFileSync(python,[...org,"team","fulfillment","Fulfillment"],{cwd:root});
     execFileSync(python,[...org,"repo","shipping","--primary","fulfillment"],{cwd:root});
+    execFileSync(python,[...org,"repo","warehouse","--provider","local","--primary","fulfillment"],{cwd:root});
+    execFileSync(python,[...org,"cancel","--repo","warehouse"],{cwd:root});
     await session(async page=>{
       assert.equal(await page.isChecked("#local-worker"),false);
       await page.getByRole("button",{name:"Manage Enterprise"}).click();
       await page.locator(".dir-heading").getByText("Commerce").waitFor();
+      await page.click('[data-do=tab][data-value=jobs]');
+      await page.getByText(/This dashboard has no Git worker/).waitFor();
+      const warehouse = page.locator(".dir-repo").filter({hasText:"warehouse"});
+      await warehouse.getByRole("button",{name:"Index now",exact:true}).click();
+      await warehouse.getByText("queued",{exact:true}).waitFor();
       await page.click('nav [data-page="repos"]');
       const repositories=page.locator(".current-workspace .checkouts .row");
       await repositories.filter({hasText:"shipping"}).getByText("missing",{exact:true}).waitFor();
       await repositories.filter({hasText:"shipping"}).getByText("Fulfillment",{exact:true}).waitFor();
       await repositories.filter({hasText:"orders"}).getByText(/Unregistered/).waitFor();
-      await page.locator(".current-workspace").getByText("2 repositories",{exact:true}).waitFor();
+      await page.locator(".current-workspace").getByText("3 repositories",{exact:true}).waitFor();
       await page.click('nav [data-page="packages"]');
       const team = page.getByLabel("Team",{exact:true});
       await page.locator('[data-package="pypi:commerce-sdk"]').waitFor();
@@ -263,15 +270,27 @@ async function check(browser) {
     });
     await session(async page=>{
       await page.locator("#project option:checked").filter({hasText:/^Commerce$/}).waitFor({state:"attached"});
+      await page.click('nav [data-page="directory"]');
+      await page.click('[data-do=tab][data-value=jobs]');
+      const warehouse = page.locator(".dir-repo").filter({hasText:"warehouse"});
+      const revision = execFileSync("git",["-C",path.join(work,"warehouse"),"rev-parse","--short=12","HEAD"],{encoding:"utf8"}).trim();
+      await warehouse.getByText(revision,{exact:true}).waitFor({timeout:30000});
+      await warehouse.getByText("indexed",{exact:true}).waitFor();
+      assert.doesNotMatch(await page.locator(".dir-body").innerText(),/This dashboard has no Git worker/);
       for (const width of [1280,390]) {
         await page.setViewportSize({width,height:860});
         if (width===1280) await page.click('nav [data-page="repos"]');
         else await page.selectOption("#sections","repos");
         const current=page.locator(".current-workspace");
-        await current.getByText("Fulfillment",{exact:true}).waitFor();
+        await current.locator(".checkouts .row").filter({hasText:"shipping"})
+          .getByText("Fulfillment",{exact:true}).waitFor();
         assert.equal(await page.inputValue("#project"),"shared");
         assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1));
       }
+      await page.selectOption("#sections","directory");
+      await page.click('[data-do=tab][data-value=jobs]');
+      await warehouse.getByText("indexed",{exact:true}).waitFor();
+      assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1));
     },{reopen:true});
     console.log("Teams and Enterprise browser setup passed");
   } finally {

@@ -276,6 +276,7 @@ const { chromium } = require("playwright-core"),
       if (target === "organization.html") {
         await page.locator('article img[src*="dependency-map.png"]').scrollIntoViewIfNeeded();
         await page.waitForFunction(() => document.querySelector('article img[src*="dependency-map.png"]')?.naturalWidth > 0);
+        assert.equal(await page.locator("#resume-queued-indexing").innerText(), "Resume queued indexing");
         assert.match(await page.locator(".byline a").getAttribute("href"), /\/architecture\/ORGANIZATION\.md$/);
       }
       await page.goto(base);
@@ -906,8 +907,9 @@ async function checkEnterprise(page, base) {
     assert.equal(await frame.locator(".dir-repo").count(),1);
     await click('[data-do=tab][data-value=jobs]');
     await frame.getByText("Indexing jobs",{exact:true}).waitFor();
+    await frame.getByText(/CI publishers run independently/).waitFor();
     assert.equal(await frame.locator(".dir-repo").count(),4);
-    assert.equal(await frame.locator("[data-do=queue],[data-do=repo],[data-do=assign],input[type=password]").count(),0);
+    assert.equal(await frame.locator("[data-do=queue],[data-do=queue-all],[data-do=cancel],[data-do=repo],[data-do=assign],input[type=password]").count(),0);
     await fits();
     await click('[data-do=tab][data-value=overview]');
     await click('[data-do=open-map][data-value=team]');

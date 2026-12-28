@@ -87,7 +87,8 @@ class Setup:
             workspace.shared = org_worker.local_graph(self.directory)
             target = {"key": "shared", "page": "directory"}
             if local:
-                web.start_worker(workspace, self.stop, 5)
+                web.save_checkout_source(self.directory, source)
+                web.start_worker(workspace, self.stop, web.DASHBOARD_WORKER_SECONDS)
         workspace.reader = self.reader
         self.workspace = workspace
         self.target = target

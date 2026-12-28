@@ -41,6 +41,8 @@ from depvoyage import (
 from depvoyage.services import Catalog
 
 HERE = Path(__file__).parent
+DASHBOARD_WORKER_SECONDS = 5
+CHECKOUT_SOURCE_FILE = "dashboard-checkout-root"
 
 
 def sample(root, *, dashboard=False):
@@ -1015,6 +1017,27 @@ def saved_organization(home):
     return None
 
 
+def save_checkout_source(directory, source):
+    """Keep the approved path in the private, installation-specific worker cache."""
+    cache = org_worker.cache(directory)
+    with TemporaryDirectory(dir=cache) as temp:
+        pending = Path(temp) / CHECKOUT_SOURCE_FILE
+        pending.touch(mode=0o600)
+        pending.write_bytes(os.fsencode(source.root))
+        pending.replace(cache / CHECKOUT_SOURCE_FILE)
+
+
+def saved_checkout_source(directory):
+    path = org_worker.cache(directory) / CHECKOUT_SOURCE_FILE
+    try:
+        source = Path(os.fsdecode(org_providers.private(path, 16384)))
+    except FileNotFoundError:
+        return None
+    if not source.is_absolute():
+        raise ValueError("Expected an approved absolute checkout parent")
+    return org_providers.CheckoutRoot(source)
+
+
 def start(args, key=None):
     shared = getattr(args, "graph", None)
     review_state = getattr(args, "review_state", None)
@@ -1042,6 +1065,15 @@ def start(args, key=None):
             pass
     elif not (shared or review_state or root) and args.workspace is None:
         directory = saved_organization(args.home)
+        if directory:
+            try:
+                integrations = saved_checkout_source(directory)
+            except (ValueError, OSError):
+                logging.getLogger(__name__).warning(
+                    "Could not read the saved local Git source. Reopen Enterprise setup."
+                )
+            if integrations:
+                poll = DASHBOARD_WORKER_SECONDS
     if directory:
         shared = shared or org_worker.local_graph(directory)
     if review_state and not shared:
@@ -1071,7 +1103,7 @@ def start(args, key=None):
         stop = threading.Event()
         server.workspace.reader = reader
         if poll:
-            start_worker(server.workspace, stop, poll, args.allow_local)
+            start_worker(server.workspace, stop, poll, getattr(args, "allow_local", False))
         try:
             serve(server, key, not args.no_browser)
         finally:
@@ -1079,14 +1111,19 @@ def start(args, key=None):
 
 
 def start_worker(workspace, stop, poll, allow_local=False):
+    workspace.worker = "Git worker starting"
+
     def process():
         while not stop.is_set():
             try:
-                workspace.worker = "Checking for jobs"
+                workspace.worker = "Git worker checking for jobs"
                 org_worker.cycle(workspace.directory, workspace.integrations, allow_local=allow_local)
-                workspace.worker = f"Polling every {poll} s"
+                workspace.worker = f"Git worker polling every {poll} s"
             except (ValueError, OSError, sqlite3.Error):
-                workspace.worker = "Check organization setup, integration settings and worker lock"
+                workspace.worker = (
+                    "Git worker could not check jobs. Verify the checkout folder or provider settings "
+                    "and check for another coordinator."
+                )
             stop.wait(poll)
 
     threading.Thread(target=process, name="organization-indexer", daemon=False).start()

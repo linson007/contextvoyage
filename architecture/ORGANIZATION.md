@@ -38,9 +38,17 @@ After creating an organization with `init`, reopen it from any folder with:
 depvoyage web
 ```
 
-The dashboard looks for a configured `organization.sqlite` under its home directory. Pass the same `--home` if you used one during setup. For a separately named directory database, pass `--organization /path/to/org.sqlite`. To go directly to a Teams workspace, pass its path or use `depvoyage web --workspace NAME`. Existing organizations can reopen after an upgrade without running setup again.
+The dashboard looks for a configured `organization.sqlite` under its home directory. Pass the same `--home` if you used one during setup. When browser setup saves a locally approved checkout parent, plain `web` starts a worker for that parent. For a separately named directory database or a dashboard whose worker is supervised separately, pass `--organization /path/to/org.sqlite`. For a synchronized deployment, use `web --organization org.sqlite --graph graph.sqlite`. To go directly to a Teams workspace, pass its path or use `depvoyage web --workspace NAME`.
 
-Plain `web` opens the saved directory and local graph. To run the Git worker alongside the dashboard, rerun `init` from the original trusted checkout parent and enable local Git indexing, or [start the dashboard with the original Git source and a polling interval](#start-with-existing-git-checkouts). For a synchronized deployment, keep using `web --organization org.sqlite --graph graph.sqlite`.
+### Resume queued indexing
+
+**Index now** queues a managed repository for the organization’s Git worker. Check **Teams & repositories → Indexing** for worker and job status. If you set up local Git indexing with an older version, stop the dashboard and rerun setup once with the same dashboard home and the original trusted parent of your Git checkouts.
+
+```sh
+depvoyage init ~/shop
+```
+
+Select **Enable Git discovery and indexing in the starting folder** and choose **Manage Enterprise**. The worker will pick up jobs already in the queue. On later launches, `depvoyage web` starts the same local worker. The checkout parent is saved in the private worker cache. Keep the approved folder stable and run one coordinator per installation. To start a provider-backed worker, use its [original integrations file](#index-and-refresh-repositories). Signed CI repositories publish through their own pipelines.
 
 ### Manage an organization in the terminal
 

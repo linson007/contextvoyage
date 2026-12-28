@@ -216,7 +216,7 @@ Use a unique folder name, an absolute root path or the ID from the list. If two 
 
 The selector also works with `init` for existing workspaces, `worktrees select`, `compare`, all graph reads and `serve`. To create a workspace, use `depvoyage init /path/to/project`. Standalone `index` writes its own database. `upgrade` and `update` apply to the installed tool.
 
-Plain `depvoyage web` opens Enterprise when the dashboard directory contains a configured organization. Pass a project path or `--workspace` to open Teams directly. [Reopen an Enterprise dashboard with its original indexing settings](architecture/ORGANIZATION.md#reopen-the-enterprise-dashboard).
+Plain `depvoyage web` opens Enterprise when the dashboard directory contains a configured organization. It resumes local Git indexing after browser setup has saved the approved checkout parent. Pass a project path or `--workspace` to open Teams directly. [Resume queued Enterprise indexing](architecture/ORGANIZATION.md#resume-queued-indexing).
 
 ## Manage repositories and delete a workspace
 

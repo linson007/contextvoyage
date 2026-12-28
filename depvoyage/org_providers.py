@@ -26,8 +26,11 @@ class CheckoutRoot:
     def projects(self):
         from depvoyage.folders import children
 
-        root = self.root.expanduser().resolve(strict=True)
-        if not root.is_dir() or root == root.parent or (root / ".git").exists():
+        try:
+            root = self.root.resolve(strict=True)
+        except RuntimeError as exc:
+            raise ValueError("Check the trusted checkout parent") from exc
+        if root != self.root or not root.is_dir() or root == root.parent or (root / ".git").exists():
             raise ValueError("Use a trusted parent folder of Git checkouts for --checkout-root")
         return {
             name: (root / name).as_uri()

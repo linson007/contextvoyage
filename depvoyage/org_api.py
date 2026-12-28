@@ -57,7 +57,12 @@ def local(state, db, integrations, method, params=None):
             return org.mutate(records, method, {"name": params["name"]}, expected=params["version"])
     with org.store(state, write=method in org.WRITES) as records:
         if method == "directory":
-            providers = sorted(org_providers.configuration(integrations)["providers"]) if integrations else []
+            if isinstance(integrations, org_providers.CheckoutRoot):
+                providers = ["local"]
+            else:
+                providers = (
+                    sorted(org_providers.configuration(integrations)["providers"]) if integrations else []
+                )
             return org.inventory(records, db, providers=providers)
         if method == "audit":
             return {"items": org.audit(records, **params)}

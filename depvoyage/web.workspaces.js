@@ -298,7 +298,7 @@ async function deploymentSetup() {
         <div class="setup-detail"><strong>${data.existing ? "Existing" : "New"} organization directory</strong>
           <code>${esc(data.directory)}</code>
           ${data.local ? `<label><input type="checkbox" id="local-worker"> Enable Git discovery and indexing in the starting folder</label>
-            <small>Only use the original trusted folder. The worker runs until you stop the dashboard.</small>` :
+            <small>Use the original trusted folder. This saves it privately so <code>depvoyage web</code> can resume indexing.</small>` :
             '<p>For Git discovery, run <code>depvoyage init</code> from the parent of your checkouts. You can register CI repositories here.</p>'}
         </div>
         <button class="primary" data-deployment="enterprise">${data.existing ? "Manage Enterprise" : "Set up Enterprise"}</button>

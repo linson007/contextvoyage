@@ -293,7 +293,7 @@ class Worker(unittest.TestCase):
 
     def test_checkout_root_only_indexes_an_explicit_selection(self):
         (self.root / "alias").symlink_to(self.root / "orders", target_is_directory=True)
-        provider = org_providers.CheckoutRoot(self.root)
+        provider = org_providers.CheckoutRoot(self.root.resolve())
         projects = org_providers.discover(provider, "local", "repositories")
         self.assertEqual([proj["name"] for proj in projects], ["orders", "shipping", "warehouse"])
         self.assertFalse(org_providers.discover(provider, "local", "teams"))

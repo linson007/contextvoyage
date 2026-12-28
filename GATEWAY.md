@@ -34,7 +34,7 @@ Both gateways reload assignments on each request. Team access enforcement inters
 
 The private dashboard's [workspace actions](GUIDE.md#manage-repositories-and-delete-a-workspace) are available only on the operator host. The gateway exposes no endpoint for adding local checkouts or deleting local indexes. Review grants after any scope change. Stop the gateway before deleting its index and update the database path before restarting it. A file owner or directory assignment in **Connections** describes responsibility. Access still depends on grants and any configured membership checks.
 
-[Private worker code search](architecture/ORGANIZATION.md#search-code-in-locally-managed-repositories) can be enabled on the operator host. Continue to use the separate [source publication and query-host settings](architecture/ENTERPRISE.md#share-searchable-source) for signed deployments.
+Managed jobs queued from the directory portal are processed by the [organization’s Git worker](architecture/ORGANIZATION.md#index-and-refresh-repositories). [Private worker code search](architecture/ORGANIZATION.md#search-code-in-locally-managed-repositories) can be enabled on the operator host. For signed deployments, use the [source publication and query-host settings](architecture/ENTERPRISE.md#share-searchable-source).
 
 ## Sharing imported evidence
 

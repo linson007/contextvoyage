@@ -283,7 +283,13 @@ const DirectoryUI = (() => {
       `<div class="dir-filters">${button("all","Select page")}
       ${select("primary","Primary team for selection",teamChoices(data))}${button("assign","Assign selected")}</div>` +
       (filtered.some(r=>!r.registered) ? "<p>Assigning unregistered publications also registers them as CI repositories.</p>" : "") : "";
-    const help = jobs ? `<p>${h(data.worker || "Managed jobs run on the operator’s Git worker. CI publishers run independently.")}
+    const managed = jobs && data.repositories.some(r=>r.managed);
+    const workerHelp = operator && managed && !data.worker ?
+      warn("This dashboard has no Git worker. Queued jobs wait for a worker for this organization." +
+        (data.repositories.some(r=>r.provider==="local") ?
+          " For local checkouts, run depvoyage init from the original checkout parent and enable Git discovery and indexing, or start the existing worker." :
+          " Start the worker with the organization’s original provider settings.")) : "";
+    const help = jobs ? workerHelp + `<p>${data.worker ? h(data.worker) + " " : ""}CI publishers run independently.
         Published jobs still need synchronization on the query host.</p>` : "";
     return group(jobs?"Indexing jobs":"Repository inventory",
       help + fields + bulk + (entries.join("") || "<p>No matching repositories.</p>") +

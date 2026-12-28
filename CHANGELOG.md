@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.43 · Resume Enterprise indexing · 29 December 2026
+
+- Plain `depvoyage web` resumes local Git indexing when browser setup has saved an approved checkout parent. **Teams & repositories → Indexing** explains when jobs are waiting for a worker. For an existing local setup, [enable Git discovery and indexing again once](architecture/ORGANIZATION.md#resume-queued-indexing) to save the approval and process the existing queue.
+
 ## v1.1.42 · Follow injected dependencies across four frameworks · 29 December 2026
 
 - Trace [FastAPI, NestJS and .NET dependencies](architecture/INJECTION.md) through `injects` links in CLI, MCP and private dashboards. Inspect the provider and registration. Check the [five source examples](architecture/ACCURACY.md#framework-source-checks).
