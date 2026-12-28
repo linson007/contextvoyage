@@ -1,0 +1,97 @@
+/* Private, loopback-only check against one disposable indexed workspace. */
+const {chromium} = require("../site/node_modules/playwright-core");
+const {spawn} = require("node:child_process");
+const {once} = require("node:events");
+const {createHash} = require("node:crypto");
+const {createInterface} = require("node:readline");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+async function check({home, key, file, line, digest, expected}) {
+  const proc = spawn(process.env.PYTHON || "python3", ["-m","depvoyage","web",
+    "--home",home,"--workspace", key,"--port","0","--no-browser"],
+    {cwd:path.dirname(__dirname),stdio:["ignore","pipe","inherit"]});
+  const exit = once(proc,"exit");
+  let browser;
+  let phase = "launch";
+  const step = name => {
+    phase = name;
+    if (process.env.DV_BENCH_TRACE) console.error(phase);
+  };
+  try {
+    let url;
+    for await (const row of createInterface({input:proc.stdout})) {
+      if (row.startsWith("http://127.0.0.1:")) { url = row; break; }
+    }
+    assert.ok(url, "Dashboard did not start");
+    browser = await chromium.launch({channel:"chrome",headless:true});
+    const checked = [];
+    for (const width of [1350,390]) {
+      const page = await browser.newPage({viewport:{width,height:890}});
+      const errors = [];
+      page.setDefaultTimeout(30000);
+      page.on("pageerror", () => errors.push("browser exception"));
+      page.on("response", r => {
+        if (r.status() >= 400) errors.push(r.status());
+        if (process.env.DV_BENCH_TRACE && r.request().method() === "POST") {
+          console.error(r.request().postDataJSON().action, r.status());
+        }
+      });
+      await page.route("**/*", r => new URL(r.request().url()).origin === new URL(url).origin
+        ? r.continue() : r.abort());
+      const fits = async () => assert.ok(await page.evaluate(() =>
+        document.body.scrollWidth <= innerWidth+1 && document.documentElement.scrollWidth <= innerWidth+1),
+        "Page overflows at " + width);
+      const go = async id => {
+        if (await page.locator("#sections").isVisible()) await page.selectOption("#sections", id);
+        else await page.locator("nav [data-page="+id+"]").first().click();
+      };
+      step(width + " home");
+      await page.goto(url);
+      await page.locator(".canvas").first().waitFor();
+      assert.equal(await page.inputValue("#project"),key);
+      await fits();
+      step(width + " health");
+      await go("health");
+      await page.locator('.tile[data-status="tests"]').first().waitFor();
+      await fits();
+      step(width + " files");
+      await go("files");
+      await page.fill('#files [name=query]',path.basename(file));
+      await page.locator('#files button[type=submit], #files button:not([type])').first().click();
+      const item = page.locator('.file-row[data-file="'+file+'"]');
+      step(width + " path filter");
+      await item.waitFor();
+      assert.equal(await item.getAttribute("data-digest"),digest);
+      await fits();
+      step(width + " file impact");
+      await item.click();
+      await page.locator(".file-review").getByRole("heading",{name:"Change impact",exact:true}).waitFor();
+      assert.equal(await page.locator(".file-review h2").textContent(),file);
+      step(width + " line citation");
+      await page.fill("#jump-line input",String(line));
+      await page.click("#jump-line button");
+      await page.waitForFunction(n => {
+        const mark = document.querySelector(".file-review pre mark");
+        return mark && Number.parseInt(mark.textContent,10)===n;
+      },line);
+      const marked = await page.locator(".file-review pre mark").first().textContent();
+      assert.equal(createHash("sha256").update(marked.replace(/^\s*\d+  /,"")).digest("hex"),expected);
+      await fits();
+      assert.deepEqual(errors,[]);
+      checked.push(width);
+      await page.close();
+    }
+    return checked;
+  } catch (error) {
+    throw new Error(phase + " · " + error.message.split("\n")[0]);
+  } finally {
+    proc.kill();
+    if (browser) await browser.close();
+    await exit;
+  }
+}
+
+check(JSON.parse(fs.readFileSync(0,"utf8"))).then(result => console.log(JSON.stringify(result)))
+  .catch(err => { console.error(err.message.split("\n")[0]); process.exitCode=1; });

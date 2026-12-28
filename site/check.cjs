@@ -631,6 +631,9 @@ async function checkDemo(page) {
     await example.getByText("2 current consumers", {exact:true}).waitFor();
     await example.getByText("Removed keys · order_id").waitFor();
     await example.getByText("Added keys · id").waitFor();
+    await example.getByText("Removed nested fields · parcel.zone").waitFor();
+    await example.getByText("Added nested fields · parcel.region").waitFor();
+    await example.getByText("Literal type · parcel.weight · number → string").waitFor();
     const publisher = example.locator(".notice details").filter({hasText:"orders/api.py:"});
     const subscriber = example.locator(".notice details").filter({hasText:"shipping/listener.py:"});
     await publisher.locator("summary").click();
@@ -638,7 +641,14 @@ async function checkDemo(page) {
     await example.getByText(/Possible read of order_id/).waitFor();
     await subscriber.locator("summary").click();
     await subscriber.locator("mark").filter({hasText:/event\["order_id"\]/}).waitFor();
-    if (process.env.DEMO_SHOTS) await example.locator(".notice").screenshot({path:`/tmp/depvoyage-payload-${width}.png`});
+    if (process.env.DEMO_SHOTS) {
+      const viewport = page.viewportSize();
+      if (width < 600) await page.setViewportSize({width, height:1500});
+      const notice = example.locator(".notice");
+      await notice.evaluate(node => node.scrollIntoView({block:"center"}));
+      await notice.screenshot({path:`/tmp/depvoyage-payload-${width}.png`});
+      await page.setViewportSize(viewport);
+    }
     assert.ok(await demo.locator("body").evaluate(b=>b.scrollWidth<=b.clientWidth+1), "payload review fits");
     await steps.getByText("Publisher removed").click();
     await example.getByText(/2 previous consumers/).waitFor();

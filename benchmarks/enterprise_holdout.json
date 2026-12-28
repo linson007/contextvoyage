@@ -1,0 +1,42 @@
+{
+  "killbill": {
+    "repo": "killbill/killbill",
+    "revision": "36c3921d0d81cdad34371925ce828382d4336764",
+    "files": {
+      "jaxrs/src/main/java/org/killbill/billing/jaxrs/resources/AccountResource.java": [
+        [219, "handles", "route:GET /1.0/kb/accounts/pagination"],
+        [250, "handles", "route:GET /1.0/kb/accounts/search/{searchKey:.*}"],
+        [368, "handles", "route:GET /1.0/kb/accounts"],
+        [400, "handles", "route:POST /1.0/kb/accounts"],
+        [222, "handles", null]
+      ],
+      "jaxrs/src/main/java/org/killbill/billing/jaxrs/resources/InvoiceResource.java": [
+        [318, "handles", "route:GET /1.0/kb/invoices/pagination"],
+        [353, "handles", "route:POST /1.0/kb/invoices"],
+        [384, "handles", "route:POST /1.0/kb/invoices/group"],
+        [443, "handles", "route:POST /1.0/kb/invoices/dryRun"],
+        [321, "handles", null]
+      ]
+    }
+  },
+  "pretix": {
+    "repo": "pretix/pretix",
+    "revision": "8dcb625506a15b14844488c6c48b9198f7b8dfb3",
+    "files": {
+      "src/pretix/base/services/orders.py": [
+        [279, "py_calls", "python:src/pretix/base/services/invoices.py.generate_invoice"],
+        [380, "py_calls", "python:src/pretix/base/services/invoices.py.generate_cancellation"],
+        [586, "py_calls", "python:src/pretix/base/secrets.py.assign_ticket_secret"],
+        [789, "py_calls", "python:src/pretix/base/services/locking.py.lock_objects"],
+        [281, "py_calls", null]
+      ],
+      "src/pretix/base/services/invoices.py": [
+        [484, "calls", "python:src/pretix/base/services/invoices.py.build_cancellation"],
+        [486, "calls", "python:src/pretix/base/services/invoices.py.invoice_pdf"],
+        [508, "calls", "python:src/pretix/base/services/invoices.py.build_invoice"],
+        [513, "calls", "python:src/pretix/base/services/invoices.py.generate_cancellation"],
+        [482, "calls", null]
+      ]
+    }
+  }
+}

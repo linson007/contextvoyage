@@ -1,5 +1,12 @@
 # Project updates
 
+## v1.1.26 · Check enterprise projects and nested contract changes · 28 December 2026
+
+- The [nine-project study](architecture/ACCURACY.md#enterprise-dashboard-study) reports first runs, a corrected label, development replays and two follow-up projects. It includes private desktop and mobile dashboard checks. The overview now looks up Python definitions more efficiently for frequently used symbols.
+- Spring route aliases survive refresh. The parser recognizes selected Gitea route groups and imported TypeScript GraphQL calls. It flags additional unresolved Angular requests.
+- [Event reviews](architecture/ACCURACY.md#cross-language-event-contracts) show nested field changes, literal type changes and possible subscriber reads. [Schema reviews](architecture/ACCURACY.md#schema-compatibility) add inline OpenAPI and Avro fields and Avro reader default warnings. Verify compatibility separately with the relevant tools.
+- Run a full `depvoyage refresh` before editing, rebuild base and head with matching settings, republish shared indexes and restart readers. Index format, permissions and optional dependencies are unchanged.
+
 ## v1.1.25 · Make consumer coverage visible in change reviews · 28 December 2026
 
 - [Local reviews and MCP](architecture/SMALL_TEAM.md#draft-a-team-review) show counts as lower bounds when traversal or paging omits possible consumers. Missing evidence can leave a count unavailable. Dashboard and Markdown counts identify their visible scope alongside the numbers.

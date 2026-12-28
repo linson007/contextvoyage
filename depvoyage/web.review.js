@@ -248,11 +248,18 @@ function consumerCounts(comparison) {
 function reviewDetails(changes, comparison, source=revisionCitation) {
   const details = [];
   for (const item of changes || []) {
+    if (item.schema_note) {
+      const types = item.before_type ? " · "+esc(item.before_type)+" → "+esc(item.after_type) : "";
+      details.push(`<div class="notice warn"><strong>Schema change · <code>${esc(item.field)}</code>${types}</strong>
+        ${source(item)}<p>${esc(item.schema_note)}</p></div>`);
+    }
     if (item.category !== "changed_event_payload") continue;
     const keys = (label, values) => values.length ? `<p>${label} · <code>${esc(values.join(", "))}</code></p>` : "";
     details.push(`<div class="notice warn"><strong>Event payload changed · ${esc(item.target)}</strong>
       ${source(item)}
       ${keys("Removed keys",item.removed_keys)}${keys("Added keys",item.added_keys)}
+      ${keys("Removed nested fields",item.removed_paths || [])}${keys("Added nested fields",item.added_paths || [])}
+      ${(item.changed_types || []).map(change=>`<p>Literal type · <code>${esc(change.path)}</code> · ${esc(change.before)} → ${esc(change.after)}</p>`).join("")}
       ${(item.consumer_reads || []).map(hit=>`<div>Possible read of <code>${esc(hit.key)}</code> ${source(hit)}</div>`).join("")}
       ${item.consumer_reads_truncated ? "<p>Additional reads omitted. Check the remaining handlers.</p>" : ""}
       <p>Payload compatibility unverified. Check each subscriber contract.</p></div>`);
@@ -295,7 +302,7 @@ const reviewExamples = {
   shipping: ["With Shipping","Shipping subscribes to the event. Warehouse is still outside the selection."],
   both: ["With Warehouse","Both subscribers are now in scope. Open their citations and verify the file reviewers."],
   removed: ["Publisher removed","Orders stopped publishing the event. Shipping and Warehouse still subscribe. Verify both migrations before rollout."],
-  payload: ["Payload key renamed","The topic still reaches both services. Verify that each subscriber can read the new key before rollout."],
+  payload: ["Payload key renamed","Both subscribers remain linked. Check the order ID, the new parcel field and the change in weight from a number to a string."],
   unreadable: ["Publisher parse error","Orders could not be parsed. The two previous subscribers are still worth contacting. Repair the publisher before deciding whether the event was removed."],
   degraded: ["Shipping parse error","The publisher is present. A syntax error hid the Shipping subscription. Repair the listener and reindex before relying on the count."],
 };

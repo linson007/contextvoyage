@@ -153,6 +153,12 @@ def review_scenarios(home, directory):
         publisher.write_text(before)
         listener.write_text(listener_source)
         if scenario == "payload":
+            publisher.write_text(
+                before.replace(
+                    '{"order_id": order_id}',
+                    '{"order_id": order_id, "parcel": {"zone": "west", "weight": 1}}',
+                )
+            )
             listener.write_text(listener_source.replace("json=event", 'json={"id": event["order_id"]}'))
         if scenario == "degraded":
             listener.write_text('@broker.subscriber("order.cancelled")\ndef cancel_shipment(\n')
@@ -164,8 +170,12 @@ def review_scenarios(home, directory):
             publisher.write_text("def broken(:\n")
             args["analysis_mode"] = "compare"
         if scenario == "payload":
-            publisher.write_text(before.replace('"order_id":', '"id":'))
-            args["analysis_mode"] = "compare"
+            publisher.write_text(
+                before.replace(
+                    '{"order_id": order_id}', '{"id": order_id, "parcel": {"region": "west", "weight": "1"}}'
+                )
+            )
+            workspace.run("refresh", key)
         if scenario == "removed":
             publisher.write_text(before.split("    await broker.publish")[0] + "    pass\n")
             args["analysis_mode"] = "compare"
@@ -208,13 +218,29 @@ def review_scenarios(home, directory):
             [change] = [c for c in report["changes"] if c["category"] == "changed_event_payload"]
             if change["removed_keys"] != ["order_id"] or change["added_keys"] != ["id"]:
                 raise ValueError("Unexpected Commerce payload")
+            if (
+                change["removed_paths"] != ["parcel.zone"]
+                or change["added_paths"] != ["parcel.region"]
+                or change["changed_types"] != [dict(path="parcel.weight", before="number", after="string")]
+            ):
+                raise ValueError("Unexpected nested Commerce fields")
             [read] = change["consumer_reads"]
             check(read)
             changes.append(
                 dict(
                     {
                         k: change[k]
-                        for k in ("category", "path", "line", "target", "removed_keys", "added_keys")
+                        for k in (
+                            "category",
+                            "path",
+                            "line",
+                            "target",
+                            "removed_keys",
+                            "added_keys",
+                            "removed_paths",
+                            "added_paths",
+                            "changed_types",
+                        )
                     },
                     consumer_reads=[{k: read[k] for k in ("path", "line", "key")}],
                 )

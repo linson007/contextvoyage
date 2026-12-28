@@ -304,12 +304,26 @@ def count_label(comparison):
 
 def payload_markdown(items, code):
     for item in items:
+        if item.get("schema_note"):
+            types = (
+                f" · {code(item['before_type'])} → {code(item['after_type'])}"
+                if "before_type" in item
+                else ""
+            )
+            yield f"- {code(item['field'])}{types} · {code(item['path'] + ':' + str(item['line']))} · {item['schema_note']}"
         if item["category"] != "changed_event_payload":
             continue
         yield f"Event payload changed · {code(item['target'])} · {code(item['path'] + ':' + str(item['line']))}"
-        for key, label in (("removed_keys", "Removed keys"), ("added_keys", "Added keys")):
-            if item[key]:
+        for key, label in (
+            ("removed_keys", "Removed keys"),
+            ("added_keys", "Added keys"),
+            ("removed_paths", "Removed nested fields"),
+            ("added_paths", "Added nested fields"),
+        ):
+            if item.get(key):
                 yield f"- {label} · " + ", ".join(code(k) for k in item[key])
+        for change in item.get("changed_types", []):
+            yield f"- Literal type · {code(change['path'])} · {change['before']} → {change['after']}"
         for hit in item.get("consumer_reads", []):
             location = hit["path"] + ":" + str(hit["line"])
             yield f"- Possible read of {code(hit['key'])} · {code(location)}"
@@ -411,6 +425,7 @@ def differences(db, path, before, after, base_digest, head_digest):
             relation=rel,
             target=dst,
             quality=evidence.quality(rel, dst),
+            **review.schema_details(before, after, category, src, dst),
         )
     # Include additions to removal-only contracts without changing the PR gate.
     for src, rel, dst in sorted(after.keys() - before.keys()):

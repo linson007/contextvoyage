@@ -85,13 +85,16 @@ def rows(db, sql, params=()):
     return [dict(zip(names, row)) for row in cursor]
 
 
-# Python import relationships are joined on demand in the graph engine.
+# Constrain both columns of binding_symbol before checking the package boundary.
+# Joining all uses of a common symbol to each other makes this quadratic.
 LINKS = """SELECT path,src,rel,dst,line FROM edges
     UNION ALL
     SELECT r.path,r.node,r.role,d.node,r.line FROM bindings r
     JOIN bindings d ON d.symbol=r.symbol
-    WHERE (d.role IN ('definition','alias_definition') OR (d.role='package_definition'
-                  AND substr(d.path,1,instr(d.path,'/')) != substr(r.path,1,instr(r.path,'/')))) AND r.role IN ('py_calls','py_receiver')"""
+    WHERE d.role IN ('definition','alias_definition','package_definition')
+      AND (d.role!='package_definition'
+           OR substr(d.path,1,instr(d.path,'/')) != substr(r.path,1,instr(r.path,'/')))
+      AND r.role IN ('py_calls','py_receiver')"""
 
 
 def summary(db, path, *, overview=True, trace_details=False):

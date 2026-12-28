@@ -1,0 +1,157 @@
+{
+  "fineract": {
+    "repo": "apache/fineract",
+    "revision": "e79106f3d3735911a464550939b50af161ef2b01",
+    "files": {
+      "fineract-provider/src/main/java/org/apache/fineract/organisation/office/api/OfficesApiResource.java": [
+        [90, "handles", "route:GET /v1/offices"],
+        [111, "handles", "route:GET /v1/offices/template"],
+        [128, "handles", "route:POST /v1/offices"],
+        [182, "handles", "route:PUT /v1/offices/{officeId}"],
+        [92, "handles", null]
+      ],
+      "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/api/LoansApiResource.java": [
+        [330, "handles", "route:GET /v1/loans/{loanId}/template"],
+        [474, "handles", "route:GET /v1/loans/{loanId}"],
+        [335, "handles", null]
+      ],
+      "fineract-avro-schemas/src/main/avro/loan/v1/LoanAccountDataV1.avsc": [
+        [8, "declares_type", "type:null|long"],
+        [16, "declares_type", "type:null|string"]
+      ]
+    }
+  },
+  "mall": {
+    "repo": "macrozheng/mall",
+    "revision": "dcaa93b3150352e5044708d7211b5bed0af4509f",
+    "files": {
+      "mall-portal/src/main/java/com/macro/mall/portal/controller/OmsPortalOrderController.java": [
+        [33, "handles", "route:POST /order/generateConfirmOrder"],
+        [41, "handles", "route:POST /order/generateOrder"],
+        [49, "handles", "route:POST /order/paySuccess"],
+        [65, "handles", "route:POST /order/cancelOrder"],
+        [40, "handles", null]
+      ],
+      "mall-portal/src/main/java/com/macro/mall/portal/controller/OmsCartItemController.java": [
+        [31, "handles", "route:POST /cart/add"],
+        [42, "handles", "route:GET /cart/list"],
+        [50, "handles", "route:GET /cart/list/promotion"],
+        [70, "handles", "route:GET /cart/getProduct/{productId}"],
+        [30, "handles", null]
+      ]
+    }
+  },
+  "shopizer": {
+    "repo": "shopizer-ecommerce/shopizer",
+    "revision": "6a4a0a65a3408ee8f62597b51d1b3aac24b77dee",
+    "files": {
+      "sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/shoppingCart/ShoppingCartApi.java": [
+        [76, "handles", "route:POST /api/v1/cart"],
+        [87, "handles", "route:PUT /api/v1/cart/{code}"],
+        [149, "handles", "route:POST /api/v1/cart/{code}/multi"],
+        [176, "handles", "route:GET /api/v1/cart/{code}"],
+        [75, "handles", null]
+      ],
+      "sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/product/ProductApi.java": [
+        [103, "handles", "route:POST /api/v1/private/product"],
+        [103, "handles", "route:POST /api/v1/auth/products"],
+        [305, "handles", null],
+        [102, "handles", null]
+      ]
+    }
+  },
+  "jhipster": {
+    "repo": "jhipster/jhipster-sample-app",
+    "revision": "cd6f935f6733d51b7051d1f50d418263ebc0dcd2",
+    "files": {
+      "src/main/java/io/github/jhipster/sample/web/rest/BankAccountResource.java": [
+        [66, "handles", "route:POST /api/bank-accounts"],
+        [88, "handles", "route:PUT /api/bank-accounts/{id}"],
+        [122, "handles", "route:PATCH /api/bank-accounts/{id}"],
+        [173, "handles", "route:GET /api/bank-accounts"],
+        [191, "handles", "route:GET /api/bank-accounts/{id}"],
+        [204, "handles", "route:DELETE /api/bank-accounts/{id}"],
+        [73, "handles", null]
+      ],
+      "src/main/java/io/github/jhipster/sample/web/rest/OperationResource.java": [
+        [71, "handles", "route:POST /api/operations"],
+        [215, "handles", "route:DELETE /api/operations/{id}"],
+        [78, "handles", null]
+      ],
+      "src/main/webapp/app/entities/bank-account/service/bank-account.service.ts": [
+        [36, "calls_post", "unresolved"],
+        [44, "calls_get", "unresolved"]
+      ]
+    }
+  },
+  "oscar": {
+    "repo": "django-oscar/django-oscar",
+    "revision": "b2231ba8e6a8c3161515ccf4ec9e59ffc0439da5",
+    "files": {
+      "src/oscar/core/loading.py": [
+        [40, "calls", "python:src/oscar/core/loading.py.get_classes"],
+        [49, "calls", "python:src/oscar/core/loading.py.get_class_loader"],
+        [107, "calls", "python:src/oscar/core/loading.py._import_module"],
+        [132, "calls", "python:src/oscar/core/loading.py._pluck_classes"],
+        [215, "calls", "python:src/oscar/core/loading.py.get_model"],
+        [78, "calls", null],
+        [99, "calls", null]
+      ],
+      "src/oscar/apps/catalogue/abstract_models.py": [
+        [242, "py_calls", "python:src/oscar/core/utils.py.slugify"],
+        [657, "py_calls", "python:src/oscar/core/utils.py.slugify"],
+        [863, "py_calls", "python:src/oscar/core/loading.py.get_model"]
+      ]
+    }
+  },
+  "vendure": {
+    "repo": "vendure-ecommerce/vendure",
+    "revision": "1d61dbc3ae1fcb9a399fbbd4a10e44007397b2ea",
+    "files": {
+      "packages/dashboard/src/app/routes/_authenticated/_orders/orders.graphql.ts": [
+        [12, "uses_operation", "graphql:Query.orders"],
+        [761, "uses_operation", "graphql:Mutation.refundOrder"],
+        [812, "uses_operation", "graphql:Mutation.cancelOrder"],
+        [14, "uses_operation", null]
+      ],
+      "packages/core/src/api/schema/admin-api/order.api.graphql": [
+        [2, "resolves_field", "graphql:Query.order"],
+        [25, "resolves_field", "graphql:Mutation.cancelOrder"],
+        [26, "resolves_field", "graphql:Mutation.refundOrder"]
+      ],
+      "packages/dev-server/load-testing/graphql/shop/add-to-order.graphql": [
+        [2, "uses_operation", "graphql:Mutation.addItemToOrder"],
+        [6, "uses_operation", null]
+      ],
+      "packages/dev-server/load-testing/graphql/shop/adjust-order-line.graphql": [
+        [2, "uses_operation", "graphql:Mutation.adjustOrderLine"]
+      ]
+    }
+  },
+  "gitea": {
+    "repo": "go-gitea/gitea",
+    "revision": "6261c24e14f64951a824318338d77a19022a060c",
+    "files": {
+      "routers/web/web.go": [
+        [539, "handles", "route:GET /sitemap.xml"],
+        [551, "handles", "route:POST /-/markup"],
+        [560, "handles", "route:GET /explore/repos"],
+        [574, "handles", "route:GET /issues"],
+        [575, "handles", "route:GET /pulls"],
+        [558, "handles", null]
+      ],
+      "go.mod": [
+        [8, "depends_on", "gomod:connectrpc.com/connect/v2"],
+        [12, "depends_on", "gomod:gitea.dev/actionslib"],
+        [22, "depends_on", "gomod:github.com/blevesearch/bleve/v2"],
+        [5, "depends_on", null]
+      ],
+      "modules/updatechecker/update_checker.go": [
+        [35, "calls_get", "unresolved"]
+      ],
+      "modules/lfs/http_client.go": [
+        [254, "calls_http", "unresolved"]
+      ]
+    }
+  }
+}

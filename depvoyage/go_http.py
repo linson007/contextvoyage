@@ -113,3 +113,81 @@ def resolve(db):
                 "INSERT INTO edges VALUES(?,?,?,?,?)",
                 (path, f"service-http:{verb} {package}{uri}", "go_http_handler", target, line),
             )
+
+
+def router_registrations(root, path):
+    """Follow an empty mount into a typed Go web.Router registration function."""
+    from depvoyage.languages import string
+
+    if not any(
+        string(field(item, "path")) in ("gitea.dev/modules/web", "code.gitea.io/gitea/modules/web")
+        and text(field(item, "name")) in ("", "web")
+        for item in nodes(root, "import_spec")
+    ):
+        return
+
+    def statements(fn):
+        body = field(fn, "body")
+        if body:
+            for group in body.named_children:
+                if group.type == "statement_list":
+                    yield from group.named_children
+
+    def calls(items):
+        for item in items:
+            if item.type != "expression_statement":
+                continue
+            call = item.named_children[0]
+            if call.type == "call_expression":
+                args = [c for c in field(call, "arguments").named_children if c.type != "comment"]
+                yield text(field(call, "function")), args, call.start_point.row + 1
+
+    def routes(fn, name, prefix):
+        for callee, args, line in calls(statements(fn)):
+            owner, _, method = callee.partition(".")
+            if owner != name or len(args) < 2:
+                continue
+            route = string(args[0])
+            if route is None or not re.fullmatch(r"/[\w./{}-]*", route):
+                continue
+            if (
+                method == "Group"
+                and args[1].type == "func_literal"
+                and not field(args[1], "parameters").named_children
+            ):
+                yield from routes(args[1], name, prefix + route.rstrip("/"))
+            elif method in ("Get", "Post", "Put", "Patch", "Delete"):
+                yield "route:" + method.upper() + " " + prefix + route, line
+
+    functions = {
+        text(field(fn, "name")): fn for fn in root.named_children if fn.type == "function_declaration"
+    }
+    for factory in functions.values():
+        if text(field(factory, "result")) != "*web.Router":
+            continue
+        items = list(statements(factory))
+        routers = {
+            text(field(s, "left"))
+            for s in items
+            if s.type == "short_var_declaration" and text(field(s, "right")) == "web.NewRouter()"
+        }
+        returned = {text(s).split()[-1] for s in items if s.type == "return_statement"} & routers
+        # Ignore helpers called on routers mounted under an unknown prefix.
+        mounted = {
+            text(args[1])
+            for callee, args, _ in calls(items)
+            if callee.endswith(".Mount")
+            and callee[:-6] in returned
+            and len(args) == 2
+            and string(args[0]) == ""
+        } & routers
+        for callee, args, _ in calls(items):
+            fn = functions.get(callee)
+            if not fn or not args or text(args[0]) not in mounted:
+                continue
+            params = field(fn, "parameters").named_children
+            if not params or text(field(params[0], "type")) != "*web.Router":
+                continue
+            receiver_name = text(field(params[0], "name"))
+            for target, line in routes(fn, receiver_name, ""):
+                yield "go:" + path + "." + callee, "handles", target, line

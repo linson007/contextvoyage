@@ -48,16 +48,25 @@ def facts(db, path):
             sites[dst].append((src, line))
         uses = Counter(site for group in sites.values() for site in group)
         shapes = defaultdict(list)
-        for src, symbol, line in db.execute(
-            "SELECT node,symbol,line FROM bindings WHERE path=? AND role='event_payload'", (path,)
+        for src, symbol, line, role in db.execute(
+            "SELECT node,symbol,line,role FROM bindings WHERE path=? AND role IN ('event_payload','event_schema')",
+            (path,),
         ):
-            shapes[src, line].append(symbol)
+            shapes[src, line, role].append(symbol)
         for topic, locations in sites.items():
             if len(locations) == 1 and topic.startswith("topic:"):
                 src, line = locations[0]
-                variants = shapes[src, line]
+                variants = shapes[src, line, "event_payload"]
                 if len(variants) == 1 and uses[src, line] == 1:
                     result[topic, "event_payload", variants[0]] = line
+                    schemas = shapes[src, line, "event_schema"]
+                    if len(schemas) == 1:
+                        result[topic, "event_schema", schemas[0]] = line
+    if path.endswith(".avsc"):
+        for node, value, line in db.execute(
+            "SELECT node,symbol,line FROM bindings WHERE path=? AND role='avro_default'", (path,)
+        ):
+            result[node, "avro_default", value] = line
     return result
 
 
@@ -69,12 +78,18 @@ def payload_changes(head, path, before, after, digest):
             if rel == "event_payload"
         }
 
+    def schemas(facts):
+        return {topic: json.loads(value) for topic, rel, value in facts if rel == "event_schema"}
+
     old, new = shapes(before), shapes(after)
+    previous, proposed = schemas(before), schemas(after)
     for topic in sorted(old.keys() & new.keys()):
         prior, base_line = old[topic]
         current, line = new[topic]
-        if current != prior:
-            reads, truncated = event_contracts.readers(head, topic, prior - current)
+        removed, added, types = event_contracts.changes(previous.get(topic, {}), proposed.get(topic, {}))
+        if current != prior or removed or added or types:
+            affected = (prior - current) | set(removed) | {c["path"] for c in types}
+            reads, truncated = event_contracts.readers(head, topic, affected)
             yield dict(
                 category="changed_event_payload",
                 consumer_reads=reads,
@@ -89,6 +104,9 @@ def payload_changes(head, path, before, after, digest):
                 target=topic,
                 removed_keys=sorted(prior - current),
                 added_keys=sorted(current - prior),
+                removed_paths=removed,
+                added_paths=added,
+                changed_types=types,
                 compatibility="unverified",
                 quality="Inferred",
             )
@@ -98,6 +116,51 @@ def uncertain_event(rel, target, other):
     return rel in ("publishes", "consumes") and (
         target.startswith("unresolved:") or any(r == rel and t.startswith("unresolved:") for _, r, t in other)
     )
+
+
+def schema_details(before, after, category, src, dst):
+    """Describe evidence at this field only. Keep registry and oasdiff verdicts separate."""
+    if category == "changed_type":
+        prior = [value for field, rel, value in before if field == src and rel == "declares_type"]
+        if len(prior) == 1:
+            return dict(
+                field=src,
+                before_type=prior[0].removeprefix("type:"),
+                after_type=dst.removeprefix("type:"),
+                compatibility="unverified",
+                schema_note="Test the changed field type with readers of both revisions.",
+            )
+    if category == "required_field":
+        return dict(
+            field=dst,
+            compatibility="unverified",
+            schema_note="Check senders that may omit this required property.",
+        )
+    if category in ("added_field", "removed_field") and src.startswith("avro:"):
+        added = category == "added_field"
+        reader = after if added else before
+        direction = "New readers of older records" if added else "Older readers of new records"
+        for default in ("present", "absent"):
+            if (dst, "avro_default", default) in reader:
+                note = (
+                    "can use a declared default. Verify it against the schema."
+                    if default == "present"
+                    else "may fail when this field is missing. The reader declares no default."
+                )
+                return dict(
+                    field=dst,
+                    compatibility="unverified",
+                    reader_default=default,
+                    schema_note=direction + " " + note,
+                )
+    if category == "removed_avro_default":
+        return dict(
+            field=dst,
+            compatibility="unverified",
+            reader_default="absent",
+            schema_note="Check older records that omit this field. New readers no longer have a default.",
+        )
+    return {}
 
 
 def candidates(before, after):
@@ -110,6 +173,8 @@ def candidates(before, after):
             if rel in ("handles", "consumes", "publishes") and any(r == rel and t == b for _, r, t in after):
                 continue
             yield REMOVED[rel], key, "base", before[key]
+        elif rel == "avro_default" and b == "present" and (_a, rel, "absent") in after:
+            yield "removed_avro_default", (_a, rel, _a), "head", after[_a, rel, "absent"]
         elif rel == "declares_type":
             for other in sorted(after.keys() - before.keys()):
                 if other[:2] == key[:2]:
@@ -214,6 +279,7 @@ def compare(base, head, report=None, checks=(), *, live=None, guards=False):
                     "source": src,
                     "relation": rel,
                     "target": dst,
+                    **schema_details(before, after, category, src, dst),
                 }
             )
     routes = (

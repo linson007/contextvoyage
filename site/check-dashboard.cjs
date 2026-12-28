@@ -858,6 +858,9 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     // Real Git change, saved baseline and offline Markdown must name both former subscribers.
     const store = path.join(home, "commerce-review");
     execFileSync(python, ["-m", "depvoyage", "sample", store], {cwd:root});
+    const ordersApi = path.join(store,"orders/api.py");
+    fs.writeFileSync(ordersApi,fs.readFileSync(ordersApi,"utf8").replace('{"order_id": order_id}', '{"order_id": order_id, "parcel": {"zone": "west", "weight": 1}}'));
+    execFileSync("git",["-C",path.join(store,"orders"),"-c","user.name=Example","-c","user.email=demo@example.org","-c","commit.gpgsign=false","commit","-qm","Include parcel details","--","api.py"]);
     await route("repos");
     await page.fill("#add input", store);
     await click("#add button");
@@ -898,7 +901,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.locator('#review-git-files input[value="orders/api.py"]').check();
     await page.selectOption("#review-mode","compare");
     const removedPublisher = fs.readFileSync(publisher,"utf8");
-    fs.writeFileSync(publisher, originalPublisher.replace('"order_id":','"id":'));
+    fs.writeFileSync(publisher, originalPublisher.replace('"order_id":','"id":').replace('"zone":','"region":').replace('"weight": 1','"weight": "1"'));
     const listener = path.join(store,"shipping/listener.py");
     const originalListener = fs.readFileSync(listener,"utf8");
     fs.writeFileSync(listener, originalListener.replace("json=event",'json={"id": event["order_id"]}'));
@@ -907,6 +910,9 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await buildDraft();
     await page.locator("#team-review-output").getByText("Removed keys · order_id").waitFor();
     await page.locator("#team-review-output").getByText("Added keys · id").waitFor();
+    await page.locator("#team-review-output").getByText("Removed nested fields · parcel.zone").waitFor();
+    await page.locator("#team-review-output").getByText("Literal type · parcel.weight · number → string").waitFor();
+    assert.match(await page.inputValue("#markdown"), /parcel.region/);
     assert.match(await page.inputValue("#markdown"), /Payload compatibility unverified/);
     assert.match(await page.innerText("#team-review-output"), /Possible read of order_id/);
     assert.match(await page.inputValue("#markdown"), /shipping\/listener.py:3/);

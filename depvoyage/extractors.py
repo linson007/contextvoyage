@@ -133,8 +133,7 @@ class Extract(ast.NodeVisitor):
         )
         if not isinstance(arg, ast.Dict) or len(arg.keys) > 64:
             return
-        keys = [key.value if isinstance(key, ast.Constant) else None for key in arg.keys]
-        event_contracts.shape(self.ports, self.scope, node.lineno, keys)
+        event_contracts.shape(self.ports, self.scope, node.lineno, event_contracts.structure(arg))
 
     def subscription_topics(self, args, subscription_line=None):
         # A decorator identifies the handler by its starting line, even for
@@ -1011,30 +1010,34 @@ def go_module(path, source):
     return dependencies(path, source)
 
 
-def avro_lines(source):
-    """Locate only direct fields of the outer record in validated JSON."""
+def avro_document(source):
+    """Associate field names with their JSON object, including repeated nested names."""
+    objects = []
+
+    def capture(pairs):
+        obj = unique(pairs)
+        objects.append(obj)
+        return obj
+
+    document = json.loads(source, object_pairs_hook=capture)
+    # JSON object hooks fire in closing-brace order. Ignore braces and names
+    # inside strings, including defaults, which must never enter the graph.
+    closed = iter(objects)
     stack = []
-    key = None
-    lines = {}
+    locations = {}
     line = 1
-    for match in re.finditer(r'"(?:\\.|[^"\\])*"|[{}\[\]\n:,]', source):
+    for match in re.finditer(r'"(?:\\.|[^"\\])*"(?P<key>[ \t\r]*:)?|[{}\n]', source):
         token = match[0]
         if token == "\n":
             line += 1
-        elif token in "[{":
-            stack.append("fields" if stack == ["{"] and key == "fields" and token == "[" else token)
-            key = None
-        elif token in "]}":
-            stack.pop()
-            key = None
-        elif token == ",":
-            key = None
-        elif token.startswith('"'):
-            if key is None:
-                key = json.loads(token)
-            elif key == "name" and stack == ["{", "fields", "{"]:
-                lines[json.loads(token)] = line
-    return lines
+        elif token == "{":
+            stack.append(None)
+        elif token == "}":
+            obj = next(closed)
+            locations[id(obj)] = stack.pop() or line
+        elif match["key"] and json.loads(token[: -len(match["key"])]) == "name":
+            stack[-1] = line
+    return document, locations
 
 
 def avro_type(spec, depth=0):
@@ -1057,27 +1060,58 @@ def avro_type(spec, depth=0):
     return None
 
 
-def avro_schema(path, source):
-    """Index the schema identity and digest for offline compatibility checks."""
-    document = json.loads(source)
-    if isinstance(document, dict) and document.get("type") == "record":
-        name = document.get("name")
-        namespace = document.get("namespace", "")
-        if isinstance(name, str) and isinstance(namespace, str):
-            full = name if "." in name or not namespace else namespace + "." + name
-            if re.fullmatch(r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*", full):
-                yield "file:" + path, "declares_avro", "avro:" + full, 1
-                fields = document.get("fields", [])
-                if not isinstance(fields, list):
-                    raise ValueError("Expected an Avro field list")
-                locations = avro_lines(source)
-                for item in fields:
-                    if isinstance(item, dict) and isinstance(item.get("name"), str) and "type" in item:
-                        label = item["name"]
-                        line = locations.get(label, 1)
-                        yield "avro:" + full, "declares_field", f"field:{path}#{full}.{label}", line
-                        if typ := avro_type(item["type"]):
-                            yield f"field:{path}#{full}.{label}", "declares_type", "type:" + typ, line
+def avro_schema(path, source, ports=None):
+    """Walk inline records, including nullable and collection members."""
+    document, locations = avro_document(source)
+    if not isinstance(document, dict) or document.get("type") != "record":
+        return
+    name = document.get("name")
+    namespace = document.get("namespace", "")
+    if not isinstance(name, str) or not isinstance(namespace, str):
+        return
+    full = name if "." in name or not namespace else namespace + "." + name
+    if not re.fullmatch(r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*", full):
+        return
+    yield "file:" + path, "declares_avro", "avro:" + full, 1
+
+    def visit(spec, prefix, depth):
+        if depth >= 12:
+            return
+        if isinstance(spec, list):
+            branches = [s for s in spec if s != "null"]
+            if len(branches) == 1:
+                yield from visit(branches[0], prefix, depth + 1)
+            return
+        if not isinstance(spec, dict):
+            return
+        kind = spec.get("type")
+        if kind in ("array", "map"):
+            key, marker = ("items", "[]") if kind == "array" else ("values", "{}")
+            yield from visit(spec.get(key), prefix + marker, depth + 1)
+        if kind != "record":
+            return
+        fields = spec.get("fields", [])
+        if not isinstance(fields, list):
+            raise ValueError("Expected an Avro field list")
+        seen = set()
+        for item in fields:
+            if not isinstance(item, dict) or "type" not in item:
+                continue
+            label = item.get("name")
+            if not isinstance(label, str) or not re.fullmatch(r"[a-zA-Z_]\w*", label) or label in seen:
+                raise ValueError("Invalid or duplicate Avro field name")
+            seen.add(label)
+            child = prefix + "." + label
+            line = locations[id(item)]
+            identifier = f"field:{path}#{child}"
+            yield "avro:" + full, "declares_field", identifier, line
+            if ports is not None:
+                ports.append(("present" if "default" in item else "absent", "avro_default", identifier, line))
+            if typ := avro_type(item["type"]):
+                yield identifier, "declares_type", "type:" + typ, line
+            yield from visit(item["type"], child, depth + 1)
+
+    yield from visit(document, full, 0)
 
 
 REGISTRY = {
@@ -1194,7 +1228,7 @@ def extract(path, source, regions=None, ports=None, flows=None, *, profile=None,
         module(path, source, ports)
     if fn is compiled:
         return list(fn(path, source, regions, flows, ports, route_hints))
-    if fn in (javascript, kotlin):
+    if fn in (javascript, kotlin, avro_schema):
         return list(fn(path, source, ports))
     if fn in (services.declarations, services.codeowners, services.backstage, schemas.helm):
         return fn(path, source, ports if ports is not None else [])

@@ -7,16 +7,126 @@ import re
 KEY = re.compile(r"[A-Za-z_][A-Za-z_0-9]{0,63}")
 
 
-def shape(ports, scope, line, keys):
-    if ports is None or keys is None or len(keys) > 64:
-        return
-    if all(isinstance(k, str) and KEY.fullmatch(k) for k in keys) and len(keys) == len(set(keys)):
-        ports.append((json.dumps(sorted(keys)), "event_payload", scope, line))
+MAX_DEPTH = 4
+MAX_FIELDS = 64
+
+
+def valid(key):
+    return isinstance(key, str) and KEY.fullmatch(key)
+
+
+def properties(node):
+    """Return only direct, unique literal fields. Never evaluate expressions."""
+    from depvoyage.languages import field, string, text
+
+    if isinstance(node, ast.Dict):
+        keys = [k.value if isinstance(k, ast.Constant) else None for k in node.keys]
+        values = node.values
+    elif isinstance(node, ast.AST):
+        return None
+    elif node.type == "method_invocation":
+        if text(field(node, "object")) not in ("Map", "java.util.Map") or text(field(node, "name")) != "of":
+            return None
+        pairs = arguments(field(node, "arguments"))
+        if len(pairs) % 2 or len(pairs) > 20:
+            return None
+        keys = [string(k) for k in pairs[::2]]
+        values = pairs[1::2]
+    else:
+        props = fields(node)
+        if props is None:
+            return None
+        keys, values = list(props), props.values()
+    if len(keys) > MAX_FIELDS or not all(map(valid, keys)) or len(set(keys)) != len(keys):
+        return None
+    return dict(zip(keys, values))
+
+
+def literal_type(value):
+    if isinstance(value, ast.Constant):
+        return {str: "string", bool: "boolean", int: "number", float: "number", type(None): "null"}.get(
+            type(value.value)
+        )
+    if isinstance(value, ast.AST):
+        return "array" if isinstance(value, ast.List) else None
+    if value.type in ("string", "string_literal"):
+        return "string"
+    if value.type in ("true", "false"):
+        return "boolean"
+    if value.type in ("number", "decimal_integer_literal", "decimal_floating_point_literal"):
+        return "number"
+    if value.type in ("null", "null_literal"):
+        return "null"
+    if value.type == "array":
+        return "array"
+    return None
+
+
+def structure(node):
+    """A bounded dotted path map. Unknown values cannot prove a nested field disappeared."""
+    result = {}
+    pending = [("", node, 0)]
+    while pending:
+        prefix, value, depth = pending.pop()
+        props = properties(value) if depth < MAX_DEPTH else None
+        if props is None and not prefix:
+            return None
+        if prefix:
+            result[prefix] = "object" if props is not None else literal_type(value)
+        if props:
+            if len(pending) + len(result) + len(props) > MAX_FIELDS:
+                return None
+            for key, child in props.items():
+                pending.append(((prefix + "." if prefix else "") + key, child, depth + 1))
+    return result
+
+
+def shape(ports, scope, line, schema):
+    if ports is not None and schema is not None:
+        keys = sorted(k for k in schema if "." not in k)
+        ports.append((json.dumps(keys), "event_payload", scope, line))
+        ports.append((json.dumps(schema, sort_keys=True), "event_schema", scope, line))
+
+
+def changes(old, new):
+    def nested(left, right):
+        return sorted(
+            key
+            for key in left.keys() - right.keys()
+            if "." in key and right.get(key.rsplit(".", 1)[0]) == "object"
+        )
+
+    changed = [
+        {"path": key, "before": old[key], "after": new[key]}
+        for key in sorted(old.keys() & new.keys())
+        if old[key] and new[key] and old[key] != new[key]
+    ]
+    return nested(old, new), nested(new, old), changed
 
 
 def read(ports, scope, subscription, key, line):
-    if isinstance(key, str) and KEY.fullmatch(key):
-        ports.append((json.dumps([subscription, key]), "event_read", scope, line))
+    ports.append((json.dumps([subscription, key]), "event_read", scope, line))
+
+
+def python_access(node, name):
+    parts = []
+    while len(parts) < MAX_DEPTH:
+        if isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Load):
+            arg, node = node.slice, node.value
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "get"
+            and node.args
+        ):
+            arg, node = node.args[0], node.func.value
+        else:
+            return None
+        if not isinstance(arg, ast.Constant) or not valid(arg.value):
+            return None
+        parts.append(arg.value)
+        if isinstance(node, ast.Name) and node.id == name:
+            return ".".join(reversed(parts))
 
 
 def python_reads(ports, scope, subscription, handler, unreachable):
@@ -47,24 +157,8 @@ def python_reads(ports, scope, subscription, handler, unreachable):
             continue
         if isinstance(node, ast.Name) and node.id == name and not isinstance(node.ctx, ast.Load):
             return
-        if (
-            isinstance(node, ast.Subscript)
-            and isinstance(node.ctx, ast.Load)
-            and isinstance(node.value, ast.Name)
-            and node.value.id == name
-            and isinstance(node.slice, ast.Constant)
-        ):
-            found.append((node.slice.value, node.lineno))
-        if (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
-            and node.func.attr == "get"
-            and isinstance(node.func.value, ast.Name)
-            and node.func.value.id == name
-            and node.args
-            and isinstance(node.args[0], ast.Constant)
-        ):
-            found.append((node.args[0].value, node.lineno))
+        if key := python_access(node, name):
+            found.append((key, node.lineno))
         pending.extend(ast.iter_child_nodes(node))
     for key, line in found:
         read(ports, scope, subscription, key, line)
@@ -102,43 +196,60 @@ def arguments(node):
 
 def publication(ports, scope, line, node):
     """Compare only static Java maps and homogeneous KafkaJS JSON batches."""
-    from depvoyage.languages import field, string, text
+    from depvoyage.languages import field, text
 
     args = arguments(field(node, "arguments"))
     if node.type == "method_invocation":
         if not 2 <= len(args) <= 5:
             return
-        payload = args[-1]
-        if (
-            payload.type == "method_invocation"
-            and text(field(payload, "object")) in ("Map", "java.util.Map")
-            and text(field(payload, "name")) == "of"
-        ):
-            pairs = arguments(field(payload, "arguments"))
-            if len(pairs) % 2 == 0 and len(pairs) <= 20:
-                shape(ports, scope, line, [string(k) for k in pairs[::2]])
+        shape(ports, scope, line, structure(args[-1]))
         return
     if len(args) != 1:
         return
     messages = (fields(args[0]) or {}).get("messages")
     if not messages or messages.type != "array" or messages.named_child_count > 64:
         return
-    keys = None
+    schema = None
     for message in arguments(messages):
         value = (fields(message) or {}).get("value")
         if not value or value.type != "call_expression" or text(field(value, "function")) != "JSON.stringify":
             return
         params = arguments(field(value, "arguments"))
-        payload = fields(params[0]) if len(params) == 1 else None
-        if payload is None or (keys is not None and payload.keys() != keys):
+        payload = structure(params[0]) if len(params) == 1 else None
+        if payload is None or (schema is not None and payload != schema):
             return
-        keys = payload.keys()
-    shape(ports, scope, line, keys)
+        schema = payload
+    shape(ports, scope, line, schema)
+
+
+def access(node, name, java):
+    from depvoyage.languages import field, string, text
+
+    parts = []
+    while node and len(parts) < MAX_DEPTH:
+        if java and node.type == "method_invocation" and text(field(node, "name")) in ("get", "getOrDefault"):
+            args = arguments(field(node, "arguments"))
+            key = string(args[0]) if args else None
+        elif not java and node.type in ("member_expression", "subscript_expression"):
+            parent = node.parent
+            if parent.type == "assignment_expression" and field(parent, "left") == node:
+                return None
+            if parent.type == "call_expression" and field(parent, "function") == node:
+                return None
+            key = text(field(node, "property")) or string(field(node, "index"))
+        else:
+            return None
+        if not valid(key):
+            return None
+        parts.append(key)
+        node = field(node, "object")
+        if node and node.type == "identifier" and text(node) == name:
+            return ".".join(reversed(parts))
 
 
 def handler_reads(ports, scope, subscription, handler, *, java):
     """Recognize direct key reads, never infer a required field from a DTO or a variable name."""
-    from depvoyage.languages import field, string, text
+    from depvoyage.languages import field, text
 
     params = arguments(field(handler, "parameters"))
     body = field(handler, "body")
@@ -173,20 +284,8 @@ def handler_reads(ports, scope, subscription, handler, *, java):
             return
         if n.type == "variable_declarator" and text(field(n, "name")) == name:
             return
-        if text(field(n, "object")) == name:
-            key = None
-            if java and n.type == "method_invocation" and text(field(n, "name")) in ("get", "getOrDefault"):
-                args = arguments(field(n, "arguments"))
-                key = string(args[0]) if args else None
-            elif not java and n.type in ("member_expression", "subscript_expression"):
-                parent = n.parent
-                if parent.type == "assignment_expression" and field(parent, "left") == n:
-                    continue
-                if parent.type == "call_expression" and field(parent, "function") == n:
-                    continue
-                key = text(field(n, "property")) or string(field(n, "index"))
-            if key:
-                found.append((key, n.start_point.row + 1))
+        if key := access(n, name, java):
+            found.append((key, n.start_point.row + 1))
         pending.extend(n.named_children)
     for key, line in found:
         read(ports, scope, subscription, key, line)

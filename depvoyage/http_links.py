@@ -36,24 +36,39 @@ def resolve(db):
         groups[verb, route].append((path, owner, line))
 
     db.execute("DELETE FROM edges WHERE rel='http_client'")
+    expected = defaultdict(set)
     for (verb, route), rows in groups.items():
         for path, owner, line in rows:
             # Preserve the historical node for unambiguous routes and manifest joins.
             target = f"route:{verb} {route}" if len(rows) == 1 else f"scoped-route:{verb} {path} {route}"
             if path.endswith(".java") and (setting := local.get(spring_links.module_of(path))):
                 spring_links.record_mount(db, path, target, setting, "route_context")
-            old = db.execute(
-                "SELECT dst FROM edges WHERE path=? AND src=? AND rel='handles' AND line=? AND (dst LIKE ? OR dst LIKE ?)",
-                (path, owner, line, f"route:{verb} %", f"scoped-route:{verb} %"),
-            ).fetchone()
-            if not old or old[0] == target:
-                continue
+            expected[path, owner, line].add(target)
+
+    # A single Spring annotation may register several paths or verbs. Reconcile
+    # the whole source site so qualifying one alias never replaces a sibling.
+    for (path, owner, line), targets in expected.items():
+        old = {
+            row[0]
+            for row in db.execute(
+                """SELECT dst FROM edges WHERE path=? AND src=? AND rel='handles' AND line=?
+               AND (dst LIKE 'route:%' OR dst LIKE 'scoped-route:%')""",
+                (path, owner, line),
+            )
+        }
+        if not old:
+            continue
+        for previous in old - targets:
             db.execute(
                 "DELETE FROM edges WHERE path=? AND src=? AND rel='handles' AND line=? AND dst=?",
-                (path, owner, line, old[0]),
+                (path, owner, line, previous),
             )
-            db.execute("DELETE FROM words WHERE path=? AND node=?", (path, old[0]))
-            db.execute("DELETE FROM concepts WHERE path=? AND node=?", (path, old[0]))
+            if not db.execute(
+                "SELECT 1 FROM edges WHERE path=? AND dst=? LIMIT 1", (path, previous)
+            ).fetchone():
+                db.execute("DELETE FROM words WHERE path=? AND node=?", (path, previous))
+                db.execute("DELETE FROM concepts WHERE path=? AND node=?", (path, previous))
+        for target in sorted(targets - old):
             store_edge(db, path, owner, "handles", target, line)
 
     link_clients(db, groups, local)

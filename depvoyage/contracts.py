@@ -35,6 +35,42 @@ def openapi(path, source):
         if value.startswith(prefix) and value[len(prefix) :] in schemas:
             yield owner, kind, f"schema:{path}#{value[len(prefix) :]}", ref.start_mark.line + 1
 
+    budget = 20000
+
+    def members(schema, prefix, definition, depth=0):
+        nonlocal budget
+        if depth >= 10:
+            return
+        fields = mapping(definition)
+        if "$ref" in fields:
+            return
+        if scalar(fields.get("type")) == "array":
+            yield from members(schema, prefix + "[]", fields.get("items"), depth + 1)
+            return
+        properties = fields.get("properties")
+        if not isinstance(properties, yaml.MappingNode):
+            return
+        required = fields.get("required")
+        names = {scalar(n): n for n in required.value} if isinstance(required, yaml.SequenceNode) else {}
+        for key, prop in properties.value:
+            name = scalar(key)
+            if not name:
+                continue
+            budget -= 1
+            if budget < 0:
+                raise ValueError("OpenAPI field expansion limit exceeded")
+            # Keep a literal dotted property distinct from a nested path.
+            component = name.replace("\\", "\\\\").replace(".", "\\.").replace("[", "\\[")
+            child = prefix + "." + component
+            identifier = "field:" + child
+            yield schema, "declares_field", identifier, key.start_mark.line + 1
+            if name in names:
+                yield schema, "requires_field", identifier, names[name].start_mark.line + 1
+            value = mapping(prop).get("type")
+            if scalar(value):
+                yield identifier, "declares_type", "type:" + scalar(value), value.start_mark.line + 1
+            yield from members(schema, child, prop, depth + 1)
+
     for title, definition in schemas.items():
         schema = f"schema:{path}#{title}"
         parts = [definition]
@@ -43,23 +79,7 @@ def openapi(path, source):
             parts.extend(mixins.value)
         for part in parts:
             yield from reference(schema, "includes_schema", part)
-            fields = mapping(part)
-            properties = fields.get("properties")
-            if not isinstance(properties, yaml.MappingNode):
-                continue
-            required = fields.get("required")
-            names = {scalar(n): n for n in required.value} if isinstance(required, yaml.SequenceNode) else {}
-            for key, prop in properties.value:
-                name = scalar(key)
-                if not name:
-                    continue
-                identifier = f"field:{path}#{title}.{name}"
-                yield schema, "declares_field", identifier, key.start_mark.line + 1
-                if name in names:
-                    yield schema, "requires_field", identifier, names[name].start_mark.line + 1
-                value = mapping(prop).get("type")
-                if scalar(value):
-                    yield identifier, "declares_type", "type:" + scalar(value), value.start_mark.line + 1
+            yield from members(schema, f"{path}#{title}", part)
 
     for route, path_item in mapping(root.get("paths")).items():
         if not route.startswith("/"):

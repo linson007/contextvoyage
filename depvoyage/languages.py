@@ -186,7 +186,7 @@ def kafka_js(node, evaluate, path, scope, ports, receivers):
         ):
             # Nest can interpret key/value/headers as a transport envelope.
             if "value" not in payload and "key" not in payload:
-                event_contracts.shape(ports, scope, line, payload.keys())
+                event_contracts.shape(ports, scope, line, event_contracts.structure(args[1]))
         yield scope, "publishes", target or f"unresolved:{scope}:{line}", line
         return
     publishing = method == "send" and (receiver == "producer" or kind == "Producer")
@@ -567,6 +567,21 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
     if ports is not None:
         constants(path, resolver.exported(path), ports)
     web = Web(path, language, tree.root_node, evaluate, ports)
+    if language == "go" and "modules/web" in source and "web.NewRouter" in source:
+        from depvoyage.go_http import router_registrations
+
+        yield from router_registrations(tree.root_node, path)
+
+    angular = graphql_client = False
+    if language in ("typescript", "tsx") and ("graphql" in source or "@angular/common/http" in source):
+        for stmt in tree.root_node.named_children:
+            if stmt.type != "import_statement":
+                continue
+            module = string(field(stmt, "source")) or ""
+            if module == "@angular/common/http" and re.search(r"\bHttpClient\b", text(stmt)):
+                angular = True
+            if "graphql" in module and re.search(r"[{,]\s*graphql\s*[,}]", text(stmt)):
+                graphql_client = True
     receivers = {}
     if language in ("typescript", "tsx") and any(
         word in source for word in ("ClientKafka", "kafkajs", "kafka.interface")
@@ -712,7 +727,24 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
                     yield from graphql(path, document, scope, body.start_point.row + 1)
                 result = None
             else:
+                if graphql_client and body and text(field(node, "function")) == "graphql":
+                    from depvoyage.schemas import graphql
+
+                    args = event_contracts.arguments(body)
+                    if (
+                        args
+                        and args[0].type == "template_string"
+                        and not any(
+                            child.type in ("template_substitution", "escape_sequence")
+                            for child in args[0].named_children
+                        )
+                    ):
+                        yield from graphql(path, text(args[0])[1:-1], scope, args[0].start_point.row + 1)
                 result = call(node, publishers, clients, evaluate, web.bases)
+                if angular and result is None and body and body.named_child_count:
+                    owner, _, verb = text(field(node, "function")).rpartition(".")
+                    if owner == "this.http" and verb in VERBS:
+                        result = "calls_" + verb, "url", None
             if result:
                 rel, kind, value = result
                 if rel == "publishes" and language == "java" and ports is not None:
@@ -762,7 +794,7 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
         for child in node.named_children:
             yield from visit(child, scope, base, resource)
 
-    return visit(tree.root_node, language + ":" + path)
+    yield from visit(tree.root_node, language + ":" + path)
 
 
 def kotlin(path, source, ports=None):
