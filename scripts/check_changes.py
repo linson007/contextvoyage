@@ -16,7 +16,7 @@ def check(paths, reason=""):
         for path in paths
     )
     guides = any(
-        path in {"README.md", "GATEWAY.md", "SECURITY.md", "setup.md", "CHANGELOG.md", "CONTRIBUTING.md"}
+        path in {"README.md", "GUIDE.md", "GATEWAY.md", "SECURITY.md", "setup.md", "CHANGELOG.md", "CONTRIBUTING.md"}
         or (path.startswith("architecture/") and path.endswith(".md"))
         for path in paths
     )

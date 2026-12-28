@@ -4,7 +4,7 @@ Run a private CLI review from a trusted local VS Code workspace. This developmen
 
 ## Run a review in VS Code
 
-1. [Install DepVoyage](../../README.md#install-it-yourself). Run `depvoyage init --client none` at the project root and verify the result with `depvoyage doctor`. Use the exact indexed folder in VS Code. The commands work without an MCP client.
+1. [Install DepVoyage](../../GUIDE.md#install-it-yourself). Run `depvoyage init --client none` at the project root and verify the result with `depvoyage doctor`. Use the exact indexed folder in VS Code. The commands work without an MCP client.
 2. From the DepVoyage source checkout, open the indexed folder in the extension development host.
 
    ```sh

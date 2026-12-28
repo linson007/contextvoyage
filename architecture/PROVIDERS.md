@@ -106,7 +106,7 @@ For example, the [Commons CSV POM](https://github.com/apache/commons-csv/blob/e1
 
 ### Choose the evidence you need
 
-Start with the [README comparison](../README.md#depvoyage-vs-repowise-vs-graphify). These modes select inputs for DepVoyage queries. Each uses the native file inventory for path matching and access checks.
+Start with the [provider comparison](../GUIDE.md#depvoyage-vs-repowise-vs-graphify). These modes select inputs for DepVoyage queries. Each uses the native file inventory for path matching and access checks.
 
 | Mode | Input to traversal | Example use |
 | --- | --- | --- |
@@ -204,7 +204,7 @@ The preview shows up to 20 declaration and 20 requirement citations, up to 100 s
 
 ## Agent interface
 
-Use [stdio or the gateway](../README.md#connect-a-coding-agent). The default mode is native. In addition to the tools below, `locate_code`, `references`, `reconcile` and `investigate_change` accept a provider mode.
+Use [stdio or the gateway](../GUIDE.md#connect-a-coding-agent). The default mode is native. In addition to the tools below, `locate_code`, `references`, `reconcile` and `investigate_change` accept a provider mode.
 
 | Tool | Use |
 | --- | --- |
@@ -235,7 +235,7 @@ The [Python façade](../depvoyage/providers/__init__.py) exposes search, depende
 
 Start with the [fictional policy](../examples/partial.depvoyage.jsonl). Store reviewed declarations under a permitted path. The planner accepts an exact ticket alias, a capability name or a direct request such as “Allow partial order cancellation”. Other lexical matches are leads. Use `--capability` to select the intended visible capability for a paraphrase. The same optional field works in `plan_business_change`, `check_policy`, `review_change` and Git review. Enter the exact identifier in the **Capability** field on the private dashboard. The public sample offers fixed choices.
 
-Try this from the [Commerce sample](../README.md#review-two-repositories) after adding Warehouse and Partners.
+Try this from the [Commerce sample](../GUIDE.md#review-two-repositories) after adding Warehouse and Partners.
 
 ```sh
 depvoyage check_policy --workspace "$PWD" "Can a paid order be partially cancelled?" \

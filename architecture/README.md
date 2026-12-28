@@ -1,17 +1,17 @@
 # How DepVoyage works
 
-To run commands locally, [install DepVoyage](../README.md#install-it-yourself) and [choose what to index](../README.md#choose-what-to-index). You can also explore the [Commerce demos](https://linson007.github.io/depvoyage/dashboard.html) in your browser.
+To run commands locally, [install DepVoyage](../GUIDE.md#install-it-yourself) and [choose what to index](../GUIDE.md#choose-what-to-index). You can also explore the [Commerce demos](https://linson007.github.io/depvoyage/dashboard.html) in your browser.
 
 Already using Graphify or Repowise and still piecing together changes or failures across services? [Reuse either export or both](PROVIDERS.md) to follow a planned change from an API to a partner rule. For a production issue, [work backward from a failed request](PROVIDERS.md#trace-a-failure-back-to-the-order-api) to find upstream callers worth checking.
 
 | If you want to… | Start here |
 | --- | --- |
-| Choose between DepVoyage, Repowise, Graphify and text search | [Product comparison](../README.md#depvoyage-vs-repowise-vs-graphify) |
+| Choose between DepVoyage, Repowise, Graphify and text search | [Product comparison](../GUIDE.md#depvoyage-vs-repowise-vs-graphify) |
 | Verify one checkout and add its callers | [Small-team setup](SMALL_TEAM.md) |
 | Onboard several teams and index their repositories | [Organization setup](ORGANIZATION.md) |
 | Trace teams affected by a change across repositories | [Dependency map](ORGANIZATION.md#trace-dependencies) |
-| Review a file and choose tests | [Commerce demo](../README.md#review-files-before-changing-them) or [agent walkthrough](CONTEXT.md#review-changed-files-with-an-agent) |
-| Compare working files, staged changes or indexed contracts | [Choose a review workflow](../README.md#choose-a-review-workflow) · [VS Code extension](../editors/vscode/README.md) |
+| Review a file and choose tests | [Commerce demo](../GUIDE.md#review-files-before-changing-them) or [agent walkthrough](CONTEXT.md#review-changed-files-with-an-agent) |
+| Compare working files, staged changes or indexed contracts | [Choose a review workflow](../GUIDE.md#choose-a-review-workflow) · [VS Code extension](../editors/vscode/README.md) |
 | Revisit earlier results | [Compare saved reviews](SMALL_TEAM.md#compare-saved-reviews) |
 | Set pull request checks in CI | [PR gates](ENTERPRISE.md#choose-pr-gate-checks) · [Count-only reports](ENTERPRISE.md#count-only-ci-reports) |
 | Compare dashboard, CLI and MCP workflows | [Historical usability review and Repowise comparison](USER_WORKFLOWS.md) |
@@ -28,9 +28,9 @@ Already using Graphify or Repowise and still piecing together changes or failure
 | Connect an identity provider | [Federated access](IDENTITY.md) |
 | Reproduce a public cross-repository result | [PetClinic benchmark](EVALUATION.md) |
 | See progress and remaining work | [Engineering roadmap](ROADMAP.md) |
-| Install or upgrade | [Install DepVoyage](../README.md#install-it-yourself) · [Upgrade instructions](../README.md#upgrade-depvoyage) |
-| Use the local dashboard | [Dashboard guide](../README.md#open-the-local-dashboard) |
-| Connect an agent | [MCP setup](../README.md#connect-a-coding-agent) |
+| Install or upgrade | [Install DepVoyage](../GUIDE.md#install-it-yourself) · [Upgrade instructions](../GUIDE.md#upgrade-depvoyage) |
+| Use the local dashboard | [Dashboard guide](../GUIDE.md#open-the-local-dashboard) |
+| Connect an agent | [MCP setup](../GUIDE.md#connect-a-coding-agent) |
 | Share an index across accounts | [Gateway guide](../GATEWAY.md) |
 
 ## More guides
@@ -63,7 +63,7 @@ flowchart LR
 
 This example uses [fictional integrations](../demo). A line in the diagram means a relationship can be investigated. It does not guarantee every request takes that path.
 
-Run these commands from the project root after [installing the optional language parsers](../README.md#follow-a-change-across-four-languages).
+Run these commands from the project root after [installing the optional language parsers](../GUIDE.md#follow-a-change-across-four-languages).
 
 ```sh
 .venv/bin/python -m depvoyage --db demo.sqlite index demo

@@ -4,7 +4,7 @@
 
 This review covers a developer working in one checkout and a team of five to ten sharing a few repositories. The DepVoyage evidence comes from the local working tree, including unreleased changes. The comparison uses the [Repowise local dashboard guide](https://github.com/repowise-dev/repowise/blob/main/docs/start/DASHBOARD.md) and [agent documentation](https://github.com/repowise-dev/repowise#readme). Repowise was not installed or timed. Hosted-only functionality is outside this comparison.
 
-**Decision.** Start a guided usability pilot for file impact and ownership. Dashboard breadth alone cannot establish which tool makes review easier. DepVoyage has a concrete workflow worth evaluating where a business requirement crosses service boundaries and partner constraints. The [five-repository exercise](../README.md#what-the-five-repository-demo-measured) scores imported evidence within DepVoyage. It cannot establish a winner between products.
+**Decision.** Start a guided usability pilot for file impact and ownership. Dashboard breadth alone cannot establish which tool makes review easier. DepVoyage has a concrete workflow worth evaluating where a business requirement crosses service boundaries and partner constraints. The [five-repository exercise](../GUIDE.md#what-the-five-repository-demo-measured) scores imported evidence within DepVoyage. It cannot establish a winner between products.
 
 ## Walkthrough by user
 
@@ -35,7 +35,7 @@ This review covers a developer working in one checkout and a team of five to ten
 2. In the commerce demo, find `cancel_order` in Symbols. Follow the caller to `orders/tests/test_cancel.py`. Return to the declaration and check the suggestion in file review.
 3. Open Architecture. Select Shipping and follow the event back to Orders. Copy the onboarding guide and verify a contract against a file and line.
 4. In a local checkout, compare a branch that removes a route with its base. Check the base-side evidence, reviewer list and missing checks. Verify that the active workspace stays unchanged.
-5. Repeat with the CLI and a local compact MCP session. Compare the visible declarations and cited links. The dashboard can copy a whole guide while MCP returns pages. Use full mode for specialist tools. See [review commands](../README.md#review-a-repository-or-a-small-workspace) and [compact stdio regression](../tests/test_team_workflow.py#L143).
+5. Repeat with the CLI and a local compact MCP session. Compare the visible declarations and cited links. The dashboard can copy a whole guide while MCP returns pages. Use full mode for specialist tools. See [review commands](../GUIDE.md#review-a-repository-or-a-small-workspace) and [compact stdio regression](../tests/test_team_workflow.py#L143).
 
 ## Before observing users
 

@@ -2,7 +2,7 @@
 
 Start with the native SQLite index. All examples work without Graphify or Repowise unless they explicitly select an export. Use separate private databases for independent source roots and deployment environments. Format 35 requires reindexing and rebuilding old replicas.
 
-For a visual starting point, open [API & events](../README.md#browse-apis-and-events) in the private dashboard. Repository filters scope the source evidence, so filtering a topic to one checkout can hide publishers or consumers elsewhere. Use the full workspace and verify the indexed broker and environment when tracing a topic across services.
+For a visual starting point, open [API & events](../GUIDE.md#browse-apis-and-events) in the private dashboard. Repository filters scope the source evidence, so filtering a topic to one checkout can hide publishers or consumers elsewhere. Use the full workspace and verify the indexed broker and environment when tracing a topic across services.
 
 ## Coverage by workflow
 
@@ -88,22 +88,22 @@ Use exact visible graph identifiers. The full registry inspects old and new topi
 
 ### Compact MCP workflow
 
-After [installing DepVoyage](../README.md#install-it-yourself), run `depvoyage workspaces list` and verify the root. Start a local MCP client with `depvoyage serve --workspace shop --compact` as its server command, replacing `shop` with your workspace. For a new client, try `depvoyage connect --workspace shop --compact --print`. Use **Integrations → Copy compact configuration** for a ready-made entry. Omit `--compact` for specialist tools such as `python_impact` and `find_path`. The compact option changes which tools the client can call. It leaves folder access unchanged.
+After [installing DepVoyage](../GUIDE.md#install-it-yourself), run `depvoyage workspaces list` and verify the root. Start a local MCP client with `depvoyage serve --workspace shop --compact` as its server command, replacing `shop` with your workspace. For a new client, try `depvoyage connect --workspace shop --compact --print`. Use **Integrations → Copy compact configuration** for a ready-made entry. Omit `--compact` for specialist tools such as `python_impact` and `find_path`. The compact option changes which tools the client can call. It leaves folder access unchanged.
 
 | Step | MCP tool and example arguments | What to verify |
 | --- | --- | --- |
 | Check the snapshot | `index_status` with `{}` | Check refresh time, parse errors and visible revisions before interpreting results. |
 | Start from a question | `locate_code` with `{"task":"auto","query":"who consumes topic:orders.created"}` | Inspect the returned path, line, provider, digest and uncertainty. |
 | Find the files | `list_files` with `{"folder":"orders","query":"pricing"}` | Use returned paths relative to the workspace. Check ownership and `source_available`. |
-| Identify tests | `list_files` with `{"status":"tests"}` | Check `test_reason` and any `test_methods`. Use `{"status":"test_support"}` to inspect [Java fixtures and other possible tests](../README.md#find-tests-in-a-spring-java-project). |
+| Identify tests | `list_files` with `{"status":"tests"}` | Check `test_reason` and any `test_methods`. Use `{"status":"test_support"}` to inspect [Java fixtures and other possible tests](../GUIDE.md#find-tests-in-a-spring-java-project). |
 | Follow a declaration | `list_symbols` with `{"path":"orders/src/pricing.py"}` | Pass a candidate node to `expand_node` and verify the caller. |
 | Review the change | `impact_summary` with `{"paths":["orders/api.py","orders/src/pricing.py"],"group_by":"team"}` | Separate `changed_owners` from downstream `groups`. Inspect `own_service_evidence` and suggested `tests`. |
 | Verify a citation | `file_at` with the returned `path`, its `digest` as `revision_id`, and the cited `line` | If the digest changed, repeat the lookup. Source must have been retained. |
 | Explain the wider system | `workspace_report` with `{"section":"guide"}` | Check the guide against the indexed services and follow pagination for larger workspaces. |
 
-Use exactly one starting input for `impact_summary`. For a file set, pass up to 100 paths in one array or [repeat the CLI flag](../README.md#review-files-before-changing-them). Duplicates count once. Inspect `unknown_paths` and `search_incomplete` even when results are present. Missing and inaccessible paths look alike. Follow `next_offset` for more groups. A complete traversal covers only visible indexed links. Check `analysis.evidence`, `warnings`, `compiler_gaps`, `enabled_compilers`, `indexed_at` and `working_tree` separately. Even a parse error under `elsewhere` can hide a consumer. No compiler diagnostics can also mean no compiler was enabled. An MCP read never compares source on disk. Check unresolved calls and run the relevant tests before merging.
+Use exactly one starting input for `impact_summary`. For a file set, pass up to 100 paths in one array or [repeat the CLI flag](../GUIDE.md#review-files-before-changing-them). Duplicates count once. Inspect `unknown_paths` and `search_incomplete` even when results are present. Missing and inaccessible paths look alike. Follow `next_offset` for more groups. A complete traversal covers only visible indexed links. Check `analysis.evidence`, `warnings`, `compiler_gaps`, `enabled_compilers`, `indexed_at` and `working_tree` separately. Even a parse error under `elsewhere` can hide a consumer. No compiler diagnostics can also mean no compiler was enabled. An MCP read never compares source on disk. Check unresolved calls and run the relevant tests before merging.
 
-For deleted files, check [previous callers](SMALL_TEAM.md#draft-a-team-review) in a managed workspace. To verify the full revisions, use [Compare branches](../README.md#review-a-repository-or-a-small-workspace) or the pinned snapshots below. The current graph alone can omit a removed handler.
+For deleted files, check [previous callers](SMALL_TEAM.md#draft-a-team-review) in a managed workspace. To verify the full revisions, use [Compare branches](../GUIDE.md#review-a-repository-or-a-small-workspace) or the pinned snapshots below. The current graph alone can omit a removed handler.
 
 ## Choose the right revision
 
@@ -180,7 +180,7 @@ depvoyage --db "$db" search_code 'refund retry logic' --strategy auto
 - For text queries, method ranking considers the file rank, a matching CamelCase class name, matched terms in method names or retained code, and enclosing declarations. It discounts common equality and formatting methods unless named. It examines up to 200 named functions and 64 retained chunks of up to 4,096 characters per file. Larger files can yield only the enclosing function. Check `truncated` and `matched_terms` before widening a query.
 - `search_code` still defaults to BM25. Its `auto` strategy tries a literal for a single token and uses hybrid reranking for prose when visible embeddings exist. It can fall back to lexical ranking if the local model runtime is unavailable. Inspect the returned `strategy` and any `fallback`. Explicit semantic strategies still require a working model. Checksum and vector errors are surfaced.
 
-For interactive text, multiline and expression matching with directory and file masks, use [Code search in the private dashboard](../README.md#find-text-in-indexed-files). Its Find in Files view reports matching lines from retained source with digest-bound citations. The CLI and MCP tools below return ranked or strategy-specific pointers.
+For interactive text, multiline and expression matching with directory and file masks, use [Code search in the private dashboard](../GUIDE.md#find-text-in-indexed-files). Its Find in Files view reports matching lines from retained source with digest-bound citations. The CLI and MCP tools below return ranked or strategy-specific pointers.
 
 1. Check `index_status` for visible revisions, errors, unresolved calls and the source search setting. Search the working tree with grep for the latest edits.
 2. Use `locate_code` for a question containing `GET /orders/{id}` or `topic:orders`. Route search normalizes placeholder names and looks across hosts. It returns one pointer per file, with citations per provider. Set `--kind implementations` for handlers, `--kind consumers` for clients or subscribers, or `--kind publishers` for senders. Filters disable the text fallback. An exact route miss stays empty. Check host and revision before following matches. Other queries use one-hop graph lookup with a lexical fallback in source-enabled native modes. Use `find_symbol` for a known name or `search_code` for text. Use `references` on an exact graph ID, optionally with `kind` set to `callers`, `implementations` or `consumers`. A topic, URL, schema or handler may be a better starting node than the route string. One hop is the default for this tool.

@@ -6,7 +6,7 @@ Use [Teams](SMALL_TEAM.md) for one local team working across many checkouts. Use
 
 ## Interactive Enterprise setup
 
-On a trusted operator machine, [install or upgrade the CLI](../README.md#install-it-yourself) to v1.1.15 or later. Run `depvoyage init` to open the private setup page in your browser. If you have local Git checkouts, supply their trusted parent folder.
+On a trusted operator machine, [install or upgrade the CLI](../GUIDE.md#install-it-yourself) to v1.1.15 or later. Run `depvoyage init` to open the private setup page in your browser. If you have local Git checkouts, supply their trusted parent folder.
 
 ```sh
 depvoyage init ~/shop
@@ -20,7 +20,7 @@ depvoyage init ~/shop
 4. Choose **View repositories** for a team. Its ID is preselected as the primary team for new entries. Use **Discover repositories**, check the projects and choose **Import selected repositories** for local Git. For signed CI, register each repository by name. Configure publication separately.
 5. Use **Edit repository** to change the primary team or add contributors. Use **Remove from team** to drop that assignment. To remove a registration for everyone, review the [deletion effects](#remove-ownership-or-delete-a-registration) first.
 6. Check **Indexing** for progress. With local discovery enabled, the worker checks for jobs every five seconds and reads committed revisions. Keep the link private. Press **Ctrl+C** in the terminal to stop the dashboard and worker. Rerun the same command with the original trusted folder and re-enable indexing to resume.
-7. Once the revisions are indexed, open [**Repository health**](../README.md#repository-health-and-git-activity). Expand **By service** to see counts of code files, missing owners, test files and parse errors across the organization index. Filter the review queue by service to inspect individual files.
+7. Once the revisions are indexed, open [**Repository health**](../GUIDE.md#repository-health-and-git-activity). Expand **By service** to see counts of code files, missing owners, test files and parse errors across the organization index. Filter the review queue by service to inspect individual files.
 
 Open **Manage → Workspaces** to see the current organization’s registered and published repositories, their teams and their index status. **Manage repositories** opens the repository inventory. The **Workspace** picker switches between the organization graph and any saved local workspaces.
 
@@ -82,7 +82,7 @@ depvoyage init --enterprise --yes \
 | Enterprise on one trusted machine | Committed default branches from reviewed Git sources | [Try the Commerce pilot](#try-the-commerce-pilot) |
 | Enterprise with an existing hub | Signed facts from CI or an approved publishing worker | [Connect a shared graph](#connect-a-shared-graph) |
 
-Install the [core CLI](../README.md#install-it-yourself) at v1.1.9 or later and Git on Linux or macOS. Install the [language extras](../README.md#install-it-yourself) on builders for the languages you use. The optional hub extra covers publication, identity, HTTP and PostgreSQL. Run the private dashboard only on a trusted operator machine. Keep the private link, databases and working directories out of source control.
+Install the [core CLI](../GUIDE.md#install-it-yourself) at v1.1.9 or later and Git on Linux or macOS. Install the [language extras](../GUIDE.md#install-it-yourself) on builders for the languages you use. The optional hub extra covers publication, identity, HTTP and PostgreSQL. Run the private dashboard only on a trusted operator machine. Keep the private link, databases and working directories out of source control.
 
 ## One team and many repositories
 

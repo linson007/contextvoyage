@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.36 · Shorter README · 28 December 2026
+
+- The [full user guide](GUIDE.md) now holds the detailed workflows and MCP input table. Published guide URLs are unchanged.
+
 ## v1.1.35 · Preserve Gradle links on minimal Python installations · 28 December 2026
 
 - [Gradle planning](architecture/COMPILER.md#plan-java-dependencies) reports an unavailable TOML parser and keeps literal dependencies. Use Python 3.11+ or install `tomli` on earlier Python versions for version catalog aliases. No new required package or index migration.
@@ -62,7 +66,7 @@ This release includes the changes measured in [build 1.1.27](https://github.com/
 
 - [Local reviews and MCP](architecture/SMALL_TEAM.md#draft-a-team-review) show counts as lower bounds when traversal or paging omits possible consumers. Missing evidence can leave a count unavailable. Dashboard and Markdown counts identify their visible scope alongside the numbers.
 - [PR coverage checks](architecture/ENTERPRISE.md#choose-pr-gate-checks) hold on known gaps across the visible graph, including unreached stale repositories and unresolved subscribers to an affected topic. Inspect an advisory run before upgrading a required job and upgrade both the PR client and gateway for remote checks.
-- The [first local review](README.md#review-two-repositories) starts with Teams and a known event consumer. The [agent setup prompt](setup.md) selects the focused profile for new entries.
+- The [first local review](GUIDE.md#review-two-repositories) starts with Teams and a known event consumer. The [agent setup prompt](setup.md) selects the focused profile for new entries.
 
 ## v1.1.24 · Trace removed event keys to consumer code · 28 December 2026
 
@@ -88,13 +92,13 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v1.1.19 · Team scope in the dashboard · 28 December 2026
 
-- [Filter dashboard catalogs by team](README.md#check-package-usage), including package declarations and version ranges. The Enterprise selector carries across catalogs. [Teams workspaces](architecture/SMALL_TEAM.md#work-across-repositories) automatically select the workspace team and accept an optional display name. Restart the dashboard after upgrading.
+- [Filter dashboard catalogs by team](GUIDE.md#check-package-usage), including package declarations and version ranges. The Enterprise selector carries across catalogs. [Teams workspaces](architecture/SMALL_TEAM.md#work-across-repositories) automatically select the workspace team and accept an optional display name. Restart the dashboard after upgrading.
 
 ## v1.1.18 · Fix Enterprise dashboard views · 28 December 2026
 
-- [Repository Health](README.md#repository-health-and-git-activity) opens when the selected graph contains more than 5,000 indexed files. The review queue, Technical debt and Git activity show totals and per-service counts from the same snapshot as their file lists. Restart the dashboard after upgrading. Existing indexes and Enterprise assignments need no changes.
-- [Workspaces](README.md#manage-repositories-and-delete-a-workspace) shows the current Enterprise organization and its repositories, including jobs waiting to index. The workspace picker uses the organization name, and **Manage repositories** opens the inventory.
-- [Enterprise Review](README.md#team-and-enterprise-change-reviews) keeps the release plan when you choose another file from its evidence or a plan upload fails. **Symbols** links to available evidence on shared graphs without published declarations. **Compare branches** explains how to open a local Git workspace.
+- [Repository Health](GUIDE.md#repository-health-and-git-activity) opens when the selected graph contains more than 5,000 indexed files. The review queue, Technical debt and Git activity show totals and per-service counts from the same snapshot as their file lists. Restart the dashboard after upgrading. Existing indexes and Enterprise assignments need no changes.
+- [Workspaces](GUIDE.md#manage-repositories-and-delete-a-workspace) shows the current Enterprise organization and its repositories, including jobs waiting to index. The workspace picker uses the organization name, and **Manage repositories** opens the inventory.
+- [Enterprise Review](GUIDE.md#team-and-enterprise-change-reviews) keeps the release plan when you choose another file from its evidence or a plan upload fails. **Symbols** links to available evidence on shared graphs without published declarations. **Compare branches** explains how to open a local Git workspace.
 
 ## v1.1.17 · Align repository selection checkboxes · 28 December 2026
 
@@ -102,18 +106,18 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v1.1.16 · Load the full setup page on macOS · 28 December 2026
 
-- Fixed an intermittent startup problem when Chrome requested several scripts together. Both [browser setup](README.md#install-it-yourself) and the [private dashboard](README.md#open-the-local-dashboard) now accept the initial burst of connections.
+- Fixed an intermittent startup problem when Chrome requested several scripts together. Both [browser setup](GUIDE.md#install-it-yourself) and the [private dashboard](GUIDE.md#open-the-local-dashboard) now accept the initial burst of connections.
 - Restart `depvoyage init` or `depvoyage web` after upgrading. Saved workspaces and organizations need no changes. Dependencies, permissions, the gateway and MCP are unchanged.
 
 ## v1.1.15 · Set up Teams and Enterprise in the browser · 28 December 2026
 
-- Run [`depvoyage init`](README.md#install-it-yourself) to choose a local workspace or an organization in the browser. Interactive setup falls back to the terminal over SSH or if the browser fails to launch. Use `--terminal` for the text menu. Unattended Teams setup is unchanged.
+- Run [`depvoyage init`](GUIDE.md#install-it-yourself) to choose a local workspace or an organization in the browser. Interactive setup falls back to the terminal over SSH or if the browser fails to launch. Use `--terminal` for the text menu. Unattended Teams setup is unchanged.
 - [Manage teams and their repositories](architecture/ORGANIZATION.md#interactive-enterprise-setup) in the private dashboard. Opt in to local Git indexing, remove one team’s ownership or confirm a registration deletion for all teams. The shared portal and public demo cannot delete registrations.
 - Restart the dashboard after upgrading. No new dependencies, index migration, MCP changes or gateway permissions are required.
 
 ## v1.1.14 · Choose Teams or Enterprise during setup · 28 December 2026
 
-- Run `depvoyage init` in a terminal or choose `--teams` or `--enterprise` directly. Unattended local commands keep the [Teams workflow](README.md#choose-a-deployment).
+- Run `depvoyage init` in a terminal or choose `--teams` or `--enterprise` directly. Unattended local commands keep the [Teams workflow](GUIDE.md#choose-a-deployment).
 - [Manage teams and repositories](architecture/ORGANIZATION.md#interactive-enterprise-setup) from the terminal. Link shared projects, edit ownership and distinguish removing one team from deleting the registration for everyone. Git files and existing publications remain.
 - [Back up the directory and upgrade its writers](architecture/ORGANIZATION.md#upgrade-and-recover) before deleting registrations. The first deletion records retired source identities. No new dependencies, index migration, MCP changes or gateway permissions are required.
 
@@ -126,7 +130,7 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v1.1.12 · Review previous consumers and check coverage · 28 December 2026
 
-- Start a [two-repository review](README.md#review-two-repositories) with `depvoyage sample commerce`. The private dashboard puts **Manage workspaces** in the header and lists the current workspace first. On macOS, a closed SQLite shared-memory file no longer blocks deletion or initial worker indexing. Active readers, linked files and stale confirmations still prevent deletion.
+- Start a [two-repository review](GUIDE.md#review-two-repositories) with `depvoyage sample commerce`. The private dashboard puts **Manage workspaces** in the header and lists the current workspace first. On macOS, a closed SQLite shared-memory file no longer blocks deletion or initial worker indexing. Active readers, linked files and stale confirmations still prevent deletion.
 - Compare [previous and current consumers](architecture/SMALL_TEAM.md#draft-a-team-review), including former owners, tests and configuration-only Spring route changes. Git, saved reviews, MCP, PR summaries and the read-only Commerce walkthrough distinguish unavailable evidence from zero matches. Passing the selected evidence checks leaves contract review to the reviewer.
 - Follow [TypeScript, OpenAPI and Java citations](architecture/COMPILER.md) from Connections and dependency maps. Client matching respects literal route fragments, supported parameter types, verbs and service identity. Ordinary JavaScript prose no longer triggers the Express parser. See the [pinned evaluation](architecture/EVALUATION.md#recorded-local-run) and [map measurements](architecture/READINESS.md#measure-dependency-maps).
 - Check local scope and parser coverage, including [per-revision organization health](architecture/ORGANIZATION.md). Use the saved MCP profile when repeating setup. Select the business capability explicitly in policy checks when the requirement is ambiguous. See the [study protocol](architecture/READINESS.md#freeze-and-check-the-three-team-study) for independent validation.
@@ -134,9 +138,9 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v1.1.11 · Manage workspaces and compare connected teams · 28 December 2026
 
-- [Add and remove repositories or delete a private workspace](README.md#manage-repositories-and-delete-a-workspace) from the dashboard. Review the affected index and host aliases before committing a change. Git files remain in place.
+- [Add and remove repositories or delete a private workspace](GUIDE.md#manage-repositories-and-delete-a-workspace) from the dashboard. Review the affected index and host aliases before committing a change. Git files remain in place.
 - Preserve recursive exclusions when editing a saved selection. Restart the dashboard after upgrading. A rule already lost in an older version needs [explicit recovery](architecture/SMALL_TEAM.md#recover-a-discarded-exclusion). The existing index format and MCP inputs are unchanged.
-- [Expand team and service pairs](README.md#compare-team-connections) to see both directions, API calls, Kafka topics and other indexed contracts with source citations. Team filters now follow the selected direction even when a contributor is on both sides. The read-only Commerce demo includes Shipping’s HTTP request and event subscription.
+- [Expand team and service pairs](GUIDE.md#compare-team-connections) to see both directions, API calls, Kafka topics and other indexed contracts with source citations. Team filters now follow the selected direction even when a contributor is on both sides. The read-only Commerce demo includes Shipping’s HTTP request and event subscription.
 
 ## v1.1.10 · Directory save feedback · 28 December 2026
 
@@ -150,7 +154,7 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v1.1.8 · Service connections and client coverage · 27 December 2026
 
-- Use [Connections](README.md#explore-services-and-packages) to compare direct callers and providers for up to two services or teams, with source citations in the local dashboard and Commerce demo.
+- Use [Connections](GUIDE.md#explore-services-and-packages) to compare direct callers and providers for up to two services or teams, with source citations in the local dashboard and Commerce demo.
 - Link [inline TypeScript routes and Spring URI builders](architecture/ENTERPRISE.md#check-inferred-links), retain the root registry with folder selections and parse Go declarations without a final newline. Impact summaries show [visible client target names without an indexed service](architecture/ENTERPRISE.md#ask-who-is-affected).
 - Run a full `depvoyage refresh` with your saved options, or rerun the original standalone index command. Upgrade shared publishers and query hosts, rebuild snapshots and republish. The SQLite format remains 35 and existing MCP inputs still work.
 
@@ -176,7 +180,7 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v1.1.4 · Review guides and searchable MCP arguments · 26 December 2026
 
-- [Choose a review workflow](README.md#choose-a-review-workflow), [compare saved drafts](architecture/SMALL_TEAM.md#compare-saved-reviews) or [review in VS Code](editors/vscode/README.md). The site now includes the editor guide and [agent setup prompt](setup.md).
+- [Choose a review workflow](GUIDE.md#choose-a-review-workflow), [compare saved drafts](architecture/SMALL_TEAM.md#compare-saved-reviews) or [review in VS Code](editors/vscode/README.md). The site now includes the editor guide and [agent setup prompt](setup.md).
 - Search the [MCP reference](https://linson007.github.io/depvoyage/tools.html) by argument name and check array item limits. Find CLI flags in shell examples. Documentation checks now compare README input names with the registry.
 - Clarified [PR gate selection and publication](architecture/ENTERPRISE.md#choose-pr-gate-checks) and [gateway source access](GATEWAY.md#limit-tools-and-check-service-health). No runtime, dependency or index changes.
 
@@ -211,7 +215,7 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v1.0.0 · Stable local change reviews · 26 December 2026
 
-- [Review Git edits](README.md#run-a-first-review) before refreshing, then verify owners, caller evidence, tests and gaps with the CLI or MCP. The Git report also shows base citations within changed services. Shared deployments remain a controlled pilot.
+- [Review Git edits](GUIDE.md#run-a-first-review) before refreshing, then verify owners, caller evidence, tests and gaps with the CLI or MCP. The Git report also shows base citations within changed services. Shared deployments remain a controlled pilot.
 - Established a [1.x compatibility baseline](architecture/READINESS.md#compatibility-in-1x) for local review commands and MCP inputs. Wheel checks compare compact MCP and CLI reviews after removing the example checkout.
 - Added [upgrade and rollback steps](architecture/READINESS.md#upgrade-and-rollback) and a [private label scorer](architecture/READINESS.md#score-independently-labeled-reviews). No new core dependency or index format change.
 
@@ -263,14 +267,14 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v0.10.17 · Verify dashboard evidence before sharing · 26 December 2026
 
-- [Team review](architecture/SMALL_TEAM.md) flags selected files that changed after indexing and can rebuild the draft. [Branch comparison](README.md#compare-branches-and-review-suggested-tests) respects single-checkout boundaries and opens source at each commit.
-- Follow incident and policy citations, filter unresolved API destinations, inspect replica sync age and collect search hits for review. [Code search](README.md) adds team filters, paged keywords and optional browser history.
+- [Team review](architecture/SMALL_TEAM.md) flags selected files that changed after indexing and can rebuild the draft. [Branch comparison](GUIDE.md#compare-branches-and-review-suggested-tests) respects single-checkout boundaries and opens source at each commit.
+- Follow incident and policy citations, filter unresolved API destinations, inspect replica sync age and collect search hits for review. [Code search](GUIDE.md) adds team filters, paged keywords and optional browser history.
 - Preview local workspace scope and [provider imports](architecture/PROVIDERS.md#how-the-plan-is-built) before confirming. Keep export JSON to restore removed links. Restart the dashboard after upgrading. Existing indexes and Helm settings work without migration.
 
 ## v0.10.16 · Review changes across dashboard views · 26 December 2026
 
 - Check coverage, ownership and compiler gaps, filter files and symbols, follow component evidence and [collect files for review](architecture/SMALL_TEAM.md#draft-a-team-review). Try the updated [read-only Commerce demo](https://linson007.github.io/depvoyage/dashboard.html).
-- [Explore dependencies](README.md#explore-services-and-packages) with paged graph results, version comparisons and local JSON exports. Restart the dashboard after upgrading. Existing indexes work without migration.
+- [Explore dependencies](GUIDE.md#explore-services-and-packages) with paged graph results, version comparisons and local JSON exports. Restart the dashboard after upgrading. Existing indexes work without migration.
 
 ## v0.10.15 · Select local Git changes for Team review · 26 December 2026
 
@@ -278,7 +282,7 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v0.10.14 · Clearer dashboard impact analysis · 26 December 2026
 
-- [Check changed files](README.md#review-files-before-changing-them) or [analyze a business proposal](README.md#open-the-local-dashboard) from a single starting-point selector. Proposal results show partner policy decisions with citations. File results highlight paths the index could not check and identify downstream teams and suggested tests. Try both workflows in Commerce. Restart the dashboard after upgrading to use them with your existing index.
+- [Check changed files](GUIDE.md#review-files-before-changing-them) or [analyze a business proposal](GUIDE.md#open-the-local-dashboard) from a single starting-point selector. Proposal results show partner policy decisions with citations. File results highlight paths the index could not check and identify downstream teams and suggested tests. Try both workflows in Commerce. Restart the dashboard after upgrading to use them with your existing index.
 
 ## v0.10.13 · Clearer Team review drafts · 26 December 2026
 
@@ -286,7 +290,7 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v0.10.12 · Documentation and packaging corrections · 26 December 2026
 
-- Clarify [Enterprise setup](architecture/ENTERPRISE.md), [dashboard code search](README.md#find-text-in-indexed-files) and [optional outbound requests](SECURITY.md#optional-outbound-operations). The dashboard shortcut now uses the same **Code search** label as navigation. Restart the dashboard after upgrading to see the label.
+- Clarify [Enterprise setup](architecture/ENTERPRISE.md), [dashboard code search](GUIDE.md#find-text-in-indexed-files) and [optional outbound requests](SECURITY.md#optional-outbound-operations). The dashboard shortcut now uses the same **Code search** label as navigation. Restart the dashboard after upgrading to see the label.
 - Include source manifest and dependency changes in the [documentation review check](CONTRIBUTING.md#before-each-commit). Remove a stale source distribution entry and summarize Go receiver coverage in the [engineering appendix](architecture/REGRESSIONS.md#go-receiver-regression-cases).
 
 ## v0.10.11 · Clearer incident investigations · 25 December 2026
@@ -295,12 +299,12 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v0.10.10 · Dashboard API and event catalog · 25 December 2026
 
-- [Browse exposed routes and outbound calls separately](README.md#browse-apis-and-events), expand message topics to see publishers and consumers, and inspect gRPC and schema evidence. Filter by repository or folder, search source evidence and opt in to test code.
+- [Browse exposed routes and outbound calls separately](GUIDE.md#browse-apis-and-events), expand message topics to see publishers and consumers, and inspect gRPC and schema evidence. Filter by repository or folder, search source evidence and opt in to test code.
 - Try the catalog in the read-only Commerce demo. Restart the private dashboard after upgrading. Existing indexes work without migration.
 
 ## v0.10.9 · Find in files on the dashboard · 25 December 2026
 
-- [Search retained source](README.md#find-text-in-indexed-files) with case, word, directory and file-mask controls, multiline queries and optional RE2 patterns. Browse grouped matching lines, follow source citations and reuse recent searches. Restart the dashboard to use the new controls with an existing source-enabled index. The public Commerce demo supports text and ranked keyword search.
+- [Search retained source](GUIDE.md#find-text-in-indexed-files) with case, word, directory and file-mask controls, multiline queries and optional RE2 patterns. Browse grouped matching lines, follow source citations and reuse recent searches. Restart the dashboard to use the new controls with an existing source-enabled index. The public Commerce demo supports text and ranked keyword search.
 
 ## v0.10.8 · Architecture documentation corrections · 25 December 2026
 
@@ -329,25 +333,25 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v0.10.3 · Dashboard navigation and package versions · 25 December 2026
 
-- See declared dependency versions in [Packages](README.md#open-the-local-dashboard), open the manifest and return to the filtered inventory. Restart the dashboard to use these changes with an existing index.
+- See declared dependency versions in [Packages](GUIDE.md#open-the-local-dashboard), open the manifest and return to the filtered inventory. Restart the dashboard to use these changes with an existing index.
 - Open indexed files from API entries and incident callers, read the next source lines and search declarations within one file. Code search shows numbered context around each match.
 - Browse folders from architecture and service maps, select graph endpoints from nodes and swap Git revisions. Editing a search, path or impact request clears its previous result.
 
 ## v0.10.2 · Spring Java test discovery · 25 December 2026
 
-- [Browse test files](README.md#find-tests-in-a-spring-java-project) in the dashboard, CLI and MCP. Inspect JUnit annotations and method lines, and review Java test helpers separately.
+- [Browse test files](GUIDE.md#find-tests-in-a-spring-java-project) in the dashboard, CLI and MCP. Inspect JUnit annotations and method lines, and review Java test helpers separately.
 - Find related tests by Spring controller annotations and integration test filenames in a single project. Restart running processes and run a full `depvoyage refresh` after upgrading to index annotations with the Java parser.
 
 ## v0.10.1 · File and repository review · 25 December 2026
 
 - [Automated releases](CONTRIBUTING.md#publish-to-pypi) assign a patch version to each first-parent commit on main. CI checks documentation impact, dashboard coverage and the built distributions before publication.
 - [Explore the interactive dashboard](https://linson007.github.io/depvoyage/dashboard.html) in a browser. Each site build refreshes the Commerce sample and dashboard interface.
-- [Review one file or a set of changes](README.md#review-files-before-changing-them) in the dashboard, CLI or MCP. Find indexed paths with `list_files`, inspect owners and callers, and check suggested tests. Unknown paths make the result incomplete.
-- [Explore a repository](README.md#review-a-repository-or-a-small-workspace) with the health queue, Git activity, symbol navigation, architecture map and Markdown guide. Compare committed branches to see both sides of a deletion.
+- [Review one file or a set of changes](GUIDE.md#review-files-before-changing-them) in the dashboard, CLI or MCP. Find indexed paths with `list_files`, inspect owners and callers, and check suggested tests. Unknown paths make the result incomplete.
+- [Explore a repository](GUIDE.md#review-a-repository-or-a-small-workspace) with the health queue, Git activity, symbol navigation, architecture map and Markdown guide. Compare committed branches to see both sides of a deletion.
 - [Connect a local agent](architecture/CONTEXT.md#review-changed-files-with-an-agent) with ten tools using `serve --compact`, or keep the full registry. The CLI now suggests `--workspace` when it cannot find a standalone database.
 - [Set up a small team](architecture/SMALL_TEAM.md) with a saved Git-only selection and verify what each reader can see. Python impact now follows additional class aliases and receiver calls.
 
-[Upgrade DepVoyage](README.md#upgrade-depvoyage) or [install this checkout](README.md#install-from-this-checkout), restart dashboard, watch and MCP processes, then run a full `depvoyage refresh` for each managed workspace to populate Git history. The index remains at format 35.
+[Upgrade DepVoyage](GUIDE.md#upgrade-depvoyage) or [install this checkout](GUIDE.md#install-from-this-checkout), restart dashboard, watch and MCP processes, then run a full `depvoyage refresh` for each managed workspace to populate Git history. The index remains at format 35.
 
 ## v0.10.0 · Shared service graph and index format 35 · 25 December 2026
 
@@ -380,13 +384,13 @@ After upgrading, restart the dashboard and run `depvoyage refresh` once from eac
 
 ## v0.8.0 · One active Git worktree per repository
 
-[Choose an active worktree](README.md#choose-an-active-worktree) in **Manage → Workspaces** or with `depvoyage worktrees select`. Linked checkouts share one entry with branch and commit details. Switching refreshes the workspace atomically and preserves the selected worktree across restarts. Use `depvoyage compare` to review two committed revisions in temporary indexes.
+[Choose an active worktree](GUIDE.md#choose-an-active-worktree) in **Manage → Workspaces** or with `depvoyage worktrees select`. Linked checkouts share one entry with branch and commit details. Switching refreshes the workspace atomically and preserves the selected worktree across restarts. Use `depvoyage compare` to review two committed revisions in temporary indexes.
 
 After upgrading, restart the dashboard, watch and MCP processes. Run `depvoyage refresh` once from each workspace root to remove duplicate worktree facts. If several linked checkouts are available without their primary checkout, run `depvoyage init --worktree PATH` to choose one.
 
 ## v0.7.0 · Background indexing and selective refresh
 
-[Refresh individual repositories](README.md#refresh-individual-repositories) with `depvoyage refresh --repo api --repo consumer` or choose **Reindex** beside a checkout in **Manage → Workspaces**. Track progress, cancel a refresh before commit, and browse the last committed index while processing continues.
+[Refresh individual repositories](GUIDE.md#refresh-individual-repositories) with `depvoyage refresh --repo api --repo consumer` or choose **Reindex** beside a checkout in **Manage → Workspaces**. Track progress, cancel a refresh before commit, and browse the last committed index while processing continues.
 
 Separate workspaces can refresh concurrently. Each workspace stages changes with parallel parsing, then updates affected links in one transaction. Pass `--parallel 4` to choose the worker count. Managed indexes now use SQLite WAL, so keep the dashboard directory on a local disk.
 
@@ -398,13 +402,13 @@ Open **Manage → Workspaces** to see the Git repositories in each shared index,
 
 ## v0.5.0 · Assistant setup and indexing progress
 
-[Choose several assistants](README.md#connect-a-coding-agent) with the keyboard, preview project settings and check existing entries with `depvoyage connect --status`. When a matching entry exists, `init` skips the assistant prompt. Repository progress includes file counts, elapsed time and the percentage of checkouts processed. The workspace summary shows coverage and next steps.
+[Choose several assistants](GUIDE.md#connect-a-coding-agent) with the keyboard, preview project settings and check existing entries with `depvoyage connect --status`. When a matching entry exists, `init` skips the assistant prompt. Repository progress includes file counts, elapsed time and the percentage of checkouts processed. The workspace summary shows coverage and next steps.
 
 ## v0.4.1 · Upgrade from the CLI
 
 Coming from v0.4.0 or earlier? Run `uv tool upgrade depvoyage` once to get the new commands. Check the result with `depvoyage --version`.
 
-Run [`depvoyage upgrade`](README.md#upgrade-depvoyage) or `depvoyage update` to upgrade a uv tool installation. These commands check that the active uv tool directory owns the running copy before changing anything.
+Run [`depvoyage upgrade`](GUIDE.md#upgrade-depvoyage) or `depvoyage update` to upgrade a uv tool installation. These commands check that the active uv tool directory owns the running copy before changing anything.
 
 ## v0.4.0 · Repository selection and incident investigation
 
@@ -412,7 +416,7 @@ Upgrade a PyPI tool installation with `uv tool upgrade depvoyage`. Run `depvoyag
 
 ### Choose which repositories to index
 
-[Select folders during setup](README.md#choose-what-to-index) and follow each repository as DepVoyage scans and indexes it. The private index remembers your choices across CLI and dashboard refreshes. Run `depvoyage init --reconfigure` to change them. For unattended setup, use `--repos-only`, repeat `--only` for a fixed list or repeat `--exclude` to skip directory names at any depth. Use `--all-folders` to restore the default scope.
+[Select folders during setup](GUIDE.md#choose-what-to-index) and follow each repository as DepVoyage scans and indexes it. The private index remembers your choices across CLI and dashboard refreshes. Run `depvoyage init --reconfigure` to change them. For unattended setup, use `--repos-only`, repeat `--only` for a fixed list or repeat `--exclude` to skip directory names at any depth. Use `--all-folders` to restore the default scope.
 
 ### Guided incident investigation
 
@@ -424,7 +428,7 @@ Use [`explain_root_cause`](architecture/INVESTIGATION.md#guided-investigation) t
 
 ## v0.3.0 · Local dashboard and index format 32
 
-[Set up your own project](README.md#quick-start) with `depvoyage init`, connect your agent and run `depvoyage web`. Use `doctor` to check coverage and `refresh --watch` to keep the local index updated. The [dashboard](README.md#open-the-local-dashboard) includes a commerce demo and private source search. Rebuild existing CLI indexes and replicas once. Path search and conflict detection now look beyond the first 50 facts. Review reports retain successful registry checks when another fails. Gateway audit records distinguish verified callers without recording raw subjects.
+[Set up your own project](GUIDE.md#quick-start) with `depvoyage init`, connect your agent and run `depvoyage web`. Use `doctor` to check coverage and `refresh --watch` to keep the local index updated. The [dashboard](GUIDE.md#open-the-local-dashboard) includes a commerce demo and private source search. Rebuild existing CLI indexes and replicas once. Path search and conflict detection now look beyond the first 50 facts. Review reports retain successful registry checks when another fails. Gateway audit records distinguish verified callers without recording raw subjects.
 
 This update adds direct package declarations, unique sibling Python imports, explicit incomplete searches, directory filters and optional filesystem caching. Gateway grants can limit tools and folders. Sync supports deployment groups, bounded telemetry batches and retry backoff.
 
@@ -466,4 +470,4 @@ Java projects can [group related source sets](architecture/PUBLIC_BENCHMARK.md#j
 | Automatic agent lookup, service reconciliation and Git-bound SCIP refresh | v1.1.5 | Refresh indexes with the original options and matching exports. Republish shared replicas and restart MCP clients. |
 | Team workspace selection, dependency maps and Enterprise directories | v1.1.9 | [Upgrade clients and publishers](architecture/ORGANIZATION.md#upgrade-and-recover), refresh indexes and configure the directory before enabling team access checks. |
 
-See the [upgrade commands](README.md#upgrade-depvoyage) and [Enterprise backup instructions](architecture/ENTERPRISE.md#back-up-and-upgrade).
+See the [upgrade commands](GUIDE.md#upgrade-depvoyage) and [Enterprise backup instructions](architecture/ENTERPRISE.md#back-up-and-upgrade).

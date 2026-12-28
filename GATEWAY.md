@@ -2,7 +2,7 @@
 
 The 1.x local workflow is stable. Treat shared deployment as a controlled pilot. Before rolling out an upgrade, [rehearse recovery](architecture/READINESS.md#upgrade-and-rollback), compare tool grants and verify that each test identity can read only its authorized evidence. Retest with tokens issued and revoked by the intended provider.
 
-For a single trusted developer, use the standalone server in [the README](README.md). For multiple OS accounts on one host, the optional gateway owns the database. Agents run a stdio relay that only needs access to a Unix socket.
+For a single trusted developer, use the standalone server in [the user guide](GUIDE.md). For multiple OS accounts on one host, the optional gateway owns the database. Agents run a stdio relay that only needs access to a Unix socket.
 
 The retained-line fallback for `get_evidence` applies only to the local `--review-tools` server. Gateway clients still need a stored fact excerpt or a separate grant for `file_at` to read retained source.
 
@@ -32,7 +32,7 @@ Read **indexed**, **missing** and **stale** as revision coverage. **Degraded** m
 
 Both gateways reload assignments on each request. Team access enforcement intersects explicit repository access and membership with existing grants. Enable federation first. A UID alone supplies no team identity. Empty access lists deny the repository in this mode. Verify a reader, team operator and revoked identity across MCP, directory and review before rollout. Local commands with direct database access run as the trusted operator.
 
-The private dashboard's [workspace actions](README.md#manage-repositories-and-delete-a-workspace) are available only on the operator host. The gateway exposes no endpoint for adding local checkouts or deleting local indexes. Review grants after any scope change. Stop the gateway before deleting its index and update the database path before restarting it. A file owner or directory assignment in **Connections** describes responsibility. Access still depends on grants and any configured membership checks.
+The private dashboard's [workspace actions](GUIDE.md#manage-repositories-and-delete-a-workspace) are available only on the operator host. The gateway exposes no endpoint for adding local checkouts or deleting local indexes. Review grants after any scope change. Stop the gateway before deleting its index and update the database path before restarting it. A file owner or directory assignment in **Connections** describes responsibility. Access still depends on grants and any configured membership checks.
 
 [Private worker code search](architecture/ORGANIZATION.md#search-code-in-locally-managed-repositories) can be enabled on the operator host. Continue to use the separate [source publication and query-host settings](architecture/ENTERPRISE.md#share-searchable-source) for signed deployments.
 

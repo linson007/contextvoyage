@@ -38,7 +38,7 @@ The suite creates temporary Git repositories, builds private indexes, launches M
 
 ## Check one real checkout
 
-[Install the latest DepVoyage release](../README.md#quick-start). [Team reviews require v0.10.4 or later](../CHANGELOG.md#release-compatibility). After upgrading an existing workspace, run one full refresh before selective refresh. Substitute your own directories and paths below.
+[Install the latest DepVoyage release](../GUIDE.md#quick-start). [Team reviews require v0.10.4 or later](../CHANGELOG.md#release-compatibility). After upgrading an existing workspace, run one full refresh before selective refresh. Substitute your own directories and paths below.
 
 ```sh
 depvoyage init ~/shop/orders --yes --client none
@@ -50,7 +50,7 @@ depvoyage python_impact --workspace orders src/pricing.py total
 
 A managed Git checkout uses its folder name for the default service. Explicit service declarations, nested checkouts and detected modules can define separate services. Expect the local handler in `own_service_evidence`, which samples up to three citations. The `groups` field lists other affected services. Use `python_impact` for direct symbol references. Verify a citation in source, change a caller and run `depvoyage refresh --workspace orders`. Check that the result changes. Run doctor again after fixing any parse errors.
 
-The commands deliberately leave client settings alone. To use an assistant, run [connect](../README.md#connect-a-coding-agent) for the desired workspace and ask the client to call `index_status`. A successful doctor probe verifies the local server. Client configuration and connection are separate checks.
+The commands deliberately leave client settings alone. To use an assistant, run [connect](../GUIDE.md#connect-a-coding-agent) for the desired workspace and ask the client to call `index_status`. A successful doctor probe verifies the local server. Client configuration and connection are separate checks.
 
 ## Add the other repositories
 
@@ -75,7 +75,7 @@ Run `depvoyage web --workspace shop` and open **Team workspace**. Choose **Manag
 3. To remove one checkout directly, use **Remove from workspace** on its row, then **Remove & reindex**. A linked worktree group leaves together. Nested checkouts inside an omitted folder leave with it. Removing the last checkout keeps the workspace available for future additions.
 4. Wait for the full refresh, then check **Connections** and **Dependency map**. Failed or cancelled refreshes retain the prior index. Other workspaces keep their own snapshots. Rebuild review drafts that refer to earlier selections.
 
-The resulting list is fixed, including after a previous `--repos-only` setup. Selected loose folders, root files, directory exclusions and the root service registry keep their existing scope. To change those folder choices, use [the CLI picker](../README.md#choose-what-to-index). The dashboard removes aliases for omitted targets only after showing them for review. A portable `team.json` file stays unchanged, so edit it separately before reusing it.
+The resulting list is fixed, including after a previous `--repos-only` setup. Selected loose folders, root files, directory exclusions and the root service registry keep their existing scope. To change those folder choices, use [the CLI picker](../GUIDE.md#choose-what-to-index). The dashboard removes aliases for omitted targets only after showing them for review. A portable `team.json` file stays unchanged, so edit it separately before reusing it.
 
 To verify the result or return to automatic discovery of immediate Git checkouts, run the appropriate commands below. The last command replaces the fixed list, so review the parent directory first.
 

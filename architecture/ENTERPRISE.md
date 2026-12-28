@@ -99,7 +99,7 @@ clients:
 
 In **Connections**, expand a team pair to inspect consumers and providers together. A declared `kafka_cluster` qualifies matched topics and identifies the cluster. An unqualified topic appears as an event. Inspect [direct links and their assignment rules](ORGANIZATION.md#trace-dependencies) before using a match to identify reviewers.
 
-Run `depvoyage refresh` after edits, then check `depvoyage list_services` and the dashboard’s **API & events** and **Connections** views. Java, Go and TypeScript syntax extraction use the existing [optional language grammars](../README.md#what-the-graph-represents).
+Run `depvoyage refresh` after edits, then check `depvoyage list_services` and the dashboard’s **API & events** and **Connections** views. Java, Go and TypeScript syntax extraction use the existing [optional language grammars](../GUIDE.md#what-the-graph-represents).
 
 ## Publish from each repository
 
@@ -482,7 +482,7 @@ Publishers send complete fact bundles for their repositories. On sync, each quer
 ## What is not covered
 
 - C#, Ruby, PHP, Scala, Rust, Swift and Terraform are not analyzed. Repositories in those languages appear only through formats such as OpenAPI, GraphQL and SQL.
-- Calls whose address is known only at run time stay unresolved. Add [trace evidence](../README.md#add-partner-and-runtime-evidence) for those.
+- Calls whose address is known only at run time stay unresolved. Add [trace evidence](../GUIDE.md#add-partner-and-runtime-evidence) for those.
 - Spring Cloud Config prefixes require a unique matching application and supported shared configuration. Independent hub publishers cannot mount controllers in other repositories. A URL variable that is assigned more than once also stays unresolved.
 - Render and lint the Helm chart, then validate the image, chart, PostgreSQL and your identity provider together in staging.
 

@@ -41,7 +41,7 @@ See the [compiler](architecture/COMPILER.md), [semantic search](architecture/DIS
 
 ## Submit a change
 
-Include a focused regression test and explain how to reproduce the issue. For extraction changes, include both an expected relationship and a similar case that should stay unrelated. Check incremental indexing against a fresh index and review the index format version when changing stored data. For MCP changes, update the README tool table and test restricted access.
+Include a focused regression test and explain how to reproduce the issue. For extraction changes, include both an expected relationship and a similar case that should stay unrelated. Check incremental indexing against a fresh index and review the index format version when changing stored data. For MCP changes, update the [user guide](GUIDE.md) tool table and test restricted access.
 
 Run `git diff --check` before submitting. Include the commands you ran and any skipped integrations in your pull request. Keep databases, credentials, private source and local agent settings out of commits.
 
@@ -71,9 +71,9 @@ Keep the fixture list in MANIFEST.in current when adding sample files. Review th
 
 ## Publish documentation
 
-The [project site](https://linson007.github.io/depvoyage/) is built from this checkout. Edit the README, gateway, security or contributing guide, or any top-level Markdown file in [architecture](architecture). Stage new architecture guides and screenshots before building. The site discovers them with `git ls-files`. Add an entry to `groups` in [the site builder](site/build.mjs) for a specific navigation section. The guide outline uses level-two headings. Each guide’s **View source** link points to the commit used to build the site.
+The [project site](https://linson007.github.io/depvoyage/) is built from this checkout. Edit the [user guide](GUIDE.md), gateway, security or contributing guide, or any top-level Markdown file in [architecture](architecture). Stage new architecture guides and screenshots before building. The site discovers them with `git ls-files`. Add an entry to `groups` in [the site builder](site/build.mjs) for a specific navigation section. The guide outline uses level-two headings. Each guide’s **View source** link points to the commit used to build the site.
 
-The MCP reference uses the full registry, focused and compact profiles and argument schemas from [graph.py](depvoyage/graph.py). Include every input name in the README table. The documentation check compares its Inputs column with the registry. Site search indexes guide headings, selected demo tasks, MCP arguments and flags from fenced shell examples. Search for a flag such as `--gate-on` or combine a tool name with a field, such as `impact_summary --expected_generation`. Keep the notes on argument combinations in `site/build.mjs` aligned with runtime validation.
+The MCP reference uses the full registry, focused and compact profiles and argument schemas from [graph.py](depvoyage/graph.py). Include every input name in the user guide table. The documentation check compares its Inputs column with the registry. Site search indexes guide headings, selected demo tasks, MCP arguments and flags from fenced shell examples. Search for a flag such as `--gate-on` or combine a tool name with a field, such as `impact_summary --expected_generation`. Keep the notes on argument combinations in `site/build.mjs` aligned with runtime validation.
 
 The site renders the [VS Code guide](editors/vscode/README.md) and [agent setup prompt](setup.md) as HTML. It also copies `setup.md` verbatim for agents. Use absolute project site URLs for links from the raw prompt to other guides. Run `node --test editors/vscode/extension.test.js` for the editor commands. The browser suite checks the command titles against the extension manifest.
 

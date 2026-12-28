@@ -15,7 +15,7 @@ The `discover` tool ranks native labels. For [source search](CONTEXT.md#locate-c
 
 ## Try a paraphrase
 
-Run from the project root using the Python 3.13 environment in the [setup guide](../README.md).
+Run from the project root using the Python 3.13 environment in the [setup guide](../GUIDE.md).
 
 ```sh
 uv pip install -r requirements/semantic.txt

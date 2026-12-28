@@ -20,8 +20,8 @@ class AutomationTests(unittest.TestCase):
         row = "| `lookup` | path, optional offset | Results |"
         self.assertEqual(list(check_tool_inputs(row, tools)), [])
         stale = "| `lookup` | paths, optional offset | Result path |"
-        self.assertEqual(list(check_tool_inputs(stale, tools)), ["README inputs missing for lookup: ['path']"])
-        self.assertEqual(list(check_tool_inputs("", tools)), ["README tool differences: ['lookup']"])
+        self.assertEqual(list(check_tool_inputs(stale, tools)), ["GUIDE.md inputs missing for lookup: ['path']"])
+        self.assertEqual(list(check_tool_inputs("", tools)), ["GUIDE.md tool differences: ['lookup']"])
 
     def test_new_series_starts_at_zero(self):
         self.assertEqual(release.version(1), release.SERIES + ".0")

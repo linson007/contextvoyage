@@ -19,7 +19,7 @@ The PetClinic results below measure native HTTP resolution between two public pr
 
 ## Reproduce the run
 
-Install [language and compiler dependencies](../README.md#resolve-typescript-calls-across-files), including PyYAML. Run the following from the repository root.
+Install [language and compiler dependencies](../GUIDE.md#resolve-typescript-calls-across-files), including PyYAML. Run the following from the repository root.
 
 ```sh
 .venv/bin/python -m benchmarks.benchmark_petclinic --fetch

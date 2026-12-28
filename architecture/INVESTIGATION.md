@@ -12,7 +12,7 @@ Already using Graphify or Repowise? After identifying a failed URL, [follow it b
 
 ## Try the warehouse example
 
-Use the [language parsers and TypeScript compiler](../README.md#resolve-typescript-calls-across-files) for this multi-language demo. The fictional trace is independent of the policy declaration.
+Use the [language parsers and TypeScript compiler](../GUIDE.md#resolve-typescript-calls-across-files) for this multi-language demo. The fictional trace is independent of the policy declaration.
 
 ```sh
 lab=$(mktemp -d)

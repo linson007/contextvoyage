@@ -23,7 +23,7 @@ const [tools, compact, reviewTools] = JSON.parse(
 );
 const groups = {
   "Get started": {
-    "README.md": "Overview & setup",
+    "GUIDE.md": "Overview & setup",
     "architecture/README.md": "Product walkthrough",
     SMALL_TEAM: "DepVoyage Teams",
     "editors/vscode/README.md": "VS Code extension",
@@ -66,7 +66,7 @@ const pages = new Map();
 function register(group, key, label) {
   const file = key.includes(".") || key === "tools" ? key : "architecture/" + key + ".md";
   const base =
-    { "README.md": "docs", "architecture/README.md": "walkthrough", "editors/vscode/README.md": "vscode" }[file] ??
+    { "GUIDE.md": "docs", "architecture/README.md": "walkthrough", "editors/vscode/README.md": "vscode" }[file] ??
     path.basename(file, ".md").toLowerCase().replaceAll("_", "-");
   if (!/^[a-z0-9-]+$/.test(base) || base === "index" || [...pages.values()].some((p) => p.base === base))
     throw new Error("Invalid or duplicate page name " + file);
@@ -78,7 +78,7 @@ Object.assign(pages.get("architecture/PRODUCTS.md"), {
   description: "Compare one team’s local repository map with multi-team ownership, indexing and shared release readiness in Enterprise.",
 });
 pages.get("architecture/ORGANIZATION.md").description = "Onboard teams, assign repositories, index Git projects and trace dependencies in a private or shared DepVoyage installation.";
-pages.get("README.md").description = "Install or upgrade DepVoyage, connect a coding agent, and review changes with the local dashboard, CLI and MCP tools.";
+pages.get("GUIDE.md").description = "Install or upgrade DepVoyage, connect a coding agent, and review changes with the local dashboard, CLI and MCP tools.";
 for (const file of files) {
   if (/^architecture\/[^/]+\.md$/.test(file) && !pages.has(file))
     register("Understand the system", file, read(file).split("\n")[0].replace(/^# /, ""));

@@ -9,18 +9,18 @@ from urllib.parse import unquote, urlsplit
 from depvoyage import engine, graph
 
 
-def check_tool_inputs(readme, tools):
+def check_tool_inputs(guide, tools):
     """Check the Inputs column independently of examples in the Result column."""
-    rows = dict(re.findall(r"^\| `([a-z_]+)` \| ([^|\n]*)\|", readme, re.M))
+    rows = dict(re.findall(r"^\| `([a-z_]+)` \| ([^|\n]*)\|", guide, re.M))
     names = {tool["name"] for tool in tools}
     if names != rows.keys():
-        yield f"README tool differences: {sorted(names ^ rows.keys())}"
+        yield f"GUIDE.md tool differences: {sorted(names ^ rows.keys())}"
     for tool in tools:
         name = tool["name"]
         if name in rows:
             missing = set(tool["inputSchema"]["properties"]) - set(re.findall(r"\w+", rows[name]))
             if missing:
-                yield f"README inputs missing for {name}: {sorted(missing)}"
+                yield f"GUIDE.md inputs missing for {name}: {sorted(missing)}"
 
 
 def check_shadow():
@@ -98,13 +98,13 @@ def check():
         errors.append(f"Document every evidence label in {architecture}")
     errors.extend(check_shadow())
 
-    for doc in ("README.md", "CHANGELOG.md", "architecture/CONTEXT.md", "architecture/COMPILER.md"):
+    for doc in ("GUIDE.md", "CHANGELOG.md", "architecture/CONTEXT.md", "architecture/COMPILER.md"):
         if "format " + engine.INDEX_FORMAT not in Path(doc).read_text().lower():
             errors.append(f"Refresh index upgrade instructions in {doc}")
-    readme = Path("README.md").read_text()
-    if f"exposes {len(graph.TOOLS)} read-only MCP tools" not in readme:
-        errors.append("Refresh the README MCP tool count")
-    errors.extend(check_tool_inputs(readme, graph.TOOLS))
+    guide = Path("GUIDE.md").read_text()
+    if f"exposes {len(graph.TOOLS)} read-only MCP tools" not in guide:
+        errors.append("Refresh the GUIDE.md MCP tool count")
+    errors.extend(check_tool_inputs(guide, graph.TOOLS))
     if errors:
         raise SystemExit("\n".join(errors))
     print(f"Checked {count} local references and {len(graph.TOOLS)} MCP tools and their inputs")

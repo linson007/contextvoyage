@@ -10,7 +10,7 @@ flowchart LR
   E -->|controls| C
 ```
 
-Run the [compiler example](../README.md#resolve-typescript-calls-across-files) and inspect the path. The import alias in [listener.ts](../demo/shipping/listener.ts) points to [status.ts](../demo/shipping/status.ts). A static HTTP match alone would reveal the second endpoint without connecting it to the listener.
+Run the [compiler example](../GUIDE.md#resolve-typescript-calls-across-files) and inspect the path. The import alias in [listener.ts](../demo/shipping/listener.ts) points to [status.ts](../demo/shipping/status.ts). A static HTTP match alone would reveal the second endpoint without connecting it to the listener.
 
 ## Compiler or provider?
 
@@ -31,7 +31,7 @@ Run `.venv/bin/python -m unittest tests.test_compiler -v` to exercise renamed im
 
 ## Trace a qualified API call
 
-Run this from a source checkout with the [optional language dependencies](../README.md#resolve-typescript-calls-across-files) and Node installed. The example expects sibling Git repositories `web` and `server` under a trusted parent. Use an empty private database outside the source tree.
+Run this from a source checkout with the [optional language dependencies](../GUIDE.md#resolve-typescript-calls-across-files) and Node installed. The example expects sibling Git repositories `web` and `server` under a trusted parent. Use an empty private database outside the source tree.
 
 ```sh
 npm ci --prefix depvoyage/compiler --ignore-scripts

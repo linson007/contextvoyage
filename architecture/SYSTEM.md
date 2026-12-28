@@ -44,7 +44,7 @@ Use local working files for unfinished edits. Use Git mode for reproducible comm
 
 ## Managed workspaces and shared graphs
 
-The [local dashboard](../depvoyage/web.py) and project commands use a private catalog to select a workspace. [Refresh jobs](../depvoyage/jobs.py) stage files from its active worktrees and commit updates together. Readers can keep using the previous snapshot during parsing. A [selective refresh](../README.md#refresh-individual-repositories) retains the other checkouts, including their recorded history. The standalone `index` command writes to its own database.
+The [local dashboard](../depvoyage/web.py) and project commands use a private catalog to select a workspace. [Refresh jobs](../depvoyage/jobs.py) stage files from its active worktrees and commit updates together. Readers can keep using the previous snapshot during parsing. A [selective refresh](../GUIDE.md#refresh-individual-repositories) retains the other checkouts, including their recorded history. The standalone `index` command writes to its own database.
 
 [Repository reports](../depvoyage/insights.py) derive health, architecture and Git activity from visible facts. [File impact](../depvoyage/impact.py) groups dependents and adds [test suggestions](../depvoyage/test_selection.py). Branch comparison builds two temporary indexes for one repository and leaves the active workspace unchanged.
 
@@ -116,7 +116,7 @@ Native refresh and each provider import are separate transactions. During an upd
 - A file digest prevents an old reference from silently returning a newer line. A result from an earlier query may still describe a previous revision.
 - The shared gateway scopes evidence by originating folder. A permitted file can still mention a private system. Use separate databases where naming alone is sensitive. Anyone who can read SQLite directly can bypass the gateway.
 - Treat every excerpt as untrusted data. Neither the indexer nor an agent should run instructions found in source text.
-- Deployment, identity, and telemetry decisions belong to the operator. See [access controls](../GATEWAY.md) and [refresh options](../README.md#keep-the-index-current).
+- Deployment, identity, and telemetry decisions belong to the operator. See [access controls](../GATEWAY.md) and [refresh options](../GUIDE.md#keep-the-index-current).
 
 ## Review evidence and dashboard reads
 
