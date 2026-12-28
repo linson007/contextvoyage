@@ -1,33 +1,10 @@
 # DepVoyage
 
-**Your AI agent understands your code. Does it know what your change could break?**
+**Find callers and owners before merging an API or event change across repositories.**
 
-DepVoyage gives coding agents a way to trace dependencies across repositories and partner APIs through MCP. Before writing code, your agent can flag declared business rules that block a change, identify affected teams and show the evidence behind each finding.
+DepVoyage indexes selected Git checkouts locally. API owners, platform engineers and coding agents can trace current and former consumers, verify cited source lines and choose tests to run. Check coverage before drawing conclusions from an empty result.
 
-[Project site](https://linson007.github.io/depvoyage/) · [Interactive demos](https://linson007.github.io/depvoyage/dashboard.html) · [Product walkthrough](https://linson007.github.io/depvoyage/walkthrough.html) · [MCP reference](https://linson007.github.io/depvoyage/tools.html) · [Project updates](CHANGELOG.md)
-
-Start with a change that crosses repositories. Verify the caller at its cited line, identify the owner and run the suggested tests. Partner decisions require maintained capability mappings and policy declarations. When a proposal has no mapping, review the suggested source files and confirm any draft route mapping with its owner. The planner never writes a rule.
-
-Start with [two repositories and a known caller](#review-two-repositories) or [a first review in your own project](#run-a-first-review). You can [compare saved drafts](architecture/SMALL_TEAM.md#compare-saved-reviews), [review a file in VS Code](editors/vscode/README.md) or give an agent the [focused review profile](architecture/CONTEXT.md#focused-review-profile). For CI, [choose which checks hold a pull request](architecture/ENTERPRISE.md#choose-pr-gate-checks). See [1.x compatibility and rollback](architecture/READINESS.md#compatibility-in-1x) before upgrading.
-
-## Choose a deployment
-
-**Free and open source for everyone.** [Teams and Enterprise](architecture/PRODUCTS.md) share the same [MIT-licensed codebase](LICENSE). Every feature is available without a license key, subscription or per-seat fee. You choose where to run DepVoyage and cover your infrastructure costs.
-
-Run `depvoyage init` to open a private setup page in your browser. Choose **Teams** or **Enterprise**. You can use both on the same machine. For a text menu, use `depvoyage init --terminal`.
-
-| Start with | When you need to | Direct terminal command |
-| --- | --- | --- |
-| [Teams](architecture/SMALL_TEAM.md) | Review one team’s selected repositories, trace callers and choose tests | `depvoyage init --teams` to [index local checkouts](#quick-start) |
-| [Enterprise](architecture/ENTERPRISE.md) | Onboard multiple teams, connect their repositories and verify shared releases | `depvoyage init --enterprise` to [manage teams and repositories](architecture/ORGANIZATION.md#interactive-enterprise-setup) |
-
-The authenticated Enterprise portal is an optional self-hosted pilot with one active release per instance. The [release gate](architecture/ENTERPRISE.md#enforce-the-release-policy) runs separately in protected CI. See the [Enterprise pilot limits](architecture/PRODUCTS.md#enterprise-pilot-limits).
-
-### Explore the dashboards
-
-Open the [Teams dependency map](https://linson007.github.io/depvoyage/dashboard.html?view=map) to follow an event between repositories. In the [Enterprise directory](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory), inspect team assignments and publication health. [Run the disposable Commerce pilot](architecture/ORGANIZATION.md#try-the-commerce-pilot) to try setup and indexing locally.
-
-Follow a cancellation from a [developer’s change review](https://linson007.github.io/depvoyage/dashboard.html?view=review) to the [Enterprise release overview](https://linson007.github.io/depvoyage/enterprise-dashboard.html) and the [service owner’s review portal](https://linson007.github.io/depvoyage/review-portal.html). Use the demo switcher to move between them. The three read-only demos use the same fictional Commerce workspace. [Walk through the example](architecture/PRODUCTS.md#follow-one-commerce-release).
+[Try the Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review) · [Review two repositories locally](#review-two-repositories) · [Run a first review on your code](#run-a-first-review) · [Project site](https://linson007.github.io/depvoyage/)
 
 ## Quick start
 
@@ -41,7 +18,7 @@ Open Claude Code, Codex, Cursor or another MCP agent in your trusted repository 
 Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this repository.
 ```
 
-For an unpublished checkout, use its local `setup.md` instead. The agent installs the CLI, indexes the project and sets up a project MCP entry. Reload your client and approve the server if prompted.
+For an unpublished checkout, use its local `setup.md` instead. The agent installs the CLI, indexes the project and configures the focused eight-tool review profile for a new MCP entry. Existing project entries keep their configured profile. Reload your client and approve the server if prompted.
 
 ### Install it yourself
 
@@ -52,8 +29,7 @@ uv tool install depvoyage
 depvoyage init
 ```
 
-- **Set up Teams** opens **Workspaces**. Review the path, [choose what to index](#choose-what-to-index) and confirm. Then open **Integrations** or run [`depvoyage connect`](#connect-a-coding-agent) to configure an assistant.
-- **Set up Enterprise** opens the [organization directory](architecture/ORGANIZATION.md#interactive-enterprise-setup). Create teams, then choose **View repositories** for a team to assign projects. For local Git discovery, start from a trusted parent such as `depvoyage init ~/shop` and enable indexing on the setup page.
+Choose **Set up Teams**. Review the path, [choose what to index](#choose-what-to-index) and confirm. To configure a new Codex entry for this workflow, run `depvoyage connect codex --review-tools` from the workspace root. See [connect a coding agent](#connect-a-coding-agent) for other clients and browser setup.
 
 Keep the link private. Press **Ctrl+C** in the terminal to stop the dashboard. Rerun `depvoyage init` to choose again or `depvoyage web` to reopen Teams. [Upgrade](#upgrade-depvoyage) to v1.1.15 or later for browser setup.
 
@@ -98,7 +74,7 @@ depvoyage review --explain
 depvoyage review --staged
 ```
 
-Check the base revision, the selected files, and any missing paths or parser errors. Open a cited caller, confirm its owner and run the relevant tests. The staged command compares staged blobs with HEAD. Both commands read the saved index for files outside the selection and leave that index intact. Run `depvoyage refresh` after editing so the agent sees the new content. For folders without Git, [start with indexed files](#review-files-before-changing-them).
+Check the base revision, selected files, omitted paths and parse errors. **Consumers unavailable** means that side lacks a usable count. **At least** marks a lower bound. Open a cited caller, confirm its owner and run the relevant tests. The staged command compares staged blobs with HEAD. Both commands read the saved index for files outside the selection and leave that index intact. Run `depvoyage refresh` after editing so the agent sees the new content. For folders without Git, [start with indexed files](#review-files-before-changing-them).
 
 ### Choose a review workflow
 
@@ -183,6 +159,25 @@ The private index remembers your choice for future `init`, `refresh`, watch and 
 ```sh
 depvoyage init ~/projects --yes --repos-only --client codex
 ```
+
+## Choose a deployment
+
+**Free and open source for everyone.** [Teams and Enterprise](architecture/PRODUCTS.md) share the same [MIT-licensed codebase](LICENSE). Every feature is available without a license key, subscription or per-seat fee. Teams is the starting point for a local API or event review. You can try shared coordination in the self-hosted Enterprise pilot.
+
+Run `depvoyage init` to open a private setup page in your browser. Choose **Teams** or **Enterprise**. You can use both on the same machine. For a text menu, use `depvoyage init --terminal`.
+
+| Start with | When you need to | Direct terminal command |
+| --- | --- | --- |
+| [Teams](architecture/SMALL_TEAM.md) | Review one team’s selected repositories, trace callers and choose tests | `depvoyage init --teams` to [index local checkouts](#quick-start) |
+| [Enterprise](architecture/ENTERPRISE.md) | Onboard multiple teams, connect their repositories and verify shared releases | `depvoyage init --enterprise` to [manage teams and repositories](architecture/ORGANIZATION.md#interactive-enterprise-setup) |
+
+The authenticated Enterprise portal is an optional self-hosted pilot with one active release per instance. The [release gate](architecture/ENTERPRISE.md#enforce-the-release-policy) runs separately in protected CI. See the [Enterprise pilot limits](architecture/PRODUCTS.md#enterprise-pilot-limits).
+
+### Explore the dashboards
+
+Open the [Teams dependency map](https://linson007.github.io/depvoyage/dashboard.html?view=map) to follow an event between repositories. In the [Enterprise directory](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory), inspect team assignments and publication health. [Run the disposable Commerce pilot](architecture/ORGANIZATION.md#try-the-commerce-pilot) to try setup and indexing locally.
+
+Follow a cancellation from a [developer’s change review](https://linson007.github.io/depvoyage/dashboard.html?view=review) to the [Enterprise release overview](https://linson007.github.io/depvoyage/enterprise-dashboard.html) and the [service owner’s review portal](https://linson007.github.io/depvoyage/review-portal.html). Use the demo switcher to move between them. The three read-only demos use the same fictional Commerce workspace. [Walk through the example](architecture/PRODUCTS.md#follow-one-commerce-release).
 
 ## Select a workspace
 
@@ -517,7 +512,7 @@ Find in files searches the retained snapshot. Refresh the workspace after editin
 - **Before you change code**, ask whether a paid order can be partially cancelled. Follow the order event to the warehouse rule that blocks release and see which carrier calls still need review.
 - **When a request fails**, [trace a warehouse timeout back to the order API](architecture/PROVIDERS.md#trace-a-failure-back-to-the-order-api). See which calls the trace recorded and which paths the code suggests.
 
-[Compare the inputs interactively](https://linson007.github.io/depvoyage/#integrations) · [Connect existing exports](architecture/PROVIDERS.md#use-existing-exports) · [How the plan is built](architecture/PROVIDERS.md#how-the-plan-is-built)
+[Compare the inputs interactively](https://linson007.github.io/depvoyage/compare.html#demo) · [Connect existing exports](architecture/PROVIDERS.md#use-existing-exports) · [How the plan is built](architecture/PROVIDERS.md#how-the-plan-is-built)
 
 | Source | Contribution to the cancellation example |
 | --- | --- |

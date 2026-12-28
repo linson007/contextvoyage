@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.25 · Make consumer coverage visible in change reviews · 28 December 2026
+
+- [Local reviews and MCP](architecture/SMALL_TEAM.md#draft-a-team-review) show counts as lower bounds when traversal or paging omits possible consumers. Missing evidence can leave a count unavailable. Dashboard and Markdown counts identify their visible scope alongside the numbers.
+- [PR coverage checks](architecture/ENTERPRISE.md#choose-pr-gate-checks) hold on known gaps across the visible graph, including unreached stale repositories and unresolved subscribers to an affected topic. Inspect an advisory run before upgrading a required job and upgrade both the PR client and gateway for remote checks.
+- The [first local review](README.md#review-two-repositories) starts with Teams and a known event consumer. The [agent setup prompt](setup.md) selects the focused profile for new entries.
+
 ## v1.1.24 · Trace removed event keys to consumer code · 28 December 2026
 
 - [Event review](architecture/ACCURACY.md#cross-language-event-contracts) compares supported Python dictionaries, Java maps and JavaScript or TypeScript objects. A removed key can now point to the exact line where a subscriber on the same topic reads it. Try **Payload key renamed** in the [Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review).

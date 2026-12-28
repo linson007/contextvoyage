@@ -47,6 +47,8 @@ ACTIONS = {
     "check_sync_time": "Check the replica sync time and refresh the graph.",
     "uncertain_branch_head": "Verify the current branch head at the provider, reconcile the hub and synchronize again.",
     "repository_health_unknown": "Rebuild and publish file facts for the affected revisions.",
+    "stale_repositories": "Synchronize the visible pending or stale repositories before counting callers.",
+    "degraded_repositories": "Check parser health on the visible applied revisions and republish corrected indexes.",
     "empty_repositories": "Check for empty checkouts, unsupported inputs and exclusions, then refresh.",
     "metadata_only_repositories": "Check unsupported languages or missing source in each metadata-only checkout, then refresh.",
     "missing_repositories": "Check the selected checkouts or synchronize missing publications before reviewing coverage.",

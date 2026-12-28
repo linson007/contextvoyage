@@ -154,13 +154,14 @@ const { chromium } = require("playwright-core"),
     await checkEnterprise(page, base);
     await page.goto(base);
     assert.equal(await page.locator(".hero .secondary").getAttribute("href"), "docs.html#review-two-repositories");
-    for (const [view, title] of [["review","Team review"], ["map", "Dependency map"], ["files", "Files"], ["api", "API & events"], ["connections", "Connections"], ["impact", "Impact analysis"], ["traces", "Incidents"]]) {
+    for (const [view, title] of [["review","Team review"], ["map", "Dependency map"], ["files", "Files"], ["api", "API & events"], ["connections", "Connections"]]) {
+      await page.goto(base);
       await page.click(`#review a[href="dashboard.html?view=${view}"]`);
       await page.waitForURL(`**/dashboard.html?view=${view}`);
       const frame = page.frameLocator(".demo-page iframe");
-      assert.equal(await frame.locator("h1").innerText(), title);
-      await page.goBack();
+      await frame.getByRole("heading", {name:title, exact:true, level:1}).waitFor();
     }
+    await page.goto(base);
     await page.click(".search");
     await page.fill("dialog input", "outbound calls");
     await page.locator('.results a[href="dashboard.html?view=api"]').waitFor();
@@ -180,16 +181,17 @@ const { chromium } = require("playwright-core"),
     const guide = await page.request.get(base + "setup.md");
     assert.equal(guide.status(), 200);
     assert.equal(await guide.text(), fs.readFileSync(__dirname + "/../setup.md", "utf8"));
-    assert.match(await guide.text(), /depvoyage init --yes --client codex/);
+    assert.match(await guide.text(), /depvoyage init --yes --client codex --review-tools/);
     assert.match(await guide.text(), /--repos-only/);
     assert.match(await guide.text(), /depvoyage worktrees list/);
+    const openSetupOptions = () => page.locator(".setup-options summary").click();
+    await openSetupOptions();
     await page.click('#setup a[href="organization.html#interactive-enterprise-setup"]');
     await page.waitForURL("**/organization.html#interactive-enterprise-setup");
     assert.match(await page.locator("#interactive-enterprise-setup ~ pre code").first().innerText(), /depvoyage init ~\/shop/);
     assert.equal(await page.locator('article img[src="browser-setup.png"]').count(), 1);
     assert.match(await page.locator("#manage-an-organization-in-the-terminal ~ pre code").first().innerText(), /init --enterprise[\s\S]+--organization/);
     await page.goto(base);
-    const openSetupOptions = () => page.locator(".setup-options summary").click();
     await openSetupOptions();
     await page.click('#setup a[href="docs.html#choose-an-active-worktree"]');
     await page.waitForURL("**/docs.html#choose-an-active-worktree");
@@ -293,19 +295,8 @@ const { chromium } = require("playwright-core"),
     }
     await page.click(".carrier");
     assert.match(await page.textContent(".caption"), /Shipping/);
-    for (const [button, mode, count] of [
-      ["#graphify", "native+repowise", 22],
-      ["#repowise", "native", 17],
-      ["#graphify", "native+graphify", 20],
-      ["#repowise", "combined", 26],
-    ]) {
-      await page.click(button);
-      const result = page.locator(".reports [data-mode]:visible");
-      assert.equal(await result.getAttribute("data-mode"), mode);
-      assert.equal(await result.locator("dd").nth(2).textContent(), String(count));
-    }
-    await page.click('.compare-links a[href="compare.html"]');
-    await page.waitForURL("**/compare.html");
+    await page.click('.resource-list a[href="compare.html#demo"]');
+    await page.waitForURL("**/compare.html#demo");
     assert.equal(await page.title(), "DepVoyage vs Graphify vs Repowise · DepVoyage");
     await page.locator('.compare-jumps a[href="#demo"]').click();
     await page.waitForURL("**/compare.html#demo");
@@ -602,6 +593,7 @@ async function checkDemo(page) {
     await example.getByText(/2 previous consumers/).waitFor();
     assert.equal(await example.locator(".consumer-row").count(), 2);
     assert.match(await example.innerText(), /0 current consumers/);
+    await example.getByText("Visible index only", {exact:true}).waitFor();
     for (const [name, path] of [["shipping", "shipping/listener.py"],["warehouse","warehouse/release.py"]]) {
       const consumer = example.locator(".consumer-row").filter({hasText:path});
       assert.match(await consumer.innerText(), new RegExp("Accountable team · "+name, "i"));
@@ -616,6 +608,7 @@ async function checkDemo(page) {
     if (process.env.DEMO_SHOTS) await page.screenshot({path:`/tmp/depvoyage-event-review-${width}.png`});
     await steps.getByText("Orders only").click();
     await example.getByText("0 current consumers", {exact:true}).waitFor();
+    await example.getByText("Visible index only", {exact:true}).waitFor();
     assert.equal(await example.locator(".consumer-row").count(), 0);
     await page.keyboard.press("ArrowRight");
     await example.getByText("1 current consumer", {exact:true}).waitFor();

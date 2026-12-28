@@ -56,7 +56,7 @@ Opting into `depvoyage-pr --cucumber-repo` reads changed tracked feature blobs e
 
 ### Shared release reviews
 
-Keep detailed PR diagnostics private. Missing contract names come from the supplied revisions and can reveal routes absent from the shared view. Use count-only publication for broader audiences. Inferred TypeScript links use only the caller’s visible declarations and requests. Verify the same grant scope on both revisions when investigating a missing caller.
+Keep detailed PR diagnostics private. Missing contract names come from the supplied revisions and can reveal routes absent from the shared view. Use count-only publication for broader audiences. The [PR coverage gate](architecture/ENTERPRISE.md#choose-pr-gate-checks) can hold on gaps in the visible graph. A passing check with limited grants cannot attest to repositories outside that view. Inferred TypeScript links use only the caller’s visible declarations and requests. Verify the same grant scope on both revisions when investigating a missing caller.
 
 The public Commerce demos use synthetic data with network access to APIs disabled. Never put credentials, private graph exports or real release plans in public site assets.
 

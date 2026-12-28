@@ -928,6 +928,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     async function checkDraft() {
       await page.getByRole("button", {name:"Build review draft",exact:true}).and(page.locator(":enabled")).waitFor();
       await page.locator(".consumer-counts strong").getByText(countLine,{exact:true}).waitFor();
+      await page.locator(".consumer-counts").getByText("Visible index only", {exact:true}).waitFor();
       assert.equal(await page.locator(".consumer-row").count(),2);
       assert.match(await page.innerText("#team-review-output .workspace-coverage"), /orders, partners, shipping, warehouse/);
       const text = await page.innerText("#team-review-output");

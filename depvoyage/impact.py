@@ -373,11 +373,12 @@ def _summary_pages(
         "scope": "Candidate dependents. Totals count every match before paging. Missing links do not establish safety.",
     }
     compiler_gaps = db.execute("SELECT coalesce(sum(total),0) FROM call_gaps").fetchone()[0]
+    event_topics = any(n.startswith("topic:") for n in seeds)
+    pending = False
     if suggest and origin:
         # Track reached providers separately from the set of selected service
         # roots. A coordinated migration can include both ends of a contract.
         publishers = defaultdict(set)
-        pending = False
         for path, _, src, rel, dst in rows:
             if rel in PUBLISHERS or rel == "handles":
                 publishers[dst].add(catalog.root(path))
@@ -391,14 +392,7 @@ def _summary_pages(
                 "grpc_go_handler",
             ):
                 publishers[src].add(catalog.root(path))
-        if not pending and any(n.startswith("topic:") for n in publishers):
-            pending = bool(
-                db.execute(
-                    "SELECT 1 FROM edges WHERE dst GLOB 'unresolved:*' AND rel='consumes' LIMIT 1"
-                ).fetchone()
-            )
-        if pending:
-            result["unresolved_events"] = True
+        event_topics |= any(n.startswith("topic:") for n in publishers)
         if len(home) > 1:
             included = []
             for root in sorted(home & affected.keys()):
@@ -411,6 +405,15 @@ def _summary_pages(
             if included:
                 result["selected_consumers"] = included
         result["tests"] = recommendations(db, catalog, origin, rows)
+    if pending or (
+        event_topics
+        and db.execute(
+            "SELECT 1 FROM edges WHERE dst GLOB 'unresolved:*' AND rel='consumes' LIMIT 1"
+        ).fetchone()
+    ):
+        result["unresolved_events"] = True
+    if repositories := analysis_health.coverage(db):
+        result["repository_coverage"] = repositories
     analysis = assess(
         result,
         metadata.get("refreshed_at"),
@@ -423,8 +426,6 @@ def _summary_pages(
         return {"total": total, "shown": shown, "omitted": total - shown, "sampled": shown < total}
 
     common = ImpactResult(**result, analysis=analysis)
-    if repositories := analysis_health.coverage(db):
-        common["repository_coverage"] = repositories
     common["own_citations"] = sampling(
         sum(len(affected[root]["facts"]) for root in home if root in affected),
         len(common["own_service_evidence"]),

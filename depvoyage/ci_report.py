@@ -24,7 +24,7 @@ def checks(report: dict[str, Any]) -> list[tuple[str, int, str]]:
         "coverage": (
             "Traversal and snapshot",
             len(report["incomplete"]),
-            "Check omitted paths, missing contracts and graph freshness.",
+            "Check omitted paths, consumer evidence and visible repository coverage.",
         ),
         "changes": (
             "Changed files",
@@ -70,6 +70,8 @@ def review_status(report: dict[str, Any]) -> str:
         or any(report.get("changed_contracts", {}).values())
         else "Verify contract coverage"
     )
+    if report["incomplete"] or report["changed_parse_errors"] or report["graph_parse_errors"]:
+        review = "Incomplete evidence · " + review
     return review + " · Policy not checked · Release approval remains with the reviewer."
 
 
@@ -90,13 +92,16 @@ def summary(report: dict[str, Any]) -> str:
     if "gate_checks" in report:
         omitted = [name for name in OPTIONS if name not in report["gate_checks"]]
         lines.append("\nOutside the selected gate · " + (", ".join(omitted) or "none"))
-    included = report.get("consumer_comparison", {}).get("selected_consumers", {})
+    comparison = report.get("consumer_comparison", {})
+    included = comparison.get("selected_consumers", {})
     if any(included.values()):
         lines.append(
             f"\nConsumers already in the change · {len(included['previous'])} previous · {len(included['current'])} current."
         )
     if report.get("unresolved_events"):
         lines.append("\nPartial consumer evidence. Verify unresolved event names.")
+    if comparison.get("shared_only_count"):
+        lines.append("\nSome consumers were found only in the shared graph. Verify their revisions.")
     payloads = sum(c["category"] == "changed_event_payload" for c in report.get("candidates", []))
     if payloads:
         lines.append(f"\nEvent payload changes · {payloads}. Verify subscriber compatibility.")

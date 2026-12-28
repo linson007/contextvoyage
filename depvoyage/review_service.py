@@ -6,7 +6,7 @@ import json
 import sqlite3
 from typing import Any
 
-from depvoyage import change_evidence, evidence, route_changes
+from depvoyage import analysis_health, change_evidence, evidence, route_changes
 from depvoyage.review_guidance import applicability, commands, guidance, mapping_suggestions
 from depvoyage.relations import ADDED, REMOVED
 
@@ -41,8 +41,24 @@ def prior_evidence(db, path, row, facts, remaining):
     ), cost
 
 
+def incomplete_consumers(view, known_absent=()):
+    reasons = set(view.get("search_incomplete", ()))
+    unknown = set(view.get("unknown_paths", ()))
+    if unknown and unknown.issubset(known_absent):
+        reasons.discard("unknown_start")
+    return bool(
+        reasons
+        or view.get("incomplete")
+        or view.get("partial")
+        or view.get("next_offset") is not None
+        or view.get("unresolved_events")
+        or any(view.get("parse_errors", {}).values())
+        or analysis_health.coverage_gaps(view.get("repository_coverage", {}))
+    )
+
+
 def consumer_comparison(
-    db, current, previous=None, *, routes=(), partial=False, excluded=(), coverage_gap=False
+    db, current, previous=None, *, routes=(), partial=False, excluded=(), coverage_gap=False, deleted=()
 ):
     """Group evidence by stable service root and contract, then count distinct services."""
     from depvoyage.services import Catalog
@@ -51,13 +67,15 @@ def consumer_comparison(
     previous_known = previous is not None
     incomplete = [
         side
-        for side, view in (("previous", previous), ("current", current))
+        for side, key, view, absent in (
+            ("previous", "base", previous, ()),
+            ("current", "head", current, deleted),
+        )
         if view is not None
         and (
             coverage_gap
-            or view.get("incomplete")
-            or view.get("unresolved_events")
-            or any(view.get("parse_errors", {}).values())
+            or incomplete_consumers(view, absent)
+            or any(transition[key]["truncated"] for transition in routes)
         )
     ]
     partial |= bool(incomplete)
@@ -119,7 +137,6 @@ def consumer_comparison(
             data["evidence"].append(dict(site, side="base" if side == "previous" else "head"))
 
     for side, view in (("previous", previous or {}), ("current", current)):
-        partial |= view.get("next_offset") is not None or view.get("partial", False)
         for test in view.get("tests", {}).get("candidates", []):
             tests[test["path"]] = dict(test, side="base" if side == "previous" else "head")
         for participant in view.get("selected_consumers", []):
@@ -134,7 +151,6 @@ def consumer_comparison(
     for transition in routes:
         for key, side in (("base", "previous"), ("head", "current")):
             entry = transition[key]
-            partial |= entry["truncated"]
             for site in entry["callers"]:
                 if site["root"] != catalog.root(entry["path"]):
                     add(side, site, site, site["target"])
@@ -175,21 +191,21 @@ def attach_comparison(db, result, previous=None, *, excluded=()):
         previous,
         routes=result.get("effective_routes", []),
         excluded=excluded,
+        deleted=result.get("deleted_paths", ()),
         coverage_gap=bool(
             {
                 "metadata_only_repositories",
                 "empty_repositories",
                 "missing_repositories",
-                "repository_health_unknown",
+                "unresolved_route_context",
+                "unsupported_paths",
             }
             & set(result["gaps"])
         ),
         partial=any(
             gap in result["gaps"]
             for gap in (
-                "prior_evidence_truncated",
                 "changes_truncated",
-                "unresolved_route_context",
                 "baseline_unavailable",
             )
             if previous is not None
@@ -283,7 +299,7 @@ def count_label(comparison):
         + " · "
         + label(comparison["current_count"], "current")
     )
-    return result + (" · partial evidence" if comparison["partial"] else "")
+    return result + (" · partial evidence" if comparison["partial"] else " · visible index only")
 
 
 def payload_markdown(items, code):
@@ -503,6 +519,8 @@ def compare_saved(db, result, *, required=True):
     # A second file without history must not erase an independently verified
     # subscription. Keep positive witnesses but never infer zero from a gap.
     comparable = baseline and ((known and not missing and not gaps) or prior["groups"] or effective)
+    if comparable and (missing or not known):
+        prior["incomplete"] = True
     from depvoyage.services import Catalog
 
     catalog = Catalog(db)
@@ -536,7 +554,11 @@ def decision(result: dict[str, Any]) -> dict[str, Any]:
         gaps=list(dict.fromkeys(result["gaps"])),
         policy_checked=bool(result.get("policy")),
         partial=comparison["partial"],
-        state="BLOCKED" if blockers else "UNKNOWN" if unknowns or result["gaps"] else "REVIEW",
+        state="BLOCKED"
+        if blockers
+        else "UNKNOWN"
+        if unknowns or result["gaps"] or comparison["incomplete_sides"]
+        else "REVIEW",
     )
 
 

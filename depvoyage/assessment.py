@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, Literal, TypedDict
 
+from depvoyage import analysis_health
+
 
 class Assessment(TypedDict):
     generation: str | None
@@ -95,6 +97,7 @@ def assess(
     generation: str | None = None,
 ) -> Assessment:
     warnings = list(result["search_incomplete"])
+    warnings.extend(analysis_health.coverage_gaps(result.get("repository_coverage", {})))
     if result["parse_errors"]["in_scope"]:
         warnings.append("parse_errors")
     if result["parse_errors"]["elsewhere"]:

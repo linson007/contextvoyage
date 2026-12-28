@@ -127,7 +127,7 @@ When adding [file review](architecture/CONTEXT.md#review-changed-files-with-an-a
 
 The optional environment on `reconcile` is a freshness comparison. The reply can include all visible environments. Isolate sensitive telemetry using the same folder grants as other evidence. Grant `reconcile` separately for guided incident follow-up.
 
-The PR client uses `impact_summary` with `--hub-url` and a bearer token from `DEPVOYAGE_TOKEN`. Check [remote coverage and generation handling](architecture/ENTERPRISE.md#choose-pr-gate-checks) before enabling a required job.
+The PR client uses `impact_summary` with `--hub-url` and a bearer token from `DEPVOYAGE_TOKEN`. Repository health and unresolved subscriber evidence reflect the caller’s grants. Upgrade both the gateway and the client to use the current [coverage checks](architecture/ENTERPRISE.md#choose-pr-gate-checks) in a required job.
 
 Review guidance shares the caller’s visible index. Policy conditions, mapping suggestions and test commands can reveal visible declarations. Keep review output private and verify missing dependencies with owners. No additional tool grants are required.
 

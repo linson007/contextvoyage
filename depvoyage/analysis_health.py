@@ -147,6 +147,19 @@ def summarize(rows):
     )
 
 
+def coverage_gaps(summary):
+    return [
+        gap
+        for count, gap in (
+            ("missing", "missing_repositories"),
+            ("stale", "stale_repositories"),
+            ("degraded", "degraded_repositories"),
+            ("unknown", "repository_health_unknown"),
+        )
+        if summary.get(count)
+    ]
+
+
 def coverage(db):
     """Attach a bounded explanation to maps and reviews, including visible absent registrations."""
     from depvoyage.dashboard_views import freshness

@@ -11,7 +11,15 @@ from contextlib import closing
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from depvoyage import change_evidence, ci_publish, ci_report, review, review_service, route_changes
+from depvoyage import (
+    analysis_health,
+    change_evidence,
+    ci_publish,
+    ci_report,
+    review,
+    review_service,
+    route_changes,
+)
 from depvoyage.assessment import parse_warning
 from depvoyage.impact import from_paths, node_pages, path_nodes, traverse
 from depvoyage.test_selection import exclude_from_package, java_tests
@@ -176,6 +184,9 @@ def dependents(run, nodes, own, *, snapshot=None, unknown=None):
                 if page.get("repository_coverage"):
                     snapshot["repository_coverage"] = page["repository_coverage"]
             notes.update(page["search_incomplete"])
+            notes.update(analysis_health.coverage_gaps(page.get("repository_coverage", {})))
+            if page.get("unresolved_events"):
+                notes.add("unresolved_events")
             if page.get("status") == "unknown_start":
                 notes.add("unknown_start")
             compiler_gaps = max(compiler_gaps, page.get("analysis", {}).get("compiler_gaps", 0))
@@ -251,6 +262,14 @@ def build(base, head, run) -> dict:
         run, before | after, own, snapshot=graph_snapshot, unknown=unknown
     )
     notes.extend(comparison["comparison_gaps"])
+    coverage = comparison["path_coverage"]
+    path_gap = None
+    if coverage and coverage["omitted"]:
+        path_gap = "unreviewed_paths"
+    elif coverage is None and (comparison["base_revisions"] or comparison["head_revisions"]):
+        path_gap = "unverified_paths"
+    if path_gap:
+        notes.append(path_gap)
     # Keep pinned evidence on its own revision. The shared graph can also
     # contain callers from repositories absent from both supplied snapshots.
     # compare() excludes failed head files from the diff. Still recover callers
@@ -262,23 +281,42 @@ def build(base, head, run) -> dict:
     if recovered:
         additions -= contracts(head, sorted(recovered))[0]
     current = from_paths(head, changed, limit=200, suggest=True)
+    shared_event_gap = "unresolved_events" in notes
+    unresolved_events = bool(
+        shared_event_gap or current.get("unresolved_events") or previous.get("unresolved_events")
+    )
+    shared_gaps = analysis_health.coverage_gaps(graph_snapshot.get("repository_coverage", {}))
     consumers = review_service.consumer_comparison(
         head,
         current,
         previous,
         routes=comparison["effective_routes"],
         excluded=own | {catalog.root(path) for path in failed},
-        partial=bool(comparison["comparison_gaps"] or comparison["changed_parse_errors"]),
+        coverage_gap=bool(shared_gaps or shared_event_gap or path_gap or comparison["comparison_gaps"]),
     )
-    # Keep the operator's optional unresolved-call gate independent of coverage.
-    unresolved_events = bool(current.get("unresolved_events") or previous.get("unresolved_events"))
+    if unresolved_events:
+        notes.append("unresolved_events")
+    pinned_paging = changed and any(
+        view.get("next_offset") is not None or view["search_incomplete"] for view in (previous, current)
+    )
+    sampled_routes = any(
+        row[side]["truncated"] for row in comparison["effective_routes"] for side in ("base", "head")
+    )
+    if pinned_paging or sampled_routes:
+        notes.append("pinned_consumer_coverage")
+    if comparison["parse_errors"]:
+        notes.append("pinned_parse_errors")
     known = {s["root"] for s in services}
     pinned = {row["root"] for row in consumers["rows"]}
     consumers["shared_only_count"] = len(known - pinned)
     if known - pinned:
         consumers["partial"] = True
-        if not pinned:
-            consumers["previous_count"] = consumers["current_count"] = None
+        consumers["incomplete_sides"] = ["previous", "current"]
+        for side in consumers["incomplete_sides"]:
+            consumers[side + "_count"] = consumers[side + "_count"] or None
+        for row in consumers["rows"]:
+            if row["status"] in ("new", "prior_only"):
+                row["status"] = "current" if row["current"] else "previous"
     for row in consumers["rows"]:
         if row["root"] in known:
             continue
@@ -300,11 +338,6 @@ def build(base, head, run) -> dict:
                 relations=sorted({f["relation"] for f in facts}),
             )
         )
-    coverage = comparison["path_coverage"]
-    if coverage and coverage["omitted"]:
-        notes.append("unreviewed_paths")
-    elif coverage is None and (comparison["base_revisions"] or comparison["head_revisions"]):
-        notes.append("unverified_paths")
     return {
         "path_coverage": coverage,
         "snapshot_info": comparison["snapshot_info"],

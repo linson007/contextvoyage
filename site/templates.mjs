@@ -25,12 +25,12 @@ const network = `<section class="network" aria-label="Interactive order cancella
   <div class="caption" aria-live="polite">Warehouse owns warehouse/release.py:1. Ask @shop/warehouse to verify the replacement before removing the event.</div>
 </section>`;
 
-export function home({ esc }, toolCount, latest, comparison) {
+export function home({ esc }, latest) {
   return `<main id="main">
   <div class="hero wrap">
     <div class="pitch">
       <h1>Find the teams affected by an <em>API or event change.</em></h1>
-      <p>Follow a change across repositories. See current and former callers, open the source line and find the reviewer to contact.</p>
+      <p>Review a change across repositories before merging. Find current and former callers, verify source lines and see where coverage is incomplete.</p>
       <div class="actions"><a class="cta" href="dashboard.html?view=review">Try the Commerce review ${arrow}</a><a class="secondary" href="docs.html#review-two-repositories">Set up two repositories ${arrow}</a></div>
     </div>
     ${network}
@@ -38,17 +38,17 @@ export function home({ esc }, toolCount, latest, comparison) {
   <section class="wrap quick" id="setup" aria-labelledby="setup-title">
     <div>
       <h2 id="setup-title">Set up DepVoyage</h2>
-      <p>Run <code>depvoyage init</code> to choose Teams or Enterprise in your browser. For local Teams setup with a coding agent, paste the prompt in a trusted repository.</p>
+      <p>Run <code>depvoyage init</code> and choose Teams to review your local checkouts. To set up a coding agent, paste this prompt in a trusted repository.</p>
       <div class="setup-links">
         <a href="setup.html">Read the setup prompt ${arrow}</a>
         <a href="docs.html#install-it-yourself">Install it yourself ${arrow}</a>
-        <a href="organization.html#interactive-enterprise-setup">Set up Enterprise ${arrow}</a>
       </div>
     </div>
     <div class="terminal"><div class="terminalbar">Prompt for your coding agent</div><pre><code>Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this repository.</code></pre></div>
     <details class="setup-options">
       <summary>More setup options</summary>
       <div class="setup-links">
+        <a href="organization.html#interactive-enterprise-setup">Set up the Enterprise pilot ${arrow}</a>
         <a href="docs.html#connect-a-coding-agent">Connect an agent ${arrow}</a>
         <a href="docs.html#run-a-first-review">Run your first review ${arrow}</a>
         <a href="docs.html#choose-what-to-index">Choose folders ${arrow}</a>
@@ -73,8 +73,6 @@ export function home({ esc }, toolCount, latest, comparison) {
       <a href="dashboard.html?view=files">${cube}<span>Review a file<small>Find callers and tests for orders/api.py</small></span>${arrow}</a>
       <a href="dashboard.html?view=api">${branch}<span>Browse APIs and events<small>Find handlers, outbound calls and topic subscribers</small></span>${arrow}</a>
       <a href="dashboard.html?view=connections">${branch}<span>Compare service connections<small>Expand the API call and event between Orders and Shipping</small></span>${arrow}</a>
-      <a href="dashboard.html?view=impact">${branch}<span>Check a proposed change<small>Allow partial order cancellation · paid, before dispatch</small></span>${arrow}</a>
-      <a href="dashboard.html?view=traces">${wave}<span>Investigate a failed request<small>Review the evidence for a warehouse timeout</small></span>${arrow}</a>
     </div>
   </section>
   <section class="wrap home-section" id="teams" aria-labelledby="teams-title">
@@ -93,8 +91,8 @@ export function home({ esc }, toolCount, latest, comparison) {
         <a href="vscode.html">Review in VS Code ${arrow}</a>
       </div>
       <div>
-        <h3>Enterprise</h3>
-        <p>Manage teams and assign repositories in the private dashboard. Run the pilot on your infrastructure.</p>
+        <h3>Enterprise pilot</h3>
+        <p>Try shared repository coverage, ownership and release review in a self-hosted pilot.</p>
         <a href="organization.html">Onboard teams and repositories ${arrow}</a>
         <a href="enterprise-dashboard.html?view=directory">Explore team ownership ${arrow}</a>
         <a href="enterprise-dashboard.html?view=map">Trace cross-team dependencies ${arrow}</a>
@@ -106,50 +104,17 @@ export function home({ esc }, toolCount, latest, comparison) {
       </div>
     </div>
   </section>
-  <section class="wrap integrations" id="integrations" aria-labelledby="compare-title">
-    <h2 id="compare-title">Add evidence from Graphify or Repowise</h2>
-    <p>Switch sources to see how existing exports change the evidence for a partial cancellation in this five-repository example.</p>
-    <div class="compare">
-      <fieldset class="inputs source-group"><legend class="visually-hidden">Evidence sources</legend>
-        <div class="source"><span class="fixed">Always on</span><strong>DepVoyage</strong><p>Follows the order event to shipping and warehouse code, then checks the declared partner policy and team ownership.</p></div>
-        <label class="source"><input id="graphify" type="checkbox" checked><strong>Graphify</strong><p>Its code graph links the shipping listener to <code>lookup()</code>. That call reveals a carrier check.</p></label>
-        <label class="source"><input id="repowise" type="checkbox" checked><strong>Repowise</strong><p>Its contracts confirm the API handler, event subscriber and HTTP calls. Matching links keep both citations.</p></label>
-      </fieldset>
-      <div class="reports" aria-live="polite" aria-atomic="true">
-        ${Object.entries(comparison)
-          .map(
-            ([mode, r]) => `<div data-mode="${mode}" ${mode === "combined" ? "" : "hidden"}>
-          <span class="eyebrow">Partial cancellation plan</span>
-          <h3>Blocked by warehouse policy</h3>
-          <p>For <code>partial order cancellation</code> with <code>paid</code> and <code>before_dispatch</code>, Warehouse integrations requires a whole reservation. Check the carrier separately.</p>
-          <dl>${[
-            ["Files", r.files],
-            ["Relationships", r.relationships],
-            ["Citations", r.citations],
-            ["Open questions", r.unknowns],
-          ]
-            .map(([label, n]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`)
-            .join("")}</dl>
-          <p>${r.carrier_check ? "The plan reaches <code>/cancel</code>, <code>/status</code> and <code>/check</code>." : "The plan reaches <code>/cancel</code> and <code>/status</code> but misses <code>/check</code>."} Carrier support for partial cancellation is unconfirmed.</p>
-          <p class="breakdown">Citations · ${r.citations - r.graphify - r.repowise} native · ${r.graphify} Graphify · ${r.repowise} Repowise</p>
-        </div>`,
-          )
-          .join("")}
-      </div>
-    </div>
-    <div class="compare-links"><a href="compare.html">Compare all six configurations ${arrow}</a><a href="providers.html#use-existing-exports">Connect your exports ${arrow}</a><a href="providers.html#how-the-plan-is-built">Trace the evidence ${arrow}</a></div>
-    <small>Recorded without the optional TypeScript compiler. Enabling it also resolves the shipping call. The blocker comes from a reviewed rule in this example.</small>
-  </section>
   <section class="wrap home-section" aria-labelledby="guides-title">
     <div class="section-heading">
       <h2 id="guides-title">Documentation and reference</h2>
       <a href="walkthrough.html">Read the product walkthrough ${arrow}</a>
     </div>
-    <ul class="resource-list">${[
+    <ul class="resource-list" id="integrations">${[
       ["Agent context", "Find callers, trace a deployed revision and cite evidence.", "context.html"],
       ["Change review", "Check Git changes and API or event contracts before merging.", "context.html#review-a-change"],
-      ["Incident analysis", "Trace failed requests and check evidence for a likely cause.", "investigation.html#automated-root-cause-analysis"],
-      ["MCP tool reference", `Browse ${toolCount} tools, arguments and local profiles.`, "tools.html"],
+      ["Incident investigation", "Correlate imported traces with indexed evidence.", "investigation.html#automated-root-cause-analysis"],
+      ["Compare tools", "Explore what DepVoyage, Graphify and Repowise found in the same sample.", "compare.html#demo"],
+      ["MCP tool reference", "Start with the focused review profile or browse the full registry.", "tools.html"],
       ["System architecture", "Follow source through indexing, storage and graph traversal.", "system.html"],
       ["Agent evaluation", "Review the Spring PetClinic results and their limits.", "shadow.html"],
     ].map(([title, body, url]) => `<li><a href="${url}"><strong>${title}</strong><small>${body}</small>${arrow}</a></li>`).join("")}</ul>

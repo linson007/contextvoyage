@@ -25,7 +25,6 @@ const groups = {
   "Get started": {
     "README.md": "Overview & setup",
     "architecture/README.md": "Product walkthrough",
-    PRODUCTS: "Teams vs Enterprise",
     SMALL_TEAM: "DepVoyage Teams",
     "editors/vscode/README.md": "VS Code extension",
     "setup.md": "Agent setup prompt",
@@ -42,6 +41,7 @@ const groups = {
     INVESTIGATION: "Change & incident reviews",
   },
   "Deploy & operate": {
+    PRODUCTS: "Teams vs Enterprise",
     "GATEWAY.md": "Shared gateway",
     ORGANIZATION: "Organization setup",
     ENTERPRISE: "DepVoyage Enterprise",
@@ -212,7 +212,7 @@ function render(page) {
     });
     return (
       `<h1>MCP tool reference</h1><p>Find arguments and limits for all ${tools.length} read-only tools. Use Search to find a tool or an argument such as <code>expected_generation</code>. <a href="docs.html#connect-a-coding-agent">Connect a coding agent</a> to get started.</p>
-      <p>Choose the <a href="#review-tools">focused review profile</a> or <a href="#compact-mode">compact profile</a> for local use. Omit both profile flags for the full registry.</p>` +
+      <p>For a first local API or event review, start with the <a href="#review-tools">focused review profile</a>. The <a href="#compact-mode">compact profile</a> adds file listing and other discovery tools. Omit both profile flags for the full registry.</p>` +
       `<p>For tools with <code>offset</code> or <code>after</code>, pass the first response’s
       <code>snapshot_info.generation</code> as <code>expected_generation</code> on later pages.
       Restart from the first page if the snapshot changes.</p>` +
@@ -318,6 +318,7 @@ search.push(
   ["Review a payload key change", "Removed keys and subscriber reads · Commerce demo", "dashboard.html?view=review"],
   ["Review an event removal", "Former consumers, reviewers and parse errors · Commerce demo", "dashboard.html?view=review"],
   ["Set up two repositories", "First review · Commerce sample", "docs.html#review-two-repositories"],
+  ["Check incomplete PR evidence", "CI gate · Visible repositories and unresolved events", "enterprise.html#choose-pr-gate-checks"],
   ["Compare service connections", "Callers, providers and teams · Commerce demo", "dashboard.html?view=connections"],
   ["Compare team connections", "APIs, events and Kafka topics · Enterprise dashboard", "enterprise-dashboard.html?view=connections"],
   ["Trace repository dependencies", "Dependency map · Teams dashboard", "dashboard.html?view=map"],
@@ -332,20 +333,15 @@ output.set(
   layout(
     common,
     null,
-    home(
-      common,
-      tools.length,
-      pages.get("CHANGELOG.md").headings[0],
-      plans,
-    ),
+    home(common, pages.get("CHANGELOG.md").headings[0]),
   ),
 );
 const suggested = [
   ["Install DepVoyage", "Quick start", "docs.html#install-it-yourself"],
   ["Connect a coding agent", "Quick start", "docs.html#connect-a-coding-agent"],
   ["Review an event removal", "Commerce demo", "dashboard.html?view=review"],
-  ["MCP tool reference", "Reference", "tools.html"],
-  ["Teams vs Enterprise", "Deployments", "products.html"],
+  ["Focused MCP review tools", "Reference", "tools.html#review-tools"],
+  ["Set up two repositories", "First review · Commerce sample", "docs.html#review-two-repositories"],
 ];
 writeFileSync("dist/search.js", "window.siteSearch=" + JSON.stringify({ entries: search, suggested }) + ";");
 const publicUrls = [...output.keys()]

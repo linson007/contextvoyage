@@ -88,9 +88,11 @@ jobs:
           scripts/dashboard_demo.py scripts/check_dist.py
       - run: ruff format --check depvoyage benchmarks/benchmark_release.py benchmarks/benchmark_study.py tests/test_release_review.py
       - run: node --test editors/vscode/extension.test.js
-      - run: node --check depvoyage/web.tasks.js
-      - run: node --check depvoyage/web.js
-      - run: node --check depvoyage/web.review.js
+      - name: Check browser and site JavaScript syntax
+        run: |
+          for script in depvoyage/web*.js site/*.js site/*.mjs site/check*.cjs; do
+            node --check "$script"
+          done
       - name: Check release tag against package version
         if: startsWith(github.ref, 'refs/tags/v')
         run: python -c 'import depvoyage, os; assert os.environ["GITHUB_REF_NAME"] == "v" + depvoyage.__version__'

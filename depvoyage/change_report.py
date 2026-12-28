@@ -132,10 +132,6 @@ def build(db, paths, expect=None, *, root=None) -> ReviewReport:
             gaps.append("missing_repositories")
     if coverage := impact.get("repository_coverage"):
         report["repository_coverage"] = coverage
-        if coverage["unknown"]:
-            gaps.append("repository_health_unknown")
-        if coverage["missing"]:
-            gaps.append("missing_repositories")
     if root is not None:
         if (
             expect is not None

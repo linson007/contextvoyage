@@ -141,7 +141,110 @@ class ConsumerReview(unittest.TestCase):
             self.assertIn("topic:order.cancelled", pr["changed_contracts"]["removed"])
             self.assertTrue(pr["consumer_comparison"]["partial"])
             self.assertIn("Unresolved event names", pr_report.markdown(pr))
-            self.assertNotIn("unresolved_events", pr["incomplete"])
+            self.assertIn("unresolved_events", pr["incomplete"])
+            self.assertTrue(ci_report.held(pr))
+
+    def test_paged_consumer_count_is_a_lower_bound(self):
+        for i in range(201):
+            repo = self.root / f"service-{i}"
+            repo.mkdir()
+            (repo / "listener.py").write_text('KafkaConsumer("order.cancelled")\n')
+        with closing(sqlite3.connect(":memory:")) as db:
+            engine.index(db, self.root)
+            report = graph.run(db, "review_change", paths=[PATH])
+            comparison = report["consumer_comparison"]
+            self.assertEqual(comparison["current_count"], 200)
+            self.assertEqual(comparison["incomplete_sides"], ["current"])
+            self.assertIn("at least 200 current consumers", change_report.markdown(report))
+
+    def test_pr_shared_consumers_have_unverified_revision_sides(self):
+        common = self.root / "extra-service"
+        common.mkdir()
+        listener = common / "listener.py"
+        with (
+            closing(sqlite3.connect(":memory:")) as base,
+            closing(sqlite3.connect(":memory:")) as head,
+            closing(sqlite3.connect(":memory:")) as shared,
+        ):
+            engine.index(base, self.root)
+            listener.write_text('KafkaConsumer("order.cancelled")\n')
+            engine.index(shared, self.root)
+            listener.unlink()
+            original = self.file.read_text()
+            self.change()
+            engine.index(head, self.root)
+
+            def report_for_visible_graph():
+                result = pr_report.build(
+                    base, head, lambda **args: graph.run(shared, "impact_summary", **args)
+                )
+                base.rollback()
+                head.rollback()
+                return result
+
+            report = report_for_visible_graph()
+            comparison = report["consumer_comparison"]
+            self.assertEqual(comparison["shared_only_count"], 1)
+            self.assertEqual(comparison["previous_count"], 2)
+            self.assertIsNone(comparison["current_count"])
+            self.assertEqual({row["status"] for row in comparison["rows"]}, {"previous"})
+            self.assertIn("at least 2 previous consumers", pr_report.markdown(report))
+
+            shared.rollback()
+            self.file.write_text(original)
+            listener.write_text("KafkaConsumer(get_topic())\n")
+            engine.index(shared, self.root)
+            report = report_for_visible_graph()
+            self.assertIn("unresolved_events", report["incomplete"])
+            self.assertTrue(ci_report.held(report))
+            self.assertNotIn("extra-service", ci_report.summary(report))
+            shared.rollback()
+            graph.restrict(shared, ["orders", "shipping", "warehouse"])
+            report = report_for_visible_graph()
+            self.assertFalse(report["unresolved_events"])
+
+    def test_pr_covers_visible_repositories_outside_the_traversal(self):
+        archive = self.root / "archive"
+        archive.mkdir()
+        (archive / "record.py").write_text("record = 1\n")
+        commit(archive, 1700000000)
+        with (
+            closing(sqlite3.connect(":memory:")) as base,
+            closing(sqlite3.connect(":memory:")) as head,
+            closing(sqlite3.connect(":memory:")) as shared,
+        ):
+            engine.index(base, self.root, git_mode=True)
+            engine.index(shared, self.root, git_mode=True)
+            self.change()
+            commit(self.root / "orders", 1700000100)
+            engine.index(head, self.root, git_mode=True)
+            shared.execute("CREATE TEMP TABLE org_registered(name PRIMARY KEY)")
+            shared.execute("INSERT INTO org_registered VALUES ('future')")
+            shared.execute(
+                "INSERT INTO metadata VALUES ('hub_pending', ?)", (json.dumps({"archive": "a" * 40}),)
+            )
+            shared.commit()
+            shared.execute("BEGIN")
+            report = pr_report.build(base, head, shared)
+            self.assertTrue(ci_report.held(report))
+            self.assertEqual(report["graph_snapshot"]["repository_coverage"]["stale"], 1)
+            self.assertIn("stale_repositories", report["incomplete"])
+            self.assertIn("missing_repositories", report["incomplete"])
+            self.assertNotIn("stale_repository", report["incomplete"])
+            self.assertIsNone(report["consumer_comparison"]["current_count"])
+            public = ci_report.summary(report) + ci_report.junit(report)
+            self.assertIn("Incomplete evidence", public)
+            self.assertNotIn("archive", public)
+            self.assertNotIn("future", public)
+            base.rollback()
+            head.rollback()
+            shared.rollback()
+            graph.restrict(shared, ["orders", "shipping", "warehouse", "carrier"])
+            scoped = pr_report.build(base, head, lambda **args: graph.run(shared, "impact_summary", **args))
+            for hidden in ("archive", "future"):
+                self.assertNotIn(hidden, str(scoped["graph_snapshot"]))
+            self.assertNotIn("stale_repositories", scoped["incomplete"])
+            self.assertNotIn("missing_repositories", scoped["incomplete"])
 
     def test_unrelated_dynamic_http_call_does_not_weaken_event_witnesses(self):
         (self.root / "shipping/dynamic.py").write_text("import requests\nrequests.get(get_url())\n")

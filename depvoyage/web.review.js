@@ -242,7 +242,7 @@ function consumerCounts(comparison) {
   const label = (value, name) => value == null ? name[0].toUpperCase() + name.slice(1) + " consumers unavailable"
     : consumerTotal(comparison, name, name+" consumer");
   return `<p class="consumer-counts"><strong><span>${label(comparison.previous_count,"previous")}</span> · <span>${label(comparison.current_count,"current")}</span></strong>
-    ${comparison.partial ? badge("Partial evidence","warn") : ""}</p>`;
+    ${comparison.partial ? badge("Partial evidence","warn") : "<small>Visible index only</small>"}</p>`;
 }
 
 function reviewDetails(changes, comparison, source=revisionCitation) {
@@ -320,7 +320,7 @@ function setupReviewExamples() {
       ${numberedLines(state.sources[path],1,line)}</details>`;
     $("#sample-result").innerHTML = `
       <div class="sample-scope">
-        ${comparison.previous_count==null && !comparison.partial ? `<strong>${counted(comparison.current_count,"current consumer")}</strong>` : consumerCounts(comparison)}
+        ${comparison.previous_count==null && !comparison.partial ? `<strong>${counted(comparison.current_count,"current consumer")}</strong> <small>Visible index only</small>` : consumerCounts(comparison)}
         <span>Selected repositories · ${esc(state.repositories.join(", "))}</span>
       </div>
       <p>${esc(reviewExamples[id][1])}</p>

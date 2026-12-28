@@ -40,7 +40,7 @@ export function compare({ repo, sourceRef }, { exports, modes }, plans) {
   const score = checks => checks.filter(Boolean).length + "/" + checks.length;
   return `<main class="wrap comparison-page" id="main">
     <h1>DepVoyage <em>vs</em> Graphify <em>vs</em> Repowise</h1>
-    <p class="intro">Compare the evidence each tool provides for one change across five fictional repositories.</p>
+    <p class="intro">Compare the evidence each tool provides for one change across five fictional repositories. The Warehouse blocker comes from a declared rule in this example.</p>
     <nav class="compare-jumps" aria-label="On this page">
       <a href="#demo">Try the comparison</a>
       <a href="#standalone">Standalone results</a>
