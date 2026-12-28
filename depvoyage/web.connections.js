@@ -19,6 +19,7 @@ const ConnectionUI = (() => {
   const includes=(node,target)=>isTeam(target)?node.teams.includes(target):serviceId(node)===target;
   const option=(id,text,value)=>`<option value="${esc(id)}" ${id===value?"selected":""}>${esc(text)}</option>`;
   const titleCase=name=>name.replace(/[-_]+/g," ").replace(/(^|\s)\S/g,s=>s.toUpperCase());
+  const targetLabels={first:"Team or service",second:"Compare with"};
 
   function subjects(data) {
     const list=new Map();
@@ -34,24 +35,80 @@ const ConnectionUI = (() => {
   }
 
   function controls(list,f) {
-    function options(value,exclude) {
-      const groups=[[],[]];
-      for (const [id,{title,caption}] of list) {
-        if (id===exclude) continue;
-        const name=title===caption?title:title+" · "+caption;
-        groups[isTeam(id)?0:1].push(option(id,name,value));
-      }
-      return groups.map((items,i)=>items.length?
-        `<optgroup label="${i?"Services":"Teams"}">${items.join("")}</optgroup>`:"").join("");
+    function target(name) {
+      const id=f[name], {title,caption}=list.get(id) || {title:"All connections"};
+      const text=caption && caption!==title ? `${title} · ${caption}` : title;
+      return `<div class="connection-target"><span id="connection-${name}-label">${targetLabels[name]}</span>
+        <button type="button" data-connection-target="${name}" aria-haspopup="dialog"
+          aria-labelledby="connection-${name}-label connection-${name}-value">
+          <span id="connection-${name}-value" title="${esc(text)}">${esc(text)}</span>${glyph("expand")}</button>
+        <input type="hidden" name="${name}" value="${esc(id)}"></div>`;
     }
     const directions=[["both","Both directions"],["calls","Depends on"],["called_by","Used by"]];
     return `<form id="connection-filter" class="connection-filter">
-      <label>Team or service<select name="first">${options(f.first)}</select></label>
+      ${target("first")}
       <button type="button" data-swap-pair title="Swap sides" aria-label="Swap sides" ${f.second?"":"disabled"}>${glyph("swap")}</button>
-      <label>Compare with<select name="second">${option("","All connections",f.second)}${options(f.second,f.first)}</select></label>
+      ${target("second")}
       <label>Direction<select name="direction">${directions.map(([id,text])=>option(id,text,f.direction)).join("")}</select></label>
       <input type="hidden" name="kind" value="${esc(f.kind)}">
     </form>`;
+  }
+
+  function chooseTarget(list,name,f,select) {
+    const groups={"":[],Teams:[],Services:[]};
+    for (const [id,{title,caption}] of list) {
+      if (name==="second" && id===f.first) continue;
+      groups[isTeam(id)?"Teams":"Services"].push({id,title,caption,search:`${title} ${caption}`.toLowerCase()});
+    }
+    if (name==="second") groups[""].push({id:"",title:"All connections",search:"all connections"});
+    showDetail(`<section id="connection-choices">
+      <h2 id="connection-choice-title">${targetLabels[name]}</h2>
+      <label for="connection-query">Search teams and services</label>
+      <input id="connection-query" type="search" autocomplete="off">
+      <div class="connection-options"></div><p class="connection-option-status" role="status"></p></section>`);
+    dialog.setAttribute("aria-labelledby","connection-choice-title");
+    dialog.addEventListener("close",()=>{
+      if (!dialog.open) dialog.removeAttribute("aria-labelledby");
+    },{once:true});
+    const search=$("#connection-query"), results=$(".connection-options"), status=$(".connection-option-status");
+    function filter() {
+      const terms=search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let count=0;
+      results.innerHTML=Object.entries(groups).map(([label,options])=>{
+        const matches=options.filter(row=>terms.every(term=>row.search.includes(term)));
+        if (!matches.length) return "";
+        count+=matches.length;
+        const heading=label ? `<h3>${label}</h3>` : "";
+        return heading+matches.map(({id,title,caption})=>
+          `<button type="button" data-connection-choice="${esc(id)}" ${id===f[name]?'aria-current="true"':""}>
+            ${esc(title)}${caption && caption!==title ? `<small>${esc(caption)}</small>` : ""}</button>`).join("");
+      }).join("");
+      results.hidden=!count;
+      results.scrollTop=0;
+      status.textContent=count ? `${count} ${count===1 ? "match" : "matches"}` : "No matching teams or services.";
+    }
+    results.onclick=e=>{
+      const option=e.target.closest("[data-connection-choice]");
+      if (option) select(option.dataset.connectionChoice);
+    };
+    search.oninput=filter;
+    search.onkeydown=e=>{
+      if (e.isComposing || !["ArrowDown","Enter","Escape"].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key==="Escape") return dialog.close();
+      const first=results.querySelector("button");
+      if (e.key==="Enter") first?.click();
+      else first?.focus();
+    };
+    results.onkeydown=e=>{
+      if (!["ArrowUp","ArrowDown"].includes(e.key)) return;
+      const options=[...results.querySelectorAll("button")];
+      const index=options.indexOf(e.target);
+      e.preventDefault();
+      (options[index+(e.key==="ArrowUp" ? -1 : 1)] || (e.key==="ArrowUp" ? search : e.target)).focus();
+    };
+    filter();
+    search.focus();
   }
 
   // A service may have multiple assigned teams. Group only at the cited endpoints,
@@ -185,7 +242,7 @@ const ConnectionUI = (() => {
         ${jump("map","Explore the dependency map")}</p></section>`;
   }
 
-  function mount() {
+  function mount(data) {
     const picker=$("#connection-filter");
     if (!picker) return;
     const selection=()=>Object.fromEntries(new FormData(picker));
@@ -196,18 +253,22 @@ const ConnectionUI = (() => {
       } catch(error) { fail(error); }
     }
     picker.onsubmit=e=>{e.preventDefault();e.stopPropagation();};
-    picker.onchange=e=>{
-      const f=selection();
-      if(f.first===f.second) f.second="";
-      if (e.target.name!=="direction") f.kind="";
-      update(f,`#connection-filter [name=${e.target.name}]`);
-    };
+    picker.onchange=e=>update(selection(),`#connection-filter [name=${e.target.name}]`);
     $("#connection-view").onclick=e=>{
       const b=e.target.closest("button");
       if(!b) return;
       const f=selection();
+      if(b.dataset.connectionTarget) {
+        const name=b.dataset.connectionTarget;
+        return chooseTarget(subjects(data),name,f,id=>{
+          f[name]=id;
+          if(f.first===f.second) f.second="";
+          dialog.close();
+          update({...f,kind:""},`[data-connection-target=${name}]`);
+        });
+      }
       if(b.hasAttribute("data-swap-pair")) update({...f,first:f.second,second:f.first},"[data-swap-pair]");
-      if(b.hasAttribute("data-pair-reset")) update({},"#connection-filter [name=first]");
+      if(b.hasAttribute("data-pair-reset")) update({},"[data-connection-target=first]");
       if(b.hasAttribute("data-link-kind")) update({...f,kind:b.dataset.linkKind},"[data-link-kind][aria-pressed=true]");
     };
   }

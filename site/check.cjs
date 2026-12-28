@@ -846,7 +846,7 @@ async function checkEnterprise(page, base) {
     await click(".connection-pair summary");
     assert.equal(await frame.locator(".pair-link").count(),2);
     await fits();
-    await frame.locator('#connection-filter [name=first]').selectOption("team:shop/partners");
+    await require("./check-connections.cjs").chooseConnection(frame,"first","team:shop/partners");
     await frame.getByRole("heading",{name:"No direct connections found"}).waitFor();
     assert.equal(await frame.locator(".connection-pair").count(),0);
     await fits();

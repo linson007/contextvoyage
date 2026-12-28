@@ -5,6 +5,7 @@ const {once} = require("node:events");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const {chooseConnection} = require("./check-connections.cjs");
 const root = path.dirname(__dirname);
 const python = process.env.PYTHON || "python3";
 
@@ -68,7 +69,7 @@ for repo in ("web","server"):
     await page.goto(output.toString().split("\n")[1]);
     await page.locator("nav [data-page=connections]").click();
     const first=page.locator("#connection-filter [name=first]");
-    if ((await first.inputValue())!=="service:web/") await first.selectOption("service:web/");
+    if ((await first.inputValue())!=="service:web/") await chooseConnection(page,"first","service:web/");
     const pair=page.locator('[data-peer="service:server/"]');
     await pair.locator("summary").focus();
     await page.keyboard.press("Enter");

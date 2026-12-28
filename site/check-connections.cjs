@@ -1,12 +1,18 @@
 /* Shared expectations for the private dashboard and both offline Commerce views. */
 const assert = require("node:assert/strict");
 
+async function chooseConnection(view,name,value) {
+  await view.locator(`[data-connection-target="${name}"]`).click();
+  await view.locator(`#connection-choices [data-connection-choice="${value}"]`).click();
+}
+
 module.exports=async function checkConnections(view, capture) {
   const picker=view.locator("#connection-filter");
   const pairs=view.locator(".connection-pair");
   const shipping=view.locator('[data-peer="team:shop/shipping"]');
   const click=selector=>view.locator(selector).first().click();
-  const choose=(name,value)=>picker.locator("[name="+name+"]").selectOption(value);
+  const choose=(name,value)=>name==="direction" ? picker.locator("[name=direction]").selectOption(value) :
+    chooseConnection(view,name,value);
   const fits=async()=>{
     assert(await view.locator("body").evaluate(b=>b.scrollWidth<=b.clientWidth+1));
     assert(await view.locator("#connection-view").evaluate(b=>[...b.querySelectorAll("summary, .pair-source, .pair-chips, .pair-contract")]
@@ -44,8 +50,22 @@ module.exports=async function checkConnections(view, capture) {
   assert.equal(await pairs.count(),1);
   assert.equal(await shipping.locator(".pair-event").count(),0);
   await click('[data-link-kind=""]');
-  await choose("first","team:shop/shipping");
+  const first=view.locator('[data-connection-target="first"]');
+  const search=view.locator("#connection-query");
+  await first.click();
+  await search.fill("no matching team or service");
+  await view.locator("#connection-choices").getByText("No matching teams or services.").waitFor();
+  await search.press("Enter");
+  assert.equal(await search.isVisible(),true);
+  await search.press("Escape");
+  await search.waitFor({state:"hidden"});
+  assert.equal(await first.evaluate(button=>button===button.ownerDocument.activeElement),true);
+  await first.press("Enter");
+  await search.fill("SHOP/SHIPPING");
+  await search.press("ArrowDown");
+  await view.locator('[data-connection-choice="team:shop/shipping"]').press("Enter");
   await view.locator('[data-peer="team:shop/orders"]').waitFor();
+  assert.equal(await first.evaluate(button=>button===button.ownerDocument.activeElement),true);
   assert.equal(await pairs.locator(".pair-flow").textContent(),"Depends on");
   await choose("second","team:shop/orders");
   await view.locator(".connection-pair[open]").waitFor();
@@ -68,3 +88,5 @@ module.exports=async function checkConnections(view, capture) {
   await choose("first","team:shop/orders");
   await shipping.waitFor();
 };
+
+module.exports.chooseConnection=chooseConnection;

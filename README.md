@@ -431,7 +431,7 @@ Use [registry defaults](architecture/ENTERPRISE.md#name-your-services) to share 
 
 ### Compare team connections
 
-Open **Connections** and choose a team or service. Expand a pair to inspect the contracts behind each arrow. In the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=connections), expand **Orders** and **Shipping**. Shipping calls `POST /v1/orders/cancel` and subscribes to `order.cancelled`. Select a file and line to inspect the caller, handler, publisher or subscriber.
+Open **Connections** and select **Team or service**. Search by name, team ID, or service path, then select a match. Use **Compare with** to find a second target. Expand a pair to inspect the contracts behind each arrow. In the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=connections), expand **Orders** and **Shipping**. Shipping calls `POST /v1/orders/cancel` and subscribes to `order.cancelled`. Select a file and line to inspect the caller, handler, publisher or subscriber.
 
 In Enterprise with an organization directory, the picker lists the teams created or imported during onboarding. Repository assignments determine which links appear for a team. If both ends belong to that team, look for a pair named after the peer service. File citations can still show CODEOWNERS reviewers.
 

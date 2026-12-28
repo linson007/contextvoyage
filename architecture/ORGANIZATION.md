@@ -308,7 +308,7 @@ Visible graph file facts take precedence. A worker records only its latest succe
 
 ## Trace dependencies
 
-In the private operator dashboard, choose **Teams & repositories → Teams** and select **Connections** beside an indexed team. Or [open Connections directly](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=connections). Start with a team, pick an optional second team or service, and expand a pair. The arrow points from consumer to provider. A topic subscriber depends on the publisher, so the dependency arrow runs opposite to message delivery.
+In the private operator dashboard, choose **Teams & repositories → Teams** and select **Connections** beside an indexed team. Or [open Connections directly](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=connections). In **Team or service** and **Compare with**, type a name, team ID, or service path to narrow the list. Select a match or press **Enter** to use the first match. Expand a pair to inspect the evidence. The arrow points from consumer to provider. A topic subscriber depends on the publisher, so the dependency arrow runs opposite to message delivery.
 
 The Connections picker lists teams from Enterprise onboarding, including teams with no indexed files. Each endpoint uses its most specific path override, then the repository's primary and contributing teams. File owners from CODEOWNERS and other sources appear beside the citation. For an unassigned peer or a peer assigned only to the selected team, a different service appears under its own name. Without an organization directory, the picker uses indexed owner labels.
 

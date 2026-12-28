@@ -521,6 +521,8 @@ async function watchJob(id, openAfter = null, startArgs = null) {
         if (job.state !== "completed") throw Error(job.phase || "Refresh status unavailable.");
         if (openAfter === serial) await select(id);
         else if (page === "repos") await render(page);
+        else if (key===id && page==="connections" && dialog.open && $("#connection-choices"))
+          $(".coverage")?.insertAdjacentHTML("afterend",note("Refresh finished. Choose a connection target or reopen this view to load the new snapshot."));
         else if (key===id && ["home","directory","map","files","health","links","connections","symbols","architecture","packages","services"].includes(page))
           await render(page,currentFilter,currentOffset,currentDetail);
         else if (key===id) $(".coverage")?.insertAdjacentHTML("afterend",note("Refresh finished. Reopen this view to load the new snapshot."));
@@ -1873,7 +1875,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
       "Add or remove repositories, manage private indexes or delete a local workspace.") + ` DepVoyage v${esc(info.version)}.`,
     tools: "Connect local exports and coding agents.",
   };
-  let body = "";
+  let body = "", connectionData;
   if (id === "map" || id === "directory") body = '<div id="directory-panel"></div>';
   if (id === "api") {
     const filters = filter || {};
@@ -1954,9 +1956,9 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   }
   if (id === "connections") {
     const picked = [f.first, f.second].filter(Boolean).map(t => t.replace(/^service:/, ""));
-    const data = await api("connections", {view:"explore", targets:picked, direction:f.direction || "both", kind:f.kind || "", offset});
+    connectionData = await api("connections", {view:"explore", targets:picked, direction:f.direction || "both", kind:f.kind || "", offset});
     if (serial!==token) return;
-    body = ConnectionUI.page(data, f, offset);
+    body = ConnectionUI.page(connectionData, f, offset);
   }
   if (id === "packages") {
     const data = detail
@@ -2019,7 +2021,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
       }
     } catch (error) { fail(error); }
   };
-  if (id==="connections") ConnectionUI.mount();
+  if (id==="connections") ConnectionUI.mount(connectionData);
   if (id==="map" || id==="directory") {
     await DirectoryUI.mount($("#directory-panel"), {
       preview: Boolean(preview), team:!info.directory, enterprise:info.enterprise,

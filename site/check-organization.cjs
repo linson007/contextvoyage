@@ -6,6 +6,7 @@ const os = require("node:os");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const {chromium} = require("playwright-core");
+const {chooseConnection} = require("./check-connections.cjs");
 
 async function check(browser) {
   const home=fs.mkdtempSync(path.join(os.tmpdir(),"depvoyage-org-"));
@@ -204,7 +205,7 @@ async function check(browser) {
       assert.deepEqual((await page.locator(".dir-edge .row b").allTextContents()).sort(),labels);
     }
     await page.selectOption("#sections","connections");
-    await page.selectOption('#connection-filter [name=first]',"team:common");
+    await chooseConnection(page,"first","team:common");
     await page.locator(".pair-end strong").getByText(/Shared Platform/).first().waitFor();
     await fits();
     await page.selectOption("#sections","directory");
@@ -224,7 +225,7 @@ async function check(browser) {
     await orderPeer.locator("summary").click();
     await orderPeer.getByText("File owners · shop/shipping",{exact:true}).first().waitFor();
     await fits();
-    await page.selectOption('#connection-filter [name=first]',"team:shop/orders");
+    await chooseConnection(page,"first","team:shop/orders");
     await page.locator(".pair-empty").getByText(/Orders has no indexed files assigned/).waitFor();
     assert.equal(await page.locator(".connection-pair").count(),0);
     await page.selectOption("#sections","repos");

@@ -10,6 +10,49 @@ const { pathToFileURL } = require("node:url");
 const root = path.dirname(__dirname);
 const python = process.env.PYTHON || "python3";
 
+async function checkConnectionRefresh(page,route) {
+  let finishRefresh, finished=false;
+  const pending=new Promise(resolve=>{ finishRefresh=resolve; });
+  const services=Array.from({length:80},(_,i)=>({root:`example${i}/`,name:`Example service ${i}`,owners:[]}));
+  const handler=async request=>{
+    const {action,key}=request.request().postDataJSON();
+    if (key!=="demo") return request.continue();
+    if (action==="job") {
+      await pending;
+      finished=true;
+      return request.fulfill({json:{state:"completed"}});
+    }
+    if ((action==="summary" && !finished) || action==="connections") {
+      const response=await request.fetch(), data=await response.json();
+      if (action==="summary") data.job={state:"running"};
+      else data.services.unshift(...services);
+      return request.fulfill({response,json:data});
+    }
+    return request.continue();
+  };
+  await page.route("**/api",handler);
+  try {
+    await page.setViewportSize({width:390,height:840});
+    await route("connections");
+    await page.locator("#jobs .job").waitFor({state:"attached"});
+    await page.locator('[data-connection-target="first"]').click();
+    const results=page.locator(".connection-options"), search=page.locator("#connection-query");
+    assert(await results.evaluate(el=>el.scrollHeight>el.clientHeight && el.scrollWidth<=el.clientWidth+1));
+    await search.fill("shipping/");
+    finishRefresh();
+    await page.getByText(/Refresh finished. Choose a connection target/).waitFor();
+    assert.equal(await search.inputValue(),"shipping/");
+    assert.equal(await results.locator("button").count(),1);
+    await search.press("Enter");
+    await page.locator('[data-peer="service:orders/"]').waitFor();
+    assert.equal(await page.inputValue('#connection-filter [name=first]'),"service:shipping/");
+  } finally {
+    finishRefresh();
+    await page.unroute("**/api",handler);
+    await page.setViewportSize({width:1350,height:890});
+  }
+}
+
 async function captureChangeReview(browser, home, graph, output) {
   const html = path.join(home, "change-review.html");
   execFileSync(python, ["-m", "depvoyage.dashboard", "--db", graph, "Allow partial order cancellation",
@@ -158,6 +201,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
       assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
       await page.setViewportSize({width:1350,height:890});
     });
+    await checkConnectionRefresh(page,route);
     await route("tools");
     await page.waitForSelector("[data-copy]");
     assert.match(await page.locator("[data-copy]").first().getAttribute("data-copy"), /--compact/);

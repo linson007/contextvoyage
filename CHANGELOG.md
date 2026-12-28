@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.32 · Search teams and services in Connections · 28 December 2026
+
+- [Connections](architecture/ORGANIZATION.md#trace-dependencies) adds searchable, scrollable pickers for both targets. A completed background refresh leaves an open picker in place. Restart the dashboard after upgrading.
+
 ## v1.1.31 · Use onboarding teams in Enterprise Connections · 28 December 2026
 
 - [Enterprise Connections](architecture/ORGANIZATION.md#trace-dependencies) lists teams from the onboarding directory and scopes links by repository assignments. Links between services on the same team can appear under the peer service, and teams without indexed files show an explanation. Restart the dashboard after upgrading. Existing indexes and directory data work as saved.
