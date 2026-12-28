@@ -38,6 +38,7 @@ async function check(browser) {
   };
   try {
     execFileSync(python,["-m","scripts.organization_demo",lab],{cwd:root});
+    fs.writeFileSync(path.join(work,"shipping","requirements.txt"),"commerce-sdk==2\n");
     await session(async page=>{
       assert(!fs.existsSync(home));
       // The private server uses random locations. Only display synthetic paths in documentation.
@@ -62,9 +63,22 @@ async function check(browser) {
       assert.equal(await page.inputValue("#add [name=path]"),fs.realpathSync(work));
       assert.equal(await page.locator("#pick-checkouts input:checked").count(),0);
       await page.check('#pick-checkouts [value="shipping"]');
+      await page.fill('#add [name="team_name"]',"Commerce developers");
       page.once("dialog",d=>d.accept());
       await page.click("#add button");
       await page.waitForSelector("[data-refresh]:enabled");
+      const sections = await page.locator("#sections option").evaluateAll(items=>items.map(item=>[item.value,item.textContent]));
+      for (const [id,title] of sections) {
+        await page.selectOption("#sections",id);
+        await page.locator("#view").getByRole("heading",{name:title,level:1,exact:true}).waitFor();
+        if (id==="directory" || id==="map") await page.locator(".dir-body > *").first().waitFor();
+        assert.equal(await page.locator('.dashboard-team option:checked').innerText(),"Commerce developers");
+        assert(await page.getByLabel("Team",{exact:true}).isDisabled());
+        assert.equal(await page.innerText("#error"),"",title);
+        assert.deepEqual((await page.locator(".dir-error").allTextContents()).filter(Boolean),[],title);
+        assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1),title);
+        if (id==="packages") await page.locator('[data-package="pypi:commerce-sdk"]').waitFor();
+      }
       assert(!fs.existsSync(state));
       assert(fs.existsSync(path.join(home,"repos.json")));
     });
@@ -74,8 +88,9 @@ async function check(browser) {
     fs.mkdirSync(modules);
     for (let i=0;i<5000;i++) fs.writeFileSync(path.join(modules,`module_${i}.py`),`VALUE = ${i}\n`);
     fs.writeFileSync(path.join(modules,"broken.py"),"def broken(:\n");
+    fs.writeFileSync(path.join(orders,"requirements.txt"),"commerce-sdk==1\n");
     const git=["-C",orders,"-c","user.name=Commerce","-c","user.email=demo@example.org","-c","commit.gpgsign=false"];
-    execFileSync("git",[...git,"add","modules"]);
+    execFileSync("git",[...git,"add","modules","requirements.txt"]);
     execFileSync("git",[...git,"commit","-qm","Expand synthetic index"]);
     await session(async page=>{
       const submit=task=>page.click('[data-task="'+task+'"] [type=submit]');
@@ -217,6 +232,17 @@ async function check(browser) {
       await repositories.filter({hasText:"shipping"}).getByText("Fulfillment",{exact:true}).waitFor();
       await repositories.filter({hasText:"orders"}).getByText(/Unregistered/).waitFor();
       await page.locator(".current-workspace").getByText("2 repositories",{exact:true}).waitFor();
+      await page.click('nav [data-page="packages"]');
+      const team = page.getByLabel("Team",{exact:true});
+      await page.locator('[data-package="pypi:commerce-sdk"]').waitFor();
+      assert.equal(await team.inputValue(),"");
+      await team.selectOption("team:fulfillment");
+      await page.getByText(/No matching direct declarations/).waitFor();
+      await page.click('nav [data-page="files"]');
+      await page.getByText(/No matching indexed files/).waitFor();
+      assert.equal(await team.inputValue(),"team:fulfillment");
+      await team.selectOption("");
+      await page.locator('.file-row[data-file="orders/api.py"]').waitFor();
     });
     console.log("Teams and Enterprise browser setup passed");
   } finally {

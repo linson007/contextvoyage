@@ -153,6 +153,7 @@ def entries(db, kind, scopes, *, scope_filter=None):
                 service=catalog.component_name(path),
                 owners=owners,
                 owner_source=provenance,
+                teams=catalog.teams(path, (owners, provenance)),
                 language=LANGUAGES.get(suffix, suffix or "Other"),
             ),
         )
@@ -300,7 +301,7 @@ def browse(
             and (
                 not isinstance(filters, dict)
                 or not all(
-                    k in ("service", "language", "owner", "role") and isinstance(v, str)
+                    k in ("service", "language", "owner", "role", "team") and isinstance(v, str)
                     for k, v in filters.items()
                 )
             )

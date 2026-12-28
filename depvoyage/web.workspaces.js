@@ -82,6 +82,7 @@ function workspaces(shared) {
       "<p>Choose a trusted project folder or a parent of several checkouts. Each workspace stores its own private, searchable index.</p>" +
         "<p>Git checkouts only discovers new repositories on full refreshes. Choose repositories saves a fixed list.</p>" +
         form("add", prompt("path", "~/projects/my-service") +
+          '<input name="team_name" aria-label="Team name (optional)" maxlength="120" placeholder="Team name (optional)">' +
           '<select name="scope" aria-label="Index scope"><option value="saved">Saved scope or all supported files</option><option value="git">Git checkouts only</option><option value="pick">Choose repositories</option></select>', "Add & index") +
         '<div id="pick-checkouts"></div>',
     ) +

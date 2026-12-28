@@ -190,7 +190,9 @@ def review_snapshot(db, root, paths):
     return dict(indexed=metadata.get("refreshed_at"), files=states)
 
 
-def freshness(db):
+def freshness(db, *, team=""):
+    if not isinstance(team, str):
+        raise ValueError("Choose a team filter")
     meta = dict(db.execute("SELECT key,value FROM metadata"))
     times = json.loads(meta.get("checkout_times", "{}"))
     pending = json.loads(meta.get("hub_pending", "{}"))
@@ -203,6 +205,14 @@ def freshness(db):
         for prefix in shard["prefixes"]:
             times[prefix.rstrip("/")] = shard["refreshed_at"]
     names = set(times) | set(revisions) | stale | set(json.loads(meta.get("checkout_stats", "{}")))
+    if team:
+        catalog = Catalog(db)
+        assigned = {path.partition("/")[0] for path, teams in catalog.directory.items() if team in teams}
+        names &= assigned | {
+            path.partition("/")[0]
+            for (path,) in db.execute("SELECT path FROM files")
+            if team in catalog.teams(path)
+        }
     if change_evidence.restricted(db):
         names &= {prefix.partition("/")[0] for (prefix,) in db.execute("SELECT prefix FROM permitted")}
     manifest = json.loads(meta.get("hub_manifest", "{}"))
@@ -247,12 +257,12 @@ def freshness(db):
     )
 
 
-def inventory(db, query="", offset=0, ecosystem="", service="", version="", status=""):
+def inventory(db, query="", offset=0, ecosystem="", service="", version="", status="", *, team=""):
     """Retain all requested ranges for each matching package, including missing versions."""
     if (
         type(offset) is not int
         or offset < 0
-        or not all(isinstance(v, str) for v in (query, ecosystem, service, version, status))
+        or not all(isinstance(v, str) for v in (query, ecosystem, service, version, status, team))
     ):
         raise ValueError("Choose package filters and a nonnegative offset")
     catalog = Catalog(db)
@@ -269,11 +279,14 @@ def inventory(db, query="", offset=0, ecosystem="", service="", version="", stat
         WHERE d.rel='depends_on'
         AND (d.dst GLOB 'npm:*' OR d.dst GLOB 'maven:*' OR d.dst GLOB 'pypi:*' OR d.dst GLOB 'gomod:*')
         ORDER BY d.dst,d.path"""):
+        owners, source = catalog.owners(path)
+        if team and team not in catalog.teams(path, (owners, source)):
+            continue
         row = entries.setdefault(name, dict(versions=set(), services=set(), owners=set(), roots=set()))
         row["versions"].add(value)
         row["services"].add(catalog.component_name(path))
         row["roots"].add(catalog.root(path))
-        row["owners"].update(catalog.owners(path)[0])
+        row["owners"].update(owners)
     items = []
     for name, row in entries.items():
         versions = sorted(row["versions"], key=lambda v: (v is None, v))
@@ -309,7 +322,7 @@ def inventory(db, query="", offset=0, ecosystem="", service="", version="", stat
     manifests = [
         dict(path=p, error=e)
         for p, e in db.execute("SELECT path,error FROM files ORDER BY path")
-        if Path(p).name in dashboard_browse.MANIFESTS
+        if Path(p).name in dashboard_browse.MANIFESTS and (not team or team in catalog.teams(p))
     ]
     return dict(
         **result,
@@ -317,7 +330,11 @@ def inventory(db, query="", offset=0, ecosystem="", service="", version="", stat
         versions={row["name"]: row["versions"] for row in result["items"]},
         services=sorted({s for row in entries.values() for s in row["services"]}),
         manifests=manifests,
-        internal=providers,
+        internal={
+            name: paths
+            for name, paths in providers.items()
+            if not team or name in entries or any(team in catalog.teams(path) for path in paths)
+        },
     )
 
 
@@ -354,10 +371,10 @@ def service_map(db, root, offset=0):
     )
 
 
-def services(db, query="", offset=0, status="", sort=""):
+def services(db, query="", offset=0, status="", sort="", *, team=""):
     catalog = Catalog(db)
     items = []
-    for g in dashboard_browse.coverage(db, catalog)["groups"]:
+    for g in dashboard_browse.coverage(db, catalog, team=team)["groups"]:
         root = g["root"]
         if (
             query.casefold() not in (root + " " + g["service"]).casefold()

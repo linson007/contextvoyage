@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.19 · Team scope in the dashboard · 28 December 2026
+
+- [Filter dashboard catalogs by team](README.md#check-package-usage), including package declarations and version ranges. The Enterprise selector carries across catalogs. [Teams workspaces](architecture/SMALL_TEAM.md#work-across-repositories) automatically select the workspace team and accept an optional display name. Restart the dashboard after upgrading.
+
 ## v1.1.18 · Fix Enterprise dashboard views · 28 December 2026
 
 - [Repository Health](README.md#repository-health-and-git-activity) opens when the selected graph contains more than 5,000 indexed files. The review queue, Technical debt and Git activity show totals and per-service counts from the same snapshot as their file lists. Restart the dashboard after upgrading. Existing indexes and Enterprise assignments need no changes.

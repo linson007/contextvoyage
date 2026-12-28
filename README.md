@@ -442,7 +442,9 @@ Open **Connections** and choose a team or service. Expand a pair to inspect the 
 
 ### Check package usage
 
-Open **Packages** to filter direct package declarations and compare versions by service. Select a declaration to see its source relationships. **Hub & freshness** shows per-repository timestamps and highlights pending, rejected and carried-forward facts. Hub and replica views include sync age and sequence when available. An indexed local checkout is a snapshot. Check selected files in Team review for subsequent edits.
+Open **Packages** to filter direct package declarations and compare ranges by team or service. The team filter applies to both totals and individual declarations. Provider citations can lead to another team. Different ranges may overlap. **Hub & freshness** shows per-repository timestamps and highlights pending, rejected and carried-forward facts. Hub and replica views include sync age and sequence when available. An indexed local checkout is a snapshot. Check selected files in Team review for subsequent edits.
+
+An Enterprise **Team** selection follows you through Packages, Files, Repository health, Symbols, Services, Architecture, Dependency graph, API & events, Code search and Hub & freshness. Choose **All teams** to clear it. Dependency map and Connections have their own team and service focus controls. Cross-team evidence and release decisions use the full workspace or shared graph.
 
 To inspect a [synchronized graph or published replica](architecture/ENTERPRISE.md#inspect-a-query-host) in the private dashboard, use `depvoyage web --graph /path/to/graph.sqlite`. This opens the whole local graph read-only. Only use it on a trusted machine where you are authorized to read every repository in the graph.
 

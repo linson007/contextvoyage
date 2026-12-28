@@ -27,6 +27,7 @@ from depvoyage import (
     evidence,
     folders,
     graph,
+    impact,
     insights,
     jobs,
     onboarding,
@@ -37,6 +38,7 @@ from depvoyage import (
     workspace_admin,
     worktrees,
 )
+from depvoyage.services import Catalog
 
 HERE = Path(__file__).parent
 
@@ -360,6 +362,10 @@ class Workspace:
                             "Workspace already saved. Use init --repos-only to change its scope."
                         )
                     selection = {**((self.selection(key) or {}) if key in repos else {}), "repos_only": True}
+                if "team_name" in args:
+                    if selection is None:
+                        selection = (self.selection(key) or {}) if key in repos else {}
+                    selection = dict(selection, team_name=organization.label(args["team_name"]))
             elif repos.get(key) != str(root):
                 raise ValueError("Workspace removed. Reload the dashboard.")
             if action in ("remove", "delete_workspace"):
@@ -661,10 +667,13 @@ class Workspace:
                 )
             if action == "components":
                 section = args.get("section", "architecture")
-                if section not in ("architecture", "services", "folders", "files", "guide"):
+                team = args.get("team", "")
+                if section not in ("architecture", "services", "folders", "files", "guide") or not isinstance(
+                    team, str
+                ):
                     raise ValueError("Choose an architecture level.")
                 return insights.architecture(
-                    db, section, args.get("query", ""), args.get("offset", 0), 20, expanded=True
+                    db, section, args.get("query", ""), args.get("offset", 0), 20, expanded=True, team=team
                 )
             if action == "services":
                 return dashboard_views.services(db, **args)
@@ -683,9 +692,19 @@ class Workspace:
                         file["state"] = state["state"]
                 return data
             if action == "freshness":
-                return dashboard_views.freshness(db)
+                return dashboard_views.freshness(db, **args)
             if action == "inventory":
                 return dashboard_views.inventory(db, **args)
+            if action == "package_details":
+                package, offset, team = args.get("package"), args.get("offset", 0), args.get("team", "")
+                if (
+                    not isinstance(package, str)
+                    or not isinstance(team, str)
+                    or type(offset) is not int
+                    or offset < 0
+                ):
+                    raise ValueError("Choose a package and a nonnegative offset")
+                return impact.package_usage(db, package, offset, team=team)
             if action == "service_map":
                 return dashboard_views.service_map(db, **args)
             if action == "connections":
@@ -738,6 +757,23 @@ class Workspace:
                     with organization.store(self.directory) as records:
                         settings = organization.settings(records)[1]
                         result["organization_name"] = settings["name"] if settings else None
+                        if key == "shared":
+                            result["team_options"] = [
+                                ("team:" + t["id"], t["name"]) for t in organization.teams(records).values()
+                            ]
+                elif key == "shared":
+                    if "team_options" not in cache:
+                        catalog = Catalog(db)
+                        names = {
+                            team for (p,) in db.execute("SELECT path FROM files") for team in catalog.teams(p)
+                        }
+                        cache["team_options"] = [(name, name.removeprefix("team:")) for name in sorted(names)]
+                    result["team_options"] = cache["team_options"]
+                if key in self.repos:
+                    selection = folders.saved(db) or {}
+                    result["workspace_team"] = selection.get("team_name", Path(self.repos[key]).name)
+                elif key == "demo":
+                    result["workspace_team"] = "Commerce"
                 if args.get("overview") and key in self.repos:
                     changes = dashboard_views.local_changes(db, Path(self.repos[key]))
                     paths = [

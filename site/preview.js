@@ -41,7 +41,8 @@ window.commercePreview = (() => {
       throw Error("Use a folder relative to the workspace root, such as orders or orders/tests.");
     }
     return path => {
-      const file = data.browse.files.items.find(f=>f.path===path);
+      const browse = data.team_views[filters.team]?.browse || data.browse;
+      const file = browse.files.items.find(f=>f.path===path);
       if (!file || ["language","service","role"].some(k=>filters[k] && filters[k]!==file[k])) return false;
       if (filters.owner && !file.owners.includes(filters.owner)) return false;
       if ("scope" in filters && filters.scope!==(path.includes("/") ? path.split("/")[0] : ".")) return false;
@@ -102,7 +103,9 @@ window.commercePreview = (() => {
   function run(action, args = {}, value) {
     const matches = (text) => includes(text, args.query);
     switch (action) {
-      case "summary": return {...data.summary, enterprise, directory:enterprise, governance: enterprise};
+      case "summary": return {...data.summary, enterprise, directory:enterprise, governance: enterprise,
+        workspace_team: enterprise ? null : data.summary.workspace_team,
+        team_options: enterprise ? data.directory.teams.map(t=>["team:"+t.id,t.name]) : []};
       case "organization":
         if (!enterprise || args.method !== "directory") throw Error("The Commerce sample is read-only.");
         return data.directory;
@@ -118,10 +121,16 @@ window.commercePreview = (() => {
         const offset=args.offset||0, end=offset+(args.limit||50);
         return {...sample,items:filtered.slice(offset,end),total:filtered.length,next_offset:end<filtered.length?end:null};
       }
-      case "freshness": return data.release.freshness;
+      case "freshness": {
+        const report = data.release.freshness;
+        if (!args.team) return report;
+        const id=args.team.slice(5);
+        const names = new Set(data.directory.repositories.filter(r=>[r.primary,...r.contributors,...Object.values(r.paths)].includes(id)).map(r=>r.name));
+        return {...report,repositories:report.repositories.filter(r=>names.has(r.name))};
+      }
       case "governance_status": return data.release.policy;
       case "browse": {
-        const f = args.filters || {}, report = data.browse[args.section || args.view];
+        const f = args.filters || {}, report = (data.team_views[args.team]?.browse || data.browse)[args.section || args.view];
         const normalize = v => (v || "").toLowerCase().replace(/[^a-z0-9]/g,"");
         const items = report.items.filter(i=>{
           if (["role","language","service","kind","relation"].some(k=>f[k] && i[k]!==f[k])) return false;
@@ -140,7 +149,7 @@ window.commercePreview = (() => {
       }
       case "api": {
         const {kind = "exposed", method = "", scope = null, tests = false, offset = 0} = args;
-        const {sections, methods, scopes, scope_label, page_size, citations} = data.api;
+        const {sections, methods, scopes, scope_label, page_size, citations} = enterprise ? data.organization_catalog : data.api;
         const tokens = (args.query || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
         const items = [], f=args.filters || {};
         const evidenceRows=sections[kind].flatMap(item=>item.evidence);
@@ -149,7 +158,8 @@ window.commercePreview = (() => {
         for (const item of sections[kind]) {
           if (method && item.method !== method) continue;
           const evidence = item.evidence.filter(e =>
-            (!f.owner || e.owners.includes(f.owner)) && ["role","service","language"].every(k=>!f[k] || f[k]===e[k]) &&
+            (!f.owner || e.owners.includes(f.owner)) && (!f.team || e.teams.includes(f.team)) &&
+            ["role","service","language"].every(k=>!f[k] || f[k]===e[k]) &&
             (scope === null || e.scope === scope) && (tests || !e.test) && (!args.unresolved || e.unresolved) &&
             tokens.every(t => `${item.method} ${item.name} ${e.search}`.toLowerCase().includes(t)));
           if (evidence.length) items.push({...item, total: evidence.length, evidence: evidence.slice(0, citations)});
@@ -169,14 +179,14 @@ window.commercePreview = (() => {
           untrusted_lines: data.sources[args.path].split("\n").slice(start, start + 25).map(line => line.slice(0, 400))}};
       }
       case "services": {
-        const services = data.services.filter(s => matches(s.service + " " + s.root));
+        const services = (data.team_views[args.team]?.services || data.services).filter(s => matches(s.service + " " + s.root));
         const items = services.filter(s=>!args.status || s.unowned);
         return {items,total:items.length};
       }
       case "service_map": return data.maps[args.root];
       case "connections": return enterprise ? data.organization_connections : data.connections;
       case "components": {
-        const report = data.reports[args.section];
+        const report = (data.team_views[args.team]?.reports || data.reports)[args.section];
         const items = report.items.filter(i => matches(i.root == null ? i.path : i.root + " " + i.name));
         if (args.query) items.sort((a,b) => Number(b.root === args.query) - Number(a.root === args.query));
         const focused = items[0];

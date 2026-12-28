@@ -97,8 +97,14 @@ class Inventory:
     rules: tuple = dataclass_field(hash=False)
 
     @classmethod
-    def read(cls, db, catalog):
-        rows = tuple(db.execute("SELECT path,digest,error FROM files WHERE path NOT GLOB '@*' ORDER BY path"))
+    def read(cls, db, catalog, team=""):
+        rows = tuple(
+            row
+            for row in db.execute(
+                "SELECT path,digest,error FROM files WHERE path NOT GLOB '@*' ORDER BY path"
+            )
+            if not team or team in catalog.teams(row[0])
+        )
         rules = (
             catalog.checkout,
             catalog.roots,
@@ -106,6 +112,8 @@ class Inventory:
             catalog.declared_paths,
             catalog.rules,
             catalog.catalog,
+            catalog.defaults,
+            catalog.directory,
         )
         return cls(rows, frozenset(java_tests(db)), catalog, rules)
 
@@ -134,11 +142,12 @@ def _records(inputs):
             service=catalog.component_name(path),
             owners=owners,
             owner_source=source,
+            teams=catalog.teams(path, (owners, source)),
         )
 
 
-def coverage(db, catalog=None):
-    _, result, _ = _inventory(Inventory.read(db, catalog or Catalog(db)))
+def coverage(db, catalog=None, *, team=""):
+    _, result, _ = _inventory(Inventory.read(db, catalog or Catalog(db), team))
     return dict(deepcopy(result), edge_count=db.execute("SELECT count(*) FROM edges").fetchone()[0])
 
 
@@ -193,6 +202,7 @@ def matches(f, filters):
     return (
         all(not filters.get(k) or filters[k] == f[k] for k in ("role", "language", "service"))
         and (not filters.get("owner") or filters["owner"] in f["owners"])
+        and (not filters.get("team") or filters["team"] in f["teams"])
         and (not folder or ("/" not in f["path"] if folder == "." else f["path"].startswith(folder + "/")))
         and filters.get("path", "").casefold() in f["path"].casefold()
         and (filters.get("tests") != "exclude" or not f["test"])
@@ -442,10 +452,10 @@ def symbols(db, files, filters, offset, links):
     return result
 
 
-def connections(db, files, filters, offset, links):
+def connections(db, files, filters, offset, links, *, team=""):
     scope = {f["path"]: f for f in files}
     where, params = [], []
-    if any(filters.get(k) for k in ("service", "owner", "tests", "folder", "language", "role")):
+    if team or any(filters.get(k) for k in ("service", "owner", "tests", "folder", "language", "role")):
         allowed = {p for p, f in scope.items() if matches(f, filters)}
         db.create_function("in_scope", 1, lambda p: int(p in allowed))
         where.append("in_scope(path)")
@@ -556,10 +566,11 @@ def quick_files(db, filters, offset, cache):
     return deepcopy(page)
 
 
-def browse(db, links, view, filters=None, offset=0, section="", changed=(), *, cache=None):
+def browse(db, links, view, filters=None, offset=0, section="", changed=(), *, cache=None, team=""):
     filters = filters or {}
     if (
         not isinstance(filters, dict)
+        or not isinstance(team, str)
         or not all(isinstance(v, str) for v in filters.values())
         or type(offset) is not int
         or offset < 0
@@ -567,11 +578,12 @@ def browse(db, links, view, filters=None, offset=0, section="", changed=(), *, c
         raise ValueError("Invalid dashboard filters.")
     if section not in ("", "health", "changes", "debt"):
         raise ValueError("Unknown report section.")
-    if cache is None:
+    if cache is None or team:
         cache = {}
     if (
         view == "files"
         and not section
+        and not team
         and not changed
         and set(filters) <= {"query", "sort", "folder"}
         and filters.get("sort") in (None, "", "path", "code")
@@ -580,17 +592,23 @@ def browse(db, links, view, filters=None, offset=0, section="", changed=(), *, c
     ):
         return quick_files(db, filters, offset, cache)
     if "inventory" not in cache:
-        inputs = Inventory.read(db, Catalog(db))
+        inputs = Inventory.read(db, Catalog(db), team)
         cache["inventory"] = inputs, _inventory(inputs)
     inputs, (files, readiness, options) = cache["inventory"]
     if view == "links":
-        result = connections(db, files, filters, offset, links)
+        result = connections(db, files, filters, offset, links, team=team)
     elif view == "symbols":
         result = symbols(db, files, filters, offset, links)
     elif view in ("health", "files"):
         result = file_list(db, inputs, filters, offset, section, changed, cache)
         if section:
             result["readiness"] = readiness
+            if team:
+                paths = {f["path"] for f in files}
+                db.create_function("team_file", 1, paths.__contains__)
+                result["history_start"] = db.execute(
+                    "SELECT min(at) FROM history WHERE team_file(path)"
+                ).fetchone()[0]
     else:
         raise ValueError("Unknown view.")
     return deepcopy(dict(result, **options))

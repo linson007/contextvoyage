@@ -6,7 +6,17 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import dashboard_browse, dashboard_views, engine, graph, insights, web
+from depvoyage import (
+    dashboard_browse,
+    dashboard_search,
+    dashboard_views,
+    engine,
+    graph,
+    impact,
+    insights,
+    organization,
+    web,
+)
 
 
 class DashboardBrowse(unittest.TestCase):
@@ -107,6 +117,47 @@ class DashboardBrowse(unittest.TestCase):
         self.assertEqual(r["items"][0]["providers"], ["lib/package.json"])
         self.assertEqual(r["items"][0]["service_count"], 2)
         self.assertEqual(dashboard_views.inventory(self.db, status="unknown")["packages"], ["pypi:other"])
+
+    def test_dashboard_team_scope_keeps_assignments_and_reviewers_separate(self):
+        self.index(
+            {
+                "lib/package.json": '{"name":"sdk"}',
+                "app/package.json": '{"dependencies":{"sdk":"^1"}}',
+                "app/CODEOWNERS": "* @reviewers",
+                "app/worker/package.json": '{"dependencies":{"sdk":"2"}}',
+                "app/main.py": "def ship(): pass",
+                "app/worker/main.py": "def schedule(): pass",
+            }
+        )
+        with organization.store(self.root / "directory.sqlite", create=True, write=True) as records:
+            organization.mutate(records, "configure", {"name": "Commerce"})
+            organization.mutate(
+                records, "teams", {"teams": [{"id": t, "name": t.title()} for t in ("orders", "jobs")]}
+            )
+            organization.mutate(
+                records,
+                "repositories",
+                {"repositories": [{"name": "app", "primary": "orders", "paths": {"worker": "jobs"}}]},
+            )
+            # Prime the unassigned inventory before binding the directory to the same graph.
+            dashboard_browse.coverage(self.db)
+            organization.bind(self.db, records)
+        orders = "team:orders"
+        result = dashboard_views.inventory(self.db, team=orders)
+        self.assertEqual(result["versions"], {"npm:sdk": ["^1"]})
+        self.assertEqual(result["items"][0]["owners"], ["team:reviewers"])
+        self.assertEqual(result["items"][0]["providers"], ["lib/package.json"])
+        self.assertEqual(result["manifests"], [{"path": "app/package.json", "error": None}])
+        self.assertEqual(dashboard_views.inventory(self.db, team=orders, status="multiple")["total"], 0)
+        self.assertEqual(dashboard_views.inventory(self.db, team="team:jobs")["versions"], {"npm:sdk": ["2"]})
+        usage = impact.package_usage(self.db, "npm:sdk", team=orders)
+        self.assertEqual([row["path"] for row in usage["usage"]], ["app/package.json"])
+        self.assertEqual(usage["services_by_version"], {"^1": 1})
+        report = dashboard_browse.browse(self.db, web.LINKS, "health", section="health", team=orders)
+        self.assertEqual(report["readiness"]["code"], 1)
+        self.assertEqual({item["path"] for item in report["items"]}, {"app/main.py", "app/package.json"})
+        self.assertTrue(dashboard_search.eligible(self.db, {"team": orders})("app/main.py"))
+        self.assertFalse(dashboard_search.eligible(self.db, {"team": orders})("app/worker/main.py"))
 
     def test_component_evidence_full_guide_and_conflicts(self):
         files = {f"lib{n}/code.py": "pass" for n in range(32)}

@@ -26,6 +26,8 @@ Open **Manage → Workspaces** to see the current organization’s registered an
 
 Use **Files**, **Dependency map** and **API & events** to explore the facts from managed Git indexing. For **Symbols** or **Compare branches** on an operator machine, select a local workspace that includes the checkout. To search declarations in a shared graph, publish approved source from CI and [enable it on the query host](ENTERPRISE.md#share-searchable-source).
 
+Use **Team** in the dashboard catalogs to focus on one team’s files, services, package declarations and other evidence. Repository assignments and the most specific path override determine team scope. CODEOWNERS and registry owners remain visible as reviewer labels. Shared graphs without an organization directory use indexed owner labels. The filter is a dashboard selection. Release checks, cross-team citations and gateway access retain their existing scope.
+
 For an existing custom directory, use [`depvoyage web --organization`](#start-with-existing-git-checkouts) with its original sources. For other providers, [configure Git integrations](#configure-git-providers). For a signed deployment, [connect a synchronized graph](#connect-a-shared-graph). Browser setup grants no gateway access and leaves assistant settings alone.
 
 ### Manage an organization in the terminal

@@ -142,7 +142,7 @@ def eligible(db, filters):
     if not filters:
         return lambda path: True
     if not isinstance(filters, dict) or not all(
-        k in {"scope", "language", "owner", "service", "role"} and isinstance(v, str)
+        k in {"scope", "language", "owner", "service", "role", "team"} and isinstance(v, str)
         for k, v in filters.items()
     ):
         raise ValueError("Choose valid search filters.")

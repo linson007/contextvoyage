@@ -589,7 +589,7 @@ def coverage(result: ImpactResult, known: bool, examined: int, omitted: int) -> 
     return result
 
 
-def package_usage(db, package, offset=0, limit=50):
+def package_usage(db, package, offset=0, limit=50, *, team=""):
     """Group declared version ranges by service. Lock files can select another version."""
     if not re.fullmatch(r"(?:pypi|maven|gomod):[^@\s]+|npm:@?[^@\s]+", package):
         raise ValueError("Use a package node such as npm:@shop/sdk")
@@ -604,7 +604,9 @@ def package_usage(db, package, offset=0, limit=50):
     for path, line in db.execute(
         "SELECT path,min(line) FROM edges WHERE rel='depends_on' AND dst=? GROUP BY path", (package,)
     ):
-        owners, _ = catalog.owners(path)
+        owners, source = catalog.owners(path)
+        if team and team not in catalog.teams(path, (owners, source)):
+            continue
         for version in sorted(versions.get(path, {None}), key=str):
             rows[path, version] = {
                 "service": catalog.service(path),
@@ -627,7 +629,11 @@ def package_usage(db, package, offset=0, limit=50):
         "provided_by": [path for (path,) in providers],
         "usage": ordered[offset : offset + limit],
         "next_offset": offset + limit if offset + limit < len(ordered) else None,
-        "scope": "Direct declarations in visible manifests. Transitive and locked versions are not evaluated.",
+        "scope": (
+            "Direct declarations for the selected team. Provider citations can include other teams."
+            if team
+            else "Direct declarations in visible manifests. Transitive and locked versions are not evaluated."
+        ),
     }
 
 

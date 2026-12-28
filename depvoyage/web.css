@@ -55,6 +55,15 @@ label {
   font-weight: 600;
   margin: 14px 0 6px;
 }
+.dashboard-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dashboard-team select {
+  min-width: 0;
+  max-width: min(70vw, 420px);
+}
 aside label,
 nav small {
   display: block;

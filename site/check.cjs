@@ -862,6 +862,14 @@ async function checkEnterprise(page, base) {
     await frame.getByRole("heading", {name:"Exposed APIs", exact:true}).waitFor();
     await click('[data-catalog-section="topics"]');
     await frame.locator(".catalog-count").getByText("3 sources", {exact:true}).waitFor();
+    const team = frame.getByLabel("Team",{exact:true});
+    await team.selectOption("team:shop/shipping");
+    await frame.locator(".catalog-count").getByText("1 source",{exact:true}).waitFor();
+    if (width>800) await click('nav [data-page="files"]');
+    else await frame.locator("#sections").selectOption("files");
+    await frame.locator('.file-row[data-file="shipping/listener.py"]').waitFor();
+    assert.equal(await team.inputValue(),"team:shop/shipping");
+    assert.equal(await frame.locator('.file-row[data-file^="orders/"]').count(),0);
     await fits();
     await page.goto(base + "enterprise-dashboard.html?view=review");
     await click("#onlyPending");

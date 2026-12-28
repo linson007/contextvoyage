@@ -826,6 +826,12 @@ Obtain permission before refreshing an index or sharing any draft.""")
         print(f"Indexing {root} with searchable source stored in {workspace.home}", flush=True)
         previous = workspace.selection(key) if key else None
         selection = folders.choose(root, args, previous)
+        if getattr(args, "team_name", None) is not None:
+            from depvoyage.organization import label
+
+            selection = dict(selection, team_name=label(args.team_name))
+        elif previous and "team_name" in previous:
+            selection = dict(selection, team_name=previous["team_name"])
         if "only" in selection:
             print("Including", ", ".join(repr(name) for name in selection["only"]), flush=True)
         if "exclude" in selection:

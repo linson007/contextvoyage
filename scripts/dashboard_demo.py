@@ -10,15 +10,17 @@ from tempfile import TemporaryDirectory
 
 from depvoyage import (
     analysis_health,
+    dashboard_browse,
     dashboard_catalog,
     dashboard_search,
     dashboard_views,
     graph,
+    insights,
     onboarding,
     organization,
 )
 from depvoyage.change_report import markdown
-from depvoyage.web import Workspace
+from depvoyage.web import LINKS, Workspace
 
 
 def release_sample(data):
@@ -355,6 +357,24 @@ def snapshot(home):
         # Even the unlinked partner rules have an assigned team in Enterprise.
         with closing(sqlite3.connect((home / "demo.sqlite").as_uri() + "?mode=ro", uri=True)) as db:
             organization.bind(db, records)
+            data["organization_catalog"] = dashboard_catalog.demo_snapshot(db)
+            data["team_views"] = {}
+            for row in directory["teams"]:
+                team = "team:" + row["id"]
+                views = {
+                    view: dashboard_browse.browse(db, LINKS, view, team=team)
+                    for view in ("files", "symbols", "links")
+                }
+                for section in ("health", "debt"):
+                    views[section] = dashboard_browse.browse(db, LINKS, "health", section=section, team=team)
+                data["team_views"][team] = dict(
+                    browse=views,
+                    services=dashboard_views.services(db, team=team)["items"],
+                    reports={
+                        section: insights.architecture(db, section, "", 0, 20, expanded=True, team=team)
+                        for section in sections
+                    },
+                )
             data["organization_connections"] = dict(
                 dashboard_views.connections(db, view="snapshot"),
                 team_names={"team:" + t["id"]: t["name"] for t in directory["teams"]},

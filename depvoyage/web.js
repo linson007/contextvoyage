@@ -145,8 +145,8 @@ const relation = name => ({py_calls:"Python call",py_receiver:"Python receiver",
   go_calls:"Go call",java_calls:"Java call",provided_by:"provided by"})[name] || pretty(name);
 const owners = f => esc(f.owners.map(o=>o.replace(/^team:/,"")).join(", ") || (f.code === false ? "Metadata" : "No owner recorded")) +
   (f.owner_source ? " · "+esc(f.owner_source.replace("codeowners","CODEOWNERS")) : "");
-const choices = (key, title, values, filters) =>
-  `<select name="${key}" aria-label="${esc(title)}"><option value="">${esc(title)}</option>` +
+const choices = (key, title, values, filters, label=title) =>
+  `<select name="${key}" aria-label="${esc(label)}"><option value="">${esc(title)}</option>` +
   values.map(pair => {
     const [v,label] = Array.isArray(pair) ? pair : [pair,pair];
     return `<option value="${esc(v)}" ${filters[key]===v?"selected":""}>${esc(label)}</option>`;
@@ -155,6 +155,20 @@ function facets(r,f,role=true) {
   return (role ? choices("role","All roles",r.roles,f) : "") +
     choices("language","All languages",r.languages,f) + choices("service","All services",r.services,f) +
     choices("owner","All owners",r.owners.map(o=>[o,o.replace(/^team:/,"")]),f);
+}
+const teamPages = new Set(["files","symbols","health","architecture","services","packages","links","api","search","freshness"]);
+const teamSelections = new Map();
+function selectedTeam() {
+  const value = teamSelections.get(key);
+  return info.team_options?.some(([id])=>id===value) ? value : "";
+}
+function teamPicker(id,team) {
+  if (info.workspace_team) {
+    if (preview || (key==="demo" && id==="repos")) return "";
+    return `<label class="dashboard-team">Team <select aria-label="Team" disabled><option>${esc(info.workspace_team)}</option></select></label>`;
+  }
+  if (!teamPages.has(id) || !info.team_options?.length) return "";
+  return `<label class="dashboard-team">Team ${choices("team","All teams",info.team_options,{team},"Team")}</label>`;
 }
 const range = (r,offset) => badge(r.items.length ? `Showing ${offset+1}–${offset+r.items.length} of ${r.total}` : `Showing 0 of ${r.total}`);
 const baskets = new Map(), positions = new Map();
@@ -184,7 +198,7 @@ function coverageBar() {
     ...Object.keys(c.missing).map(name=>name+" parser missing"),
     ...compilers.map(([k,name])=>name+(s[k+"_unresolved_calls"] ? " · "+s[k+"_unresolved_calls"].count+" compiler gaps" : " compiler off"))
   ].filter(Boolean);
-  return `<div class="coverage row"><div><strong>${esc(stamp)}</strong> · ${s.files} indexed · ${esc(problems.join(" · "))}</div>
+  return `<div class="coverage row"><div><strong>${esc(stamp)}</strong> · ${s.files} indexed${teamPages.has(page) && selectedTeam() ? " across the graph" : ""} · ${esc(problems.join(" · "))}</div>
     <div class="actions"><button data-find>Find anything</button>
     ${!preview && key in info.repos ? '<button data-refresh="'+esc(key)+'">Reindex</button>' : key==="shared" ? jump("freshness","Check sync") : ""}
     ${preview ? "" : '<button data-basket hidden></button><button data-clear-basket hidden>Clear selection</button>'}</div></div>`;
@@ -1338,7 +1352,7 @@ function packagesPage(data, f, offset) {
       ${badge(u.version || "Unspecified")}<button class="link" data-filter="${esc(u.path)}">Graph →</button></div>${fileActions(u)}</div>`).join("");
     const providers = data.provided_by.map(path=>fileButton({path},path)).join(" ");
     return panel(data.package,versions+"<p>"+esc(data.scope)+"</p>"+(providers?"<p>Internal providers · first five</p>"+providers:""),backToList("Inventory"))+
-      panel("Declarations",rows+pager(offset,data.next_offset,50),range({...data,items:data.usage},offset)) + exportPanel(data.usage);
+      panel("Declarations",(rows || note("No declarations found in this selection.")) + pager(offset,data.next_offset,50),range({...data,items:data.usage},offset)) + exportPanel(data.usage);
   }
   const controls = prompt("query","Filter packages",f.query,false) +
     choices("ecosystem","All ecosystems",["npm","maven","pypi","gomod"],f)+
@@ -1347,7 +1361,7 @@ function packagesPage(data, f, offset) {
   const providers = Object.entries(data.internal).map(([k,paths])=>
     `<div class="list">${esc(k)} · ${paths.map(path=>fileButton({path},path)).join(" ")}</div>`).join("");
   return panel("Package inventory",form("filter",controls,"Filter")+
-    "<p>Direct dependencies across all consumers of each match. Different ranges may overlap. Unspecified means no readable range was indexed.</p>"+
+    `<p>Direct dependencies across ${selectedTeam() ? "consumers in the selected team" : "all consumers"}. Different ranges may overlap. Unspecified means no readable range was indexed.</p>`+
     `<details><summary>${data.manifests.length} supported manifests · ${data.manifests.filter(m=>m.error).length} errors</summary>
     <p>Include package.json, pyproject.toml, requirements.txt, go.mod, build.gradle, build.gradle.kts or libs.versions.toml and run <code>depvoyage refresh</code>.</p>
     ${data.manifests.map(m=>fileButton(m,m.path+(m.error?" · parse error":""))).join(" ")}</details>`+
@@ -1705,6 +1719,8 @@ async function showSearch(args, cursors = [null], moveFocus = false, request = +
   const {query, mode, folder, masks, match_case, whole_words} = args;
   const ranked = mode === "keywords";
   const filters = Object.fromEntries(["owner","language","service","role","scope"].filter(k=>args[k]).map(k=>[k,k==="scope"?args[k].slice(1):args[k]]));
+  const team = selectedTeam();
+  if (team) filters.team = team;
   let r;
   try {
     r = ranked
@@ -1782,6 +1798,8 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   if (offset && info && info.status.native.generation!==data.status.native.generation)
     throw Error("Index changed. Reopen the list to start from a consistent snapshot.");
   info = data;
+  const team = teamPages.has(id) ? selectedTeam() : "";
+  const teamArgs = team ? {team} : {};
   if (!preview) {
     $("aside .bottom").lastChild.textContent=info.enterprise ? " Enterprise graph" : " Local workspace";
     const manage=$("header .primary");
@@ -1836,7 +1854,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   if (id === "map" || id === "directory") body = '<div id="directory-panel"></div>';
   if (id === "api") {
     const filters = filter || {};
-    const data = await api("api", {...filters, offset});
+    const data = await api("api", {...filters, filters:{...filters.filters,...teamArgs}, offset});
     if (serial !== token) return;
     body = apiCatalogPage(data, filters, offset);
   }
@@ -1848,7 +1866,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     body = info.enterprise ? await organization(result.items) : overview(result,f.service || "");
   }
   if (id==="links") {
-    const r = await api("browse",{view:id,filters:f,offset});
+    const r = await api("browse",{view:id,filters:f,offset,...teamArgs});
     if (serial!==token) return;
     const nodes = [...new Set(r.items.flatMap(e=>[e.source,e.target]))];
     body = panel("Find connections",
@@ -1884,7 +1902,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   if (id === "compare") body = comparePage();
   if (id==="symbols") {
     const filters = detail ? {...f,path:detail} : f;
-    const r = await api("browse",{view:id,offset,filters});
+    const r = await api("browse",{view:id,offset,filters,...teamArgs});
     if (serial!==token) return;
     const emptySymbols = key==="shared" && !r.kinds.length && !info.status.native.source_search
       ? note("This shared graph has no published declarations. Use a local workspace or a shared graph with published source to search symbols.") +
@@ -1900,16 +1918,16 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   }
   if (id==="architecture") {
     const section = detail || id;
-    body = architecturePage(await api("components",{section,offset,query:f.query}),section,f.query,offset);
+    body = architecturePage(await api("components",{section,offset,query:f.query,...teamArgs}),section,f.query,offset);
   }
   if (id==="health" || id==="files") {
     const section = id==="health" ? detail || id : "";
-    const r = await api("browse",{view:id,section,filters:f,offset});
+    const r = await api("browse",{view:id,section,filters:f,offset,...teamArgs});
     body = section ? healthPage(r,section,f,offset) : filesPage(r,f,offset);
   }
   if (id==="services") {
     body = detail ? mapPage(await api("service_map",{root:filter,offset}),offset)
-      : catalogPage(await api("services",{...f,offset}),f,offset);
+      : catalogPage(await api("services",{...f,offset,...teamArgs}),f,offset);
   }
   if (id === "connections") {
     const picked = [f.first, f.second].filter(Boolean).map(t => t.replace(/^service:/, ""));
@@ -1919,8 +1937,8 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   }
   if (id === "packages") {
     const data = detail
-      ? await api("package_usage", { package: filter, offset })
-      : await api("inventory", { ...f, offset });
+      ? await api("package_details", {package:filter,offset,...teamArgs})
+      : await api("inventory", {...f,offset,...teamArgs});
     if (token!==serial) return;
     body = packagesPage(data, f, offset);
   }
@@ -1928,7 +1946,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     body = draftForm();
     if (info.governance) body = operatorReview(await api("governance_status")) + body;
   }
-  if (id === "freshness") body = freshnessPage(await api("freshness"));
+  if (id === "freshness") body = freshnessPage(await api("freshness",teamArgs));
   if (serial !== token) return;
   if (id === "repos" && !preview) {
     const shared = key!=="shared" ? null : await (info.directory ? api("organization",{method:"directory"}) : api("freshness"));
@@ -1950,7 +1968,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     "</h1>" +
     "</div><p>" +
     descriptions[id] +
-    "</p>" + (id==="directory" || (id==="review" && preview && !info.enterprise) ? "" : coverageBar()) +
+    "</p>" + teamPicker(id,team) + (id==="directory" || (id==="review" && preview && !info.enterprise) ? "" : coverageBar()) +
     (info.status.native.parse_errors && id!=="directory"
       ? note("Partial index. Check parser errors below.", "warn") +
         more(info.status.native.error_samples)
@@ -1958,6 +1976,30 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     body +
     '<div id="results"></div>';
   syncBasket();
+  const picker = $(".dashboard-team select:enabled");
+  if (picker) picker.onchange = async () => {
+    const search = id==="search" && $("#search");
+    const rerun = search && $("#results").hasChildNodes();
+    teamSelections.set(key,picker.value);
+    for (const name of teamPages) positions.delete(key+":"+name);
+    const request = serial+1;
+    try {
+      await render(id, detail && id==="services" ? "" : filter, 0, id==="services" ? false : detail);
+      if (serial!==request || page!==id) return;
+      $(".dashboard-team select")?.focus({preventScroll:true});
+      if (search && $("#search")) {
+        const form = $("#search");
+        for (const field of form.elements) {
+          if (!field.name || field.name==="recent") continue;
+          const original = search.elements[field.name];
+          if (field.type==="checkbox") field.checked = original.checked;
+          else field.value = original.value;
+        }
+        searchMode(form);
+        if (rerun && form.elements.query.value.trim()) form.requestSubmit();
+      }
+    } catch (error) { fail(error); }
+  };
   if (id==="connections") ConnectionUI.mount();
   if (id==="map" || id==="directory") {
     await DirectoryUI.mount($("#directory-panel"), {
@@ -1982,7 +2024,8 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   }
   if ($("#add")) {
     const add=$("#add");
-    add.oninput=()=>{
+    add.oninput=event=>{
+      if (event?.target.name==="team_name") return;
       $("#pick-checkouts").replaceChildren();
       add.querySelector("button").textContent=add.elements.scope.value==="pick"?"Choose repositories":"Add & index";
     };
@@ -2466,6 +2509,7 @@ document.onsubmit = async (e) => {
     }
     if (id === "add") {
       const scope = {repos_only:a.scope==="git"};
+      if (a.team_name?.trim()) scope.team_name = a.team_name.trim();
       if (a.scope==="pick") {
         const picker=$("#pick-checkouts");
         if (!picker.querySelector("input")) {

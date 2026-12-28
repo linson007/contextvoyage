@@ -113,9 +113,7 @@ def collect(db, *, links=True, catalog=None, service_names=None):
         owners, kind = catalog.owners(path)
         # Directory assignments define organizational dependencies. Preserve the
         # actual file reviewers even if the repository's CODEOWNERS uses other IDs.
-        assigned = owners
-        if kind != "organization_path" and "/" in path:
-            assigned = catalog.directory.get(path.partition("/")[0], owners)
+        assigned = catalog.teams(path, (owners, kind))
         service = catalog.root(path).rstrip("/") or "."
         if service_names is not None and service not in service_names:
             service_names[service] = catalog.component_name(path)

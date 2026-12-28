@@ -321,7 +321,7 @@ def code_links(db, paths):
                 break
 
 
-def architecture(db, section, query, offset, limit, *, expanded=False):
+def architecture(db, section, query, offset, limit, *, expanded=False, team=""):
     """Group by service, or by source folder for a single-service checkout."""
     catalog = Catalog(db)
     paths = {
@@ -332,6 +332,7 @@ def architecture(db, section, query, offset, limit, *, expanded=False):
     folders = section == "folders" or (section == "architecture" and len(set(roots.values())) == 1)
     units = {}
     evidence = {}
+    representatives = {}
     by_file = section == "files"
 
     def unit(path):
@@ -342,6 +343,10 @@ def architecture(db, section, query, offset, limit, *, expanded=False):
 
     for path, digest in paths.items():
         key = unit(path)
+        test = is_test(path, annotated)
+        if team and team in catalog.teams(path):
+            rank = (not path.endswith(CODE), test, path)
+            representatives[key] = min(representatives.get(key, rank), rank)
         item = units.setdefault(
             key,
             dict(
@@ -363,14 +368,13 @@ def architecture(db, section, query, offset, limit, *, expanded=False):
         )
         if (
             path.endswith(CODE)
-            and not is_test(path, annotated)
+            and not test
             and (not item["path"].endswith(CODE) or is_test(item["path"], annotated))
         ):
             item.update(path=path, digest=digest)
         item["owners"].update(catalog.owners(path)[0])
         item["files"] += 1
-        item["tests"] += int(is_test(path, annotated))
-
+        item["tests"] += int(test)
     counts = {}
 
     def link(a, b, contract, path=None, line=1):
@@ -450,6 +454,11 @@ def architecture(db, section, query, offset, limit, *, expanded=False):
     for key, item in units.items():
         item["outgoing"] = len(item["dependencies"])
         item["incoming"] = len(item["dependents"])
+        if team:
+            if key not in representatives:
+                continue
+            _, _, path = representatives[key]
+            item.update(path=path, digest=paths[path])
         if not query or query.casefold() in (key + " " + item["name"]).casefold():
             items.append(item)
     items.sort(key=lambda i: (i["root"] != query, -i["incoming"], -i["outgoing"], i["name"], i["root"]))
@@ -486,6 +495,10 @@ def architecture(db, section, query, offset, limit, *, expanded=False):
         if expanded
         else "Visible direct links. Up to 30 neighbors per direction and 12 example contracts per unit.",
     )
+    if expanded and team:
+        result["scope"] += (
+            " Focus units include selected team files. Neighboring units show cross-team dependencies."
+        )
     if section == "guide":
         stamp = db.execute("SELECT value FROM metadata WHERE key='refreshed_at'").fetchone()
         lines = [

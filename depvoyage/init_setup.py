@@ -28,6 +28,7 @@ def options(cmd):
     mode.add_argument(
         "--enterprise", action="store_true", help="Manage an organization, teams and repositories"
     )
+    cmd.add_argument("--team-name", help="Display name for the local Teams workspace")
     group = cmd.add_argument_group("Enterprise setup")
     group.add_argument(
         "--organization",
@@ -52,6 +53,7 @@ def use_teams(args):
         or args.compact
         or args.all_folders
         or args.team_config
+        or getattr(args, "team_name", None) is not None
         or args.only
         or args.exclude
         or args.clear_exclusions
