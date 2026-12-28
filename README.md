@@ -44,6 +44,10 @@ depvoyage team-review --workspace "$PWD" orders/api.py
 
 Look for the `order.cancelled` subscriber at `shipping/listener.py:1` and its owner, `team:shop/shipping`. [Add Warehouse](GUIDE.md#review-two-repositories) to see a second subscriber and learn how to find previous consumers after removing the publisher.
 
+## Plan a change before editing
+
+Open **Change Planner** in `depvoyage web` or [try the Commerce scenario](https://linson007.github.io/depvoyage/dashboard.html?view=planner). [Analyze a ticket in the CLI](GUIDE.md#plan-a-change-from-a-ticket) with `depvoyage ticket --workspace "$PWD" "Cancel an order"`. Confirm suggested files with `--path` and save a private Markdown, HTML or JSON report. With retained source, `--rules` flags simple Python comparisons followed by a raise or a call. Verify these candidates by hand. Dynamic conditions and indirect effects can be missed.
+
 ## Connect a coding agent
 
 Run `depvoyage connect` in the workspace to configure Claude Code, Codex or Cursor. Reload the client, approve the MCP server if prompted and try asking it this question.

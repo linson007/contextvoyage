@@ -683,6 +683,38 @@ The [operations guide](architecture/OPERATIONS.md) covers deployment revision ch
 - The Git index records changed lines for up to 100 modified supported files at HEAD relative to its first parent. A matching line is a review lead. Check the deployment hash and source digest before attributing a regression.
 - Run `python3 -m benchmarks.benchmark_incidents` to replay [35 synthetic cases](architecture/EVALUATION.md#incident-replay). The suite tests the rules and cannot estimate independently labeled production accuracy.
 
+## Plan a change from a ticket
+
+Open **Review changes → Change Planner** in [the local dashboard](#open-the-local-dashboard). Paste a description into **Ticket or requirement**. Expand **Confirm files, capability and conditions** to select implementation paths or check a declared policy. Choose a simulation and select **Analyze ticket**.
+
+- **Analyze** shows affected services, owners, suggested tests and the current graph for a mapped workflow. Select a source citation to inspect the indexed lines. Use **Possible matches** to choose a file or ticket alias, then analyze again. Editing inputs clears previous results.
+- **Simulate** compares visible subscriptions before and after a topic rename, checks callers of a contract proposed for removal or flags potential field type conflicts. Select a publisher or subscriber to inspect its source.
+- **Review** separates candidate Python guards from declared policies. Check policy citations and unresolved questions. Download Markdown, HTML or JSON from the same snapshot. Keep downloaded evidence private.
+
+[Try Change Planner in Commerce](https://linson007.github.io/depvoyage/dashboard.html?view=planner). The public demo uses a fixed partial cancellation ticket with three precomputed scenarios. Select **Inspect policy** to see why the warehouse blocks the requirement. This policy is independent of the proposed topic rename. Use the local dashboard for custom tickets, paths, field types and conditions. Restart the dashboard after upgrading.
+
+### Plan from the command line
+
+Paste the summary and description from Jira into standard input or pass a short requirement in quotes. This local CLI command reads one saved snapshot. It makes no Jira requests, posts nothing and leaves the index unchanged. Run from the project checkout to try the included example.
+
+```sh
+lab=$(mktemp -d)
+python3 -m depvoyage --db "$lab/shop.sqlite" index example --code
+printf '%s\n' 'SHOP-7 Cancel an order' | python3 -m depvoyage --db "$lab/shop.sqlite" ticket -
+python3 -m depvoyage --db "$lab/shop.sqlite" ticket 'Cancel an order' \
+  --path orders/api.py --rename-topic topic:order.cancelled topic:order.revoked \
+  --rules --format html > "$lab/review.html"
+```
+
+Open the private report locally. The old topic has Shipping and Fulfilment subscriptions. No subscription to the proposed name appears in this sample. Check both listeners before moving the publisher. The sample has no supported Python guards, so the rules section is empty.
+
+For an initialized project, use `depvoyage ticket --workspace "$PWD" - < ticket.txt` with a private text file. Use standard input to keep sensitive text out of shell history. Keep reports private. Markdown is the default. Choose `--format json` for structured evidence or `--format html` for a printable offline copy. Reports can include ticket text, owners, source literals and internal identifiers. Review them before sharing. No new dependencies, permissions or index migration are required.
+
+- **Confirm the match.** Exact mapped ticket IDs and capability names can select implementation files. Embedded IDs and lexical matches are suggestions. Confirm up to 100 paths with repeated `--path`, or choose a declared `--capability` and supply known `--conditions` separately. Selecting a path alone cannot confirm a policy. Negated requests need clarification. A file review suggests tests without running them.
+- **Check scope.** Input is limited to 16,384 characters. Longer than 512 characters, only the opening excerpt enters the planner. Use a shorter requirement to confirm policy. Discovery checks the first ten distinct ticket IDs and up to 100 sorted search terms within 512 characters. It shows up to five file leads. The extra English search terms map void to cancel, purchase to order and reimburse to refund.
+- **Choose one preview.** Use `--remove topic:order.cancelled` for a removal, `--rename-topic topic:order.cancelled topic:order.revoked` for a publisher move, or `--field field:Order.quantity --new-type string` for a type proposal. The rename compares exact visible subscription sites before and after moving all matching publishers. Existing subscriptions stay fixed. Check destination publishers, aliases and broker configuration. Each list shows up to 100 records. The [removal and field checks](architecture/PROVIDERS.md#preview-a-contract-removal) have separate coverage limits. None predict runtime delivery.
+- **Inspect candidate guards.** With retained source, `--rules` parses the selected Python files without executing them. It finds simple comparisons against literals where the first statement raises an exception or calls a named function. For example, `if order.total > 500: require_approval(order)` suggests a threshold to verify. Logging and unrelated guards can appear. Dynamic comparisons, compound conditions and indirect actions can be missed. Inspect enclosing conditions and confirm intent with an owner before adding a [policy declaration](architecture/PROVIDERS.md#agent-interface). Suggestions never change policy. Limits are 20 Python files, 1,000 chunks and 250,000 characters per file, and 50 candidates per report. Check `rule_gaps` in JSON. Enabling `index --code` stores searchable source and requires an appropriate private database.
+
 ## Connect a coding agent
 
 After indexing in the browser, run `depvoyage connect` from the same project root to open the assistant picker. Terminal setup with `depvoyage init --teams` also offers this picker. Use the arrow keys to move, **Space** to toggle assistants and **Enter** to review the files before saving. **S** skips setup. Basic terminals accept a list of numbers. No assistant is preselected.

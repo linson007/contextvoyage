@@ -1,0 +1,32 @@
+{
+  "revision": "d0ccb7fe26ce1ce9397ea8c2a02857287a751dd1",
+  "sites": 30,
+  "parse_errors": 0,
+  "depvoyage": {
+    "exact_sites": 30,
+    "expected": 24,
+    "reported": 24,
+    "matched": 24,
+    "false_positive_controls": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "graphify": {
+    "exact_sites": 30,
+    "expected": 24,
+    "reported": 24,
+    "matched": 24,
+    "false_positive_controls": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "repowise": {
+    "exact_sites": 30,
+    "expected": 24,
+    "reported": 24,
+    "matched": 24,
+    "false_positive_controls": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  }
+}

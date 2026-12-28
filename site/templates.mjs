@@ -69,6 +69,7 @@ export function home({ esc }, latest) {
     </div>
     <div id="review">
       <a href="dashboard.html?view=review">${branch}<span>Review an event removal<small>Check former consumers, file reviewers and a suggested test</small></span>${arrow}</a>
+      <a href="dashboard.html?view=planner">${branch}<span>Try Change Planner<small>Preview a topic rename and inspect affected subscribers</small></span>${arrow}</a>
       <a href="dashboard.html?view=map">${branch}<span>Trace repository dependencies<small>Follow an event from Orders to its consumers</small></span>${arrow}</a>
       <a href="dashboard.html?view=files">${cube}<span>Review a file<small>Find callers and tests for orders/api.py</small></span>${arrow}</a>
       <a href="dashboard.html?view=api">${branch}<span>Browse APIs and events<small>Find handlers, outbound calls and topic subscribers</small></span>${arrow}</a>

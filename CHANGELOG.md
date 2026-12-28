@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.38 · Plan changes from tickets · 28 December 2026
+
+- [Review a pasted ticket](GUIDE.md#plan-a-change-from-a-ticket), preview topic renames, inspect candidate Python guards and export private reports from the CLI or the new **Change Planner** dashboard page. Restart the dashboard after upgrading. The public Commerce demo offers three read-only scenarios. Existing indexes work. Guard inspection requires retained source.
+- [Compare Python calls in NetBox](architecture/ACCURACY.md#netbox-call-comparison) using the same labeled sites for DepVoyage, Repowise and Graphify.
+
 ## v1.1.37 · Explain Java receivers and follow exported dependencies · 28 December 2026
 
 - Java call details now suggest an implementation from local construction, consistent arguments or an array initializer. The dashboard, CLI and MCP retain the [full set of possible targets](architecture/COMPILER.md#java-method-resolution). Nested grants omit the suggestion. Impact traversal stays unchanged.

@@ -3,7 +3,7 @@
 // Shared navigation, evidence inspection and opt-in private review history.
 const activities = [
   ["", ["home","directory","map"]],
-  ["Review changes", ["review","impact","compare"]],
+  ["Review changes", ["review","planner","impact","compare"]],
   ["Explore", ["architecture","files","symbols","api","links","services","connections","packages","search"]],
   ["Investigate", ["traces","runtime"]],
   ["Manage", ["health","repos","freshness","tools"]],

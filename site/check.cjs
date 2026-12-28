@@ -154,7 +154,7 @@ const { chromium } = require("playwright-core"),
     await checkEnterprise(page, base);
     await page.goto(base);
     assert.equal(await page.locator(".hero .secondary").getAttribute("href"), "docs.html#review-two-repositories");
-    for (const [view, title] of [["review","Team review"], ["map", "Dependency map"], ["files", "Files"], ["api", "API & events"], ["connections", "Connections"]]) {
+    for (const [view, title] of [["review","Team review"], ["planner","Change Planner"], ["map", "Dependency map"], ["files", "Files"], ["api", "API & events"], ["connections", "Connections"]]) {
       await page.goto(base);
       await page.click(`#review a[href="dashboard.html?view=${view}"]`);
       await page.waitForURL(`**/dashboard.html?view=${view}`);
@@ -697,6 +697,33 @@ async function checkDemo(page) {
     await demo.locator("#previousReview").getByText(/File selection changed/).waitFor();
     await click("#draft button");
     await demo.locator("#team-review-output").getByText("orders, shipping", {exact:true}).waitFor();
+    await route("planner");
+    assert.ok(await demo.locator("#ticket-text").evaluate(e=>e.readOnly));
+    await demo.locator(".planner-side").getByText("topic:order.revoked").waitFor();
+    assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1));
+    if (process.env.DEMO_SHOTS) {
+      await demo.locator("#planner-output").evaluate(el=>el.scrollIntoView({block:"start"}));
+      await page.screenshot({path: `/tmp/depvoyage-planner-${width}.png`});
+    }
+    await click("#planner-status button");
+    await demo.locator("#planner-review").getByText("Blocked",{exact:true}).first().waitFor();
+    await click('[data-stage="simulation"]');
+    await click('.planner-target [data-file="shipping/listener.py"]');
+    await demo.locator(".file-review mark").first().waitFor();
+    await click("#close");
+    await click('[data-stage="analysis"]');
+    await click('#planner-analysis [data-node="topic:order.cancelled"]');
+    await demo.locator("dialog[open]").waitFor();
+    await click("#close");
+    await click('[data-stage="review"]');
+    await demo.locator("#planner-review").getByText("Blocked",{exact:true}).first().waitFor();
+    assert.equal(await demo.locator("[data-ticket-export]").count(),3);
+    await demo.locator("#simulation").selectOption("remove");
+    await click("#planner .primary");
+    await demo.locator("#planner-simulation .removal-impact").waitFor();
+    await demo.locator("#simulation").selectOption("none");
+    await click("#planner .primary");
+    await demo.locator("#planner-analysis").getByText(/Suggested tests/).first().waitFor();
     await route("impact");
     const proposal = demo.locator("#impact-proposal");
     const files = demo.locator("#impact-files");

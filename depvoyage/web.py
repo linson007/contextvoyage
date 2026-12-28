@@ -669,6 +669,11 @@ class Workspace:
             if "_generation" in args:
                 args = dict(args)
                 evidence.verify(db, args.pop("_generation"))
+            if action == "ticket":
+                from depvoyage import ticket
+
+                engine.require_current_index(db)
+                return ticket.dashboard(db, args)
             if action == "change_review":
                 return self.change_review(db, key, args)
             if action == "find_in_files":
@@ -931,6 +936,7 @@ class Handler(BaseHTTPRequestHandler):
             "/": ("web.html", "text/html"),
             "/web.tasks.js": ("web.tasks.js", "text/javascript"),
             "/web.organization.js": ("web.organization.js", "text/javascript"),
+            "/web.planner.js": ("web.planner.js", "text/javascript"),
             "/web.review.js": ("web.review.js", "text/javascript"),
             "/web.workspaces.js": ("web.workspaces.js", "text/javascript"),
             "/web.connections.js": ("web.connections.js", "text/javascript"),

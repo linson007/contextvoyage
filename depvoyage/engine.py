@@ -1087,10 +1087,11 @@ def main():
         "--allow", action="append", help="Restrict reads to a top-level directory (repeatable)"
     )
     actions = parser.add_subparsers(required=True, dest="action")
-    from depvoyage import onboarding, org_cli
+    from depvoyage import onboarding, org_cli, ticket
 
     onboarding.register(actions)
     org_cli.register(actions)
+    ticket.register(actions, onboarding.workspace_options)
     for name, description in (
         ("team-review", "Draft a private change review from indexed files"),
         ("enterprise-review", "Compare a synchronized graph with expected repository revisions"),
@@ -1309,6 +1310,14 @@ def main():
                             parser.error("Trace version changed")
                 except ValueError as exc:
                     parser.error(str(exc))
+            if args.action == "ticket":
+                try:
+                    if not db.in_transaction:
+                        db.execute("BEGIN")
+                    print(ticket.command(db, args))
+                except (ValueError, OSError, sqlite3.Error) as exc:
+                    parser.error(str(exc))
+                return
             if args.action in ("team-review", "enterprise-review"):
                 from depvoyage import change_report, json_util
 

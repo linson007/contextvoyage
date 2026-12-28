@@ -368,6 +368,17 @@ def snapshot(home):
             for t in summary["traces"]
         ],
         "plans": proposals(read),
+        "tickets": {
+            scenario: read(
+                "ticket", text="Allow partial order cancellation",
+                conditions=["paid", "before_dispatch"], rules=True, **options
+            )
+            for scenario, options in (
+                ("rename", {"rename_topic": ["topic:order.cancelled", "topic:order.revoked"]}),
+                ("remove", {"remove": "topic:order.cancelled"}),
+                ("none", {}),
+            )
+        },
         "changes": [
             {
                 "paths": paths,

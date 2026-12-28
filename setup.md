@@ -34,6 +34,8 @@ For a project-specific review prompt, print `depvoyage connect --instructions co
 
 When a PR omits Cucumber features, keep the coverage warning. If explicitly authorized to inspect all changed feature files, use the local [Cucumber check](https://linson007.github.io/depvoyage/enterprise.html#check-cucumber-steps) and verify the Java citations. A candidate definition does not establish that the scenario ran.
 
+For local planning before edits, see [ticket review](https://linson007.github.io/depvoyage/docs.html#plan-a-change-from-a-ticket). Treat suggested paths and Python guards as leads. Keep ticket text and exports private.
+
 For incident reviews, check `observation_context` from the investigation queue. When supported, pass it to `reconcile` with an appropriate `max_age_seconds`. Verify the service mapping, environment, operation and whether telemetry was sampled. Compare Kafka clusters and database names before grouping events. Keep SQL reads and writes separate. Stale or unseen evidence cannot establish inactivity.
 
 For CI reviews, prefer `depvoyage-pr --summary-only` with the approved base, head and graph. Keep detailed reports private. Preserve trusted gate settings. The default coverage check holds on known gaps such as missing visible repositories or unresolved event names. A list of `--gate-on` options replaces the default checks. Treat each result as evidence from the visible scope and verify compatibility separately. Obtain permission before posting comments, checks or notes.

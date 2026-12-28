@@ -1298,3 +1298,39 @@ button.workspace-danger.confirm:hover { background:#8b1e2e; }
   .deployment-options h2 { margin-top: 8px; }
 }
 .confidence-note { overflow-wrap: anywhere; }
+
+/* Change Planner */
+#planner.impact-form { max-width: 860px; }
+#planner details[open] { display: grid; gap: 8px; }
+#planner details label { display: block; margin-block: 8px; }
+#planner details input:not([type=checkbox]), #planner textarea,
+#planner select, .planner-fields input { width: 100%; min-width: 0; }
+#planner .planner-check input { width: auto; }
+.planner-fields, .planner-flow { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.planner-fields label:only-child, .planner-fields label:has(+ [hidden]) { grid-column: 1/-1; }
+.planner-fields label[hidden], #planner-output [hidden] { display: none; }
+#planner-status { color: var(--accent); font-weight: 600; }
+#planner-status:empty { display: none; }
+#planner-output { margin-top: 20px; overflow-wrap: anywhere; }
+.planner-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.planner-nav button { flex: 1; padding: 12px 6px; }
+.planner-nav button[aria-pressed=true] { color: white; background: var(--accent); border-color: var(--accent); }
+.planner-flow.impact-citations { padding: 0; margin: 16px 0; }
+.planner-side { padding: 16px; background: #f6f8fc; border: 1px solid var(--line); border-radius: 12px; }
+.planner-source, .planner-topic, .planner-target {
+  position: relative; border-radius: 8px; background: white; padding: 10px;
+  border: 1px solid #d9def0; margin-top: 18px; text-align: center;
+}
+.planner-topic { color: #754007; background: #fff4de; border-color: #f2d298; font-weight: 600; }
+.planner-topic::before, .planner-target::before {
+  content: "↓"; position: absolute; top: -21px; left: 50%; color: var(--muted);
+}
+.planner-target small { display: block; }
+#planner-output button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+@media(max-width:700px) {
+  .planner-fields, .planner-flow { grid-template-columns:minmax(0,1fr); }
+  .planner-nav button { min-width: 80px; }
+  .planner-side { padding: 10px; }
+}
+.planner-targets { display:flex; flex-wrap:wrap; justify-content:center; column-gap:8px; }
+.planner-target { min-width:0; flex:1 1 145px; }

@@ -251,7 +251,7 @@ for (const page of catalog) {
 // Reuse the shipped dashboard UI with read-only data from the built-in sample.
 const demo = execFileSync("python3", ["-m", "scripts.dashboard_demo"], { cwd: "..", encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
 writeFileSync("dist/commerce.js", "window.commerceData=" + demo + ";");
-for (const name of ["web.css", "web.tasks.js", "web.review.js", "web.organization.js", "web.connections.js", "web.js"]) copy("../depvoyage/" + name, name);
+for (const name of ["web.css", "web.tasks.js", "web.review.js", "web.planner.js", "web.organization.js", "web.connections.js", "web.js"]) copy("../depvoyage/" + name, name);
 for (const name of ["preview.css", "preview.js"]) copy(name, name);
 const workspace = read("depvoyage/web.html")
   .replace("<head>", `<head><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'">`)
@@ -259,6 +259,7 @@ const workspace = read("depvoyage/web.html")
   .replace('src="/web.connections.js"', `src="web.connections.js?v=${rev}"`)
   .replace('src="/web.tasks.js"', `src="web.tasks.js?v=${rev}"`)
   .replace('src="/web.organization.js"', `src="web.organization.js?v=${rev}"`)
+  .replace('src="/web.planner.js"', `src="web.planner.js?v=${rev}"`)
   .replace('src="/web.review.js"', `src="web.review.js?v=${rev}"`)
   .replace('href="/web.css"', `href="web.css?v=${rev}"`)
   .replace('<script defer src="/web.js"></script>', `<link rel="stylesheet" href="preview.css?v=${rev}">
@@ -327,6 +328,7 @@ search.push(
   ["Enterprise dashboard study", "Accuracy · Nine public repositories and held-out projects", "accuracy.html#enterprise-dashboard-study"],
   ["Provider benchmarks", "Compare", "compare.html#benchmarks"],
   ["Investigate a warehouse timeout", "Incidents · Commerce demo", "dashboard.html?view=traces"],
+  ["Change Planner", "Ticket analysis and topic rename · Commerce demo", "dashboard.html?view=planner"],
   ["Try Team review", "Change review · Commerce demo", "dashboard.html?view=review"],
   ["Review a payload key change", "Nested fields, literal types and subscriber reads · Commerce demo", "dashboard.html?view=review"],
   ["Review an event removal", "Former consumers, reviewers and parse errors · Commerce demo", "dashboard.html?view=review"],

@@ -2,7 +2,7 @@
 window.commercePreview = (() => {
   const data = window.commerceData;
   const pages = ["home", "directory", "map", "health", "symbols", "architecture", "files", "services", "connections",
-    "links", "review", "impact", "api", "traces", "runtime", "search"];
+    "links", "review", "planner", "impact", "api", "traces", "runtime", "search"];
   const enterprise = document.body.hasAttribute("data-enterprise");
   if (enterprise) pages.push("freshness");
   const narrow = matchMedia("(max-width: 600px)");
@@ -103,6 +103,10 @@ window.commercePreview = (() => {
   function run(action, args = {}, value) {
     const matches = (text) => includes(text, args.query);
     switch (action) {
+      case "ticket": {
+        const scenario = args.rename_topic ? "rename" : args.remove ? "remove" : "none";
+        return data.tickets[scenario];
+      }
       case "summary": return {...data.summary, enterprise, directory:enterprise, governance: enterprise,
         workspace_team: enterprise ? null : data.summary.workspace_team,
         team_options: enterprise ? data.directory.teams.map(t=>["team:"+t.id,t.name]) : []};

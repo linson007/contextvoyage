@@ -428,6 +428,31 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert.equal(await page.getByRole("button", {name:/Compare committed changes/}).count(), 0);
     await page.selectOption("#project", "demo");
     await page.waitForSelector("#guide");
+    await route("planner");
+    await click("#planner .primary");
+    await page.locator('.planner-target [data-file="shipping/listener.py"]').waitFor();
+    await click('[data-stage="analysis"]');
+    await page.locator('#planner-analysis [data-file="orders/tests/test_cancel.py"]').first().waitFor();
+    await click('[data-stage="review"]');
+    await page.locator("#planner-review").getByText("Blocked", {exact:true}).first().waitFor();
+    for (const format of ["md","html","json"]) {
+      const pending=page.waitForEvent("download");
+      await click('[data-ticket-export="'+format+'"]');
+      const file=await pending;
+      assert.equal(file.suggestedFilename(),"ticket-review."+format);
+      assert.match(fs.readFileSync(await file.path(),"utf8"), /order.revoked/);
+    }
+    await page.fill("#ticket-text","Investigate cancellation");
+    assert.equal(await page.locator("#planner-output").count(),0);
+    await page.selectOption("#simulation","none");
+    await click("#planner .primary");
+    await click('[data-confirm-path="orders/api.py"]');
+    assert.equal(await page.inputValue('#planner [name=paths]'),"orders/api.py");
+    await page.selectOption("#simulation","field");
+    await page.fill('#planner [name=original]',"field:Order.price");
+    await page.fill('#planner [name=replacement]',"integer");
+    await click("#planner .primary");
+    await page.locator("#planner-simulation").getByText(/Incomplete field evidence/).waitFor();
     await route("impact");
     const proposalMode = page.getByRole("button", {name:"Describe a change"});
     const filesMode = page.getByRole("button", {name:"Check changed files"});

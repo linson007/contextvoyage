@@ -39,6 +39,7 @@ const pages = {
   ],
   review: ["Team review", "M5 3h14v18H5zM8 8h8M8 12h8M8 16h4"],
   compare: ["Compare branches", "M6 3v18m12-18v9q0 5-12 5M2 7l4-4 4 4m4 0 4-4 4 4"],
+  planner: ["Change Planner", "M4 4h16v16H4zM8 9h8M8 13h4M8 17h6"],
   impact: ["Impact analysis", "M13 2 4 14h7l-1 8 10-13h-8z"],
   api: ["API & events", "m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"],
   runtime: ["Runtime evidence","M3 12h5l3-8 4 16 3-8h4"],
@@ -122,7 +123,7 @@ function label(k) {
 }
 async function api(action, args = {}, value = "", repo = key) {
   if (preview) return preview.run(action, args, value);
-  if (info && repo===key && ("offset" in args || "after" in args || action==="file_review")) {
+  if (info && repo===key && ("offset" in args || "after" in args || action==="file_review" || action==="ticket")) {
     const generation=info.status.native.generation;
     if (!generation && (args.offset || args.after)) throw Error("Refresh the workspace before paging.");
     if (generation) args={...args,_generation:generation};
@@ -1036,7 +1037,7 @@ function policyRule(rule, fact, git=false) {
     ${fact?.untrusted_excerpt ? "<pre>"+esc(fact.untrusted_excerpt)+"</pre>" : ""}</details>`;
 }
 
-function proposalImpact(r) {
+function proposalImpact(r, edit = editImpact("Edit proposal")) {
   const outcome = {blocked: "Blocked", needs_confirmation: "Needs confirmation", review_required: "Review required"};
   const policy = {
     blocked: ["Blocked", "bad"], conflict: ["Conflicting policies", "bad"],
@@ -1084,7 +1085,7 @@ function proposalImpact(r) {
       ${edges(r.evidence)}</details>` : "") +
     "<p>Review the cited evidence before acting. The index can miss dependencies and policies.</p>" + more(r),
     `<div class="impact-actions">${badge(r.matches.length ? outcome[r.assessment] : "No matching capability",
-      r.blockers.length ? "bad" : "warn")}${editImpact("Edit proposal")}</div>`);
+      r.blockers.length ? "bad" : "warn")}${edit}</div>`);
 }
 
 const fileImpactPageSize = 10;
@@ -1830,7 +1831,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   $("#error").textContent = "";
   dialog.close();
   view.textContent = "Reading index…";
-  const data = await api("summary", { overview: id === "home", details:["services","tools","impact","review"].includes(id), workspaces: id === "repos", compare: id === "compare" || id === "directory", tools: id === "tools", search: id === "search", impact: ["impact","review"].includes(id), traces:id==="traces" });
+  const data = await api("summary", { overview: id === "home", details:["services","tools","impact","review","planner"].includes(id), workspaces: id === "repos", compare: id === "compare" || id === "directory", tools: id === "tools", search: id === "search", impact: ["impact","review","planner"].includes(id), traces:id==="traces" });
   if (serial !== token) return;
   if (offset && info && info.status.native.generation!==data.status.native.generation)
     throw Error("Index changed. Reopen the list to start from a consistent snapshot.");
@@ -1880,6 +1881,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
       "Drag to pan, zoom with + and −, or select a node to inspect its connections.",
     api: "Explore interfaces and integrations found in the indexed source.",
     search: "Find text across the retained source in this workspace.",
+    planner: "Trace a ticket through the saved index, simulate a contract change and review the evidence.",
     impact: "Start with a proposal or with the files you expect to change.",
     runtime:"Review a dependency against the latest observations in a chosen environment.",
     traces: "Investigate a recorded request using imported telemetry. A trace follows a request across services and can show where it failed.",
@@ -1992,6 +1994,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   }
   if (id === "tools") body = tools();
   if (id === "search") body = codeSearchPage();
+  if (id === "planner") body = plannerForm();
   if (id === "impact") body = impactForm();
   if (id === "traces") body = incidentList();
   if (token !== serial) return;
@@ -2136,6 +2139,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
       row.hidden=![t.trace,t.environment,t.services,t.http,t.errors?"error":"",new Date(t.latest/1e6).toISOString()].join(" ").toLowerCase().includes(e.target.value.toLowerCase().trim());
     }
   };
+  if (id === "planner") setupPlanner();
   if (id === "impact") setupImpact();
   if ($("#impact-changes")) $("#impact-changes").onclick=async e=>{
     const button=e.currentTarget;

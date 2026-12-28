@@ -385,3 +385,25 @@ python3 -m benchmarks.benchmark_events --fetch --validation --check
 Each static label requires the exact file, line, direction and topic. A wrong topic counts as a miss and an extra. The first run also produced two wrong topics from FastStream message values. A dynamic call must produce an unresolved marker at the correct site without a concrete guess. Missing files, parse failures and unexpected edges fail `--check`. The latest replay had no unreadable files or extra event edges.
 
 The first group covers [Spring Kafka](https://github.com/spring-projects/spring-kafka/tree/6b9112bce83e62db95231dbb3a30a75d1509e11c/samples), [KafkaJS](https://github.com/tulios/kafkajs/tree/55b0b416308b9e597a5a6b97b0a6fd6b846255dc/examples), [FastStream](https://github.com/ag2ai/faststream/tree/3045ce7d080d51ac60a5325f71dec81be79c79a9/docs/docs_src/getting_started) and the [OpenTelemetry Demo](https://github.com/open-telemetry/opentelemetry-demo/tree/312df1f4dd3e8e32800bf1be195d85057e0daf20/src). The demo uses a Go Sarama producer and Kotlin Kafka subscriptions with deployment-dependent topics. The separate [NestJS](https://github.com/nestjs/nest/tree/9c589290e1de81708ee19043f4afed66b4876437/integration/microservices) run exposed five missed typed client calls and three silent dynamic sends. Those findings informed the subsequent changes. Both sets are now regression checks. They measure selected topic sites. Cross-language key comparisons are tested separately with [synthetic fixtures](../tests/test_event_contracts.py).
+
+## NetBox call comparison
+
+On 28 December 2026, DepVoyage, Repowise 0.65.0 and Graphify 0.9.132 each matched all 24 expected cross-file Python calls and returned no cross-file targets at six built-in calls. [Recorded counts](../benchmarks/netbox_calls.json) cover [30 previously selected sites](../benchmarks/frozen_sites.json) from the same NetBox revision. Our [source-based label generator](../benchmarks/reference_sites.py) selects simple calls with one call per line. These labels predate this comparison and were visible during development. This is a regression sample. It cannot rank product accuracy, ticket interpretation, performance or cross-service impact.
+
+The [scorer](../benchmarks/benchmark_call_comparison.py) checks revisions, normalizes Python targets by file and qualified name and compares exact sets by source line. It reads DepVoyage `py_calls`, Repowise `calls` with recorded call lines, and Graphify `calls` with line locations including repeated sites. Precision and recall count targets. The exact-site count includes controls. Graphify reported an incomplete parse of `mkdocs.yml` and 119 files with no symbols. The sample covers only the labeled Python lines. Repowise used fast indexing on a shallow checkout.
+
+To repeat, use Python 3.13 with the [isolated provider environments](PROVIDERS.md#reproduce-the-five-repository-lab). Use disposable copies and a temporary home because provider initialization can write editor settings and Git hooks. Run from the DepVoyage checkout. Fetching the public source and installing tools require network access. The scorer runs offline.
+
+```sh
+lab=$(mktemp -d)
+mkdir "$lab/home"
+git init -q "$lab/netbox"
+git -C "$lab/netbox" fetch --depth=1 --no-tags https://github.com/netbox-community/netbox.git d0ccb7fe26ce1ce9397ea8c2a02857287a751dd1
+git -C "$lab/netbox" checkout -q --detach FETCH_HEAD
+cp -R "$lab/netbox" "$lab/rw"
+cp -R "$lab/netbox" "$lab/gf"
+tools="$PWD/.depvoyage"
+(cd "$lab/rw" && env -i HOME="$lab/home" PATH="$tools/rw/bin:/usr/bin:/bin" LANG=en_US.UTF-8 repowise init --yes --mode fast --no-prose)
+(cd "$lab/gf" && env -i HOME="$lab/home" PATH="$tools/gf/bin:/usr/bin:/bin" LANG=en_US.UTF-8 graphify . --code-only)
+.venv/bin/python -m benchmarks.benchmark_call_comparison "$lab/netbox" "$lab/rw/.repowise/wiki.db" "$lab/gf/graphify-out/graph.json"
+```
