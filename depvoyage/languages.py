@@ -533,9 +533,13 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
         ".jsx": "tsx",
     }[Path(path).suffix]
     # The Go grammar needs the final newline that gofmt always writes, or a trailing `type` fails.
-    tree = parser(language).parse(
-        (source + "\n" if language == "go" and not source.endswith("\n") else source).encode()
-    )
+    data = (source + "\n" if language == "go" and not source.endswith("\n") else source).encode()
+    grammar = parser(language)
+    tree = grammar.parse(data)
+    if tree.root_node.has_error and language != "java":
+        from depvoyage.syntax_retry import retry
+
+        tree = retry(grammar, tree, language, path, data)
     check_syntax(path, tree)
 
     if (
@@ -660,7 +664,10 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
                     and resource is not False
                     and node.parent.parent.type == "class_declaration"
                 ):
-                    yield from resource_route(scope, resource, list(rest_annotations(items, rest)))
+                    for edge in resource_route(scope, resource, list(rest_annotations(items, rest))):
+                        if ports is not None and edge[2].startswith("unresolved:"):
+                            ports.append((edge[2], "jaxrs_pending", scope, edge[3]))
+                        yield edge
                     resource = False
                 for name, value, n in items:
                     if name == "RequestMapping" and node.type == "class_declaration":

@@ -196,6 +196,8 @@ def initialize_schema(db: sqlite3.Connection) -> None:
         CREATE INDEX IF NOT EXISTS spring_proofs ON bindings(role) WHERE role IN ('spring_proof','spring_lookup');
         CREATE INDEX IF NOT EXISTS spring_client_proofs ON bindings(role) WHERE role='spring_client_proof';
         CREATE INDEX IF NOT EXISTS spring_url_lookup ON bindings(role) WHERE role='spring_url_lookup';
+        CREATE INDEX IF NOT EXISTS jaxrs_origins ON bindings(role) WHERE role='jaxrs_origin';
+        CREATE INDEX IF NOT EXISTS jaxrs_pending ON bindings(role) WHERE role='jaxrs_pending';
         CREATE INDEX IF NOT EXISTS route_facts ON bindings(role) WHERE role='http_route';
         CREATE INDEX IF NOT EXISTS route_proofs ON bindings(role) WHERE role IN ('route_context','spring_route_context');
         CREATE INDEX IF NOT EXISTS reexports ON bindings(role) WHERE role IN ('reexport','alias_definition');
@@ -286,7 +288,7 @@ def index(
             if not profile.replace("-", "").replace("_", "").isalnum():
                 raise ValueError("Expected one Spring profile name")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports1:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:go-eof1:js-web2:http-routes3:event-contracts3:schema-fields2"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports1:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:grammar-retry1:js-web2:http-routes4:event-contracts3:schema-fields3"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -447,6 +449,10 @@ def index(
 
         if bulk_lookup:
             db.execute("CREATE INDEX lookup ON words(term,node)")
+        if changed or removed:
+            from depvoyage import java_routes
+
+            java_routes.refresh(db, root, git_mode, stage)
         resolve_changes(db, folder_selection, old_metadata, stage, changed or removed, profile, job)
         change_evidence.save(db, previous_contracts)
         model_key = semantic.REVISION if embeddings else "disabled"

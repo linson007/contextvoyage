@@ -62,6 +62,17 @@ def facts(db, path):
                     schemas = shapes[src, line, "event_schema"]
                     if len(schemas) == 1:
                         result[topic, "event_schema", schemas[0]] = line
+    if path.endswith(".proto"):
+        fields = defaultdict(list)
+        for node, role, value, line in db.execute(
+            "SELECT node,role,symbol,line FROM bindings WHERE path=? AND role IN ('proto_number','proto_signature')",
+            (path,),
+        ):
+            fields[node, role].append((value, line))
+        for (node, role), entries in fields.items():
+            if len(entries) == 1:
+                value, line = entries[0]
+                result[node, role, value] = line
     if path.endswith(".avsc"):
         for node, value, line in db.execute(
             "SELECT node,symbol,line FROM bindings WHERE path=? AND role='avro_default'", (path,)
@@ -118,8 +129,26 @@ def uncertain_event(rel, target, other):
     )
 
 
+PROTO_CHANGES = {
+    "proto_number": (
+        "changed_field_number",
+        "Check stored messages and readers against both Protobuf field numbers.",
+    ),
+    "proto_signature": (
+        "changed_rpc_signature",
+        "Check generated clients and streaming behavior against both RPC signatures.",
+    ),
+}
+
+
 def schema_details(before, after, category, src, dst):
     """Describe evidence at this field only. Keep registry and oasdiff verdicts separate."""
+    for role, (change, note) in PROTO_CHANGES.items():
+        if category == change:
+            prior = next(value for field, rel, value in before if field == src and rel == role)
+            return dict(
+                field=src, before_value=prior, after_value=dst, compatibility="unverified", schema_note=note
+            )
     if category == "changed_type":
         prior = [value for field, rel, value in before if field == src and rel == "declares_type"]
         if len(prior) == 1:
@@ -164,6 +193,9 @@ def schema_details(before, after, category, src, dst):
 
 
 def candidates(before, after):
+    additions = defaultdict(list)
+    for change in sorted(after.keys() - before.keys()):
+        additions[change[:2]].append(change)
     for key in sorted(before.keys() - after.keys()):
         _a, rel, b = key
         if uncertain_event(rel, b, after):
@@ -175,10 +207,10 @@ def candidates(before, after):
             yield REMOVED[rel], key, "base", before[key]
         elif rel == "avro_default" and b == "present" and (_a, rel, "absent") in after:
             yield "removed_avro_default", (_a, rel, _a), "head", after[_a, rel, "absent"]
-        elif rel == "declares_type":
-            for other in sorted(after.keys() - before.keys()):
-                if other[:2] == key[:2]:
-                    yield "changed_type", other, "head", after[other]
+        elif rel == "declares_type" or rel in PROTO_CHANGES:
+            category = "changed_type" if rel == "declares_type" else PROTO_CHANGES[rel][0]
+            for other in additions.get(key[:2], ()):
+                yield category, other, "head", after[other]
     for key in sorted(after.keys() - before.keys()):
         if key[1] in ADDED:
             yield ADDED[key[1]], key, "head", after[key]

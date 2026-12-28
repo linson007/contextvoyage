@@ -1,0 +1,502 @@
+{
+  "date": "2026-12-28",
+  "version": "1.1.27",
+  "baseline_commit": "f948fa61fcff3859054c117a569c71bd5efd380e",
+  "scope": "Selected sites used for development. Timings are single local runs in seconds. Optional attribution failures are separate from parser errors.",
+  "default_totals": {
+    "files": 23102,
+    "errors": 0,
+    "matched": 70,
+    "expected": 70,
+    "negatives": 19,
+    "false_links": 0,
+    "flagged": 4,
+    "dynamic": 4,
+    "citations": 87,
+    "redacted": 5
+  },
+  "seven_replay": {
+    "version": "1.1.27",
+    "labels_sha256": "324a41f88632040ad601d5fe75a045cd8fb86f009f6daffe39748c889dfdab91",
+    "projects": {
+      "fineract": {
+        "expected": 8,
+        "matched": 8,
+        "negatives": 2,
+        "false_links": 0,
+        "dynamic": 0,
+        "flagged": 0,
+        "citations": 8,
+        "redacted": 2,
+        "checked_lines": 10,
+        "gaps": [],
+        "revision": "e79106f3d3735911a464550939b50af161ef2b01",
+        "cold_seconds": 46.586,
+        "refresh_seconds": 1.35,
+        "files": 8913,
+        "errors": 0,
+        "controlled_avro_edits": [
+          "added_field",
+          "changed_type",
+          "removed_avro_default"
+        ],
+        "dashboard_widths": [
+          1350,
+          390
+        ]
+      },
+      "mall": {
+        "expected": 8,
+        "matched": 8,
+        "negatives": 2,
+        "false_links": 0,
+        "dynamic": 0,
+        "flagged": 0,
+        "citations": 10,
+        "redacted": 0,
+        "checked_lines": 10,
+        "gaps": [],
+        "revision": "dcaa93b3150352e5044708d7211b5bed0af4509f",
+        "cold_seconds": 3.23,
+        "refresh_seconds": 0.08,
+        "files": 658,
+        "errors": 0,
+        "dashboard_widths": [
+          1350,
+          390
+        ]
+      },
+      "shopizer": {
+        "expected": 6,
+        "matched": 6,
+        "negatives": 3,
+        "false_links": 0,
+        "dynamic": 0,
+        "flagged": 0,
+        "citations": 8,
+        "redacted": 0,
+        "checked_lines": 8,
+        "gaps": [],
+        "revision": "6a4a0a65a3408ee8f62597b51d1b3aac24b77dee",
+        "cold_seconds": 2.846,
+        "refresh_seconds": 0.171,
+        "files": 1235,
+        "errors": 0,
+        "dashboard_widths": [
+          1350,
+          390
+        ]
+      },
+      "jhipster": {
+        "expected": 8,
+        "matched": 8,
+        "negatives": 2,
+        "false_links": 0,
+        "dynamic": 2,
+        "flagged": 2,
+        "citations": 12,
+        "redacted": 0,
+        "checked_lines": 12,
+        "gaps": [],
+        "revision": "cd6f935f6733d51b7051d1f50d418263ebc0dcd2",
+        "cold_seconds": 1.08,
+        "refresh_seconds": 0.06,
+        "files": 501,
+        "errors": 0,
+        "dashboard_widths": [
+          1350,
+          390
+        ]
+      },
+      "oscar": {
+        "expected": 8,
+        "matched": 8,
+        "negatives": 2,
+        "false_links": 0,
+        "dynamic": 0,
+        "flagged": 0,
+        "citations": 10,
+        "redacted": 0,
+        "checked_lines": 10,
+        "gaps": [],
+        "revision": "b2231ba8e6a8c3161515ccf4ec9e59ffc0439da5",
+        "cold_seconds": 6.924,
+        "refresh_seconds": 0.112,
+        "files": 856,
+        "errors": 0,
+        "dashboard_widths": [
+          1350,
+          390
+        ]
+      },
+      "vendure": {
+        "expected": 8,
+        "matched": 8,
+        "negatives": 2,
+        "false_links": 0,
+        "dynamic": 0,
+        "flagged": 0,
+        "citations": 10,
+        "redacted": 0,
+        "checked_lines": 10,
+        "gaps": [],
+        "revision": "1d61dbc3ae1fcb9a399fbbd4a10e44007397b2ea",
+        "cold_seconds": 17.185,
+        "refresh_seconds": 0.485,
+        "files": 3871,
+        "errors": 0,
+        "dashboard_widths": [
+          1350,
+          390
+        ]
+      },
+      "gitea": {
+        "expected": 8,
+        "matched": 8,
+        "negatives": 2,
+        "false_links": 0,
+        "dynamic": 2,
+        "flagged": 2,
+        "citations": 9,
+        "redacted": 3,
+        "checked_lines": 12,
+        "gaps": [],
+        "revision": "6261c24e14f64951a824318338d77a19022a060c",
+        "cold_seconds": 18.033,
+        "refresh_seconds": 0.444,
+        "files": 3652,
+        "errors": 0,
+        "dashboard_widths": [
+          1350,
+          390
+        ]
+      }
+    }
+  },
+  "follow_up_replay": {
+    "version": "1.1.27",
+    "labels_sha256": "fc543db1669f1196798ea61f6f0bc79e74bcc60a4c9dd521695121ad7230a6b6",
+    "projects": {
+      "killbill": {
+        "expected": 8,
+        "matched": 8,
+        "negatives": 2,
+        "false_links": 0,
+        "dynamic": 0,
+        "flagged": 0,
+        "citations": 10,
+        "redacted": 0,
+        "checked_lines": 10,
+        "gaps": [],
+        "revision": "36c3921d0d81cdad34371925ce828382d4336764",
+        "cold_seconds": 12.565,
+        "refresh_seconds": 0.27,
+        "files": 1976,
+        "errors": 0,
+        "dashboard_widths": [
+          1350,
+          390
+        ]
+      },
+      "pretix": {
+        "expected": 8,
+        "matched": 8,
+        "negatives": 2,
+        "false_links": 0,
+        "dynamic": 0,
+        "flagged": 0,
+        "citations": 10,
+        "redacted": 0,
+        "checked_lines": 10,
+        "gaps": [],
+        "revision": "8dcb625506a15b14844488c6c48b9198f7b8dfb3",
+        "cold_seconds": 32.587,
+        "refresh_seconds": 0.206,
+        "files": 1440,
+        "errors": 0,
+        "dashboard_widths": [
+          1350,
+          390
+        ]
+      }
+    }
+  },
+  "optional_killbill_temurin_21_0_7": {
+    "version": "1.1.27",
+    "labels_sha256": "fc543db1669f1196798ea61f6f0bc79e74bcc60a4c9dd521695121ad7230a6b6",
+    "projects": {
+      "killbill": {
+        "expected": 8,
+        "matched": 8,
+        "negatives": 2,
+        "false_links": 0,
+        "dynamic": 0,
+        "flagged": 0,
+        "citations": 10,
+        "redacted": 0,
+        "checked_lines": 10,
+        "gaps": [],
+        "revision": "36c3921d0d81cdad34371925ce828382d4336764",
+        "cold_seconds": 93.341,
+        "refresh_seconds": 0.455,
+        "files": 1976,
+        "errors": 0,
+        "java_attribution_failure_files": 182,
+        "java_attribution_failure_calls": 4374,
+        "java_modules": true,
+        "dashboard_widths": [
+          1350,
+          390
+        ]
+      }
+    }
+  },
+  "historical_baseline": {
+    "version": "1.1.26",
+    "labels_sha256": "eb5dc2a9d5d0d276d2bdbb8e0a5dd4ec510e14f5f1a960ab19eba00c0f726558",
+    "commits": 10,
+    "expected": 37,
+    "matched": 35,
+    "unexpected": 0,
+    "results": [
+      {
+        "head": "2316e2550454fcac535cf149c558c76fb2582877",
+        "path": "pb/demo.proto",
+        "expected": 2,
+        "matched": 2,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "22f6fccaf7a0bffd48d1b9c57dbef4a5e9cf6a82",
+        "path": "pb/demo.proto",
+        "expected": 6,
+        "matched": 5,
+        "missing": [
+          [
+            "changed_rpc_signature",
+            "grpc:hipstershop.CurrencyService/Convert",
+            "ConversionRequest -> ConversionResponse",
+            "CurrencyConversionRequest -> Money"
+          ]
+        ],
+        "extra": []
+      },
+      {
+        "head": "6f10ac979447ee2c66226a3e5da286f982bb6592",
+        "path": "pb/demo.proto",
+        "expected": 5,
+        "matched": 4,
+        "missing": [
+          [
+            "changed_field_number",
+            "Address.city",
+            "3",
+            "2"
+          ]
+        ],
+        "extra": []
+      },
+      {
+        "head": "ed942a91fe5fef4404398773d5ffb75b59bb3821",
+        "path": "pb/demo.proto",
+        "expected": 6,
+        "matched": 6,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "86c8c06cc1e0aa616796a19493f042466d93098d",
+        "path": "pb/demo.proto",
+        "expected": 1,
+        "matched": 1,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "c4d86703c5c67e56620d04609021f96c9f230eab",
+        "path": "pb/demo.proto",
+        "expected": 0,
+        "matched": 0,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "133d089a6d7e082a277a0c4ed134b62ca08b4c7e",
+        "path": "pb/demo.proto",
+        "expected": 1,
+        "matched": 1,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "66a5b733574c7dfbe8b6ff1d76fafb1db01d6338",
+        "path": "pb/demo.proto",
+        "expected": 13,
+        "matched": 13,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "2fe1b0e7d3e0c89070bb37a9e354dead4131c69d",
+        "path": "fineract-avro-schemas/src/main/avro/loan/v1/LoanAccountDelinquencyRangeDataV1.avsc",
+        "expected": 1,
+        "matched": 1,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "8d75b9a128608becf7e4bb056512b3b18dbfdfc3",
+        "path": "fineract-avro-schemas/src/main/avro/workingcapitalloan/v1/WorkingCapitalLoanTransactionAdjustmentDataV1.avsc",
+        "expected": 1,
+        "matched": 1,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "8d75b9a128608becf7e4bb056512b3b18dbfdfc3",
+        "path": "fineract-avro-schemas/src/main/avro/workingcapitalloan/v1/WorkingCapitalLoanTransactionDataV1.avsc",
+        "expected": 1,
+        "matched": 1,
+        "missing": [],
+        "extra": []
+      }
+    ]
+  },
+  "historical_replay": {
+    "version": "1.1.27",
+    "labels_sha256": "eb5dc2a9d5d0d276d2bdbb8e0a5dd4ec510e14f5f1a960ab19eba00c0f726558",
+    "commits": 10,
+    "expected": 37,
+    "matched": 37,
+    "unexpected": 0,
+    "results": [
+      {
+        "head": "2316e2550454fcac535cf149c558c76fb2582877",
+        "path": "pb/demo.proto",
+        "expected": 2,
+        "matched": 2,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "22f6fccaf7a0bffd48d1b9c57dbef4a5e9cf6a82",
+        "path": "pb/demo.proto",
+        "expected": 6,
+        "matched": 6,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "6f10ac979447ee2c66226a3e5da286f982bb6592",
+        "path": "pb/demo.proto",
+        "expected": 5,
+        "matched": 5,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "ed942a91fe5fef4404398773d5ffb75b59bb3821",
+        "path": "pb/demo.proto",
+        "expected": 6,
+        "matched": 6,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "86c8c06cc1e0aa616796a19493f042466d93098d",
+        "path": "pb/demo.proto",
+        "expected": 1,
+        "matched": 1,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "c4d86703c5c67e56620d04609021f96c9f230eab",
+        "path": "pb/demo.proto",
+        "expected": 0,
+        "matched": 0,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "133d089a6d7e082a277a0c4ed134b62ca08b4c7e",
+        "path": "pb/demo.proto",
+        "expected": 1,
+        "matched": 1,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "66a5b733574c7dfbe8b6ff1d76fafb1db01d6338",
+        "path": "pb/demo.proto",
+        "expected": 13,
+        "matched": 13,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "2fe1b0e7d3e0c89070bb37a9e354dead4131c69d",
+        "path": "fineract-avro-schemas/src/main/avro/loan/v1/LoanAccountDelinquencyRangeDataV1.avsc",
+        "expected": 1,
+        "matched": 1,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "8d75b9a128608becf7e4bb056512b3b18dbfdfc3",
+        "path": "fineract-avro-schemas/src/main/avro/workingcapitalloan/v1/WorkingCapitalLoanTransactionAdjustmentDataV1.avsc",
+        "expected": 1,
+        "matched": 1,
+        "missing": [],
+        "extra": []
+      },
+      {
+        "head": "8d75b9a128608becf7e4bb056512b3b18dbfdfc3",
+        "path": "fineract-avro-schemas/src/main/avro/workingcapitalloan/v1/WorkingCapitalLoanTransactionDataV1.avsc",
+        "expected": 1,
+        "matched": 1,
+        "missing": [],
+        "extra": []
+      }
+    ]
+  },
+  "petclinic": {
+    "revisions": {
+      "spring-petclinic-angular": "328115dc1b11422fc9a3543a4755d7e2385ffd3c",
+      "spring-petclinic-rest": "d35009035de3b6981d8aaaaf7ac4c0995e89ff91"
+    },
+    "server_change": "5180cc9bd0163393c4e628bedc1bc4c27cfaab1b",
+    "before": {
+      "reindexed": 273,
+      "required": false,
+      "operations": [
+        "operation:spring-petclinic-rest/addVisit",
+        "operation:spring-petclinic-rest/addVisitToOwner",
+        "operation:spring-petclinic-rest/updateVisit"
+      ],
+      "callers": [
+        "typescript:spring-petclinic-angular/src/app/visits/visit.service.ts.VisitService.addVisit",
+        "typescript:spring-petclinic-angular/src/app/visits/visit.service.ts.VisitService.updateVisit"
+      ],
+      "truncated": false
+    },
+    "after": {
+      "reindexed": 9,
+      "required": true,
+      "operations": [
+        "operation:spring-petclinic-rest/addVisit",
+        "operation:spring-petclinic-rest/addVisitToOwner",
+        "operation:spring-petclinic-rest/updateVisit"
+      ],
+      "callers": [
+        "typescript:spring-petclinic-angular/src/app/visits/visit.service.ts.VisitService.addVisit",
+        "typescript:spring-petclinic-angular/src/app/visits/visit.service.ts.VisitService.updateVisit"
+      ],
+      "truncated": false
+    },
+    "clean_parity": true,
+    "unexpected": [],
+    "missing": []
+  }
+}

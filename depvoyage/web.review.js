@@ -249,7 +249,8 @@ function reviewDetails(changes, comparison, source=revisionCitation) {
   const details = [];
   for (const item of changes || []) {
     if (item.schema_note) {
-      const types = item.before_type ? " · "+esc(item.before_type)+" → "+esc(item.after_type) : "";
+      const previous = item.before_type ?? item.before_value;
+      const types = previous ? " · "+esc(previous)+" → "+esc(item.after_type ?? item.after_value) : "";
       details.push(`<div class="notice warn"><strong>Schema change · <code>${esc(item.field)}</code>${types}</strong>
         ${source(item)}<p>${esc(item.schema_note)}</p></div>`);
     }

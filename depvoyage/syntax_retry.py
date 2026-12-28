@@ -1,0 +1,84 @@
+"""Line- and byte-preserving retries for syntax outside the pinned grammars."""
+
+import re
+
+# Only the parameter list is hidden, never the receiver, parameters or body.
+METHOD = re.compile(
+    rb"\bfunc[ \t]+\([^\n()]+\)[ \t]+\w+(?P<params>\[\w+[ \t]+(?:\[\])?\w+(?:\.\w+)?"
+    rb"(?:[ \t]*\|[ \t]*(?:\[\])?\w+(?:\.\w+)?)*\])(?=[ \t]*\()"
+)
+IMPORT_TYPE = re.compile(rb"""<\s*typeof\s+(import\(\s*(?:'[^'\\\r\n]+'|"[^"\\\r\n]+")\s*\))(?=\s*>)""")
+ALLOCATE = re.compile(rb"\bnew(?=[ \t]*\()")
+DECIMAL = re.compile(rb"\?\.(\d+)(?=[: \t])")
+
+
+def errors(root):
+    pending = [root]
+    while pending:
+        node = pending.pop()
+        if node.is_error or node.is_missing:
+            yield node
+        else:
+            pending.extend(c for c in node.children if c.has_error or c.is_missing)
+
+
+def retry(parser, tree, language, path, source):
+    """Require a clean second parse. Node.text still reads the original bytes."""
+    data = bytearray(source)
+    allocations = []
+    if language == "go":
+        for match in ALLOCATE.finditer(source):
+            start = match.start()
+            token = tree.root_node.descendant_for_byte_range(start, start + 3)
+            if token.type not in ("identifier", "new"):
+                continue
+            # Leave allocations of slice, array and struct types to the built-in grammar.
+            if re.match(
+                rb"new[ \t]*\(\s*(?:\[|struct\b|map\b|interface\b|chan\b)", source[start : start + 80]
+            ):
+                continue
+            data[start] = ord("N")
+            allocations.append(start)
+        for match in METHOD.finditer(source):
+            start, end = match.span("params")
+            params = match["params"]
+            if not parser.parse(b"package p\nfunc f" + params + b"() {}\n").root_node.has_error:
+                data[start:end] = b" " * len(params)
+    elif language in ("typescript", "tsx"):
+        if path.endswith((".ts", ".tsx")):
+            for match in IMPORT_TYPE.finditer(source):
+                start, end = match.span(1)
+                if b"\n" not in source[start:end]:
+                    data[start:end] = b"T" * (end - start)
+        if language == "tsx":
+            for node in errors(tree.root_node):
+                if not node.parent or node.parent.type not in ("jsx_element", "string"):
+                    continue
+                if node.parent.type == "string" and node.parent.parent.type != "jsx_attribute":
+                    continue
+                if node.text.startswith(b"&") and not re.search(rb"[<>{}]", node.text):
+                    data[node.start_byte : node.end_byte] = node.text.replace(b"&", b"x")
+        if path.endswith((".js", ".mjs", ".cjs", ".jsx")):
+            for match in DECIMAL.finditer(source):
+                data[match.start() + 1] = ord("0")
+                if len(match[1]) > 1:
+                    data[match.start() + 2] = ord(".")
+            for match in re.finditer(rb"\b(?:let|const|var)\s+(as)(?=\s*=)", source):
+                data[match.start(1)] = ord("A")
+    if data == source:
+        return tree
+
+    # The Python binding retains the source buffer for Node.text. Restore it
+    # before extracting any names, literal values, snippets or locations.
+    candidate = parser.parse(data)
+    data[:] = source
+    if candidate.root_node.has_error:
+        return tree
+    for start in allocations:
+        token = candidate.root_node.descendant_for_byte_range(start, start + 3)
+        call = token.parent
+        if call and call.type == "call_expression":
+            args = call.child_by_field_name("arguments")
+            if len([c for c in args.named_children if c.type != "comment"]) != 1:
+                return tree
+    return candidate

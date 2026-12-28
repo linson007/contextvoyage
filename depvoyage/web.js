@@ -423,6 +423,7 @@ function overview(result, service) {
         `<button class="tile" data-page="${id}">${title}<strong>${n.toLocaleString()}</strong><span>${icon(id)}</span></button>`,
     )
     .join("");
+  const failedJava = s.java_unresolved_calls?.attribution_failed;
   const health = [
     ["Parse errors", s.parse_errors, "errors"],
     ["Unresolved targets", r.edge_count ? s.unresolved_targets+" / "+r.edge_count+" edges · "+(100*s.unresolved_targets/r.edge_count).toFixed(1)+"%" : "No stored edges", "unresolved"],
@@ -453,6 +454,7 @@ function overview(result, service) {
     panel(
       "Index health",
       health +
+        (failedJava ? `<p class="notice warn">Java compiler analysis failed for ${esc(failedJava.calls)} calls in ${esc(failedJava.files)} files. Only syntax evidence is available for those calls.</p>` : "") +
         '<button class="list row" data-status="tests">Test files <span class="link">Browse tests →</span></button>' +
         "<p>Last indexed</p><b>" +
         esc(s.last_completed_refresh ? new Date(s.last_completed_refresh).toLocaleString() : "Unavailable") +

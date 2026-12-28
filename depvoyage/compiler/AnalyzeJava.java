@@ -289,7 +289,18 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             var task = (JavacTask) compiler.getTask(null, manager, diagnostic -> {},
                 List.of("-proc:none", "-implicit:none"), null, files);
             var units = task.parse();
-            task.analyze();
+            try {
+                task.analyze();
+            } catch (IllegalStateException failure) {
+                // Some JDKs crash in Types.sideCast on incomplete classpaths.
+                // Never scan a partially attributed tree or suppress unrelated failures.
+                Throwable cause = failure.getCause();
+                if (!(cause instanceof NullPointerException) || Arrays.stream(cause.getStackTrace())
+                        .noneMatch(frame -> frame.getClassName().equals("com.sun.tools.javac.code.Types")
+                                && frame.getMethodName().equals("sideCast"))) throw failure;
+                System.out.println("attribution_failed");
+                return;
+            }
             var scanner = new AnalyzeJava(task, names);
             for (var unit : units) {
                 scanner.gaps = 0;

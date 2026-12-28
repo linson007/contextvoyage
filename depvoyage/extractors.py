@@ -994,10 +994,10 @@ def javascript(path, source, ports=None):
         yield from compiled(path, source, ports=ports)
 
 
-def proto(path, source):
+def proto(path, source, ports=None):
     from depvoyage.grpc_links import proto as declarations
 
-    return declarations(path, source)
+    return declarations(path, source, ports)
 
 
 def spring_application(path, source, profile=None):
@@ -1228,7 +1228,7 @@ def extract(path, source, regions=None, ports=None, flows=None, *, profile=None,
         module(path, source, ports)
     if fn is compiled:
         return list(fn(path, source, regions, flows, ports, route_hints))
-    if fn in (javascript, kotlin, avro_schema):
+    if fn in (javascript, kotlin, avro_schema, proto):
         return list(fn(path, source, ports))
     if fn in (services.declarations, services.codeowners, services.backstage, schemas.helm):
         return fn(path, source, ports if ports is not None else [])

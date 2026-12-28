@@ -859,8 +859,12 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     const store = path.join(home, "commerce-review");
     execFileSync(python, ["-m", "depvoyage", "sample", store], {cwd:root});
     const ordersApi = path.join(store,"orders/api.py");
+    const schemaFile = path.join(store,"orders/cart.proto");
+    const schemaText = "message Cart { string id = 1; }\nservice Store { rpc Read(Cart) returns (Cart); }\n";
+    fs.writeFileSync(schemaFile, schemaText);
+    execFileSync("git",["-C",path.join(store,"orders"),"add","cart.proto"]);
     fs.writeFileSync(ordersApi,fs.readFileSync(ordersApi,"utf8").replace('{"order_id": order_id}', '{"order_id": order_id, "parcel": {"zone": "west", "weight": 1}}'));
-    execFileSync("git",["-C",path.join(store,"orders"),"-c","user.name=Example","-c","user.email=demo@example.org","-c","commit.gpgsign=false","commit","-qm","Include parcel details","--","api.py"]);
+    execFileSync("git",["-C",path.join(store,"orders"),"-c","user.name=Example","-c","user.email=demo@example.org","-c","commit.gpgsign=false","commit","-qm","Include parcel details","--","api.py","cart.proto"]);
     await route("repos");
     await page.fill("#add input", store);
     await click("#add button");
@@ -917,6 +921,13 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert.match(await page.innerText("#team-review-output"), /Possible read of order_id/);
     assert.match(await page.inputValue("#markdown"), /shipping\/listener.py:3/);
     fs.writeFileSync(listener,originalListener);
+    fs.writeFileSync(schemaFile,schemaText.replace("id = 1","id = 7").replace("Read(Cart)","Read(stream Cart)"));
+    await page.fill("#review-paths","orders/cart.proto");
+    await buildDraft();
+    await page.locator("#team-review-output .notice").filter({hasText:"Cart.id"}).getByText(/1 → 7/).first().waitFor();
+    assert.match(await page.innerText("#team-review-output"),/stream Cart -> Cart/);
+    assert.match(await page.inputValue("#markdown"), /both Protobuf field numbers/);
+    fs.writeFileSync(schemaFile,schemaText);
     await page.fill("#review-paths","");
     await click("#review-extra-paths summary");
     fs.writeFileSync(publisher, originalPublisher.replace('topic="order.cancelled"','topic=get_topic()'));

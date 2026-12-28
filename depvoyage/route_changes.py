@@ -1,5 +1,6 @@
-"""Compare effective Spring routes without adding unchanged handlers to the Git diff."""
+"""Compare effective routes without adding unchanged handlers to the Git diff."""
 
+import json
 from pathlib import Path
 
 from depvoyage import change_evidence, extractors, spring_links
@@ -27,11 +28,77 @@ def modules(db, paths):
     return selected
 
 
+def constant_routes(db, paths, limit):
+    """Compare only stable handlers that actually read an edited Java declaration."""
+    selected = {p for p in paths if p.endswith(".java")}
+    if not selected or change_evidence.restricted(db):
+        return {}, 0
+    sites = {}
+    for path, node, line, symbol in db.execute(
+        "SELECT path,node,line,symbol FROM bindings WHERE role='jaxrs_origin' ORDER BY path,line,node"
+    ):
+        origin, number = json.loads(symbol)
+        if origin in selected and path not in selected:
+            sites.setdefault((path, node, line), []).append((origin, number))
+    if not sites:
+        return {}, 0
+    catalog = Catalog(db)
+    state = {}
+    used = 0
+    for site, origins in sites.items():
+        path, source, line = site
+        key = "jaxrs:" + json.dumps(site)
+        if used + 1 + len(origins) > limit:
+            state[key] = {"gap": "baseline_unavailable"}
+            break
+        config = []
+        for origin, number in sorted(origins):
+            row = db.execute("SELECT digest FROM files WHERE path=? AND error IS NULL", (origin,)).fetchone()
+            if row:
+                config.append(dict(path=origin, line=number, digest=row[0]))
+        rows = db.execute(
+            """SELECT dst,digest FROM edges JOIN files USING(path)
+               WHERE path=? AND src=? AND line=? AND rel='handles' AND error IS NULL""",
+            site,
+        ).fetchall()
+        if len(rows) != 1 or len(config) != len(origins):
+            state[key] = {"gap": "unresolved_route_context"}
+            continue
+        target, digest = rows[0]
+        callers, truncated = change_evidence.callers(db, catalog, path, source, "handles", target, line)
+        nodes = change_evidence.contract_nodes(db, path, source, "handles", target, line)
+        used += 1 + len(config) + len(callers)
+        if used > limit:
+            state[key] = {"gap": "baseline_unavailable"}
+            break
+        state[key] = dict(
+            reason="JAX-RS path constant",
+            module=spring_links.module_of(path),
+            prefix=target,
+            configuration=config,
+            routes=[
+                dict(
+                    path=path,
+                    source=source,
+                    raw=target,
+                    target=target,
+                    line=line,
+                    digest=digest,
+                    nodes=sorted(nodes),
+                    callers=callers,
+                    truncated=truncated,
+                )
+            ],
+        )
+    return state, min(used, limit)
+
+
 def snapshot(db, paths, limit=LIMIT):
     """Bound prior declarations, configuration and caller citations as one budget."""
+    state, used = constant_routes(db, paths, limit)
     selected = modules(db, paths)
     if not selected:
-        return {}, 0
+        return state, used
     if change_evidence.restricted(db):
         # Disjoint grants cannot establish the absence of a second configuration.
         return {module: {"gap": "baseline_unavailable"} for module in selected}, 0
@@ -40,8 +107,6 @@ def snapshot(db, paths, limit=LIMIT):
     local = spring_links.local_mounts(db)
     remote = spring_links.mounts(db)
     catalog = Catalog(db)
-    used = 0
-    state = {}
     for module in sorted(selected):
         if module in damaged:
             state[module] = {"gap": "baseline_unavailable"}
@@ -122,7 +187,9 @@ def compare(previous, current, findings):
 
         def keyed(row):
             return {
-                (r["path"], r["source"], r["raw"]): dict(r, configuration=row["configuration"])
+                (r["path"], r["source"], r["digest"] if "reason" in row else r["raw"]): dict(
+                    r, configuration=row["configuration"]
+                )
                 for r in row["routes"]
             }
 
@@ -132,7 +199,10 @@ def compare(previous, current, findings):
             if len(transitions) >= 200:
                 gaps.add("changes_truncated")
                 break
-            transitions.append(dict(module=module, reason=SETTING, base=first, head=last))
+            reason = before.get("reason", SETTING)
+            transitions.append(
+                dict(module=before.get("module", module), reason=reason, base=first, head=last)
+            )
             for side, category, row in (("base", "removed_route", first), ("head", "added_route", last)):
                 if row["truncated"]:
                     gaps.add("prior_evidence_truncated" if side == "base" else "more_services")
@@ -142,7 +212,7 @@ def compare(previous, current, findings):
                             category=category,
                             side=side,
                             relation="handles",
-                            reason=SETTING,
+                            reason=reason,
                             base_digest=first["digest"],
                             head_digest=last["digest"],
                             quality="Inferred",
@@ -154,7 +224,7 @@ def compare(previous, current, findings):
 
 def markdown(report, code):
     for row in report.get("effective_routes", []):
-        yield f"- {code(SETTING)} changed the effective route in {code(row['module'] or '.')}"
+        yield f"- {code(row.get('reason', SETTING))} changed the effective route in {code(row['module'] or '.')}"
         for side, label in (("base", "Previous"), ("head", "Current")):
             route = row[side]
             sites = ", ".join(code(f"{s['path']}:{s['line']}") for s in route["configuration"])

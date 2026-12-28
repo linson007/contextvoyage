@@ -295,7 +295,17 @@ def unresolved_calls(db, suffix=".ts"):
             samples.append({"path": path, "digest": digest, **site})
         if len(samples) == 25:
             break
-    return {"count": total, "samples": samples, "truncated": total > len(samples)}
+    report = {"count": total, "samples": samples, "truncated": total > len(samples)}
+    if suffix == ".java" and total:
+        # A failed attribution invalidates the whole compiler unit. Count all
+        # affected files in the caller's scope, even beyond the sample limit.
+        files, calls = db.execute(
+            """SELECT count(*),coalesce(sum(total),0) FROM call_gaps JOIN files USING(path)
+               WHERE path GLOB '*.java' AND json_extract(samples,'$[0].reason')='attribution_failed'"""
+        ).fetchone()
+        if files:
+            report["attribution_failed"] = {"files": files, "calls": calls}
+    return report
 
 
 def file_history(db, path, limit=10):

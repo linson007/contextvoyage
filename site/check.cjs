@@ -396,6 +396,8 @@ const { chromium } = require("playwright-core"),
   }
 })();
 
+// The Commerce fixture uses Python. Java compiler failure counts require
+// an indexed JDK workspace and are exercised by benchmarks/check-enterprise.cjs.
 async function checkDemo(page) {
   page.setDefaultTimeout(6000);
   const demo = page.frameLocator(".demo-page iframe");

@@ -8,6 +8,7 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Language checks](PUBLIC_BENCHMARK.md) | Direct calls in seven public projects | Compiler and syntax coverage vary |
 | [Additional Python sites](../benchmarks/fresh_sites.json) | 9 of 10 labeled calls found and 0 of 10 named distractors linked | Selected sites in h11 and packaging. A constructor was missed |
 | [Enterprise dashboard study](#enterprise-dashboard-study) | Nine pinned repositories with separate scores for initial measurements, development and follow-up validation | Desktop and mobile browser checks plus selected source sites |
+| [Historical schema changes](#historical-schema-changes) | 37 expected differences across ten public Git commits | Selected Protobuf and Avro files. Compatibility still requires external checks |
 | [Public event benchmark](#public-event-benchmark) | 54 static sites, 13 negative controls and 8 dynamic calls across 25 public files | Selected examples and integration code used for development |
 | Synthetic ambiguity check | 100 of 100 intended HTTP pairs, zero unexpected pairs, zero links for 100 unknown hosts and 100 ambiguous imports | Generated repetition of the same route and package name |
 
@@ -19,9 +20,19 @@ These samples do not estimate precision on a new organization. A stronger study 
 
 ## Enterprise dashboard study
 
-On 28 December 2026 we tested DepVoyage against nine pinned public repositories. The most useful result for a new team is the split in the two follow-up projects. Default indexing matched eight of eight selected Python calls in pretix. All eight Kill Bill routes came back unresolved. Verify a sample of your own framework's routes and calls before relying on a change review.
+On 28 December 2026 we tested DepVoyage against nine pinned public repositories. A team evaluating a new codebase should check its own framework's routes and calls. The first run on Kill Bill illustrates why. Default indexing left all eight routes unresolved while finding every selected call in pretix.
 
-### First run and development replay
+### Reliability replay in v1.1.27
+
+We retained the original manifests and reran all nine projects after improving same-package JAX-RS resolution and syntax handling. The [recorded replay](../benchmarks/reliability_results.json) includes project revisions, timings, source checks, browser widths and the optional JDK result. The seven development repositories matched 54/54 relationships. Kill Bill and pretix now each match 8/8. These two projects have since been used for development. All nine are regression cases at this release.
+
+- Default indexing matched **70/70 selected relationships** and produced zero links at 19 negative controls. It flagged all four runtime-dependent calls as unresolved. The same five metadata lines remained masked. Desktop and narrow Chrome checks passed on all nine workspaces.
+- There were zero file parse errors among the same 23,102 files. The 74 former failures included 57 Go, 14 TypeScript or TSX and three JavaScript files. A clean parse says nothing about unmeasured relationships or successful compilation.
+- In a separate whole-repository Kill Bill run with Temurin 21.0.7 and `--java-modules`, the dashboard opened and all eight routes matched. A javac failure still left **4,374 method calls across 182 files** without compiler attribution. Inspect the [compiler status](COMPILER.md#java-method-resolution) before using the call graph. A healthy route sample cannot establish complete caller coverage.
+
+### Original study in v1.1.26
+
+#### First run and development replay
 
 We selected source locations and wrote [expected relationships and controls](../benchmarks/enterprise_sites.json) before scoring v1.1.25. Fineract had appeared in earlier evaluations. The other six contributed 37 matches out of 46 expected relationships on the corrected first run. We used these seven projects to improve extraction. The replay is a regression check. The same team selected and scored the examples, without independent adjudication or random sampling.
 
@@ -40,7 +51,7 @@ The raw score was **45/56**. We mistakenly labeled two GET aliases inside a [Sho
 
 The nine recovered relationships were one Spring alias, three literal GraphQL operations and five Go routes. Go support here recognizes Gitea's web router with a literal empty mount and nested literal groups. Other routers, prefixes computed at runtime and interpolated operations need separate testing.
 
-### Follow-up projects
+#### Follow-up projects
 
 We froze extraction before selecting the [two follow-up cases](../benchmarks/enterprise_holdout.json). Each supplied eight expected links and two negative controls. Neither project produced links at the negative sites.
 
@@ -53,15 +64,15 @@ An optional full Kill Bill run with Temurin 21.0.7 failed inside javac during an
 
 The first pretix overview exceeded the browser's 30-second timeout. We changed the dashboard query to look up Python definitions by both symbol and role, then reran both widths with the original timeout. This change did not affect the extracted relationships.
 
-### Scope and reproduction
+### Study scope and reproduction
 
 Each project used a separate private workspace and a clean Git revision. We indexed source with the language parsers and refreshed the unchanged workspace. No upstream application, project build or upstream test suite ran. At 1350 and 390 pixels wide, Chrome checked the DepVoyage overview, health, path filter, file digest, change impact and one highlighted source line per project. It also checked page width, browser exceptions and HTTP errors. These checks exercise the desktop and narrow layouts in Chrome.
 
-The [recorded results](../benchmarks/enterprise_results.json) include misses, label hashes, file counts and single-run timings. Each expected match requires the specified file, line, relation and target. A wrong extra target also appears as a gap. On the final default runs, 87 of 92 selected lines matched their retained excerpts. The remaining five, two Avro lines and three Go module lines, were intentionally masked as deployment metadata. The 74 files with errors include TypeScript, Go and JavaScript. The examples leave most of the 23,102 indexed files unscored.
+The [original v1.1.26 results](../benchmarks/enterprise_results.json) include misses, label hashes, file counts and single-run timings. Each expected match requires the specified file, line, relation and target. A wrong extra target also appears as a gap. In the original v1.1.26 default runs, 87 of 92 selected lines matched their retained excerpts. The remaining five, two Avro lines and three Go module lines, were intentionally masked as deployment metadata. The 74 files with errors include TypeScript, Go and JavaScript. The examples leave most of the 23,102 indexed files unscored.
 
 We also made three controlled edits to a temporary copy of Fineract's loan Avro schema. The comparison found the changed ID type, removed account number default and new field without a default. It still requested a compatibility check. Nested event payload tests use synthetic examples. This study provides no measured production rate for event compatibility, whole-repository precision or runtime reachability.
 
-From a checkout of this release with Python 3.13, Node and Chrome installed, run these commands. The fetches use GitHub and the temporary indexes retain local source until cleanup.
+From the tagged checkout you want to evaluate with Python 3.13, Node and Chrome installed, run these commands. The fetches use GitHub and the temporary indexes retain local source until cleanup.
 
 ```sh
 python3 -m pip install -e '.[languages]'
@@ -72,7 +83,26 @@ python3 -m benchmarks.benchmark_enterprise --fetch --holdout --dashboard
 python3 -m benchmarks.benchmark_enterprise --fetch --holdout --project killbill --only jaxrs --java-modules --dashboard
 ```
 
-Use `--project shopizer` to select a project, or replace `--fetch` with `--root /path/to/checkouts` for clean, pinned folders named by manifest key. Omit `--dashboard` to skip Chrome. Browser failures fail the run. Add `--strict` to fail on file errors, unmatched labels, unexpected links or missing citations. Expect a nonzero strict result on both full sets at this release.
+Use `--project shopizer` to select a project, or replace `--fetch` with `--root /path/to/checkouts` for clean, pinned folders named by manifest key. Omit `--dashboard` to skip Chrome. Browser failures fail the run. Add `--strict` to fail on file errors, unmatched labels, unexpected links or missing citations. Both default sets passed strict mode on v1.1.27. The full optional JDK run also checks for compiler attribution failures in strict mode and fails that check on Temurin 21.0.7. Both original sets had file errors on v1.1.26.
+
+## Historical schema changes
+
+We selected [37 expected differences](../benchmarks/schema_history.json) in 11 file comparisons across ten commits, then compared the parent and child blobs. The labels include additions as well as potential breaking changes. They were written before scoring by the same team that used the failures to improve extraction. A license-only change produced zero findings in both versions.
+
+| Project | Example | v1.1.26 matches | v1.1.27 matches |
+| --- | --- | --- | --- |
+| Google Online Boutique | [Address field numbering](https://github.com/GoogleCloudPlatform/microservices-demo/commit/6f10ac979447ee2c66226a3e5da286f982bb6592) and [currency RPC signature](https://github.com/GoogleCloudPlatform/microservices-demo/commit/22f6fccaf7a0bffd48d1b9c57dbef4a5e9cf6a82) | 18/20 | 20/20 |
+| OpenTelemetry Demo | [Zip code type](https://github.com/open-telemetry/opentelemetry-demo/commit/133d089a6d7e082a277a0c4ed134b62ca08b4c7e) and [product review service removal](https://github.com/open-telemetry/opentelemetry-demo/commit/66a5b733574c7dfbe8b6ff1d76fafb1db01d6338) | 14/14 | 14/14 |
+| Apache Fineract | [Nullable installment buckets](https://github.com/apache/fineract/commit/2fe1b0e7d3e0c89070bb37a9e354dead4131c69d) and [transaction event additions](https://github.com/apache/fineract/commit/8d75b9a128608becf7e4bb056512b3b18dbfdfc3) | 3/3 | 3/3 |
+| Total | No unexpected findings in either run | 35/37 | 37/37 |
+
+The two misses were a field with the same name and a new number, and a method with the same name and new message types. The [results](../benchmarks/reliability_results.json) count exact identifiers, categories and applicable before/after values. The replay checks the first parent, digest and line bounds. Each comparison still reports a missing external compatibility check. It analyzes selected schema files without building any application, evaluating production traffic or proving that a downstream consumer failed.
+
+```sh
+python3 -m benchmarks.benchmark_schema_history --fetch --strict
+```
+
+For an offline run, replace `--fetch` with `--root /path/to/repositories` containing Git stores named `microservices-demo`, `opentelemetry-demo` and `fineract` with the listed commits, parents and blobs. In the separate [Petclinic caller replay](EVALUATION.md), `python3 -m benchmarks.benchmark_history` identified both Angular visit writers before the server made the date required. The refreshed and clean comparisons agreed. This uses the [TypeScript compiler setup](COMPILER.md#trace-a-qualified-api-call).
 
 ## Python event coverage
 
@@ -116,6 +146,8 @@ Only known literal categories on both sides can establish a type change. Numbers
 ## Schema compatibility
 
 Compare snapshots with `python3 -m depvoyage.review base.sqlite head.sqlite`. Look for `changed_type` with `field`, `before_type`, `after_type` and the proposed line. For OpenAPI 3, inline objects and array items can also report a newly required property. For example, a required SKU under an inline array can appear as `Order.lines[].sku`. Dots and open brackets in literal property names are escaped. Local references remain separate graph links. External references, arbitrary compositions and runtime validation need a separate check.
+
+For Protobuf, `changed_field_number` flags a new decimal tag on the same named message field. `changed_rpc_signature` flags a change to the input, output or `stream` modifier of a named method. Inspect `field`, `before_value`, `after_value` and the head citation. The comparison needs a unique declaration on both sides. It does not resolve imports, equivalent type aliases, every map or oneof declaration, reserved numbers or field reuse across renames. Run the appropriate compatibility and generated-client checks.
 
 Avro comparisons cover inline records, arrays, map values and nullable wrappers with one non-null branch. A new field may need a default for new readers of older data. A removed field may need a default for older readers of new data. `removed_avro_default` flags the loss of a declared default. See [Avro schema resolution](https://avro.apache.org/docs/1.12.0/specification/#schema-resolution). The comparison records default presence only. Named references, aliases, promotions, defaults, logical types and multi-record unions still require verification. The local hints remain `unverified` and do not satisfy `missing_compatibility_checks`. Use the [enterprise review workflow](ENTERPRISE.md#choose-pr-gate-checks) and a matching Schema Registry or oasdiff result.
 

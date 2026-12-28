@@ -1,0 +1,126 @@
+[
+  {
+    "repo": "GoogleCloudPlatform/microservices-demo",
+    "base": "cc8ef35006ed767e8d1de1ed173cb5981d8ddae9",
+    "head": "2316e2550454fcac535cf149c558c76fb2582877",
+    "path": "pb/demo.proto",
+    "expected": [
+      ["changed_type", "Product.id", "int32", "string"],
+      ["changed_type", "GetProductRequest.id", "int32", "string"]
+    ]
+  },
+  {
+    "repo": "GoogleCloudPlatform/microservices-demo",
+    "base": "dfb0ae215f94b67a7fc379e412c0d4b46a037c8b",
+    "head": "22f6fccaf7a0bffd48d1b9c57dbef4a5e9cf6a82",
+    "path": "pb/demo.proto",
+    "expected": [
+      ["changed_rpc_signature", "grpc:hipstershop.CurrencyService/Convert", "ConversionRequest -> ConversionResponse", "CurrencyConversionRequest -> Money"],
+      ["removed_field", "ConversionRequest.from"],
+      ["removed_field", "ConversionRequest.to_code"],
+      ["removed_field", "ConversionResponse.result"],
+      ["added_field", "CurrencyConversionRequest.from"],
+      ["added_field", "CurrencyConversionRequest.to_code"]
+    ]
+  },
+  {
+    "repo": "GoogleCloudPlatform/microservices-demo",
+    "base": "e9826f5f69a0cb3fdeb0b474fba0a91794c19c6c",
+    "head": "6f10ac979447ee2c66226a3e5da286f982bb6592",
+    "path": "pb/demo.proto",
+    "expected": [
+      ["changed_field_number", "Address.city", "3", "2"],
+      ["removed_field", "Address.street_address_1"],
+      ["removed_field", "Address.street_address_2"],
+      ["added_field", "Address.street_address"],
+      ["added_field", "Address.state"]
+    ]
+  },
+  {
+    "repo": "GoogleCloudPlatform/microservices-demo",
+    "base": "8d1d967d936fb207189f0f25790734082426d995",
+    "head": "ed942a91fe5fef4404398773d5ffb75b59bb3821",
+    "path": "pb/demo.proto",
+    "expected": [
+      ["removed_rpc", "grpc:hipstershop.CheckoutService/CreateOrder"],
+      ["removed_field", "CreateOrderRequest.user_id"],
+      ["removed_field", "CreateOrderRequest.user_currency"],
+      ["removed_field", "CreateOrderRequest.address"],
+      ["removed_field", "CreateOrderResponse.items"],
+      ["removed_field", "CreateOrderResponse.shipping_cost"]
+    ]
+  },
+  {
+    "repo": "GoogleCloudPlatform/microservices-demo",
+    "base": "34f8fb18aa3a72c63e5c43780f27bc8ed1ad9748",
+    "head": "86c8c06cc1e0aa616796a19493f042466d93098d",
+    "path": "pb/demo.proto",
+    "expected": [
+      ["added_field", "Product.categories"]
+    ]
+  },
+  {
+    "repo": "GoogleCloudPlatform/microservices-demo",
+    "base": "fccaff8885e1e7fcdd8571a80a5926a06509704f",
+    "head": "c4d86703c5c67e56620d04609021f96c9f230eab",
+    "path": "pb/demo.proto",
+    "expected": []
+  },
+  {
+    "repo": "open-telemetry/opentelemetry-demo",
+    "base": "bd9eb90b0cf3ccf5464c783fcc3aafb73b872bf7",
+    "head": "133d089a6d7e082a277a0c4ed134b62ca08b4c7e",
+    "path": "pb/demo.proto",
+    "expected": [
+      ["changed_type", "Address.zip_code", "int32", "string"]
+    ]
+  },
+  {
+    "repo": "open-telemetry/opentelemetry-demo",
+    "base": "fad3a6157e402c06128d63482b1f20b8df79e2f1",
+    "head": "66a5b733574c7dfbe8b6ff1d76fafb1db01d6338",
+    "path": "pb/demo.proto",
+    "expected": [
+      ["removed_rpc", "grpc:oteldemo.ProductReviewService/GetProductReviews"],
+      ["removed_rpc", "grpc:oteldemo.ProductReviewService/GetAverageProductReviewScore"],
+      ["removed_rpc", "grpc:oteldemo.ProductReviewService/AskProductAIAssistant"],
+      ["removed_field", "ProductReview.username"],
+      ["removed_field", "ProductReview.description"],
+      ["removed_field", "ProductReview.score"],
+      ["removed_field", "GetProductReviewsRequest.product_id"],
+      ["removed_field", "GetProductReviewsResponse.product_reviews"],
+      ["removed_field", "GetAverageProductReviewScoreRequest.product_id"],
+      ["removed_field", "GetAverageProductReviewScoreResponse.average_score"],
+      ["removed_field", "AskProductAIAssistantRequest.product_id"],
+      ["removed_field", "AskProductAIAssistantRequest.question"],
+      ["removed_field", "AskProductAIAssistantResponse.response"]
+    ]
+  },
+  {
+    "repo": "apache/fineract",
+    "base": "5d96e8cc32ff63f97d5ac15e19c6fafee0c31357",
+    "head": "2fe1b0e7d3e0c89070bb37a9e354dead4131c69d",
+    "path": "fineract-avro-schemas/src/main/avro/loan/v1/LoanAccountDelinquencyRangeDataV1.avsc",
+    "expected": [
+      ["changed_type", "org.apache.fineract.avro.loan.v1.LoanAccountDelinquencyRangeDataV1.installmentDelinquencyBuckets", "array<org.apache.fineract.avro.loan.v1.LoanInstallmentDelinquencyBucketDataV1>", "null|array<org.apache.fineract.avro.loan.v1.LoanInstallmentDelinquencyBucketDataV1>"]
+    ]
+  },
+  {
+    "repo": "apache/fineract",
+    "base": "2e66fbf3b5cdcd76e2e501647b13b36b9193653c",
+    "head": "8d75b9a128608becf7e4bb056512b3b18dbfdfc3",
+    "path": "fineract-avro-schemas/src/main/avro/workingcapitalloan/v1/WorkingCapitalLoanTransactionAdjustmentDataV1.avsc",
+    "expected": [
+      ["added_field", "org.apache.fineract.avro.workingcapitalloan.v1.WorkingCapitalLoanTransactionAdjustmentDataV1.customData"]
+    ]
+  },
+  {
+    "repo": "apache/fineract",
+    "base": "2e66fbf3b5cdcd76e2e501647b13b36b9193653c",
+    "head": "8d75b9a128608becf7e4bb056512b3b18dbfdfc3",
+    "path": "fineract-avro-schemas/src/main/avro/workingcapitalloan/v1/WorkingCapitalLoanTransactionDataV1.avsc",
+    "expected": [
+      ["added_field", "org.apache.fineract.avro.workingcapitalloan.v1.WorkingCapitalLoanTransactionDataV1.customData"]
+    ]
+  }
+]

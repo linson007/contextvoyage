@@ -141,6 +141,10 @@ depvoyage review --workspace services --file accounts/src/main/resources/applica
 
 The Git selection still has one path. `effective_routes` connects the previous and current configuration lines to the unchanged controller. Check the Cart citation on the base side. A missing prefix means the controller uses its declared path. A conflicting or unresolved value produces `unresolved_route_context`. Confirm the active settings and rebuild both sides. Editing an unrelated property leaves the effective route unchanged.
 
+### Check a shared JAX-RS constant
+
+For `@Path(Names.ROOT)` where `Names.java` is in the same directory and package, run a full refresh before editing. Change just `ROOT`, then run `depvoyage team-review --workspace services accounts/Names.java` after refreshing. For supported syntax-resolved paths, inspect `effective_routes` for the previous and current handler and declaration lines. If a comparison cannot establish both endpoints, check the unresolved targets and gaps. A local staged comparison uses the selected staged contents. Refresh if other indexed Java files in the package have also changed on disk.
+
 ## Draft a Team review
 
 In a managed Git workspace choose **Before change** for HEAD, **Proposed change** for selected working files or **Compare changes** for both. These use the same temporary comparison as `depvoyage review --mode compare`. Other files come from the saved workspace. The default **Indexed draft** retains the citation editor and selected-file freshness checks. Use **Search all changes** to filter paths across Git pages. Under **Overview → Needs attention → Review guidance**, choose a project type for a shortcut and the default draft checklist in this tab. For example, **Event-driven** takes you to publishers and consumers. The selection leaves graph scope unchanged. Opening a trusted local file in VS Code or Cursor uses your installed URL handler. The separate [VS Code extension](../editors/vscode/README.md) can run a Git review from the editor.

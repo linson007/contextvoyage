@@ -30,6 +30,42 @@ def source_groups(groups):
     return mapping
 
 
+def attribution_gaps(sources, diagnostics):
+    """Only syntax evidence survives a failed attribution. Count calls in the entire unit."""
+    from depvoyage.grpc_links import nodes
+    from depvoyage.languages import field, parser, text
+
+    if diagnostics is None:
+        raise ValueError("Java attribution failed in javac Types.sideCast")
+    for path, data in sources.items():
+        if path.endswith("/module-info.java"):
+            continue
+        root = parser("java").parse(data).root_node
+        if root.has_error:
+            continue  # The ordinary file parser reports this separately.
+        samples = []
+        count = 0
+        for call in nodes(root, "method_invocation"):
+            count += 1
+            if len(samples) < 25:
+                name = text(field(call, "name"))
+                row, column = call.start_point
+                start = call.start_byte - column
+                samples.append(
+                    dict(
+                        line=row + 1,
+                        column=len(data[start : call.start_byte].decode().encode("utf-16-le")) // 2 + 1,
+                        reason="attribution_failed",
+                        name=name if len(name) <= 80 else None,
+                    )
+                )
+        if count:
+            diagnostics[path] = {
+                "count": count,
+                "samples": sorted(samples, key=lambda s: (s["line"], s["column"])),
+            }
+
+
 def compile_files(files, *, diagnostics=None, helper=None):
     sources = {}
     for path, data in files.items():
@@ -66,6 +102,9 @@ def compile_files(files, *, diagnostics=None, helper=None):
             check=True,
             timeout=120,
         ).stdout
+    if output.splitlines() == [b"attribution_failed"]:
+        attribution_gaps(sources, diagnostics)
+        return result
     # A per-unit gaps record terminates its bounded sequence of site records.
     samples = []
     for record in output.splitlines():

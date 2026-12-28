@@ -1,5 +1,12 @@
 # Project updates
 
+## v1.1.27 · Resolve shared Java routes and review Protobuf changes · 28 December 2026
+
+- [Java review](architecture/COMPILER.md#java-method-resolution) resolves a bounded set of same-package JAX-RS constants without a JDK. An edit to a shared path can now identify unchanged handlers. A specific javac failure degrades the affected compilation unit to syntax analysis and reports the missing call evidence.
+- [Nine-project replay](architecture/ACCURACY.md#enterprise-dashboard-study) matched 70 selected relationships across 23,102 indexed files. All 74 previous parser failures produced complete trees with targeted grammar retries. The earlier measurements and the remaining compiler gaps are recorded separately.
+- [Historical schema replay](architecture/ACCURACY.md#historical-schema-changes) compares ten public commits with their parents. Review reports flag changed Protobuf field numbers and gRPC request, response or streaming signatures. Verify the actual compatibility policy separately.
+- Run a full `depvoyage refresh` before editing, rebuild comparison snapshots using the same settings, republish shared indexes and restart readers. No index format, package dependency or permission change is required.
+
 ## v1.1.26 · Check enterprise projects and nested contract changes · 28 December 2026
 
 - The [nine-project study](architecture/ACCURACY.md#enterprise-dashboard-study) reports first runs, a corrected label, development replays and two follow-up projects. It includes private desktop and mobile dashboard checks. The overview now looks up Python definitions more efficiently for frequently used symbols.

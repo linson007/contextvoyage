@@ -312,6 +312,7 @@ search.push(
   ["Review a partial cancellation", "Impact analysis · Commerce demo", "dashboard.html?view=impact"],
   [comparison.title, "Compare", comparison.url],
   ["Compare evidence for partial cancellation", "Compare", "compare.html#demo"],
+  ["Historical schema changes", "Accuracy · Protobuf field numbers, RPC signatures and Avro", "accuracy.html#historical-schema-changes"],
   ["Enterprise dashboard study", "Accuracy · Nine public repositories and held-out projects", "accuracy.html#enterprise-dashboard-study"],
   ["Provider benchmarks", "Compare", "compare.html#benchmarks"],
   ["Investigate a warehouse timeout", "Incidents · Commerce demo", "dashboard.html?view=traces"],

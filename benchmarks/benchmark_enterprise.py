@@ -124,7 +124,7 @@ def score(db, root, labels):
     return report
 
 
-def dashboard(root, home, key, spec):
+def dashboard(root, home, key, spec, attribution=None):
     file, cases = next(iter(spec["files"].items()))
     line = cases[0][0]
     data = (root / file).read_bytes()
@@ -134,6 +134,7 @@ def dashboard(root, home, key, spec):
         key=key,
         file=file,
         line=line,
+        attribution=attribution,
         digest=hashlib.sha256(data).hexdigest(),
         expected=hashlib.sha256(source.encode()).hexdigest(),
     )
@@ -203,6 +204,11 @@ def measure(root, home, spec, browser, java_modules=False, only=None):
             files=db.execute("SELECT COUNT(*) FROM files").fetchone()[0],
             errors=db.execute("SELECT COUNT(*) FROM files WHERE error IS NOT NULL").fetchone()[0],
         )
+        attribution = None
+        if java_modules:
+            attribution = graph.unresolved_calls(db, ".java").get("attribution_failed", {})
+            report["java_attribution_failure_files"] = attribution.get("files", 0)
+            report["java_attribution_failure_calls"] = attribution.get("calls", 0)
     for path in spec["files"]:
         if path.endswith(".avsc"):
             report["controlled_avro_edits"] = avro_probe(root / path)
@@ -212,7 +218,7 @@ def measure(root, home, spec, browser, java_modules=False, only=None):
         report["java_modules"] = True
     if browser:
         try:
-            report["dashboard_widths"] = dashboard(root, home, key, spec)
+            report["dashboard_widths"] = dashboard(root, home, key, spec, attribution)
         except subprocess.CalledProcessError:
             report["dashboard_widths"] = []
     return report
@@ -236,7 +242,9 @@ def main():
     cli.add_argument("--project", action="append", help="Project key from the chosen manifest")
     cli.add_argument("--dashboard", action="store_true", help="Exercise each workspace using Chrome")
     cli.add_argument(
-        "--strict", action="store_true", help="Fail on file errors, misses, extras or citation gaps"
+        "--strict",
+        action="store_true",
+        help="Fail on file errors, javac attribution failures, misses, extras or citation gaps",
     )
     args = cli.parse_args()
     manifest = holdout if args.holdout else LABELS
@@ -265,7 +273,10 @@ def main():
     if args.dashboard and any(r["dashboard_widths"] != [1350, 390] for r in reports.values()):
         raise SystemExit("Dashboard verification failed. Inspect the per-project results.")
     if args.strict and any(
-        r["errors"] or r["gaps"] or r["checked_lines"] != r["citations"] + r["redacted"]
+        r["errors"]
+        or r["gaps"]
+        or r.get("java_attribution_failure_calls")
+        or r["checked_lines"] != r["citations"] + r["redacted"]
         for r in reports.values()
     ):
         raise SystemExit("Incomplete enterprise validation. Inspect the per-project results.")

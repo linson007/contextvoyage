@@ -8,7 +8,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-async function check({home, key, file, line, digest, expected}) {
+async function check({home, key, file, line, digest, expected, attribution}) {
   const proc = spawn(process.env.PYTHON || "python3", ["-m","depvoyage","web",
     "--home",home,"--workspace", key,"--port","0","--no-browser"],
     {cwd:path.dirname(__dirname),stdio:["ignore","pipe","inherit"]});
@@ -51,6 +51,9 @@ async function check({home, key, file, line, digest, expected}) {
       await page.goto(url);
       await page.locator(".canvas").first().waitFor();
       assert.equal(await page.inputValue("#project"),key);
+      if (attribution?.calls) {
+        await page.getByText(`Java compiler analysis failed for ${attribution.calls} calls in ${attribution.files} files`).waitFor();
+      }
       await fits();
       step(width + " health");
       await go("health");

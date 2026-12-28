@@ -305,11 +305,9 @@ def count_label(comparison):
 def payload_markdown(items, code):
     for item in items:
         if item.get("schema_note"):
-            types = (
-                f" · {code(item['before_type'])} → {code(item['after_type'])}"
-                if "before_type" in item
-                else ""
-            )
+            previous = item.get("before_type", item.get("before_value"))
+            current = item.get("after_type", item.get("after_value"))
+            types = f" · {code(previous)} → {code(current)}" if previous is not None else ""
             yield f"- {code(item['field'])}{types} · {code(item['path'] + ':' + str(item['line']))} · {item['schema_note']}"
         if item["category"] != "changed_event_payload":
             continue

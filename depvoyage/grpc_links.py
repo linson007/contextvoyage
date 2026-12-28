@@ -21,14 +21,18 @@ def nodes(root, *types, skip=()):
             pending.extend(reversed(node.named_children))
 
 
-def proto(path, source):
+PROTO_TYPE = rf"(?:stream\s+)?\.?{IDENT}(?:\.{IDENT})*"
+SIGNATURE = re.compile(rf"\s*\(\s*({PROTO_TYPE})\s*\)\s*returns\s*\(\s*({PROTO_TYPE})\s*\)")
+
+
+def proto(path, source, ports=None):
     """Read package and top-level service declarations without opening imports."""
     tokens = re.compile(r"""//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[\w.]+|[{}();]""", re.S)
     package = service = ""
     depth = 0
     previous = ""
     messages = {}
-    number = re.compile(r"\s*=\s*\d+")
+    number = re.compile(r"\s*=\s*([1-9][0-9]{0,8})\b")
     for token in tokens.finditer(source):
         word = token.group()
         if word.startswith(("/", '"', "'")):
@@ -45,12 +49,14 @@ def proto(path, source):
         elif (
             depth in messages
             and re.fullmatch(IDENT, word)
-            and number.match(source, token.end())
+            and (tag := number.match(source, token.end()))
             and re.fullmatch(r"[.\w]+", previous)
         ):
             name = ".".join(messages.values())
             field_id = f"field:{path}#{name}.{word}"
             line = source.count("\n", 0, token.start()) + 1
+            if ports is not None:
+                ports.append((tag[1], "proto_number", field_id, line))
             yield f"proto:{path}.{name}", "declares_field", field_id, line
             yield field_id, "declares_type", "type:" + previous, line
         elif previous == "package" and depth == 0:
@@ -64,12 +70,13 @@ def proto(path, source):
             and re.fullmatch(IDENT, word)
             and re.fullmatch(IDENT, service)
         ):
-            yield (
-                f"proto:{path}.{service}",
-                "declares_rpc",
-                "grpc:" + (package + "." if package else "") + f"{service}/{word}",
-                source.count("\n", 0, token.start()) + 1,
-            )
+            rpc = "grpc:" + (package + "." if package else "") + f"{service}/{word}"
+            line = source.count("\n", 0, token.start()) + 1
+            if ports is not None and (match := SIGNATURE.match(source, token.end())):
+                label = " -> ".join(" ".join(arg.split()) for arg in match.groups())
+                if len(label) <= 512:
+                    ports.append((label, "proto_signature", rpc, line))
+            yield f"proto:{path}.{service}", "declares_rpc", rpc, line
         previous = word
 
 

@@ -301,17 +301,22 @@ def select(db, root, args):
 
 
 def apply(db, paths, root, side):
-    from depvoyage import engine, change_evidence
+    from depvoyage import engine, change_evidence, java_routes
 
+    overlay = {}
     for path, (directory, filename, ref) in paths.items():
         if side == "working":
             data = working_file(root, path)
         else:
             data = tracked(directory, filename, ref if side == "base" else None)
+        if path.endswith(".java"):
+            overlay[path] = data
         if data is None:
             engine.clear(db, path)
         else:
             engine.store_file(db, path, data, hashlib.sha256(data).hexdigest())
+    if overlay:
+        java_routes.refresh(db, root, overlay=overlay)
     for _, resolve in engine.RESOLVERS:
         resolve(db)
     db.execute("INSERT OR REPLACE INTO metadata VALUES('generation',?)", (change_evidence.generation(),))
@@ -415,7 +420,7 @@ def local(source, root, args):
                     if e["relation"] == "consumes" and e["target"] == item["target"]
                 ]
         result["scope_note"] = (
-            "Only selected Git files were parsed locally without compiler enrichment. Remaining files and compiler settings reflect the saved index."
+            "Selected Git files were parsed without compiler enrichment. JAX-RS constants may also use digest-checked Java files in the same folder. Other files and compiler settings reflect the saved index."
         )
         result["impact"]["analysis"]["working_tree"] = (
             "unchecked"
