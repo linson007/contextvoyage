@@ -135,6 +135,8 @@ No build system access? Run `python3 -m depvoyage.checkouts repos.json /srv/chec
 
 ### Link shared libraries
 
+For a private multi-module analysis, [generate a local source and library plan](COMPILER.md#plan-java-dependencies). Recreate the plan for each revision and review missing dependencies. Keep inventories and classpath plans under operator control. [Evidence scores](CONTEXT.md#relationship-confidence) describe individual links. Historical ticket correlations require retained subjects and stay out of shared hub exports.
+
 A declared dependency can identify candidate consumers. Publishers can resolve [local Maven properties and managed versions](COMPILER.md#maven-declarations) without running a build. Reindex and republish after upgrading. The [pinned library helper](COMPILER.md#java-library-calls) adds local invocation targets. The hub omits these code-level links and optional dependency records. For exact uses, import a [SCIP manifest](CONTEXT.md#refresh-compiler-exports-with-git) before `export`. Global symbols join by exact identity. Treat version-independent Maven matches as candidates. With source publication and the Java grammar, the query host rebuilds unambiguous Java invocation edges. Verify access separately for each checkout.
 
 Upgrade query hosts and publishers together before publishing the new Java, Kafka and database facts. Reindex each checkout and renew its exports. A shared configuration file can mount only controllers from its own signed repository. For a configuration repository maintained separately, verify service routing independently.

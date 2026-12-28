@@ -88,6 +88,26 @@ def fact(db, row, revisions):
         "provenance": PROVENANCE.get(rel, "static"),
         "digest": digest,
     }
+    if (
+        rel == "java_calls"
+        and db.execute(
+            "SELECT 1 FROM bindings WHERE path=? AND symbol=? AND role='java_bridge' AND node=? AND line=?",
+            (path, dst, src, line),
+        ).fetchone()
+    ):
+        result["provenance"] = "inferred"
+    if rel in ("java_calls", "java_external_calls"):
+        for role, target in db.execute(
+            """SELECT DISTINCT role,node FROM bindings WHERE path=? AND symbol=? AND line=?
+               AND role IN ('java_declaration','java_dispatch') ORDER BY node""",
+            (path, src + "\n" + dst, line),
+        ):
+            if role == "java_declaration":
+                result["declared_by"] = target
+            elif target == "<limit>":
+                result["dispatch_truncated"] = True
+            else:
+                result.setdefault("dispatch_candidates", []).append(target)
     if definition:
         result["definition"] = dict(zip(("path", "line", "digest"), definition))
     prefix = path.partition("/")[0] + "/"
@@ -323,6 +343,8 @@ def unresolved_calls(db, suffix=".ts"):
 
 def file_history(db, path, limit=10):
     """List recent commits that changed a file, or any file below a folder ending in /."""
+    from depvoyage import cochange
+
     if path.endswith("/"):
         where, values = "path>=? AND path<?", (path, path[:-1] + "0")
     else:
@@ -336,6 +358,11 @@ def file_history(db, path, limit=10):
     return {
         "path": path,
         "status": "ok" if rows else "no_recorded_history" if known else "unknown_path",
+        **(
+            {"cross_repository": cochange.related(db, path, limit)}
+            if rows and known and not path.endswith("/")
+            else {}
+        ),
         "commits": [
             {
                 "commit": commit,
@@ -416,11 +443,11 @@ def analyze_impact(db, intent, depth=4):
 
 
 def expand_node(db, node, depth=1, direction="both"):
-    return walk(db, [node], depth, direction)
+    return evidence.scored(walk(db, [node], depth, direction))
 
 
 def find_path(db, node, end, depth=8, direction="both"):
-    return walk(db, [node], depth, direction, end)
+    return evidence.scored(walk(db, [node], depth, direction, end))
 
 
 def code_slice(db, node, direction, depth=6):
@@ -671,7 +698,7 @@ TOOLS = [
     ),
     tool(
         file_history,
-        "List recent commits for a file, or for a folder ending in /. Useful before blaming a deployment.",
+        "List recent commits for a file or folder ending in /. Exact files can include cross-repository issue correlations.",
         {"path": STRING, "limit": TOP_K},
         ["path"],
     ),
@@ -682,11 +709,14 @@ TOOLS = [
         [],
     ),
     tool(
-        expand_node, "Expand an exact node. Follow forward effects or backward causes.", TRAVERSAL, ["node"]
+        expand_node,
+        "Expand an exact node with evidence scores and possible Java dispatch targets.",
+        TRAVERSAL,
+        ["node"],
     ),
     tool(
         find_path,
-        "Find one shortest bounded path between exact nodes.",
+        "Find a shortest bounded path between exact nodes with its weakest evidence score.",
         {**TRAVERSAL, "end": STRING},
         ["node", "end"],
     ),
@@ -1061,6 +1091,9 @@ def restrict(db, prefixes):
                     OR EXISTS (SELECT 1 FROM edges e WHERE e.path=main.{table}.path
                        AND e.rel='handles' AND e.dst=main.{table}.node))"""
             elif table == "bindings":
+                if nested:
+                    predicate += """ AND (role!='java_dispatch' OR node='<limit>' OR EXISTS (
+                        SELECT 1 FROM permitted WHERE substr(main.bindings.node,1,length(prefix)+5)='java:'||prefix))"""
                 predicate += """ AND (role NOT IN ('route_context','spring_route_context') OR
                     (symbol IN (SELECT path FROM files) AND EXISTS (SELECT 1 FROM edges e
                      WHERE e.path=main.bindings.path AND (e.src=main.bindings.node OR e.dst=main.bindings.node))))"""

@@ -138,10 +138,36 @@ Each `--java-group` implies module mode. Supply all desired groups together to r
 
 - `java_calls` records a resolved local target. When a class declares multiple methods with the same name, the node includes parameter types to distinguish overloads.
 - DepVoyage also uses `java_calls` to connect a production method to nested syntax scopes such as a local variable holding a client response. This extra link is inferred from scope names and compiler evidence. For overloaded methods the call sites must fit one method span. Ambiguous matches and conventional test source trees are skipped.
+- `expand_node` and `find_path` can attach `dispatch_candidates` to a `java_calls` edge. Javac checks visible source implementations, including inherited class methods that take precedence over interface defaults. These possible bodies remain outside impact propagation. The search skips a site with more than 128 concrete receiver types or 32 distinct bodies and marks `dispatch_truncated`. Missing candidates do not rule out runtime dispatch. Multiple calls to the same declaration on a line can share candidates.
 - `java_flows` represents simple arguments, locals and returned variables. `java_returns` connects a return value to a local variable or the caller's return.
 - The [public benchmark](PUBLIC_BENCHMARK.md#call-recovery-with-optional-analysis) records pinned call sites. Dynamic dispatch can still select another implementation at runtime.
 
 Missing third-party symbols, generated sources, incompatible language levels and unresolved dependencies can leave gaps. A successful run indicates completion of extraction, not compilation of the application. Compiler diagnostics are suppressed. Method names from syntax extraction can still be less specific than overloaded compiler identifiers. Run `.venv/bin/python -m unittest tests.test_java -v` for the overload and invalidation checks.
+
+## Plan Java dependencies
+
+For multi-module builds, index the parent of the checkout. This keeps its modules under one top-level permission boundary. The offline planner reads the current working tree. Start with a clean checkout at the revision you will analyze. For a checkout named `shop` in the current directory, inspect the dependency list first.
+
+```sh
+python3 -m depvoyage.java_build . shop
+mkdir -p "$HOME/java-libs"
+python3 -m depvoyage.java_build . shop --output "$HOME/java-libs/source-plan.json"
+depvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/source-plan.json"
+```
+
+The source-only example requires at least one local module dependency. For a build with external dependencies, put approved `artifact-version.jar` files beside the output. Supply a separately verified private `inventory.json` mapping exact coordinates to lowercase SHA-256 values. For example, the [benchmark inventory](../benchmarks/bytecode_projects.json) records `commons-io:commons-io:2.20.0` under `csv.sha256`. Each value must be the full digest of the corresponding file.
+
+```sh
+python3 -m depvoyage.java_build . shop --inventory "$HOME/java-libs/inventory.json" --output "$HOME/java-libs/manifest.json"
+depvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/manifest.json"
+```
+
+Review `dependencies` and `unresolved` before use. Only matched inventory entries and direct local source dependencies enter the plan. Empty plans, overlapping classes within one classpath, and digest failures stop creation. Output is exclusive. Choose a new filename when refreshing a plan. You can stage a reviewed plan as the managed `manifest.json` described below. Never use an inventory supplied by an untrusted checkout.
+
+- **Maven** follows literal reactor modules and resolves parent POMs within that reactor by relative path and matching coordinates. An empty `relativePath` disables local inheritance. It handles project properties, parent dependencies and managed versions, and selects unclassified compile and provided JARs, including direct optional ones. A local producer must match group, artifact and version uniquely. A missing external parent can leave versions unresolved.
+- **Gradle** reads literal settings includes, top-level `dependencies` blocks, local `apply from: 'dependencies.gradle'`, project references and `gradle/libs.versions.toml` aliases for `api`, `implementation`, `compileOnly` and `compileOnlyApi`. Nested closures, multiline declarations, interpolation, custom layouts and scripted dependencies may be skipped. Review the actual build for omissions. No code runs from the checkout.
+- **Scope** covers one build and conventional `src/main/java` roots, up to 256 modules and 64 direct source dependencies per consumer. A changed provider triggers recompilation of its connected group. Each consumer receives only its own approved libraries and direct source dependencies. Test roots, generated code, transitives, remote parents, BOM imports, profiles and plugin resolution require separate configuration. The ordinary package graph still reflects individual files.
+- **Refresh** the plan manually when modules, build files, inventory or revisions change. Verify it matches the indexed Git revision. A manifest is a static operator input. Indexing does not reevaluate the build. Refresh in full and repeat the option on standalone sync runs. Existing per-root manifests remain valid.
 
 ## Java library calls
 
@@ -162,7 +188,7 @@ depvoyage --db /tmp/shop.sqlite index_status
 
 - Keys are exact workspace-relative source roots. When indexing the parent of `shop`, use `shop/src/main/java`. Give test sources their own entry. Multiple JARs can share a root. Unlisted roots get no libraries. The option implies `--java-modules` and excludes `--java-group`. Pass it on every standalone `index` or `depvoyage-sync` invocation.
 - For a managed workspace, start with `depvoyage init --yes --client none --java-modules`. Find its ID with `depvoyage workspaces list`. Create `<id>.classpath` beside `<id>.sqlite` in the private dashboard home. Copy the manifest and JARs into this directory, then run `depvoyage refresh` from the workspace root. CLI, dashboard and MCP readers use the same graph. The browser cannot supply library paths. Move the directory away and refresh in full to revert to source-only analysis. The operator owns these files even after removing a workspace.
-- Each `java_external_calls` edge carries the caller's source line. Its target has the form `java-jar:<sha256>:lib.Cost#read(I)I`. This JVM signature means one integer parameter and an integer result. Use `expand_node` on the exact target with direction `backward` to find callers. A positive count of visible stored library edges appears in `java_unresolved_calls.library_edges`. The separate `count` measures unresolved invocations. Repeated calls on one line can collapse to one edge.
+- Each `java_external_calls` edge carries the caller's source line. Its target has the form `java-jar:<sha256>:lib.Cost#read(I)I`. This JVM signature means one integer parameter and an integer result. For an explicitly qualified inherited call, the target can name the supplied receiver type and `declared_by` identifies the original member, including a `java-platform:` supertype when applicable. Direct platform calls remain outside the library graph. Requery saved targets after a refresh because their binary owner may have changed. Use `expand_node` on the exact target with direction `backward` to find callers. A positive count of visible stored library edges appears in `java_unresolved_calls.library_edges`. The separate `count` measures unresolved invocations. Repeated calls on one line can collapse to one edge.
 - A lock change invalidates old Java results. Digest mismatches and duplicate class definitions within a source set abort refresh. Limits are 256 source sets, 256 filenames, 128 MiB per archive, 16 MiB per class and 512 MiB of class data. Only base classes are available. Version-specific classes in multi-release JARs, module descriptors, manifests and sources are omitted.
 - The helper reads class signatures. It does not run Maven, download transitive libraries or execute project code. Dynamic dispatch, missing dependencies, generated sources, JDK methods, constructors as targets and incompatible class versions can leave gaps. See the [published bytecode validation](ACCURACY.md#published-bytecode-validation).
 

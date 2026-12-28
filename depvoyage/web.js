@@ -215,10 +215,19 @@ function syncBasket() {
     b.setAttribute("aria-pressed",String(selected));
   }
 }
+function confidenceNote(e) {
+  if (!e.confidence) return "";
+  const candidates = e.dispatch_candidates || [];
+  return `<p class="confidence-note">Evidence ${esc(e.confidence.score)}/4 · ${esc(e.confidence.reason)}</p>
+    ${e.declared_by ? "<p class=confidence-note>Declared by <code>"+esc(e.declared_by)+"</code></p>" : ""}
+    ${candidates.length ? "<p>Possible dispatch · "+esc(e.dispatch_confidence.score)+"/4</p><ul>"+
+      candidates.map(id=>"<li>"+esc(nodeLabel(id))+"</li>").join("")+"</ul>" : ""}
+    ${e.dispatch_truncated ? "<p>Dispatch search limit reached.</p>" : ""}`;
+}
 function edges(items) {
   return items.map(e => `<details><summary>${esc(nodeLabel(e.source))} → ${badge(relation(e.relation))} → ${esc(nodeLabel(e.target))}</summary>
     <p>${citation(e)} · ${esc(e.service || e.provider || "Indexed source")}</p>
-    ${e.body ? "<pre>" + esc(e.body) + "</pre>" : "<p>No retained excerpt. Verify in the original source.</p>"}
+    ${confidenceNote(e)}${e.body ? "<pre>" + esc(e.body) + "</pre>" : "<p>No retained excerpt. Verify in the original source.</p>"}
     ${e.digest ? fileActions(e) : ""}${more(e)}</details>`).join("") || empty();
 }
 function graph(items, large = false, total = items.length) {
@@ -2462,7 +2471,7 @@ document.onclick = async (e) => {
       const edgesFor = items => items.length ? items.map(e =>
         `<div class="list">${badge(relation(e.relation))} ${esc(nodeLabel(e.target===d.node ? e.source : e.target))}
         <br>${e.digest && !e.path.startsWith("@") ? fileButton(e,e.path+":"+e.line,e.line) : esc(e.path)}
-        ${e.body ? "<details><summary>Source</summary><pre>"+esc(e.body)+"</pre></details>" : ""}</div>`).join("") : "<p>None indexed</p>";
+        ${confidenceNote(e)}${e.body ? "<details><summary>Source</summary><pre>"+esc(e.body)+"</pre></details>" : ""}</div>`).join("") : "<p>None indexed</p>";
       const r = await api("expand_node", { node: d.node });
       if (token !== serial) return;
       showDetail(
@@ -2642,7 +2651,7 @@ Keep the previous JSON to restore it.`)) return;
         limited(r) +
           (r.path_found && !r.evidence.length
             ? "Same node"
-            : graph(r.evidence,true)+edges(r.evidence)),
+            : note("Weakest evidence on this path · "+r.path_confidence+"/4")+graph(r.evidence,true)+edges(r.evidence)),
       );
       wireGraph($("#pathResult"));
     }

@@ -1,0 +1,593 @@
+{
+  "reviewer": "",
+  "sites": [
+    {
+      "id": "0368d05ffa2b3363",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/MyBatisExceptionTranslator.java#L83",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "0579c72e15708e8b",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/MapperScannerConfigurer.java#L373",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "05aaad3bbea3cffa",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionTemplate.java#L209",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "0694f7da2cf45beb",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/CSVFormat.java#L2164",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "083e46b5c386c8e4",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/xml/XMLSchedulingDataProcessor.java#L955",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "08dfc6c281f160ed",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/Lexer.java#L310",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "0c4341099f8eb037",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/SimpleSemaphore.java#L96",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "0c508ebd7c317fb2",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/xml/XMLSchedulingDataProcessor.java#L962",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "0d07e6b87a973c2d",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionFactoryBean.java#L741",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "0dad2c16e9008c5e",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionFactoryBean.java#L691",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "1a23588ab2a2f61b",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/ExtendedBufferedReader.java#L195",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "1c767bb4ce252230",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/ClassPathMapperScanner.java#L255",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "1cc6ee283087dd7e",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/batch/MyBatisCursorItemReader.java#L81",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "1fdde3d2ba067c21",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionUtils.java#L211",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "2374edc159a154f6",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/JTANonClusteredSemaphore.java#L164",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "285c2b328ffac344",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/ee/servlet/QuartzInitializerListener.java#L207",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "2a8cd85f5970c58a",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/StdJDBCDelegate.java#L2150",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "2d686812b8fc5e17",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/ExtendedBufferedReader.java#L96",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "2e297c0eb409445f",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/ExtendedBufferedReader.java#L213",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "2f81367586c8510d",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/xml/XMLSchedulingDataProcessor.java#L934",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "3071f7150ef44619",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/annotation/MapperScannerRegistrar.java#L128",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "34125a8ad7edfb9a",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/SchedulerDetailsSetter.java#L37",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "342983e5e5e18d19",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/xml/XMLSchedulingDataProcessor.java#L1094",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "392913820a3cfd00",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/annotation/MapperScannerRegistrar.java#L94",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "3d1ac89b76eb8507",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionFactoryBean.java#L639",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "3f05256836149e12",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/ee/servlet/QuartzInitializerListener.java#L264",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "428093d163d8e4f8",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/ClassPathMapperScanner.java#L293",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "46162af4dd28e700",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/MyBatisExceptionTranslator.java#L96",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "461801fc8c7d2dcb",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/StdJDBCDelegate.java#L720",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "47538d5cc33bd923",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionTemplate.java#L229",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "478b49acbb901ba5",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/triggers/CronTriggerImpl.java#L67",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "47926b006a364626",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/CSVFormat.java#L2630",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "498a6406fc650e1f",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/MapperScannerConfigurer.java#L431",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "50184c6b92170727",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/DBSemaphore.java#L106",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "51ca511d381e2790",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionTemplate.java#L347",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "53c5bc6025892419",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/SimpleSemaphore.java#L80",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "5639d98e6283f3b0",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/CSVPrinter.java#L294",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "5740e22ef770e75a",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/CronExpression.java#L1493",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "617ba4be1bc9e653",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/ee/servlet/QuartzInitializerListener.java#L199",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "63ce610e8c8694ec",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/config/MapperScannerBeanDefinitionParser.java#L121",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "6559006880c55d71",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/annotation/MapperScannerRegistrar.java#L149",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "65cf6997b8c42a54",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/ClassPathMapperScanner.java#L257",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "6913fd0aa9817b3f",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/simpl/SimpleThreadPool.java#L275",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "6fb9abea5924173e",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/StdJDBCDelegate.java#L477",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "7268aa9b751a141b",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/MyBatisExceptionTranslator.java#L82",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "7284301c4196e4f9",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/CSVFormat.java#L2465",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "7363a98429a043ab",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/MapperScannerConfigurer.java#L518",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "73bfe0d93604ac97",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionTemplate.java#L244",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "79876a4743b54d27",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/MapperScannerConfigurer.java#L420",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "7f928df7241f865e",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/CSVFormat.java#L2476",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "7f9f6bcf71a5c2ba",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionUtils.java#L137",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "7fd4d046666e8cd3",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/CSVFormat.java#L1642",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "82b7ae8ee0ed8bad",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/StdJDBCDelegate.java#L1667",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "85059142dfd92945",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/xml/XMLSchedulingDataProcessor.java#L1120",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "8580f2cd54269cea",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/CSVFormat.java#L2551",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "89485e1bcc75a78a",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionUtils.java#L293",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "8baec67e51261122",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/batch/MyBatisBatchItemWriter.java#L130",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "8c214140912a9698",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/MapperScannerConfigurer.java#L421",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "95b979f0df287b4f",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionTemplate.java#L289",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "98c41b5f124a8a21",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/JTANonClusteredSemaphore.java#L126",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "99c8554f1388d305",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/CSVFormat.java#L2255",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "9a7f46ad63b3a92a",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/simpl/SimpleJobFactory.java#L50",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "9b3e87d36f7c3d23",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/SimpleSemaphore.java#L87",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "a0d2ea8818a34a70",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/ee/jta/UserTransactionHelper.java#L192",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "a11cc36408d83c76",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/StdSchedulerFactory.java#L1220",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "a6e5db3cc8515f1c",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionUtils.java#L233",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "a80981dc00ffeaa6",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/transaction/SpringManagedTransaction.java#L109",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "a9e2eb39925c0c0c",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/Lexer.java#L430",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "afacfe5d0c325e35",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/CSVFormat.java#L2351",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "b7f6d2c25e27e5bc",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/SimpleSemaphore.java#L104",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "b95069b90ceeb087",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/xml/XMLSchedulingDataProcessor.java#L1064",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "bcef8a744838e995",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/xml/XMLSchedulingDataProcessor.java#L1147",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "bcf0ef2d2499e0ad",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/xml/XMLSchedulingDataProcessor.java#L945",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "bf47faa49a5953d4",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/JTANonClusteredSemaphore.java#L155",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "c1f5e798641a5fbe",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/DailyTimeIntervalTriggerPersistenceDelegate.java#L129",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "c3b41b3bd420dfe9",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/ExtendedBufferedReader.java#L273",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "c6691e2386fb5ed5",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/MapperScannerConfigurer.java#L449",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "c88d5d225f476481",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/calendar/AnnualCalendar.java#L99",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "d2654c55c7ad8c3f",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/AttributeRestoringConnectionInvocationHandler.java#L164",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "d97b4a23ae8ddf9f",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/annotation/MapperScannerRegistrar.java#L108",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "db2863f976340c76",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/ExtendedBufferedReader.java#L190",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "e005401668c2b41b",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/xml/XMLSchedulingDataProcessor.java#L1081",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "e020f5a7a4da25f1",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/MyBatisExceptionTranslator.java#L89",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "e2c129068b5a809f",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/core/QuartzSchedulerMBeanImpl.java#L824",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "e7ed01e52241f94e",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/jdbcjobstore/SimpleSemaphore.java#L111",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "ec1bb8eb334f846a",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/xml/XMLSchedulingDataProcessor.java#L778",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "ec22ae0ccc080d63",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/CSVFormat.java#L2257",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "ec723aef81f0622b",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionFactoryBean.java#L601",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "ee742799e01c6a8d",
+      "source": "https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/src/main/java/org/apache/commons/csv/CSVFormat.java#L2485",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "ee9328a53f042f92",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/impl/StdSchedulerFactory.java#L426",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "f04c28d214833528",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/config/MapperScannerBeanDefinitionParser.java#L76",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "f0eb6f41feda7d2e",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/MapperScannerConfigurer.java#L434",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "f24cb89db3ad3147",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionTemplate.java#L204",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "f378ed1ac52716cd",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionTemplate.java#L279",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "f8a82b1cc87aaaaf",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/CronExpression.java#L1557",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "f9501f8ea8d34843",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/MapperScannerConfigurer.java#L446",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "faedeb6db574d56d",
+      "source": "https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/MapperScannerConfigurer.java#L519",
+      "target": "",
+      "rationale": ""
+    },
+    {
+      "id": "fcc8b0bcd23d5bc8",
+      "source": "https://github.com/quartz-scheduler/quartz/blob/3533e4063644c0436ac5e873a75b647703aea6dd/quartz-core/src/main/java/org/quartz/xml/XMLSchedulingDataProcessor.java#L1139",
+      "target": "",
+      "rationale": ""
+    }
+  ]
+}

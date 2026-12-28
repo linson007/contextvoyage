@@ -44,6 +44,31 @@ class GitIndex(unittest.TestCase):
         self.git("add", "-A")
         self.git("commit", "-qm", "snapshot")
 
+    def test_correlate_visible_issue_pairs_only_with_subjects(self):
+        from depvoyage import graph
+
+        for repo in ["order service", "payments"]:
+            self.repo = self.root / repo
+            if not self.repo.exists():
+                self.repo.mkdir()
+                self.git("init", "-q")
+            for i in (1, 2):
+                (self.repo / "use.py").write_text(f"service = {repo!r}\nrev = {i}\n")
+                self.git("add", "use.py")
+                self.git("commit", "-qm", f"PAY-{i} update")
+
+        def history():
+            return graph.run(self.db, "file_history", path="order service/use.py")["cross_repository"]
+
+        self.refresh()
+        self.assertFalse(history()["matches"])
+        engine.index(self.db, self.root, git_mode=True, code=True)
+        matches = history()["matches"]
+        self.assertEqual([(m["path"], m["distinct_issues"]) for m in matches], [("payments/use.py", 2)])
+        self.assertEqual({r["issue"] for r in matches[0]["examples"]}, {"PAY-1", "PAY-2"})
+        graph.restrict(self.db, ["order service"])
+        self.assertFalse(history()["matches"])
+
     def refresh(self):
         return engine.index(self.db, self.root, git_mode=True)
 

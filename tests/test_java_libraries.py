@@ -185,6 +185,34 @@ public class Cost {
             engine.index(db, self.root, java_modules=True)
             self.assertFalse(self.calls(db))
 
+    def test_inherited_receiver_and_declaring_class(self):
+        source = self.home / "Port.java"
+        source.write_text("""package lib;
+public interface Port extends java.io.Closeable, Cost.Parent {}""")
+        cost = self.home / "Cost.java"
+        cost.write_text("package lib; public class Cost {public interface Parent {void send();}}")
+        subprocess.run(["javac", "-proc:none", "-d", str(self.home), str(source), str(cost)], check=True)
+        with ZipFile(self.jar, "w") as z:
+            for name in ("lib/Port.class", "lib/Cost.class", "lib/Cost$Parent.class"):
+                z.write(self.home / name, name)
+        self.manifest.write_text(json.dumps({UNIT: {self.jar.name: digest(self.jar)}}))
+        self.source.write_text("""class Use {
+    void work(lib.Port port) throws Exception {
+        port.send();
+        port.close();
+        port.toString();
+    }
+}""")
+        with closing(sqlite3.connect(":memory:")) as db:
+            engine.index(db, self.root, java_classpath=self.manifest)
+            prefix = "java-jar:" + digest(self.jar) + ":lib."
+            self.assertEqual(self.calls(db), {3: prefix + "Port#send()V", 4: prefix + "Port#close()V"})
+            result = graph.run(db, "expand_node", node="java:" + UNIT + "/Use.java.Use.work")
+            self.assertEqual(
+                [e["declared_by"] for e in result["evidence"] if e["relation"] == "java_external_calls"],
+                [prefix + "Cost$Parent#send()V", "java-platform:java.io.Closeable#close()V"],
+            )
+
     def test_managed_refresh_from_private_sidecar(self):
         work = web.Workspace(self.home / "dashboard", demo=False)
         key = work.add(self.root, {}, java_modules=True)["key"]

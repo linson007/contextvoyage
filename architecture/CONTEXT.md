@@ -16,6 +16,33 @@ For a visual starting point, open [API & events](../README.md#browse-apis-and-ev
 
 The SQLite tools implement these workflows in the existing engine. Local queries need only SQLite. The [shared graph](ENTERPRISE.md) can use PostgreSQL for publication and SQLite on query hosts. Use [provider details](PROVIDERS.md) to check what each adapter imports and what it skips.
 
+## Relationship confidence
+
+Use `expand_node` for an exact ID or `find_path` for a bounded path. In the dashboard select a node and read the evidence note beside each citation. CLI and MCP return `confidence.score` and `confidence.reason`. The score ranks the kind of evidence supporting a relationship. It does not predict execution or breakage.
+
+| Score | Basis |
+| --- | --- |
+| 4 | Compiler attribution or a recorded observation in its stated environment |
+| 3 | Declaration, configuration or contract |
+| 2 | Syntax or an inference rule, including a possible Java dispatch body |
+| 1 | Document mention |
+| 0 | Unresolved target |
+
+A conditional edge drops one level when above 1. `dispatch_confidence` applies only to the possible bodies. The original Java declaration retains its own score. `path_confidence` is the minimum across the returned nonempty path. Shortest-path selection stays unchanged. Check freshness, omissions, and tests separately. A high score cannot turn a declaration into runtime evidence.
+
+### Cross-repository history
+
+Index a parent containing multiple Git checkouts with permission to retain source and commit subjects. Replace the example path with a visible indexed file.
+
+```sh
+depvoyage --db /tmp/team.sqlite index --git --code /path/to/checkouts
+depvoyage --db /tmp/team.sqlite file_history orders/src/Order.java --limit 5
+```
+
+Read `cross_repository.matches` for exact files with history. A pair must share at least two distinct uppercase issue keys such as `PAY-123`. Each paired change must be within seven days. Each example cites both commits and the time difference. Compare the diffs and confirm the issue namespace with the teams. Unrelated projects can reuse keys. A correlation never adds a call edge, increases a confidence score or selects a test.
+
+The query uses visible current paths and retained subjects only. It skips commits shared by visible checkouts, subjects with multiple distinct keys and commits touching more than 20 retained visible files. It returns `history_limit` above 50,000 visible rows. The existing 200 non-merge commits per checkout and 20 entries per path can miss older changes. Shallow histories and clipped subjects reduce recall. Folder queries omit the section. Managed filesystem workspaces retain no subjects and the source-free hub has no ticket correlation. No author identity is collected.
+
 ## Review changed files with an agent
 
 Start with `index_status`. Find paths with `list_files` in full or compact mode, or `search_code` in the focused profile. Call `review_change` with `{"paths":["orders/api.py"],"requirement":"Allow partial order cancellation","conditions":["paid"]}`. Supply 1–100 paths or a requirement. A requirement alone uses visible mapped contract declarations to suggest paths and marks missing implementation evidence. Add `remove` with a requirement to [preview retiring a contract](PROVIDERS.md#preview-a-contract-removal). Use `impact.groups` for up to 200 services, inspect `gaps`, `policy.checks` and `next_steps`, then verify cited digests. Rules come from visible native declarations. The requirement is evaluated independently of file selection. Missing declarations leave uncertainty. The tool cannot inspect Git edits or run tests. For the same indexed result run `depvoyage review_change orders/api.py --workspace shop --requirement "Allow partial order cancellation" --conditions paid`. Use the [compact workflow](#compact-mcp-workflow) for paged impact queries.

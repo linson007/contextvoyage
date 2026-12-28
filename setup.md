@@ -62,6 +62,10 @@ Check the cited line for Java initialization blocks and field callers. A nested 
 
 For Java, check `java_unresolved_calls` in `index_status`. Report the unresolved count, `attribution_failed` for failed analysis and `cast_retry` for inferred calls that need build verification. A resolved route or zero file errors can coexist with missing compiler calls. Review `effective_routes` when path constants change. For Protobuf number or RPC signature changes, inspect both values and verify generated clients and external compatibility separately.
 
+On `expand_node` or `find_path`, quote the reason alongside the ordinal evidence score. Verify `dispatch_candidates` at runtime and distinguish `declared_by` from the invocation owner. Treat `file_history.cross_repository` as an investigation lead. Check both commits before suggesting a connection. Never enable subject retention without permission.
+
+For multi-module Maven or Gradle builds, inspect `python3 -m depvoyage.java_build . shop` from the parent of a clean checkout named `shop`. Report unresolved entries. Regenerate operator-approved plans after build changes.
+
 For external Java calls, ask for a trusted dependency manifest if the project has no operator-supplied one. Never download dependencies or use an untrusted project manifest automatically. For a standalone index, pass `--java-classpath` on each run. Managed workspaces use a private `<workspace-id>.classpath/manifest.json` beside the SQLite index with `--java-modules` enabled. Refresh in full after library changes. Report `java_unresolved_calls.library_edges` when present and distinguish compiler evidence from package declarations.
 
 For optional Java call analysis, check for JDK 17+ and the `languages` extra. If requested and supported by `--help`, use `--java-modules` on `init` or a full `refresh`. Repeat `--java-group` for known groups of source roots within a single top-level folder. Later CLI and dashboard refreshes reuse the choice. Use `depvoyage refresh --no-java-modules` to clear it. After upgrading the extractors, run a full refresh before selecting individual repositories.

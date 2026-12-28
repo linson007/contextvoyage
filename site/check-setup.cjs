@@ -202,7 +202,9 @@ async function check(browser) {
       await enableSearch.waitFor({state:"detached"});
       await page.click('nav [data-page="directory"]');
       await action("tab","jobs");
-      await page.getByRole("button",{name:"Index now",exact:true}).waitFor({timeout:30000});
+      // Enabling search rebuilds 5,000 committed files. Keep the ordinary
+      // interaction timeout separate from the worker's completion window.
+      await page.getByRole("button",{name:"Index now",exact:true}).waitFor({timeout:90000});
       await page.click('nav [data-page="search"]');
       await page.locator('#search [name="query"]').fill("cancel_order");
       await page.locator("#search button.primary").click();

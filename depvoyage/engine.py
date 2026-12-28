@@ -317,7 +317,7 @@ def index(
         if java or java_modules:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_java"):
                 raise ValueError("Install requirements/languages.txt for --java")
-            compiler_versions[".java"] = "java-modules4" if java_modules else "java5"
+            compiler_versions[".java"] = "java-modules5" if java_modules else "java6"
             if groups:
                 compiler_versions[".java"] += (
                     ":" + hashlib.sha256(json.dumps(groups, sort_keys=True).encode()).hexdigest()
@@ -329,16 +329,14 @@ def index(
                 if java_classpath is not None:
                     from depvoyage import java_libraries
 
-                    libraries, digest = java_libraries.prepare(
-                        java_classpath, root, stack.enter_context(TemporaryDirectory())
+                    libraries, digest, sources, components = java_libraries.prepare(
+                        java_classpath, root, stack.enter_context(TemporaryDirectory()), plans=True
                     )
-                    compiler_versions[".java"] += ":jars1:" + digest
-
-                    def with_libraries(files, *, diagnostics):
-                        unit = compilation_unit(next(iter(files)), True)[1] if files else ""
-                        return compile_java(files, diagnostics=diagnostics, libraries=libraries.get(unit, ()))
-
-                    compilers[".java"] = with_libraries
+                    java_modules = components or True
+                    compiler_versions[".java"] += ":jars2:" + digest
+                    compilers[".java"] = partial(
+                        java_libraries.compile_plan, compile_java, libraries, sources
+                    )
                 else:
                     compilers[".java"] = compile_java
         version += "".join(":" + value for value in compiler_versions.values())
@@ -818,6 +816,9 @@ def parse_file(path, data, extra=(), profile=None):
             records = list(incidents.records(source))
         options = {"profile": profile} if profile else {}
         if extra and path.endswith(".java"):
+            metadata = {"java_declaration", "java_dispatch"}
+            ports.extend(edge for edge in extra if edge[1] in metadata)
+            extra = [edge for edge in extra if edge[1] not in metadata]
             hints = {int(src): dst[1:] for src, rel, dst, _ in extra if rel == "java_path_hint"}
             if hints:
                 options["route_hints"] = hints

@@ -37,6 +37,42 @@ def quality(relation: str, target: str, *, stale: bool = False) -> str:
     return "Inferred"
 
 
+def confidence(row: dict[str, Any]) -> dict[str, Any]:
+    """Ordinal strength of this link's evidence, never a likelihood of execution."""
+    origin = row["provenance"]
+    if row["target"].startswith("unresolved:"):
+        score, reason = 0, "The target is unresolved."
+    elif origin == "documented":
+        score, reason = 1, "A document mentions the target."
+    elif origin == "compiler":
+        score, reason = 4, "The compiler resolved a static symbol. Runtime dispatch can differ."
+    elif origin == "observed":
+        score, reason = 4, "Telemetry records an occurrence in the cited environment and time window."
+    elif origin in {"declared", "configuration", "contract"}:
+        score, reason = 3, "An explicit declaration or setting names this link. Deployment can differ."
+    elif origin == "static":
+        score, reason = 2, "Source syntax provides this link without compiler attribution."
+    else:
+        score, reason = 2, "A matching rule inferred this link from indexed facts."
+    if row.get("conditional") and score > 1:
+        score -= 1
+        reason += " A conditional branch limits this evidence."
+    return {"score": score, "reason": reason}
+
+
+def scored(result: dict[str, Any]) -> dict[str, Any]:
+    for row in result["evidence"]:
+        row["confidence"] = confidence(row)
+        if row.get("dispatch_candidates"):
+            row["dispatch_confidence"] = {
+                "score": 2,
+                "reason": "Possible implementations from the indexed class hierarchy.",
+            }
+    if result.get("path_found") and result["evidence"]:
+        result["path_confidence"] = min(r["confidence"]["score"] for r in result["evidence"])
+    return result
+
+
 def token(db: sqlite3.Connection) -> str | None:
     row = db.execute("SELECT value FROM metadata WHERE key='generation'").fetchone()
     return change_evidence.visible_generation(db, row[0] if row else None)
@@ -100,7 +136,11 @@ def annotate(db: sqlite3.Connection, result: dict[str, Any], budget: int | None 
     for key in ("evidence", "relationships", "potential_conflicts"):
         for row in result.get(key) or ():
             if isinstance(row, dict) and "relation" in row and isinstance(row.get("target"), str):
-                row["quality"] = quality(row["relation"], row["target"])
+                row["quality"] = (
+                    "Inferred"
+                    if row.get("provenance") == "inferred"
+                    else quality(row["relation"], row["target"])
+                )
     info = snapshot(db, result)
     result["snapshot_info"] = info
     if budget is not None:

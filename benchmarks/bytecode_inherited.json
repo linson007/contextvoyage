@@ -1,0 +1,116 @@
+{
+  "version": "1.1.34",
+  "analyzer_sha256": "99b206e601cd805cd106fb55e3bbdf4bec4882577766782fc7f1e78c37ab5018",
+  "projects_sha256": "50fdd13a308952b889a802a47601b52912c47a811066d02b9ffd3d7f432c5eed",
+  "labels_sha256": "8bade317a17c26e085083a04a579c0aca5ae20a81413f9ad859369451a43961c",
+  "projects": {
+    "csv": {
+      "revision": "e14ef86d34211f9d1b9b6040c5f6dbafc93ba907",
+      "source_only": {
+        "files": 75,
+        "errors": 0,
+        "unresolved": 5513,
+        "attribution_failures": 0,
+        "library_edges": 0,
+        "expected": 8,
+        "exact": 0,
+        "controls": 10,
+        "false_links": 0,
+        "unexpected_targets": 0,
+        "citations": 18,
+        "checked_lines": 18
+      },
+      "with_libraries": {
+        "files": 75,
+        "errors": 0,
+        "unresolved": 5472,
+        "attribution_failures": 0,
+        "library_edges": 37,
+        "expected": 8,
+        "exact": 8,
+        "controls": 10,
+        "false_links": 0,
+        "unexpected_targets": 0,
+        "citations": 18,
+        "checked_lines": 18,
+        "gaps": []
+      },
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "mybatis": {
+      "revision": "392fbc526aca9767a5ab884554ab3f5d5faa3776",
+      "source_only": {
+        "files": 256,
+        "errors": 0,
+        "unresolved": 3184,
+        "attribution_failures": 0,
+        "library_edges": 0,
+        "expected": 30,
+        "exact": 0,
+        "controls": 10,
+        "false_links": 0,
+        "unexpected_targets": 0,
+        "citations": 40,
+        "checked_lines": 40
+      },
+      "with_libraries": {
+        "files": 256,
+        "errors": 0,
+        "unresolved": 2857,
+        "attribution_failures": 0,
+        "library_edges": 326,
+        "expected": 30,
+        "exact": 30,
+        "controls": 10,
+        "false_links": 0,
+        "unexpected_targets": 0,
+        "citations": 40,
+        "checked_lines": 40,
+        "gaps": []
+      },
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "quartz": {
+      "revision": "3533e4063644c0436ac5e873a75b647703aea6dd",
+      "source_only": {
+        "files": 585,
+        "errors": 0,
+        "unresolved": 14379,
+        "attribution_failures": 0,
+        "library_edges": 0,
+        "expected": 30,
+        "exact": 0,
+        "controls": 10,
+        "false_links": 0,
+        "unexpected_targets": 0,
+        "citations": 40,
+        "checked_lines": 40
+      },
+      "with_libraries": {
+        "files": 585,
+        "errors": 0,
+        "unresolved": 14109,
+        "attribution_failures": 0,
+        "library_edges": 270,
+        "expected": 30,
+        "exact": 30,
+        "controls": 10,
+        "false_links": 0,
+        "unexpected_targets": 0,
+        "citations": 40,
+        "checked_lines": 40,
+        "gaps": []
+      },
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    }
+  }
+}

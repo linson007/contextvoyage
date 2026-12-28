@@ -1297,3 +1297,4 @@ button.workspace-danger.confirm:hover { background:#8b1e2e; }
   .deployment-options section > svg { width: 40px; height: 40px; padding: 7px; }
   .deployment-options h2 { margin-top: 8px; }
 }
+.confidence-note { overflow-wrap: anywhere; }

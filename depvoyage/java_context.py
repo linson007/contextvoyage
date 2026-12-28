@@ -11,11 +11,11 @@ from xml.parsers import expat
 from depvoyage import scip
 
 
-def maven(path, source):
-    """Resolve direct dependencies from this POM only, without Maven or a filesystem lookup."""
+def pom(source):
+    """Read the project model without evaluating plugins, profiles or external entities."""
     parser = expat.ParserCreate(namespace_separator=" ")
     stack = []
-    dependencies, managed = [], []
+    dependencies, managed, modules = [], [], []
     project, properties = {}, {}
     direct = ["project", "dependencies", "dependency"]
     management = ["project", "dependencyManagement", "dependencies", "dependency"]
@@ -26,6 +26,10 @@ def maven(path, source):
 
     def start(tag, attrs):
         stack.append(tag.split()[-1])
+        if stack == ["project", "modules", "module"]:
+            modules.append("")
+        if stack == ["project", "parent", "relativePath"]:
+            project["parent.relativePath"] = ""
         if stack == direct:
             dependencies.append({})
         elif stack == management:
@@ -37,6 +41,12 @@ def maven(path, source):
         key = stack[-1]
         if stack[:-1] == ["project", "properties"]:
             properties[key] = properties.get(key, "") + value
+            return
+        if stack == ["project", "modules", "module"]:
+            modules[-1] += value
+            return
+        if stack == ["project", "parent", "relativePath"]:
+            project["parent.relativePath"] += value
             return
         if key not in fields:
             return
@@ -62,6 +72,32 @@ def maven(path, source):
         raise ValueError("Malformed Maven POM") from exc
     for field in ("groupId", "version"):
         project.setdefault(field, project.get("parent." + field, ""))
+    return dict(
+        project=project, properties=properties, managed=managed, dependencies=dependencies, modules=modules
+    )
+
+
+def interpolate(value, properties):
+    # Bound recursion and expansion, including repeated or cyclic references.
+    value = value.strip()
+    for _ in range(16):
+        if len(value) > 512:
+            return ""
+        match = re.search(r"\$\{([\w.-]+)\}", value)
+        if not match:
+            return value if re.fullmatch(r"[\w.-]+", value) else ""
+        replacement = properties.get(match[1], "").strip()
+        if not replacement or len(replacement) > 512:
+            return ""
+        value = value[: match.start()] + replacement + value[match.end() :]
+    return ""
+
+
+def maven(path, source):
+    """Resolve direct dependencies from this POM only, without Maven or a filesystem lookup."""
+    model = pom(source)
+    project, properties = model["project"], model["properties"]
+    managed, dependencies = model["managed"], model["dependencies"]
     for field in (
         "groupId",
         "artifactId",
@@ -73,19 +109,7 @@ def maven(path, source):
         properties["project." + field] = project.get(field, "")
 
     def resolve(value):
-        # Bound recursion and expansion, including repeated or cyclic references.
-        value = value.strip()
-        for _ in range(16):
-            if len(value) > 512:
-                return ""
-            match = re.search(r"\$\{([\w.-]+)\}", value)
-            if not match:
-                return value if re.fullmatch(r"[\w.-]+", value) else ""
-            replacement = properties.get(match[1], "").strip()
-            if not replacement or len(replacement) > 512:
-                return ""
-            value = value[: match.start()] + replacement + value[match.end() :]
-        return ""
+        return interpolate(value, properties)
 
     def coordinate(row):
         group, artifact = (resolve(row.get(k, "")) for k in ("groupId", "artifactId"))

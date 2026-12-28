@@ -1,5 +1,12 @@
 # Project updates
 
+## v1.1.34 · Explain Java calls and relationship evidence · 28 December 2026
+
+- [Plan Java dependencies](architecture/COMPILER.md#plan-java-dependencies) offline from a local Maven reactor or Gradle build and an optional trusted artifact inventory. Direct source links respect module direction and top-level boundaries. Existing manifests still work.
+- Library calls retain qualifying and declaring types. The [bytecode replay](architecture/ACCURACY.md#inherited-calls-in-v1134) matched all 68 previously sampled calls and kept all 30 JDK controls clear. [Java dispatch validation](architecture/ACCURACY.md#java-dispatch-validation) records the initial and corrected results against OPAL JCG. A separate tool prepares and reconciles independent reviews of 98 library study sites.
+- [Evidence scores](architecture/CONTEXT.md#relationship-confidence) explain links and paths in the dashboard, CLI and MCP. Git indexes with source retention can surface repeated issue keys across repositories in `file_history`.
+- Run a full refresh, requery saved Java library targets, regenerate any build plans for the chosen revision and restart readers. Rebuild both sides of comparisons with matching settings and republish shared indexes. No change to the index format, Helm chart version, permissions or required dependencies.
+
 ## v1.1.33 · Trace Java calls into pinned libraries · 28 December 2026
 
 - [Java library analysis](architecture/COMPILER.md#java-library-calls) links calls to the declaring type, JVM method signature and archive digest. Choose a trusted classpath per source set. Library calls stay out of hub exports.

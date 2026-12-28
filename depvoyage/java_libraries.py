@@ -50,7 +50,38 @@ def classes(data, target, remaining):
     return seen, size
 
 
-def prepare(manifest, root, directory):
+def source_plan(config):
+    """Group invalidations by connected component, keep compiler visibility directional."""
+    if not isinstance(config, dict) or len(config) > 256:
+        raise ValueError("Invalid Java module plan")
+    groups = {}
+    for owner, dependencies in config.items():
+        if not isinstance(dependencies, list) or not 1 <= len(dependencies) <= 64:
+            raise ValueError("Expected direct Java source dependencies")
+        roots = [owner, *dependencies]
+        if any(
+            not isinstance(r, str)
+            or not re.fullmatch(r"(?:[\w.-]+/)*src/main/java", r)
+            or set(r.split("/")) & {".", ".."}
+            or r.split("/")[0] != owner.split("/")[0]
+            for r in roots
+        ):
+            raise ValueError("Invalid or out-of-scope Java source dependency")
+        if len(set(roots)) != len(roots):
+            raise ValueError("Repeated Java source dependency")
+        component = set(roots)
+        for unit in roots:
+            component.update(groups.get(unit, ()))
+        if len(component) > 256 or len(groups) > 256:
+            raise ValueError("Too many Java modules")
+        for unit in component:
+            groups[unit] = component
+    if len(groups) > 256:
+        raise ValueError("Too many Java modules")
+    return {unit: min(members) for unit, members in groups.items()}
+
+
+def prepare(manifest, root, directory, *, plans=False):
     """Return classpaths per exact source set. Resolve only JARs beside a trusted local manifest."""
     manifest = Path(manifest).absolute()
     # Canonicalize the directory (e.g. /tmp on macOS), never a JAR or lockfile symlink.
@@ -61,7 +92,15 @@ def prepare(manifest, root, directory):
     if manifest.resolve() != manifest or root in manifest.parents:
         raise ValueError("Keep the Java classpath manifest outside indexed source and avoid symlinks")
     config = json.loads(snapshot(manifest, MIB), object_pairs_hook=unique)
-    if not isinstance(config, dict) or not 1 <= len(config) <= 256:
+    fingerprint = hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
+    sources, groups = {}, {}
+    if plans and isinstance(config, dict) and config.get("format") == "java-build-1":
+        if set(config) != {"format", "libraries", "sources"}:
+            raise ValueError("Unexpected Java build plan")
+        sources = config["sources"]
+        groups = source_plan(sources)
+        config = config["libraries"]
+    if not isinstance(config, dict) or len(config) > 256 or not (groups or config):
         raise ValueError("Expected a Java classpath object keyed by source root")
     jars = {}
     names = {}
@@ -100,4 +139,26 @@ def prepare(manifest, root, directory):
                 raise ValueError("Overlapping Java library classes in a source set")
             seen.update(members)
             units[unit].append(str(target))
-    return units, hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
+    if plans:
+        return units, fingerprint, sources, groups
+    return units, fingerprint
+
+
+def compile_plan(compile_java, libraries, sources, files, *, diagnostics):
+    from depvoyage.engine import compilation_unit
+
+    by_root = {}
+    for path, data in files.items():
+        unit = compilation_unit(path, True)[1]
+        by_root.setdefault(unit, {})[path] = data
+    results = {}
+    for unit, owned in sorted(by_root.items()):
+        inputs = owned.copy()
+        for dependency in sources.get(unit, ()):
+            inputs.update(by_root.get(dependency, {}))
+        reports = {}
+        facts = compile_java(inputs, diagnostics=reports, libraries=libraries.get(unit, ()))
+        # Never install facts compiled under a consumer's classpath for a provider.
+        results.update((p, facts[p]) for p in owned if p in facts)
+        diagnostics.update((p, reports[p]) for p in owned if p in reports)
+    return results

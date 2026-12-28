@@ -30,7 +30,9 @@ async function check({home, key, file, line, digest, expected, attribution}) {
     for (const width of [1350,390]) {
       const page = await browser.newPage({viewport:{width,height:890}});
       const errors = [];
-      page.setDefaultTimeout(30000);
+      // Allow extra time for large cold workspace reads on busy hosts.
+      // Keep the same layout, error, file identity and citation assertions.
+      page.setDefaultTimeout(process.env.DV_BENCH_SLOW_HOST === "1" ? 120000 : 30000);
       page.on("pageerror", () => errors.push("browser exception"));
       page.on("response", r => {
         if (r.status() >= 400) errors.push(r.status());

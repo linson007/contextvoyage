@@ -171,6 +171,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await click('[data-pick="orders/api.py"]');
     await click('[data-node="python:orders/api.py.cancel_order"]');
     await page.getByText("Callers & incoming links").waitFor();
+    assert.match(await page.locator("dialog .confidence-note").first().innerText(), /Evidence [0-4]\/4/);
     await click('dialog [data-file="orders/tests/test_cancel.py"]');
     await page.locator(".file-review h2").getByText("orders/tests/test_cancel.py").waitFor();
     await click("dialog [data-back]");
@@ -608,6 +609,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert.equal(await page.inputValue("[name=end]"), "url:https://wms.example/release");
     await click("#path button");
     await page.waitForSelector("#pathResult details");
+    assert.match(await page.locator("#pathResult").innerText(), /Weakest evidence on this path · [0-4]\/4/);
     await page.selectOption("#path select", "backward");
     assert.equal(await page.locator("#pathResult details").count(), 0);
     await route("tools");

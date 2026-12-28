@@ -7,6 +7,7 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Public HTTP study](EVALUATION.md) | 31 expected method pairs and a historical field change | Development regression on one application |
 | [Language checks](PUBLIC_BENCHMARK.md) | Direct calls in seven public projects | Compiler and syntax coverage vary |
 | [Additional Python sites](../benchmarks/fresh_sites.json) | 9 of 10 labeled calls found and 0 of 10 named distractors linked | Selected sites in h11 and packaging. A constructor was missed |
+| [Java dispatch validation](#java-dispatch-validation) | 13 labeled call sites across two OPAL JCG suites | Externally authored examples, with separate first and tuned results |
 | [Published bytecode validation](#published-bytecode-validation) | 68 Java library calls and 30 JDK controls across three published projects | Independent bytecode labels with a separate development replay. Inherited methods can differ |
 | [Resolution replay](#resolution-replay) | Rechecked the same 126 sites after parser and link fixes, with and without Directus application prefixes | Development data with the original observations preserved |
 | [Frozen source validation](#frozen-source-validation) | 90 selected relationships, 24 negative controls and 12 nonliteral route checks | Automated labels, including a Directus path mismatch. No independent human review |
@@ -20,6 +21,55 @@ Run `python3 -m benchmarks.benchmark_abstention` for the synthetic check. The Py
 A node listed in `unknown_nodes` or queried with status `unknown_node` is absent from the visible index. Inspect `search_incomplete` for traversal limits and `output_truncated` for clipped conflict evidence. Missing links never establish safety. Check parser errors, active compilers, revision and folder grants before acting.
 
 These samples do not estimate precision on a new organization. A stronger study needs independent reviewers to label unseen repositories, expected links and expected abstentions before predictions are inspected.
+
+## Java build coverage
+
+The [offline planner](COMPILER.md#plan-java-dependencies) identified the following direct source-set links on [eight pinned projects](../benchmarks/java_build_results.json). These counts describe configuration coverage only. They do not establish correctness of each link or successful compilation. The dashboard studies use their own indexing options.
+
+| Project | Build | Consumers with local source links | Direct source links | Approved direct JARs selected |
+| --- | --- | --- | --- | --- |
+| Apache Fineract | Gradle | 21 | 91 | No inventory |
+| Mall | Maven | 6 | 8 | No inventory |
+| Shopizer | Maven | 4 | 7 | No inventory |
+| JHipster | Maven | 0 | 0 | No inventory |
+| Kill Bill | Maven | 0 | 0 | No inventory |
+| Commons CSV | Maven | 0 | 0 | 2 |
+| MyBatis Spring | Maven | 0 | 0 | 3 |
+| Quartz | Maven | 7 | 11 | 1 |
+
+Dynamic Gradle includes, external parents and unavailable managed versions leave gaps. Zero links does not establish independence. For example, Kill Bill has unresolved compile dependencies. The last three projects used only the published study's approved inventory. Its bytecode replay uses explicit classpaths that can also include transitive dependencies. Reproduce these [coverage counts](../benchmarks/benchmark_java_build.py) with the [pinned checkout instructions](../CONTRIBUTING.md).
+
+## Java dispatch validation
+
+We used all 11 fixtures in the [virtual calls](https://github.com/opalj/JCG/blob/4737aac8c2652acded1c4505961b6af52d06ceeb/jcg_testcases/src/main/resources/java/VirtualCalls.md) and [Java 8 interface methods](https://github.com/opalj/JCG/blob/4737aac8c2652acded1c4505961b6af52d06ceeb/jcg_testcases/src/main/resources/java/Java8InterfaceMethods.md) suites of [OPAL JCG](https://github.com/opalj/JCG). The benchmark authors supply required and prohibited targets. They did not review DepVoyage. We selected these suites for inheritance and dispatch. They do not measure a whole application's call graph.
+
+| Evaluation | Exact sets | Required targets present | Prohibited targets returned | Other candidates |
+| --- | --- | --- | --- | --- |
+| [First measurement](../benchmarks/dispatch_first.json) | 10/13 | 13/13 | 1/7 | 2 |
+| [Development replay](../benchmarks/dispatch_results.json) | 11/13 | 13/13 | 0/7 | 2 |
+
+The first run included an interface default alongside an inherited superclass body in J8DIM2. Applying class precedence per receiver removed that candidate. VC2 still includes a base-class method alongside the subclass method. VC4 includes both possible array elements. The analyzer does not propagate concrete allocations through parameters or track array indexes. Verify which implementation runs.
+
+The [runner](../benchmarks/benchmark_dispatch.py) checks both fixture hashes, removes imports and answer annotations while keeping line numbers and indexes each example separately without executing the application. It compares the source owner and method at each labeled line, using the visible candidate set when present and otherwise the resolved declaration. A missing required or explicitly forbidden result fails the run. Additional candidates reduce the exact score even when the authors left them unclassified.
+
+```sh
+git clone https://github.com/opalj/JCG.git /tmp/depvoyage-jcg
+git -C /tmp/depvoyage-jcg checkout --detach 4737aac8c2652acded1c4505961b6af52d06ceeb
+python3 -m benchmarks.benchmark_dispatch /tmp/depvoyage-jcg
+```
+
+### Independent review of the library sample
+
+The separate 98-site study below still needs two independent reviews. The [review utility](../benchmarks/review_bytecode.py) generates a [label-free review packet](../benchmarks/bytecode_review_packet.json) of pinned links in deterministic order. Send only this packet and the instructions below to each reviewer. Keep the reference labels, predictions and other responses out of their review. Store replies privately.
+
+```sh
+python3 -m benchmarks.review_bytecode > /tmp/java-review.json
+python3 -m benchmarks.review_bytecode --reviews /tmp/review-a.json /tmp/review-b.json
+```
+
+Each reviewer supplies a distinct pseudonym in `reviewer` and completes every `target` and `rationale`. Record the expected symbolic invocation using the binary receiver, method and erased JVM descriptor, for example `demo.Rates#read(I)I`. Use `JDK` for a platform invocation and `abstain` when uncertain. Preserve IDs and links. Reviewers assess owner and signature. Artifact hashes are verified separately.
+
+The comparison reports the count of matching responses out of jointly labeled sites, abstentions, disagreements and agreed labels conflicting with published bytecode. It exits unsuccessfully on unresolved cases. Have a third reviewer document a decision and supporting evidence for each listed ID before publishing a reviewed score. Preserve the frozen labels and original results. Different pseudonyms alone cannot establish reviewer independence.
 
 ## Published bytecode validation
 
@@ -40,9 +90,17 @@ The source-only configuration produced no external JAR edges by design. The libr
 - All 98 source citations matched. Both runs checked all three private dashboards in Chrome at 1350 and 390 pixels. The 916 indexed files had zero file errors and zero failed attributions. Unchanged refreshes reindexed zero files. No upstream build or application ran.
 - The first attempt stopped on a compiler symbol with no module before producing a score. A guard allowed the [first complete measurement](../benchmarks/bytecode_first.json). After that measurement, citing the method token fixed [a split invocation](https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionTemplate.java#L346-L347) and [a chained call](https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/MapperScannerConfigurer.java#L421-L422). Both analyzer hashes are recorded.
 
-### Five remaining disagreements
+### Five disagreements in v1.1.33
 
 The [release report](../benchmarks/bytecode_results.json) records all five in MyBatis Spring. Four bytecode references name a more specific owner than javac's declaration for `getConfiguration`, `getInputStream`, `setAttribute` and `hasTimeout`. For example, `Resource` inherits `getInputStream` from `InputStreamSource`. A fifth call to `Cursor.close` resolves to `java.io.Closeable.close`, outside the selected libraries. We kept these differences in the score. Check declared and runtime receiver types before using a library edge to assess impact.
+
+### Inherited calls in v1.1.34
+
+The [development replay](../benchmarks/bytecode_inherited.json) kept the original project revisions, libraries and 98 sites. All **68/68** library target sets matched exactly, with zero spurious library targets at 30 JDK controls. Commons CSV matched 8/8, MyBatis Spring 30/30 and Quartz 30/30. All 98 citations matched. The three dashboards passed at 1350 and 390 pixels. This is a regression result on previously examined cases. It cannot estimate unseen-project precision.
+
+The compiler now keeps the qualifying type and the declaring member separately. For example, the bytecode owner can be `Cursor` while the declaration belongs to `java.io.Closeable`. MyBatis Spring's library edge count rose to 326 with 2,857 unresolved invocations. Other project totals were unchanged. Much of each project remains outside the supplied classpath.
+
+To replay this revision with the same prerequisites below, use a checkout of `v1.1.34` and run `python3 -m benchmarks.benchmark_bytecode --fetch --dashboard --strict`. The `--frozen` analyzer check belongs to v1.1.33.
 
 ### Reproduce the release replay
 
@@ -53,7 +111,7 @@ npm ci --prefix site --ignore-scripts
 python3 -m benchmarks.benchmark_bytecode --fetch --frozen --dashboard
 ```
 
-Use `--root /path/to/pins` for clean checkouts named `csv`, `mybatis` and `quartz` with the pinned archives in a sibling `jars` folder. Run `python3 -m benchmarks.bytecode_reference --root /path/to/pins` to regenerate the sample alone. Omit `--frozen` to compare a later analyzer. Add `--strict` to fail on any remaining mismatch, missing citation, file error or attribution failure. The five known disagreements intentionally fail that check.
+Use `--root /path/to/pins` for clean checkouts named `csv`, `mybatis` and `quartz` with the pinned archives in a sibling `jars` folder. Run `python3 -m benchmarks.bytecode_reference --root /path/to/pins` to regenerate the sample alone. Omit `--frozen` to compare a later analyzer. Add `--strict` to fail on any remaining mismatch, missing citation, file error or attribution failure. The five known disagreements fail that check on v1.1.33.
 
 ## Resolution replay
 

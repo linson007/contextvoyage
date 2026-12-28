@@ -315,14 +315,108 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         };
     }
 
+    // Keep possible bodies separate from the compile-time declaration. Index
+    // concrete receivers once, including implementors that inherit their body.
+    private final Map<TypeElement,List<TypeElement>> receivers = new HashMap<>();
+    private record Dispatch(TypeElement receiver, ExecutableElement target) {}
+    private final Map<Dispatch,Set<String>> bodies = new HashMap<>();
+
+    void collectReceivers(CompilationUnitTree unit) {
+        new TreePathScanner<Void,Void>() {
+            public Void visitClass(ClassTree node, Void unused) {
+                if (trees.getElement(getCurrentPath()) instanceof TypeElement type
+                        && type.getKind().isClass() && !type.getModifiers().contains(Modifier.ABSTRACT)) {
+                    var seen = new HashSet<TypeElement>();
+                    var queue = new ArrayDeque<TypeMirror>();
+                    queue.add(type.asType());
+                    while (!queue.isEmpty()) {
+                        var next = queue.remove();
+                        if (next.getKind() != TypeKind.DECLARED ||
+                                !(types.asElement(next) instanceof TypeElement base) || !seen.add(base)) continue;
+                        if (trees.getPath(base) != null)
+                            receivers.computeIfAbsent(base, k -> new ArrayList<>()).add(type);
+                        queue.addAll(types.directSupertypes(next));
+                    }
+                }
+                return super.visitClass(node, unused);
+            }
+        }.scan(unit, null);
+    }
+
+    TypeElement receiver(MethodInvocationTree site) {
+        var select = site.getMethodSelect();
+        if (select instanceof MemberSelectTree member) {
+            var expression = new TreePath(new TreePath(getCurrentPath(), select), member.getExpression());
+            TypeMirror type = trees.getTypeMirror(expression);
+            if (type != null && (type.getKind() == TypeKind.DECLARED || type.getKind() == TypeKind.TYPEVAR)
+                    && types.asElement(types.erasure(type)) instanceof TypeElement t) return t;
+        } else if (current != null && current.getEnclosingElement() instanceof TypeElement t) return t;
+        return null;
+    }
+
+    Set<String> implementations(Dispatch call) {
+        var candidates = new TreeSet<String>();
+        var classes = receivers.getOrDefault(call.receiver, List.of());
+        if (classes.size() > 128) return Set.of("<limit>");
+        for (var type : classes) {
+            // javac can expose both a superclass implementation and an
+            // interface default here. The class implementation wins per receiver.
+            var defaults = new TreeSet<String>();
+            boolean classMethod = false;
+            for (var member : elements.getAllMembers(type)) {
+                if (member instanceof ExecutableElement fn && fn.getSimpleName().equals(call.target.getSimpleName())
+                        && !fn.getModifiers().contains(Modifier.ABSTRACT)
+                        && (fn.equals(call.target) || elements.overrides(fn, call.target, type))) {
+                    boolean isDefault = fn.getEnclosingElement().getKind().isInterface();
+                    classMethod |= !isDefault;
+                    String name = method(fn);
+                    if (name != null) (isDefault ? defaults : candidates).add(name);
+                }
+            }
+            if (!classMethod) candidates.addAll(defaults);
+            if (candidates.size() > 32) return Set.of("<limit>");
+        }
+        return candidates;
+    }
+
+    void dispatch(MethodInvocationTree site, ExecutableElement target) {
+        var mods = target.getModifiers();
+        if (mods.contains(Modifier.STATIC) || mods.contains(Modifier.PRIVATE) || mods.contains(Modifier.FINAL)
+                || !(target.getEnclosingElement() instanceof TypeElement owner)) return;
+        if (site.getMethodSelect() instanceof MemberSelectTree member) {
+            var expr = member.getExpression();
+            if (expr instanceof IdentifierTree id && id.getName().contentEquals("super")
+                    || expr instanceof MemberSelectTree s && s.getIdentifier().contentEquals("super")) return;
+        }
+        TypeElement type = receiver(site);
+        if (type == null || !types.isSubtype(types.erasure(type.asType()), types.erasure(owner.asType()))) return;
+        var classes = receivers.getOrDefault(type, List.of());
+        if (!owner.getKind().isInterface() && classes.size() == 1 && classes.get(0).equals(type)) return;
+        String from = caller();
+        if (from == null) return;
+        for (var body : bodies.computeIfAbsent(new Dispatch(type, target), this::implementations))
+            emit(site, from + "\n" + method(target), "java_dispatch", body);
+    }
+
     boolean libraryCall(MethodInvocationTree site, Element symbol) {
         if (libraries.isEmpty() || !(symbol instanceof ExecutableElement target)
                 || target.getKind() != ElementKind.METHOD || trees.getPath(target) != null
                 || !(target.getEnclosingElement() instanceof TypeElement owner)) return false;
         // Compiler-generated owners such as the array clone pseudo-class may lack a module.
         ModuleElement module = elements.getModuleOf(owner);
-        if (module == null || !module.isUnnamed()) return false;
-        String binary = elements.getBinaryName(owner).toString();
+        if (module == null) return false;
+        String declaration = elements.getBinaryName(owner).toString();
+        String binary = declaration;
+        // javac emits the qualifying receiver in the symbolic reference. The
+        // method may actually be declared in another JAR or a JDK supertype.
+        if (site.getMethodSelect() instanceof MemberSelectTree) {
+            TypeElement type = receiver(site);
+            if (type != null && trees.getPath(type) == null && elements.getModuleOf(type) != null
+                    && elements.getModuleOf(type).isUnnamed()
+                    && types.isSubtype(types.erasure(type.asType()), types.erasure(owner.asType()))
+                    && !declaration.equals("java.lang.Object"))
+                binary = elements.getBinaryName(type).toString();
+        }
         String digest = libraries.get(binary);
         if (digest == null) return false;
         CompilationUnitTree unit = getCurrentPath().getCompilationUnit();
@@ -351,8 +445,15 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         // On a multiline call chain the receiver starts on an earlier line.
         // The method select ends immediately after the invoked identifier.
         long methodEnd = offsets.getEndPosition(unit, site.getMethodSelect());
-        emitAt(unit, methodEnd > start && methodEnd <= end ? methodEnd - 1 : start, from, "java_external_calls",
-                "java-jar:" + digest + ":" + binary + "#" + target.getSimpleName() + signature);
+        long offset = methodEnd > start && methodEnd <= end ? methodEnd - 1 : start;
+        String member = "#" + target.getSimpleName() + signature;
+        String reference = "java-jar:" + digest + ":" + binary + member;
+        emitAt(unit, offset, from, "java_external_calls", reference);
+        if (!binary.equals(declaration)) {
+            String prefix = libraries.containsKey(declaration)
+                    ? "java-jar:" + libraries.get(declaration) + ":" : "java-platform:";
+            emitAt(unit, offset, from + "\n" + reference, "java_declaration", prefix + declaration + member);
+        }
         return true;
     }
 
@@ -360,6 +461,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         Element symbol = trees.getElement(getCurrentPath());
         if (symbol instanceof ExecutableElement target && method(target) != null) {
             emit(node, caller(), "java_calls", method(target));
+            dispatch(node, target);
             wrappedHttp(node, target);
             int count = Math.min(node.getArguments().size(), target.getParameters().size());
             for (int i=0; i<count; i++)
@@ -448,6 +550,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
                     });
                 }
             }
+            for (var unit : units) scanner.collectReceivers(unit);
             for (var unit : units) {
                 scanner.gaps = 0;
                 scanner.scan(unit, null);
