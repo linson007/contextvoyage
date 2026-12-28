@@ -1,6 +1,8 @@
 # Project updates
 
-## v1.1.21 · Check event consumers across revisions · 28 December 2026
+## v1.1.22 · Check event consumers across revisions · 28 December 2026
+
+This release includes the changes from v1.1.21, which stopped at the package formatting check before publication.
 
 - [Python event analysis](architecture/ACCURACY.md#python-event-coverage) follows each supported Kafka constructor topic and checks the receiver of subscription calls. Unresolved topics leave counts partial and preserve known evidence.
 - [Team review](architecture/SMALL_TEAM.md#draft-a-team-review) lists consumers included in a coordinated edit separately from external services. Private drafts check up to 200 additional cited caller files for stale evidence. Try **Payload key renamed** in the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=review) to see how a Python dictionary change can affect subscribers that still use the same topic.

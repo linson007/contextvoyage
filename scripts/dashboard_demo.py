@@ -204,7 +204,9 @@ def review_scenarios(home, directory):
             [change] = [c for c in report["changes"] if c["category"] == "changed_event_payload"]
             if change["removed_keys"] != ["order_id"] or change["added_keys"] != ["id"]:
                 raise ValueError("Unexpected Commerce payload")
-            changes.append({k: change[k] for k in ("category", "path", "line", "target", "removed_keys", "added_keys")})
+            changes.append(
+                {k: change[k] for k in ("category", "path", "line", "target", "removed_keys", "added_keys")}
+            )
         if scenario in ("unreadable", "payload"):
             sources["orders/api.py"] = publisher.read_text().splitlines()
         result[scenario] = dict(
