@@ -1,0 +1,170 @@
+{
+  "version": "1.1.33",
+  "analyzer_sha256": "ac28af2d3b8e319aaafd3ea4b8f972a0c73730729c461c084b686ac354bbba46",
+  "projects_sha256": "50fdd13a308952b889a802a47601b52912c47a811066d02b9ffd3d7f432c5eed",
+  "labels_sha256": "8bade317a17c26e085083a04a579c0aca5ae20a81413f9ad859369451a43961c",
+  "projects": {
+    "csv": {
+      "revision": "e14ef86d34211f9d1b9b6040c5f6dbafc93ba907",
+      "source_only": {
+        "files": 75,
+        "errors": 0,
+        "unresolved": 5513,
+        "attribution_failures": 0,
+        "library_edges": 0,
+        "expected": 8,
+        "exact": 0,
+        "controls": 10,
+        "false_links": 0,
+        "unexpected_targets": 0,
+        "citations": 18,
+        "checked_lines": 18
+      },
+      "with_libraries": {
+        "files": 75,
+        "errors": 0,
+        "unresolved": 5472,
+        "attribution_failures": 0,
+        "library_edges": 37,
+        "expected": 8,
+        "exact": 8,
+        "controls": 10,
+        "false_links": 0,
+        "unexpected_targets": 0,
+        "citations": 18,
+        "checked_lines": 18,
+        "gaps": []
+      },
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "mybatis": {
+      "revision": "392fbc526aca9767a5ab884554ab3f5d5faa3776",
+      "source_only": {
+        "files": 256,
+        "errors": 0,
+        "unresolved": 3184,
+        "attribution_failures": 0,
+        "library_edges": 0,
+        "expected": 30,
+        "exact": 0,
+        "controls": 10,
+        "false_links": 0,
+        "unexpected_targets": 0,
+        "citations": 40,
+        "checked_lines": 40
+      },
+      "with_libraries": {
+        "files": 256,
+        "errors": 0,
+        "unresolved": 2860,
+        "attribution_failures": 0,
+        "library_edges": 323,
+        "expected": 30,
+        "exact": 25,
+        "controls": 10,
+        "false_links": 0,
+        "unexpected_targets": 4,
+        "citations": 40,
+        "checked_lines": 40,
+        "gaps": [
+          {
+            "path": "src/main/java/org/mybatis/spring/SqlSessionFactoryBean.java",
+            "line": 601,
+            "role": "java_external_calls",
+            "missing": [
+              "java-jar:1814d02fccd8dbeadf628cbac8962b1edaab9bfa67e8585c6a3663c48bd8953d:org.apache.ibatis.builder.xml.XMLConfigBuilder#getConfiguration()Lorg/apache/ibatis/session/Configuration;"
+            ],
+            "extra": [
+              "java-jar:1814d02fccd8dbeadf628cbac8962b1edaab9bfa67e8585c6a3663c48bd8953d:org.apache.ibatis.builder.BaseBuilder#getConfiguration()Lorg/apache/ibatis/session/Configuration;"
+            ]
+          },
+          {
+            "path": "src/main/java/org/mybatis/spring/SqlSessionFactoryBean.java",
+            "line": 691,
+            "role": "java_external_calls",
+            "missing": [
+              "java-jar:1f87efb8202638aa87dc01da3a7ff7cc2a72442b2e00bb5e420d20e4ccb05204:org.springframework.core.io.Resource#getInputStream()Ljava/io/InputStream;"
+            ],
+            "extra": [
+              "java-jar:1f87efb8202638aa87dc01da3a7ff7cc2a72442b2e00bb5e420d20e4ccb05204:org.springframework.core.io.InputStreamSource#getInputStream()Ljava/io/InputStream;"
+            ]
+          },
+          {
+            "path": "src/main/java/org/mybatis/spring/batch/MyBatisCursorItemReader.java",
+            "line": 81,
+            "role": "java_external_calls",
+            "missing": [
+              "java-jar:1814d02fccd8dbeadf628cbac8962b1edaab9bfa67e8585c6a3663c48bd8953d:org.apache.ibatis.cursor.Cursor#close()V"
+            ],
+            "extra": []
+          },
+          {
+            "path": "src/main/java/org/mybatis/spring/mapper/ClassPathMapperScanner.java",
+            "line": 293,
+            "role": "java_external_calls",
+            "missing": [
+              "java-jar:35af85094a44f9f9bcb3b50a93237b609e43a8b789df2e9418f44725ff9b2dbf:org.springframework.beans.factory.support.AbstractBeanDefinition#setAttribute(Ljava/lang/String;Ljava/lang/Object;)V"
+            ],
+            "extra": [
+              "java-jar:35af85094a44f9f9bcb3b50a93237b609e43a8b789df2e9418f44725ff9b2dbf:org.springframework.beans.BeanMetadataAttributeAccessor#setAttribute(Ljava/lang/String;Ljava/lang/Object;)V"
+            ]
+          },
+          {
+            "path": "src/main/java/org/mybatis/spring/transaction/SpringManagedTransaction.java",
+            "line": 109,
+            "role": "java_external_calls",
+            "missing": [
+              "java-jar:998b225a2ba48d3354b884b314bef4bde981ca3804745a572c07b18026d4dc08:org.springframework.jdbc.datasource.ConnectionHolder#hasTimeout()Z"
+            ],
+            "extra": [
+              "java-jar:6e54e6e7b7d66359cee3366299e34fdbac3ef5f2d0ea6da158f80179ff9ac5c9:org.springframework.transaction.support.ResourceHolderSupport#hasTimeout()Z"
+            ]
+          }
+        ]
+      },
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "quartz": {
+      "revision": "3533e4063644c0436ac5e873a75b647703aea6dd",
+      "source_only": {
+        "files": 585,
+        "errors": 0,
+        "unresolved": 14379,
+        "attribution_failures": 0,
+        "library_edges": 0,
+        "expected": 30,
+        "exact": 0,
+        "controls": 10,
+        "false_links": 0,
+        "unexpected_targets": 0,
+        "citations": 40,
+        "checked_lines": 40
+      },
+      "with_libraries": {
+        "files": 585,
+        "errors": 0,
+        "unresolved": 14109,
+        "attribution_failures": 0,
+        "library_edges": 270,
+        "expected": 30,
+        "exact": 30,
+        "controls": 10,
+        "false_links": 0,
+        "unexpected_targets": 0,
+        "citations": 40,
+        "checked_lines": 40,
+        "gaps": []
+      },
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    }
+  }
+}

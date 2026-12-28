@@ -228,6 +228,7 @@ def index(
     java=False,
     java_modules=False,
     java_groups=(),
+    java_classpath=None,
     go=False,
     embeddings=False,
     code=False,
@@ -264,7 +265,9 @@ def index(
         raise ValueError("Expected a directory containing repositories")
     with db, ExitStack() as stack:
         groups = java_analysis.source_groups(java_groups)
-        java_modules = groups or java_modules
+        if java_classpath is not None and groups:
+            raise ValueError("Use separate source sets with --java-classpath, without --java-group")
+        java_modules = groups or java_modules or java_classpath is not None
         if job is None:
             db.execute("BEGIN IMMEDIATE")
         else:
@@ -289,7 +292,7 @@ def index(
             if not profile.replace("-", "").replace("_", "").isalnum():
                 raise ValueError("Expected one Spring profile name")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:grammar-retry2:js-web3:http-routes5:event-contracts3:schema-fields3"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:grammar-retry2:js-web3:http-routes5:event-contracts3:schema-fields3"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -322,7 +325,22 @@ def index(
             compilers[".java"] = java_analysis.compile_files
             if java_modules:
                 helper = stack.enter_context(TemporaryDirectory())
-                compilers[".java"] = partial(java_analysis.compile_files, helper=helper)
+                compile_java = partial(java_analysis.compile_files, helper=helper)
+                if java_classpath is not None:
+                    from depvoyage import java_libraries
+
+                    libraries, digest = java_libraries.prepare(
+                        java_classpath, root, stack.enter_context(TemporaryDirectory())
+                    )
+                    compiler_versions[".java"] += ":jars1:" + digest
+
+                    def with_libraries(files, *, diagnostics):
+                        unit = compilation_unit(next(iter(files)), True)[1] if files else ""
+                        return compile_java(files, diagnostics=diagnostics, libraries=libraries.get(unit, ()))
+
+                    compilers[".java"] = with_libraries
+                else:
+                    compilers[".java"] = compile_java
         version += "".join(":" + value for value in compiler_versions.values())
         previous = db.execute("SELECT value FROM metadata WHERE key='extractors'").fetchone()
         refresh_suffixes = set()
@@ -1095,6 +1113,9 @@ def main():
         default=[],
         help="Compile comma-separated src/<set>/java roots together (repeatable, implies --java-modules)",
     )
+    indexing.add_argument(
+        "--java-classpath", type=Path, help="Trusted JAR lock file by source set (implies --java-modules)"
+    )
     indexing.add_argument("--java", action="store_true", help="Resolve local methods with javac")
     indexing.add_argument("--semantic", action="store_true", help="Embed local capability labels")
     indexing.add_argument(
@@ -1229,6 +1250,7 @@ def main():
                 java=args.java,
                 java_modules=args.java_modules,
                 java_groups=args.java_group,
+                java_classpath=args.java_classpath,
                 go=args.go,
                 embeddings=args.semantic,
                 code=args.code,

@@ -1,0 +1,59 @@
+{
+  "csv": {
+    "repo": "apache/commons-csv",
+    "revision": "e14ef86d34211f9d1b9b6040c5f6dbafc93ba907",
+    "source": "src/main/java",
+    "artifact": "org.apache.commons:commons-csv:1.14.1",
+    "libraries": [
+      "commons-io:commons-io:2.20.0",
+      "commons-codec:commons-codec:1.19.0"
+    ],
+    "sha256": {
+      "org.apache.commons:commons-csv:1.14.1": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe",
+      "commons-io:commons-io:2.20.0": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
+      "commons-codec:commons-codec:1.19.0": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+    }
+  },
+  "mybatis": {
+    "repo": "mybatis/spring",
+    "revision": "392fbc526aca9767a5ab884554ab3f5d5faa3776",
+    "source": "src/main/java",
+    "artifact": "org.mybatis:mybatis-spring:3.0.4",
+    "libraries": [
+      "org.mybatis:mybatis:3.5.16",
+      "org.springframework:spring-context:6.1.11",
+      "org.springframework:spring-jdbc:6.1.11",
+      "org.springframework:spring-tx:6.1.11",
+      "org.springframework:spring-beans:6.1.11",
+      "org.springframework:spring-core:6.1.11",
+      "org.springframework:spring-jcl:6.1.11",
+      "org.springframework:spring-aop:6.1.11",
+      "org.springframework:spring-expression:6.1.11"
+    ],
+    "sha256": {
+      "org.mybatis:mybatis-spring:3.0.4": "e21d766c8e505a3762b0220e36f81d6be53eddbed55bb2a8c06dbff4cbdc6f6e",
+      "org.mybatis:mybatis:3.5.16": "1814d02fccd8dbeadf628cbac8962b1edaab9bfa67e8585c6a3663c48bd8953d",
+      "org.springframework:spring-context:6.1.11": "02e7fbb7f8952fe182b278f0b2fdff7ecb6bab69d77eee173bc4a70da05453a0",
+      "org.springframework:spring-jdbc:6.1.11": "998b225a2ba48d3354b884b314bef4bde981ca3804745a572c07b18026d4dc08",
+      "org.springframework:spring-tx:6.1.11": "6e54e6e7b7d66359cee3366299e34fdbac3ef5f2d0ea6da158f80179ff9ac5c9",
+      "org.springframework:spring-beans:6.1.11": "35af85094a44f9f9bcb3b50a93237b609e43a8b789df2e9418f44725ff9b2dbf",
+      "org.springframework:spring-core:6.1.11": "1f87efb8202638aa87dc01da3a7ff7cc2a72442b2e00bb5e420d20e4ccb05204",
+      "org.springframework:spring-jcl:6.1.11": "c178a27da2951ad538d7c4a23616f5adc50d863424ca636198081648b371a637",
+      "org.springframework:spring-aop:6.1.11": "816e36970a2c75dca5721cc052d5fb5202df459f923bd0c27ec4f013371a6f6d",
+      "org.springframework:spring-expression:6.1.11": "52de6db80a69df83083d8b3967d4f3acfdfb8095d0a144b00ac0db33f35a2f1c"
+    }
+  },
+  "quartz": {
+    "repo": "quartz-scheduler/quartz",
+    "revision": "3533e4063644c0436ac5e873a75b647703aea6dd",
+    "source": "quartz-core/src/main/java",
+    "artifact": "org.quartz-scheduler:quartz:2.3.2",
+    "libraries": [
+      "org.slf4j:slf4j-api:1.7.7"
+    ],
+    "sha256": {
+      "org.quartz-scheduler:quartz:2.3.2": "639c6a675bc472e1568df9d8c954ff702da6f83ed27da0ff9a7bd12ed73b8bf0",
+      "org.slf4j:slf4j-api:1.7.7": "69980c038ca1b131926561591617d9c25fabfc7b29828af91597ca8570cf35fe"
+    }
+  }
+}

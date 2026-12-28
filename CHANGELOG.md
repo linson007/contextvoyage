@@ -1,5 +1,12 @@
 # Project updates
 
+## v1.1.33 · Trace Java calls into pinned libraries · 28 December 2026
+
+- [Java library analysis](architecture/COMPILER.md#java-library-calls) links calls to the declaring type, JVM method signature and archive digest. Choose a trusted classpath per source set. Library calls stay out of hub exports.
+- [Maven extraction](architecture/COMPILER.md#maven-declarations) follows local POM properties and managed versions. Optional JAR dependencies now have a separate relation. The [Repowise comparison](architecture/PROVIDERS.md#how-repowise-builds-relationships) describes how each system uses this evidence.
+- The [published bytecode study](architecture/ACCURACY.md#published-bytecode-validation) records the first complete evaluation and a replay after correcting multiline citations. Results include the remaining disagreements.
+- Run `depvoyage refresh` in full before editing, rebuild comparison snapshots with matching inputs and republish shared indexes. Restart readers. The index format, Helm chart version, permissions and required dependencies are unchanged.
+
 ## v1.1.32 · Search teams and services in Connections · 28 December 2026
 
 - [Connections](architecture/ORGANIZATION.md#trace-dependencies) adds searchable, scrollable pickers for both targets. A completed background refresh leaves an open picker in place. Restart the dashboard after upgrading.

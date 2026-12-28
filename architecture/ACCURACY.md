@@ -7,6 +7,7 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Public HTTP study](EVALUATION.md) | 31 expected method pairs and a historical field change | Development regression on one application |
 | [Language checks](PUBLIC_BENCHMARK.md) | Direct calls in seven public projects | Compiler and syntax coverage vary |
 | [Additional Python sites](../benchmarks/fresh_sites.json) | 9 of 10 labeled calls found and 0 of 10 named distractors linked | Selected sites in h11 and packaging. A constructor was missed |
+| [Published bytecode validation](#published-bytecode-validation) | 68 Java library calls and 30 JDK controls across three published projects | Independent bytecode labels with a separate development replay. Inherited methods can differ |
 | [Resolution replay](#resolution-replay) | Rechecked the same 126 sites after parser and link fixes, with and without Directus application prefixes | Development data with the original observations preserved |
 | [Frozen source validation](#frozen-source-validation) | 90 selected relationships, 24 negative controls and 12 nonliteral route checks | Automated labels, including a Directus path mismatch. No independent human review |
 | [Enterprise dashboard study](#enterprise-dashboard-study) | Nine pinned repositories with separate scores for initial measurements, development and follow-up validation | Desktop and mobile browser checks plus selected source sites |
@@ -19,6 +20,40 @@ Run `python3 -m benchmarks.benchmark_abstention` for the synthetic check. The Py
 A node listed in `unknown_nodes` or queried with status `unknown_node` is absent from the visible index. Inspect `search_incomplete` for traversal limits and `output_truncated` for clipped conflict evidence. Missing links never establish safety. Check parser errors, active compilers, revision and folder grants before acting.
 
 These samples do not estimate precision on a new organization. A stronger study needs independent reviewers to label unseen repositories, expected links and expected abstentions before predictions are inspected.
+
+## Published bytecode validation
+
+On 28 December 2026 we tested [Java library calls](COMPILER.md#java-library-calls) on three projects absent from the earlier enterprise studies. Before implementing the resolver, we locked a sample from the published binaries. On the first complete run, **61/68 library calls** matched the expected target set exactly. After inspecting the disagreements and correcting multiline citations, a fresh download reproduced the same labels and the release replay matched **63/68**. Keep the first measurement separate from the replay. No independent human review took place.
+
+| Project and pinned source | First exact | Replay exact | False links at JDK controls | Library edges across project | Unresolved before → after |
+| --- | --- | --- | --- | --- | --- |
+| [Apache Commons CSV 1.14.1](https://github.com/apache/commons-csv/tree/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907) | 8/8 | 8/8 | 0/10 | 37 | 5,513 → 5,472 |
+| [MyBatis Spring 3.0.4](https://github.com/mybatis/spring/tree/392fbc526aca9767a5ab884554ab3f5d5faa3776) | 23/30 | 25/30 | 0/10 | 323 | 3,184 → 2,860 |
+| [Quartz 2.3.2](https://github.com/quartz-scheduler/quartz/tree/3533e4063644c0436ac5e873a75b647703aea6dd) | 30/30 | 30/30 | 0/10 | 270 | 14,379 → 14,109 |
+
+The source-only configuration produced no external JAR edges by design. The library-enabled runs stored 630 such edges. Only the selected call sites were scored. Stored edges and unresolved invocation counts have different units. Libraries can also help javac recover calls within the project. JDK methods and missing libraries still contribute to the unresolved counts.
+
+### What was checked
+
+- The [reference generator](../benchmarks/bytecode_reference.py) uses `javap` on released JARs and verifies the [pinned revisions and SHA-256 digests](../benchmarks/bytecode_projects.json). It runs separately from DepVoyage. It reads invocation instructions and line tables, keeps single-invocation lines containing the named call in the corresponding source and ranks them by a fixed seed, revision, file and line. It selects up to 30 calls to supplied libraries and ten JDK controls per project. The application's own binary is used only for reference labels.
+- The [locked sites](../benchmarks/bytecode_sites.json) require the exact artifact digest, binary owner, method name, parameter and return descriptor on each line. A missing, additional or different target fails the site. The controls ask whether an isolated JDK call acquired a spurious library target. They do not estimate precision across all code.
+- All 98 source citations matched. Both runs checked all three private dashboards in Chrome at 1350 and 390 pixels. The 916 indexed files had zero file errors and zero failed attributions. Unchanged refreshes reindexed zero files. No upstream build or application ran.
+- The first attempt stopped on a compiler symbol with no module before producing a score. A guard allowed the [first complete measurement](../benchmarks/bytecode_first.json). After that measurement, citing the method token fixed [a split invocation](https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionTemplate.java#L346-L347) and [a chained call](https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/MapperScannerConfigurer.java#L421-L422). Both analyzer hashes are recorded.
+
+### Five remaining disagreements
+
+The [release report](../benchmarks/bytecode_results.json) records all five in MyBatis Spring. Four bytecode references name a more specific owner than javac's declaration for `getConfiguration`, `getInputStream`, `setAttribute` and `hasTimeout`. For example, `Resource` inherits `getInputStream` from `InputStreamSource`. A fifth call to `Cursor.close` resolves to `java.io.Closeable.close`, outside the selected libraries. We kept these differences in the score. Check declared and runtime receiver types before using a library edge to assess impact.
+
+### Reproduce the release replay
+
+Use the full `v1.1.33` Git checkout with Python 3.13, the `languages` extra, JDK 21 with `javap`, Node and Chrome. The original environment used Temurin 21.0.7. Only the benchmark downloads projects and artifacts.
+
+```sh
+npm ci --prefix site --ignore-scripts
+python3 -m benchmarks.benchmark_bytecode --fetch --frozen --dashboard
+```
+
+Use `--root /path/to/pins` for clean checkouts named `csv`, `mybatis` and `quartz` with the pinned archives in a sibling `jars` folder. Run `python3 -m benchmarks.bytecode_reference --root /path/to/pins` to regenerate the sample alone. Omit `--frozen` to compare a later analyzer. Add `--strict` to fail on any remaining mismatch, missing citation, file error or attribution failure. The five known disagreements intentionally fail that check.
 
 ## Resolution replay
 

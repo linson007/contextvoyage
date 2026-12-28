@@ -121,7 +121,7 @@ def original(number, insertions):
     return number
 
 
-def compile_files(files, *, diagnostics=None, helper=None):
+def compile_files(files, *, diagnostics=None, helper=None, libraries=()):
     sources = {}
     for path, data in files.items():
         try:
@@ -136,7 +136,7 @@ def compile_files(files, *, diagnostics=None, helper=None):
         command = ["java", "--class-path", temp, str(SCRIPT)]
         if helper is not None:
             # Compile only the bundled analyzer once per refresh. Each batch still
-            # runs in a fresh VM with an empty application class/source path.
+            # runs in a fresh VM without access to application sources on disk.
             if not (Path(helper) / "AnalyzeJava.class").exists():
                 subprocess.run(
                     ["javac", "-proc:none", "-classpath", temp, "-d", helper, str(SCRIPT)],
@@ -145,6 +145,10 @@ def compile_files(files, *, diagnostics=None, helper=None):
                     timeout=120,
                 )
             command = ["java", "-cp", helper, "AnalyzeJava"]
+
+        # Only the bundled analyzer sees these arguments. Library files
+        # are never part of the JVM launcher's executable classpath.
+        command.extend(libraries)
 
         def run(replace=None, data=None):
             payload = b"".join(

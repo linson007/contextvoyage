@@ -561,7 +561,7 @@ The [cancellation benchmark](benchmarks/benchmark_providers.py) checks six speci
 
 Graphify supplied a cross-file TypeScript call. Repowise corroborated three selected links. The [optional compiler](#resolve-typescript-calls-across-files) resolved the same call independently, so it is enough to reach all four endpoints here. No configuration returned either negative control.
 
-These results cover the relationships our adapters import from Graphify 0.9.132 and Repowise 0.65.0. They cannot rank the products overall. [See the raw and curated runs, provider-only results and limitations](architecture/PROVIDERS.md#comparison).
+See [how Repowise builds relationships](architecture/PROVIDERS.md#how-repowise-builds-relationships) and how DepVoyage handles the same evidence. These results cover the relationships our adapters import from Graphify 0.9.132 and Repowise 0.65.0. They cannot rank the products overall. [See the raw and curated runs, provider-only results and limitations](architecture/PROVIDERS.md#comparison).
 
 ## Try the commerce demo
 
@@ -642,6 +642,8 @@ With `--typescript`, the MCP tool `index_status` reports `typescript_unresolved_
 Add `--java` with JDK 17+ on PATH for [Java method resolution](architecture/COMPILER.md#java-method-resolution). Add `--go` with Go on PATH for [Go package resolution](architecture/COMPILER.md#go-package-resolution). Both compilers work within top-level directories. Check [unresolved calls](architecture/COMPILER.md#unresolved-java-and-go-calls) before treating a missing path as evidence of no impact.
 
 For JAX-RS resources, default indexing can follow [same-package path constants](architecture/COMPILER.md#java-method-resolution). For large Java repositories, `--java-modules` runs javac separately per conventional `src/<source-set>/java` tree. Standalone index and sync commands need the flag on each run. Separate compilation reduces work after edits and can miss calls between source sets. To resolve calls between selected source sets, pass `--java-group shop/api/src/main/java,shop/core/src/main/java` to `depvoyage index` or `depvoyage-sync`. See the [Kafka run](architecture/PUBLIC_BENCHMARK.md#java-source-sets).
+
+For library calls, supply a [trusted, digest-pinned classpath](architecture/COMPILER.md#java-library-calls) with `depvoyage --db shop.sqlite index . --java-classpath /path/to/manifest.json`. The compiler can link a call to its declaring class, overloaded signature and exact archive. Managed workspaces use a private manifest beside the index. No library downloads occur during indexing.
 
 Managed workspaces save these choices. With the `languages` extra and JDK 17+ installed, run the following from a workspace root. The dashboard also uses the saved choice. Change compiler options on a full refresh.
 
@@ -866,7 +868,7 @@ Direct dependency edges cover literal requirements, PEP 621 project dependencies
 - **gRPC** links Go clients to registered Go methods and selected JavaScript `addService` handlers through the fully qualified service and method. It uses checked-in `*_grpc.pb.go` constants and a root or nested `go.mod`. Protobuf service declarations add contract evidence. [Schema review](architecture/ACCURACY.md#schema-compatibility) compares field numbers and RPC signatures. Dynamic dispatch and generated files missing from the checkout can leave gaps.
 - **Spring Feign** recognizes literal service names and optional paths on `@FeignClient` interfaces with supported verb mappings. An explicit URL takes priority. A simple property can supply the URL. Dynamic or conflicting settings can leave a client unresolved. A matching Spring service name and controller in the conventional Java layout can supply the handler. Bare verb annotations inherit the class route. Use `--springdoc` for [revision-bound generated contracts](architecture/CONTEXT.md#run-compatibility-checks-in-ci).
 - **Spring YAML** reads scalar topic and URL settings in `application.yml` and `application.yaml`. Use `--spring-profile qa` for a simple in-file selector and matching `application-qa.yml`, `.yaml` or `.properties` overrides. Environment overrides and compound selectors need verification.
-- **Maven and Avro** connect literal compile/runtime coordinates in `pom.xml` and identify named top-level records, field additions and bounded union, map and array types in `.avsc`. Parent builds, dependency management and runtime compatibility require external evidence. A package match can cross versions.
+- **Maven and Avro** connect direct compile/runtime JAR coordinates using [local POM properties and managed versions](architecture/COMPILER.md#maven-declarations) and identify named top-level records, field additions and bounded union, map and array types in `.avsc`. Parent builds, imported BOMs and runtime compatibility require external evidence. A package match can cross versions.
 - **Spring WebClient** recognizes typed fields and selected builder, `baseUrl` and `WebClient.create` calls. An overridable field default is marked conditional. Runtime configuration and proxy rewrites may change the destination. [See the supported forms and limitations](architecture/PUBLIC_BENCHMARK.md#service-resolution).
 - **HTTP wrappers** with `--java` can connect a literal hostname and route from a URI getter to a wrapper using Spring RequestEntity and exchange. Explicit Spring RequestMapping verbs, Jakarta REST or JAX-RS resource methods and selected Go kit registrations can supply the handler. These are [inferred service links](architecture/PUBLIC_BENCHMARK.md#how-a-service-link-is-inferred).
 - **Commerce workflows** include Python imports called inside methods of top-level classes and, with `--typescript`, selected named Medusa SDK step and workflow calls. Dynamic dispatch and arbitrary factories remain unresolved.
@@ -899,6 +901,8 @@ The converter keeps the latest HTTP client span per service, method and URL, dro
 ## Validation
 
 [Seven-project public benchmark](architecture/PUBLIC_BENCHMARK.md) · [Original baseline](benchmarks/public_results.json)
+
+The [published bytecode evaluation](architecture/ACCURACY.md#published-bytecode-validation) compared 68 Java library calls against released Commons CSV, MyBatis Spring and Quartz binaries. The first complete run matched 61/68 exactly. A replay after correcting multiline citations matched 63/68. No library links appeared at 30 JDK controls. Five inherited-method disagreements remain in the score.
 
 The [v1.1.30 replay](architecture/ACCURACY.md#resolution-replay) recovered five Java and Python calls and cleared eight parser errors across 8,587 files. Exact matches rose from 61/90 to 66/90 on the original labels. Using Directus application prefixes for both runs gives 84/90 and 90/90. All 12 dynamic routes were flagged as unresolved. These are development results on previously inspected repositories.
 

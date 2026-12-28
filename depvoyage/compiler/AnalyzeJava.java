@@ -5,7 +5,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import javax.lang.model.element.*;
-import javax.lang.model.type.TypeMirror;
+import javax.lang.model.type.*;
 import javax.lang.model.util.*;
 import javax.tools.*;
 
@@ -20,6 +20,8 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
     private final Map<ExecutableElement, String> methods = new IdentityHashMap<>();
     private ExecutableElement current;
     private int gaps;
+    private final Map<String,String> libraries = new HashMap<>();
+    private final Map<URI,NavigableSet<Long>> errors = new HashMap<>();
 
     AnalyzeJava(JavacTask task, Map<URI, String> names) {
         this.trees = Trees.instance(task);
@@ -81,10 +83,12 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
     }
 
     void emit(Tree site, String from, String relation, String to) {
-        if (from == null || to == null || from.equals(to)) return;
         CompilationUnitTree source = getCurrentPath().getCompilationUnit();
-        long start = trees.getSourcePositions().getStartPosition(source, site);
-        if (start < 0) return;
+        emitAt(source, trees.getSourcePositions().getStartPosition(source, site), from, relation, to);
+    }
+
+    void emitAt(CompilationUnitTree source, long start, String from, String relation, String to) {
+        if (from == null || to == null || from.equals(to) || start < 0) return;
         String path = names.get(source.getSourceFile().toUri());
         long line = source.getLineMap().getLineNumber(start);
         System.out.println(encode(path)+"\t"+encode(from)+"\t"+relation+"\t"+encode(to)+"\t"+line);
@@ -288,6 +292,70 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         if (verb != null) emit(node, caller(), "java_http", "service-http:"+verb+" "+name+path);
     }
 
+    // The erased binary signature distinguishes overloads and nested types.
+    String descriptor(TypeMirror type) {
+        TypeMirror erased = types.erasure(type);
+        return switch (erased.getKind()) {
+            case BOOLEAN -> "Z";
+            case BYTE -> "B";
+            case CHAR -> "C";
+            case SHORT -> "S";
+            case INT -> "I";
+            case LONG -> "J";
+            case FLOAT -> "F";
+            case DOUBLE -> "D";
+            case VOID -> "V";
+            case ARRAY -> {
+                String part = descriptor(((ArrayType) erased).getComponentType());
+                yield part == null ? null : "[" + part;
+            }
+            case DECLARED -> "L" + elements.getBinaryName((TypeElement) types.asElement(erased))
+                        .toString().replace('.', '/') + ";";
+            default -> null;
+        };
+    }
+
+    boolean libraryCall(MethodInvocationTree site, Element symbol) {
+        if (libraries.isEmpty() || !(symbol instanceof ExecutableElement target)
+                || target.getKind() != ElementKind.METHOD || trees.getPath(target) != null
+                || !(target.getEnclosingElement() instanceof TypeElement owner)) return false;
+        // Compiler-generated owners such as the array clone pseudo-class may lack a module.
+        ModuleElement module = elements.getModuleOf(owner);
+        if (module == null || !module.isUnnamed()) return false;
+        String binary = elements.getBinaryName(owner).toString();
+        String digest = libraries.get(binary);
+        if (digest == null) return false;
+        CompilationUnitTree unit = getCurrentPath().getCompilationUnit();
+        var offsets = trees.getSourcePositions();
+        long start = offsets.getStartPosition(unit, site), end = offsets.getEndPosition(unit, site);
+        if (start < 0 || end <= start) return false;
+        // javac may supply a recovery symbol even for an ambiguous or inaccessible method.
+        var failures = errors.get(unit.getSourceFile().toUri());
+        if (failures != null && !failures.subSet(start, true, end, false).isEmpty()) return false;
+        for (var argument : site.getArguments()) {
+            TypeMirror type = trees.getTypeMirror(new TreePath(getCurrentPath(), argument));
+            if (type == null || type.getKind() == TypeKind.ERROR) return false;
+        }
+        String result = descriptor(target.getReturnType());
+        if (result == null) return false;
+        var signature = new StringBuilder("(");
+        for (var parameter : target.getParameters()) {
+            String part = descriptor(parameter.asType());
+            if (part == null) return false;
+            signature.append(part);
+        }
+        signature.append(")").append(result);
+        String from = current != null && current.getKind() == ElementKind.CONSTRUCTOR
+                ? resolveMethod(current) : caller();
+        if (from == null) return false;
+        // On a multiline call chain the receiver starts on an earlier line.
+        // The method select ends immediately after the invoked identifier.
+        long methodEnd = offsets.getEndPosition(unit, site.getMethodSelect());
+        emitAt(unit, methodEnd > start && methodEnd <= end ? methodEnd - 1 : start, from, "java_external_calls",
+                "java-jar:" + digest + ":" + binary + "#" + target.getSimpleName() + signature);
+        return true;
+    }
+
     public Void visitMethodInvocation(MethodInvocationTree node, Void ignored) {
         Element symbol = trees.getElement(getCurrentPath());
         if (symbol instanceof ExecutableElement target && method(target) != null) {
@@ -296,7 +364,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             int count = Math.min(node.getArguments().size(), target.getParameters().size());
             for (int i=0; i<count; i++)
                 flow(node.getArguments().get(i), value(target.getParameters().get(i)));
-        } else {
+        } else if (!libraryCall(node, symbol)) {
             gap(node, symbol);
         }
         return super.visitMethodInvocation(node, ignored);
@@ -327,10 +395,17 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         }
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         try (var manager = compiler.getStandardFileManager(null, Locale.ROOT, StandardCharsets.UTF_8)) {
-            manager.setLocation(StandardLocation.CLASS_PATH, List.of());
+            var classpath = Arrays.stream(args).map(File::new).toList();
+            manager.setLocation(StandardLocation.CLASS_PATH, classpath);
             manager.setLocation(StandardLocation.SOURCE_PATH, List.of());
-            var task = (JavacTask) compiler.getTask(null, manager, diagnostic -> {},
-                List.of("-proc:none", "-implicit:none"), null, files);
+            Map<URI,NavigableSet<Long>> errors = new HashMap<>();
+            DiagnosticListener<JavaFileObject> listener = d -> {
+                if (!classpath.isEmpty() && d.getKind() == Diagnostic.Kind.ERROR && d.getSource() != null)
+                    errors.computeIfAbsent(d.getSource().toUri(), key -> new TreeSet<>()).add(d.getPosition());
+            };
+            var options = new ArrayList<>(List.of("-proc:none", "-implicit:none"));
+            if (!classpath.isEmpty()) options.addAll(List.of("-Xmaxerrs", "0"));
+            var task = (JavacTask) compiler.getTask(null, manager, listener, options, null, files);
             // Identify the current source only. Never return compiler facts from
             // a failed task. A possible retry starts in a new JVM.
             class ActiveSource implements TaskListener {
@@ -363,6 +438,16 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
                 return;
             }
             var scanner = new AnalyzeJava(task, names);
+            scanner.errors.putAll(errors);
+            for (File file : classpath) {
+                String digest = file.getName().substring(0, 64);
+                try (var jar = new java.util.zip.ZipFile(file)) {
+                    jar.stream().map(entry -> entry.getName()).forEach(name -> {
+                        String binary = name.substring(0, name.length() - 6).replace('/', '.');
+                        scanner.libraries.put(binary, digest);
+                    });
+                }
+            }
             for (var unit : units) {
                 scanner.gaps = 0;
                 scanner.scan(unit, null);

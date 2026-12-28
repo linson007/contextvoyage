@@ -32,7 +32,16 @@ PROVENANCE = {
     "ts_http_template": "inferred",
     "declares_rpc": "contract",
     "declares_avro": "contract",
-    **{key: "declared" for key in ("provided_by", "depends_on", "provides_version", "requests_version")},
+    **{
+        key: "declared"
+        for key in (
+            "provided_by",
+            "depends_on",
+            "optional_dependency",
+            "provides_version",
+            "requests_version",
+        )
+    },
     "grpc_calls": "inferred",
     "grpc_handler": "inferred",
     "grpc_go_handler": "inferred",
@@ -48,7 +57,10 @@ PROVENANCE = {
             "declares_type",
         )
     },
-    **{key: "compiler" for key in ("java_calls", "java_flows", "java_returns", "java_overrides")},
+    **{
+        key: "compiler"
+        for key in ("java_calls", "java_external_calls", "java_flows", "java_returns", "java_overrides")
+    },
     **{key: "compiler" for key in ("uses_symbol", "defined_in")},
     "internally_calls": "inferred",
     **{key: "compiler" for key in ("go_calls", "go_flows", "go_returns")},
@@ -78,6 +90,7 @@ SOURCE_DEPENDS = {
     "imports_symbol",
     "ts_calls",
     "java_calls",
+    "java_external_calls",
     "go_calls",
     "uses_symbol",
     "defined_in",

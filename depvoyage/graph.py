@@ -303,6 +303,12 @@ def unresolved_calls(db, suffix=".ts"):
         ).fetchone()
         if casts:
             report["cast_retry"] = {"files": files, "casts": casts}
+        library_edges = db.execute(
+            """SELECT count(*) FROM edges JOIN files USING(path)
+               WHERE rel='java_external_calls' AND path GLOB '*.java'"""
+        ).fetchone()[0]
+        if library_edges:
+            report["library_edges"] = library_edges
     if suffix == ".java" and total:
         # A failed attribution invalidates the whole compiler unit. Count all
         # affected files in the caller's scope, even beyond the sample limit.

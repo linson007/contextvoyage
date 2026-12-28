@@ -1,4 +1,4 @@
-"""Literal Maven coordinates and optional, revision-bound SCIP occurrences."""
+"""Local Maven coordinates and optional, revision-bound SCIP occurrences."""
 
 import argparse
 import json
@@ -12,31 +12,45 @@ from depvoyage import scip
 
 
 def maven(path, source):
-    """Only project and direct compile/runtime dependencies. Never load a parent or resolve entities."""
+    """Resolve direct dependencies from this POM only, without Maven or a filesystem lookup."""
     parser = expat.ParserCreate(namespace_separator=" ")
     stack = []
-    dependencies = []
-    project = {}
+    dependencies, managed = [], []
+    project, properties = {}, {}
+    direct = ["project", "dependencies", "dependency"]
+    management = ["project", "dependencyManagement", "dependencies", "dependency"]
+    fields = {"groupId", "artifactId", "version", "scope", "optional", "type", "classifier"}
 
     def reject(*args):
         raise ValueError("Unexpected DTD in pom")
 
     def start(tag, attrs):
         stack.append(tag.split()[-1])
-        if stack == ["project", "dependencies", "dependency"]:
+        if stack == direct:
             dependencies.append({})
+        elif stack == management:
+            managed.append({})
 
     def data(value):
-        if stack and stack[-1] in {"groupId", "artifactId", "version", "scope"}:
-            if stack[:-1] == ["project", "dependencies", "dependency"]:
-                row = dependencies[-1]
-            elif stack[:-1] in (["project"], ["project", "parent"]):
-                row = project
-            else:
-                return
-            key = ".".join(stack[1:]) if row is project else stack[-1]
-            row[key] = row.get(key, "") + value
-            row.setdefault("line", parser.CurrentLineNumber)
+        if not stack:
+            return
+        key = stack[-1]
+        if stack[:-1] == ["project", "properties"]:
+            properties[key] = properties.get(key, "") + value
+            return
+        if key not in fields:
+            return
+        if stack[:-1] == direct:
+            row = dependencies[-1]
+        elif stack[:-1] == management:
+            row = managed[-1]
+        elif stack[:-1] in (["project"], ["project", "parent"]):
+            row = project
+            key = ".".join(stack[1:])
+        else:
+            return
+        row[key] = row.get(key, "") + value
+        row.setdefault("line", parser.CurrentLineNumber)
 
     parser.StartDoctypeDeclHandler = reject
     parser.StartElementHandler = start
@@ -46,25 +60,73 @@ def maven(path, source):
         parser.Parse(source, True)
     except expat.ExpatError as exc:
         raise ValueError("Malformed Maven POM") from exc
+    for field in ("groupId", "version"):
+        project.setdefault(field, project.get("parent." + field, ""))
+    for field in (
+        "groupId",
+        "artifactId",
+        "version",
+        "parent.groupId",
+        "parent.artifactId",
+        "parent.version",
+    ):
+        properties["project." + field] = project.get(field, "")
+
+    def resolve(value):
+        # Bound recursion and expansion, including repeated or cyclic references.
+        value = value.strip()
+        for _ in range(16):
+            if len(value) > 512:
+                return ""
+            match = re.search(r"\$\{([\w.-]+)\}", value)
+            if not match:
+                return value if re.fullmatch(r"[\w.-]+", value) else ""
+            replacement = properties.get(match[1], "").strip()
+            if not replacement or len(replacement) > 512:
+                return ""
+            value = value[: match.start()] + replacement + value[match.end() :]
+        return ""
+
+    def coordinate(row):
+        group, artifact = (resolve(row.get(k, "")) for k in ("groupId", "artifactId"))
+        if group and artifact:
+            return f"maven:{group}:{artifact}"
+
+    # A management entry supplies defaults, never a dependency by itself.
+    defaults = {}
+    for entry in managed:
+        package = coordinate(entry)
+        if package and resolve(entry.get("type", "jar")) == "jar" and "classifier" not in entry:
+            defaults[package] = entry if package not in defaults else None
+
+    owner = "file:" + path
     for row in [project, *dependencies]:
-        group = row.get("groupId", row.get("parent.groupId", "")).strip()
-        artifact = row.get("artifactId", "").strip()
-        version = row.get("version", row.get("parent.version", "")).strip()
-        if row.get("scope", "compile").strip() not in ("compile", "runtime"):
+        package = coordinate(row)
+        if not package:
             continue
-        if not all(re.fullmatch(r"[\w.-]+", v) for v in (group, artifact)):
-            continue
-        package = f"maven:{group}:{artifact}"
-        owner = "file:" + path
+        version = row.get("version", "")
         if row is project:
             yield package, "provided_by", owner, row["line"]
         else:
+            if resolve(row.get("type", "jar")) != "jar" or "classifier" in row:
+                continue
+            default = defaults.get(package, {})
+            if default is None:
+                continue
+            scope = resolve(row.get("scope", default.get("scope", "compile")))
+            optional = resolve(row.get("optional", default.get("optional", "false"))).lower()
+            if scope not in ("compile", "runtime") or optional not in ("true", "false"):
+                continue
+            if optional == "true":
+                yield owner, "optional_dependency", package, row["line"]
+                continue
             yield owner, "depends_on", package, row["line"]
-        if re.fullmatch(r"[\w.-]+", version):
+            version = row.get("version", default.get("version", ""))
+        if resolved := resolve(version):
             yield (
                 owner,
                 "provides_version" if row is project else "requests_version",
-                package + "@" + version,
+                package + "@" + resolved,
                 row["line"],
             )
 

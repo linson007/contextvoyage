@@ -123,7 +123,7 @@ After a syntax error, the pinned grammars can retry a marker annotation on a fin
 
 New SQLite databases store search terms directly under their composite key. Fresh compiler builds create the term lookup index once in the same transaction. Existing indexes retain their original table layout. To measure storage savings, build a separate fresh index with the same flags and revision.
 
-[The Java helper](../depvoyage/compiler/AnalyzeJava.java) calls javac's parse and analyze phases within one top-level folder at a time. Use `--java-modules` to compile conventional `src/<set>/java` trees separately, or repeat `--java-group` to compile selected source sets together. See the [source-set example](PUBLIC_BENCHMARK.md#java-source-sets). It uses an empty project classpath and source path with annotation processing disabled. It does not execute the project's build or generate bytecode. A user with access to an indexed folder can see method names and source references within that folder.
+[The Java helper](../depvoyage/compiler/AnalyzeJava.java) calls javac's parse and analyze phases within one top-level folder at a time. Use `--java-modules` to compile conventional `src/<set>/java` trees separately, or repeat `--java-group` to compile selected source sets together. See the [source-set example](PUBLIC_BENCHMARK.md#java-source-sets). The project classpath is empty by default. The source path stays empty and annotation processing stays disabled even with explicit libraries. It does not execute the project's build or generate bytecode. A user with access to an indexed folder can see method names and source references within that folder.
 
 Managed workspaces remember the compiler settings. For example, from the parent of a checkout named `shop`, run the following with the language parsers and JDK 17+ installed.
 
@@ -142,6 +142,33 @@ Each `--java-group` implies module mode. Supply all desired groups together to r
 - The [public benchmark](PUBLIC_BENCHMARK.md#call-recovery-with-optional-analysis) records pinned call sites. Dynamic dispatch can still select another implementation at runtime.
 
 Missing third-party symbols, generated sources, incompatible language levels and unresolved dependencies can leave gaps. A successful run indicates completion of extraction, not compilation of the application. Compiler diagnostics are suppressed. Method names from syntax extraction can still be less specific than overloaded compiler identifiers. Run `.venv/bin/python -m unittest tests.test_java -v` for the overload and invalidation checks.
+
+## Java library calls
+
+Use JDK 17+ and the `languages` extra. Choose trusted dependency archives from the build of the analyzed revision. Place a JSON manifest beside the approved JARs outside the indexed tree. For a checkout containing `src/main/java` and an existing `$HOME/java-libs/rates.jar`, create the manifest after independently verifying the artifact.
+
+```sh
+python3 - <<'LOCK'
+import hashlib, json
+from pathlib import Path
+
+jar = Path.home() / "java-libs" / "rates.jar"
+lock = {"src/main/java": {jar.name: hashlib.sha256(jar.read_bytes()).hexdigest()}}
+jar.with_name("manifest.json").write_text(json.dumps(lock, indent=2))
+LOCK
+depvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/manifest.json"
+depvoyage --db /tmp/shop.sqlite index_status
+```
+
+- Keys are exact workspace-relative source roots. When indexing the parent of `shop`, use `shop/src/main/java`. Give test sources their own entry. Multiple JARs can share a root. Unlisted roots get no libraries. The option implies `--java-modules` and excludes `--java-group`. Pass it on every standalone `index` or `depvoyage-sync` invocation.
+- For a managed workspace, start with `depvoyage init --yes --client none --java-modules`. Find its ID with `depvoyage workspaces list`. Create `<id>.classpath` beside `<id>.sqlite` in the private dashboard home. Copy the manifest and JARs into this directory, then run `depvoyage refresh` from the workspace root. CLI, dashboard and MCP readers use the same graph. The browser cannot supply library paths. Move the directory away and refresh in full to revert to source-only analysis. The operator owns these files even after removing a workspace.
+- Each `java_external_calls` edge carries the caller's source line. Its target has the form `java-jar:<sha256>:lib.Cost#read(I)I`. This JVM signature means one integer parameter and an integer result. Use `expand_node` on the exact target with direction `backward` to find callers. A positive count of visible stored library edges appears in `java_unresolved_calls.library_edges`. The separate `count` measures unresolved invocations. Repeated calls on one line can collapse to one edge.
+- A lock change invalidates old Java results. Digest mismatches and duplicate class definitions within a source set abort refresh. Limits are 256 source sets, 256 filenames, 128 MiB per archive, 16 MiB per class and 512 MiB of class data. Only base classes are available. Version-specific classes in multi-release JARs, module descriptors, manifests and sources are omitted.
+- The helper reads class signatures. It does not run Maven, download transitive libraries or execute project code. Dynamic dispatch, missing dependencies, generated sources, JDK methods, constructors as targets and incompatible class versions can leave gaps. See the [published bytecode validation](ACCURACY.md#published-bytecode-validation).
+
+### Maven declarations
+
+The POM reader follows bounded property substitutions within one file, including project coordinates and the declared parent group and version. A single matching `dependencyManagement` entry can supply defaults for a direct dependency. Only unclassified compile and runtime JAR dependencies create ordinary `depends_on` links. Optional dependencies have their own `optional_dependency` relation. Managed entries alone, test dependencies, imported BOMs and profiles do not add a dependency. Missing versions can leave package edges without a version. The reader never loads parent files, settings or the environment. Check the effective build separately for inheritance, plugins and transitive dependencies.
 
 ## Go package resolution
 
@@ -167,7 +194,7 @@ The indexer checks that each compiler invocation covers one language and one top
 
 Each language follows the TypeScript evidence contract above. The total counts every visited unresolved source site once, including nested calls and repeated calls on one line. Argument and return analysis do not count sites again. Each file retains its first 25 samples in syntax traversal order. Status filters by repository and language before summing counts and taking up to 25 samples in path order. Each report sets `truncated` when its count exceeds the returned sample size. Any truncated visible report also sets the overall flag. Gaps add no edges, parse errors or `unresolved_targets`.
 
-- Java counts method invocations with no declaration in the snapshot. Local overloads use the selected signature. A call to an interface, abstract or native method links to that declaration, and `java_overrides` links each implementation to it. Impact then follows a changed implementation to callers of the interface. This lists every possible implementation, not the one chosen at run time. Missing symbols and methods outside the snapshot, including JDK methods, have `no_declaration`. Constructor calls, method references and synthetic invocations such as implicit `super()` are excluded.
+- Java counts unresolved invocations after checking local declarations and any explicitly supplied library signatures. Local overloads use the selected signature. A call to an interface, abstract or native method links to that declaration, and `java_overrides` links each implementation to it. Impact then follows a changed implementation to callers of the interface. This lists every possible implementation, not the one chosen at run time. Missing symbols and methods outside the configured inputs, including JDK methods, have `no_declaration`. Constructor calls, method references and synthetic invocations such as implicit `super()` are excluded.
 - Go counts calls in parsed non-test files, including package initializers and function literals. Only named function bodies supply caller scopes for graph edges. Direct functions and concrete methods require a local body. Interface methods and bodyless functions have `no_body`. Missing identifiers or selectors have `no_declaration`. Function variables, indexed function values and other indirect calls have `unsupported_declaration`. A bracketed call resolves only when go/types confirms instantiation. Samples can name the base identifier of an indexed expression. Built-ins and conversions recognized by go/types are excluded.
 
 Locations use normalized line endings and one-based UTF-16 columns. Supply the sample's path, line and original file digest to `get_evidence`. Editing that file invalidates the digest. Editing a different declaration can change the result while the caller digest stays the same. Compiler recovery can miss calls or misclassify incomplete code, especially conversions involving unknown types. Counts describe static resolution within the supplied snapshot and cannot establish runtime dispatch.

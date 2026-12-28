@@ -128,6 +128,7 @@ def refresh(
     java=False,
     java_modules=False,
     java_groups=(),
+    java_classpath=None,
     go=False,
     embeddings=False,
     code=False,
@@ -162,6 +163,7 @@ def refresh(
         java=java,
         java_modules=java_modules,
         java_groups=java_groups,
+        java_classpath=java_classpath,
         go=go,
         embeddings=embeddings,
         code=code,
@@ -210,6 +212,9 @@ def main():
     parser.add_argument("--go", action="store_true")
     parser.add_argument("--java-modules", action="store_true")
     parser.add_argument("--java-group", action="append", default=[], help="Comma-separated Java source roots")
+    parser.add_argument(
+        "--java-classpath", type=Path, help="Trusted JAR lock file by source set (implies --java-modules)"
+    )
     parser.add_argument("--java", action="store_true")
     parser.add_argument("--typescript", action="store_true")
     parser.add_argument("--once", action="store_true")
@@ -275,6 +280,7 @@ def main():
                     java=args.java,
                     java_modules=args.java_modules,
                     java_groups=args.java_group,
+                    java_classpath=args.java_classpath,
                     go=args.go,
                     embeddings=args.semantic,
                     code=args.code,

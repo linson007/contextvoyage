@@ -205,6 +205,11 @@ class Workspace:
         if job is not None and job.java_groups:
             selection["java_modules"] = True
             selection["java_groups"] = job.java_groups
+        # Local operator opt-in only. Browser requests cannot supply JAR paths.
+        directory = self.home / (key + ".classpath")
+        manifest = (
+            directory / "manifest.json" if selection.get("java_modules") and directory.exists() else None
+        )
         with jobs.writer(path) as db:
             if job:
                 db.set_progress_handler(job.interrupted, 10000)
@@ -217,6 +222,7 @@ class Workspace:
                 job=job,
                 java_modules=bool(selection.get("java_modules")),
                 java_groups=selection.get("java_groups", ()),
+                java_classpath=manifest,
             )
 
     def run(self, action, key="demo", value="", args=None):
