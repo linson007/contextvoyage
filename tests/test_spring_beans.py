@@ -273,6 +273,114 @@ class Boot {}
         self.assertEqual(row["spring_injection"]["bean"], "card")
         self.assertEqual(row["receiver_candidates"], {"java:" + UNIT + "Beans.java.Card.pay": "spring"})
 
+    def test_composed_switch_and_nested_configuration(self):
+        self.write(
+            UNIT + "ConditionalOnCheckout.java",
+            IMPORTS
+            + """import java.lang.annotation.*;
+@Target({ElementType.TYPE, ElementType.METHOD})
+@Retention(RetentionPolicy.RUNTIME)
+@ConditionalOnProperty(prefix=Flags.PREFIX, name=Flags.ENABLED, matchIfMissing=true)
+@interface ConditionalOnCheckout {}
+class Flags {
+    static final String PREFIX = "shop." + "checkout";
+    static final String ENABLED = "enabled";
+}
+""",
+        )
+        self.write(
+            UNIT + "Order.java",
+            IMPORTS
+            + """@Configuration @ConditionalOnCheckout @Import({Payments.Refunds.class}) class Payments {
+    @Bean Payment sale(){return new Card();}
+    @Configuration static class Refunds {
+        @Bean Payment refund(){return new Transfer();}
+    }
+    @Configuration static class Audit {
+        @Bean Payment audit(){return new Other();}
+    }
+}
+@Service class Order {
+    @Autowired @Qualifier("audit") Payment audit;
+    void log(){audit.pay();}
+    @Autowired @Qualifier("sale") Payment sale;
+    @Autowired @Qualifier("refund") Payment refund;
+    void charge(){sale.pay();}
+    void cancel(){refund.pay();}
+}""",
+        )
+        settings = self.home / "settings.json"
+        for flags, sale, refund in [
+            ({"other": True}, "conditional", "conditional"),
+            ({"shop.checkout.enabled": True}, "sale", "refund"),
+            ({"shop.checkout.enabled": False}, "missing", "conditional"),
+            ({"shop.checkout.enabled": None}, "sale", "refund"),
+        ]:
+            settings.write_text(json.dumps(flags))
+            self.refresh(spring_properties=settings)
+            self.assertEqual(self.call("log")["spring_injection"]["bean"], "audit")
+            for method, expected in (("charge", sale), ("cancel", refund)):
+                row = self.call(method)
+                bean = row["spring_injection"]
+                self.assertEqual(bean.get("bean", bean["status"]), expected)
+                if expected in ("missing", "conditional"):
+                    self.assertNotIn("receiver_candidates", row)
+
+    def test_profile_import_order_and_alternate_registration(self):
+        self.write(
+            UNIT + "Order.java",
+            IMPORTS
+            + """@Configuration class First {
+    @Bean Payment store(){return new Card();}
+}
+@Service class Order {
+    @Autowired @Qualifier("store") Payment store;
+    void run(){store.pay();}
+}
+@Configuration @Profile("shop") @Import(First.class) class Last {}
+""",
+        )
+        self.refresh(profile="shop")
+        self.assertEqual(self.call("run")["spring_injection"]["bean"], "store")
+        self.refresh(profile="admin")
+        self.assertEqual(self.call("run")["spring_injection"]["status"], "conditional")
+        self.write(
+            UNIT + "Admin.java",
+            IMPORTS + """@Configuration @Profile("admin") @Import(First.class) class Admin {}""",
+        )
+        self.refresh(profile="admin")
+        self.assertEqual(self.call("run")["spring_injection"]["bean"], "store")
+
+    def test_unsupported_composition_stays_conditional(self):
+        self.write(
+            UNIT + "Order.java",
+            IMPORTS
+            + """import java.lang.annotation.*;
+@ConditionalOnProperty(name="on") @interface ConditionalNoRetention {}
+@Retention(RetentionPolicy.RUNTIME)
+@ConditionalOnProperty(name="on") @ConditionalOnOther @interface ConditionalComplex {}
+@Retention(RetentionPolicy.RUNTIME)
+@ConditionalOnProperty(name="on") @interface ConditionalCustom {String value() default "a";}
+@Configuration class Payments {
+    @Bean @ConditionalNoRetention Payment a(){return new Card();}
+    @Bean @ConditionalComplex Payment b(){return new Card();}
+    @Bean @ConditionalCustom Payment c(){return new Card();}
+}
+@Service class Order {
+    @Autowired @Qualifier("a") Payment a;
+    @Autowired @Qualifier("b") Payment b;
+    @Autowired @Qualifier("c") Payment c;
+    void first(){a.pay();}
+    void second(){b.pay();}
+    void third(){c.pay();}
+}""",
+        )
+        settings = self.home / "settings.json"
+        settings.write_text('{"on":true}')
+        self.refresh(spring_properties=settings)
+        for method in ("first", "second", "third"):
+            self.assertEqual(self.call(method)["spring_injection"]["status"], "conditional")
+
     def test_factory_settings_and_exclusions(self):
         self.write(
             UNIT + "Order.java",

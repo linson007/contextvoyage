@@ -92,7 +92,7 @@ A properties declaration alone does not establish registration. Automatic proper
 
 ## Select runtime conditions
 
-Use the same options on each standalone `index` or `depvoyage-sync` run. Keep separate indexes for different deployments. Both options apply to the whole index. DepVoyage never starts a Spring container, executes factory methods or reads process environment variables to decide a bean.
+Use the same options on each standalone `index` or `depvoyage-sync` run. Keep separate indexes for different deployments. Both options apply to the whole index. The indexer never starts a Spring container, executes factory methods or reads process environment variables to decide a bean.
 
 | Input | What DepVoyage uses |
 | --- | --- |
@@ -121,8 +121,18 @@ CLI and MCP clients can use `index_status.spring_injections` for visible site co
 
 Check `kind` for `field`, `constructor`, `method` or `factory` injection. The selection reason is `single`, `qualifier`, `primary` or `qualifier_primary`. A suggested body has the value `spring` in `receiver_candidates`. The value describes the basis for a suggestion. It cannot establish execution.
 
+## Composed property conditions
+
+Some applications put a switch on a marker annotation, then use that marker on a configuration class. For example, Data Flow's [task marker](https://github.com/spring-cloud/spring-cloud-dataflow/blob/aded769567a338ee32c1606ab78ec848e89d3b4e/spring-cloud-dataflow-server-core/src/main/java/org/springframework/cloud/dataflow/server/config/features/ConditionalOnTasksEnabled.java) uses constants for the property prefix and name. The [task configuration](https://github.com/spring-cloud/spring-cloud-dataflow/blob/aded769567a338ee32c1606ab78ec848e89d3b4e/spring-cloud-dataflow-server-core/src/main/java/org/springframework/cloud/dataflow/server/config/features/TaskConfiguration.java) also imports the configuration that declares the delete service.
+
+For markers named `Conditional…`, the Java helper follows one source declaration with runtime retention, no members and a single `@ConditionalOnProperty`. It accepts literals and source-visible `static final` string or boolean constants that javac can evaluate. Custom alias attributes, extra conditions and unavailable marker declarations keep the choice open.
+
+A direct `@Import` with a class literal records which configuration supplies the import. If all visible imports of a provider configuration are off or unresolved, its factories remain conditional. An independent component scan could still register the configuration. A separate active import can supply it. Merely nesting one class inside another does not establish how Spring registered it. This check covers direct imports only. Review selectors, registrars and transitive import chains manually.
+
+The [container validation](ACCURACY.md#application-container-validation) includes both task states. With tasks enabled, inspect `saveTaskService` and `deleteTaskService`. With tasks disabled, the first has no matching provider and the second remains conditional. Ordinary Java calls remain visible in both indexes.
+
 ## Limits and rollout
 
-This analysis covers single-valued local Java calls. Component scans, custom composed annotations, inherited injection, parameter-name fallback, collections, lazy providers, XML bean definitions, proxies, generated constructors, complex profile expressions and arbitrary conditions can change the runtime answer. Missing dependencies, compiler failures and truncation can also hide evidence. Review the [three-project validation](ACCURACY.md#spring-injection-validation) before extrapolating.
+This analysis covers single-valued local Java calls. Component scans, other composed annotations, inherited injection, parameter-name fallback, collections, lazy providers, XML bean definitions, proxies, generated constructors, complex profile expressions and arbitrary conditions can change the runtime answer. Missing dependencies, compiler failures and truncation can also hide evidence. Review the [three-project validation](ACCURACY.md#spring-injection-validation) before extrapolating.
 
 Upgrade and run a full refresh with Java analysis enabled. Rebuild both sides of comparisons with matching settings, republish private replicas and restart readers. The existing index format and permission model still apply. Nested folder grants omit Spring decisions and receiver suggestions because another file may supply the selection evidence. Source-free hub exports omit these bindings. Review [security guidance](../SECURITY.md) before sharing a private index.

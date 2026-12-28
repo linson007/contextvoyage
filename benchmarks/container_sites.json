@@ -1,0 +1,220 @@
+{
+  "fastapi": {
+    "repo": "fastapi/fastapi",
+    "revision": "3c09ba28f63082a0ff1ab44ad699596d7f4d3673",
+    "sources": [
+      "docs_src/dependencies/tutorial005.py"
+    ],
+    "helpers": [
+      "probe.py"
+    ],
+    "source_sha256": "fecc02e6cf8e028679c2f769748900336f134a290bf5a1077f6e883d71d1ac52"
+  },
+  "nest": {
+    "repo": "nestjs/nest",
+    "revision": "cc01faea7adbe6a549707b5d77a9016e97b8fc64",
+    "sources": [
+      "sample/01-cats-app"
+    ],
+    "helpers": [
+      "probe.mjs"
+    ],
+    "source_sha256": "a3bcc3b1cb50bd94ff08c27de9b88e38c9afef2475aa11c394a3cac2c13875a8"
+  },
+  "eShopOnWeb": {
+    "repo": "dotnet-architecture/eShopOnWeb",
+    "revision": "4da8212117e87d808d4bbc7da6286fd2147ce606",
+    "sources": [
+      "src",
+      "Directory.Packages.props",
+      "eShopOnWeb.sln"
+    ],
+    "helpers": [
+      "Probe.csproj",
+      "Program.cs"
+    ],
+    "source_sha256": "eb95f4aeb39454b3f747f333fff26c736122adc65772066f0e9a6940d4b79686"
+  },
+  "config": {
+    "repo": "spring-cloud/spring-cloud-config",
+    "revision": "1221e682a28cdc98765e48030d8a672bc934ecf6",
+    "helpers": [
+      "ServerProbe.java",
+      "pom.xml"
+    ],
+    "boot": "3.5.8",
+    "modules": [
+      "spring-cloud-config-server"
+    ],
+    "package": "org/springframework/cloud/config/server/",
+    "args": [
+      "--spring.cloud.config.server.git.uri=file:///tmp/config"
+    ],
+    "sites": {
+      "nativeEnvironmentRepository:factory": [
+        "config/EnvironmentRepositoryConfiguration.java",
+        432,
+        "build",
+        "config/EnvironmentRepositoryConfiguration.java",
+        387
+      ],
+      "defaultEnvironmentRepository:factory": [
+        "config/EnvironmentRepositoryConfiguration.java",
+        420,
+        "build",
+        "config/EnvironmentRepositoryConfiguration.java",
+        192
+      ],
+      "configServerHealthIndicator:environmentRepository": [
+        "config/ConfigServerHealthIndicator.java",
+        86,
+        "findOne",
+        "config/EnvironmentRepositoryConfiguration.java",
+        574
+      ]
+    },
+    "runs": [
+      {
+        "profile": "native",
+        "properties": {
+          "spring.cloud.config.server.health.enabled": true
+        },
+        "active": [
+          "nativeEnvironmentRepository",
+          "configServerHealthIndicator"
+        ]
+      },
+      {
+        "profile": "native",
+        "properties": {
+          "spring.cloud.config.server.health.enabled": false
+        },
+        "active": [
+          "nativeEnvironmentRepository"
+        ]
+      },
+      {
+        "profile": "git",
+        "properties": {
+          "spring.cloud.config.server.health.enabled": true
+        },
+        "active": [
+          "defaultEnvironmentRepository",
+          "configServerHealthIndicator"
+        ]
+      },
+      {
+        "profile": "git",
+        "properties": {
+          "spring.cloud.config.server.health.enabled": false
+        },
+        "active": [
+          "defaultEnvironmentRepository"
+        ]
+      }
+    ],
+    "source_sha256": "f9b841743dd5ae51d0be30fbae3059e89d7090576e4a1f09516f8de6c69d3460"
+  },
+  "dataflow": {
+    "repo": "spring-cloud/spring-cloud-dataflow",
+    "revision": "aded769567a338ee32c1606ab78ec848e89d3b4e",
+    "helpers": [
+      "ServerProbe.java"
+    ],
+    "boot": "2.7.18",
+    "modules": [
+      "spring-cloud-dataflow-server-core",
+      "spring-cloud-dataflow-server",
+      "spring-cloud-dataflow-audit",
+      "spring-cloud-dataflow-core",
+      "spring-cloud-dataflow-core-dsl"
+    ],
+    "package": "org/springframework/cloud/dataflow/server/",
+    "args": [
+      "--spring.datasource.url=jdbc:h2:mem:testdb",
+      "--spring.dataflow.embedded.database.enabled=false",
+      "--spring.cloud.dataflow.features.streams-enabled=false"
+    ],
+    "sites": {
+      "auditController:auditRecordService": [
+        "controller/AuditRecordController.java",
+        126,
+        "findById",
+        "config/DataFlowControllerAutoConfiguration.java",
+        545
+      ],
+      "taskDefinitionController:taskSaveService": [
+        "controller/TaskDefinitionController.java",
+        128,
+        "saveTaskDefinition",
+        "config/features/TaskConfiguration.java",
+        188
+      ],
+      "taskDefinitionController:taskDeleteService": [
+        "controller/TaskDefinitionController.java",
+        145,
+        "deleteTaskDefinition",
+        "config/features/TaskConfiguration.java",
+        291
+      ],
+      "taskSchedulerController:schedulerService": [
+        "controller/TaskSchedulerController.java",
+        89,
+        "listForPlatform",
+        "config/features/SchedulerConfiguration.java",
+        69
+      ]
+    },
+    "controls": [
+      "localTaskPlatform"
+    ],
+    "runs": [
+      {
+        "profile": "local",
+        "properties": {
+          "spring.cloud.dataflow.features.tasks-enabled": true,
+          "spring.cloud.dataflow.features.schedules-enabled": false
+        },
+        "active": [
+          "auditController",
+          "taskDefinitionController",
+          "localTaskPlatform"
+        ]
+      },
+      {
+        "profile": "local",
+        "properties": {
+          "spring.cloud.dataflow.features.tasks-enabled": true,
+          "spring.cloud.dataflow.features.schedules-enabled": true
+        },
+        "active": [
+          "auditController",
+          "taskDefinitionController",
+          "localTaskPlatform",
+          "taskSchedulerController"
+        ]
+      },
+      {
+        "profile": "local",
+        "properties": {
+          "spring.cloud.dataflow.features.tasks-enabled": false,
+          "spring.cloud.dataflow.features.schedules-enabled": false
+        },
+        "active": [
+          "auditController"
+        ]
+      },
+      {
+        "profile": "local",
+        "properties": {
+          "spring.cloud.dataflow.features.tasks-enabled": false,
+          "spring.cloud.dataflow.features.schedules-enabled": true
+        },
+        "active": [
+          "auditController"
+        ]
+      }
+    ],
+    "source_sha256": "de111f6094a06188b1b4a852e4e5e3f045b22483cf8626e81ba53043bee75ff7"
+  }
+}

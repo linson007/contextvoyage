@@ -952,7 +952,7 @@ The converter keeps the latest HTTP client span per service, method and URL, dro
 
 [Seven-project public benchmark](architecture/PUBLIC_BENCHMARK.md) · [Original baseline](benchmarks/public_results.json)
 
-The [runtime study](architecture/ACCURACY.md#spring-runtime-validation) observed five dependency bindings in two Spring Boot applications. The first run matched 6/9 selected calls. The replay matched 9/9 after supporting explicitly enabled properties and constructor calls. The [FastAPI, NestJS and .NET checks](architecture/ACCURACY.md#framework-source-checks) cover five source relationships. Those applications were indexed without starting them.
+The [runtime study](architecture/ACCURACY.md#spring-runtime-validation) observed five dependency bindings in two Spring Boot applications. The first run matched 6/9 selected calls. The replay matched 9/9 after supporting explicitly enabled properties and constructor calls. The [FastAPI, NestJS and .NET checks](architecture/ACCURACY.md#framework-source-checks) cover five source relationships. A separate [container experiment](architecture/ACCURACY.md#application-container-validation) verified all five links at runtime. It also checked Config Server and Data Flow under eight configurations. The updated analyzer matched 10 of 15 active Spring observations. It left five open and selected no providers for the 13 absent-consumer controls.
 
 The [Spring injection study](architecture/ACCURACY.md#spring-injection-validation) matched the providers and injection points for 17 selected Java calls across Mall, JHipster and Shopizer. Two of those calls use a factory with a runtime choice.
 

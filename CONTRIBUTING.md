@@ -155,6 +155,21 @@ python3 -m benchmarks.benchmark_injections --root "$root" --fetch --dashboard
 
 The first command downloads the pinned Git sources and Maven Central dependencies, checks their digests, compiles with processing disabled and starts both contexts. The second command indexes FastAPI, NestJS and eShopOnWeb without executing their code. Omit `--fetch` to replay clean cached inputs. The launchers write JSON to standard output. Preserve first observations, label subsequent runs separately and report any skipped browser or runtime checks.
 
+## Replay application containers
+
+Review the [observations and limits](architecture/ACCURACY.md#application-container-validation), [pinned inputs](benchmarks/container_sites.json), [launcher](benchmarks/container_runtime.py) and [Dockerfiles](benchmarks/containers/config.Dockerfile) before running. Use a full checkout on a disposable Docker host with BuildKit, JDK 21, Python 3.13 and the language extra. Install the site dependencies and Chrome for `--dashboard`. The release experiment ran on Linux arm64 containers using Docker Desktop. Allow several GB for the image cache.
+
+```sh
+root=$(mktemp -d)
+python3 -m benchmarks.benchmark_containers --root "$root" --fetch --run --dashboard > "$root/report.json"
+```
+
+`--run` is required. The build executes package tools and third-party project files and needs registry access. Do not supply credentials or use a shared production daemon. `--fetch` downloads missing pinned checkouts and the Data Flow server JAR. Omit it to reuse those inputs. A Docker build can still contact registries. Base images, upstream source snapshots and both Spring server artifacts are pinned. The package managers may resolve different transitive dependencies on a new build. See [security precautions](SECURITY.md).
+
+The probe starts each application with no host mounts, published ports or external networking, a read-only filesystem and a writable temporary directory. Docker removes the running containers after exit. Images and build layers can remain on the disposable worker. The private dashboard runs separately on the host. The runner compares the analyzer digest before and after the experiment. Output includes only selected observations and aggregate index information. Preserve the first report. Use a separate output file when testing changes.
+
+The default command checks execution, source integrity, runtime controls and any requested browser checks. Inspect each `outcome` for accuracy. Adding `--strict` also requires all active bindings to match and all inactive controls to remain unselected. It exits nonzero for the documented unresolved cases.
+
 ## Expanded CI checks
 
 The Python 3.13 integration jobs install a hash-checked lock. When a language, identity, HTTP, regex or SCIP requirement changes, run the `uv pip compile` command in the header of `requirements/ci.lock` and commit the refreshed lock with the update. CI checks the expanded suite against an 80% line coverage floor. The package job runs targeted mypy checks on manifest, artifact, deployment and Git readers, impact, relation policies, evidence, review services and CI delivery. It also checks JavaScript syntax for the dashboard, site and browser checks. Run `ruff format --check depvoyage` across the package and `python3 -m benchmarks.benchmark_release` for the review performance checks. Follow the [pinned formatting checks](.github/workflows/test.yml) and run `python3 -m unittest tests.test_review_reliability` plus the [review benchmarks](architecture/READINESS.md#measure-the-review-workflow) when changing those paths. Weekly dependency audits cover that integration lock and both npm lockfiles.

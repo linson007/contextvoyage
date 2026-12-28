@@ -332,7 +332,8 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         private final Map<String,String> recognized = Map.ofEntries(
             Map.entry("Service", STEREO), Map.entry("Repository", STEREO), Map.entry("Component", STEREO),
             Map.entry("Controller", STEREO), Map.entry("RestController", "org.springframework.web.bind.annotation."),
-            Map.entry("Configuration", CONTEXT), Map.entry("Bean", CONTEXT), Map.entry("Primary", CONTEXT),
+            Map.entry("Configuration", CONTEXT), Map.entry("Import", CONTEXT),
+            Map.entry("Bean", CONTEXT), Map.entry("Primary", CONTEXT),
             Map.entry("Profile", CONTEXT), Map.entry("Value", WIRE), Map.entry("Autowired", WIRE), Map.entry("Qualifier", WIRE),
             Map.entry("EnableConfigurationProperties", "org.springframework.boot.context.properties."),
             Map.entry("ConfigurationProperties", "org.springframework.boot.context.properties."),
@@ -376,6 +377,22 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             return name.equals(pkg + simple) ? simple : "";
         }
 
+        // Source-only constant lookup applies to property conditions, never to arbitrary bean names.
+        private final Map<AnnotationTree,TreePath> propertyPaths = new IdentityHashMap<>();
+
+        private Object literal(AnnotationTree a, ExpressionTree item) {
+            if (item instanceof LiteralTree token) return token.getValue();
+            var path = propertyPaths.get(a);
+            if (path == null || !(item instanceof MemberSelectTree || item instanceof IdentifierTree)) return null;
+            var ref = TreePath.getPath(path, item);
+            if (ref != null && trees.getElement(ref) instanceof VariableElement v && trees.getPath(v) != null
+                    && v.getModifiers().containsAll(Set.of(Modifier.STATIC, Modifier.FINAL))) {
+                Object value = v.getConstantValue();
+                if (value instanceof String || value instanceof Boolean) return value;
+            }
+            return null;
+        }
+
         // Non-literal arguments must not turn into unqualified, unconditional defaults.
         private List<String> values(AnnotationTree a, String key) {
             if (a == null) return List.of();
@@ -390,8 +407,9 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
                 if (items == null) return List.of(UNKNOWN);
                 var result = new ArrayList<String>();
                 for (var item : items) {
-                    if (!(item instanceof LiteralTree literal) || literal.getValue() == null) return List.of(UNKNOWN);
-                    result.add(literal.getValue().toString());
+                    Object value = literal(a, item);
+                    if (value == null) return List.of(UNKNOWN);
+                    result.add(value.toString());
                 }
                 return result;
             }
@@ -434,10 +452,48 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             return uncertain ? Active.UNKNOWN : Active.YES;
         }
 
+        // Unwrap only a source-declared runtime marker with exactly one property rule.
+        // Alias attributes, additional conditions and unresolved types remain unknown.
+        private AnnotationTree marker(TreePath path, AnnotationTree use) {
+            if (!use.getArguments().isEmpty()) return null;
+            var symbol = trees.getElement(new TreePath(new TreePath(path, use), use.getAnnotationType()));
+            if (!(symbol instanceof TypeElement type) || type.getKind() != ElementKind.ANNOTATION_TYPE)
+                return null;
+            var definition = trees.getPath(type);
+            if (definition == null || !(definition.getLeaf() instanceof ClassTree declaration)
+                    || !declaration.getMembers().isEmpty()) return null;
+            boolean retained = type.getAnnotationMirrors().stream()
+                    .filter(m -> m.getAnnotationType().toString().equals("java.lang.annotation.Retention"))
+                    .flatMap(m -> m.getElementValues().values().stream())
+                    .anyMatch(v -> v.getValue() instanceof VariableElement e && e.getSimpleName().contentEquals("RUNTIME"));
+            if (!retained) return null;
+            AnnotationTree property = null;
+            for (var meta : declaration.getModifiers().getAnnotations()) {
+                if (annotation(definition, meta).equals("ConditionalOnProperty") && property == null)
+                    property = meta;
+                else {
+                    var tag = trees.getElement(new TreePath(new TreePath(definition, meta), meta.getAnnotationType()));
+                    if (!(tag instanceof TypeElement target) || !Set.of("java.lang.annotation.Target",
+                            "java.lang.annotation.Retention", "java.lang.annotation.Documented")
+                            .contains(target.getQualifiedName().toString())) return null;
+                }
+            }
+            if (property != null) propertyPaths.put(property, new TreePath(definition, property));
+            return property;
+        }
+
         private Map<String,AnnotationTree> tags(TreePath path, ModifiersTree mods) {
             var result = new HashMap<String,AnnotationTree>();
             for (var a : mods.getAnnotations()) {
                 String key = annotation(path, a);
+                if (key.equals("ConditionalOnProperty")) propertyPaths.put(a, new TreePath(path, a));
+                if (key.equals("Conditional")) {
+                    var property = marker(path, a);
+                    if (property != null) {
+                        key = "ConditionalOnProperty";
+                        a = property;
+                    }
+                }
                 if (!key.isEmpty() && result.put(key, a) != null) result.put("Conditional", a);
             }
             return result;
@@ -485,17 +541,36 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         private final Map<TypeElement,Active> enabledProperties = new HashMap<>();
         private final Map<TypeElement,TreePath> propertiesTypes = new LinkedHashMap<>();
 
-        private void enable(TreePath path, AnnotationTree annotation, Active active) {
+        private final Map<TypeElement,Active> imported = new HashMap<>();
+
+        private void enable(TreePath path, AnnotationTree annotation, Active active, Map<TypeElement,Active> targets) {
             for (var arg : annotation.getArguments()) {
                 ExpressionTree value = arg instanceof AssignmentTree pair ? pair.getExpression() : arg;
                 var items = value instanceof NewArrayTree array ? array.getInitializers() : List.of(value);
                 if (items == null) continue;
                 for (var item : items) {
                     if (!(item instanceof MemberSelectTree ref) || !ref.getIdentifier().contentEquals("class")) continue;
-                    TreePath type = TreePath.getPath(path, ref.getExpression());
+                    TreePath type = TreePath.getPath(new TreePath(path, annotation), ref.getExpression());
                     if (type != null && trees.getElement(type) instanceof TypeElement target)
-                        enabledProperties.merge(target, active, (a,b) -> a == Active.YES ? a : b);
+                        targets.merge(target, active, (a,b) -> a == Active.YES ? a : b);
                 }
+            }
+        }
+
+        // Collect direct imports before registering beans so source order cannot select a provider.
+        // A configuration can still be scanned independently. An inactive import alone therefore
+        // makes its availability unknown, rather than selecting a different provider by elimination.
+        void collectImports(TreePath parent, List<? extends Tree> members) {
+            for (var member : members) {
+                if (!(member instanceof ClassTree node) || node.getKind() != Tree.Kind.CLASS) continue;
+                var path = new TreePath(parent, node);
+                var mods = node.getModifiers();
+                if (mods.getAnnotations().stream().anyMatch(a -> annotation(path, a).equals("Import"))) {
+                    var labels = tags(path, mods);
+                    if (labels.keySet().stream().anyMatch(components::contains))
+                        enable(path, labels.get("Import"), condition(labels), imported);
+                }
+                collectImports(path, node.getMembers());
             }
         }
 
@@ -520,8 +595,9 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             if (component.isEmpty()) return;
             var active = condition(labels);
             if (active == Active.NO) return;
+            if (imported.getOrDefault(type, Active.YES) != Active.YES) active = Active.UNKNOWN;
             if (labels.containsKey("EnableConfigurationProperties"))
-                enable(path, labels.get("EnableConfigurationProperties"), active);
+                enable(path, labels.get("EnableConfigurationProperties"), active, enabledProperties);
             String name = type.getSimpleName().toString();
             if (name.isEmpty()) return;
             if (name.length() < 2 || !Character.isUpperCase(name.charAt(1)))
@@ -1014,6 +1090,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
                     });
                 }
             }
+            for (var unit : units) scanner.spring.collectImports(new TreePath(unit), unit.getTypeDecls());
             for (var unit : units) scanner.collectReceivers(unit);
             scanner.spring.registerProperties();
             for (var unit : units) {

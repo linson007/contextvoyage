@@ -12,7 +12,7 @@ flowchart LR
 
 Run the [compiler example](../GUIDE.md#resolve-typescript-calls-across-files) and inspect the path. The import alias in [listener.ts](../demo/shipping/listener.ts) points to [status.ts](../demo/shipping/status.ts). A static HTTP match alone would reveal the second endpoint without connecting it to the listener.
 
-The [framework resolver](INJECTION.md) can also follow NestJS providers without enabling the TypeScript compiler. FastAPI and C# wiring uses Python AST and the optional C# grammar. For Spring Boot, see [configuration properties and constructor calls](SPRING.md#configuration-properties).
+The [framework resolver](INJECTION.md) can also follow NestJS providers without enabling the TypeScript compiler. FastAPI and C# wiring uses Python AST and the optional C# grammar. For Spring Boot, see [configuration properties and constructor calls](SPRING.md#configuration-properties) and [composed property conditions](SPRING.md#composed-property-conditions).
 
 ## Compiler or provider?
 

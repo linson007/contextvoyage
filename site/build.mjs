@@ -323,6 +323,8 @@ for (const [anchor, terms] of [
   ["injection.html#nestjs-providers", "NestJS @Inject @Module useClass constructor"],
   ["injection.html#net-service-registration", ".NET C# AddScoped AddTransient AddSingleton IServiceCollection"],
   ["accuracy.html#spring-runtime-validation", "Spring Boot application context runtime validation"],
+  ["accuracy.html#application-container-validation", "Docker NestJS FastAPI eShopOnWeb Data Flow Config Server runtime dependency checks"],
+  ["spring.html#composed-property-conditions", "Spring @Import ConditionalOnProperty feature switches marker annotations"],
   ["spring.html#configuration-properties", "@EnableConfigurationProperties @ConfigurationProperties"],
   ["spring.html#how-resolution-works", "Spring bean resolution @Autowired @Qualifier @Primary @Bean"],
   ["spring.html#select-runtime-conditions", "@Profile @ConditionalOnProperty --spring-profile --spring-properties"],

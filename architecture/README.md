@@ -22,7 +22,7 @@ Already using Graphify or Repowise and still piecing together changes or failure
 | Understand what gets indexed and when | [System design](SYSTEM.md) |
 | Trace an injected service across FastAPI, NestJS or .NET | [Framework dependency resolution](INJECTION.md) · [Source checks](ACCURACY.md#framework-source-checks) |
 | Check a prediction against a running Spring context | [Runtime validation](ACCURACY.md#spring-runtime-validation) |
-| Identify the Spring bean behind a Java call | [Spring dependency injection](SPRING.md) · [Three-project validation](ACCURACY.md#spring-injection-validation) |
+| Identify the Spring bean behind a Java call | [Spring dependency injection](SPRING.md) · [Three-project validation](ACCURACY.md#spring-injection-validation) · [Running containers](ACCURACY.md#application-container-validation) |
 | Follow a compiler-resolved call | [Compiler analysis](COMPILER.md) |
 | Explore nested code decisions | [Directional slices](SLICES.md) |
 | Start with business language | [Local semantic discovery](DISCOVERY.md) |

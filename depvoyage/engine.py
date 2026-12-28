@@ -328,7 +328,7 @@ def index(
         if java or java_modules:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_java"):
                 raise ValueError("Install requirements/languages.txt for --java")
-            compiler_versions[".java"] = "java-modules8" if java_modules else "java9"
+            compiler_versions[".java"] = "java-modules9" if java_modules else "java10"
             spring = java_analysis.spring_inputs(root, profile, spring_properties)
             if spring:
                 compiler_versions[".java"] += ":spring:" + hashlib.sha256(spring).hexdigest()

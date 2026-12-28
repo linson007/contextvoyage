@@ -25,7 +25,7 @@ In the private dashboard, check **Overview** for injection counts. Under **Depen
 
 For the first three frameworks, `index_status.framework_injections` counts visible links grouped by `fastapi`, `nestjs` and `dotnet`. Each `injects` link points from the consumer to the provider. Inspect the parameter or decorator at the evidence line. Read `injection.framework`, `injection.kind`, `injection.provider` and the optional `injection.registration`. Each cited site includes a path, line and file digest. A score of 2/4 indicates an inference from source. Unsupported or ambiguous inputs can leave a gap. The counts have no denominator and do not measure resolution accuracy.
 
-Spring keeps its existing method endpoint and possible dispatch targets. Its status counts live under `spring_injections`. The [runtime experiment](ACCURACY.md#spring-runtime-validation) checks the choices against two running Spring Boot contexts. Ordinary indexing never starts application code.
+Spring keeps its existing method endpoint and possible dispatch targets. Its status counts live under `spring_injections`. The [application container study](ACCURACY.md#application-container-validation) checks all five selected FastAPI, NestJS and .NET links at runtime and compares active and absent Spring consumers across eight server configurations. The earlier [Spring guide experiment](ACCURACY.md#spring-runtime-validation) covers two smaller applications. Ordinary indexing never starts application code.
 
 ## Try all three source resolvers
 

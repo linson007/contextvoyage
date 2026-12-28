@@ -73,21 +73,28 @@ async function check({home, key, file, line, digest, expected, attribution}) {
         const detail=page.locator("#pathResult details").filter({has:page.locator(".spring-note")}).first();
         await detail.locator(":scope > summary").click();
         const note=detail.locator(".spring-note");
-        assert.equal(await note.locator("strong").innerText(),s.framework || s.bean);
-        if (s.framework) {
-          assert.ok((await note.innerText()).includes(s.kind));
-          if (s.registration) {
-            const origin = note.locator("[data-file]").last();
-            assert.equal(await origin.getAttribute("data-file"),s.registration.path);
-            assert.equal(await origin.getAttribute("data-digest"),s.registration.digest);
-            assert.equal(Number(await origin.getAttribute("data-line")),s.registration.line);
-          }
+        if (s.conditional) {
+          assert.ok((await note.innerText()).includes("A condition needs runtime configuration."));
+          assert.equal(await note.locator("strong").count(),0);
+          assert.equal(await note.locator("[data-file]").count(),1);
         } else {
-          assert.equal((await note.innerText()).includes("at runtime"),s.dynamic);
+          assert.equal(await note.locator("strong").innerText(),s.framework || s.bean);
+          if (s.framework) {
+            assert.ok((await note.innerText()).includes(s.kind));
+            if (s.registration) {
+              const origin = note.locator("[data-file]").last();
+              assert.equal(await origin.getAttribute("data-file"),s.registration.path);
+              assert.equal(await origin.getAttribute("data-digest"),s.registration.digest);
+              assert.equal(Number(await origin.getAttribute("data-line")),s.registration.line);
+            }
+          } else {
+            assert.equal((await note.innerText()).includes("at runtime"),s.dynamic);
+          }
         }
         await fits();
-        step(width+" provider");
-        const link=note.locator('[data-file="'+s.path+'"]').first();
+        step(width + (s.conditional ? " conditional injection" : " provider"));
+        // Spring can inject and register the provider at different lines in the same file.
+        const link=note.locator('[data-file="'+s.path+'"][data-line="'+s.line+'"]').first();
         assert.equal(await link.getAttribute("data-digest"),s.digest);
         assert.equal(Number(await link.getAttribute("data-line")),s.line);
         await link.click();

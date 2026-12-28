@@ -64,7 +64,7 @@ Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this
 
 - [Full guide](GUIDE.md) · [Choose what to index](GUIDE.md#choose-what-to-index) · [Upgrade DepVoyage](GUIDE.md#upgrade-depvoyage)
 - [Team workflows](architecture/SMALL_TEAM.md) · [Enterprise deployments](architecture/ENTERPRISE.md) · [Shared gateway](GATEWAY.md)
-- [FastAPI, NestJS and .NET dependency injection](architecture/INJECTION.md) · [Spring runtime checks](architecture/ACCURACY.md#spring-runtime-validation)
+- [FastAPI, NestJS and .NET dependency injection](architecture/INJECTION.md) · [Five applications checked in containers](architecture/ACCURACY.md#application-container-validation) · [Spring runtime checks](architecture/ACCURACY.md#spring-runtime-validation)
 - [Spring dependency injection](architecture/SPRING.md) · [Java compiler analysis](architecture/COMPILER.md#java-method-resolution)
 - [How DepVoyage works](architecture/README.md) · [Accuracy and limits](architecture/ACCURACY.md) · [Project updates](CHANGELOG.md)
 

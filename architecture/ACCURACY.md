@@ -7,6 +7,7 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Public HTTP study](EVALUATION.md) | 31 expected method pairs and a historical field change | Development regression on one application |
 | [Language checks](PUBLIC_BENCHMARK.md) | Direct calls in seven public projects | Compiler and syntax coverage vary |
 | [Additional Python sites](../benchmarks/fresh_sites.json) | 9 of 10 labeled calls found and 0 of 10 named distractors linked | Selected sites in h11 and packaging. A constructor was missed |
+| [Application container validation](#application-container-validation) | Five framework bindings plus 15 active and 13 inactive Spring observations | Selected sites repeated under different settings. The replay follows two resolver fixes |
 | [Spring runtime validation](#spring-runtime-validation) | 6/9 calls matched initially and 9/9 on replay across two running Spring Boot contexts | Five bindings in small guide applications |
 | [Framework source checks](#framework-source-checks) | Five selected FastAPI, NestJS and .NET links with provider citations | Source and browser regressions |
 | [Spring injection validation](#spring-injection-validation) | 17 selected calls through five beans in three projects | Source declarations and citations, without runtime or independent human confirmation |
@@ -42,6 +43,41 @@ The [offline planner](COMPILER.md#plan-java-dependencies) identified the followi
 | Quartz | Maven | 7 | 11 | 1 |
 
 Dynamic Gradle includes, external parents and unavailable managed versions leave gaps. Zero links does not establish independence. For example, Kill Bill has unresolved compile dependencies. The last three projects used only the published study's approved inventory. Its bytecode replay uses explicit classpaths that can also include transitive dependencies. Reproduce these [coverage counts](../benchmarks/benchmark_java_build.py) with the [pinned checkout instructions](../CONTRIBUTING.md).
+
+## Application container validation
+
+**A deployment switch can change which source links are useful.** In Spring Cloud Data Flow, disabling tasks removed the task controller even with scheduling enabled. DepVoyage originally selected the delete service for that absent controller. It now leaves the selection open.
+
+The [runner](../benchmarks/benchmark_containers.py) starts five open-source applications in Docker. Only the experiment runs application code. Normal indexing and the private dashboard use source evidence. The [input manifest](../benchmarks/container_sites.json) fixes the revisions, source digests, Java modules, call lines, provider declarations, profiles and switches. We inspected source and tested the runtime setup before freezing these inputs and scoring the unchanged v1.1.43 analyzer. This was the first DepVoyage evaluation of these two Spring projects. The other three reuse the earlier [source examples](#framework-source-checks).
+
+| Application | How the probe identifies the actual dependency | Matching links |
+| --- | --- | ---: |
+| [FastAPI dependency sample](https://github.com/fastapi/fastapi/blob/3c09ba28f63082a0ff1ab44ad699596d7f4d3673/docs_src/dependencies/tutorial005.py) | [An HTTP test request](../benchmarks/containers/probe.py) must return the sample value and execute the route's declared callables in dependency order | 2/2 |
+| [NestJS Cats](https://github.com/nestjs/nest/tree/cc01faea7adbe6a549707b5d77a9016e97b8fc64/sample/01-cats-app) | [The application context](../benchmarks/containers/probe.mjs) must return the controller's exact service from its module. A record created on the service must appear through the controller | 1/1 |
+| [eShopOnWeb](https://github.com/dotnet-architecture/eShopOnWeb/tree/4da8212117e87d808d4bbc7da6286fd2147ce606/src/Web) | [ASP.NET TestServer](../benchmarks/containers/Program.cs) runs the app with in-memory data. The page's decorator and underlying service must match their scoped objects and change across scopes | 2/2 |
+
+The analyzer must also cite the expected provider and any registration in the source checks. The probes exercise selected paths. They do not test overrides, other modules, every request or every service lifetime.
+
+### Spring profiles and feature switches
+
+The [Spring probe](../benchmarks/containers/ServerProbe.java) starts each server's own Boot application class. It reads the effective profile, verifies the Boot version and asks Spring which dependencies are registered. For field checks it requires object identity. For repository creation it requires one repository factory dependency after excluding the enclosing configuration. The probe receives consumer identifiers and field selectors. It receives no proposed bean names.
+
+| Project | Matrix | Active matches before → after | Selections for absent consumers before → after |
+| --- | --- | ---: | ---: |
+| [Config Server 4.3.1](https://github.com/spring-cloud/spring-cloud-config/tree/1221e682a28cdc98765e48030d8a672bc934ecf6/spring-cloud-config-server) on Boot 3.5.8 | `native` and `git`, each with health enabled and disabled | 2/6 → 2/6 | 0/6 → 0/6 |
+| [Data Flow 2.11.5](https://github.com/spring-cloud/spring-cloud-dataflow/tree/aded769567a338ee32c1606ab78ec848e89d3b4e/spring-cloud-dataflow-server-core) on Boot 2.7.18 | `local`, four combinations of task and scheduling switches, streams disabled, H2 in memory | 6/9 → 8/9 | 2/7 → 0/7 |
+
+Each observation is one selected call under one configuration. The seven sites repeat across eight contexts. An active match requires the runtime bean name and the correct factory declaration path, starting line and digest. The check records concrete runtime types separately. It does not prove which method body executed. An inactive control checks only whether DepVoyage selected a provider for an absent consumer. An undecided result on an inactive control cannot establish that the analyzer detected the absence.
+
+The [first run](../benchmarks/container_first.json) matched 8/15 active observations. The [replay](../benchmarks/container_results.json) matched 10/15 after the resolver learned to read a [composed property switch and direct configuration imports](SPRING.md#composed-property-conditions). No active observation selected an incorrect provider. Five remained unresolved.
+
+- In the Git profile, class availability and missing-bean conditions kept two repository factory selections open.
+- Both active health checks used a composite repository. The health indicator has multiple constructors and the source analysis supplied no injection evidence for those calls.
+- Data Flow supplied a scheduler once. Its nested conditions and missing-bean check remain undecided.
+
+The source indexes cover 182 Config Server files and 428 Data Flow files in five modules. They omit the runtime classpaths. There were 2,242 and 6,668 unresolved Java calls respectively in each configuration. We checked the private dashboards at 1350 and 390 pixels, including file search, change impact and caller citations. The replay followed a selected provider in six Spring configurations and a conditional injection in the two Git cases. The three other applications each had a provider check. See [reproduction, build dependencies and safety](../CONTRIBUTING.md#replay-application-containers).
+
+These are development measurements on deliberately chosen examples. They do not estimate repository-wide precision or recall. No production configuration, external Git server, real task execution or deployment traffic was used.
 
 ## Spring runtime validation
 

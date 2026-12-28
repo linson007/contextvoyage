@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.45 · Check dependency choices in running applications · 29 December 2026
+
+- Compare [FastAPI, NestJS and .NET injection and eight Spring server configurations](architecture/ACCURACY.md#application-container-validation) with the static graph. The opt-in Docker study preserves the first results and five unresolved active cases.
+- Follow [composed property conditions and direct configuration imports](architecture/SPRING.md#composed-property-conditions). This removed two provider suggestions for disabled task controllers and recovered two active bindings in Data Flow.
+- Run a full Java refresh, rebuild comparison indexes using the same settings and republish private replicas. Restart readers after upgrading. The CLI, MCP schema, permissions and index format are unchanged. Docker is needed only to repeat the study.
+
 ## v1.1.44 · Inspect Enterprise coverage and queue matching repositories · 29 December 2026
 
 - Open [directory counts](architecture/ORGANIZATION.md#inspect-coverage-and-queue-selected-jobs) to inspect the matching repositories. Return from dependency maps with the directory tab and filters intact.
