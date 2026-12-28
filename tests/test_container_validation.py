@@ -100,7 +100,8 @@ class Containers(unittest.TestCase):
             report = json.loads((runtime.HERE / ("container_" + label + ".json")).read_bytes())
             self.assertEqual(report["inputs_sha256"], runtime.INPUTS)
             self.assertEqual(set(report["projects"]), set(specs))
-            counts = Counter()
+            # Python 3.9 distinguishes a missing counter from an explicit zero.
+            counts = Counter(inactive_prediction=0)
             measured = []
             for name, spec in specs.items():
                 project = report["projects"][name]

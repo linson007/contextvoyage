@@ -1,6 +1,8 @@
 # Project updates
 
-## v1.1.45 · Check dependency choices in running applications · 29 December 2026
+## v1.1.46 · Check dependency choices in running applications · 29 December 2026
+
+The report records the 1.1.45 build. Python 3.9 caught an assertion that treated a missing count and an explicit zero differently. That build did not publish. This release corrects the test and preserves the original measurements.
 
 - Compare [FastAPI, NestJS and .NET injection and eight Spring server configurations](architecture/ACCURACY.md#application-container-validation) with the static graph. The opt-in Docker study preserves the first results and five unresolved active cases.
 - Follow [composed property conditions and direct configuration imports](architecture/SPRING.md#composed-property-conditions). This removed two provider suggestions for disabled task controllers and recovered two active bindings in Data Flow.
