@@ -1,0 +1,106 @@
+{
+  "gs-multi-module": {
+    "repo": "spring-guides/gs-multi-module",
+    "revision": "d88a2b721bda3798a6a934987157498e66da06c5",
+    "boot": "3.5.11",
+    "app": "com.example.multimodule.application.DemoApplication",
+    "sites": [
+      [
+        "DemoApplication",
+        "demoApplication",
+        "myService",
+        [
+          21
+        ]
+      ],
+      [
+        "MyService",
+        "myService",
+        "serviceProperties",
+        [
+          17
+        ]
+      ]
+    ],
+    "sources": {
+      "complete/application/src/main/java/com/example/multimodule/application/DemoApplication.java": "dd10866741223936635a05872216b2a6ae1b859fcc38565b061eb3593af08f85",
+      "complete/library/src/main/java/com/example/multimodule/service/MyService.java": "753d430eb2e861149347b50eaf51ba49cd9b28eb4bc0417b8a052681711ca37e",
+      "complete/library/src/main/java/com/example/multimodule/service/ServiceProperties.java": "d42bfb04353d704272425f65b877ebb00c1046d9e9e74fe6bad8244f1bc8e13a"
+    },
+    "jars": {
+      "org.springframework:spring-aop:6.2.16": "2971f19ff56ec28a2833dbee3f5b8e9bce8a1015b18b2bef5ff070170d4b90f3",
+      "org.springframework:spring-beans:6.2.16": "6cc57daaffa4a66fc2293062d7056b6f9ec122c65721c4b02e03ec810d4708af",
+      "org.springframework:spring-context:6.2.16": "2e7feb5fd910cb4c77cf096c8dbb46701346e9a982b6aa60fb68b490966e4cb5",
+      "org.springframework:spring-core:6.2.16": "da9b13d75d42d7dd4e6a3a5a16c9bd703cc4a489eaa5effb860d67957c3752c2",
+      "org.springframework:spring-expression:6.2.16": "7e7ac47558ab9bc1077ebca196d9ec16ef44a5a0ac4eeaeb9e4342179a860028",
+      "org.springframework:spring-jcl:6.2.16": "944b76bfa74677ead2fcb70f6660d84260ae064fcbfb718c5270568b5907947c",
+      "org.springframework:spring-web:6.2.16": "ec5f1f3f288e4c91c88e9067b05dcff2b936721888a0c8026d3640738e263567",
+      "org.springframework:spring-webmvc:6.2.16": "6be126bba6c6326901465dee7b4ceb8d97f1a2a59d7e5f5338e157f7239cfa97",
+      "org.springframework.boot:spring-boot:3.5.11": "ebf6229eb151c8eaa398671cc130439248f48c309afde9dcc81b8acfaa0f5f9f",
+      "org.springframework.boot:spring-boot-autoconfigure:3.5.11": "1bfb60bb35836b72119335fc575a91dcc2984ba4f7214deebb4ee8e44eb51efa",
+      "io.micrometer:micrometer-commons:1.15.9": "3fab2a0ff208d7cb52aee923c46db6451641037ec7c74d06cb03cc3689c39771",
+      "io.micrometer:micrometer-observation:1.15.9": "9d2406587485b228abd64a90f7e8059a3fd0251f2289e931ae9c5286eaebfc1e",
+      "org.apache.tomcat.embed:tomcat-embed-core:10.1.52": "522f540d09d14c86e0d300d6c85d9604ccc951ade60678e16822410bad6658a8"
+    }
+  },
+  "gs-uploading-files": {
+    "repo": "spring-guides/gs-uploading-files",
+    "revision": "298f7aeae893d24fac738c63e2c1a794bb3619df",
+    "boot": "3.5.4",
+    "app": "com.example.uploadingfiles.UploadingFilesApplication",
+    "sites": [
+      [
+        "FileUploadController",
+        "fileUploadController",
+        "storageService",
+        [
+          38,
+          50,
+          63
+        ]
+      ],
+      [
+        "FileSystemStorageService",
+        "fileSystemStorageService",
+        "",
+        [
+          28,
+          32
+        ]
+      ],
+      [
+        "UploadingFilesApplication",
+        "init",
+        "",
+        [
+          23,
+          24
+        ]
+      ]
+    ],
+    "sources": {
+      "complete/src/main/java/com/example/uploadingfiles/FileUploadController.java": "e9b67351e97ea8ffbdfc58df833febca5dcfa5a6a5e7c1c743595e0817bdd912",
+      "complete/src/main/java/com/example/uploadingfiles/UploadingFilesApplication.java": "f4db4485adbcf49d842ae95a0f1394258e8818d4808b50ee5c12a79d04b75953",
+      "complete/src/main/java/com/example/uploadingfiles/storage/FileSystemStorageService.java": "6d59eb5eee56b6d0d34d31050dfab7c463e2c48b96969b4860ab3ec8cc071ba7",
+      "complete/src/main/java/com/example/uploadingfiles/storage/StorageException.java": "16a6edc7b946c280229a1c3d2560221137cb3b488e0c85930bbcc0192dbde341",
+      "complete/src/main/java/com/example/uploadingfiles/storage/StorageFileNotFoundException.java": "6cd41ff0b40ad85ed7bff3c9abeab960fa625850317b8d14624bdc0a0e545686",
+      "complete/src/main/java/com/example/uploadingfiles/storage/StorageProperties.java": "ed9191f8b60977436b806648d73b9933a77fc97b978e3ed0cfa468eb82e4e0da",
+      "complete/src/main/java/com/example/uploadingfiles/storage/StorageService.java": "8d568e1ab7707b410f50d9b41f886e14ee36db3d0a17c1590c0399723abbacb3"
+    },
+    "jars": {
+      "org.springframework:spring-aop:6.2.9": "d958824afee9f6cd48afa8228ea1c464c24c69f01041c70ef8940af5f6cde164",
+      "org.springframework:spring-beans:6.2.9": "693fdfbd74ed0caddce2e7a644f175557ab4b97a040a884252bc23c5506485db",
+      "org.springframework:spring-context:6.2.9": "5e73a1171084d81417a5e1ca1534c1525611f7324cb56e3bceac63564314b853",
+      "org.springframework:spring-core:6.2.9": "9fa0622baf738c9b46f484cdde35c4a97a2a65b1da4426dad0d707d0a8aa3d90",
+      "org.springframework:spring-expression:6.2.9": "1866ff07407fa213120813d00eaaee7213d03eeff2a50e7d075ada807b68583f",
+      "org.springframework:spring-jcl:6.2.9": "88c58f734519df3d7d9e07733b91d839c43d459551923d93f4b7c92658b41498",
+      "org.springframework:spring-web:6.2.9": "0121a2623f7740fd0d208342cf6f1207f2501b1915665a344a2c161bf5f2ef6b",
+      "org.springframework:spring-webmvc:6.2.9": "8a4f5b214092eb929f36e06869a436f9f16a55fab470df6a7f38c4616b1bf0cc",
+      "org.springframework.boot:spring-boot:3.5.4": "33055ea55f8f937aff1abffe17986b9a6ba3a0361cbca8fb0420c1415d713ad4",
+      "org.springframework.boot:spring-boot-autoconfigure:3.5.4": "8c04d947b8fe3a237b7e042c6f379c499138122d0dac4e855aba1128c234af72",
+      "io.micrometer:micrometer-commons:1.15.2": "c20eb029b3e74fe261795467b420f20b2062a025dacd03d761156b9ea6d4a205",
+      "io.micrometer:micrometer-observation:1.15.2": "f8e847a10e5974b2c9ffd7169e967f41418c5fdfeaf30a97937b5d82a5d27ea6",
+      "org.apache.tomcat.embed:tomcat-embed-core:10.1.43": "bbe8f14a022845785630ecb74457f55d981811be8adfeaf66da28826d75454d7"
+    }
+  }
+}

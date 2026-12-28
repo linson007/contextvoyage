@@ -2,6 +2,7 @@ include GUIDE.md setup.md engine.py gateway.py GATEWAY.md CONTRIBUTING.md SECURI
 recursive-include tests *.py
 include tests/mcp-v1.json
 recursive-include benchmarks *.py *.json *.cjs
+include benchmarks/ContextProbe.java
 recursive-include architecture *.md *.png
 include scripts/check_dist.py
 include scripts/organization_demo.py

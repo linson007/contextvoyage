@@ -1,0 +1,107 @@
+# Framework dependency resolution
+
+When you change a provider, which handlers or classes should you review? Start at a consumer and follow the source that selects its dependency. For example, the [eShopOnWeb catalog page](https://github.com/dotnet-architecture/eShopOnWeb/blob/4da8212117e87d808d4bbc7da6286fd2147ce606/src/Web/Pages/Index.cshtml.cs#L11) asks for `ICatalogViewModelService`. Two classes implement the interface. The [registration](https://github.com/dotnet-architecture/eShopOnWeb/blob/4da8212117e87d808d4bbc7da6286fd2147ce606/src/Web/Configuration/ConfigureWebServices.cs#L17) selects the caching decorator. That decorator takes the underlying catalog service in its own constructor.
+
+```mermaid
+flowchart TD
+    P["IndexModel"] -->|injects| D["CachedCatalogViewModelService"]
+    D -->|injects| S["CatalogViewModelService"]
+    R["ConfigureWebServices.cs line 17"] -.->|selects| D
+    C["ConfigureWebServices.cs line 14"] -.->|registers| S
+```
+
+Solid arrows are inferred `injects` relationships. The dotted lines show the registration evidence you can inspect on those relationships. The [source checks](ACCURACY.md#framework-source-checks) include this two-step path.
+
+## Read a result
+
+| Framework | Consumer and provider | Where to look |
+| --- | --- | --- |
+| [FastAPI](#fastapi-dependencies) | Route or dependency function to a callable | `Depends` at the parameter or decorator and the callable declaration |
+| [NestJS](#nestjs-providers) | A class declared in a module to its provider class | Constructor parameter, module registration and class declaration |
+| [.NET](#net-service-registration) | C# constructor to a concrete service class | Parameter, service registration and class declaration |
+| [Spring](SPRING.md) | Java call to a declared method with additional bean evidence | `spring_injection` on the `java_calls` site, including an explicit status and source links |
+
+In the private dashboard, check **Overview** for injection counts. Under **Dependency graph**, inspect a node or trace a path. Expand a link to follow its provider and, where present, its registration. Review file impact before editing a shared provider. Use `index_status`, `expand_node` and `find_path` for equivalent CLI and MCP queries.
+
+For the first three frameworks, `index_status.framework_injections` counts visible links grouped by `fastapi`, `nestjs` and `dotnet`. Each `injects` link points from the consumer to the provider. Inspect the parameter or decorator at the evidence line. Read `injection.framework`, `injection.kind`, `injection.provider` and the optional `injection.registration`. Each cited site includes a path, line and file digest. A score of 2/4 indicates an inference from source. Unsupported or ambiguous inputs can leave a gap. The counts have no denominator and do not measure resolution accuracy.
+
+Spring keeps its existing method endpoint and possible dispatch targets. Its status counts live under `spring_injections`. The [runtime experiment](ACCURACY.md#spring-runtime-validation) checks the choices against two running Spring Boot contexts. Ordinary indexing never starts application code.
+
+## Try all three source resolvers
+
+Install the [language parsers](../GUIDE.md#install-it-yourself) for TypeScript and C#. Python uses its built-in AST. Run these blocks in the same shell. No Node application, Python application, .NET SDK or package restore is needed.
+
+```sh
+trial=$(mktemp -d)
+mkdir -p "$trial/src/shop"
+cat > "$trial/src/shop/orders.py" <<'PY'
+from typing import Annotated
+from fastapi import FastAPI, Depends
+app = FastAPI()
+
+def session():
+    return object()
+
+def customer(db = Depends(session)):
+    return db
+
+@app.get("/orders")
+def orders(user: Annotated[object, Depends(customer)]):
+    return user
+PY
+cat > "$trial/src/shop/cart.ts" <<'TS'
+import { Controller, Inject, Injectable, Module } from '@nestjs/common';
+@Injectable() class SqlCart {}
+@Controller() class Cart {
+  constructor(@Inject('storage') private readonly store: SqlCart) {}
+}
+@Module({ controllers: [Cart], providers: [{ provide: 'storage', useClass: SqlCart }] })
+export class CartModule {}
+TS
+cat > "$trial/src/shop/Program.cs" <<'CS'
+using Microsoft.Extensions.DependencyInjection;
+var services = new ServiceCollection();
+services.AddScoped<IShipping, Express>();
+interface IShipping {}
+class Express : IShipping {}
+class Checkout {
+    public Checkout(IShipping shipping) {}
+}
+CS
+depvoyage --db "$trial/graph.sqlite" index "$trial/src"
+depvoyage --db "$trial/graph.sqlite" index_status
+```
+
+Expect two FastAPI links, one NestJS link and one .NET link. Check parse errors if a language is missing.
+
+```sh
+depvoyage --db "$trial/graph.sqlite" find_path python:shop/orders.py.orders python:shop/orders.py.session --direction forward
+depvoyage --db "$trial/graph.sqlite" expand_node typescript:shop/cart.ts.Cart --direction forward
+depvoyage --db "$trial/graph.sqlite" expand_node csharp:shop/Program.cs.Checkout --direction forward
+```
+
+The Python path passes through `customer`. The TypeScript evidence should show `useClass` and the C# evidence should show `AddScoped`. To try an ambiguous case, add a second `AddScoped<IShipping, Express>()` call immediately after the first and repeat the index command. The C# link disappears because DepVoyage requires a unique registration.
+
+## FastAPI dependencies
+
+[FastAPI dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/) are callable inputs. The resolver seeds traversal from supported decorators on locally constructed `FastAPI` and `APIRouter` objects. It follows `Depends(fn)`, `Depends(dependency=fn)`, `Annotated` metadata, simple local annotated aliases, a class inferred from `Depends()` and literal decorator dependency lists. A dependency can itself request another callable. Direct local definitions and unambiguous imports inside the permission scope can supply targets.
+
+Check manually for application overrides, router-level defaults, callable instances, re-exports, dynamically created routers and complex aliases. A declared route might never be mounted.
+
+## NestJS providers
+
+Use the [Nest module declaration](https://docs.nestjs.com/modules) to check which providers are visible. DepVoyage reads literal `@Module` controllers and providers, including `useClass` mappings. It follows a class-typed constructor parameter or an explicit `@Inject` with a class or simple string token. Local registrations take priority. A directly imported module can supply an exported token. Relative named imports, including `.js` references to `.ts` sources, can connect files.
+
+Dynamic modules, barrel exports, global visibility, symbols, property injection, `forwardRef`, `useFactory`, `useExisting` and `useValue` need manual review. Keep the registration and consumer in the same indexed scope.
+
+## .NET service registration
+
+The C# parser checks [service registrations](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-registration) in a method taking `IServiceCollection` or on a recognized top-level builder or service collection. It follows direct generic `AddScoped`, `AddTransient` and `AddSingleton` registrations using one or two named types, including self-registration. It matches visible declarations by namespace and ordinary using directives. A class with a single public constructor or primary constructor can be a consumer.
+
+This is a syntax check. It cannot establish assignability, whether a registration method runs or the final order of all registrations. Multiple candidates, keyed services, factories, open generics, runtime scanning and complex conditional setup need manual inspection. C# support here covers constructor injection, class and interface regions, source search and change traversal. General C# calls and Roslyn analysis remain outside this scope.
+
+## Refresh and permissions
+
+Choose the parent of each checkout as the workspace root. Files in a top-level directory form one resolution scope. Files at the root form a separate scope. Keep unrelated applications in separate folders. A shared source tree can contain more than one application context. The [extractors](../depvoyage/injection.py) and [C# parser](../depvoyage/dotnet.py) record file-local facts. After a change, the resolver rebuilds links using the current snapshot. Removing a provider or changing a registration can invalidate a link in an unchanged file.
+
+Upgrade the language extra and run a full `depvoyage refresh` on each managed workspace. Rebuild comparison indexes with matching settings. Republish private replicas and restart readers. The saved index format and gateway permissions are unchanged. Nested folder grants suppress inferred injection links and counts because an unseen module may affect the choice. Source-free hub bundles omit these bindings. With `--code`, private indexes can now retain C# source. Review [retention and access](../SECURITY.md) before sharing.

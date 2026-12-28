@@ -251,6 +251,14 @@ function syncBasket() {
     b.setAttribute("aria-pressed",String(selected));
   }
 }
+const frameworkNames = {fastapi:"FastAPI", nestjs:"NestJS", dotnet:".NET"};
+function injectionNote(info) {
+  if (!info) return "";
+  return `<p class="confidence-note spring-note injection-note"><strong>${esc(frameworkNames[info.framework])}</strong> · ${esc(info.kind)}
+    <br>Provider · ${citation(info.provider)}
+    ${info.registration ? "<br>Registration · " + citation(info.registration) : ""}</p>`;
+}
+
 function springNote(bean) {
   if (!bean) return "";
   const reasons = {single:"one matching type", qualifier:"@Qualifier or @Named",
@@ -260,7 +268,7 @@ function springNote(bean) {
     conditional:"A condition needs runtime configuration."};
   const detail = bean.status === "matched"
     ? `<strong>${esc(bean.bean)}</strong> · ${esc(reasons[bean.reason])}<br>
-       ${bean.origin === "factory" ? "@Bean factory" : "Component"} · ${citation(bean.provider)}
+       ${bean.origin === "factory" ? "@Bean factory" : bean.origin === "properties" ? "@ConfigurationProperties" : "Component"} · ${citation(bean.provider)}
        ${bean.implementation === "dynamic" ? "<br>The factory determines the implementation at runtime." : ""}`
     : esc(gaps[bean.status] || "Check the application context.");
   return `<p class="confidence-note spring-note">Spring ${esc(bean.kind)} injection · ${citation(bean.injection)}<br>${detail}</p>`;
@@ -273,7 +281,7 @@ function confidenceNote(e) {
   const hint = id => e.receiver_candidates?.[id]
     ? " · suggested by "+esc(basis[e.receiver_candidates[id]]) : "";
   return `<p class="confidence-note">Evidence ${esc(e.confidence.score)}/4 · ${esc(e.confidence.reason)}</p>
-    ${springNote(e.spring_injection)}
+    ${springNote(e.spring_injection)}${injectionNote(e.injection)}
     ${e.declared_by ? "<p class=confidence-note>Declared by <code>"+esc(e.declared_by)+"</code></p>" : ""}
     ${candidates.length ? "<p>Possible dispatch · "+esc(e.dispatch_confidence.score)+"/4</p><ul>"+
       candidates.map(id=>"<li>"+esc(nodeLabel(id))+hint(id)+"</li>").join("")+"</ul>" : ""}
@@ -496,6 +504,7 @@ function overview(result, service) {
     ...["typescript","java","go"].filter(k=>s[k+"_unresolved_calls"]).map(k=>[k+" compiler gaps",s[k+"_unresolved_calls"].count,"unresolved"]),
     ...(injections ? [["Spring injection sites", (injections.matched || 0)+" of "+
       Object.values(injections).reduce((a,b)=>a+b,0)+" matched"]] : []),
+    ...Object.entries(s.framework_injections || {}).map(([key,count]) => [esc(frameworkNames[key])+" injections", count]),
     ["Source search", s.source_search ? "Enabled" : "Disabled"],
   ]
     .map(
@@ -531,7 +540,7 @@ function overview(result, service) {
         esc(info.coverage) +
         "</p>" +
         "<p>"+esc(Object.entries(r.languages).map(([k,n])=>k+" · "+n).join(", ") || "No supported inputs detected. Check workspace selection.")+"</p>" +
-        (s.parse_errors || ["TypeScript","Java","Go","Kotlin","JavaScript"].some(l=>r.languages[l]) ?
+        (s.parse_errors || ["TypeScript","Java","Go","Kotlin","JavaScript","C#"].some(l=>r.languages[l]) ?
           "<details><summary>Check parser and compiler setup</summary><p>Check errors in Files. Install optional grammars with <code>uv tool install --force --python 3.13 'depvoyage[languages]'</code>, restart and refresh. For cross-file calls, build a separate index with <code>depvoyage --db analysis.sqlite index .</code> and applicable flags <code>--typescript</code>, <code>--java</code> or <code>--go</code>. Open with <code>depvoyage web --graph analysis.sqlite</code>.</p></details>" : "") +
         (s.skipped ? skippedInputs(s.skipped) : ""),jump("health","Review files"),
     ) +

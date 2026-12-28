@@ -44,6 +44,7 @@ REPOSITORY = re.compile(r"[A-Za-z0-9_][\w.-]{0,99}")
 REVISION = re.compile(r"[a-f0-9]{40}(?:[a-f0-9]{24})?")
 # Links recomputed after a merge. Exporting them would preserve a stale peer.
 DERIVED = {
+    "injects",
     "http_client",
     "http_handler",
     "spring_handler",

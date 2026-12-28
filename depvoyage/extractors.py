@@ -749,6 +749,10 @@ def python(path, source, regions=None, ports=None, flows=None):
         ports.extend(
             bindings(path, tree, versions, unreachable, loops, module=module, nested_locals=nested_locals)
         )
+    if ports is not None and module is not None and "fastapi" in source:
+        from depvoyage.injection import fastapi
+
+        fastapi(path, tree, ports, module)
     if regions is not None:
         regions.extend(python_regions(tree))
     visitor = PythonGraph(path, tree, versions, unreachable, loops, nested_locals, ports)
@@ -1114,7 +1118,14 @@ def avro_schema(path, source, ports=None):
     yield from visit(document, full, 0)
 
 
+def csharp(path, source, regions, ports):
+    from depvoyage.dotnet import parse
+
+    return parse(path, source, regions, ports if ports is not None else [])
+
+
 REGISTRY = {
+    ".cs": csharp,
     **dict.fromkeys(MANIFESTS, dependencies),
     ".avsc": avro_schema,
     "pom.xml": maven,
@@ -1220,6 +1231,8 @@ def extract(path, source, regions=None, ports=None, flows=None, *, profile=None,
         return list(fn(path, source, profile))
     if fn is deployment.read:
         return fn(path, source, ports if ports is not None else [])
+    if fn is csharp:
+        return csharp(path, source, regions, ports)
     if fn is python:
         return python(path, source, regions, ports, flows)
     if fn is go_module and ports is not None:

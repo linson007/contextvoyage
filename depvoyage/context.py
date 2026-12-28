@@ -12,7 +12,7 @@ from depvoyage import semantic
 from depvoyage.relations import OBSERVATIONS, PUBLISHERS, SUBSCRIBERS, TABLE_READS, TABLE_WRITES
 
 SIZE = 16
-SUFFIXES = (".py", ".java", ".go", ".ts", ".js", ".mjs", ".tsx", ".kt", ".proto", ".jsx", ".cjs")
+SUFFIXES = (".py", ".java", ".go", ".ts", ".js", ".mjs", ".tsx", ".kt", ".cs", ".proto", ".jsx", ".cjs")
 CONFIGURATION = (".yml", ".yaml", ".properties", ".toml", ".json", ".xml", ".gradle", ".kts", ".txt", ".mod")
 SEARCHABLE = SUFFIXES + CONFIGURATION + (".sql", ".graphql", ".graphqls", ".gql", ".avsc")
 REDACTED = "[redacted]"

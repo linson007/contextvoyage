@@ -1,0 +1,123 @@
+{
+  "version": "1.1.42",
+  "analyzer_sha256": "7d318d03213aee4fc687a1c33ef074ebfcf08afac61ad0678cbd4214256e08f5",
+  "inputs_sha256": "735f469bb02781bdce466eaf6f8a7a9f61db01b8376dbe99b38f0b77a17d4e49",
+  "projects": {
+    "gs-multi-module": {
+      "revision": "d88a2b721bda3798a6a934987157498e66da06c5",
+      "boot": "3.5.11",
+      "bindings": 2,
+      "matched": 2,
+      "sites": 2,
+      "results": [
+        {
+          "owner": "demoApplication",
+          "line": 21,
+          "observation": "field identity",
+          "runtime": "myService",
+          "provider": "com.example.multimodule.service.MyService",
+          "predicted": "myService",
+          "status": "matched",
+          "matched": true
+        },
+        {
+          "owner": "myService",
+          "line": 17,
+          "observation": "field identity",
+          "runtime": "service-com.example.multimodule.service.ServiceProperties",
+          "provider": "com.example.multimodule.service.ServiceProperties",
+          "predicted": "service-com.example.multimodule.service.ServiceProperties",
+          "status": "matched",
+          "matched": true
+        }
+      ],
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "gs-uploading-files": {
+      "revision": "298f7aeae893d24fac738c63e2c1a794bb3619df",
+      "boot": "3.5.4",
+      "bindings": 3,
+      "matched": 7,
+      "sites": 7,
+      "results": [
+        {
+          "owner": "fileUploadController",
+          "line": 38,
+          "observation": "field identity",
+          "runtime": "fileSystemStorageService",
+          "provider": "com.example.uploadingfiles.storage.FileSystemStorageService",
+          "predicted": "fileSystemStorageService",
+          "status": "matched",
+          "matched": true
+        },
+        {
+          "owner": "fileUploadController",
+          "line": 50,
+          "observation": "field identity",
+          "runtime": "fileSystemStorageService",
+          "provider": "com.example.uploadingfiles.storage.FileSystemStorageService",
+          "predicted": "fileSystemStorageService",
+          "status": "matched",
+          "matched": true
+        },
+        {
+          "owner": "fileUploadController",
+          "line": 63,
+          "observation": "field identity",
+          "runtime": "fileSystemStorageService",
+          "provider": "com.example.uploadingfiles.storage.FileSystemStorageService",
+          "predicted": "fileSystemStorageService",
+          "status": "matched",
+          "matched": true
+        },
+        {
+          "owner": "fileSystemStorageService",
+          "line": 28,
+          "observation": "bean dependencies",
+          "runtime": "storage-com.example.uploadingfiles.storage.StorageProperties",
+          "provider": "com.example.uploadingfiles.storage.StorageProperties",
+          "predicted": "storage-com.example.uploadingfiles.storage.StorageProperties",
+          "status": "matched",
+          "matched": true
+        },
+        {
+          "owner": "fileSystemStorageService",
+          "line": 32,
+          "observation": "bean dependencies",
+          "runtime": "storage-com.example.uploadingfiles.storage.StorageProperties",
+          "provider": "com.example.uploadingfiles.storage.StorageProperties",
+          "predicted": "storage-com.example.uploadingfiles.storage.StorageProperties",
+          "status": "matched",
+          "matched": true
+        },
+        {
+          "owner": "init",
+          "line": 23,
+          "observation": "bean dependencies",
+          "runtime": "fileSystemStorageService",
+          "provider": "com.example.uploadingfiles.storage.FileSystemStorageService",
+          "predicted": "fileSystemStorageService",
+          "status": "matched",
+          "matched": true
+        },
+        {
+          "owner": "init",
+          "line": 24,
+          "observation": "bean dependencies",
+          "runtime": "fileSystemStorageService",
+          "provider": "com.example.uploadingfiles.storage.FileSystemStorageService",
+          "predicted": "fileSystemStorageService",
+          "status": "matched",
+          "matched": true
+        }
+      ],
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    }
+  }
+}

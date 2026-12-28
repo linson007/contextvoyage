@@ -223,6 +223,38 @@ class Order {
         sync.refresh(self.db, self.root, java_modules=True)
         self.assertEqual(self.call("run")["spring_injection"]["status"], "conditional")
 
+    def test_boot_properties_require_registration_and_constructor_callers_are_distinct(self):
+        source = (
+            IMPORTS
+            + """import org.springframework.boot.context.properties.*;
+@ConfigurationProperties(prefix="orders")
+class Settings { String read(){ return "ok"; } }
+@Configuration
+@EnableConfigurationProperties({Settings.class})
+class Boot {}
+@Service class Consumer {
+    @Autowired Consumer(Settings s){ s.read(); }
+    Consumer(Settings s, int ignored){ s.read(); }
+}
+"""
+        )
+        file = self.write(UNIT + "Config.java", source)
+        self.refresh()
+
+        def evidence():
+            rows = self.db.execute("""SELECT src,rel,dst,path,line,digest FROM edges JOIN files USING(path)
+                WHERE rel='java_calls' AND dst LIKE '%.Settings.read' ORDER BY line""")
+            return [graph.fact(self.db, row, {}) for row in rows]
+
+        first, second = evidence()
+        self.assertNotEqual(first["source"], second["source"])
+        self.assertEqual(first["spring_injection"]["bean"], "orders-demo.Settings")
+        self.assertEqual(first["spring_injection"]["origin"], "properties")
+        self.assertNotIn("spring_injection", second)
+        file.write_text(source.replace("@EnableConfigurationProperties({Settings.class})", ""))
+        self.refresh()
+        self.assertEqual(evidence()[0]["spring_injection"]["status"], "missing")
+
     def test_primary_decorator_cannot_select_itself(self):
         self.provider.write_text(
             IMPORTS + BEANS.replace('@Service("card") @Primary', '@Service("card")').replace("@Component", "")

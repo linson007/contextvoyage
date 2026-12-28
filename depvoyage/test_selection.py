@@ -12,9 +12,9 @@ CANDIDATE_SQL = "(instr(lower(path),'test') OR instr(lower(path),'spec') OR inst
 
 TEST_NAME = re.compile(
     r"(^|/)(tests?|__tests__|spec|specs)/|(^|/)(test_|spec_)[^/]+\.py$"
-    r"|(?:[._](?:test|spec)|Tests?|Spec)\.(?:go|py|[jt]sx?|mjs|cjs|java|kt)$"
+    r"|(?:[._](?:test|spec)|Tests?|Spec)\.(?:go|py|[jt]sx?|mjs|cjs|java|kt|cs)$"
 )
-CODE = (".py", ".java", ".kt", ".go", ".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs")
+CODE = (".py", ".java", ".kt", ".cs", ".go", ".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs")
 
 
 JAVA_TEST_METHODS = {"Test", "ParameterizedTest", "RepeatedTest", "TestFactory", "TestTemplate"}

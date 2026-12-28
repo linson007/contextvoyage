@@ -1,0 +1,80 @@
+{
+  "version": "1.1.42",
+  "projects": {
+    "fastapi": {
+      "revision": "3c09ba28f63082a0ff1ab44ad699596d7f4d3673",
+      "scope": "docs_src/dependencies",
+      "files": 34,
+      "errors": 0,
+      "inferred": {
+        "fastapi": 34
+      },
+      "cases": [
+        {
+          "source": "read_query",
+          "line": 23,
+          "target": "query_or_cookie_extractor",
+          "matched": true
+        },
+        {
+          "source": "query_or_cookie_extractor",
+          "line": 13,
+          "target": "query_extractor",
+          "matched": true
+        }
+      ],
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "nest": {
+      "revision": "cc01faea7adbe6a549707b5d77a9016e97b8fc64",
+      "scope": "sample/01-cats-app/src",
+      "files": 20,
+      "errors": 0,
+      "inferred": {
+        "nestjs": 1
+      },
+      "cases": [
+        {
+          "source": "CatsController",
+          "line": 12,
+          "target": "CatsService",
+          "matched": true
+        }
+      ],
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "eShopOnWeb": {
+      "revision": "4da8212117e87d808d4bbc7da6286fd2147ce606",
+      "scope": "src/Web",
+      "files": 67,
+      "errors": 0,
+      "inferred": {
+        "dotnet": 6
+      },
+      "cases": [
+        {
+          "source": "IndexModel",
+          "line": 11,
+          "target": "CachedCatalogViewModelService",
+          "matched": true
+        },
+        {
+          "source": "CachedCatalogViewModelService",
+          "line": 16,
+          "target": "CatalogViewModelService",
+          "matched": true
+        }
+      ],
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    }
+  }
+}

@@ -37,7 +37,7 @@ If the page stays on **Preparing your workspace…** on macOS, reopen the privat
 
 Over SSH or if the browser cannot launch, interactive setup falls back to the terminal. Use `depvoyage init --web` to request the browser session explicitly, even with redirected input. With `--yes`, noninteractive input or workspace options such as `--client` and `--only`, plain initialization continues directly with Teams. Use `--teams` for the terminal folder and assistant pickers or `--enterprise` for the terminal organization menu.
 
-If the command is missing, run `uv tool update-shell` and open a new shell. For a local build, [install from this checkout](#install-from-this-checkout). Python 3.9+ with SQLite FTS5 works for the core CLI. For Java, Kotlin, Go, JavaScript, TypeScript or YAML, replace the first command with `uv tool install --python 3.13 'depvoyage[languages]'` to include the parsers.
+If the command is missing, run `uv tool update-shell` and open a new shell. For a local build, [install from this checkout](#install-from-this-checkout). Python 3.9+ with SQLite FTS5 works for the core CLI. For Java, Kotlin, C#, Go, JavaScript, TypeScript or YAML, replace the first command with `uv tool install --python 3.13 'depvoyage[languages]'` to include the parsers.
 
 ### Review two repositories
 
@@ -472,7 +472,7 @@ The browser opens a private loopback link. If the dashboard has a saved Enterpri
 1. In **Commerce demo**, select **Try impact analysis**. Leave **Describe a change** selected and choose **Analyze proposal**. In **External systems**, open the warehouse policy citation and check the carrier call that still needs confirmation. Try the `paid` condition alone to see which policies apply. If you already know the files you plan to edit, choose **Check changed files** and run the file analysis instead.
 2. Open **Incidents** and choose **Inspect trace** on the staging sample. Read the likely warehouse timeout, then find the HTTP 504 and the linked timeout log under **Recorded evidence**. Under **Possible callers in source**, check the HTTP verb and **Caller unverified** status. Open `warehouse/release.py` to verify the call. The page investigates [imported request telemetry](architecture/INVESTIGATION.md#investigate-a-trace-in-the-dashboard).
 3. Choose **Add workspace** and enter a full local path. For a parent directory with unrelated files, select **Git checkouts only** or use [the CLI picker](#choose-what-to-index) for a fixed list. The default uses saved selections or all supported files with standard skips. Each added root has a separate index. Under **Manage → Workspaces**, expand a workspace’s Git repository list to see file counts and errors from the last refresh. Reindex older workspaces once to populate the list. Check **Index health** and **Skipped inputs** before trusting empty results. After a full workspace refresh, **Skipped inputs** shows the total unsupported file count and groups files by their last extension, ignoring case. Files inside skipped folders are excluded from this total.
-4. For Java, Kotlin, Go, JavaScript, TypeScript and YAML, include the [optional language parsers](#install-it-yourself). Restart the dashboard after installing parsers and refresh the repository to update coverage.
+4. For Java, Kotlin, C#, Go, JavaScript, TypeScript and YAML, include the [optional language parsers](#install-it-yourself). Restart the dashboard after installing parsers and refresh the repository to update coverage.
 5. **Integrations** provides the MCP configuration and [previews Graphify or Repowise imports](architecture/PROVIDERS.md#how-the-plan-is-built). Verify the export was built from the exact same files before attesting it. Repeat after changes.
 6. Open **Packages** in an indexed workspace to see each dependency’s declared versions and ranges. **Unspecified** means at least one manifest has no readable version for that dependency. Select a package to see which services request each version and open the declaring manifest. Returning to the inventory keeps your filter and page. Filter by ecosystem, consumer, range or **Multiple ranges**. Different ranges may overlap. Use **Add to review** on declaring manifests to investigate an upgrade. Expand **Internal packages** for provider files.
 
@@ -651,6 +651,8 @@ With `--typescript`, the MCP tool `index_status` reports `typescript_unresolved_
 
 Add `--java` with JDK 17+ on PATH for [Java method resolution](architecture/COMPILER.md#java-method-resolution). Add `--go` with Go on PATH for [Go package resolution](architecture/COMPILER.md#go-package-resolution). Both compilers work within top-level directories. Check [unresolved calls](architecture/COMPILER.md#unresolved-java-and-go-calls) before treating a missing path as evidence of no impact.
 
+For [FastAPI, NestJS and .NET injection](architecture/INJECTION.md), open **Dependency graph** and follow `injects` from the consuming function or class. Check the provider and registration citations. The [three-language example](architecture/INJECTION.md#try-all-three-source-resolvers) also works with the CLI. FastAPI uses Python’s built-in AST. NestJS and C# require the language extra. Reinstall it to add the C# parser. Run a full refresh after upgrading, republish private replicas and restart readers. Source-enabled indexes now retain supported `.cs` files.
+
 For [Spring dependency injection](architecture/SPRING.md), inspect the provider behind a call with `expand_node` or `find_path`. A matching bean can still choose its implementation dynamically. Use the [payment example](architecture/SPRING.md#try-a-payment-service) to compare configurations. Standalone Java indexes can use `--spring-profile qa` with `--spring-properties /path/to/switches.json`. Use a separate nonsecret JSON file outside the workspace. Managed refreshes leave those settings unknown.
 
 For JAX-RS resources, default indexing can follow [same-package path constants](architecture/COMPILER.md#java-method-resolution). For large Java repositories, `--java-modules` runs javac separately per conventional `src/<source-set>/java` tree. Standalone index and sync commands need the flag on each run. Separate compilation reduces work after edits and can miss calls between source sets. To resolve calls between selected source sets, pass `--java-group shop/api/src/main/java,shop/core/src/main/java` to `depvoyage index` or `depvoyage-sync`. See the [Kafka run](architecture/PUBLIC_BENCHMARK.md#java-source-sets).
@@ -793,10 +795,10 @@ The table covers the full source registry. The [generated MCP reference](https:/
 | `explore_dependencies` | query, optional mode, direction and depth | Traverse native and provider evidence |
 | `provider_status` | none | Visible active and stale provider relationships |
 | `provider_evidence` | key | Source bindings and export reference for a current link |
-| `index_status` | none | Refresh time, visible Git revisions, file counts, errors, unresolved references and Spring injection counts |
+| `index_status` | none | Refresh time, visible Git revisions, file counts, errors, unresolved references, Spring call statuses and inferred framework injection counts |
 | `discover` | intent | [Semantic matches from locally embedded labels](architecture/DISCOVERY.md) |
 | `analyze_impact` | intent, optional depth | Ranked starting nodes and nearby evidence |
-| `expand_node` | node, optional direction and depth | Local neighborhood, evidence scores, Java dispatch targets, receiver suggestions and Spring bean citations |
+| `expand_node` | node, optional direction and depth | Local neighborhood, evidence scores, Java dispatch targets, receiver suggestions, Spring bean citations and inferred provider registrations |
 | `workspace_report` | optional section, query, offset, limit and expected_generation | Health, debt, changes, architecture, folders or a Markdown guide for visible files |
 | `list_symbols` | optional query, path, offset, limit and expected_generation | Named declarations with source locations and candidate IDs for expand_node |
 | `list_files` | optional query, folder, status, offset, limit and expected_generation | Visible paths, test labels and method locations, service owners, source availability, digests and diagnostics |
@@ -809,7 +811,7 @@ The table covers the full source registry. The [generated MCP reference](https:/
 | `impact_summary` | node, nodes, path, paths or service, optional depth, group_by, offset, limit, expected_generation and detail (files for nodes grouped by service) | [Total affected services and teams](architecture/ENTERPRISE.md#ask-who-is-affected) by service depth, with evidence, paging and visible client target names absent from the index |
 | `list_services` | optional query, offset, limit and expected_generation | Services with their folders, hosts and owners |
 | `package_usage` | package, optional offset, limit and expected_generation | Repositories that depend on a package and the versions they request |
-| `find_path` | node, end, optional direction and depth | One shortest bounded path with its weakest evidence score and available Spring citations |
+| `find_path` | node, end, optional direction and depth | One shortest bounded path with its weakest evidence score and available injection citations |
 | `python_impact` | indexed path, symbol | [Review callers and explicit imports](architecture/COMPILER.md#python-symbol-impact) |
 | `field_impact` | field node, optional depth | [JSON request operations and candidate writers](architecture/EVALUATION.md#historical-replay--making-a-visit-date-required) |
 | `simulate_change` | node, new_type, optional depth | Downstream declared type mismatches |
@@ -947,6 +949,8 @@ The converter keeps the latest HTTP client span per service, method and URL, dro
 ## Validation
 
 [Seven-project public benchmark](architecture/PUBLIC_BENCHMARK.md) · [Original baseline](benchmarks/public_results.json)
+
+The [runtime study](architecture/ACCURACY.md#spring-runtime-validation) observed five dependency bindings in two Spring Boot applications. The first run matched 6/9 selected calls. The replay matched 9/9 after supporting explicitly enabled properties and constructor calls. The [FastAPI, NestJS and .NET checks](architecture/ACCURACY.md#framework-source-checks) cover five source relationships. Those applications were indexed without starting them.
 
 The [Spring injection study](architecture/ACCURACY.md#spring-injection-validation) matched the providers and injection points for 17 selected Java calls across Mall, JHipster and Shopizer. Two of those calls use a factory with a runtime choice.
 

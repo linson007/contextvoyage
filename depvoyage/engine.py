@@ -27,6 +27,7 @@ from depvoyage import (
     grpc_links,
     http_links,
     incidents,
+    injection,
     java_analysis,
     java_bridge,
     java_context,
@@ -75,6 +76,7 @@ RESOLVERS = (
     ("rpc", grpc_links.resolve),
     ("http", http_links.resolve),
     ("python", py_links.resolve_exports),
+    ("injection", injection.resolve),
     ("spring", spring_links.resolve),
     ("java", java_bridge.resolve),
     ("go", go_http.resolve),
@@ -154,6 +156,7 @@ def initialize_schema(db: sqlite3.Connection) -> None:
         CREATE INDEX IF NOT EXISTS pending_chunks ON chunks(id) WHERE vector IS NULL;
         CREATE TABLE IF NOT EXISTS bindings(path TEXT, symbol TEXT, role TEXT, node TEXT, line INTEGER);
         CREATE INDEX IF NOT EXISTS deploy_facts ON bindings(role) WHERE role GLOB 'deploy_*';
+        CREATE INDEX IF NOT EXISTS injection_facts ON bindings(role) WHERE role GLOB 'di_*';
         CREATE INDEX IF NOT EXISTS kit_facts ON bindings(role) WHERE role GLOB 'kit_*';
         CREATE INDEX IF NOT EXISTS kit_hosts ON bindings(role) WHERE role='deploy_host';
         CREATE INDEX IF NOT EXISTS grpc_facts ON bindings(role) WHERE role GLOB 'rpc_*';
@@ -189,6 +192,8 @@ def initialize_schema(db: sqlite3.Connection) -> None:
         CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, digest TEXT, error TEXT);
         CREATE TABLE IF NOT EXISTS edges(path TEXT, src TEXT, rel TEXT, dst TEXT, line INTEGER);
         CREATE INDEX IF NOT EXISTS deploy_derived ON edges(rel) WHERE rel='selects_workload';
+        CREATE INDEX IF NOT EXISTS injection_status ON bindings(role) WHERE role GLOB 'di_proof_*';
+        CREATE INDEX IF NOT EXISTS injection_links ON edges(rel) WHERE rel='injects';
         CREATE INDEX IF NOT EXISTS kit_derived ON edges(rel) WHERE rel='go_http_handler';
         CREATE INDEX IF NOT EXISTS grpc_derived ON edges(rel) WHERE rel IN ('grpc_calls','grpc_go_handler');
         CREATE INDEX IF NOT EXISTS spring_derived ON edges(rel) WHERE rel='spring_handler';
@@ -284,6 +289,7 @@ def index(
             "tree_sitter_go",
             "tree_sitter_typescript",
             "tree_sitter_kotlin",
+            "tree_sitter_c_sharp",
             "tomllib" if sys.version_info >= (3, 11) else "tomli",
         )
         version = INDEX_FORMAT + ":" + "".join(str(int(find_spec(mod) is not None)) for mod in parsers)
@@ -295,7 +301,7 @@ def index(
             if not profile.replace("-", "").replace("_", "").isalnum():
                 raise ValueError("Expected one Spring profile name")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:grammar-retry3:xml-encoding1:js-web3:http-routes5:event-contracts3:schema-fields3"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:grammar-retry3:xml-encoding1:js-web3:http-routes5:event-contracts3:schema-fields3:injection1"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -322,7 +328,7 @@ def index(
         if java or java_modules:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_java"):
                 raise ValueError("Install requirements/languages.txt for --java")
-            compiler_versions[".java"] = "java-modules7" if java_modules else "java8"
+            compiler_versions[".java"] = "java-modules8" if java_modules else "java9"
             spring = java_analysis.spring_inputs(root, profile, spring_properties)
             if spring:
                 compiler_versions[".java"] += ":spring:" + hashlib.sha256(spring).hexdigest()
@@ -927,7 +933,17 @@ def store_parsed(db, path, digest, parsed, gaps=None):
         if role in ("java_test", "java_test_target"):
             continue
         db.execute("INSERT OR IGNORE INTO excerpts VALUES(?,?,?)", (path, line, lines[line - 1][:400]))
-        if role in ("py_calls", "py_receiver", "rpc_client", "rpc_method", "kit_method", "deploy_workload"):
+        if role in (
+            "py_calls",
+            "py_receiver",
+            "rpc_client",
+            "rpc_method",
+            "kit_method",
+            "deploy_workload",
+            "di_depends",
+            "di_cs_type",
+            "di_ts_class",
+        ):
             db.executemany(
                 "INSERT OR IGNORE INTO words VALUES(?,?,?)", ((path, t, node) for t in graph.terms(node))
             )

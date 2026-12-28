@@ -65,7 +65,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             parts.addFirst(t.getSimpleName().toString());
         String key = "java:" + file + "." + String.join(".", parts) + "." + fn.getSimpleName();
         long overloads = owner.getEnclosedElements().stream().filter(
-            e -> e.getKind() == ElementKind.METHOD && e.getSimpleName().equals(fn.getSimpleName())
+            e -> e.getKind() == fn.getKind() && e.getSimpleName().equals(fn.getSimpleName())
         ).count();
         if (overloads > 1) {
             var types = new StringJoiner(",", "(", ")");
@@ -157,6 +157,8 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
     }
 
     String caller() {
+        if (current != null && current.getKind() == ElementKind.CONSTRUCTOR)
+            return methods.computeIfAbsent(current, this::resolveMethod);
         if (current != null) return method(current);
         // Name the owning declaration, not a synthetic constructor or a
         // method that happens to share the field name. Skip deferred lambdas.
@@ -332,6 +334,8 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             Map.entry("Controller", STEREO), Map.entry("RestController", "org.springframework.web.bind.annotation."),
             Map.entry("Configuration", CONTEXT), Map.entry("Bean", CONTEXT), Map.entry("Primary", CONTEXT),
             Map.entry("Profile", CONTEXT), Map.entry("Value", WIRE), Map.entry("Autowired", WIRE), Map.entry("Qualifier", WIRE),
+            Map.entry("EnableConfigurationProperties", "org.springframework.boot.context.properties."),
+            Map.entry("ConfigurationProperties", "org.springframework.boot.context.properties."),
             Map.entry("SpringBootApplication", "org.springframework.boot.autoconfigure."),
             Map.entry("ConditionalOnProperty", CONDITION));
         private final Set<String> components = Set.of("Service", "Component", "Controller", "Repository",
@@ -477,14 +481,47 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             points.put(v, new Point(kind, path, v.asType(), qualifier(tags), active));
         }
 
+        // A properties type is a bean only when explicitly enabled in this unit.
+        private final Map<TypeElement,Active> enabledProperties = new HashMap<>();
+        private final Map<TypeElement,TreePath> propertiesTypes = new LinkedHashMap<>();
+
+        private void enable(TreePath path, AnnotationTree annotation, Active active) {
+            for (var arg : annotation.getArguments()) {
+                ExpressionTree value = arg instanceof AssignmentTree pair ? pair.getExpression() : arg;
+                var items = value instanceof NewArrayTree array ? array.getInitializers() : List.of(value);
+                if (items == null) continue;
+                for (var item : items) {
+                    if (!(item instanceof MemberSelectTree ref) || !ref.getIdentifier().contentEquals("class")) continue;
+                    TreePath type = TreePath.getPath(path, ref.getExpression());
+                    if (type != null && trees.getElement(type) instanceof TypeElement target)
+                        enabledProperties.merge(target, active, (a,b) -> a == Active.YES ? a : b);
+                }
+            }
+        }
+
+        void registerProperties() {
+            propertiesTypes.forEach((type, path) -> {
+                var active = enabledProperties.get(type);
+                if (active == null) return;
+                var attrs = tags(path, ((ClassTree)path.getLeaf()).getModifiers());
+                var config = attrs.get("ConfigurationProperties");
+                String prefix = scalar(config, "prefix", scalar(config, "value", ""));
+                String name = (prefix.isEmpty() ? "" : prefix + "-") + elements.getBinaryName(type);
+                register(path, type.asType(), type, name, null, attrs, active);
+            });
+        }
+
         void collect(TreePath path, ClassTree node, TypeElement type) {
             if (node.getModifiers().getAnnotations().isEmpty() || type.getNestingKind() == NestingKind.LOCAL
                     || type.getNestingKind() == NestingKind.ANONYMOUS) return;
             var labels = tags(path, node.getModifiers());
+            if (labels.containsKey("ConfigurationProperties")) propertiesTypes.put(type, path);
             var component = labels.keySet().stream().filter(components::contains).sorted().findFirst();
             if (component.isEmpty()) return;
             var active = condition(labels);
             if (active == Active.NO) return;
+            if (labels.containsKey("EnableConfigurationProperties"))
+                enable(path, labels.get("EnableConfigurationProperties"), active);
             String name = type.getSimpleName().toString();
             if (name.isEmpty()) return;
             if (name.length() < 2 || !Character.isUpperCase(name.charAt(1)))
@@ -611,7 +648,9 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             String info = point.kind + "\t" + location(point.path);
             if (bean != null)
                 info += "\t" + match.reason + "\t" + encode(bean.names.get(0)) + "\t" + location(bean.path)
-                        + "\t" + (bean.path.getLeaf() instanceof MethodTree ? "factory" : "component")
+                        + "\t" + (bean.path.getLeaf() instanceof MethodTree ? "factory" :
+                                propertiesTypes.containsKey(bean.concrete) && enabledProperties.containsKey(bean.concrete)
+                                ? "properties" : "component")
                         + "\t" + (bean.concrete == null ? "dynamic" : "concrete");
             emit(site, key, "java_spring_" + match.status, info);
             // Suppress ordinary argument hints when injection has no unique concrete choice.
@@ -856,8 +895,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             signature.append(part);
         }
         signature.append(")").append(result);
-        String from = current != null && current.getKind() == ElementKind.CONSTRUCTOR
-                ? resolveMethod(current) : caller();
+        String from = caller();
         if (from == null) return false;
         // On a multiline call chain the receiver starts on an earlier line.
         // The method select ends immediately after the invoked identifier.
@@ -977,6 +1015,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
                 }
             }
             for (var unit : units) scanner.collectReceivers(unit);
+            scanner.spring.registerProperties();
             for (var unit : units) {
                 scanner.gaps = 0;
                 scanner.scan(unit, null);

@@ -104,6 +104,8 @@ We reviewed Repowise 0.65.0 at [b12a3ca](https://github.com/repowise-dev/repowis
 
 For example, the [Commons CSV POM](https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/pom.xml) now yields version requests for Commons IO 2.20.0 and Commons Codec 1.19.0 through local properties. A version string alone cannot identify which JAR was loaded. We implemented this using DepVoyage's existing XML reader and JDK helper. No Repowise code or runtime dependency was added.
 
+[Framework injection evidence](INJECTION.md) comes from the native source index. The [two running Spring contexts](ACCURACY.md#spring-runtime-validation) and [three source checks](ACCURACY.md#framework-source-checks) are separate from the adapter comparison.
+
 ### Choose the evidence you need
 
 Start with the [provider comparison](../GUIDE.md#depvoyage-vs-repowise-vs-graphify). These modes select inputs for DepVoyage queries. Each uses the native file inventory for path matching and access checks.

@@ -20,6 +20,7 @@ LANGUAGES = {
     ".java": "Java",
     ".go": "Go",
     ".kt": "Kotlin",
+    ".cs": "C#",
     ".js": "JavaScript",
     ".jsx": "JavaScript",
     ".mjs": "JavaScript",

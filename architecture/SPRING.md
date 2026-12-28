@@ -84,6 +84,12 @@ The [Java helper](../depvoyage/compiler/AnalyzeJava.java) collects declarations 
 
 Spring’s references explain [autowiring](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html), [qualifier narrowing](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html), [primary beans](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-primary.html) and [factory methods](https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html). DepVoyage implements the source patterns described above.
 
+## Configuration properties
+
+A component can explicitly register a [Spring Boot configuration properties class](https://docs.spring.io/spring-boot/reference/features/external-config.html) with `@EnableConfigurationProperties(Settings.class)`. If `demo.Settings` has `@ConfigurationProperties("orders")`, look for the bean `orders-demo.Settings` and `origin` equal to `properties`. Without a prefix, the full class name is used. DepVoyage reads the class literal and declaration. Property values and deployment secrets are unnecessary.
+
+A properties declaration alone does not establish registration. Automatic property scanning, external configuration imports and generated sources can leave gaps. Calls made in constructor bodies can now appear under `<init>`, with signatures for overloaded constructors. The [runtime validation](ACCURACY.md#spring-runtime-validation) shows how two real application contexts exposed these cases. For other frameworks, see [FastAPI, NestJS and .NET](INJECTION.md).
+
 ## Select runtime conditions
 
 Use the same options on each standalone `index` or `depvoyage-sync` run. Keep separate indexes for different deployments. Both options apply to the whole index. DepVoyage never starts a Spring container, executes factory methods or reads process environment variables to decide a bean.

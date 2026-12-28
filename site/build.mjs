@@ -35,6 +35,7 @@ const groups = {
   "Understand the system": {
     SYSTEM: "System design",
     COMPILER: "Compiler analysis",
+    INJECTION: "Framework dependency resolution",
     SPRING: "Spring dependency injection",
     SLICES: "Dependency slices",
     DISCOVERY: "Semantic search",
@@ -79,6 +80,7 @@ Object.assign(pages.get("architecture/PRODUCTS.md"), {
   description: "Compare one team’s local repository map with multi-team ownership, indexing and shared release readiness in Enterprise.",
 });
 pages.get("architecture/ORGANIZATION.md").description = "Onboard teams, assign repositories, index Git projects and trace dependencies in a private or shared DepVoyage installation.";
+pages.get("architecture/INJECTION.md").description = "Trace FastAPI, NestJS and .NET dependencies to providers, inspect registrations and compare Spring predictions with running Boot applications.";
 pages.get("architecture/SPRING.md").description = "Follow an injected Java call to a Spring bean or factory, compare profiles and verify qualifier and primary selection with source citations.";
 pages.get("GUIDE.md").description = "Install or upgrade DepVoyage, connect a coding agent, and review changes with the local dashboard, CLI and MCP tools.";
 for (const file of files) {
@@ -107,9 +109,9 @@ const catalog = [...pages.values()];
 const search = [];
 // These combinations are checked by the handlers after schema validation.
 const argumentNotes = {
-  index_status: "When available, spring_injections counts visible Java call sites by bean selection status.",
-  expand_node: "For Spring calls, check spring_injection for the injection point, provider citation and selection reason. A dynamic factory can return different implementations.",
-  find_path: "Inspect spring_injection on individual Java links. Bean suggestions do not alter the shortest path.",
+  index_status: "When available, spring_injections counts visible Java call sites by bean selection status. framework_injections counts inferred FastAPI, NestJS and .NET links.",
+  expand_node: "For injects links, check injection.provider and the optional injection.registration. For Spring calls, check spring_injection for the injection point, provider citation and selection reason. A dynamic factory can return different implementations.",
+  find_path: "Follow injects links from consumers to providers. Inspect spring_injection on individual Java links. Bean suggestions do not alter the shortest path.",
   dependency_map: "Use links to filter by relationship. Supply an exact focus for a direction or depth beyond one hop. Nodes and unresolved targets are separate sections.",
   impact_summary: "Choose exactly one of node, nodes, path, paths or service. File detail requires nodes grouped by service.",
   review_change: "Supply paths, a requirement or both. Conditions and removal previews require a requirement.",
@@ -317,6 +319,11 @@ const comparison = {
 // Enrich the generated headings so searches for annotations and flags
 // reach the guide without duplicating a result for the same section.
 for (const [anchor, terms] of [
+  ["injection.html#fastapi-dependencies", "FastAPI Depends Annotated dependency injection"],
+  ["injection.html#nestjs-providers", "NestJS @Inject @Module useClass constructor"],
+  ["injection.html#net-service-registration", ".NET C# AddScoped AddTransient AddSingleton IServiceCollection"],
+  ["accuracy.html#spring-runtime-validation", "Spring Boot application context runtime validation"],
+  ["spring.html#configuration-properties", "@EnableConfigurationProperties @ConfigurationProperties"],
   ["spring.html#how-resolution-works", "Spring bean resolution @Autowired @Qualifier @Primary @Bean"],
   ["spring.html#select-runtime-conditions", "@Profile @ConditionalOnProperty --spring-profile --spring-properties"],
   ["accuracy.html#spring-injection-validation", "Mall JHipster Shopizer"],

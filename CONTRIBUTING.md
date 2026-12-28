@@ -143,6 +143,18 @@ For the [dispatch evaluation](architecture/ACCURACY.md#java-dispatch-validation)
 
 On a heavily loaded host, set `DV_BENCH_TRACE=1` to inspect dashboard phases. If a dashboard action times out while indexing or loading a large workspace, repeat that project with `DV_BENCH_SLOW_HOST=1`. This allows 120 seconds per browser action instead of 30. Report the retry. It changes no source, layout or timing benchmark assertions.
 
+## Check running Spring contexts
+
+Use JDK 21, Python 3.13 with the language extra, Chrome, Node and site dependencies. Read the [runtime protocol and limitations](architecture/ACCURACY.md#spring-runtime-validation), [probe](benchmarks/ContextProbe.java) and [input pins](benchmarks/runtime_sites.json) first. The `--run` option executes two open-source Spring Boot applications. Use an unprivileged disposable environment without credentials. The upload sample clears and creates a directory under the temporary working directory. Neither sample needs a listener. The temporary directory is not a security sandbox.
+
+```sh
+root=$(mktemp -d)
+python3 -m benchmarks.benchmark_spring_runtime --root "$root" --fetch --run --dashboard --strict
+python3 -m benchmarks.benchmark_injections --root "$root" --fetch --dashboard
+```
+
+The first command downloads the pinned Git sources and Maven Central dependencies, checks their digests, compiles with processing disabled and starts both contexts. The second command indexes FastAPI, NestJS and eShopOnWeb without executing their code. Omit `--fetch` to replay clean cached inputs. The launchers write JSON to standard output. Preserve first observations, label subsequent runs separately and report any skipped browser or runtime checks.
+
 ## Expanded CI checks
 
 The Python 3.13 integration jobs install a hash-checked lock. When a language, identity, HTTP, regex or SCIP requirement changes, run the `uv pip compile` command in the header of `requirements/ci.lock` and commit the refreshed lock with the update. CI checks the expanded suite against an 80% line coverage floor. The package job runs targeted mypy checks on manifest, artifact, deployment and Git readers, impact, relation policies, evidence, review services and CI delivery. It also checks JavaScript syntax for the dashboard, site and browser checks. Run `ruff format --check depvoyage` across the package and `python3 -m benchmarks.benchmark_release` for the review performance checks. Follow the [pinned formatting checks](.github/workflows/test.yml) and run `python3 -m unittest tests.test_review_reliability` plus the [review benchmarks](architecture/READINESS.md#measure-the-review-workflow) when changing those paths. Weekly dependency audits cover that integration lock and both npm lockfiles.

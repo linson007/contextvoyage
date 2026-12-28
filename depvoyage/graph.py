@@ -96,6 +96,11 @@ def fact(db, row, revisions):
         ).fetchone()
     ):
         result["provenance"] = "inferred"
+    if rel == "injects":
+        from depvoyage.injection import proof
+
+        if injection := proof(db, path, line, src, dst):
+            result["injection"] = injection
     if rel in ("java_calls", "java_external_calls"):
         for role, target in db.execute(
             """SELECT DISTINCT role,node FROM bindings WHERE path=? AND symbol=? AND line=?
@@ -414,6 +419,12 @@ def index_status(db):
         for language, suffix in (("typescript", ".ts"), ("java", ".java"), ("go", ".go"))
     }
     counts = {}
+    injections = {
+        role.removeprefix("di_proof_"): count
+        for role, count in db.execute(
+            "SELECT role, count(*) FROM bindings WHERE role GLOB 'di_proof_*' GROUP BY role"
+        )
+    }
     if calls["java_unresolved_calls"] is not None:
         counts = {
             role.removeprefix("java_spring_"): count
@@ -455,6 +466,7 @@ def index_status(db):
         ).fetchone()[0],
         **calls,
         **({"spring_injections": counts} if counts else {}),
+        **({"framework_injections": injections} if injections else {}),
         "truncated": len(revisions) > 25
         or len(behind) > 25
         or failed > 25
@@ -1103,6 +1115,8 @@ def restrict(db, prefixes):
             if table == "edges":
                 from depvoyage import spring_links
 
+                if nested:
+                    predicate += " AND rel!='injects'"
                 predicate += spring_links.guard_legacy_routes(db)
                 # A mounted URL can reveal a prefix from another checkout.
                 # Require the controller/client and every source of its inferred name.
@@ -1118,7 +1132,7 @@ def restrict(db, prefixes):
             elif table == "bindings":
                 if nested:
                     # A caller supplying an argument or declaring an array may lie outside a nested grant.
-                    predicate += """ AND role NOT GLOB 'java_receiver_*' AND role NOT GLOB 'java_spring_*' AND (role!='java_dispatch' OR node='<limit>' OR EXISTS (
+                    predicate += """ AND role NOT GLOB 'java_receiver_*' AND role NOT GLOB 'java_spring_*' AND role NOT GLOB 'di_*' AND (role!='java_dispatch' OR node='<limit>' OR EXISTS (
                         SELECT 1 FROM permitted WHERE substr(main.bindings.node,1,length(prefix)+5)='java:'||prefix))"""
                 predicate += """ AND (role NOT IN ('route_context','spring_route_context') OR
                     (symbol IN (SELECT path FROM files) AND EXISTS (SELECT 1 FROM edges e

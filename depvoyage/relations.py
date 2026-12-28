@@ -11,6 +11,7 @@ PROVENANCE = {
     "scip_references": "compiler",
     "scip_defined_in": "compiler",
     "scip_implemented_by": "compiler",
+    "injects": "inferred",
     "py_receiver": "inferred",
     "type_check": "inferred",
     "imports_symbol": "declared",
@@ -84,6 +85,7 @@ PROVENANCE = {
 }
 # For each relation, record which side depends on the other.
 SOURCE_DEPENDS = {
+    "injects",
     "calls",
     "py_calls",
     "py_receiver",
@@ -195,6 +197,8 @@ def families(roles, relations) -> set[str]:
     """Invalidate joins on both removal and insertion of their input facts."""
     result = set()
     for role in roles:
+        if role.startswith("di_") or role == "definition":
+            result.add("injection")
         if role.startswith("rpc_"):
             result.add("rpc")
         if role.startswith("kit_") or role == "deploy_host":

@@ -31,6 +31,7 @@ GRAMMARS = {
     "Go": "go",
     "TypeScript": "typescript",
     "Kotlin": "kotlin",
+    "C#": "c_sharp",
 }
 
 

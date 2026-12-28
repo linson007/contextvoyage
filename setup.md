@@ -66,6 +66,8 @@ For Java, check `java_unresolved_calls` in `index_status`. Report the unresolved
 
 On `expand_node` or `find_path`, quote the reason alongside the ordinal evidence score. Treat `receiver_candidates` as suggestions within `dispatch_candidates`. Verify possible dispatch at runtime and distinguish `declared_by` from the invocation owner. Treat `file_history.cross_repository` as an investigation lead. Check both commits before suggesting a connection. Never enable subject retention without permission.
 
+For [FastAPI, NestJS and .NET injection](https://linson007.github.io/depvoyage/injection.html), follow `injects` links from the consumer to its provider. Report the source inference and cite the provider and any registration. Check for overrides, unsupported factories and missing scopes before relying on the result. A C# index covers selected registrations and constructor injection. It cannot answer general method-call questions.
+
 For [Spring injection](https://linson007.github.io/depvoyage/spring.html), check `index_status.spring_injections` and `spring_injection` on relevant calls. Cite both the injection point and provider when available. Report ambiguous, missing or conditional results and dynamic factories explicitly. Never infer a deployed configuration from a suggested bean. Use only operator-selected profiles and nonsecret `--spring-properties` inputs outside the workspace on standalone indexes.
 
 For multi-module Maven or Gradle builds, inspect `python3 -m depvoyage.java_build . shop` from the parent of a clean checkout named `shop`. Report unresolved entries. Use `--transitive` to inspect exported dependencies and their `via` paths. Use only operator-approved POM pins and JAR inventories outside indexed source. Regenerate plans after build changes.
@@ -102,7 +104,7 @@ When the user requests an upgrade, check `depvoyage --version` and the original 
 
 ## Install from PyPI
 
-For Python and Markdown projects, run `uv tool install depvoyage`. For projects that use Java, Kotlin, Go, JavaScript, TypeScript or YAML, include the optional language parsers instead.
+For Python and Markdown projects, run `uv tool install depvoyage`. For projects that use Java, Kotlin, C#, Go, JavaScript, TypeScript or YAML, include the optional language parsers instead.
 
 ```sh
 uv tool install --python 3.13 'depvoyage[languages]'

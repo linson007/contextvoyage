@@ -89,7 +89,7 @@ function workspaces(shared) {
     (others.length ? panel(current ? "Other workspaces" : "Your workspaces", others.map(savedWorkspace).join("")) : "") +
     panel(
       "Setup guide",
-      "<p>For pipx, run <code>pipx inject depvoyage 'depvoyage[languages]'</code>. In a virtual environment use <code>python -m pip install 'depvoyage[languages]'</code>. Restart the dashboard and refresh.</p><p>1. Add a folder, then check Index health for parser errors.</p><p>2. Select a node on the graph to see the source of a connection.</p><p>3. Reindex after edits. The dashboard reads the latest saved index for each query.</p><p>For Java, Kotlin, JavaScript, TypeScript, Go and YAML, install the language extra. Stop the old dashboard first and run these commands in your project.</p><pre>uv tool install --force --python 3.13 'depvoyage[languages]'\ndepvoyage refresh\ndepvoyage web</pre>",
+      "<p>For pipx, run <code>pipx inject depvoyage 'depvoyage[languages]'</code>. In a virtual environment use <code>python -m pip install 'depvoyage[languages]'</code>. Restart the dashboard and refresh.</p><p>1. Add a folder, then check Index health for parser errors.</p><p>2. Select a node on the graph to see the source of a connection.</p><p>3. Reindex after edits. The dashboard reads the latest saved index for each query.</p><p>For Java, Kotlin, C#, JavaScript, TypeScript, Go and YAML, install the language extra. Stop the old dashboard first and run these commands in your project.</p><pre>uv tool install --force --python 3.13 'depvoyage[languages]'\ndepvoyage refresh\ndepvoyage web</pre>",
     )
   );
 }

@@ -12,6 +12,8 @@ flowchart LR
 
 Run the [compiler example](../GUIDE.md#resolve-typescript-calls-across-files) and inspect the path. The import alias in [listener.ts](../demo/shipping/listener.ts) points to [status.ts](../demo/shipping/status.ts). A static HTTP match alone would reveal the second endpoint without connecting it to the listener.
 
+The [framework resolver](INJECTION.md) can also follow NestJS providers without enabling the TypeScript compiler. FastAPI and C# wiring uses Python AST and the optional C# grammar. For Spring Boot, see [configuration properties and constructor calls](SPRING.md#configuration-properties).
+
 ## Compiler or provider?
 
 In the [provider benchmark](PROVIDERS.md#check-the-compiler-baseline), the native TypeScript checker and Graphify both resolve `listen` to `lookup`. With both enabled, `explore_dependencies` shows one `calls` relationship with separate `ts_calls` and `calls` citations. Inspect the native source line with `get_evidence` and the imported record with `provider_evidence`. A second citation helps trace the source of the result. It does not prove the code ran.

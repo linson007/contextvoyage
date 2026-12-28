@@ -39,6 +39,8 @@ def make_parser(language):
 
     if language == "java":
         from tree_sitter_java import language as grammar
+    elif language == "csharp":
+        from tree_sitter_c_sharp import language as grammar
     elif language == "kotlin":
         from tree_sitter_kotlin import language as grammar
     elif language == "tsx":
@@ -566,6 +568,11 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
 
         tree = retry(grammar, tree, language, path, data)
     check_syntax(path, tree)
+
+    if ports is not None and language == "typescript" and "class" in source:
+        from depvoyage.injection import nestjs
+
+        nestjs(path, tree.root_node, ports)
 
     if (
         language == "go"

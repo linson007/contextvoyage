@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.42 · Follow injected dependencies across four frameworks · 29 December 2026
+
+- Trace [FastAPI, NestJS and .NET dependencies](architecture/INJECTION.md) through `injects` links in CLI, MCP and private dashboards. Inspect the provider and registration. Check the [five source examples](architecture/ACCURACY.md#framework-source-checks).
+- Follow constructor calls and explicitly enabled configuration properties in Spring Boot. The [runtime study](architecture/ACCURACY.md#spring-runtime-validation) compares bean choices against two running open-source applications and preserves the original misses.
+- Upgrade the language extra for C# and run a full refresh. Review source retention before sharing C# indexes. Republish private replicas and restart readers. Nested grants omit framework links. No index format, chart version or gateway permission changes.
+
 ## v1.1.41 · Follow Enterprise dashboard counts to matching records · 29 December 2026
 
 - Open [Organization](GUIDE.md#explore-the-dashboards) counts to see the matching repositories or release evidence. Switching teams clears filters from the previous team. Back and Forward restore recent section selections in the same tab.

@@ -7,6 +7,8 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Public HTTP study](EVALUATION.md) | 31 expected method pairs and a historical field change | Development regression on one application |
 | [Language checks](PUBLIC_BENCHMARK.md) | Direct calls in seven public projects | Compiler and syntax coverage vary |
 | [Additional Python sites](../benchmarks/fresh_sites.json) | 9 of 10 labeled calls found and 0 of 10 named distractors linked | Selected sites in h11 and packaging. A constructor was missed |
+| [Spring runtime validation](#spring-runtime-validation) | 6/9 calls matched initially and 9/9 on replay across two running Spring Boot contexts | Five bindings in small guide applications |
+| [Framework source checks](#framework-source-checks) | Five selected FastAPI, NestJS and .NET links with provider citations | Source and browser regressions |
 | [Spring injection validation](#spring-injection-validation) | 17 selected calls through five beans in three projects | Source declarations and citations, without runtime or independent human confirmation |
 | [Java receivers and module visibility](#java-receivers-and-module-visibility) | 34 Java calls and 45 dependency checks across five projects | Selected from source before scoring, without independent human review |
 | [Java dispatch validation](#java-dispatch-validation) | 13 labeled call sites across two OPAL JCG suites | Externally authored examples, with separate first and tuned results |
@@ -40,6 +42,35 @@ The [offline planner](COMPILER.md#plan-java-dependencies) identified the followi
 | Quartz | Maven | 7 | 11 | 1 |
 
 Dynamic Gradle includes, external parents and unavailable managed versions leave gaps. Zero links does not establish independence. For example, Kill Bill has unresolved compile dependencies. The last three projects used only the published study's approved inventory. Its bytecode replay uses explicit classpaths that can also include transitive dependencies. Reproduce these [coverage counts](../benchmarks/benchmark_java_build.py) with the [pinned checkout instructions](../CONTRIBUTING.md).
+
+## Spring runtime validation
+
+We started the complete Java samples in two pinned Spring projects and asked the running bean factory which dependencies it supplied. The [probe](../benchmarks/ContextProbe.java) uses Spring’s dependency registry. It checks object identity for three retained fields. For the storage service constructor and the startup factory method it uses the sole application dependency after excluding the factory owner. The probe receives no suggested bean names from DepVoyage.
+
+| Application | Boot | Bindings | v1.1.40 calls matched | v1.1.42 replay |
+| --- | --- | ---: | ---: | ---: |
+| [Building a multi-module project](https://github.com/spring-guides/gs-multi-module/tree/d88a2b721bda3798a6a934987157498e66da06c5/complete) | 3.5.11 | 2 | 1/2 | 2/2 |
+| [Uploading files](https://github.com/spring-guides/gs-uploading-files/tree/298f7aeae893d24fac738c63e2c1a794bb3619df/complete) | 3.5.4 | 3 | 5/7 | 7/7 |
+
+The [original run](../benchmarks/runtime_first.json) missed the service properties bean and two reads of storage settings inside a constructor. These observations informed support for explicitly enabled [configuration properties](SPRING.md#configuration-properties) and constructor callers. The [replay](../benchmarks/runtime_results.json) required the correct bean name and the digest and path of its implementation source. Several calls share a binding. This small development replay cannot estimate precision or recall for new applications.
+
+The [runner](../benchmarks/benchmark_spring_runtime.py) uses JDK 21, isolated temporary source trees, the applications' own Boot entry classes and a minimal set of [pinned JARs and source digests](../benchmarks/runtime_sites.json). It disables annotation processing and web servers and supplies temporary storage and a sample message. It does not run Maven, Gradle, HTTP requests or production workloads. The experiment verifies startup wiring. It does not observe individual method executions, proxies under load or alternate profiles. [Reproduction and precautions](../CONTRIBUTING.md#check-running-spring-contexts).
+
+## Framework source checks
+
+The [framework checks](../benchmarks/benchmark_injections.py) inspect three source folders without executing those projects. Each selected relationship must identify the consumer and provider, the injection line, the provider path, line and digest and any registration citation. These regression examples were chosen during development.
+
+| Source folder | Files | Inferred links | Selected checks |
+| --- | ---: | ---: | --- |
+| [FastAPI dependency examples](https://github.com/fastapi/fastapi/tree/3c09ba28f63082a0ff1ab44ad699596d7f4d3673/docs_src/dependencies) | 34 | 34 | 2/2 links from `read_query` through a nested dependency |
+| [NestJS Cats application](https://github.com/nestjs/nest/tree/cc01faea7adbe6a549707b5d77a9016e97b8fc64/sample/01-cats-app/src) | 20 | 1 | 1/1 controller to module provider |
+| [eShopOnWeb](https://github.com/dotnet-architecture/eShopOnWeb/tree/4da8212117e87d808d4bbc7da6286fd2147ce606/src/Web) | 67 | 6 | 2/2 links through the caching decorator |
+
+All 121 files indexed without parse errors. Unchanged refreshes reprocessed zero files. The [report](../benchmarks/injection_results.json) records 41 inferred links. Only five were checked against source. No runtime accuracy claim follows from those counts. The private dashboards for these projects and both Spring samples passed at 1350 and 390 pixels. Each check opened a dependency path, followed the provider link to the highlighted source and verified the consumer line, file search and impact view.
+
+```sh
+python3 -m benchmarks.benchmark_injections --root /tmp/dv-injections --fetch --dashboard
+```
 
 ## Spring injection validation
 

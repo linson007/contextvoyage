@@ -1,0 +1,164 @@
+"""Syntax-only C# constructor and Microsoft service collection bindings."""
+
+import re
+from collections import defaultdict
+
+from depvoyage.injection import record
+
+
+def parse(path, source, regions, ports):
+    from depvoyage.languages import parser, check_syntax, field, text
+    from depvoyage.grpc_links import nodes
+
+    tree = parser("csharp").parse(source.encode())
+    check_syntax(path, tree)
+    root = tree.root_node
+
+    def type_name(node):
+        name = text(node).removeprefix("global::").removesuffix("?")
+        return name if re.fullmatch(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*", name) else None
+
+    def parameter_list(node):
+        return next((c for c in node.named_children if c.type == "parameter_list"), None)
+
+    def modifiers(node):
+        return {text(c) for c in node.named_children if c.type == "modifier"}
+
+    def constructor(owner, params, scope):
+        for param in params.named_children:
+            if param.type != "parameter" or any(c.type == "attribute_list" for c in param.named_children):
+                continue
+            typ = type_name(field(param, "type"))
+            if typ:
+                record(ports, "cs_param", owner, param.start_point.row + 1, typ, scope)
+
+    def registration(call, scope):
+        member = field(call, "function")
+        if not member or member.type != "member_access_expression":
+            return
+        method = field(member, "name")
+        if method.type != "generic_name":
+            return
+        kind = text(method.named_children[0])
+        if kind not in {"AddScoped", "AddSingleton", "AddTransient"}:
+            return
+        args = method.named_children[-1].named_children
+        if len(args) not in (1, 2):
+            return
+        service, impl = type_name(args[0]), type_name(args[-1])
+        if not service:
+            return
+        receiver = text(field(member, "expression"))
+        expression = call.parent
+        straight = expression.type == "expression_statement" and expression.parent.type in (
+            "block",
+            "global_statement",
+        )
+        parent = expression
+        while parent and parent.type not in ("method_declaration", "global_statement"):
+            parent = parent.parent
+        if parent is None:
+            return
+        if parent.type == "method_declaration":
+            params = field(parent, "parameters")
+            if not any(
+                text(field(p, "name")) == receiver
+                and text(field(p, "type"))
+                in ("IServiceCollection", "Microsoft.Extensions.DependencyInjection.IServiceCollection")
+                for p in params.named_children
+            ):
+                return
+            straight = straight and expression.parent == field(parent, "body")
+        elif receiver not in builders:
+            return
+        # A factory, instance, or conditional registration can change the selection.
+        if not straight or field(call, "arguments").named_child_count:
+            impl = None
+        record(
+            ports, "cs_registration", "csharp:" + path, call.start_point.row + 1, kind, service, impl, scope
+        )
+
+    def visit(body, namespace, imports):
+        children = body.named_children
+        imports = imports + [
+            text(c.named_children[-1])
+            for c in children
+            if c.type == "using_directive" and c.named_children and "=" not in text(c)
+        ]
+        for item in children:
+            if item.type == "file_scoped_namespace_declaration":
+                visit(item, text(field(item, "name")), imports)
+            elif item.type == "namespace_declaration":
+                nested = text(field(item, "name"))
+                visit(field(item, "body"), (namespace + "." if namespace else "") + nested, imports)
+            elif item.type in ("interface_declaration", "class_declaration"):
+                name = text(field(item, "name"))
+                if regions is not None:
+                    regions.append((item.start_point.row + 1, item.end_point.row + 1, "class", name))
+                if any(c.type == "type_parameter_list" for c in item.named_children):
+                    continue
+                qualified = namespace + "." + name if namespace else name
+                owner = "csharp:" + path + "." + qualified
+                concrete = item.type == "class_declaration" and not modifiers(item) & {"abstract", "static"}
+                record(ports, "cs_type", owner, item.start_point.row + 1, qualified, concrete)
+                members = field(item, "body")
+                if not members:
+                    continue
+                constructors = [
+                    parameter_list(c)
+                    for c in members.named_children
+                    if c.type == "constructor_declaration" and "public" in modifiers(c)
+                ]
+                if primary := parameter_list(item):
+                    constructors.append(primary)
+                if concrete and len(constructors) == 1:
+                    constructor(owner, constructors[0], [namespace, *imports])
+                for call in nodes(members, "invocation_expression"):
+                    registration(call, [namespace, *imports])
+            elif item.type == "global_statement":
+                for var in nodes(item, "variable_declarator"):
+                    value = var.named_children[-1]
+                    name = text(field(var, "name"))
+                    if value.type == "invocation_expression" and text(field(value, "function")) in (
+                        "WebApplication.CreateBuilder",
+                        "Host.CreateApplicationBuilder",
+                        "WebAssemblyHostBuilder.CreateDefault",
+                    ):
+                        builders.add(name + ".Services")
+                    elif (
+                        value.type == "object_creation_expression"
+                        and text(field(value, "type")) == "ServiceCollection"
+                    ):
+                        builders.add(name)
+                for call in nodes(item, "invocation_expression"):
+                    registration(call, [namespace, *imports])
+
+    builders = set()
+    visit(root, "", [])
+    return []
+
+
+def dotnet_links(facts, link):
+    definitions = defaultdict(list)
+    for path, owner, line, (name, concrete) in facts["cs_type"]:
+        definitions[name].append((owner, path, line, concrete))
+
+    def qualify(name, scope):
+        choices = {f"{prefix}.{name}" if prefix else name for prefix in ["", *scope]}
+        matches = [n for n in choices if n in definitions]
+        if len(matches) == 1 and len(definitions[matches[0]]) == 1:
+            return matches[0]
+
+    registrations = defaultdict(list)
+    for path, _, line, (kind, service, impl, scope) in facts["cs_registration"]:
+        if key := qualify(service, scope):
+            registrations[key].append((kind, qualify(impl, scope) if impl else None, path, line))
+    for path, owner, line, (typ, scope) in facts["cs_param"]:
+        key = qualify(typ, scope)
+        options = registrations.get(key, [])
+        if len(options) == 1:
+            kind, impl, source, at = options[0]
+            if impl:
+                target, provider, n, concrete = definitions[impl][0]
+                if concrete:
+                    link(path, owner, line, "dotnet", kind, target, provider, n, source, at)

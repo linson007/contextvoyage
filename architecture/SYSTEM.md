@@ -48,6 +48,12 @@ The [Java helper](../depvoyage/compiler/AnalyzeJava.java) first collects compone
 
 The [Python compiler adapter](../depvoyage/java_analysis.py) verifies the source paths and suppresses evidence when several calls would collapse into the same stored site. The writer stores the result in `bindings` under the caller, declaration and source line. A Java compiler version change or a new property selection invalidates the compiler facts. The static `java_calls` edge keeps its declared endpoint. The query layer joins visible file digests to the injection and provider locations. Nested grants suppress the bindings. The [Spring guide](SPRING.md) covers the execution model, configuration and limitations.
 
+## Framework injection links
+
+[FastAPI, NestJS and .NET](INJECTION.md) use an additional relationship called `injects`. Python AST and TypeScript and C# syntax trees produce file-local records in `bindings`. The [resolver](../depvoyage/injection.py) groups them by top-level scope. It follows FastAPI dependencies from route functions, checks Nest module membership and exports, and joins [C# registrations](../depvoyage/dotnet.py) to constructor parameters using visible namespaces. A unique supported match creates an inferred consumer-to-provider link with its own evidence. Provider and registration changes participate in reverse impact traversal.
+
+Staged refreshes mark this resolver dirty on insertion or removal of an input. Joins are rebuilt in the writer transaction, including links from unchanged consumers. Private replica publication repeats the join. Nested grants suppress these links and their proof rows. The optional [Spring runtime experiment](ACCURACY.md#spring-runtime-validation) runs separately from all indexing, dashboard and gateway processes.
+
 ## Managed workspaces and shared graphs
 
 The [local dashboard](../depvoyage/web.py) and project commands use a private catalog to select a workspace. [Refresh jobs](../depvoyage/jobs.py) stage files from its active worktrees and commit updates together. Readers can keep using the previous snapshot during parsing. A [selective refresh](../GUIDE.md#refresh-individual-repositories) retains the other checkouts, including their recorded history. The standalone `index` command writes to its own database.

@@ -9,6 +9,7 @@ LANGUAGES = {
     ".py": "Python",
     ".java": "Java",
     ".kt": "Kotlin",
+    ".cs": "C#",
     ".go": "Go",
     ".js": "JavaScript",
     ".mjs": "JavaScript",

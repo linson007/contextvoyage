@@ -60,10 +60,11 @@ async function check({home, key, file, line, digest, expected, attribution}) {
         await page.getByText(`Java compiler analysis failed for ${attribution.calls} calls in ${attribution.files} files`).waitFor();
       }
       await fits();
-      if (attribution?.spring) {
-        const s = attribution.spring;
-        step(width+" Spring path");
-        await page.getByText("Spring injection sites",{exact:false}).first().waitFor();
+      if (attribution?.spring || attribution?.injection) {
+        const s = attribution.spring || attribution.injection;
+        step(width+" injection path");
+        const heading = s.framework ? s.framework+" injections" : "Spring injection sites";
+        await page.getByText(heading,{exact:false}).first().waitFor();
         await go("links");
         await page.fill('#path [name=node]',s.start);
         await page.fill('#path [name=end]',s.end);
@@ -72,11 +73,21 @@ async function check({home, key, file, line, digest, expected, attribution}) {
         const detail=page.locator("#pathResult details").filter({has:page.locator(".spring-note")}).first();
         await detail.locator(":scope > summary").click();
         const note=detail.locator(".spring-note");
-        assert.equal(await note.locator("strong").innerText(),s.bean);
-        assert.equal((await note.innerText()).includes("at runtime"),s.dynamic);
+        assert.equal(await note.locator("strong").innerText(),s.framework || s.bean);
+        if (s.framework) {
+          assert.ok((await note.innerText()).includes(s.kind));
+          if (s.registration) {
+            const origin = note.locator("[data-file]").last();
+            assert.equal(await origin.getAttribute("data-file"),s.registration.path);
+            assert.equal(await origin.getAttribute("data-digest"),s.registration.digest);
+            assert.equal(Number(await origin.getAttribute("data-line")),s.registration.line);
+          }
+        } else {
+          assert.equal((await note.innerText()).includes("at runtime"),s.dynamic);
+        }
         await fits();
-        step(width+" Spring provider");
-        const link=note.locator('[data-file="'+s.path+'"]');
+        step(width+" provider");
+        const link=note.locator('[data-file="'+s.path+'"]').first();
         assert.equal(await link.getAttribute("data-digest"),s.digest);
         assert.equal(Number(await link.getAttribute("data-line")),s.line);
         await link.click();

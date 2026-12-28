@@ -19,7 +19,7 @@ from depvoyage.test_selection import (
     test_info,
 )
 
-LANGUAGES = ("java", "kotlin", "typescript", "javascript", "go", "python")
+LANGUAGES = ("csharp", "java", "kotlin", "typescript", "javascript", "go", "python")
 EDGE_LIMIT = 100000
 CHAIN_LIMIT = 40
 SEEDS = 20000
@@ -118,7 +118,7 @@ def path_nodes(db, paths, catalog=None):
         found.update(
             node
             for (node,) in db.execute(
-                f"SELECT node FROM bindings WHERE path IN ({marks}) AND role IN ('definition','class_definition')",
+                f"SELECT node FROM bindings WHERE path IN ({marks}) AND role IN ('definition','class_definition','di_origin')",
                 batch,
             )
         )

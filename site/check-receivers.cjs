@@ -27,6 +27,15 @@ module.exports = async function checkReceivers(dialog) {
   assert.match(spring.text,/at runtime/);
   assert.match(spring.text,/Multiple beans/);
   assert.deepEqual(spring.files,[["shop/Cart.java","12"],["shop/Config.java","5"],["shop/Cart.java","12"]]);
+  const framework = await dialog.evaluate(() => {
+    const sample = document.createElement("div");
+    sample.innerHTML = injectionNote({framework:"dotnet",kind:"AddScoped",
+      provider:{path:"shop/Catalog.cs",line:4,digest:"a".repeat(64)},
+      registration:{path:"shop/Program.cs",line:9,digest:"b".repeat(64)}});
+    return [sample.textContent, ...Array.from(sample.querySelectorAll("[data-file]"), b=>b.dataset.file)];
+  });
+  assert.match(framework[0],/\.NET · AddScoped/);
+  assert.deepEqual(framework.slice(1),["shop/Catalog.cs","shop/Program.cs"]);
   assert.equal(items.length, 4);
   assert.match(items[0], /A\.rate · suggested by local allocation$/);
   assert.match(items[1], /B\.rate · suggested by indexed arguments$/);
