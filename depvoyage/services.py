@@ -352,12 +352,13 @@ class Catalog:
             return owners, "organization"
         return [], None
 
-    def teams(self, path, ownership=None):
+    def teams(self, path, ownership=None, *, fallback=True):
         """Use directory assignments for team scope and keep file reviewers separate."""
         owners, source = ownership if ownership is not None else self.owners(path)
-        if source != "organization_path" and "/" in path:
-            return self.directory.get(path.partition("/")[0], owners)
-        return owners
+        if source == "organization_path":
+            return owners
+        repository = path.partition("/")[0] if "/" in path else ""
+        return self.directory.get(repository, owners if fallback else [])
 
     def claims(self, aliases=None):
         """Index every network name with its evidence level and source prefix."""

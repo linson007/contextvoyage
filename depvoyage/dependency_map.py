@@ -85,7 +85,7 @@ def uniform_ownership(catalog, path):
     )
 
 
-def collect(db, *, links=True, catalog=None, service_names=None):
+def collect(db, *, links=True, catalog=None, service_names=None, assigned_teams_only=False):
     """Join citations at their actual ownership boundaries before projecting them to teams."""
     catalog = catalog or Catalog(db)
     repository, checkouts = repository_lookup(db, catalog)
@@ -113,7 +113,7 @@ def collect(db, *, links=True, catalog=None, service_names=None):
         owners, kind = catalog.owners(path)
         # Directory assignments define organizational dependencies. Preserve the
         # actual file reviewers even if the repository's CODEOWNERS uses other IDs.
-        assigned = catalog.teams(path, (owners, kind))
+        assigned = catalog.teams(path, (owners, kind), fallback=not assigned_teams_only)
         service = catalog.root(path).rstrip("/") or "."
         if service_names is not None and service not in service_names:
             service_names[service] = catalog.component_name(path)

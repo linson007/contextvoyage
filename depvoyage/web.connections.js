@@ -62,8 +62,9 @@ const ConnectionUI = (() => {
       const peers=new Map();
       function add(left,right,direction) {
         if (!includes(left,f.first) || (f.direction!=="both" && f.direction!==direction)) return;
-        const ids=f.second ? (includes(right,f.second)?[f.second]:[]) :
-          isTeam(f.first) && right.teams.length ? right.teams : [serviceId(right)];
+        const otherTeams=isTeam(f.first) ? right.teams.filter(team=>team!==f.first) : [];
+        const ids=f.second ? (includes(right,f.second)?[f.second]:[]) : otherTeams.length ? otherTeams :
+          isTeam(f.first) && right.teams.length && left.service===right.service ? [] : [serviceId(right)];
         for (const id of ids) if (id!==f.first) {
           if(!peers.has(id)) peers.set(id,new Set());
           peers.get(id).add(direction);
@@ -163,8 +164,11 @@ const ConnectionUI = (() => {
       ${id ? glyph(id):""}${name}<span>${count}</span></button>`;
     const filters=type("","All links",total)+Object.entries(labels).map(([id,name])=>
       kinds[id] || f.kind===id ? type(id,name,kinds[id]||0) : "").join("");
+    const missing=[f.first,f.second].find(id=>isTeam(id) && data.indexed_teams && !data.indexed_teams.includes(id));
+    const hint=missing ? `${esc(list.get(missing).title)} has no indexed files assigned to it. Check repository assignments and indexing in Teams &amp; repositories.` :
+      "Try another direction, select a service or check repository coverage. Missing evidence can hide a dependency.";
     const empty=`<div class="pair-empty"><h2>No direct connections found</h2>
-      <p>Try another direction, select a service or check repository coverage. Missing evidence can hide a dependency.</p>
+      <p>${hint}</p>
       <button type="button" data-pair-reset>Reset filters</button></div>`;
     const paged=offset || data.next_offset!=null;
     return `<section id="connection-view">

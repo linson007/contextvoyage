@@ -520,9 +520,17 @@ class Workspace:
                 yield snapshot
         else:
             with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
-                organization.attach(db, directory)
+                context = {}
+                if directory and action == "connections":
+                    with organization.store(directory) as records:
+                        organization.bind(db, records)
+                        context["team_names"] = {
+                            "team:" + t["id"]: t["name"] for t in organization.teams(records).values()
+                        }
+                else:
+                    organization.attach(db, directory)
                 db.execute("BEGIN")
-                yield db, {}
+                yield db, context
 
     def _run(self, action, key, value, args):
         if key == "shared" and (
@@ -718,14 +726,8 @@ class Workspace:
             if action == "service_map":
                 return dashboard_views.service_map(db, **args)
             if action == "connections":
-                result = dashboard_views.connections(db, **args)
-                if key == "shared" and self.directory and args.get("view") == "explore":
-                    with organization.store(self.directory) as records:
-                        labels = organization.teams(records)
-                        result["team_names"] = {
-                            t: labels[t[5:]]["name"] for t in result["teams"] if t[5:] in labels
-                        }
-                return result
+                team_names = cache.get("team_names") if args.get("view") == "explore" else None
+                return dashboard_views.connections(db, **args, team_names=team_names)
             if action == "file_review":
                 result = dashboard_views.file_review(db, **args)
                 server = onboarding.server(path)

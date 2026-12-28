@@ -314,6 +314,54 @@ class DependencyMaps(unittest.TestCase):
             [link["consumer"]["repository"] for link in explore("delivery")["links"]], ["warehouse"]
         )
 
+    def test_connections_use_onboarded_teams_for_internal_links_and_empty_selections(self):
+        (self.root / "orders/CODEOWNERS").write_text("* @file-reviewers\n")
+        (self.root / "warehouse/CODEOWNERS").write_text("* @external-reviewers\n")
+        engine.index(self.db, self.root)
+        with org.store(self.state, write=True) as records:
+            org.mutate(
+                records,
+                "repositories",
+                dict(
+                    repositories=[
+                        dict(name="shipping", primary="shop", paths={}),
+                        dict(name="warehouse", primary=None, contributors=[]),
+                    ]
+                ),
+            )
+        workspace = web.Workspace(self.home / "dashboard", demo=False, shared=self.path, directory=self.state)
+
+        def explore(target, direction="both", kind="event"):
+            return workspace.run(
+                "connections",
+                "shared",
+                args=dict(targets=[target], view="explore", direction=direction, kind=kind),
+            )
+
+        result = explore("team:shop")
+        self.assertEqual(result["teams"], ["team:delivery", "team:platform", "team:shop"])
+        self.assertEqual(result["indexed_teams"], ["team:shop"])
+        self.assertEqual(result["total"], 2)
+        self.assertEqual(result["kinds"], {"event": 2})
+        internal = explore("team:shop", "calls")["links"]
+        self.assertEqual(len(internal), 1)
+        self.assertEqual(internal[0]["consumer"]["repository"], "shipping")
+        self.assertEqual(internal[0]["provider"]["teams"], ("team:shop",))
+        self.assertEqual(internal[0]["provider"]["owners"], ("team:file-reviewers",))
+        incoming = explore("team:shop", "called_by")["links"]
+        warehouse = next(
+            link["consumer"] for link in incoming if link["consumer"]["repository"] == "warehouse"
+        )
+        self.assertEqual(warehouse["teams"], ())
+        self.assertEqual(warehouse["owners"], ("team:external-reviewers",))
+        self.assertEqual(explore("team:delivery")["links"], [])
+
+        with org.store(self.state, write=True) as records:
+            org.mutate(records, "assign", dict(names=["shipping"], primary="delivery"))
+        result = explore("team:delivery", "calls")
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(result["links"][0]["consumer"]["teams"], ("team:delivery",))
+
     def test_empty_checkout_visibility_and_restricted_paths(self):
         for name in ("orders", "warehouse", "empty", "private"):
             subprocess.run(["git", "init", "-q", self.root / name], check=True)

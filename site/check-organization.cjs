@@ -207,6 +207,26 @@ async function check(browser) {
     await page.selectOption('#connection-filter [name=first]',"team:common");
     await page.locator(".pair-end strong").getByText(/Shared Platform/).first().waitFor();
     await fits();
+    await page.selectOption("#sections","directory");
+    await tab("repositories");
+    for (const name of ["orders","shipping"]) {
+      await click(`[data-do=repo][data-value=${name}]`);
+      await page.selectOption('[data-task=repositories] [name=primary]',"common");
+      await page.fill('textarea[name=contributors]',"");
+      if (name==="orders") await page.fill('textarea[name=paths]',"");
+      await btn("Save repository");
+      await page.locator("textarea[name=contributors]").waitFor({state:"detached"});
+    }
+    await tab("teams");
+    await click('[data-do=team-links][data-value="team:common"]');
+    const orderPeer=page.locator('[data-peer="service:orders/"]');
+    await orderPeer.locator(".pair-flow").getByText("Depends on").waitFor();
+    await orderPeer.locator("summary").click();
+    await orderPeer.getByText("File owners · shop/shipping",{exact:true}).first().waitFor();
+    await fits();
+    await page.selectOption('#connection-filter [name=first]',"team:shop/orders");
+    await page.locator(".pair-empty").getByText(/Orders has no indexed files assigned/).waitFor();
+    assert.equal(await page.locator(".connection-pair").count(),0);
     await page.selectOption("#sections","repos");
     // These changes stay in the operator's disposable local files, outside the published revisions.
     fs.writeFileSync(path.join(work,"depvoyage.services.json"),JSON.stringify({services:[],defaults:{kafka_cluster:"commerce"}}));

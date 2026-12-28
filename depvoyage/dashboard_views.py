@@ -399,7 +399,7 @@ def services(db, query="", offset=0, status="", sort="", *, team=""):
     return insights.page(items, offset, 50)
 
 
-def connections(db, targets=(), direction="both", *, view="comparison", kind="", offset=0):
+def connections(db, targets=(), direction="both", *, view="comparison", kind="", offset=0, team_names=None):
     """Project the visible dependency map to service roots or assigned teams.
 
     The interactive view pages individual edges, retaining endpoint-level owners.
@@ -412,23 +412,30 @@ def connections(db, targets=(), direction="both", *, view="comparison", kind="",
         raise ValueError("Choose up to two services or teams")
     if kind not in (*dependency_map.KINDS, "kafka", "") or type(offset) is not int or offset < 0:
         raise ValueError("Choose a connection type and non-negative offset")
+    if view not in ("comparison", "explore", "snapshot"):
+        raise ValueError("Choose a connection view")
     catalog, names = Catalog(db), {}
-    endpoints, _, edges, ambiguous, counts = dependency_map.collect(db, catalog=catalog, service_names=names)
+    endpoints, _, edges, ambiguous, counts = dependency_map.collect(
+        db, catalog=catalog, service_names=names, assigned_teams_only=team_names is not None
+    )
 
     def root(endpoint):
         return "" if endpoint.service == "." else endpoint.service + "/"
 
-    services, teams = {}, set()
+    services, indexed_teams = {}, set()
     for endpoint in sorted(endpoints):
         path = root(endpoint)
         service = services.setdefault(path, dict(root=path, name=names[endpoint.service], owners=set()))
         service["owners"].update(endpoint.owners)
-        teams.update(endpoint.teams)
+        indexed_teams.update(endpoint.teams)
     for item in services.values():
         item["owners"] = sorted(item["owners"])
+    teams = indexed_teams if team_names is None else team_names.keys()
     result = dict(
         services=sorted(services.values(), key=lambda s: s["root"]), teams=sorted(teams), direction=direction
     )
+    if team_names is not None:
+        result.update(team_names=team_names, indexed_teams=sorted(indexed_teams))
     targets = list(dict.fromkeys(targets))
     if any(t not in teams and t not in services for t in targets):
         raise ValueError("Unknown service or team. Reload the catalog.")
@@ -442,7 +449,11 @@ def connections(db, targets=(), direction="both", *, view="comparison", kind="",
         if second is not None:
             return belongs(b, second)
         if first.startswith("team:"):
-            return not b.teams or any(team != first for team in b.teams)
+            return (
+                not b.teams
+                or any(team != first for team in b.teams)
+                or (view != "comparison" and a.service != b.service)
+            )
         return not belongs(b, first)
 
     def category(contract, sites):
@@ -453,10 +464,8 @@ def connections(db, targets=(), direction="both", *, view="comparison", kind="",
                 return "kafka", cluster
         return label, None
 
-    if view not in ("comparison", "explore", "snapshot"):
-        raise ValueError("Choose a connection view")
     if view != "comparison":
-        scores = dict.fromkeys([*sorted(teams), *sorted(services)], 0)
+        scores = dict.fromkeys([*sorted(indexed_teams), *sorted(services)], 0)
         for a, b, _ in edges:
             for left, right in ((a, b), (b, a)):
                 for team in left.teams:
@@ -464,8 +473,8 @@ def connections(db, targets=(), direction="both", *, view="comparison", kind="",
                         scores[team] += 1
                 if left.service != right.service:
                     scores[root(left)] += 1
-        ranked = [t for t in sorted(teams) if scores[t]] or list(scores)
-        default = max(ranked, key=scores.get, default=None)
+        ranked = [t for t in sorted(indexed_teams) if scores[t]] or list(scores)
+        default = max(ranked, key=scores.get, default=min(teams, default=None))
         if not targets and default is not None and view != "snapshot":
             targets = [default]
         rows, total, limit, kinds = [], 0, 250, {}

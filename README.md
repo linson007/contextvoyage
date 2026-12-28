@@ -433,6 +433,8 @@ Use [registry defaults](architecture/ENTERPRISE.md#name-your-services) to share 
 
 Open **Connections** and choose a team or service. Expand a pair to inspect the contracts behind each arrow. In the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=connections), expand **Orders** and **Shipping**. Shipping calls `POST /v1/orders/cancel` and subscribes to `order.cancelled`. Select a file and line to inspect the caller, handler, publisher or subscriber.
 
+In Enterprise with an organization directory, the picker lists the teams created or imported during onboarding. Repository assignments determine which links appear for a team. If both ends belong to that team, look for a pair named after the peer service. File citations can still show CODEOWNERS reviewers.
+
 **Depends on** shows providers. **Used by** shows consumers. **Both ways** means each side depends on the other. Choose a second target to isolate one pair or use the type filters for APIs, Kafka, other events, gRPC, databases, packages and code. Kafka labels require a declared `kafka_cluster`. Generic topics appear under **Events**. These are direct links inferred or declared in the index. Check [team assignments, ambiguity and indirect paths](architecture/ORGANIZATION.md#trace-dependencies) before ruling out a dependency.
 
 [![The Orders and Shipping connection expanded to show its API call, cancellation event and source lines](architecture/connections.png)](architecture/connections.png)

@@ -404,7 +404,7 @@ def snapshot(home):
         directory["counts"].update(indexed=len(names), stale=1, missing=0)
         data["directory"] = directory
         data["scenarios"] = review_scenarios(home, directory)
-        # Apply the same owner fallbacks as the private organization dashboard.
+        # Apply the same assignments as the private organization dashboard.
         # Even the unlinked partner rules have an assigned team in Enterprise.
         with closing(sqlite3.connect((home / "demo.sqlite").as_uri() + "?mode=ro", uri=True)) as db:
             organization.bind(db, records)
@@ -426,8 +426,9 @@ def snapshot(home):
                         for section in sections
                     },
                 )
-            data["organization_connections"] = dict(
-                dashboard_views.connections(db, view="snapshot"),
+            data["organization_connections"] = dashboard_views.connections(
+                db,
+                view="snapshot",
                 team_names={"team:" + t["id"]: t["name"] for t in directory["teams"]},
             )
             data["organization_dependencies"] = {
