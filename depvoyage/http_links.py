@@ -21,6 +21,7 @@ def resolve(db):
         mounts[module].add(prefix)
 
     groups = defaultdict(list)
+    expected = defaultdict(set)
     for path, raw, owner, line in db.execute(
         "SELECT path,symbol,node,line FROM bindings WHERE role='http_route'"
     ):
@@ -30,13 +31,17 @@ def resolve(db):
                 route = setting.prefix + route
         elif mounts and path.endswith((".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx")):
             module = path.rpartition(".")[0]
-            found = mounts.get(module) or mounts.get(module.removesuffix("/index"), set())
-            if len(found) == 1:
+            found = mounts.get(module, set()) | mounts.get(module.removesuffix("/index"), set())
+            if values.UNKNOWN in found or len(found) > 1:
+                # Keep the original http_route binding so a later mount edit
+                # can restore this site without re-parsing the controller.
+                expected[path, owner, line].add(f"unresolved:mount:{owner}:{line}")
+                continue
+            if found and "/" not in found:
                 route = next(iter(found)) + (route if route != "/" else "")
         groups[verb, route].append((path, owner, line))
 
     db.execute("DELETE FROM edges WHERE rel='http_client'")
-    expected = defaultdict(set)
     for (verb, route), rows in groups.items():
         for path, owner, line in rows:
             # Preserve the historical node for unambiguous routes and manifest joins.
@@ -52,7 +57,7 @@ def resolve(db):
             row[0]
             for row in db.execute(
                 """SELECT dst FROM edges WHERE path=? AND src=? AND rel='handles' AND line=?
-               AND (dst LIKE 'route:%' OR dst LIKE 'scoped-route:%')""",
+               AND (dst LIKE 'route:%' OR dst LIKE 'scoped-route:%' OR dst LIKE 'unresolved:mount:%')""",
                 (path, owner, line),
             )
         }

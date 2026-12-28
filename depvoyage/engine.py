@@ -289,7 +289,7 @@ def index(
             if not profile.replace("-", "").replace("_", "").isalnum():
                 raise ValueError("Expected one Spring profile name")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports1:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:grammar-retry1:js-web2:http-routes4:event-contracts3:schema-fields3"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:grammar-retry2:js-web3:http-routes5:event-contracts3:schema-fields3"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -314,7 +314,7 @@ def index(
         if java or java_modules:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_java"):
                 raise ValueError("Install requirements/languages.txt for --java")
-            compiler_versions[".java"] = "java-modules3" if java_modules else "java4"
+            compiler_versions[".java"] = "java-modules4" if java_modules else "java5"
             if groups:
                 compiler_versions[".java"] += (
                     ":" + hashlib.sha256(json.dumps(groups, sort_keys=True).encode()).hexdigest()

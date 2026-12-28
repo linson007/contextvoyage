@@ -312,6 +312,7 @@ search.push(
   ["Review a partial cancellation", "Impact analysis · Commerce demo", "dashboard.html?view=impact"],
   [comparison.title, "Compare", comparison.url],
   ["Compare evidence for partial cancellation", "Compare", "compare.html#demo"],
+  ["Resolution replay", "Accuracy · Java initializers, Python imports and Express mounts", "accuracy.html#resolution-replay"],
   ["Frozen source validation", "Accuracy · OpenMRS, NetBox, NodeBB and Directus", "accuracy.html#frozen-source-validation"],
   ["Java compiler recovery", "Accuracy · Kill Bill receiver casts and missing declarations", "accuracy.html#java-compiler-recovery"],
   ["Historical schema changes", "Accuracy · Protobuf field numbers, RPC signatures and Avro", "accuracy.html#historical-schema-changes"],

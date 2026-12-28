@@ -33,7 +33,10 @@ def imports(statements, package, unit):
                 parts = parts[:1]
             name = alias.asname or parts[-1]
             if not getattr(stmt, "level", 0) and unit and parts[0] == unit:
-                parts = parts[1:]
+                # A checkout and a package below it can share a name. Keep
+                # this import distinct from an unqualified or relative one
+                # until all candidate declarations are available.
+                parts[0] = "@root"
             aliases[name] = parts if name not in aliases else None
     return aliases
 
@@ -893,8 +896,23 @@ def bindings(path, tree, versions, unreachable=(), loops=None, *, module, nested
                     # The matched input can be a row element or the entire iterable.
                     awaited_results.setdefault(expr.value, []).append(target)
 
+    def function_scopes(fn, owner, parents, fields):
+        yield fn, owner, parents, fields
+        table = parents.get((fn.name, fn.lineno))
+        if not table:
+            return
+        children = {(t.get_name(), t.get_lineno()): t for t in table.get_children()}
+        for nested in fn.body:
+            if isinstance(nested, FUNCTION) and nested not in unreachable:
+                # Use the nested function's symbol table to reject closure
+                # variables, parameters and assignments shadowing an import.
+                yield from function_scopes(nested, owner + "." + fn.name, children, {})
+
     def scopes():
         for item in tree.body:
+            if isinstance(item, FUNCTION):
+                yield from function_scopes(item, "", tables, {})
+                continue
             if not isinstance(item, ast.ClassDef):
                 yield item, "", tables, {}
                 continue
@@ -907,7 +925,7 @@ def bindings(path, tree, versions, unreachable=(), loops=None, *, module, nested
             )
             for method in item.body:
                 if isinstance(method, FUNCTION):
-                    yield method, "." + item.name, methods, fields
+                    yield from function_scopes(method, "." + item.name, methods, fields)
 
     for stmt, owner, scope_tables, fields in scopes():
         local = None
@@ -1026,6 +1044,55 @@ def resolve_exports(db):
         JOIN bindings d ON d.symbol=e.symbol AND d.role='definition'
         WHERE e.role='reexport' AND e.node!=e.symbol
         AND NOT EXISTS (SELECT 1 FROM bindings b WHERE b.symbol=e.node AND b.role='definition')""")
+
+    # For "from shop.money import price" in shop/, accept shop/money.py
+    # or shop/shop/money.py only when a single declaration supplies the
+    # symbol. Keep the spelling local to these explicit references.
+    roots = """INSERT INTO bindings
+        WITH refs AS (
+            SELECT DISTINCT symbol, substr(path,1,instr(path,'/')-1) AS root
+            FROM bindings WHERE instr(symbol,'@root.')>0
+              AND (role='reexport')=? AND role IN ('py_calls','imports_symbol','py_argument','py_result','py_receiver','type_check','reexport')
+              AND substr(symbol,1,instr(symbol,'/'))=substr(path,1,instr(path,'/'))
+        ), spellings AS (
+            SELECT symbol, replace(symbol,'@root.','') AS key, NULL AS src FROM refs
+            UNION ALL
+            SELECT symbol, replace(symbol,'@root.',root||'.'), NULL FROM refs
+            UNION ALL
+            SELECT symbol, replace(symbol,'@root.src.',''), root||'/src/' FROM refs
+            WHERE instr(symbol,'@root.src.')>0
+        ), candidates AS (
+            SELECT DISTINCT r.symbol, d.path, d.node, d.line,
+                CASE d.role WHEN 'class_definition' THEN 'alias_class' ELSE 'alias_definition' END AS kind
+            FROM spellings r JOIN bindings d ON d.symbol=r.key
+            WHERE (d.role='definition' OR (?1=0 AND d.role IN ('alias_definition','class_definition')))
+              AND (r.src IS NULL OR substr(d.path,1,length(r.src))=r.src)
+        ), resolved AS (
+            SELECT min(path) AS path,symbol,min(kind) AS kind,min(node) AS node,min(line) AS line
+            FROM candidates GROUP BY symbol HAVING count(*)=1
+        )
+        """
+    # Resolve explicit imports in __init__ before looking up calls through
+    # that package. As above, a re-export must point directly to a definition.
+    db.execute(
+        roots
+        + """
+        SELECT DISTINCT d.path,e.node,'alias_definition',d.node,d.line FROM bindings e
+        JOIN resolved d ON d.symbol=e.symbol AND d.kind='alias_definition'
+        WHERE e.role='reexport'
+        AND NOT EXISTS (SELECT 1 FROM bindings b WHERE b.symbol=e.node AND b.role='definition')""",
+        (1,),
+    )
+    # A unique keyword slot cannot disambiguate two different functions.
+    db.execute(
+        roots
+        + """
+        SELECT * FROM resolved r WHERE instr(symbol,'#')=0 OR EXISTS (
+            SELECT 1 FROM resolved fn WHERE fn.symbol=substr(r.symbol,1,instr(r.symbol,'#')-1)
+            AND fn.path=r.path AND fn.kind='alias_definition'
+        )""",
+        (0,),
+    )
 
     # Fallback only for unambiguous absolute imports. Recompute on deletion
     # and addition so a new checkout can invalidate an earlier resolution.

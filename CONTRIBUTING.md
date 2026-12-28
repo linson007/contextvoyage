@@ -129,7 +129,9 @@ Run `python3 -m benchmarks.benchmark_schema_history --fetch --strict` for the [h
 
 See the [event benchmarks](architecture/ACCURACY.md#public-event-benchmark) to replay the pinned Kafka samples. To reproduce the additional call-site sample, install `h11==0.16.0` and `packaging==26.4` in a disposable environment and run `python -m benchmarks.benchmark_fresh_sites`. The first run found 9 of 10 manually labeled calls and 0 of 10 named distractors. The existing function-call scorer missed the SpecifierSet constructor at packaging/requirements.py line 153. These are selected sites in installed distributions outside the earlier benchmark set. They do not establish repository-wide precision or recall.
 
-For the [frozen source evaluation](architecture/ACCURACY.md#frozen-source-validation), use a full checkout and run `python3 -m benchmarks.benchmark_frozen --fetch --frozen --dashboard`. Keep the original manifests and observations unchanged. Record label corrections separately. The runner checks the analyzer fingerprint before and after scoring. Local checkouts can be reused with `--root`.
+For the [frozen source evaluation](architecture/ACCURACY.md#frozen-source-validation), use a full checkout of `v1.1.29` and run `python3 -m benchmarks.benchmark_frozen --fetch --frozen --dashboard`. Keep the original manifests and observations unchanged. Record label corrections separately. The runner checks the analyzer fingerprint before and after scoring. Local checkouts can be reused with `--root`.
+
+On the current checkout, run `python3 -m benchmarks.benchmark_frozen --fetch --mounted --dashboard --strict` for the [development replay](architecture/ACCURACY.md#resolution-replay). The runner derives Directus prefixes from the pinned application before indexing. Inspect both `original_exact_matches` and `exact_matches`. Strict checks apply to the mounted comparison. Keep new reports separate from the original results.
 
 ## Expanded CI checks
 

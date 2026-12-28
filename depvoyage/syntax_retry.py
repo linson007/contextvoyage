@@ -8,6 +8,9 @@ METHOD = re.compile(
     rb"(?:[ \t]*\|[ \t]*(?:\[\])?\w+(?:\.\w+)?)*\])(?=[ \t]*\()"
 )
 IMPORT_TYPE = re.compile(rb"""<\s*typeof\s+(import\(\s*(?:'[^'\\\r\n]+'|"[^"\\\r\n]+")\s*\))(?=\s*>)""")
+VARARGS = re.compile(
+    rb"(?P<marker>@[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)[ \t]*\.\.\.[ \t]*[A-Za-z_$][\w$]*$"
+)
 ALLOCATE = re.compile(rb"\bnew(?=[ \t]*\()")
 DECIMAL = re.compile(rb"\?\.(\d+)(?=[: \t])")
 
@@ -26,7 +29,18 @@ def retry(parser, tree, language, path, source):
     """Require a clean second parse. Node.text still reads the original bytes."""
     data = bytearray(source)
     allocations = []
-    if language == "go":
+    if language == "java":
+        # The grammar mistakes the ellipsis after a type-use annotation
+        # for part of a qualified annotation name. Keep the spread itself.
+        for node in errors(tree.root_node):
+            if not node.parent or node.parent.type != "formal_parameters" or not node.is_error:
+                continue
+            match = VARARGS.search(node.text)
+            if not match or node.next_sibling is None or node.next_sibling.type != ")":
+                continue
+            start, end = match.span("marker")
+            data[node.start_byte + start : node.start_byte + end] = b" " * (end - start)
+    elif language == "go":
         for match in ALLOCATE.finditer(source):
             start = match.start()
             token = tree.root_node.descendant_for_byte_range(start, start + 3)
@@ -46,6 +60,22 @@ def retry(parser, tree, language, path, source):
                 data[start:end] = b" " * len(params)
     elif language in ("typescript", "tsx"):
         if path.endswith((".ts", ".tsx")):
+            # Limit the retry to a type-only wildcard re-export with
+            # a module string. No runtime import or binding is synthesized.
+            for node in errors(tree.root_node):
+                parent = node.parent
+                if (
+                    node.is_error
+                    and node.text == b"type"
+                    and parent
+                    and parent.type == "export_statement"
+                    and node.prev_sibling
+                    and node.prev_sibling.type == "export"
+                    and node.next_sibling
+                    and node.next_sibling.type in ("*", "namespace_export")
+                    and parent.child_by_field_name("source")
+                ):
+                    data[node.start_byte : node.end_byte] = b"    "
             for match in IMPORT_TYPE.finditer(source):
                 start, end = match.span(1)
                 if b"\n" not in source[start:end]:

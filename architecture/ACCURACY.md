@@ -7,6 +7,7 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Public HTTP study](EVALUATION.md) | 31 expected method pairs and a historical field change | Development regression on one application |
 | [Language checks](PUBLIC_BENCHMARK.md) | Direct calls in seven public projects | Compiler and syntax coverage vary |
 | [Additional Python sites](../benchmarks/fresh_sites.json) | 9 of 10 labeled calls found and 0 of 10 named distractors linked | Selected sites in h11 and packaging. A constructor was missed |
+| [Resolution replay](#resolution-replay) | Rechecked the same 126 sites after parser and link fixes, with and without Directus application prefixes | Development data with the original observations preserved |
 | [Frozen source validation](#frozen-source-validation) | 90 selected relationships, 24 negative controls and 12 nonliteral route checks | Automated labels, including a Directus path mismatch. No independent human review |
 | [Enterprise dashboard study](#enterprise-dashboard-study) | Nine pinned repositories with separate scores for initial measurements, development and follow-up validation | Desktop and mobile browser checks plus selected source sites |
 | [Historical schema changes](#historical-schema-changes) | 37 expected differences across ten public Git commits | Selected Protobuf and Avro files. Compatibility still requires external checks |
@@ -18,6 +19,37 @@ Run `python3 -m benchmarks.benchmark_abstention` for the synthetic check. The Py
 A node listed in `unknown_nodes` or queried with status `unknown_node` is absent from the visible index. Inspect `search_incomplete` for traversal limits and `output_truncated` for clipped conflict evidence. Missing links never establish safety. Check parser errors, active compilers, revision and folder grants before acting.
 
 These samples do not estimate precision on a new organization. A stronger study needs independent reviewers to label unseen repositories, expected links and expected abstentions before predictions are inspected.
+
+## Resolution replay
+
+We revisited the four [frozen projects](#frozen-source-validation) in v1.1.30 after inspecting their failures. The [replay report](../benchmarks/resolution_results.json) preserves the score against the locked labels and records a second score with full Directus URLs. These projects now serve as regression tests. They cannot estimate accuracy on unseen repositories.
+
+| Selected targets | First run | Replay |
+| --- | --- | --- |
+| OpenMRS Java calls | 22/24 | 24/24 |
+| NetBox Python calls | 21/24 | 24/24 |
+| NodeBB literal routes | 18/18 | 18/18 |
+| Directus against controller paths | 0/24 | 0/24 |
+| **Total using the original labels** | **61/90** | **66/90** |
+| Directus against mounted paths | 23/24 | 24/24 |
+| **Total using mounted paths** | **84/90** | **90/90** |
+
+The last two rows replace the controller paths for the same 24 registrations. The original [mount audit](../benchmarks/mounted_results.json) was retrospective. In the replay, the runner reads `api/src/app.ts` and joins each controller import to its literal application prefix **before indexing**. For example, the controller path `SEARCH /` becomes `SEARCH /shares`. Missing or duplicate mounts stop the replay. The other 102 sites keep their original expectations.
+
+- [Java initialization blocks and fields](COMPILER.md#java-method-resolution) now supply callers. The OpenMRS index still had 80,789 unresolved invocations across the repository, including calls to libraries without indexed declarations.
+- [Python resolution](COMPILER.md#python-imports-and-argument-flow) checks a package that shares its checkout name and follows unshadowed imports inside nested functions.
+- [Express route extraction](COMPILER.md#express-registrations) recognizes `SEARCH`. It marked 12/12 dynamic paths or mounts as unresolved, up from 5/12. Neither run linked any of the 24 negative controls.
+- [Syntax retries](COMPILER.md#syntax-retries) reduced file errors from eight to zero across 8,587 files. All 126 source lines matched. Unchanged refreshes reindexed zero files. All four private dashboards passed at 1350 and 390 pixels.
+
+We also reran the [nine earlier projects](#enterprise-dashboard-study) with default indexing. All 70 selected relationships matched, no links appeared at the 19 negative controls, and all nine dashboards passed at both widths. A separate Kill Bill run with `--java-modules` reproduced the [compiler sample](#java-compiler-recovery), including the 3,208 unresolved calls in that source set.
+
+With the [same prerequisites](#selection-and-reproduction), run this from the v1.1.30 checkout.
+
+```sh
+python3 -m benchmarks.benchmark_frozen --fetch --mounted --dashboard --strict
+```
+
+Strict scoring uses mounted paths. Each project also reports `original_exact_matches` and `original_unexpected_targets` against the locked labels. Omit `--mounted` and `--strict` to inspect all original-label differences on the current analyzer. Use the earlier release below to reproduce the first run.
 
 ## Frozen source validation
 
@@ -36,7 +68,7 @@ A fresh download reproduced every recorded field except elapsed times. Eight ind
 
 ### Where the first run disagreed
 
-- OpenMRS missed a static initialization block in [Daemon](https://github.com/openmrs/openmrs-core/blob/29ee09c12267235598a3673779b7a0a7dae23fbd/api/src/main/java/org/openmrs/api/context/Daemon.java#L74) and a field initializer in [Security](https://github.com/openmrs/openmrs-core/blob/29ee09c12267235598a3673779b7a0a7dae23fbd/api/src/main/java/org/openmrs/util/Security.java#L49). The JDK helper uses methods as callers. Neither site has a method caller. Across this workspace there were 80,789 unresolved invocations and zero attribution failures.
+- OpenMRS missed a static initialization block in [Daemon](https://github.com/openmrs/openmrs-core/blob/29ee09c12267235598a3673779b7a0a7dae23fbd/api/src/main/java/org/openmrs/api/context/Daemon.java#L74) and a field initializer in [Security](https://github.com/openmrs/openmrs-core/blob/29ee09c12267235598a3673779b7a0a7dae23fbd/api/src/main/java/org/openmrs/util/Security.java#L49). At that revision the JDK helper needed a method caller. Neither site had one. Across this workspace there were 80,789 unresolved invocations and zero attribution failures.
 - NetBox missed calls to `has_feature`, `normalize_port_mapping` and `compute_flow_rate_display`. NodeBB emitted `GET /test` for a router with a [computed debug mount](https://github.com/NodeBB/NodeBB/blob/b80642d60afaf5a097239e4abb6fccec7978275d/src/routes/debug.js#L34). The reference expected an explicit unresolved marker.
 - The Directus reference considered literal paths within each controller. DepVoyage included [application mounts](https://github.com/directus/directus/blob/7ef25318fc81c6d713b03e8ba2cc78ee1989facf/api/src/app.ts#L321-L405) declared in another file. A separate [post-run audit](../benchmarks/mounted_results.json) joined each controller import with its literal mount and matched **23/24** full paths. The remaining miss is [SEARCH /shares](https://github.com/directus/directus/blob/7ef25318fc81c6d713b03e8ba2cc78ee1989facf/api/src/controllers/shares.ts#L147). Six interpolated paths retained a symbolic UUID constraint without the expected unresolved marker. Those six are outside the mount audit. These observations do not verify runtime registration or feature flags.
 
@@ -62,7 +94,7 @@ On 28 December 2026 we tested DepVoyage against nine pinned public repositories.
 
 The [v1.1.29 replay](../benchmarks/compiler_results.json) reran all 1,976 Kill Bill files with `--java-modules` on Temurin 21.0.7. A [bounded retry](COMPILER.md#java-method-resolution) at three casts in one file recovered the source set where a javac exception previously prevented analysis of 4,374 invocations across 182 files. The failed-attribution count fell to zero. Both Chrome widths showed the retry notice and all eight selected routes still matched.
 
-Within `util/src/main/java` the graph stored **1,066 distinct Java call edges**. The compiler still reported **3,208 unresolved calls** there and 104,867 across the entire repository, including external libraries and JDK calls without indexed declarations. Calls and edges have different units. Repeated edges on the same line collapse, and a local target may lack a represented caller, for example in an initializer.
+Within `util/src/main/java` the graph stored **1,066 distinct Java call edges**. The compiler still reported **3,208 unresolved calls** there and 104,867 across the entire repository, including external libraries and JDK calls without indexed declarations. Calls and edges have different units. Repeated edges on the same line collapse, and a local target could lack a represented caller in that release, for example in an initializer.
 
 The [mapper sample](../benchmarks/compiler_sites.json) checked five recovered local targets and two calls without local targets against the [original source](https://github.com/killbill/killbill/blob/36c3921d0d81cdad34371925ce828382d4336764/util/src/main/java/org/killbill/billing/util/dao/EntityHistoryModelDaoMapper.java#L42-L58). All seven matched, including the retained lines. These are regression cases selected during diagnosis. Reproduce with the full command below. Using `--only jaxrs` skips the affected source set.
 

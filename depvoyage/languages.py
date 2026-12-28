@@ -293,6 +293,7 @@ class Web:
         self.active = language != "java"
         self.bases = {}
         self.routers = {}
+        self.express = set()
         if not self.active:
             return
         if language != "go":
@@ -337,6 +338,11 @@ class Web:
                 args = args.named_children if args and args.type != "template_string" else []
                 if target in self.ROUTERS or target in self.GO:
                     self.routers[name] = ""
+                    if (
+                        target in ("express.Router", "express", "Router")
+                        and imported.get(target.split(".")[0]) == "express"
+                    ):
+                        self.express.add(name)
                 elif target == "axios.create" and args and args[0].type == "object":
                     self.bases[name] = next(
                         (
@@ -353,6 +359,7 @@ class Web:
                     if self.routers.get(parent) is not None:
                         known = prefix is not None and values.UNKNOWN not in prefix
                         self.routers[name] = self.routers[parent] + prefix.rstrip("/") if known else None
+        mounted = {}
         for node in nodes(root, "call_expression") if language != "go" else ():
             target = text(field(node, "function"))
             owner, _, method = target.rpartition(".")
@@ -360,14 +367,26 @@ class Web:
                 continue
             args = [a for a in field(node, "arguments").named_children if a.type != "comment"]
             prefix = evaluate(args[0]) if len(args) > 1 else ""
-            if prefix is None or values.UNKNOWN in prefix or not (prefix == "" or prefix.startswith("/")):
-                continue
+            if (
+                prefix is None
+                or values.UNKNOWN in prefix
+                or "${" in prefix
+                or not (prefix == "" or prefix.startswith("/"))
+            ):
+                prefix = None
+            else:
+                prefix = prefix.rstrip("/")
             for arg in args[1:] or args:
                 name = text(arg)
                 if name in self.routers and name not in imported:
-                    self.routers[name] = prefix.rstrip("/")
+                    # Never promote a handler to the root when its mount
+                    # depends on runtime configuration or has several values.
+                    mounted.setdefault(name, set()).add(prefix)
+                    self.routers[name] = prefix if len(mounted[name]) == 1 else None
                 elif (source := imported.get(name) or self.required(arg)) and source.startswith("."):
-                    self.mount(source, prefix.rstrip("/"), node.start_point.row + 1)
+                    self.mount(
+                        source, prefix if prefix is not None else values.UNKNOWN, node.start_point.row + 1
+                    )
 
     @staticmethod
     def required(node):
@@ -386,8 +405,8 @@ class Web:
             elif part != ".":
                 parts.append(part)
         module = re.sub(r"\.(?:[mc]?[jt]sx?)$", "", "/".join(parts))
-        if self.ports is not None and prefix:
-            self.ports.append((module, "svc_mount", prefix, line))
+        if self.ports is not None:
+            self.ports.append((module, "svc_mount", prefix or "/", line))
 
     def owner(self, args, scope):
         prefix = ("go:" if self.language == "go" else "typescript:") + self.path + "."
@@ -407,7 +426,7 @@ class Web:
         prefix = self.routers[owner]
         verbs = ()
         if self.language != "go":
-            if method in VERBS and len(args) > 1:
+            if len(args) > 1 and (method in VERBS or (method == "search" and owner in self.express)):
                 verbs = (method.upper(),)
         elif method in ("HandleFunc", "Handle") and owner != "http":
             # Gorilla adds the verb on the enclosing call.
@@ -427,7 +446,13 @@ class Web:
             verb, _, value = value.partition(" ")
             verbs = (verb,)
         scope = self.owner(args, scope)
-        if prefix is None or value is None or values.UNKNOWN in value or not value.startswith("/"):
+        if (
+            prefix is None
+            or value is None
+            or values.UNKNOWN in value
+            or "${" in value
+            or not value.startswith("/")
+        ):
             yield scope, "handles", f"unresolved:{scope}:{line}", line
             return
         for verb in verbs:
@@ -536,7 +561,7 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
     data = (source + "\n" if language == "go" and not source.endswith("\n") else source).encode()
     grammar = parser(language)
     tree = grammar.parse(data)
-    if tree.root_node.has_error and language != "java":
+    if tree.root_node.has_error:
         from depvoyage.syntax_retry import retry
 
         tree = retry(grammar, tree, language, path, data)

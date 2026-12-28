@@ -1,5 +1,12 @@
 # Project updates
 
+## v1.1.30 · Resolve Java initializers, Python imports and Express mounts · 28 December 2026
+
+- [Java calls](architecture/COMPILER.md#java-method-resolution) can originate in blocks and field initializers. Python resolves unshadowed module imports inside nested functions and checks both layouts when a package shares its checkout name.
+- Express handler discovery recognizes `SEARCH` and marks unknown or conflicting mounts unresolved. The syntax parsers retry TypeScript type-only wildcard exports and Java varargs with a marker annotation.
+- The [four-project replay](architecture/ACCURACY.md#resolution-replay) removes all eight file errors and reports both the original and mounted route scores. The frozen baseline remains available.
+- Run `depvoyage refresh` before editing. Rebuild standalone indexes and both comparison snapshots with matching settings. Republish affected shared indexes and restart readers. Index format, chart version, permissions and optional dependencies are unchanged.
+
 ## v1.1.29 · Recover Java compiler links and measure four new projects · 28 December 2026
 
 - The [Java helper](architecture/COMPILER.md#java-method-resolution) retries one specific javac failure on simple receiver casts. The [Kill Bill replay](architecture/ACCURACY.md#java-compiler-recovery) recovered 1,066 distinct call edges in the affected source set. It still reported 3,208 unresolved calls there. Look for `cast_retry` in `index_status` and the private dashboard notice.

@@ -898,7 +898,9 @@ The converter keeps the latest HTTP client span per service, method and URL, dro
 
 [Seven-project public benchmark](architecture/PUBLIC_BENCHMARK.md) · [Original baseline](benchmarks/public_results.json)
 
-The [frozen study](architecture/ACCURACY.md#frozen-source-validation) tested four additional repositories, including 126 source checks and eight dashboard layouts. OpenMRS Core matched 22/24 Java calls, NetBox 21/24 Python calls and NodeBB 18/18 literal routes. The initial Directus labels omitted the application mounts. A separate check against the mount table matched 23/24 routes. Read the raw score and remaining gaps before using these examples in an evaluation.
+The [v1.1.30 replay](architecture/ACCURACY.md#resolution-replay) recovered five Java and Python calls and cleared eight parser errors across 8,587 files. Exact matches rose from 61/90 to 66/90 on the original labels. Using Directus application prefixes for both runs gives 84/90 and 90/90. All 12 dynamic routes were flagged as unresolved. These are development results on previously inspected repositories.
+
+The [frozen study](architecture/ACCURACY.md#frozen-source-validation) tested four additional repositories, including 126 source checks and eight dashboard layouts. OpenMRS Core matched 22/24 Java calls, NetBox 21/24 Python calls and NodeBB 18/18 literal routes. The initial Directus labels omitted the application mounts. A separate check against the mount table matched 23/24 routes. Read the raw score and first-run gaps before using these examples in an evaluation.
 
 The [nine-project replay](architecture/ACCURACY.md#enterprise-dashboard-study) matched 70 selected relationships, with 19 negative controls and 23,102 files indexed. The [Kill Bill compiler replay](architecture/ACCURACY.md#java-compiler-recovery) recovered 1,066 distinct call edges in the affected source set. Another 3,208 calls there still lacked a local declaration. A [historical schema replay](architecture/ACCURACY.md#historical-schema-changes) matched 37 selected differences in ten public commits. These are development checks, with earlier misses preserved.
 

@@ -143,6 +143,49 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         }.scan(new TreePath(getCurrentPath(), expression), null);
     }
 
+    public Void visitClass(ClassTree node, Void ignored) {
+        // Fields of a local/anonymous class do not belong to its enclosing method.
+        ExecutableElement previous = current;
+        current = null;
+        super.visitClass(node, ignored);
+        current = previous;
+        return null;
+    }
+
+    String caller() {
+        if (current != null) return method(current);
+        // Name the owning declaration, not a synthetic constructor or a
+        // method that happens to share the field name. Skip deferred lambdas.
+        TreePath child = getCurrentPath();
+        for (TreePath parent = child.getParentPath(); parent != null;
+                child = parent, parent = parent.getParentPath()) {
+            if (parent.getLeaf() instanceof LambdaExpressionTree) return null;
+            if (!(parent.getLeaf() instanceof ClassTree)) continue;
+            String member;
+            if (child.getLeaf() instanceof BlockTree block) {
+                member = block.isStatic() ? "<clinit>" : "<instance-init>";
+            } else if (child.getLeaf() instanceof VariableTree field && field.getInitializer() != null) {
+                member = "<field:" + field.getName() + ">";
+            } else return null;
+            ArrayDeque<String> parts = new ArrayDeque<>();
+            for (Element type = trees.getElement(parent); type instanceof TypeElement t;
+                    type = t.getEnclosingElement()) {
+                if (t.getNestingKind() == NestingKind.LOCAL || t.getNestingKind() == NestingKind.ANONYMOUS) {
+                    // Binary names distinguish anonymous allocations and same-named local classes.
+                    String binary = elements.getBinaryName(t).toString();
+                    if (binary.isEmpty()) return null;
+                    parts.addFirst("<local:" + binary.substring(binary.lastIndexOf('.') + 1) + ">");
+                    break;
+                }
+                parts.addFirst(t.getSimpleName().toString());
+            }
+            String file = names.get(parent.getCompilationUnit().getSourceFile().toUri());
+            if (file == null || parts.isEmpty()) return null;
+            return "java:" + file + "." + String.join(".", parts) + "." + member;
+        }
+        return null;
+    }
+
     public Void visitMethod(MethodTree node, Void ignored) {
         ExecutableElement previous = current;
         current = trees.getElement(getCurrentPath()) instanceof ExecutableElement e ? e : null;
@@ -242,13 +285,13 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
                 || !(service.getArguments().get(2) instanceof LiteralTree endpoint)
                 || !(endpoint.getValue() instanceof String path) || !path.matches("/[a-zA-Z0-9_./-]*")) return;
         String verb = requestVerb(target);
-        if (verb != null) emit(node, method(current), "java_http", "service-http:"+verb+" "+name+path);
+        if (verb != null) emit(node, caller(), "java_http", "service-http:"+verb+" "+name+path);
     }
 
     public Void visitMethodInvocation(MethodInvocationTree node, Void ignored) {
         Element symbol = trees.getElement(getCurrentPath());
         if (symbol instanceof ExecutableElement target && method(target) != null) {
-            emit(node, method(current), "java_calls", method(target));
+            emit(node, caller(), "java_calls", method(target));
             wrappedHttp(node, target);
             int count = Math.min(node.getArguments().size(), target.getParameters().size());
             for (int i=0; i<count; i++)
