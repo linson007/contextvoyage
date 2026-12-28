@@ -30,7 +30,7 @@ SCHEMA = (
     """CREATE TABLE events(serial INTEGER PRIMARY KEY, at INTEGER, actor TEXT,
        action TEXT, target TEXT, version INTEGER)""",
 )
-# Only these actions are available to the dashboard and gateway.
+# Only these writes are available through the shared gateway.
 WRITES = frozenset({"configure", "teams", "repositories", "assign", "queue", "cancel", "remove_team"})
 
 

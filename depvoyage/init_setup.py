@@ -10,11 +10,18 @@ from depvoyage import organization as org
 
 def options(cmd):
     cmd.description = (
-        "Choose Teams or Enterprise in a terminal. Without a choice, --yes, noninteractive input "
+        "Choose Teams or Enterprise on a private setup page in your browser. Use --terminal for the text menu. "
+        "Without a choice, --yes, noninteractive input "
         "and workspace options use Teams. The optional root is the Teams project or the trusted "
         "parent of Enterprise Git checkouts."
     )
     mode = cmd.add_mutually_exclusive_group()
+    mode.add_argument("--terminal", action="store_true", help="Use the terminal deployment picker")
+    mode.add_argument(
+        "--web",
+        action="store_true",
+        help="Start browser setup even with redirected input. Prints a private link.",
+    )
     mode.add_argument(
         "--teams", action="store_true", help="Index a local workspace without the deployment picker"
     )
@@ -65,10 +72,20 @@ def use_teams(args):
             "Workspace, parser and assistant options require Teams. Run init --enterprise separately."
         )
     interactive = not args.yes and sys.stdin.isatty()
+    if args.web and (local or args.yes):
+        raise ValueError("Use --web without --yes or Teams workspace options.")
+    if args.terminal and not interactive:
+        raise ValueError("Use --terminal with an interactive terminal and without --yes.")
     try:
         if not args.enterprise:
-            if args.teams or local or not interactive:
+            if args.teams or local or (not interactive and not args.web):
                 return True
+            if args.web or (not args.terminal and sys.stdout.isatty()):
+                from depvoyage import web_setup
+
+                if web_setup.start(args):
+                    return False
+                print("Browser setup unavailable. Continuing in the terminal.", file=sys.stderr)
             choice = folders.pick_one(
                 "DepVoyage · Choose a deployment",
                 {

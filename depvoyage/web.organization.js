@@ -166,7 +166,7 @@ const DirectoryUI = (() => {
   }
 
   const teamChoices = data => [["","Unassigned"],...data.teams.map(t=>[t.id,t.name+" · "+t.id])];
-  function repoForm(data, repo = {}) {
+  function repoForm(data, repo, operator) {
     const source = repo.registered ? `<p>Source · ${h(repo.provider ? repo.provider+" / "+repo.project : "Signed CI publication")}</p>` :
       (data.providers.length ? `<div class="dir-fields">${select("provider","Indexing source",[["","Signed CI publication"],...data.providers.map(p=>[p,p])])}
          ${input("project","Provider project","","placeholder=\"Repository name by default\"")}</div>` : '<p>Expected from a signed CI publisher. Set up a Git integration to use managed indexing.</p>');
@@ -179,10 +179,11 @@ const DirectoryUI = (() => {
       area("access","Teams allowed to read · team IDs",repo.access || [],"Fill before enforcing team access") +
       '<p>Separate IDs with commas or new lines. The map uses assigned teams. File reviews retain indexed owners. Path assignments override both.</p>' +
       (repo.managed ? `<label class="dir-check"><input type="checkbox" name="enabled" ${repo.enabled?"checked":""}>Enable managed indexing</label>` : ""),
-      repo.registered ? "Save repository" : "Register repository"));
+      repo.registered ? "Save repository" : "Register repository"),
+      operator && repo.registered ? button("remove-repository","Delete registration",repo.name,"workspace-danger") : "");
   }
 
-  function discovery(data, kind, selection) {
+  function discovery(data, kind, selection, primary="") {
     if (!data.admin) return "";
     const teams = kind==="teams";
     if (!data.providers.length) return group("Git integrations",
@@ -199,7 +200,7 @@ const DirectoryUI = (() => {
     const review = items.length ? form("import",
       `<div class="actions">${button("toggle","Select all available")}${button("clear","Clear selection")}</div>
        <div class="dir-import">${items.join("")}</div>` +
-       (teams?"":select("primary","Assign selected projects to",teamChoices(data))),"Import selected "+kind) :
+       (teams?"":select("primary","Assign selected projects to",teamChoices(data),primary)),"Import selected "+kind) :
        "<p>No visible matches from this provider.</p>";
     return group("Git integrations",picker+review,status(items.length+" found"));
   }
@@ -222,7 +223,7 @@ const DirectoryUI = (() => {
       status(countLabel(matches.length,"team")))+pager("list-page",offset,matches.length);
   }
 
-  function repositoryList(data, state) {
+  function repositoryList(data, state, operator) {
     const {offset,filter,query,tab} = state;
     const jobs = tab === "jobs";
     const filters = [["","All repositories"],["unassigned","Unassigned"],["unregistered","Unregistered"],
@@ -250,6 +251,8 @@ const DirectoryUI = (() => {
       const controls = [];
       if (r.revision) controls.push(button("repo-map","Trace links",r.name));
       if (!jobs && data.admin && data.teams.length) controls.push(button("repo",r.registered?"Edit repository":"Register",r.name));
+      if (!jobs && operator && filter.startsWith("team:") && [r.primary,...r.contributors].includes(filter.slice(5)))
+        controls.push(button("detach","Remove from team",r.name));
       if (jobs && job && r.operate && !["running","paused"].includes(job.phase)) {
         if (["queued","retry"].includes(job.phase)) controls.push(button("cancel","Cancel job",r.name));
         if (job.phase!=="queued") controls.push(button("queue",["failed","retry"].includes(job.phase)?"Retry now":"Index now",r.name));
@@ -388,10 +391,14 @@ const DirectoryUI = (() => {
       if (state.tab==="repositories" || state.tab==="jobs") {
         if (state.tab==="repositories" && data.admin) {
           if (!c.teams) html=group("Start with teams",button("tab","Onboard teams","teams","primary"));
-          else html+=(editing || !c.registered ? repoForm(data,editing||{}) :
-            button("repo","Add repository","","primary")) + discovery(data,"repositories",selection);
+          else {
+            const primary=state.filter.startsWith("team:") ? state.filter.slice(5) : "";
+            if (primary) html+=`<p>Managing repositories for <strong>${h(primary)}</strong></p>`;
+            html+=(editing || !c.registered ? repoForm(data,{primary,...editing},config.operator) :
+              button("repo","Add repository","","primary")) + discovery(data,"repositories",selection,primary);
+          }
         }
-        html+=repositoryList(data,state);
+        html+=repositoryList(data,state,config.operator);
       }
       if (state.tab==="settings" && data.admin) html = settingsForm(data) +
         group("Git providers", `<p>${h(data.providers.join(", ") || "No providers exposed here.")}</p>
@@ -509,6 +516,19 @@ const DirectoryUI = (() => {
       if(name==="older") state.before=Number(value);
       if(name==="team") editing=data.teams.find(t=>t.id===value)||{};
       if(name==="repo") editing=data.repositories.find(r=>r.name===value)||{};
+      if(config.operator && name==="remove-repository") {
+        const confirmation=window.prompt(`Delete the registration for ${value} for all teams? This removes assignments, directory access rules and the indexing job. Git files, graph facts, caches and gateway grants remain. Type ${value} to confirm.`);
+        if (confirmation===null) return;
+        if (confirmation!==value) throw Error("Enter the exact repository name to delete its registration.");
+        return save("remove_repository",{name:value,confirmation},"repositories");
+      }
+      if(config.operator && name==="detach" && state.filter.startsWith("team:")) {
+        const team=state.filter.slice(5), repo=data.repositories.find(r=>r.name===value);
+        if (!repo || ![repo.primary,...repo.contributors].includes(team)) throw Error("Reload the directory.");
+        if (!confirm(`Remove ${team} ownership of ${value}? Keep access rules, path overrides and other teams.`)) return;
+        const edit=repo.primary===team ? {primary:null} : {contributors:repo.contributors.filter(t=>t!==team)};
+        return save("repositories",{repositories:[{name:value,...edit}]},"repositories");
+      }
       if(name==="remove-team") {
         if (confirm("Remove this unassigned team from the directory?")) return save("remove_team",{id:value},"teams");
         return;

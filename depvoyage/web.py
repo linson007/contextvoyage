@@ -956,35 +956,47 @@ def start(args, key=None):
             integrations=integrations,
         )
         stop = threading.Event()
-        if poll:
-
-            def process():
-                while not stop.is_set():
-                    try:
-                        server.workspace.worker = "Checking for jobs"
-                        org_worker.cycle(directory, integrations, allow_local=args.allow_local)
-                        server.workspace.worker = f"Polling every {poll} s"
-                    except (ValueError, OSError, sqlite3.Error):
-                        server.workspace.worker = (
-                            "Check organization setup, integration settings and worker lock"
-                        )
-                    stop.wait(poll)
-
-            threading.Thread(target=process, name="organization-indexer", daemon=False).start()
         server.workspace.reader = reader
-        server.token = secrets.token_urlsafe(32)
-        url = f"http://127.0.0.1:{server.server_port}/#{server.token}"
-        if key:
-            url += ":" + key
-        print(f"Open this private link on this computer\n{url}\nPress Ctrl+C to stop.", flush=True)
-        if not args.no_browser:
-            webbrowser.open(url)
+        if poll:
+            start_worker(server.workspace, stop, poll, args.allow_local)
         try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
+            serve(server, key, not args.no_browser)
         finally:
             stop.set()
+
+
+def start_worker(workspace, stop, poll, allow_local=False):
+    def process():
+        while not stop.is_set():
+            try:
+                workspace.worker = "Checking for jobs"
+                org_worker.cycle(workspace.directory, workspace.integrations, allow_local=allow_local)
+                workspace.worker = f"Polling every {poll} s"
+            except (ValueError, OSError, sqlite3.Error):
+                workspace.worker = "Check organization setup, integration settings and worker lock"
+            stop.wait(poll)
+
+    threading.Thread(target=process, name="organization-indexer", daemon=False).start()
+
+
+def serve(server, key, launch, *, fallback=False):
+    server.token = secrets.token_urlsafe(32)
+    url = f"http://127.0.0.1:{server.server_port}/#{server.token}"
+    if key:
+        url += ":" + key
+    if launch:
+        try:
+            opened = webbrowser.open(url)
+        except (OSError, webbrowser.Error):
+            opened = False
+        if fallback and not opened:
+            return False
+    print(f"Open this private link on this computer\n{url}\nPress Ctrl+C to stop.", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return True
 
 
 if __name__ == "__main__":

@@ -100,7 +100,7 @@ const { chromium } = require("playwright-core"),
     await page.goto(base);
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.locator("#setup .copy").click();
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator("#setup code").textContent());
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator("#setup pre code").textContent());
     await page.goto(base);
     const update = page.locator(".news a");
     assert.doesNotMatch(await update.innerText(), /Unreleased/);
@@ -175,7 +175,8 @@ const { chromium } = require("playwright-core"),
     assert.equal(await page.locator("#open-the-local-dashboard ~ pre code").first().textContent().then((text) => text.trim()), "depvoyage web");
     assert.equal(await page.locator('article img[src="dashboard.png"]').count(), 1);
     await page.goto(base);
-    assert.match(await page.locator("#setup code").textContent(), /depvoyage\/setup\.md/);
+    assert.equal(await page.locator("#setup p code").innerText(), "depvoyage init");
+    assert.match(await page.locator("#setup pre code").textContent(), /depvoyage\/setup\.md/);
     const guide = await page.request.get(base + "setup.md");
     assert.equal(guide.status(), 200);
     assert.equal(await guide.text(), fs.readFileSync(__dirname + "/../setup.md", "utf8"));
@@ -184,7 +185,9 @@ const { chromium } = require("playwright-core"),
     assert.match(await guide.text(), /depvoyage worktrees list/);
     await page.click('#setup a[href="organization.html#interactive-enterprise-setup"]');
     await page.waitForURL("**/organization.html#interactive-enterprise-setup");
-    assert.match(await page.locator("#interactive-enterprise-setup ~ pre code").first().innerText(), /init --enterprise[\s\S]+--organization/);
+    assert.match(await page.locator("#interactive-enterprise-setup ~ pre code").first().innerText(), /depvoyage init ~\/shop/);
+    assert.equal(await page.locator('article img[src="browser-setup.png"]').count(), 1);
+    assert.match(await page.locator("#manage-an-organization-in-the-terminal ~ pre code").first().innerText(), /init --enterprise[\s\S]+--organization/);
     await page.goto(base);
     const openSetupOptions = () => page.locator(".setup-options summary").click();
     await openSetupOptions();
@@ -350,7 +353,8 @@ const { chromium } = require("playwright-core"),
       ["VS Code extension", "vscode.html#depvoyage-for-visual-studio-code"],
       ["compare saved reviews", "small-team.html#compare-saved-reviews"],
       ["--gate-on", "enterprise.html#choose-pr-gate-checks"],
-      ["--enterprise", "organization.html#interactive-enterprise-setup"],
+      ["--enterprise", "organization.html#manage-an-organization-in-the-terminal"],
+      ["interactive enterprise setup", "organization.html#interactive-enterprise-setup"],
       ["impact_summary --expected_generation", "tools.html#impact_summary"],
       ["--analysis_mode", "tools.html#review_change"],
       ["partial cancellation", "dashboard.html?view=impact"],
@@ -417,6 +421,8 @@ async function checkDemo(page) {
   };
   // Every local view must be covered by the demo or have an explicit reason for exclusion.
   // The Enterprise demo adds hub freshness. Authentication and writes stay in check-portal.cjs.
+  // The init chooser is a private launch screen outside the page registry. It needs local paths and writes.
+  assert.equal(await demo.locator("[data-deployment], [data-do=remove-repository], [data-do=detach]").count(), 0);
   const localOnly = {
     repos: "Adding or removing local checkouts and deleting private indexes require the operator's filesystem",
     tools: "Local MCP configuration and provider imports",
@@ -814,6 +820,7 @@ async function checkEnterprise(page, base) {
     await page.goto(base + "enterprise-dashboard.html?view=directory");
     await frame.getByText("Index health",{exact:true}).first().waitFor();
     await click('[data-do=tab][data-value=teams]');
+    assert.equal(await frame.locator("[data-deployment], [data-do=remove-repository], [data-do=detach], [data-do=remove-team]").count(),0);
     await frame.getByText("Team directory",{exact:true}).waitFor();
     await click('[data-do=team-links][data-value="team:shop/shipping"]');
     await frame.locator('[data-peer="team:shop/orders"]').waitFor();

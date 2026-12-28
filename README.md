@@ -14,9 +14,9 @@ Start with [two repositories and a known caller](#review-two-repositories) or [a
 
 **Free and open source for everyone.** [Teams and Enterprise](architecture/PRODUCTS.md) share the same [MIT-licensed codebase](LICENSE). Every feature is available without a license key, subscription or per-seat fee. You choose where to run DepVoyage and cover your infrastructure costs.
 
-Run `depvoyage init` in a terminal and choose **Teams** or **Enterprise** with the arrow keys and Enter. Basic terminals accept a number. You can use both on the same machine.
+Run `depvoyage init` to open a private setup page in your browser. Choose **Teams** or **Enterprise**. You can use both on the same machine. For a text menu, use `depvoyage init --terminal`.
 
-| Start with | When you need to | Setup |
+| Start with | When you need to | Direct terminal command |
 | --- | --- | --- |
 | [Teams](architecture/SMALL_TEAM.md) | Review one team’s selected repositories, trace callers and choose tests | `depvoyage init --teams` to [index local checkouts](#quick-start) |
 | [Enterprise](architecture/ENTERPRISE.md) | Onboard multiple teams, connect their repositories and verify shared releases | `depvoyage init --enterprise` to [manage teams and repositories](architecture/ORGANIZATION.md#interactive-enterprise-setup) |
@@ -45,19 +45,21 @@ For an unpublished checkout, use its local `setup.md` instead. The agent install
 
 ### Install it yourself
 
-Install [DepVoyage from PyPI](https://pypi.org/project/depvoyage/) with uv. For a local project, choose **Teams** and open the dashboard after indexing.
+Install [DepVoyage from PyPI](https://pypi.org/project/depvoyage/) with uv. Run setup in your project or the parent folder of several Git checkouts.
 
 ```sh
 uv tool install depvoyage
 depvoyage init
-depvoyage web
 ```
 
-For **Enterprise**, add a team and select its repositories. Follow the [Enterprise setup guide](architecture/ORGANIZATION.md#interactive-enterprise-setup) to index them and open the organization dashboard. The plain `web` command above opens Teams.
+- **Set up Teams** opens **Workspaces**. Review the path, [choose what to index](#choose-what-to-index) and confirm. Then open **Integrations** or run [`depvoyage connect`](#connect-a-coding-agent) to configure an assistant.
+- **Set up Enterprise** opens the [organization directory](architecture/ORGANIZATION.md#interactive-enterprise-setup). Create teams, then choose **View repositories** for a team to assign projects. For local Git discovery, start from a trusted parent such as `depvoyage init ~/shop` and enable indexing on the setup page.
 
-With `--yes`, noninteractive input or workspace options such as `--client` and `--only`, initialization continues directly with Teams unless you explicitly request Enterprise. Use `--teams` to skip just the deployment question.
+Keep the link private. Press **Ctrl+C** in the terminal to stop the dashboard. Rerun `depvoyage init` to choose again or `depvoyage web` to reopen Teams. [Upgrade](#upgrade-depvoyage) to v1.1.15 or later for browser setup.
 
-If you see a [folder picker](#choose-what-to-index), confirm what to include before [choosing your assistants](#connect-a-coding-agent). If the command is missing, run `uv tool update-shell` and open a new shell. For a local build, [install from this checkout](#install-from-this-checkout). Python 3.9+ with SQLite FTS5 works for the core CLI. For Java, Kotlin, Go, JavaScript, TypeScript or YAML, replace the first command with `uv tool install --python 3.13 'depvoyage[languages]'` to include the parsers.
+Over SSH or if the browser cannot launch, interactive setup falls back to the terminal. Use `depvoyage init --web` to request the browser session explicitly, even with redirected input. With `--yes`, noninteractive input or workspace options such as `--client` and `--only`, plain initialization continues directly with Teams. Use `--teams` for the terminal folder and assistant pickers or `--enterprise` for the terminal organization menu.
+
+If the command is missing, run `uv tool update-shell` and open a new shell. For a local build, [install from this checkout](#install-from-this-checkout). Python 3.9+ with SQLite FTS5 works for the core CLI. For Java, Kotlin, Go, JavaScript, TypeScript or YAML, replace the first command with `uv tool install --python 3.13 'depvoyage[languages]'` to include the parsers.
 
 ### Review two repositories
 
@@ -118,7 +120,7 @@ For a small team, [verify one checkout before adding its callers](architecture/S
 - **Multiple repositories** — Run `depvoyage init ~/projects` in an interactive terminal to [choose repositories](#choose-what-to-index) from a trusted parent directory. Run subsequent project commands from that directory or pass the same path. Without a path, project commands use the nearest Git root or current folder. A saved workspace inside that Git root takes precedence when you are inside it.
 - **Health** — `depvoyage doctor` checks the local MCP server, reports skipped inputs and exits unsuccessfully on parse errors, an empty index, metadata-only checkouts or an unverifiable project configuration. Check each named checkout for unsupported languages. Contract-only checkouts are listed separately. Confirm the client connection separately by calling `index_status` in the agent.
 - **Refresh** — Run `depvoyage refresh` from the [workspace root](#select-a-workspace) after edits or upgrades. Append `--watch` to `init` or `refresh` to recheck the working tree every minute until Ctrl+C. This reads supported files on each pass.
-- **Optional parsers** — Core installs offer parser setup when needed. Use `depvoyage init --yes --parsers install --client codex` in an isolated tool environment for unattended installation. `--yes` alone skips optional downloads and client prompts.
+- **Optional parsers** — Terminal Teams setup offers parser installation when needed. Use `depvoyage init --yes --parsers install --client codex` in an isolated tool environment for unattended installation. `--yes` alone skips optional downloads and client prompts.
 - **Storage** — Project commands share the dashboard catalog in `~/.depvoyage/dashboard`. Pass `--home PATH` after each command to use another private directory. For standalone queries use the explicit database path shown by `depvoyage connect --print` with `depvoyage --db PATH query "…"`. The low-level `index` command keeps its own database.
 
 ### Upgrade DepVoyage
@@ -138,7 +140,9 @@ Before upgrading from 0.x, [back up the workspace and record its configuration](
 
 ### Choose what to index
 
-If your projects folder also contains notes or archives, run `depvoyage init` there in a terminal. **Only immediate Git checkouts start selected** when the folder contains checkouts. Other folders and loose files are optional. For example, you can index two services together and leave your documents out.
+Run `depvoyage init ~/projects` and choose **Teams** in your browser. For a new parent workspace with immediate Git checkouts, **Choose repositories** starts with nothing selected. Check the repositories to include and confirm the selection. For an existing workspace, review the saved scope or [change the selection](architecture/SMALL_TEAM.md#change-a-saved-workspace).
+
+For a terminal picker that also includes notes or archives, run `depvoyage init --teams ~/projects`. **Only immediate Git checkouts start selected** when the folder contains checkouts. Other folders and loose files are optional. For example, you can index two services together and leave your documents out.
 
 ```text
 Select what to index (2/4)
@@ -668,7 +672,7 @@ The [operations guide](architecture/OPERATIONS.md) covers deployment revision ch
 
 ## Connect a coding agent
 
-From v0.5.0, `depvoyage init` offers an optional assistant picker. Run `depvoyage connect` from the same project root to reopen it. Use the arrow keys to move, **Space** to toggle assistants and **Enter** to review the files before saving. **S** skips setup. Basic terminals accept a list of numbers. No assistant is preselected.
+After indexing in the browser, run `depvoyage connect` from the same project root to open the assistant picker. Terminal setup with `depvoyage init --teams` also offers this picker. Use the arrow keys to move, **Space** to toggle assistants and **Enter** to review the files before saving. **S** skips setup. Basic terminals accept a list of numbers. No assistant is preselected.
 
 Detected assistants appear first. Detection checks command names, local settings directories and common macOS app locations. You can still select an undetected assistant. Each selected assistant gets read access to the entire index, including every selected repository. In a multi-repository workspace, the settings live in the parent folder.
 

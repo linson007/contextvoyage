@@ -1248,3 +1248,34 @@ button.workspace-danger.confirm:hover { background:#8b1e2e; }
 .proposal-review { overflow-wrap:anywhere; margin-block:16px; }
 .proposal-review .list > p { margin: 5px 0; }
 .proposal-review .impact-policy, .impact-policy summary { white-space:normal; overflow-wrap:anywhere; }
+
+/* Private setup uses the dashboard shell before a workspace has been selected. */
+.deployment-setup aside, .deployment-setup header { display: none; }
+.deployment-setup main { margin: 0; }
+.deployment-setup #content { max-width: 970px; padding: clamp(22px, 6vh, 72px) 5% 42px; }
+.setup-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: clamp(32px, 6vh, 70px); }
+.setup-heading .brand { padding: 0; }
+.setup-heading span { font-size: 12px; color: #476457; font-weight: 600; }
+.setup-heading span::before { content: ""; display: inline-block; background: #279367; border-radius: 50%; width: 7px; height: 7px; margin-right: 7px; }
+.deployment-setup h1 { font-size: clamp(27px, 4vw, 38px); letter-spacing: -.04em; }
+.deployment-setup h1 + p { font-size: 16px; margin: 10px 0 26px; }
+.deployment-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.deployment-options section { display: flex; flex-direction: column; margin: 0; padding: clamp(20px, 3vw, 32px); box-shadow: 0 6px 24px #162d5c08; }
+.deployment-options section > svg { width: 50px; height: 50px; background: #eaf6f1; color: #15775b; padding: 10px; border-radius: 13px; }
+.deployment-options section + section > svg { background: #f0edff; color: var(--accent); }
+.deployment-options h2 { margin-top: 17px; font-size: 24px; letter-spacing: -.8px; }
+.deployment-options section > p { min-height: 3.1em; }
+.deployment-options .setup-detail { border-top: 1px solid var(--line); padding: 18px 0 24px; margin: 20px 0 auto; font-size: 13px; }
+.setup-detail > code { display: block; margin: 6px 0 10px; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+.setup-detail label { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.setup-detail input { width: 16px; height: 16px; flex: none; margin: 2px 0; accent-color: var(--accent); }
+.deployment-options .primary { padding: 12px; font-size: 14px; }
+.deployment-options section:first-child .primary { background: #18263e; }
+.deployment-options section:first-child .primary:hover { background: #2c4164; }
+.setup-foot { margin-top: 22px; font-size: 13px; }
+@media (max-width: 680px) {
+  .deployment-options { grid-template-columns: 1fr; gap: 14px; }
+  .setup-heading { margin-bottom: 24px; }
+  .deployment-options section > svg { width: 40px; height: 40px; padding: 7px; }
+  .deployment-options h2 { margin-top: 8px; }
+}

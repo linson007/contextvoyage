@@ -47,6 +47,14 @@ def local(state, db, integrations, method, params=None):
     if method == "discover":
         org.fields(params, ["provider", "kind"])
         return {"items": org_providers.discover(integrations, params["provider"], params["kind"])}
+    if method == "remove_repository":
+        # Only the loopback operator dashboard can retire a registration. Keep
+        # this action outside the shared gateway's method list.
+        org.fields(params, ["name", "confirmation", "version"])
+        if params["confirmation"] != params["name"] or type(params["version"]) is not int:
+            raise ValueError("Reload and confirm the exact repository name")
+        with org.store(state, write=True) as records:
+            return org.mutate(records, method, {"name": params["name"]}, expected=params["version"])
     with org.store(state, write=method in org.WRITES) as records:
         if method == "directory":
             providers = sorted(org_providers.configuration(integrations)["providers"]) if integrations else []

@@ -6,7 +6,26 @@ Use [Teams](SMALL_TEAM.md) for one local team working across many checkouts. Use
 
 ## Interactive Enterprise setup
 
-On a trusted operator machine, [install the CLI](../README.md#install-it-yourself) at v1.1.14 or later. Run `depvoyage init` and choose **Enterprise**. Use the arrow keys and Enter, or type a number in a basic terminal. **Q** goes back. The default directory is `~/.depvoyage/dashboard/organization.sqlite` or `organization.sqlite` under your custom `--home`. To manage an existing installation, supply its database explicitly.
+On a trusted operator machine, [install or upgrade the CLI](../README.md#install-it-yourself) to v1.1.15 or later. Run `depvoyage init` to open the private setup page in your browser. If you have local Git checkouts, supply their trusted parent folder.
+
+```sh
+depvoyage init ~/shop
+```
+
+![Browser setup with Teams and Enterprise choices and optional local Git indexing](browser-setup.png)
+
+1. Check the starting folder and organization path. For local checkouts, select **Enable Git discovery and indexing in the starting folder**. This option is off by default and requires a parent folder outside the checkouts. Leave it off to register repositories for signed CI publication.
+2. Choose **Set up Enterprise**, name the organization and click **Create organization**. On a later visit, choose **Manage Enterprise**. The directory is `~/.depvoyage/dashboard/organization.sqlite` or `organization.sqlite` under your custom `--home`.
+3. In **Teams**, create each team with a stable ID such as `shop/orders` and a display name such as Orders. Use **Edit team** to update its details or **Remove team** to delete an unassigned team.
+4. Choose **View repositories** for a team. Its ID is preselected as the primary team for new entries. Use **Discover repositories**, check the projects and choose **Import selected repositories** for local Git. For signed CI, register each repository by name. Configure publication separately.
+5. Use **Edit repository** to change the primary team or add contributors. Use **Remove from team** to drop that assignment. To remove a registration for everyone, review the [deletion effects](#remove-ownership-or-delete-a-registration) first.
+6. Check **Indexing** for progress. With local discovery enabled, the worker checks for jobs every five seconds and reads committed revisions. Keep the link private. Press **Ctrl+C** in the terminal to stop the dashboard and worker. Rerun the same command with the original trusted folder and re-enable indexing to resume.
+
+For an existing custom directory, use [`depvoyage web --organization`](#start-with-existing-git-checkouts) with its original sources. For other providers, [configure Git integrations](#configure-git-providers). For a signed deployment, [connect a synchronized graph](#connect-a-shared-graph). Browser setup grants no gateway access and leaves assistant settings alone.
+
+### Manage an organization in the terminal
+
+Use `depvoyage init --terminal` for the deployment menu or `depvoyage init --enterprise` for the organization menu. Interactive setup falls back to the terminal over SSH or when the browser cannot launch. Use the arrow keys and Enter, or type a number in a basic terminal. **Q** goes back. To request a browser session explicitly, use `depvoyage init --web`.
 
 For example, with Git checkouts under `~/shop`, start in a private operator directory outside the checkouts. Use the same paths each time.
 
@@ -30,13 +49,13 @@ depvoyage org --state org.sqlite \
 depvoyage web --organization org.sqlite
 ```
 
-The worker reads committed Git revisions. For [provider discovery](#configure-git-providers), replace `--checkout-root ~/shop` with `--integrations providers.json` in setup and on the worker. For a signed deployment, [open the synchronized graph](#connect-a-shared-graph). **Register a CI repository by name** records an expected publication. Configure CI independently. Setup starts no server, changes no assistant settings and grants no gateway access.
+The worker reads committed Git revisions. For [provider discovery](#configure-git-providers), replace `--checkout-root ~/shop` with `--integrations providers.json` in setup and on the worker. **Register a CI repository by name** records an expected publication. Configure CI independently. Terminal setup starts no server, changes no assistant settings and grants no gateway access.
 
 ### Remove ownership or delete a registration
 
-**Remove from** clears one primary or contributor assignment. It retains the job, other teams, path rules and access list. **Delete team** requires clearing every reference, including [path assignments](#create-an-organization-from-the-cli) and [access lists](#control-access-and-delegated-administration). Keep at least one team while repositories remain.
+**Remove from team** clears one primary or contributor assignment. It retains the job, other teams, path rules and access list. To remove a team, first clear every reference, including [path assignments](#create-an-organization-from-the-cli) and [access lists](#control-access-and-delegated-administration). Keep at least one team while repositories remain.
 
-**Delete registration for all teams** removes the directory record, its assignments, access list and job. Wait for any running job to finish. Type the exact repository name or team ID to confirm a deletion. Git checkouts, cached data, existing graph facts, audit history, gateway grants and signed publications remain. A retained publication can appear as unregistered. Review [withdrawal](ENTERPRISE.md#withdraw-a-repository), grants and release plans separately. To register the same repository again, use its original name and source, then restore assignments and access explicitly.
+In the private dashboard, **Edit repository → Delete registration** removes the directory record, its assignments, access list and job for all teams. The equivalent terminal action is **Delete registration for all teams**. Wait for any running job to finish and type the exact repository name to confirm. Git checkouts, cached data, existing graph facts, audit history, gateway grants and signed publications remain. A retained publication can appear as unregistered. Review [withdrawal](ENTERPRISE.md#withdraw-a-repository), grants and release plans separately. To register the same repository again, use its original name and source, then restore assignments and access explicitly.
 
 ### Unattended setup
 

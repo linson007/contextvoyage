@@ -1949,6 +1949,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   if (id==="map" || id==="directory") {
     await DirectoryUI.mount($("#directory-panel"), {
       preview: Boolean(preview), team:!info.directory, enterprise:info.enterprise,
+      operator: !preview && info.directory,
       tab:id==="map"?"map":"overview",level:f.level || (info.enterprise?"team":"repository"),focus:f.focus,
       request:(method,params) => method==="dependency_map" ? api(method,params) : api("organization",{method,params}),
       cite:citation,openMap:(level,focus) => render("map",{level,focus}),
@@ -2109,7 +2110,7 @@ if (!preview) window.addEventListener("beforeunload", e => {
   if (editedReview()) { e.preventDefault(); e.returnValue = true; }
 });
 document.onkeydown = (e) => {
-  if (e.isComposing) return;
+  if (e.isComposing || !info) return;
   const shortcut = (e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === "k" || e.shiftKey && e.key.toLowerCase() === "f");
   if (shortcut && !dialog.open) {
     e.preventDefault();
@@ -2571,6 +2572,7 @@ Keep the previous JSON to restore it.`)) return;
     btn.textContent = id==="add" && $("#pick-checkouts input") ? "Index selection" : old;
   }
 };
-render(preview?.initial).catch((err) =>
+if (!preview && key === "setup") deploymentSetup().catch(fail);
+else render(preview?.initial).catch((err) =>
   key === "demo" ? fail(err) : select("demo").catch(fail),
 );

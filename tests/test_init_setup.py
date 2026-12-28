@@ -1,6 +1,7 @@
 """Exercise both interactive deployments against disposable directories and Git repositories."""
 
 import io
+import os
 import sys
 import tempfile
 import unittest
@@ -8,7 +9,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from depvoyage import engine, folders, init_setup, org_api, org_providers, org_worker
+from depvoyage import engine, folders, init_setup, org_api, org_providers, org_worker, web, web_setup
 from depvoyage import organization as org
 from scripts import organization_demo
 
@@ -39,6 +40,62 @@ class InitSetup(unittest.TestCase):
                 engine.main()
             self.assertEqual(prompt.call_count, len(answers))
         return out.getvalue()
+
+    def test_browser_is_default_and_terminal_fallback_has_no_side_effects(self):
+        argv = ["depvoyage", "init", "--home", str(self.home)]
+        with (
+            patch.object(sys, "argv", argv),
+            patch.object(sys.stdin, "isatty", return_value=True),
+            redirect_stderr(io.StringIO()),
+            redirect_stdout(io.StringIO()) as output,
+            patch.object(output, "isatty", return_value=True),
+            patch.dict(os.environ, {"SSH_CONNECTION": "", "SSH_TTY": ""}),
+            patch.object(web_setup, "ThreadingHTTPServer") as server,
+            patch.object(web.webbrowser, "open", return_value=True) as launch,
+            patch.object(folders, "pick_one", return_value=None) as terminal,
+        ):
+            engine.main()
+            terminal.assert_not_called()
+            self.assertIn(":setup", launch.call_args.args[0])
+            server.return_value.serve_forever.assert_called_once()
+            launch.return_value = False
+            engine.main()
+            terminal.assert_called_once()
+            with patch.object(web_setup, "ThreadingHTTPServer", side_effect=OSError("unavailable")):
+                engine.main()
+            with patch.dict(os.environ, {"SSH_CONNECTION": "remote"}):
+                engine.main()
+            argv.append("--terminal")
+            engine.main()
+            self.assertEqual(launch.call_count, 2)
+            self.assertEqual(terminal.call_count, 4)
+        self.assertFalse(self.home.exists())
+
+    def test_browser_cannot_choose_a_different_git_root_or_directory(self):
+        setup = web_setup.Setup(self.home, self.root, None)
+        self.assertEqual(setup.run("setup")["directory"], str(self.path))
+        with self.assertRaisesRegex(ValueError, "Choose Teams"):
+            setup.run("summary")
+        for key in ("root", "directory", "integrations"):
+            with self.assertRaisesRegex(ValueError, "unknown fields"):
+                setup.run("choose", args={"deployment": "enterprise", key: "unapproved"})
+        self.assertFalse(self.home.exists())
+        target = setup.run("choose", args={"deployment": "teams"})
+        self.assertEqual(target["page"], "repos")
+        self.assertEqual(target, setup.run("choose", args={"deployment": "enterprise"}))
+        self.assertFalse(self.path.exists())
+
+    def test_browser_enterprise_without_local_git_does_not_launch_worker(self):
+        setup = web_setup.Setup(self.home, self.root, None)
+        with patch.object(web, "start_worker") as worker:
+            with self.assertRaisesRegex(ValueError, "No eligible Git checkouts"):
+                setup.run("choose", args={"deployment": "enterprise", "local": True})
+            self.assertFalse(self.path.exists())
+            target = setup.run("choose", args={"deployment": "enterprise"})
+            self.assertEqual(target, {"key": "shared", "page": "directory"})
+            self.assertTrue(self.path.is_file())
+            self.assertIsNone(setup.workspace.integrations)
+            worker.assert_not_called()
 
     def test_picker_cancel_and_teams_defaults(self):
         output = self.cli(answers=["bad", "q"])
@@ -77,6 +134,10 @@ class InitSetup(unittest.TestCase):
     def test_unattended_and_incompatible_flags(self):
         for args, message in [
             (["--teams", "--enterprise"], "not allowed"),
+            (["--web", "--yes"], "without --yes"),
+            (["--web", "--only", "api"], "Teams workspace"),
+            (["--web", "--enterprise"], "not allowed"),
+            (["--terminal"], "interactive terminal"),
             (["--enterprise", "--client", "none"], "require Teams"),
             (["--enterprise", "--workspace", "shop"], "require Teams"),
             (["--enterprise", "--only", "docs"], "require Teams"),
@@ -259,7 +320,7 @@ class InitSetup(unittest.TestCase):
             self.assertEqual(list(org.repositories(db)), ["orders", "warehouse"])
             self.assertEqual(org.repositories(db)["orders"]["provider"], "shop")
 
-    def test_stale_actions_active_jobs_and_api_cannot_delete(self):
+    def test_stale_actions_active_jobs_and_unconfirmed_deletion(self):
         self.cli("--enterprise", "--yes", "--name", "Commerce")
         editor = init_setup.Directory(self.path, None, None)
         editor.reload()
@@ -275,9 +336,17 @@ class InitSetup(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "running job"):
             editor.save("remove_repository", name="api")
         self.assertNotIn("remove_repository", org_api.METHODS)
-        with self.assertRaisesRegex(ValueError, "Unknown directory action"):
+        with self.assertRaisesRegex(ValueError, "required"):
             org_api.local(
                 self.path, None, None, "remove_repository", dict(version=editor.version, name="api")
+            )
+        with self.assertRaisesRegex(ValueError, "exact repository name"):
+            org_api.local(
+                self.path,
+                None,
+                None,
+                "remove_repository",
+                dict(version=editor.version, name="api", confirmation="other"),
             )
         self.cli("--enterprise", answers=["2", "3", "New name", KeyboardInterrupt])
         with org.store(self.path) as db:

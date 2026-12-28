@@ -1,6 +1,6 @@
 # Teams vs Enterprise
 
-**Both deployments are free and open source.** Run `depvoyage init` in a terminal to choose Teams or Enterprise. You can use both together.
+**Both deployments are free and open source.** Run `depvoyage init` to choose Teams or Enterprise in your browser. Use `depvoyage init --terminal` for a text menu. You can use both deployments together.
 
 - **DepVoyage Teams**
 
@@ -75,7 +75,7 @@ Time how long it takes reviewers to verify the first caller with their usual wor
 
 ## Coordinate a release with Enterprise
 
-Run `depvoyage init --enterprise` to [create an organization](ORGANIZATION.md#interactive-enterprise-setup) and onboard the Orders, Cart and Support teams. Register each repository once. Assign its primary team, other contributors and any path overrides. Use **Teams & repositories → Indexing** to check for missing revisions. A [managed worker](ORGANIZATION.md#index-and-refresh-repositories) can index reviewed Git sources on one trusted host.
+Run `depvoyage init ~/shop` and choose **Enterprise** to [create an organization](ORGANIZATION.md#interactive-enterprise-setup) and onboard the Orders, Cart and Support teams. Register each repository once. Assign its primary team, other contributors and any path overrides. Use **Teams & repositories → Indexing** to check for missing revisions. A [managed worker](ORGANIZATION.md#index-and-refresh-repositories) can index reviewed Git sources on one trusted host.
 
 For independent releases, check which commits each owner verified. A platform operator sets up the signed hub once. Developers can keep using Teams.
 

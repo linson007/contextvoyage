@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.15 · Set up Teams and Enterprise in the browser · 28 December 2026
+
+- Run [`depvoyage init`](README.md#install-it-yourself) to choose a local workspace or an organization in the browser. Interactive setup falls back to the terminal over SSH or if the browser fails to launch. Use `--terminal` for the text menu. Unattended Teams setup is unchanged.
+- [Manage teams and their repositories](architecture/ORGANIZATION.md#interactive-enterprise-setup) in the private dashboard. Opt in to local Git indexing, remove one team’s ownership or confirm a registration deletion for all teams. The shared portal and public demo cannot delete registrations.
+- Restart the dashboard after upgrading. No new dependencies, index migration, MCP changes or gateway permissions are required.
+
 ## v1.1.14 · Choose Teams or Enterprise during setup · 28 December 2026
 
 - Run `depvoyage init` in a terminal or choose `--teams` or `--enterprise` directly. Unattended local commands keep the [Teams workflow](README.md#choose-a-deployment).

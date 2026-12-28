@@ -983,6 +983,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert.deepEqual(errors, []);
     await require("./check-compiled.cjs")(browser);
     await require("./check-organization.cjs")(browser);
+    await require("./check-setup.cjs")(browser);
     console.log("Dashboard browser checks passed");
   } finally {
     if (browser) await browser.close();

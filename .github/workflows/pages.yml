@@ -39,6 +39,7 @@ jobs:
           API_PREVIEW: architecture/api-events.png
           DEPENDENCY_PREVIEW: architecture/dependency-map.png
           CONNECTIONS_PREVIEW: architecture/connections.png
+          SETUP_PREVIEW: architecture/browser-setup.png
           WORKSPACE_PREVIEW: architecture/workspace-management.png
         run: node site/check-dashboard.cjs
       - run: npm run build --prefix site

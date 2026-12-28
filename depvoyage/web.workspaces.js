@@ -236,3 +236,69 @@ async function editRepositories(id, omit, token) {
   update();
   if (omit) editor.requestSubmit();
 }
+
+// Served only by the private init session. Keep paths out of local storage and the public demo.
+async function deploymentSetup() {
+  document.body.classList.add("deployment-setup");
+  document.title = "Set up DepVoyage";
+  const open = async target => {
+    await render(target.page, "", 0, false, target.key);
+    if (target.page === "repos") {
+      const add = $("#add");
+      add.elements.path.value = target.root;
+      add.elements.scope.value = target.pick ? "pick" : "saved";
+      add.oninput();
+      if (target.pick) add.requestSubmit();
+    }
+    document.body.classList.remove("deployment-setup");
+    document.title = "DepVoyage • Workspace";
+    const title = $("#view h1");
+    title.tabIndex = -1;
+    title.focus();
+  };
+  const data = await api("setup");
+  if (data.page) return open(data);
+  const glyph = paths => `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor"
+    stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${paths}</svg>`;
+  const team = glyph('<circle cx="12" cy="10" r="5"/><path d="M3 27v-3a9 7 0 0 1 18 0v3M21 6a5 5 0 0 1 0 9m3 3q5 1 5 7v2"/>');
+  const enterprise = glyph('<rect x="10" y="3" width="12" height="8" rx="2"/><path d="M16 11v5M8 21v-5h16v5"/><rect x="2" y="21" width="12" height="8" rx="2"/><rect x="18" y="21" width="12" height="8" rx="2"/>');
+  view.innerHTML = `<div class="setup-heading"><div class="brand">${$(".brand").innerHTML}</div>
+    <span>Private setup</span></div>
+    <h1>How will you use DepVoyage?</h1>
+    <p>Choose where to start. You can use both on this computer.</p>
+    <div class="deployment-options">
+      <section class="panel">${team}<h2>Teams</h2>
+        <p>Review changes across local repositories and connect a coding agent to your workspace.</p>
+        <div class="setup-detail"><strong>Starting folder</strong><code>${esc(data.root)}</code>
+          <p>Review the folder and files before indexing.</p></div>
+        <button class="primary" data-deployment="teams">Set up Teams</button>
+      </section>
+      <section class="panel">${enterprise}<h2>Enterprise</h2>
+        <p>Manage multiple teams, assign repositories and track dependencies across your organization.</p>
+        <div class="setup-detail"><strong>${data.existing ? "Existing" : "New"} organization directory</strong>
+          <code>${esc(data.directory)}</code>
+          ${data.local ? `<label><input type="checkbox" id="local-worker"> Enable Git discovery and indexing in the starting folder</label>
+            <small>Only use the original trusted folder. The worker runs until you stop the dashboard.</small>` :
+            '<p>For Git discovery, run <code>depvoyage init</code> from the parent of your checkouts. You can register CI repositories here.</p>'}
+        </div>
+        <button class="primary" data-deployment="enterprise">${data.existing ? "Manage Enterprise" : "Set up Enterprise"}</button>
+      </section>
+    </div><p class="setup-foot">Keep this link private. Press Ctrl+C in your terminal to stop the dashboard.</p>`;
+  const buttons = [...view.querySelectorAll("[data-deployment]")];
+  for (const button of buttons) button.onclick = async event => {
+    event.stopPropagation();
+    const deployment = button.dataset.deployment;
+    const local = deployment === "enterprise" && Boolean($("#local-worker")?.checked);
+    const label = button.textContent;
+    buttons.forEach(b => b.disabled = true);
+    $("#error").textContent = "";
+    button.textContent = "Opening…";
+    try {
+      await open(await api("choose", {deployment, local}));
+    } catch (err) {
+      buttons.forEach(b => b.disabled = false);
+      button.textContent = label;
+      fail(err);
+    }
+  };
+}

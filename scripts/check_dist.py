@@ -24,6 +24,7 @@ def check(directory):
             "architecture/dependency-map.png",
             "architecture/consumer-review.png",
             "architecture/workspace-management.png",
+            "architecture/browser-setup.png",
             "tests/__init__.py",
             "tests/support.py",
             "tests/mcp-v1.json",
@@ -83,7 +84,7 @@ from importlib.resources import files
 from importlib.metadata import version
 import depvoyage
 assert depvoyage.__version__ == version('depvoyage')
-for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'workspace_coverage.py', 'web.html', 'web.css', 'web.js', 'web.workspaces.js', 'web.connections.js', 'web.review.js', 'web.organization.js', 'web.directory.html', 'web.directory.js', 'web.tasks.js', 'web.portal.js', 'web.portal.html', 'sample.jsonl', 'sample.incident.jsonl', 'dashboard.html', 'compiler/analyze.cjs', 'compiler/AnalyzeJava.java',
+for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'workspace_coverage.py', 'web_setup.py', 'web.html', 'web.css', 'web.js', 'web.workspaces.js', 'web.connections.js', 'web.review.js', 'web.organization.js', 'web.directory.html', 'web.directory.js', 'web.tasks.js', 'web.portal.js', 'web.portal.html', 'sample.jsonl', 'sample.incident.jsonl', 'dashboard.html', 'compiler/analyze.cjs', 'compiler/AnalyzeJava.java',
               'compiler/analyze_go.go', 'compiler/package-lock.json', 'compiler/package.json'):
     assert files('depvoyage').joinpath(asset).is_file(), asset
 """,
@@ -99,6 +100,8 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
         )
         for cmd in commands:
             run(cmd, "--help")
+        setup_help = run("depvoyage", "init", "--help")
+        assert "--web" in setup_help and "--terminal" in setup_help
         run("python", "-I", "-m", "depvoyage.providers", "--help")
         run("depvoyage", "sample", "commerce")
         run(

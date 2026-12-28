@@ -38,7 +38,7 @@ export function home({ esc }, toolCount, latest, comparison) {
   <section class="wrap quick" id="setup" aria-labelledby="setup-title">
     <div>
       <h2 id="setup-title">Set up DepVoyage</h2>
-      <p>Open your coding agent in a trusted repository and paste the prompt. DepVoyage indexes your code locally and requires no API key.</p>
+      <p>Run <code>depvoyage init</code> to choose Teams or Enterprise in your browser. For local Teams setup with a coding agent, paste the prompt in a trusted repository.</p>
       <div class="setup-links">
         <a href="setup.html">Read the setup prompt ${arrow}</a>
         <a href="docs.html#install-it-yourself">Install it yourself ${arrow}</a>
@@ -94,7 +94,7 @@ export function home({ esc }, toolCount, latest, comparison) {
       </div>
       <div>
         <h3>Enterprise</h3>
-        <p>Choose Enterprise in <code>depvoyage init</code> to manage teams and assign repositories. Run the pilot on your infrastructure.</p>
+        <p>Manage teams and assign repositories in the private dashboard. Run the pilot on your infrastructure.</p>
         <a href="organization.html">Onboard teams and repositories ${arrow}</a>
         <a href="enterprise-dashboard.html?view=directory">Explore team ownership ${arrow}</a>
         <a href="enterprise-dashboard.html?view=map">Trace cross-team dependencies ${arrow}</a>

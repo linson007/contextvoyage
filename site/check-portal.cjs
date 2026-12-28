@@ -102,6 +102,10 @@ async function check() {
     await page.click("#logout");
     await page.setViewportSize({width:1250,height:850});
     await enter("admin");
+    await page.click('[data-do=tab][data-value=repositories]');
+    await page.click('[data-do=repo][data-value=orders]');
+    await page.locator('[data-task=repositories]').waitFor();
+    assert.equal(await page.locator('[data-do=remove-repository],[data-do=detach]').count(),0);
     await page.click('[data-do=tab][data-value=teams]');
     await page.click('[data-do=team][data-value=orders]');
     await page.fill('[data-task=teams] input[name=name]',"Order management");
