@@ -545,6 +545,8 @@ async function checkDemo(page) {
     await demo.locator(".dir-filters [name=direction]").selectOption("dependencies");
     await click(".dir-filters [type=submit]");
     assert.equal(await demo.locator(".dir-edge").count(),1);
+    assert.equal(await demo.locator(".dir-network path").count(),1);
+    assert.equal(await demo.locator(".dir-network path").getAttribute("stroke-width"),"4.0");
     await click('.dir-proof [data-file="orders/api.py"]');
     await demo.locator(".file-review mark").getByText(/broker.publish/).waitFor();
     await click("#close");

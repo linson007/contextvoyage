@@ -39,34 +39,28 @@ const DirectoryUI = (() => {
     <small>${offset+1}–${Math.min(offset+size,total)} of ${total}</small>
     ${total > offset+size ? button(action,"Next",offset+size) : ""}</div>` : "";
 
-  function diagram(links) {
-    const pairs = new Map();
-    for (const link of links) {
-      const id = JSON.stringify([link.source, link.target]);
-      if (pairs.has(id)) pairs.get(id).count++;
-      else pairs.set(id, {...link,count:1});
-    }
-    if (!pairs.size) return "";
-    const edges = [...pairs.values()].slice(0,10);
+  function diagram(pairs, total) {
+    if (!pairs?.length) return "";
+    const edges = pairs;
     const column = field => [...new Set(edges.map(e => e[field]))];
     const left = column("source"), right = column("target");
+    const heaviest = Math.max(...edges.map(e => e.count));
     const node = (name, group) => {
-      const related = edges.filter(e => e[group] === name);
-      const count = related.reduce((n, e) => n + e.count, 0);
+      const count = edges.filter(e => e[group] === name).reduce((n, e) => n + e.count, 0);
       return `<button type="button" data-do="focus" data-value="${h(name)}" title="${h(name)}">
         <strong>${h(clean(name)).replaceAll("/", "/<wbr>")}</strong><span>${count} ${count === 1 ? "link" : "links"}</span></button>`;
     };
     const point = (nodes, name) => (nodes.indexOf(name) + 0.5) * 100 / nodes.length;
-    const paths = edges.map(({source, target}) => {
+    const paths = edges.map(({source, target, count}) => {
       const a = point(left, source), b = point(right, target);
-      return `<path d="M0 ${a} C44 ${a} 56 ${b} 100 ${b}" vector-effect="non-scaling-stroke"/>`;
+      return `<path d="M0 ${a} C44 ${a} 56 ${b} 100 ${b}" stroke-width="${(1 + 3 * count / heaviest).toFixed(1)}" vector-effect="non-scaling-stroke"><title>${h(clean(source))} → ${h(clean(target))} · ${count}</title></path>`;
     }).join("");
     return `<div class="dir-legend"><span>Consumers</span><span>Depend on →</span><span>Providers</span></div>
       <div class="dir-network">
         <div>${left.map(n => node(n, "source")).join("")}</div>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>
         <div>${right.map(n => node(n, "target")).join("")}</div>
-      </div><small>Consumer → provider · Select a node to focus the map.${pairs.size > edges.length ? " Showing the first 10 pairs on this page." : ""}</small>`;
+      </div><small>Consumer → provider · Line weight is the number of links · Select a node to focus the map.${total > edges.length ? " Showing the " + edges.length + " busiest of " + total + " pairs." : ""}</small>`;
   }
 
   function healthDetails(analysis) {
@@ -134,7 +128,7 @@ const DirectoryUI = (() => {
     const isolated = !data.items.length ? `<p>No matching connections. Check the direction, indexed repositories and ownership.</p>` : "";
     return picker + group(focus ? "Links for " + clean(focus) : "Consumer and provider map",
       filters + coverage(data.counts.coverage) +
-      (data.counts.metadata_only?.length ? warn("Metadata only · " + data.counts.metadata_only.join(", ")) : "") + (data.counts.api_evidence ? `<p>${h(data.counts.api_evidence)}</p>` : "") + (hints.length ? warn(hints.join(" ")) : "") + diagram(data.items) + isolated +
+      (data.counts.metadata_only?.length ? warn("Metadata only · " + data.counts.metadata_only.join(", ")) : "") + (data.counts.api_evidence ? `<p>${h(data.counts.api_evidence)}</p>` : "") + (hints.length ? warn(hints.join(" ")) : "") + diagram(data.pairs, data.pairs_total) + isolated +
       `<p class="dir-foot">${h(data.scope)}</p>`, status(data.total + (data.total===1 ? " link" : " links"))) +
       (evidence ? group("Relationship evidence", evidence + pager("map-page",offset,data.total)) : "");
   }

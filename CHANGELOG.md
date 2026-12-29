@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.51 · Trace service routes and Kafka topics across modules · 29 December 2026
+
+- Follow [TypeScript base paths, Spring configuration and Kafka headers](architecture/ENTERPRISE.md#check-inferred-links). Connections shows the handler’s parameter names when its citations agree.
+- Review up to 40 consumer and provider pairs across filtered pages in the [dependency map](GUIDE.md). Use [organization service declarations and team assignments](architecture/ORGANIZATION.md#apply-directory-settings) without editing each repository.
+- Run a full `depvoyage refresh` with your existing language options, reindex worker repositories, rebuild both comparison indexes and republish replicas. Restart readers. No schema migration, new dependencies, gateway grants or MCP inputs are required.
+
 ## v1.1.50 · Follow C# helper calls inside generic classes · 29 December 2026
 
 - Resolve [static helper calls](architecture/INJECTION.md#c-sharp-static-calls) from generic callers and namespace-relative imports. Competing declarations, type parameter shadows and ambiguous overloads can still suppress a link.

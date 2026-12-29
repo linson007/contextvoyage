@@ -952,7 +952,11 @@ def apply(db, header, rows):
                 java_context.link_calls(db, prefix, header["revision"], path)
 
 
-def sync(store, path, environment=None, source=False):
+def registry_digest(registry):
+    return hashlib.sha256(json.dumps(sorted(registry)).encode()).hexdigest()
+
+
+def sync(store, path, environment=None, source=False, registry=()):
     """Apply changed repositories in one transaction. Skip a bad bundle, keep its old facts."""
     if environment and not ENVIRONMENT.fullmatch(environment):
         raise ValueError("Expected a lowercase environment name")
@@ -969,7 +973,13 @@ def sync(store, path, environment=None, source=False):
             rejected = json.loads(metadata.get("hub_rejected", "{}"))
             # Reconcile deletions absent from the restored store, even without tombstones.
             missing = (set(times) | set(previous) | set(rejected)) - manifest.keys()
-            upgrade = metadata.get("hub_analysis") != change_evidence.HUB_ANALYSIS
+            # Operator-level service declarations apply while links resolve and are not stored as files.
+            services.bind_registry(db, registry)
+            digest = registry_digest(registry)
+            upgrade = (
+                metadata.get("hub_analysis") != change_evidence.HUB_ANALYSIS
+                or metadata.get("hub_registry", registry_digest(())) != digest
+            )
             changed = [name for name, row in manifest.items() if upgrade or previous.get(name) != row]
 
             def merge(names):
@@ -1057,6 +1067,7 @@ def sync(store, path, environment=None, source=False):
                 {
                     "generation": token,
                     "hub_analysis": change_evidence.HUB_ANALYSIS,
+                    "hub_registry": digest,
                     "hub_sequence": str(sequence),
                     "hub_manifest": json.dumps(manifest),
                     "hub_synced_at": now(),

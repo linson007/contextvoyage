@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import NamedTuple
 
-from depvoyage import analysis_health, change_evidence, gateway, hub
+from depvoyage import analysis_health, change_evidence, gateway, hub, services
 
 DEFAULT_FILENAME = "organization.sqlite"
 TEAM = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
@@ -390,7 +390,25 @@ class Ownership(NamedTuple):
     entries: dict
 
 
-def bind(db, records):
+def registry(state):
+    """Read the organization's own services file, kept beside the directory database."""
+    path = state.parent / services.FILE
+    try:
+        status = path.lstat()
+    except FileNotFoundError:
+        return []
+    gateway.check_file(status)
+    with path.open("rb") as stream:
+        gateway.check_file(os.fstat(stream.fileno()))
+        data = stream.read((1 << 20) + 1)
+    if len(data) > 1 << 20:
+        raise ValueError("Expected a small services file beside the organization directory")
+    rows = []
+    services.declarations(services.FILE, data.decode("utf-8"), rows)
+    return rows
+
+
+def bind(db, records, registered_services=()):
     """Expose only ownership labels on this graph connection, never principals or credentials."""
     from depvoyage.change_evidence import restricted
 
@@ -426,7 +444,17 @@ def bind(db, records):
     db.execute("CREATE TEMP TABLE IF NOT EXISTS org_registered(name TEXT PRIMARY KEY)")
     db.execute("DELETE FROM org_registered")
     db.executemany("INSERT INTO org_registered VALUES(?)", registered)
-    digest = hashlib.sha256(json.dumps([sorted(rows), sorted(registered)]).encode()).hexdigest()
+    if grants is not None:
+
+        def visible(row):
+            path = json.loads(row[0])["path"]
+            return any(path.startswith(prefix) for prefix in grants.get(path.partition("/")[0], ()))
+
+        registered_services = [row for row in registered_services if visible(row)]
+    services.bind_registry(db, registered_services)
+    digest = hashlib.sha256(
+        json.dumps([sorted(rows), sorted(registered), sorted(registered_services)]).encode()
+    ).hexdigest()
     db.execute("CREATE TEMP TABLE IF NOT EXISTS org_snapshot(digest TEXT)")
     db.execute("DELETE FROM org_snapshot")
     db.execute("INSERT INTO org_snapshot VALUES(?)", (digest,))
@@ -437,7 +465,7 @@ def bind(db, records):
 def attach(db, state):
     if state:
         with store(state) as records:
-            bind(db, records)
+            bind(db, records, registry(state))
 
 
 def authorize(state, caller, allowed):

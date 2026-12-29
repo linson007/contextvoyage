@@ -33,6 +33,7 @@ PARAMETER = re.compile(r"(?<=/):\w+")
 BUILDER = re.compile(r"[A-Z][A-Z0-9_]*")
 VERBS = {"get", "post", "put", "patch", "delete", "head", "options"}
 LIMIT = 4096
+BASE_KEY = "@base"
 
 
 def walk(root, *types):
@@ -97,11 +98,22 @@ def tables(root, evaluate, ports, path):
             endpoints = object_pairs(result).get("endpoints")
             if endpoints is None or endpoints.type != "object":
                 continue
+            # An inline call writes only the route after `platforms.X.baseUri`, which a builder may
+            # extend with a service path such as `/basket/v2`. Keep it under a reserved key.
+            if (
+                (base := local.get("baseUri"))
+                and len(base) <= LIMIT
+                and not re.search(r"[?#]", base)
+                and route_of(base)
+            ):
+                ports.append(
+                    (json.dumps([name, BASE_KEY, base]), "svc_endpoint", path, endpoints.start_point.row + 1)
+                )
             for key, value in object_pairs(endpoints).items():
                 found = template(value, evaluate, local)
                 if found:
                     found = re.split(r"[?#]", found, maxsplit=1)[0]
-                if found and len(found) <= LIMIT and route_of(found):
+                if key != BASE_KEY and found and len(found) <= LIMIT and route_of(found):
                     ports.append(
                         (json.dumps([name, key, found]), "svc_endpoint", path, value.start_point.row + 1)
                     )
@@ -250,7 +262,16 @@ def resolve(db):
         "SELECT path,symbol,node,line FROM bindings WHERE role='svc_endpoint_route' ORDER BY path,line"
     ):
         verb, platform, route = json.loads(symbol)
-        yield path, scope, line, verb.upper(), route, set(), platform
+        bound = builders.get((platform, package(path)), {})
+        sites = set()
+        if len(bound) == 1:
+            # Without exactly one builder and one base the route stays as written.
+            (builder,) = bound
+            found = entries.get((builder, BASE_KEY, package(path)), {})
+            if len(found) == 1 and (base := route_of(next(iter(found)))):
+                route = base.rstrip("/") + route
+                sites = bound[builder] | next(iter(found.values()))
+        yield path, scope, line, verb.upper(), route, sites, platform
     for path, symbol, scope, line in db.execute(
         "SELECT path,symbol,node,line FROM bindings WHERE role='svc_endpoint_use' ORDER BY path,line"
     ):

@@ -154,7 +154,11 @@ const ConnectionUI = (() => {
     const value=parts.join(":");
     const http=link.kind==="api" && value.match(/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE|CONNECT|ANY)\s+(.+)$/);
     if (http) {
-      const path=prefix==="service-http" ? http[2].replace(/^[^/]+(?=\/)/,"") : http[2];
+      // The provider's own route names its variables. Use it only when every citation agrees.
+      const handlers=(link.evidence||[]).filter(e=>e.relation==="http_handler");
+      const routes=new Set(handlers.map(e=>e.route?.replace(/^\S+\s+/,"")));
+      const named=routes.size===1 && handlers[0].route?.replace(/^\S+\s+/,"");
+      const path=named || (prefix==="service-http" ? http[2].replace(/^[^/]+(?=\/)/,"") : http[2]);
       return `<span class="pair-method">${esc(http[1])}</span><code>${esc(path)}</code>`;
     }
     if (link.cluster) return `<code>${esc(value.slice(link.cluster.length+1))}</code>${badge("Cluster · "+link.cluster)}`;

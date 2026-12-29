@@ -296,6 +296,9 @@ def setting(name):
     parts = re.split(r"[._-]", word)
     if len(parts) < 2:
         return None
+    if parts[-1].lower() == "name" and parts[-2].lower() == "topic":
+        # `spring.kafka.mail.topic.name` names a topic the same way `mail.topic` does.
+        return "topic"
     return {"topic": "topic", "url": "url", "uri": "url", "endpoint": "url"}.get(parts[-1].lower())
 
 
@@ -314,6 +317,12 @@ def destination(path, kind, value):
     if placeholder:
         return config(path, placeholder[1])
     if kind == "topic":
+        if values.UNKNOWN in value or "${" in value:
+            # Environment placeholders vary per deployment. Join on the literal part, as stream bindings do.
+            from depvoyage.spring_links import stream_topic
+
+            name = stream_topic(value.replace(values.UNKNOWN, "${}"))
+            return "topic:" + name if name else None
         return "topic:" + value if re.fullmatch(r"[\w.-]+", value) else None
     return endpoint(value)
 
@@ -776,12 +785,14 @@ def expand(value, entries):
 
     # Bound work even when two keys repeatedly expand each other.
     for _ in range(32):
-        match = re.search(r"\$\{([\w.-]+)\}", value)
-        if not match or match[1] not in entries:
-            return value
-        value = value[: match.start()] + entries[match[1]] + value[match.end() :]
         if len(value) > 4096:
             return ""
+        for match in re.finditer(r"\$\{([\w.-]+)\}", value):
+            if match[1] in entries:
+                value = value[: match.start()] + entries[match[1]] + value[match.end() :]
+                break
+        else:
+            return value
     return ""
 
 
@@ -799,7 +810,7 @@ def properties(path, source, profile=None):
             yield (
                 config(path, "server.servlet.context-path"),
                 "context_path",
-                context_value(path, context[1], n),
+                context_value(path, expand(context[1], entries), n),
                 n,
             )
         app = re.fullmatch(r"\s*spring\.application\.name\s*=\s*([a-z][a-z0-9-]*)\s*", line)

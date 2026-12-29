@@ -216,7 +216,7 @@ def kafka_js(node, evaluate, path, scope, ports, receivers):
         yield scope, relation, target or f"unresolved:{scope}:{at}{suffix}", at
 
 
-def call(node, publishers, clients, evaluate, bases):
+def call(node, publishers, clients, evaluate, bases, resolver=None):
     args = field(node, "arguments")
     first = next((arg for arg in args.named_children if arg.type != "comment"), None) if args else None
     value = evaluate(first)
@@ -224,6 +224,8 @@ def call(node, publishers, clients, evaluate, bases):
         method = text(field(node, "name"))
         owner = text(field(node, "object")).split(".")[-1]
         if owner in publishers and method == "send":
+            if first is not None and first.type == "method_invocation":
+                value = evaluate(resolver.topic_header(first)) if resolver else value
             return "publishes", "topic", value
         if owner in clients and method == "exchange" and len(args.named_children) > 1:
             verb = text(args.named_children[1]).removeprefix("HttpMethod.").lower()
@@ -779,7 +781,7 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
                         )
                     ):
                         yield from graphql(path, text(args[0])[1:-1], scope, args[0].start_point.row + 1)
-                result = call(node, publishers, clients, evaluate, web.bases)
+                result = call(node, publishers, clients, evaluate, web.bases, resolver)
                 if angular and result is None and body and body.named_child_count:
                     owner, _, verb = text(field(node, "function")).rpartition(".")
                     if owner == "this.http" and verb in VERBS:
@@ -791,6 +793,8 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
                 choices = ()
                 if language == "java" and body and (value is None or value.startswith(values.UNKNOWN)):
                     first = next((arg for arg in body.named_children if "comment" not in arg.type), None)
+                    if kind == "topic":
+                        first = resolver.topic_header(first)
                     choices = resolver.java_choices(first)
                     if choices and ports is not None:
                         ports.append((str(line), "java_choice", scope, line))

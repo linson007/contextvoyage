@@ -125,6 +125,32 @@ class Registry(unittest.TestCase):
         with self.assertRaises(PermissionError), org.store(self.state):
             pass
 
+    def test_registry_respects_folder_grants_and_repository_overrides(self):
+        from depvoyage.services import Catalog, FILE
+
+        root = self.home / "workspace"
+        (root / "orders/src").mkdir(parents=True)
+        (root / "orders/src/api.py").write_text("def read(): pass")
+        (root / FILE).write_text(json.dumps({"services": [dict(name="local", path="orders/src")]}))
+        (self.home / FILE).write_text(
+            json.dumps(
+                {
+                    "services": [
+                        dict(name="fallback", path="orders/src"),
+                        dict(name="private", path="orders/internal"),
+                        dict(name="other", path="shipping"),
+                    ]
+                }
+            )
+        )
+        with closing(sqlite3.connect(":memory:")) as db:
+            engine.index(db, root)
+            org.attach(db, self.state)
+            self.assertEqual(Catalog(db).service("orders/src/api.py"), "local")
+            graph.restrict(db, ["orders/src"])
+            org.attach(db, self.state)
+            self.assertEqual([row["name"] for row in Catalog(db).declared], ["fallback"])
+
     def test_ceiling_and_scoped_directory(self):
         self.edit("configure", name="Commerce", enforce_access=True)
         with org.store(self.state) as db:

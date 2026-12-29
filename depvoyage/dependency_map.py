@@ -1,7 +1,7 @@
 """Directional dependency maps derived from the same visible facts as Architecture."""
 
 import json
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from functools import lru_cache
 from typing import NamedTuple
 
@@ -17,6 +17,7 @@ from depvoyage import (
 from depvoyage.services import Catalog
 
 MAX_LINKS = 100000
+PAIRS = 40
 KINDS = ("api", "grpc", "event", "database", "package", "code")
 
 
@@ -320,7 +321,7 @@ def render(
                 members[name].add(e.service)
         page = insights.page([dict(name=n, services=len(members[n])) for n in nodes], offset, limit)
     else:
-        rows, seen = [], set()
+        rows, seen, pairs = [], set(), Counter()
         if kind:
             edges = {edge: sites for edge, sites in edges.items() if contract_kind(edge[2]) == kind}
         hops = distances(edges, level, focus, direction, depth)
@@ -343,6 +344,7 @@ def render(
                         counts["truncated"] = True
                         break
                     seen.add(identity)
+                    pairs[source, target] += 1
                     if not offset < len(seen) <= offset + limit:
                         continue
                     rows.append(
@@ -363,8 +365,14 @@ def render(
             if len(seen) >= MAX_LINKS:
                 counts["truncated"] = True
                 break
+        # Every link on every page, so the overview does not change with the page.
+        top = sorted(pairs.items(), key=lambda item: (-item[1], item[0]))[:PAIRS]
         page = dict(
-            items=rows, total=len(seen), next_offset=offset + limit if offset + limit < len(seen) else None
+            items=rows,
+            total=len(seen),
+            next_offset=offset + limit if offset + limit < len(seen) else None,
+            pairs=[dict(source=a, target=b, count=n) for (a, b), n in top],
+            pairs_total=len(pairs),
         )
     return dict(
         **page,

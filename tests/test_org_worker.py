@@ -146,6 +146,30 @@ class Worker(unittest.TestCase):
         with closing(sqlite3.connect(self.graph)) as db:
             return graph.run(db, "dependency_map")
 
+    def test_registry_relinks_idle_worker_and_rejects_symlinks(self):
+        self.cycle()
+        registry = self.root / "depvoyage.services.json"
+        registry.write_text(json.dumps({"services": [], "defaults": {"kafka_cluster": "shop"}}))
+        self.assertEqual(self.cycle(), [])
+        self.assertIn("topic:shop/order.cancelled", {r["contract"] for r in self.snapshot()["items"]})
+        registry.unlink()
+        self.assertEqual(self.cycle(), [])
+        self.assertIn("topic:order.cancelled", {r["contract"] for r in self.snapshot()["items"]})
+        registry.symlink_to(self.config)
+        with self.assertRaises(PermissionError):
+            org.registry(self.state)
+
+    def test_team_overlay_only_applies_to_selected_workspace(self):
+        key = "a" * 24
+        workspace = web.Workspace(self.root / "home", overlay=self.state, overlay_key=key)
+        workspace.index(key, self.root / "orders")
+        workspace.catalog.write_text(json.dumps({key: str(self.root / "orders")}))
+        summary = workspace.run("summary", key=key)
+        self.assertEqual(summary["organization_name"], "Shop")
+        self.assertIn(("team:shop/ops", "Operations"), summary["team_options"])
+        self.assertFalse(summary["directory"])
+        self.assertNotIn("organization_name", workspace.run("summary"))
+
     def test_enable_code_search_reindexes_the_same_revisions(self):
         first = {job["name"]: job["revision"] for job in self.cycle()}
         workspace = web.Workspace(
