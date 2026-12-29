@@ -104,7 +104,7 @@ We reviewed Repowise 0.65.0 at [b12a3ca](https://github.com/repowise-dev/repowis
 
 For example, the [Commons CSV POM](https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/pom.xml) now yields version requests for Commons IO 2.20.0 and Commons Codec 1.19.0 through local properties. A version string alone cannot identify which JAR was loaded. We implemented this using DepVoyage's existing XML reader and JDK helper. No Repowise code or runtime dependency was added.
 
-A [four-repository comparison](ACCURACY.md#cross-file-call-comparison) checks Java, TypeScript and C# calls against separately built Repowise indexes. Both tools are scored on the same source lines, target files and method families. A match does not resolve overloads or establish runtime behavior.
+A [four-repository comparison](ACCURACY.md#cross-file-call-comparison) checks Java, TypeScript and C# calls against separately built Repowise indexes. Both tools are scored on the same source lines, target files and method families. A match does not resolve overloads or establish runtime behavior. The [FluentValidation comparison](ACCURACY.md#fluentvalidation-call-comparison) shows three unresolved overloads and four lines containing a second call.
 
 [Framework injection evidence](INJECTION.md) comes from the native source index. The [two running Spring contexts](ACCURACY.md#spring-runtime-validation) and [three source checks](ACCURACY.md#framework-source-checks) are separate from the adapter comparison.
 

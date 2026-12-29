@@ -70,12 +70,22 @@ def outbox_sink(owner, method, params, fields, ports):
                 record(ports, "cs_save", owner, call.start_point.row + 1)
 
 
-def collect(path, item, owner, qualified, methods, primary, scope, ports, aliases):
+def collect(
+    path, item, owner, qualified, methods, primary, scope, ports, aliases, *, relative, type_parameters
+):
     members = field(item, "body")
-    static = "static" in modifiers(item)
+    # An open generic can call an ordinary helper. It cannot supply a
+    # concrete static target, registration or outbox under its bare name.
+    if type_parameters:
+        params = [
+            text(field(p, "name")) for p in type_parameters.named_children if p.type == "type_parameter"
+        ]
+        owner += "<" + ",".join(params) + ">"
+        aliases = aliases.union(params)
+    static = not type_parameters and "static" in modifiers(item)
     base = next((n for n in item.named_children if n.type == "base_list"), None)
     interfaces = []
-    if base and item.type == "class_declaration":
+    if not type_parameters and base and item.type == "class_declaration":
         for n in base.named_children:
             interface = compact(n).rsplit(".", 1)[-1]
             if SERVICE.fullmatch(interface):
@@ -86,10 +96,10 @@ def collect(path, item, owner, qualified, methods, primary, scope, ports, aliase
     for member in members.named_children:
         if member.type == "field_declaration":
             names.update(text(field(n, "name")) for n in nodes(member, "variable_declarator"))
-    services = typed_fields(members, SERVICE)
+    services = {} if type_parameters else typed_fields(members, SERVICE)
     logs = typed_fields(members, LOG)
     for typ, name in parameters(primary):
-        if SERVICE.fullmatch(typ):
+        if not type_parameters and SERVICE.fullmatch(typ):
             services[name] = typ
         if LOG.fullmatch(typ):
             logs[name] = typ
@@ -173,7 +183,7 @@ def collect(path, item, owner, qualified, methods, primary, scope, ports, aliase
                 text(method_name),
                 len(arguments.named_children),
                 count,
-                scope,
+                [*scope, *relative],
             )
 
 

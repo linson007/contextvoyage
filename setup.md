@@ -70,7 +70,7 @@ For [FastAPI, NestJS and .NET injection](https://linson007.github.io/depvoyage/i
 
 For [ASP.NET Core routes](https://linson007.github.io/depvoyage/injection.html#aspnet-core-routes), check `handles`, `http_client` and `http_handler`. Cite any `configuration` entries for a name transformation or a typed HTTP client registration. Review version negotiation and Aspire resource names before assuming connectivity. Distinguish declarations from registrations observed in a running server.
 
-For [C# transaction saves](https://linson007.github.io/depvoyage/injection.html#transaction-saves-and-sql), cite both `queues_event` and `outbox_save`. Distinguish `may_publish` alternatives from evidence of delivery. Treat `cs_calls` as inferred method families. For changed events, check array paths such as `items[].sku` against visible subscriber reads. Avro numeric promotion advice leaves compatibility unverified.
+For [C# transaction saves](https://linson007.github.io/depvoyage/injection.html#transaction-saves-and-sql), cite both `queues_event` and `outbox_save`. Distinguish `may_publish` alternatives from evidence of delivery. Treat `cs_calls` as inferred method families. Check namespace-relative imports, generic type parameters and competing overloads. For changed events, check array paths such as `items[].sku` against visible subscriber reads. Avro numeric promotion advice leaves compatibility unverified.
 
 For [closed-world Spring evidence](https://linson007.github.io/depvoyage/spring.html#spring-closed-world), disclose the `closed_world` assumption and check the profile, omitted switches and completeness of the source unit before trusting the selection.
 

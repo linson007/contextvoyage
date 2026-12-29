@@ -11,6 +11,7 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Spring factory inventory replay](#spring-factory-inventory-replay) | Same 15 active and 13 inactive observations in two modes | Source evidence compared with registration assistance |
 | [Spring closed world replay](#spring-closed-world-replay) | 15 active matches and 13 inactive controls without a factory inventory | Requires complete inputs, tuned on these configurations |
 | [Cross-file call comparison](#cross-file-call-comparison) | 39 Java, TypeScript and C# calls plus 14 additional C# calls | Same-site Repowise comparison with first results preserved |
+| [FluentValidation call comparison](#fluentvalidation-call-comparison) | 13 C# calls and 103 framework controls | Separate frozen first run and tuned replay |
 | [Transaction save checks](#transaction-save-checks) | Seven saves, two possible payment outcomes and a SQL read | Source evidence only |
 | [FastAPI call comparison](#fastapi-call-comparison) | 23 Python calls and six controls | Side-by-side with Repowise on two route files |
 | [Typed HTTP client checks](#typed-http-client-checks) | Four eShop HTTP calls across two services | Source labels with configuration citations, independent of the route container study |
@@ -569,6 +570,20 @@ For the [first three projects](../benchmarks/multilang_sites.json), [1.1.48](../
 Neither tool linked a control or reported an additional target on these replay sites. The whole-checkout replays recorded zero DepVoyage parse errors after narrow grammar retries for a Java escaped quote and two C# LINQ files. The private dashboard opened indexed source and line citations at 1350 and 390 pixels for each project.
 
 One evaluator selected these sites before scoring. The samples concentrate on a few utility classes. The fixes used the misses, so the reruns measure regression coverage. The study does not estimate repository-wide recall, overload resolution, runtime accuracy or general parity. [Reproduce the indexes separately](../CONTRIBUTING.md#replay-source-comparisons).
+
+## FluentValidation call comparison
+
+We froze a separate [label set](../benchmarks/fluent_sites.json) on [FluentValidation](https://github.com/FluentValidation/FluentValidation/tree/5903fa65863ec66dabf10646b9c09b33130a03e8) before running either indexer. It covers 13 direct calls to `ExtensionsInternal`, `RangeValidatorFactory` and `DefaultValidatorOptions` plus 103 simple `ArgumentNullException.ThrowIfNull` controls across 16 caller files. The controls test one common framework API. A label expects a method family and target path on the given source line.
+
+| Run | Matched | Linked controls | Additional targets |
+| --- | --- | --- | --- |
+| [DepVoyage 1.1.49 first run](../benchmarks/fluent_first.json) | 0/13 | 0/103 | 0 |
+| [DepVoyage 1.1.50 replay](../benchmarks/fluent_results.json) | 10/13 | 0/103 | 0 |
+| Repowise 0.65.0 | 13/13 | 0/103 | 4 |
+
+The [C# update](INJECTION.md#c-sharp-static-calls) follows imports relative to their declaring namespace and accepts calls from generic classes. The remaining three sites use [two competing overloads](https://github.com/FluentValidation/FluentValidation/blob/5903fa65863ec66dabf10646b9c09b33130a03e8/src/FluentValidation/DefaultValidatorOptions.cs#L70-L80). Repowise's four additional targets correspond to `IRuleBuilder.SetValidator` on the same lines as the range factory calls. Those lines contain two calls, so the extra targets do not establish an error.
+
+DepVoyage indexed 258 files out of 296 tracked, recorded zero parse errors and passed dashboard navigation and source citation checks at 1350 and 390 pixels in both runs. The first run evaluated an unchanged release on a new project. The replay used the misses for development. One evaluator selected the examples. [Run the comparison](../CONTRIBUTING.md#replay-source-comparisons) before generalizing to another codebase.
 
 ## FastAPI call comparison
 

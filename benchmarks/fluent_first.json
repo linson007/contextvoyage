@@ -1,0 +1,156 @@
+{
+  "commit": "71a66e7aaf10218bec3b2fa8db07baa30b1a820b",
+  "labels_sha256": "ed939fa303eb20eff3f2810960719c01bd3a583ab3f74ffd99415fddf7bcb4c6",
+  "analyzer_sha256": "fe18c2176d0fd95d3cac7a54e5793476dd50110a32d2e2e777ac82efb6faba12",
+  "projects": {
+    "FluentValidation": {
+      "revision": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+      "tracked": 296,
+      "indexed": 258,
+      "errors": 0,
+      "depvoyage": {
+        "matched": 0,
+        "expected": 13,
+        "controls": 103,
+        "controls_linked": 0,
+        "additional_targets": 0,
+        "differences": [
+          {
+            "path": "src/FluentValidation/AbstractValidator.cs",
+            "line": 238,
+            "observed": []
+          },
+          {
+            "path": "src/FluentValidation/DefaultValidatorExtensions.cs",
+            "line": 1011,
+            "observed": []
+          },
+          {
+            "path": "src/FluentValidation/DefaultValidatorExtensions.cs",
+            "line": 1038,
+            "observed": []
+          },
+          {
+            "path": "src/FluentValidation/DefaultValidatorExtensions.cs",
+            "line": 1052,
+            "observed": []
+          },
+          {
+            "path": "src/FluentValidation/DefaultValidatorExtensions.cs",
+            "line": 1080,
+            "observed": []
+          },
+          {
+            "path": "src/FluentValidation/DefaultValidatorExtensions.cs",
+            "line": 1171,
+            "observed": []
+          },
+          {
+            "path": "src/FluentValidation/DefaultValidatorExtensions.cs",
+            "line": 1173,
+            "observed": []
+          },
+          {
+            "path": "src/FluentValidation/DefaultValidatorExtensions.cs",
+            "line": 1216,
+            "observed": []
+          },
+          {
+            "path": "src/FluentValidation/DefaultValidatorOptions.cs",
+            "line": 120,
+            "observed": []
+          },
+          {
+            "path": "src/FluentValidation/DefaultValidatorOptions.cs",
+            "line": 160,
+            "observed": []
+          },
+          {
+            "path": "src/FluentValidation/DefaultValidatorOptions.cs",
+            "line": 413,
+            "observed": []
+          },
+          {
+            "path": "src/FluentValidation/IValidationContext.cs",
+            "line": 292,
+            "observed": []
+          },
+          {
+            "path": "src/FluentValidation/IValidationContext.cs",
+            "line": 303,
+            "observed": []
+          }
+        ]
+      },
+      "repowise": {
+        "matched": 13,
+        "expected": 13,
+        "controls": 103,
+        "controls_linked": 0,
+        "additional_targets": 4,
+        "differences": [
+          {
+            "path": "src/FluentValidation/DefaultValidatorExtensions.cs",
+            "line": 1011,
+            "observed": [
+              [
+                "src/FluentValidation/Syntax.cs",
+                "IRuleBuilder.SetValidator"
+              ],
+              [
+                "src/FluentValidation/Validators/RangeValidator.cs",
+                "RangeValidatorFactory.CreateInclusiveBetween"
+              ]
+            ]
+          },
+          {
+            "path": "src/FluentValidation/DefaultValidatorExtensions.cs",
+            "line": 1038,
+            "observed": [
+              [
+                "src/FluentValidation/Syntax.cs",
+                "IRuleBuilder.SetValidator"
+              ],
+              [
+                "src/FluentValidation/Validators/RangeValidator.cs",
+                "RangeValidatorFactory.CreateInclusiveBetween"
+              ]
+            ]
+          },
+          {
+            "path": "src/FluentValidation/DefaultValidatorExtensions.cs",
+            "line": 1052,
+            "observed": [
+              [
+                "src/FluentValidation/Syntax.cs",
+                "IRuleBuilder.SetValidator"
+              ],
+              [
+                "src/FluentValidation/Validators/RangeValidator.cs",
+                "RangeValidatorFactory.CreateExclusiveBetween"
+              ]
+            ]
+          },
+          {
+            "path": "src/FluentValidation/DefaultValidatorExtensions.cs",
+            "line": 1080,
+            "observed": [
+              [
+                "src/FluentValidation/Syntax.cs",
+                "IRuleBuilder.SetValidator"
+              ],
+              [
+                "src/FluentValidation/Validators/RangeValidator.cs",
+                "RangeValidatorFactory.CreateExclusiveBetween"
+              ]
+            ]
+          }
+        ]
+      },
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    }
+  }
+}

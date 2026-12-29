@@ -331,6 +331,7 @@ for (const [anchor, terms] of [
   ["accuracy.html#spring-factory-inventory-replay", "Spring registered factories 15/15 assisted replay"],
   ["spring.html#spring-closed-world", "--spring-closed-world closed_world ConditionalOnBean ConditionalOnMissingBean AllNestedConditions"],
   ["accuracy.html#spring-closed-world-replay", "Spring source model runtime Config Server Data Flow"],
+  ["accuracy.html#fluentvalidation-call-comparison", "FluentValidation C# generic callers namespace-relative imports overloads"],
   ["accuracy.html#cross-file-call-comparison", "RocketMQ TypeORM Hangfire Serilog Repowise static methods"],
   ["injection.html#c-sharp-static-calls", "C# cs_calls optional parameters global using method families"],
   ["injection.html#transaction-saves-and-sql", "queues_event outbox_save may_publish CommandText reads_table writes_table"],

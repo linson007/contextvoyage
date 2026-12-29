@@ -86,33 +86,59 @@ def parse(path, source, regions, ports):
             ports, "cs_registration", "csharp:" + path, call.start_point.row + 1, kind, service, impl, scope
         )
 
-    def visit(body, namespace, imports):
+    def visit(body, namespace, imports, relative=()):
         children = body.named_children
-        imports = imports + [
-            text(c.named_children[-1])
-            for c in children
-            if c.type == "using_directive" and c.named_children and "=" not in text(c)
+        directives = [
+            c for c in children if c.type == "using_directive" and c.named_children and "=" not in text(c)
         ]
+        imports = imports + [text(c.named_children[-1]) for c in directives]
+        # Only a using inside the namespace body can refer to its child.
+        # Retain the absolute candidate too so competing types prevent a link.
+        if namespace:
+            relative = (
+                *relative,
+                *(
+                    namespace + "." + text(c.named_children[-1])
+                    for c in directives
+                    if "::" not in text(c) and not any(t.type == "static" for t in c.children)
+                ),
+            )
         for item in children:
             if item.type == "file_scoped_namespace_declaration":
-                visit(item, text(field(item, "name")), imports)
+                visit(item, text(field(item, "name")), imports, relative)
             elif item.type == "namespace_declaration":
                 nested = text(field(item, "name"))
-                visit(field(item, "body"), (namespace + "." if namespace else "") + nested, imports)
+                visit(field(item, "body"), (namespace + "." if namespace else "") + nested, imports, relative)
             elif item.type in ("interface_declaration", "class_declaration"):
                 name = text(field(item, "name"))
                 if regions is not None:
                     regions.append((item.start_point.row + 1, item.end_point.row + 1, "class", name))
-                if any(c.type == "type_parameter_list" for c in item.named_children):
-                    continue
                 qualified = namespace + "." + name if namespace else name
                 owner = "csharp:" + path + "." + qualified
-                concrete = item.type == "class_declaration" and not modifiers(item) & {"abstract", "static"}
-                record(ports, "cs_type", owner, item.start_point.row + 1, qualified, concrete)
                 members = field(item, "body")
+                generics = next((c for c in item.named_children if c.type == "type_parameter_list"), None)
+                concrete = item.type == "class_declaration" and not modifiers(item) & {"abstract", "static"}
+                if not generics:
+                    record(ports, "cs_type", owner, item.start_point.row + 1, qualified, concrete)
                 if not members:
                     continue
                 methods = [c for c in members.named_children if c.type == "method_declaration"]
+                primary = parameter_list(item)
+                dotnet_calls.collect(
+                    path,
+                    item,
+                    owner,
+                    qualified,
+                    methods,
+                    primary,
+                    [namespace, *imports],
+                    ports,
+                    aliases,
+                    relative=relative,
+                    type_parameters=generics,
+                )
+                if generics:
+                    continue
                 if concrete and "public" in modifiers(item):
                     edges.extend(aspnet.controller(owner, item, methods, imports, ports))
                     aspnet_conventions.transformer(item, qualified, methods, imports, ports)
@@ -126,10 +152,6 @@ def parse(path, source, regions, ports):
                     for c in members.named_children
                     if c.type == "constructor_declaration" and "public" in modifiers(c)
                 ]
-                primary = parameter_list(item)
-                dotnet_calls.collect(
-                    path, item, owner, qualified, methods, primary, [namespace, *imports], ports, aliases
-                )
                 edges.extend(dotnet_contracts.contracts(path, owner, item, methods, primary))
                 if primary:
                     constructors.append(primary)

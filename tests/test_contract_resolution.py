@@ -116,6 +116,42 @@ class Dotnet(Workspace):
         engine.index(db, self.root, code=True)
         self.assertFalse(self.rows(db, "cs_calls"))
 
+    def test_generic_caller_and_nested_using_require_unique_visible_type(self):
+        self.write("shop/lib/Format.cs", HELPER.replace("namespace Tool;", "namespace Client.Tool;"))
+        src = SEND.replace("using Tool;\nnamespace Client;", "namespace Client;\nusing Tool;").replace(
+            "Reporter {", "Reporter<T> {"
+        )
+        caller = self.write("shop/app/Reporter.cs", src)
+        db = self.index()
+        [(owner, target, _, _)] = self.rows(db, "cs_calls")
+        self.assertTrue(owner.endswith(".Client.Reporter<T>.Report"))
+        self.assertTrue(target.endswith(".Client.Tool.Format.Render"))
+        for example in (
+            src.replace("Reporter<T>", "Reporter<Format>"),
+            src.replace("namespace Client;\nusing Tool;", "using Tool;\nnamespace Client;"),
+            src.replace("using Tool;", "using Other;"),
+            src.replace("using Tool;", "using Tool; using Format = Client.Other;"),
+        ):
+            caller.write_text(example)
+            engine.index(db, self.root, code=True)
+            self.assertFalse(self.rows(db, "cs_calls"))
+        caller.write_text(src.replace("namespace Client;", "namespace Client {") + "}")
+        engine.index(db, self.root, code=True)
+        self.assertEqual(len(self.rows(db, "cs_calls")), 1)
+        self.write("shop/other/Format.cs", HELPER)
+        engine.index(db, self.root, code=True)
+        self.assertFalse(self.rows(db, "cs_calls"))
+
+    def test_generic_receivers_do_not_create_bare_static_or_di_targets(self):
+        self.write("shop/lib/Format.cs", HELPER.replace("class Format", "class Format<TValue>"))
+        self.write("shop/app/Reporter.cs", SEND)
+        self.write("shop/lib/Save.cs", OUTBOX.replace("class Store(", "class Store<T>("))
+        self.write("shop/app/Handler.cs", ENQUEUE)
+        db = self.index()
+        self.assertFalse(self.rows(db, "cs_calls"))
+        self.assertFalse(self.rows(db, "queues_event"))
+        self.assertFalse(self.rows(db, "injects"))
+
     def test_transaction_proof_is_revoked_with_sink(self):
         sink = self.write("shop/lib/Save.cs", OUTBOX)
         self.write("shop/app/Handler.cs", ENQUEUE)

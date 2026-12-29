@@ -93,6 +93,30 @@ class SourceReplays(unittest.TestCase):
         self.assertEqual([score[k] for k in ("matched", "additional_targets", "controls_linked")], [1, 1, 1])
         self.assertEqual(len(score["differences"]), 2)
 
+    def test_fluent_holdout_preserves_extra_targets_and_unresolved_overloads(self):
+        spec = calls.labels(fluent=True)["FluentValidation"]
+        before, after = report("fluent_first"), report("fluent_results")
+        self.assertEqual(before["analyzer_sha256"], report("serilog_results")["analyzer_sha256"])
+        self.assertNotEqual(before["analyzer_sha256"], after["analyzer_sha256"])
+        targets = defaultdict(set)
+        for path, sites in spec["sites"].items():
+            for line, dest, name in sites:
+                if dest and name != "DefaultValidatorOptions.Configurable":
+                    calls.record(targets, path, line, dest, name)
+        for run in (before, after):
+            project = run["projects"]["FluentValidation"]
+            self.assertEqual(run["labels_sha256"], calls.FLUENT)
+            self.assertEqual(project["revision"], spec["revision"])
+            self.assertEqual(project["dashboard_widths"], [1350, 390])
+            self.assertEqual(project["errors"], 0)
+            self.assertEqual(project["depvoyage"], calls.score(spec, targets if run is after else {}))
+            self.assertEqual(project["depvoyage"]["matched"], 10 if run is after else 0)
+            for tool in ("depvoyage", "repowise"):
+                data = project[tool]
+                self.assertEqual((data["expected"], data["controls"], data["controls_linked"]), (13, 103, 0))
+            self.assertEqual(project["repowise"]["matched"], 13)
+            self.assertEqual(project["repowise"]["additional_targets"], 4)
+
     def test_outbox_source_evidence(self):
         recorded = report("outbox_results")
         self.assertEqual(recorded["revision"], events.benchmark_aspire.SPEC["revision"])

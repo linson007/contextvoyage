@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.50 · Follow C# helper calls inside generic classes · 29 December 2026
+
+- Resolve [static helper calls](architecture/INJECTION.md#c-sharp-static-calls) from generic callers and namespace-relative imports. Competing declarations, type parameter shadows and ambiguous overloads can still suppress a link.
+- On [FluentValidation](architecture/ACCURACY.md#fluentvalidation-call-comparison), 1.1.49 missed all 13 selected calls. The replay found ten and left three overloads unresolved. Both runs left 103 controls unlinked.
+- Refresh existing workspaces with the language extra, rebuild both comparison indexes and republish replicas. No new dependencies, database migration, gateway grants or MCP inputs are needed.
+
 ## v1.1.49 · Model Spring conditions and trace C# calls and transaction saves · 29 December 2026
 
 - Opt into [closed-world Spring analysis](architecture/SPRING.md#spring-closed-world) when all relevant registrations and switches are known. The [runtime replay](architecture/ACCURACY.md#spring-closed-world-replay) matched 15/15 active observations and left 13 inactive controls unselected, without a factory inventory. The default remains conservative.

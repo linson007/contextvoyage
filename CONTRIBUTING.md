@@ -225,7 +225,7 @@ python3 -m benchmarks.benchmark_outbox "$study/events" --dashboard
 
 Compare the [FastAPI sites](architecture/ACCURACY.md#fastapi-call-comparison) and [eShop contracts](architecture/ACCURACY.md#eshop-event-and-table-checks) separately. The SQLite reader accepts a single repository at the pinned commit. Only use an index you generated yourself from that clean revision. The eShop replay copies just the selected files. Neither replay starts the application.
 
-For the [cross-file comparison](architecture/ACCURACY.md#cross-file-call-comparison), start from the same `study` directory and Repowise environment. Install JDK 21, the [TypeScript compiler helper](architecture/COMPILER.md) and the language extra before indexing. Use a fresh directory for each experiment. The two scorers read the committed label files and verify their hashes.
+For the [cross-file comparison](architecture/ACCURACY.md#cross-file-call-comparison), start from the same `study` directory and Repowise environment. Install JDK 21, the [TypeScript compiler helper](architecture/COMPILER.md) and the language extra before indexing. Use a fresh directory for each experiment. Each comparison verifies the hash of its committed label file.
 
 ```sh
 set -e
@@ -242,9 +242,11 @@ rocketmq apache/rocketmq d8cd820487930c00bef1f6601bf112c7e5f35db1
 typeorm typeorm/typeorm 908d33f52c3d0f214fad71bb3e0f32da2401a20b
 Hangfire HangfireIO/Hangfire 01f457f5d4e69a8f96cd52d1ae69347375428303
 serilog serilog/serilog f951c20cbccf2154eb09920437bd95e8b37f75c0
+FluentValidation FluentValidation/FluentValidation 5903fa65863ec66dabf10646b9c09b33130a03e8
 REVISIONS
 python3 -m benchmarks.benchmark_multilang_calls "$study" --dashboard > "$study/calls.json"
 python3 -m benchmarks.benchmark_multilang_calls "$study" --serilog --dashboard > "$study/serilog.json"
+python3 -m benchmarks.benchmark_multilang_calls "$study" --fluent --dashboard > "$study/fluent.json"
 ```
 
 With `--native-only` you can omit the Repowise copies and initialization. Compare `differences`, `controls_linked` and `additional_targets` alongside `matched`. Preserve the first measurements when adapting the resolver. The offline tests use only the published reports.

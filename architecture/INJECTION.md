@@ -140,6 +140,10 @@ With the language extra installed, `cs_calls` connects a call such as `Format.Re
 
 The [reader](../depvoyage/dotnet_calls.py) looks for a simple, capitalized receiver in a method or constructor, a static class and a public or internal static method. It checks namespace imports, visible ancestor-directory `global using` declarations, argument counts, trailing defaults and explicit generic arity. Shadowing, aliases and competing overloads can suppress the result. Directory ancestry approximates project scope. It cannot resolve project references, conditional compilation, extension methods or C# type conversions. All links are inferred within one top-level folder.
 
+For example, `namespace Shop; using Internal;` inside the same file can expose `Shop.Internal.Format`. A call inside `Reporter<T>` can now reach that helper. Inspect the source type parameters in the caller identity. A parameter called `Format` would shadow the helper. An import outside the namespace cannot introduce this relative candidate. A generic class as a caller does not establish a concrete dependency injection registration or a static helper target.
+
+On [FluentValidation](ACCURACY.md#fluentvalidation-call-comparison), two `Configurable` overloads both accept one argument. The index leaves those calls open. Use the compiler to check argument types before selecting an implementation.
+
 ## Typed events and table mappings
 
 With the C# language extra installed, index the parent of your checkout and inspect a publisher or a configuration class. For the [eShop replay](ACCURACY.md#eshop-event-and-table-checks), use a checkout named `eShop`.

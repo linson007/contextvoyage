@@ -23,7 +23,15 @@ DIGEST = "9c6d93ce6e1a013c2280665afb946becab121b9af00696c7e304e844cc468dc6"
 HOLDOUT = "2b5494a794ed0168b3fcdf4a452cb204647a664cbdca9edecb63e00f6704d046"
 
 
-def labels(holdout=False):
+FLUENT = "ed939fa303eb20eff3f2810960719c01bd3a583ab3f74ffd99415fddf7bcb4c6"
+
+
+def labels(holdout=False, fluent=False):
+    if fluent:
+        data = LABELS.with_name("fluent_sites.json").read_bytes()
+        if hashlib.sha256(data).hexdigest() != FLUENT:
+            raise ValueError("Pinned FluentValidation labels changed")
+        return {"FluentValidation": json.loads(data)}
     data = (LABELS.with_name("serilog_sites.json") if holdout else LABELS).read_bytes()
     if hashlib.sha256(data).hexdigest() != (HOLDOUT if holdout else DIGEST):
         raise ValueError("Pinned labels changed")
@@ -144,11 +152,13 @@ def main():
     cli.add_argument("root", type=Path)
     cli.add_argument("--dashboard", action="store_true")
     cli.add_argument("--native-only", action="store_true")
-    cli.add_argument("--serilog", action="store_true", help="Replay the separately labelled C# holdout")
+    sample = cli.add_mutually_exclusive_group()
+    sample.add_argument("--fluent", action="store_true", help="Replay FluentValidation calls and controls")
+    sample.add_argument("--serilog", action="store_true", help="Replay the separately labelled C# holdout")
     args = cli.parse_args()
     start = fingerprint()
     results = {}
-    for key, spec in labels(args.serilog).items():
+    for key, spec in labels(args.serilog, args.fluent).items():
         print(key, file=sys.stderr)
         results[key] = measure(args.root.resolve(), key, spec, args.dashboard, not args.native_only)
         print(results[key]["depvoyage"]["matched"], file=sys.stderr)
@@ -159,7 +169,7 @@ def main():
             dict(
                 version=__version__,
                 analyzer_sha256=start,
-                labels_sha256=HOLDOUT if args.serilog else DIGEST,
+                labels_sha256=FLUENT if args.fluent else HOLDOUT if args.serilog else DIGEST,
                 projects=results,
             ),
             indent=2,
