@@ -179,6 +179,13 @@ python3 -m benchmarks.benchmark_containers --root "$root" --run --dashboard \
 
 The second command requires the same Docker setup. It generates a separate private inventory for every configuration and checks the dashboard label. The probe captures factory metadata separately from the dependencies used for scoring. The result applies only to assisted inference.
 
+To check the [closed-world model](architecture/ACCURACY.md#spring-closed-world-replay) against the same running applications, omit registration assistance. The probe supplies reference labels only. Keep a separate output file.
+
+```sh
+python3 -m benchmarks.benchmark_containers --root "$root" --run --dashboard \
+  --closed-world --strict > "$root/closed.json"
+```
+
 For the separate [ASP.NET route replay](architecture/ACCURACY.md#aspnet-route-validation), use the same prerequisites and isolation. The [probe image](benchmarks/containers/ApiProbe.Dockerfile) builds Web and PublicApi separately using the same eShopOnWeb snapshot. Pass `--strict` to reject any missing or extra method and path pair.
 
 ```sh
@@ -213,9 +220,34 @@ python3 -m benchmarks.benchmark_template_calls "$study/template" \
 git clone --filter=blob:none --no-checkout https://github.com/dotnet/eShop.git "$study/events"
 git -C "$study/events" checkout --detach f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd
 python3 -m benchmarks.benchmark_dotnet_contracts "$study/events" --dashboard
+python3 -m benchmarks.benchmark_outbox "$study/events" --dashboard
 ```
 
 Compare the [FastAPI sites](architecture/ACCURACY.md#fastapi-call-comparison) and [eShop contracts](architecture/ACCURACY.md#eshop-event-and-table-checks) separately. The SQLite reader accepts a single repository at the pinned commit. Only use an index you generated yourself from that clean revision. The eShop replay copies just the selected files. Neither replay starts the application.
+
+For the [cross-file comparison](architecture/ACCURACY.md#cross-file-call-comparison), start from the same `study` directory and Repowise environment. Install JDK 21, the [TypeScript compiler helper](architecture/COMPILER.md) and the language extra before indexing. Use a fresh directory for each experiment. The two scorers read the committed label files and verify their hashes.
+
+```sh
+set -e
+while read -r project remote revision; do
+  git clone --depth 1 "https://github.com/$remote.git" "$study/$project"
+  git -C "$study/$project" fetch --depth 1 origin "$revision"
+  git -C "$study/$project" checkout --detach FETCH_HEAD
+  cp -R "$study/$project" "$study/$project-rw"
+  mkdir "$study/$project-home"
+  (cd "$study/$project-rw" && HOME="$study/$project-home" \
+    "$study/rw/bin/repowise" init --yes --mode fast --no-prose --no-editor-setup)
+done <<'REVISIONS'
+rocketmq apache/rocketmq d8cd820487930c00bef1f6601bf112c7e5f35db1
+typeorm typeorm/typeorm 908d33f52c3d0f214fad71bb3e0f32da2401a20b
+Hangfire HangfireIO/Hangfire 01f457f5d4e69a8f96cd52d1ae69347375428303
+serilog serilog/serilog f951c20cbccf2154eb09920437bd95e8b37f75c0
+REVISIONS
+python3 -m benchmarks.benchmark_multilang_calls "$study" --dashboard > "$study/calls.json"
+python3 -m benchmarks.benchmark_multilang_calls "$study" --serilog --dashboard > "$study/serilog.json"
+```
+
+With `--native-only` you can omit the Repowise copies and initialization. Compare `differences`, `controls_linked` and `additional_targets` alongside `matched`. Preserve the first measurements when adapting the resolver. The offline tests use only the published reports.
 
 ## Expanded CI checks
 

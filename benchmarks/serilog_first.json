@@ -1,0 +1,104 @@
+{
+  "version": "1.1.49",
+  "analyzer_sha256": "e88a03463cbbd986639f3e50e9a8cd9e86978483d46a16d33513f65487b9aa90",
+  "labels_sha256": "2b5494a794ed0168b3fcdf4a452cb204647a664cbdca9edecb63e00f6704d046",
+  "projects": {
+    "serilog": {
+      "revision": "f951c20cbccf2154eb09920437bd95e8b37f75c0",
+      "tracked": 1111,
+      "indexed": 898,
+      "errors": 2,
+      "depvoyage": {
+        "matched": 0,
+        "expected": 14,
+        "controls": 6,
+        "controls_linked": 0,
+        "additional_targets": 0,
+        "differences": [
+          {
+            "path": "src/Serilog/Capturing/PropertyBinder.cs",
+            "line": 46,
+            "observed": []
+          },
+          {
+            "path": "src/Serilog/Capturing/PropertyBinder.cs",
+            "line": 69,
+            "observed": []
+          },
+          {
+            "path": "src/Serilog/Capturing/PropertyBinder.cs",
+            "line": 86,
+            "observed": []
+          },
+          {
+            "path": "src/Serilog/Capturing/PropertyBinder.cs",
+            "line": 104,
+            "observed": []
+          },
+          {
+            "path": "src/Serilog/Capturing/PropertyBinder.cs",
+            "line": 113,
+            "observed": []
+          },
+          {
+            "path": "src/Serilog/Capturing/PropertyValueConverter.cs",
+            "line": 51,
+            "observed": []
+          },
+          {
+            "path": "src/Serilog/Capturing/PropertyValueConverter.cs",
+            "line": 52,
+            "observed": []
+          },
+          {
+            "path": "src/Serilog/Capturing/PropertyValueConverter.cs",
+            "line": 102,
+            "observed": []
+          },
+          {
+            "path": "src/Serilog/Capturing/PropertyValueConverter.cs",
+            "line": 482,
+            "observed": []
+          },
+          {
+            "path": "src/Serilog/Capturing/PropertyValueConverter.cs",
+            "line": 487,
+            "observed": []
+          },
+          {
+            "path": "src/Serilog/Capturing/PropertyValueConverter.cs",
+            "line": 496,
+            "observed": []
+          },
+          {
+            "path": "src/Serilog/Core/Logger.cs",
+            "line": 125,
+            "observed": []
+          },
+          {
+            "path": "src/Serilog/Core/Logger.cs",
+            "line": 464,
+            "observed": []
+          },
+          {
+            "path": "src/Serilog/Core/Logger.cs",
+            "line": 484,
+            "observed": []
+          }
+        ]
+      },
+      "repowise": {
+        "matched": 14,
+        "expected": 14,
+        "controls": 6,
+        "controls_linked": 0,
+        "additional_targets": 0,
+        "differences": []
+      },
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    }
+  }
+}

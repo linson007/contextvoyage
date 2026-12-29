@@ -1,0 +1,33 @@
+{
+  "version": "1.1.49",
+  "analyzer_sha256": "fe18c2176d0fd95d3cac7a54e5793476dd50110a32d2e2e777ac82efb6faba12",
+  "labels_sha256": "2b5494a794ed0168b3fcdf4a452cb204647a664cbdca9edecb63e00f6704d046",
+  "projects": {
+    "serilog": {
+      "revision": "f951c20cbccf2154eb09920437bd95e8b37f75c0",
+      "tracked": 1111,
+      "indexed": 898,
+      "errors": 0,
+      "depvoyage": {
+        "matched": 14,
+        "expected": 14,
+        "controls": 6,
+        "controls_linked": 0,
+        "additional_targets": 0,
+        "differences": []
+      },
+      "repowise": {
+        "matched": 14,
+        "expected": 14,
+        "controls": 6,
+        "controls_linked": 0,
+        "additional_targets": 0,
+        "differences": []
+      },
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    }
+  }
+}

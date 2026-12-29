@@ -1,0 +1,125 @@
+{
+  "revision": "f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd",
+  "analyzer_sha256": "fe18c2176d0fd95d3cac7a54e5793476dd50110a32d2e2e777ac82efb6faba12",
+  "results": [
+    {
+      "source": "csharp:eShop/src/OrderProcessor/Services/GracePeriodOrdersRepository.cs.eShop.OrderProcessor.Services.GracePeriodOrdersRepository",
+      "path": "eShop/src/OrderProcessor/Services/GracePeriodOrdersRepository.cs",
+      "line": 26,
+      "digest": "fd731c6af899708c9ae6d2cfffea92f7585a4d2773892d6c9fa1e1ba747af1aa",
+      "relation": "reads_table",
+      "target": "table:~eShop/ordering.orders"
+    },
+    {
+      "source": "csharp:eShop/src/Ordering.API/Application/Commands/CreateOrderCommandHandler.cs.eShop.Ordering.API.Application.Commands.CreateOrderCommandHandler",
+      "path": "eShop/src/Ordering.API/Application/Commands/CreateOrderCommandHandler.cs",
+      "line": 33,
+      "digest": "76a321b95c0eab2d9412acc8afadfa196e387c43987e8db7e1c54b437f2d0012",
+      "relation": "queues_event",
+      "target": "topic:dotnet:eShop:OrderStartedIntegrationEvent",
+      "outbox_save": {
+        "path": "eShop/src/Ordering.API/Application/IntegrationEvents/OrderingIntegrationEventService.cs",
+        "line": 40,
+        "digest": "a6405c210772bb1411fcc83a30f269c7c6a78ba004d14f9290e5621891eb7a98"
+      }
+    },
+    {
+      "source": "csharp:eShop/src/Ordering.API/Application/DomainEventHandlers/OrderCancelledDomainEventHandler.cs.eShop.Ordering.API.Application.DomainEventHandlers.OrderCancelledDomainEventHandler",
+      "path": "eShop/src/Ordering.API/Application/DomainEventHandlers/OrderCancelledDomainEventHandler.cs",
+      "line": 31,
+      "digest": "c15c12b8fb344a7c86baa1badc7910c0d7eacfa9805f3fea708c9ff5c977b7a8",
+      "relation": "queues_event",
+      "target": "topic:dotnet:eShop:OrderStatusChangedToCancelledIntegrationEvent",
+      "outbox_save": {
+        "path": "eShop/src/Ordering.API/Application/IntegrationEvents/OrderingIntegrationEventService.cs",
+        "line": 40,
+        "digest": "a6405c210772bb1411fcc83a30f269c7c6a78ba004d14f9290e5621891eb7a98"
+      }
+    },
+    {
+      "source": "csharp:eShop/src/Ordering.API/Application/DomainEventHandlers/OrderShippedDomainEventHandler.cs.eShop.Ordering.API.Application.DomainEventHandlers.OrderShippedDomainEventHandler",
+      "path": "eShop/src/Ordering.API/Application/DomainEventHandlers/OrderShippedDomainEventHandler.cs",
+      "line": 31,
+      "digest": "0bd616a05539917fc7af6bd09e7b89614e0d4429dab1c13e7628cc1b370428f4",
+      "relation": "queues_event",
+      "target": "topic:dotnet:eShop:OrderStatusChangedToShippedIntegrationEvent",
+      "outbox_save": {
+        "path": "eShop/src/Ordering.API/Application/IntegrationEvents/OrderingIntegrationEventService.cs",
+        "line": 40,
+        "digest": "a6405c210772bb1411fcc83a30f269c7c6a78ba004d14f9290e5621891eb7a98"
+      }
+    },
+    {
+      "source": "csharp:eShop/src/Ordering.API/Application/DomainEventHandlers/OrderStatusChangedToAwaitingValidationDomainEventHandler.cs.eShop.Ordering.API.Application.DomainEventHandlers.OrderStatusChangedToAwaitingValidationDomainEventHandler",
+      "path": "eShop/src/Ordering.API/Application/DomainEventHandlers/OrderStatusChangedToAwaitingValidationDomainEventHandler.cs",
+      "line": 34,
+      "digest": "46deeb0ab93524d148e1286b327c4b6fca640f2db5eea9efd0a2efc08164689e",
+      "relation": "queues_event",
+      "target": "topic:dotnet:eShop:OrderStatusChangedToAwaitingValidationIntegrationEvent",
+      "outbox_save": {
+        "path": "eShop/src/Ordering.API/Application/IntegrationEvents/OrderingIntegrationEventService.cs",
+        "line": 40,
+        "digest": "a6405c210772bb1411fcc83a30f269c7c6a78ba004d14f9290e5621891eb7a98"
+      }
+    },
+    {
+      "source": "csharp:eShop/src/Ordering.API/Application/DomainEventHandlers/OrderStatusChangedToPaidDomainEventHandler.cs.eShop.Ordering.API.Application.DomainEventHandlers.OrderStatusChangedToPaidDomainEventHandler",
+      "path": "eShop/src/Ordering.API/Application/DomainEventHandlers/OrderStatusChangedToPaidDomainEventHandler.cs",
+      "line": 39,
+      "digest": "4e139178facab726b0cc94aac3203454b8ba87d850006e50f6206d2f208161a8",
+      "relation": "queues_event",
+      "target": "topic:dotnet:eShop:OrderStatusChangedToPaidIntegrationEvent",
+      "outbox_save": {
+        "path": "eShop/src/Ordering.API/Application/IntegrationEvents/OrderingIntegrationEventService.cs",
+        "line": 40,
+        "digest": "a6405c210772bb1411fcc83a30f269c7c6a78ba004d14f9290e5621891eb7a98"
+      }
+    },
+    {
+      "source": "csharp:eShop/src/Ordering.API/Application/DomainEventHandlers/OrderStatusChangedToStockConfirmedDomainEventHandler.cs.eShop.Ordering.API.Application.DomainEventHandlers.OrderStatusChangedToStockConfirmedDomainEventHandler",
+      "path": "eShop/src/Ordering.API/Application/DomainEventHandlers/OrderStatusChangedToStockConfirmedDomainEventHandler.cs",
+      "line": 31,
+      "digest": "225eb356b52397d62defb27f780911fa20218aa455707cbede5538c64e8716e9",
+      "relation": "queues_event",
+      "target": "topic:dotnet:eShop:OrderStatusChangedToStockConfirmedIntegrationEvent",
+      "outbox_save": {
+        "path": "eShop/src/Ordering.API/Application/IntegrationEvents/OrderingIntegrationEventService.cs",
+        "line": 40,
+        "digest": "a6405c210772bb1411fcc83a30f269c7c6a78ba004d14f9290e5621891eb7a98"
+      }
+    },
+    {
+      "source": "csharp:eShop/src/Ordering.API/Application/DomainEventHandlers/ValidateOrAddBuyerAggregateWhenOrderStartedDomainEventHandler.cs.eShop.Ordering.API.Application.DomainEventHandlers.ValidateOrAddBuyerAggregateWhenOrderStartedDomainEventHandler",
+      "path": "eShop/src/Ordering.API/Application/DomainEventHandlers/ValidateOrAddBuyerAggregateWhenOrderStartedDomainEventHandler.cs",
+      "line": 46,
+      "digest": "844af65a7825889a6a6c697be3293be07ad76989a4e292b811c8d74e94a522c4",
+      "relation": "queues_event",
+      "target": "topic:dotnet:eShop:OrderStatusChangedToSubmittedIntegrationEvent",
+      "outbox_save": {
+        "path": "eShop/src/Ordering.API/Application/IntegrationEvents/OrderingIntegrationEventService.cs",
+        "line": 40,
+        "digest": "a6405c210772bb1411fcc83a30f269c7c6a78ba004d14f9290e5621891eb7a98"
+      }
+    },
+    {
+      "source": "csharp:eShop/src/PaymentProcessor/IntegrationEvents/EventHandling/OrderStatusChangedToStockConfirmedIntegrationEventHandler.cs.eShop.PaymentProcessor.IntegrationEvents.EventHandling.OrderStatusChangedToStockConfirmedIntegrationEventHandler",
+      "path": "eShop/src/PaymentProcessor/IntegrationEvents/EventHandling/OrderStatusChangedToStockConfirmedIntegrationEventHandler.cs",
+      "line": 32,
+      "digest": "5cb0b3b60375e788e6cb71b97ee4badf1c2366cdc693bb7926851176507fd948",
+      "relation": "may_publish",
+      "target": "topic:dotnet:eShop:OrderPaymentFailedIntegrationEvent"
+    },
+    {
+      "source": "csharp:eShop/src/PaymentProcessor/IntegrationEvents/EventHandling/OrderStatusChangedToStockConfirmedIntegrationEventHandler.cs.eShop.PaymentProcessor.IntegrationEvents.EventHandling.OrderStatusChangedToStockConfirmedIntegrationEventHandler",
+      "path": "eShop/src/PaymentProcessor/IntegrationEvents/EventHandling/OrderStatusChangedToStockConfirmedIntegrationEventHandler.cs",
+      "line": 32,
+      "digest": "5cb0b3b60375e788e6cb71b97ee4badf1c2366cdc693bb7926851176507fd948",
+      "relation": "may_publish",
+      "target": "topic:dotnet:eShop:OrderPaymentSucceededIntegrationEvent"
+    }
+  ],
+  "dashboard_widths": [
+    1350,
+    390
+  ]
+}

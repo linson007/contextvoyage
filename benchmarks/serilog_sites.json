@@ -1,0 +1,35 @@
+{
+  "serilog": {
+    "repo": "serilog/serilog",
+    "revision": "f951c20cbccf2154eb09920437bd95e8b37f75c0",
+    "role": "cs_calls",
+    "sites": {
+      "src/Serilog/Capturing/PropertyBinder.cs": [
+        [22, null, null],
+        [46, "src/Serilog/Debugging/SelfLog.cs", "SelfLog.WriteLine"],
+        [69, "src/Serilog/Debugging/SelfLog.cs", "SelfLog.WriteLine"],
+        [86, "src/Serilog/Debugging/SelfLog.cs", "SelfLog.WriteLine"],
+        [89, null, null],
+        [104, "src/Serilog/Debugging/SelfLog.cs", "SelfLog.WriteLine"],
+        [112, null, null],
+        [113, "src/Serilog/Debugging/SelfLog.cs", "SelfLog.WriteLine"]
+      ],
+      "src/Serilog/Capturing/PropertyValueConverter.cs": [
+        [51, "src/Serilog/Guard.cs", "Guard.AgainstNull"],
+        [52, "src/Serilog/Guard.cs", "Guard.AgainstNull"],
+        [102, "src/Serilog/Debugging/SelfLog.cs", "SelfLog.WriteLine"],
+        [482, "src/Serilog/Debugging/SelfLog.cs", "SelfLog.WriteLine"],
+        [487, "src/Serilog/Debugging/SelfLog.cs", "SelfLog.WriteLine"],
+        [496, "src/Serilog/Debugging/SelfLog.cs", "SelfLog.WriteLine"],
+        [511, null, null]
+      ],
+      "src/Serilog/Core/Logger.cs": [
+        [31, null, null],
+        [32, null, null],
+        [125, "src/Serilog/Debugging/SelfLog.cs", "SelfLog.WriteLine"],
+        [464, "src/Serilog/Guard.cs", "Guard.AgainstNull"],
+        [484, "src/Serilog/Debugging/SelfLog.cs", "SelfLog.WriteLine"]
+      ]
+    }
+  }
+}

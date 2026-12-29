@@ -1,0 +1,85 @@
+{
+  "version": "1.1.49",
+  "analyzer_sha256": "fe18c2176d0fd95d3cac7a54e5793476dd50110a32d2e2e777ac82efb6faba12",
+  "labels_sha256": "9c6d93ce6e1a013c2280665afb946becab121b9af00696c7e304e844cc468dc6",
+  "projects": {
+    "rocketmq": {
+      "revision": "d8cd820487930c00bef1f6601bf112c7e5f35db1",
+      "tracked": 2828,
+      "indexed": 2490,
+      "errors": 0,
+      "depvoyage": {
+        "matched": 11,
+        "expected": 11,
+        "controls": 4,
+        "controls_linked": 0,
+        "additional_targets": 0,
+        "differences": []
+      },
+      "repowise": {
+        "matched": 11,
+        "expected": 11,
+        "controls": 4,
+        "controls_linked": 0,
+        "additional_targets": 0,
+        "differences": []
+      },
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "typeorm": {
+      "revision": "908d33f52c3d0f214fad71bb3e0f32da2401a20b",
+      "tracked": 3832,
+      "indexed": 3733,
+      "errors": 0,
+      "depvoyage": {
+        "matched": 13,
+        "expected": 13,
+        "controls": 4,
+        "controls_linked": 0,
+        "additional_targets": 0,
+        "differences": []
+      },
+      "repowise": {
+        "matched": 13,
+        "expected": 13,
+        "controls": 4,
+        "controls_linked": 0,
+        "additional_targets": 0,
+        "differences": []
+      },
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "Hangfire": {
+      "revision": "01f457f5d4e69a8f96cd52d1ae69347375428303",
+      "tracked": 611,
+      "indexed": 510,
+      "errors": 0,
+      "depvoyage": {
+        "matched": 15,
+        "expected": 15,
+        "controls": 4,
+        "controls_linked": 0,
+        "additional_targets": 0,
+        "differences": []
+      },
+      "repowise": {
+        "matched": 15,
+        "expected": 15,
+        "controls": 4,
+        "controls_linked": 0,
+        "additional_targets": 0,
+        "differences": []
+      },
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    }
+  }
+}

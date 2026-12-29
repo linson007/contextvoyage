@@ -62,6 +62,63 @@ def literal_type(value):
     return None
 
 
+def elements(node):
+    """Only bounded arrays with explicit members. Never evaluate iterators, holes or spreads."""
+    from depvoyage.languages import field, text
+
+    if isinstance(node, ast.List):
+        return node.elts
+    if isinstance(node, ast.AST):
+        return None
+    if node.type == "array":
+        items = arguments(node)
+        if any(n.type == "spread_element" for n in items):
+            return None
+        need_item = True
+        for token in node.children:
+            if token.type in ("[", "]", "comment"):
+                continue
+            if token.type == "," and need_item:
+                return None
+            need_item = token.type == ","
+        return items
+    if (
+        node.type == "method_invocation"
+        and text(field(node, "object")) in ("List", "java.util.List")
+        and text(field(node, "name")) == "of"
+    ):
+        return arguments(field(node, "arguments"))
+    return None
+
+
+def array_member(nodes, depth):
+    """Keep only a shared literal shape. An unknown list cannot prove a member was dropped."""
+    if not nodes or len(nodes) > 16 or depth >= MAX_DEPTH:
+        return None
+    common = None
+    budget = MAX_FIELDS
+    for node in nodes:
+        shape = {}
+        pending = [("", node, depth)]
+        while pending:
+            key, value, level = pending.pop()
+            budget -= 1
+            if budget < 0:
+                return None
+            props = properties(value) if level < MAX_DEPTH else None
+            if props is not None:
+                shape[key] = "object"
+                pending.extend((key + "." + k, v, level + 1) for k, v in props.items())
+            elif (kind := literal_type(value)) is not None:
+                shape[key] = kind
+            else:
+                return None
+        if common is not None and shape != common:
+            return None
+        common = shape
+    return common
+
+
 def structure(node):
     """A bounded dotted path map. Unknown values cannot prove a nested field disappeared."""
     result = {}
@@ -73,6 +130,12 @@ def structure(node):
             return None
         if prefix:
             result[prefix] = "object" if props is not None else literal_type(value)
+            if props is None and (items := elements(value)) is not None:
+                result[prefix] = "array"
+                if member := array_member(items, depth + 1):
+                    if len(result) + len(pending) + len(member) > MAX_FIELDS:
+                        return None
+                    result.update({prefix + "[]" + suffix: kind for suffix, kind in member.items()})
         if props:
             if len(pending) + len(result) + len(props) > MAX_FIELDS:
                 return None
@@ -83,7 +146,7 @@ def structure(node):
 
 def shape(ports, scope, line, schema):
     if ports is not None and schema is not None:
-        keys = sorted(k for k in schema if "." not in k)
+        keys = sorted(k for k in schema if "." not in k and "[" not in k)
         ports.append((json.dumps(keys), "event_payload", scope, line))
         ports.append((json.dumps(schema, sort_keys=True), "event_schema", scope, line))
 
@@ -108,6 +171,12 @@ def read(ports, scope, subscription, key, line):
     ports.append((json.dumps([subscription, key]), "event_read", scope, line))
 
 
+def member_path(parts):
+    if parts[-1] == "[]":
+        return None
+    return ".".join(reversed(parts)).replace(".[]", "[]")
+
+
 def python_access(node, name):
     parts = []
     while len(parts) < MAX_DEPTH:
@@ -122,11 +191,16 @@ def python_access(node, name):
             arg, node = node.args[0], node.func.value
         else:
             return None
-        if not isinstance(arg, ast.Constant) or not valid(arg.value):
+        if not isinstance(arg, ast.Constant):
             return None
-        parts.append(arg.value)
+        if type(arg.value) is int and arg.value >= 0:
+            parts.append("[]")
+        elif valid(arg.value):
+            parts.append(arg.value)
+        else:
+            return None
         if isinstance(node, ast.Name) and node.id == name:
-            return ".".join(reversed(parts))
+            return member_path(parts)
 
 
 def python_reads(ports, scope, subscription, handler, unreachable):
@@ -227,9 +301,12 @@ def access(node, name, java):
 
     parts = []
     while node and len(parts) < MAX_DEPTH:
+        array_index = False
         if java and node.type == "method_invocation" and text(field(node, "name")) in ("get", "getOrDefault"):
             args = arguments(field(node, "arguments"))
             key = string(args[0]) if args else None
+            if len(args) == 1 and args[0].type == "decimal_integer_literal" and text(args[0]).isdecimal():
+                array_index = True
         elif not java and node.type in ("member_expression", "subscript_expression"):
             parent = node.parent
             if parent.type == "assignment_expression" and field(parent, "left") == node:
@@ -237,14 +314,19 @@ def access(node, name, java):
             if parent.type == "call_expression" and field(parent, "function") == node:
                 return None
             key = text(field(node, "property")) or string(field(node, "index"))
+            index = field(node, "index")
+            if index and index.type == "number" and text(index).isdecimal():
+                array_index = True
         else:
             return None
-        if not valid(key):
+        if array_index:
+            key = "[]"
+        elif not valid(key):
             return None
         parts.append(key)
         node = field(node, "object")
         if node and node.type == "identifier" and text(node) == name:
-            return ".".join(reversed(parts))
+            return member_path(parts)
 
 
 def handler_reads(ports, scope, subscription, handler, *, java):

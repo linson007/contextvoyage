@@ -283,7 +283,8 @@ def nest_links(facts, link):
 
 
 def resolve(db):
-    db.execute("DELETE FROM edges WHERE rel='injects'")
+    db.execute("DELETE FROM edges WHERE rel IN ('injects','cs_calls','queues_event')")
+    db.execute("DELETE FROM bindings WHERE role='di_outbox'")
     db.execute("DELETE FROM bindings WHERE role GLOB 'di_*' AND (role GLOB 'di_proof_*' OR role='di_origin')")
     units = defaultdict(lambda: defaultdict(list))
     for path, role, node, line, symbol in db.execute(
@@ -319,7 +320,7 @@ def resolve(db):
     for facts in units.values():
         python_links(db, facts, link)
         nest_links(facts, link)
-        dotnet_links(facts, link)
+        dotnet_links(db, facts, link)
 
 
 def proof(db, path, line, owner, target):

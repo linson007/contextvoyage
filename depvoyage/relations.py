@@ -12,6 +12,9 @@ PROVENANCE = {
     "scip_defined_in": "compiler",
     "scip_implemented_by": "compiler",
     "injects": "inferred",
+    "cs_calls": "inferred",
+    "queues_event": "inferred",
+    "may_publish": "inferred",
     "py_receiver": "inferred",
     "type_check": "inferred",
     "imports_symbol": "declared",
@@ -86,6 +89,7 @@ PROVENANCE = {
 # For each relation, record which side depends on the other.
 SOURCE_DEPENDS = {
     "injects",
+    "cs_calls",
     "calls",
     "py_calls",
     "py_receiver",
@@ -127,6 +131,8 @@ SOURCE_DEPENDS = {
 TARGET_DEPENDS = {
     "handles",
     *PUBLISHERS,
+    "queues_event",
+    "may_publish",
     "declares_rpc",
     "maps_to",
     *TABLE_WRITES,

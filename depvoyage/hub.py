@@ -45,6 +45,7 @@ REVISION = re.compile(r"[a-f0-9]{40}(?:[a-f0-9]{24})?")
 # Links recomputed after a merge. Exporting them would preserve a stale peer.
 DERIVED = {
     "injects",
+    "queues_event",
     "http_client",
     "http_handler",
     "spring_handler",
@@ -59,6 +60,7 @@ CODE = {
     "py_receiver",
     "imports_symbol",
     "ts_calls",
+    "cs_calls",
     "java_calls",
     "java_external_calls",
     "go_calls",

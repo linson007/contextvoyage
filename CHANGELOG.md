@@ -1,5 +1,13 @@
 # Project updates
 
+## v1.1.49 · Model Spring conditions and trace C# calls and transaction saves · 29 December 2026
+
+- Opt into [closed-world Spring analysis](architecture/SPRING.md#spring-closed-world) when all relevant registrations and switches are known. The [runtime replay](architecture/ACCURACY.md#spring-closed-world-replay) matched 15/15 active observations and left 13 inactive controls unselected, without a factory inventory. The default remains conservative.
+- Follow [C# static calls](architecture/INJECTION.md#c-sharp-static-calls), including optional parameters and constructor callers. Review [four projects alongside Repowise](architecture/ACCURACY.md#cross-file-call-comparison), including the original Serilog misses. Narrow parser retries preserve source positions for a Java quote escape and C# LINQ queries.
+- Inspect [transaction save citations, branch alternatives and literal SQL operations](architecture/INJECTION.md#transaction-saves-and-sql). A queued event still needs delivery verification.
+- Review [array element changes](architecture/ACCURACY.md#cross-language-event-contracts) against visible consumer reads and check [Avro numeric promotion](architecture/ACCURACY.md#schema-compatibility) in both reader directions. External compatibility checks still apply.
+- Run a full index refresh with the existing language extra and selected compiler switches. Rebuild both sides of reviews with the same options, republish private replicas and restart readers. No new dependencies, index migration, permission changes or MCP arguments are required.
+
 ## v1.1.48 · Check Spring factory registrations and trace typed .NET events · 29 December 2026
 
 - Follow a straight constructor assignment through a direct Spring factory. Optionally supply a [source-pinned factory inventory](architecture/SPRING.md#spring-factory-inventory) to standalone index or sync. CLI, MCP evidence and the private dashboard identify assisted selections.

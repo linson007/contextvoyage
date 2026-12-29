@@ -131,6 +131,7 @@ def refresh(
     java_classpath=None,
     spring_properties=None,
     spring_factories=None,
+    spring_closed_world=False,
     go=False,
     embeddings=False,
     code=False,
@@ -168,6 +169,7 @@ def refresh(
         java_classpath=java_classpath,
         spring_properties=spring_properties,
         spring_factories=spring_factories,
+        spring_closed_world=spring_closed_world,
         go=go,
         embeddings=embeddings,
         code=code,
@@ -201,6 +203,11 @@ def main():
     )
     parser.add_argument(
         "--spring-factories", type=Path, help="Private, source-pinned Spring factory inventory for Java"
+    )
+    parser.add_argument(
+        "--spring-closed-world",
+        action="store_true",
+        help="Model a complete Java source context and explicit switches, with no external beans",
     )
     parser.add_argument("--springdoc", type=Path)
     parser.add_argument(
@@ -300,6 +307,7 @@ def main():
                     profile=args.spring_profile,
                     spring_properties=args.spring_properties,
                     spring_factories=args.spring_factories,
+                    spring_closed_world=args.spring_closed_world,
                     generated=args.springdoc,
                     checkouts=args.checkout,
                 )

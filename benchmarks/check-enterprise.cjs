@@ -90,6 +90,7 @@ async function check({home, key, file, line, digest, expected, attribution}) {
           } else {
             assert.equal((await note.innerText()).includes("at runtime"),s.dynamic);
             assert.equal((await note.innerText()).includes("factory inventory"),Boolean(s.inventory));
+            assert.equal((await note.innerText()).includes("closed-world model"),Boolean(s.closed));
           }
         }
         await fits();
@@ -104,6 +105,23 @@ async function check({home, key, file, line, digest, expected, attribution}) {
         assert.equal(Number.parseInt(await page.locator(".file-review pre mark").first().textContent(),10),s.line);
         await fits();
         await page.click("#close");
+      }
+      if (attribution?.outbox) {
+        const edge = attribution.outbox;
+        const save = edge.outbox_save;
+        step(width + " transaction path");
+        await go("links");
+        await page.fill('#path [name=node]',edge.source);
+        await page.fill('#path [name=end]',edge.target);
+        await page.selectOption('#path [name=direction]',"forward");
+        await page.locator("#path button").last().click();
+        const proof = page.locator("#pathResult details").filter({hasText:"Delivery is unverified."}).first();
+        await proof.locator(":scope > summary").click();
+        const link = proof.locator('.confidence-note [data-file]').first();
+        assert.equal(await link.getAttribute("data-file"),save.path);
+        assert.equal(Number(await link.getAttribute("data-line")),save.line);
+        assert.equal(await link.getAttribute("data-digest"),save.digest);
+        await fits();
       }
       if (attribution?.routes) {
         step(width + " exposed APIs");

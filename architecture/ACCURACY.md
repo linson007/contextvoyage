@@ -9,6 +9,9 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Additional Python sites](../benchmarks/fresh_sites.json) | 9 of 10 labeled calls found and 0 of 10 named distractors linked | Selected sites in h11 and packaging. A constructor was missed |
 | [eShop event and table checks](#eshop-event-and-table-checks) | 26 static sites and three dynamic sends | C# source regression cases |
 | [Spring factory inventory replay](#spring-factory-inventory-replay) | Same 15 active and 13 inactive observations in two modes | Source evidence compared with registration assistance |
+| [Spring closed world replay](#spring-closed-world-replay) | 15 active matches and 13 inactive controls without a factory inventory | Requires complete inputs, tuned on these configurations |
+| [Cross-file call comparison](#cross-file-call-comparison) | 39 Java, TypeScript and C# calls plus 14 additional C# calls | Same-site Repowise comparison with first results preserved |
+| [Transaction save checks](#transaction-save-checks) | Seven saves, two possible payment outcomes and a SQL read | Source evidence only |
 | [FastAPI call comparison](#fastapi-call-comparison) | 23 Python calls and six controls | Side-by-side with Repowise on two route files |
 | [Typed HTTP client checks](#typed-http-client-checks) | Four eShop HTTP calls across two services | Source labels with configuration citations, independent of the route container study |
 | [ASP.NET route validation](#aspnet-route-validation) | 35 method and path pairs from two eShopOnWeb apps, including two file fallbacks | Development replay against endpoint registrations, without request traffic |
@@ -67,6 +70,12 @@ The [source replay](../benchmarks/benchmark_dotnet_contracts.py) covers 17 files
 The [grace period publisher](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/OrderProcessor/Services/GracePeriodManagerService.cs#L60) and [Ordering registration](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/Ordering.API/Extensions/Extensions.cs#L57) share the event type. The [bus uses the runtime type name](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/EventBusRabbitMQ/RabbitMQEventBus.cs#L33). A shared name suggests a candidate link. It does not establish delivery.
 
 Three more sends had no static destination. The payment branch and catalog argument were flagged as unresolved. The Ordering outbox send through an aliased field had no publication evidence. The sample was used during implementation. It checks [source patterns](INJECTION.md#typed-events-and-table-mappings) and cannot measure general recall, broker behavior or database activity.
+
+## Transaction save checks
+
+The [eShop outbox replay](../benchmarks/benchmark_outbox.py) indexes twelve selected files at the same eShop revision. The [recorded results](../benchmarks/outbox_results.json) link seven integration event allocations to the [transaction save](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/Ordering.API/Application/IntegrationEvents/OrderingIntegrationEventService.cs#L40). Both payment alternatives remain possibilities for a single unresolved send. The order processor also issues a literal query reading `ordering.orders`. The dashboard check follows one save citation at desktop and mobile widths.
+
+These [source checks](INJECTION.md#transaction-saves-and-sql) do not start a broker or database. They cannot establish that a transaction committed, an outbox worker dispatched an event or a subscriber received it. SQL writes and ambiguous implementations have synthetic regression tests. The original three unresolved sends above remain distinct from the new evidence.
 
 ## ASP.NET route validation
 
@@ -135,7 +144,13 @@ The source pass now follows the two health calls through the selected constructo
 
 Before inspecting consumers, the [probe](../benchmarks/containers/ServerProbe.java) reads registered factory owners and method names. The [runner](../benchmarks/benchmark_containers.py) maps unique owners to local files, binds the inventory to the profile, exact flags and source digests, and passes only that inventory to inference alongside the default inputs. Dependency edges, bean identities and expected citations remain in the scorer. Reports store an inventory digest per configuration.
 
-Registration assistance uses facts from the same running context that provides the reference. Its 15/15 result measures matching given those facts. Source-only coverage remains 10/15. The sample does not establish production precision or general Spring coverage. See [replay commands](../CONTRIBUTING.md#replay-application-containers).
+Registration assistance uses facts from the same running context that provides the reference. Its 15/15 result measures matching given those facts. The default source pass matched 10/15. A separate [closed-world run](#spring-closed-world-replay) makes stronger assumptions. The sample does not establish production precision or general Spring coverage. See [replay commands](../CONTRIBUTING.md#replay-application-containers).
+
+## Spring closed world replay
+
+The [1.1.49 run](../benchmarks/container_closed.json) supplied the same profile and property switches as the [1.1.48 default](../benchmarks/container_source.json) and enabled [closed-world inference](SPRING.md#spring-closed-world). Runtime bean names and factory registrations were withheld from inference. The probe supplied the reference for scoring. Config Server matched 6/6 active observations across four configurations and Data Flow matched 9/9 across four. All 13 absent consumers stayed unselected. The other five bindings across FastAPI, NestJS and eShopOnWeb matched. The private dashboard checks ran at 1350 and 390 pixels for all eleven cases.
+
+The five formerly unresolved observations involved health, Git and scheduler providers. The replay assumes that relevant providers are visible and omitted switches are absent. It reuses seven Spring call sites and configurations examined during development. These are regression results. A fresh application with different imports, missing dependencies or external registrations could select a different provider. See [how to reproduce the comparison](../CONTRIBUTING.md#replay-application-containers).
 
 ## Spring runtime validation
 
@@ -501,13 +516,19 @@ Find `changed_event_payload` under `candidates`, or under `changes` in a managed
 
 The comparison tracks up to 64 paths, four levels deep, using ASCII identifier keys of up to 64 characters. Top-level changes stay in `removed_keys` and `added_keys`. Check `removed_paths` and `added_paths` for direct children of objects visible on both sides. A renamed parent produces a parent change. For example, change the Java payload above from `Map.of("parcel", Map.of("zone", "west", "weight", 1))` to `Map.of("parcel", Map.of("region", "west", "weight", "1"))`. Use `event["parcel"]["zone"]` in the listener. Look for `parcel.zone` in `consumer_reads` and a number-to-string change at `parcel.weight` in `changed_types`.
 
-Only known literal categories on both sides can establish a type change. Numbers share one category. Arrays have no element inference. A dynamic child, spread, duplicate key or excess depth can hide the subtree. Mixed KafkaJS batches and ambiguous publications can suppress comparison. Indirect reads, transformations and serializers need tests. A missing read gives no compatibility guarantee. Go and Kotlin event support here covers topic references only.
+For arrays, compare `{"items":[{"sku":"A","amount":2}]}` with `{"items":[{"ref":"A","amount":"2"}]}`. A visible subscriber reading `event["items"][0]["sku"]` can cite `items[].sku`. Expect a removed member and a type change at `items[].amount`. Index producers and subscribers from all relevant repositories in the same workspace. Numeric indexes refer to a shared item shape, without asserting a particular array length.
+
+Python lists, Java `List.of` and JavaScript or TypeScript literal arrays need 1–16 explicit elements with an identical known shape within the traversal limits. Empty, mixed and dynamic arrays provide no member comparison. These examples use synthetic regression fixtures.
+
+Only known literal categories on both sides can establish a type change. Numbers share one category. A dynamic child, spread, duplicate key or excess depth can hide the subtree. Mixed KafkaJS batches and ambiguous publications can suppress comparison. Indirect reads, transformations and serializers need tests. A missing read gives no compatibility guarantee. Go and Kotlin event support here covers topic references only.
 
 ## Schema compatibility
 
 Compare snapshots with `python3 -m depvoyage.review base.sqlite head.sqlite`. Look for `changed_type` with `field`, `before_type`, `after_type` and the proposed line. For OpenAPI 3, inline objects and array items can also report a newly required property. For example, a required SKU under an inline array can appear as `Order.lines[].sku`. Dots and open brackets in literal property names are escaped. Local references remain separate graph links. External references, arbitrary compositions and runtime validation need a separate check.
 
 For Protobuf, `changed_field_number` flags a new decimal tag on the same named message field. `changed_rpc_signature` flags a change to the input, output or `stream` modifier of a named method. Inspect `field`, `before_value`, `after_value` and the head citation. The comparison needs a unique declaration on both sides. It does not resolve imports, equivalent type aliases, every map or oneof declaration, reserved numbers or field reuse across renames. Run the appropriate compatibility and generated-client checks.
+
+For a primitive numeric field in an Avro `.avsc` file, `int` to `long` gives `new_reader_old_writer=promotion` and `old_reader_new_writer=unsupported`. Reversing the edit reverses the advice. This compares primitive numeric storage types only. Check precision, logical annotations, defaults, unions and registry rules separately. The result retains `compatibility=unverified` and cannot clear an external compatibility gate.
 
 Avro comparisons cover inline records, arrays, map values and nullable wrappers with one non-null branch. A new field may need a default for new readers of older data. A removed field may need a default for older readers of new data. `removed_avro_default` flags the loss of a declared default. See [Avro schema resolution](https://avro.apache.org/docs/1.12.0/specification/#schema-resolution). The comparison records default presence only. Named references, aliases, promotions, defaults, logical types and multi-record unions still require verification. The local hints remain `unverified` and do not satisfy `missing_compatibility_checks`. Use the [enterprise review workflow](ENTERPRISE.md#choose-pr-gate-checks) and a matching Schema Registry or oasdiff result.
 
@@ -531,6 +552,23 @@ python3 -m benchmarks.benchmark_events --fetch --validation --check
 Each static label requires the exact file, line, direction and topic. A wrong topic counts as a miss and an extra. The first run also produced two wrong topics from FastStream message values. A dynamic call must produce an unresolved marker at the correct site without a concrete guess. Missing files, parse failures and unexpected edges fail `--check`. The latest replay had no unreadable files or extra event edges.
 
 The first group covers [Spring Kafka](https://github.com/spring-projects/spring-kafka/tree/6b9112bce83e62db95231dbb3a30a75d1509e11c/samples), [KafkaJS](https://github.com/tulios/kafkajs/tree/55b0b416308b9e597a5a6b97b0a6fd6b846255dc/examples), [FastStream](https://github.com/ag2ai/faststream/tree/3045ce7d080d51ac60a5325f71dec81be79c79a9/docs/docs_src/getting_started) and the [OpenTelemetry Demo](https://github.com/open-telemetry/opentelemetry-demo/tree/312df1f4dd3e8e32800bf1be195d85057e0daf20/src). The demo uses a Go Sarama producer and Kotlin Kafka subscriptions with deployment-dependent topics. The separate [NestJS](https://github.com/nestjs/nest/tree/9c589290e1de81708ee19043f4afed66b4876437/integration/microservices) run exposed five missed typed client calls and three silent dynamic sends. Those findings informed the subsequent changes. Both sets are now regression checks. They measure selected topic sites. Cross-language key comparisons are tested separately with [synthetic fixtures](../tests/test_event_contracts.py).
+
+## Cross-file call comparison
+
+The [scorer](../benchmarks/benchmark_multilang_calls.py) checks the caller file and line, cross-file target path and class plus method name. Overload signatures and generated ordinals are ignored. A control is a line where no cross-file project call is expected. An extra target is recorded even when the expected target matches.
+
+| Pinned checkout | Tracked / indexed files | DepVoyage first | DepVoyage replay | Repowise 0.65.0 | Controls |
+| --- | --- | --- | --- | --- | --- |
+| [RocketMQ](https://github.com/apache/rocketmq/tree/d8cd820487930c00bef1f6601bf112c7e5f35db1) · Java | 2828 / 2490 | 11/11 | 11/11 | 11/11 | 4 |
+| [TypeORM](https://github.com/typeorm/typeorm/tree/908d33f52c3d0f214fad71bb3e0f32da2401a20b) · TypeScript | 3832 / 3733 | 13/13 | 13/13 | 13/13 | 4 |
+| [Hangfire](https://github.com/HangfireIO/Hangfire/tree/01f457f5d4e69a8f96cd52d1ae69347375428303) · C# | 611 / 510 | 0/15 | 15/15 | 15/15 | 4 |
+| [Serilog](https://github.com/serilog/serilog/tree/f951c20cbccf2154eb09920437bd95e8b37f75c0) · C# | 1111 / 898 | 0/14 | 14/14 | 14/14 | 6 |
+
+For the [first three projects](../benchmarks/multilang_sites.json), [1.1.48](../benchmarks/multilang_first.json) matched 24/39. The [replay](../benchmarks/multilang_results.json) adds [C# static calls](INJECTION.md#c-sharp-static-calls). The [Serilog labels](../benchmarks/serilog_sites.json) were frozen separately after that work. The [first development build](../benchmarks/serilog_first.json) missed all 14 Serilog calls while Repowise found all 14. The [rerun](../benchmarks/serilog_results.json) handles trailing defaults, global namespace imports in ancestor directories and calls in constructors. Use the analyzer digests to distinguish the two development builds.
+
+Neither tool linked a control or reported an additional target on these replay sites. The whole-checkout replays recorded zero DepVoyage parse errors after narrow grammar retries for a Java escaped quote and two C# LINQ files. The private dashboard opened indexed source and line citations at 1350 and 390 pixels for each project.
+
+One evaluator selected these sites before scoring. The samples concentrate on a few utility classes. The fixes used the misses, so the reruns measure regression coverage. The study does not estimate repository-wide recall, overload resolution, runtime accuracy or general parity. [Reproduce the indexes separately](../CONTRIBUTING.md#replay-source-comparisons).
 
 ## FastAPI call comparison
 

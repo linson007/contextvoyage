@@ -203,6 +203,29 @@ class AttributionStatus(Workspace):
 
 
 class Grammar(Workspace):
+    @unittest.skipUnless(installed("tree_sitter_java"), "Java parser")
+    def test_unicode_escape_in_java_character_literal(self):
+        source = r"""class Filter { void run(char c) {
+            if (c == '\u005c'')
+                accept();
+        }}"""
+        self.check_retry("java", "Filter.java", source, "accept")
+        self.assertIsNotNone(
+            engine.parse_file("Filter.java", source.replace("accept();", "accept(;").encode()).error
+        )
+
+    @unittest.skipUnless(installed("tree_sitter_c_sharp"), "C# parser")
+    def test_linq_range_variable_in_query_with_lambda(self):
+        source = """class Filter { void Run(){
+            var value = from _ in Start()
+                        from other in Call(() => Arg!)
+                        select new Row(other);
+        }}"""
+        self.check_retry("csharp", "Filter.cs", source, "other")
+        self.assertIsNotNone(
+            engine.parse_file("Filter.cs", source.replace("Row(other)", "Row(other").encode()).error
+        )
+
     def test_explicit_xml_encoding(self):
         source = """<?xml version="1.0" encoding='ISO-8859-1'?>
 <mapper namespace="catalog"><select id="café">SELECT * FROM items</select></mapper>"""

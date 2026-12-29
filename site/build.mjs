@@ -110,7 +110,7 @@ const search = [];
 // These combinations are checked by the handlers after schema validation.
 const argumentNotes = {
   index_status: "When available, spring_injections counts visible Java call sites by bean selection status. framework_injections counts inferred FastAPI, NestJS and .NET links.",
-  expand_node: "For injects links, check injection.provider and the optional injection.registration. For Spring calls, check spring_injection for the injection point, provider citation and selection reason. A dynamic factory can return different implementations.",
+  expand_node: "For injects links, check injection.provider and the optional injection.registration. For Spring calls, check spring_injection for the injection point, provider citation and selection reason. A dynamic factory can return different implementations. Check closed_world for complete-input assumptions and outbox_save for a second queues_event citation.",
   find_path: "Follow injects links from consumers to providers. Inspect spring_injection on individual Java links. Bean suggestions do not alter the shortest path.",
   dependency_map: "Use links to filter by relationship. Supply an exact focus for a direction or depth beyond one hop. Nodes and unresolved targets are separate sections.",
   impact_summary: "Choose exactly one of node, nodes, path, paths or service. File detail requires nodes grouped by service.",
@@ -329,6 +329,11 @@ for (const [anchor, terms] of [
   ["accuracy.html#eshop-event-and-table-checks", "eShop event source checks database mapping"],
   ["accuracy.html#fastapi-call-comparison", "full-stack-fastapi-template Repowise Python call sites"],
   ["accuracy.html#spring-factory-inventory-replay", "Spring registered factories 15/15 assisted replay"],
+  ["spring.html#spring-closed-world", "--spring-closed-world closed_world ConditionalOnBean ConditionalOnMissingBean AllNestedConditions"],
+  ["accuracy.html#spring-closed-world-replay", "Spring source model runtime Config Server Data Flow"],
+  ["accuracy.html#cross-file-call-comparison", "RocketMQ TypeORM Hangfire Serilog Repowise static methods"],
+  ["injection.html#c-sharp-static-calls", "C# cs_calls optional parameters global using method families"],
+  ["injection.html#transaction-saves-and-sql", "queues_event outbox_save may_publish CommandText reads_table writes_table"],
   ["spring.html#spring-factory-inventory", "Spring factory inventory --spring-factories factory_inventory"],
   ["accuracy.html#spring-runtime-validation", "Spring Boot application context runtime validation"],
   ["accuracy.html#application-container-validation", "Docker NestJS FastAPI eShopOnWeb Data Flow Config Server runtime dependency checks"],

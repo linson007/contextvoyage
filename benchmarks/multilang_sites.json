@@ -1,0 +1,86 @@
+{
+  "rocketmq": {
+    "repo": "apache/rocketmq",
+    "revision": "d8cd820487930c00bef1f6601bf112c7e5f35db1",
+    "role": "java_calls",
+    "sites": {
+      "common/src/main/java/org/apache/rocketmq/common/message/MessageDecoder.java": [
+        [81, "common/src/main/java/org/apache/rocketmq/common/UtilAll.java", "UtilAll.bytes2string"],
+        [87, null, null],
+        [92, "common/src/main/java/org/apache/rocketmq/common/UtilAll.java", "UtilAll.bytes2string"],
+        [96, "common/src/main/java/org/apache/rocketmq/common/UtilAll.java", "UtilAll.string2bytes"],
+        [97, null, null],
+        [215, null, null],
+        [235, null, null],
+        [326, "common/src/main/java/org/apache/rocketmq/common/UtilAll.java", "UtilAll.compress"],
+        [513, "common/src/main/java/org/apache/rocketmq/common/UtilAll.java", "UtilAll.crc32"]
+      ],
+      "common/src/main/java/org/apache/rocketmq/common/stats/StatsItem.java": [
+        [133, "common/src/main/java/org/apache/rocketmq/common/UtilAll.java", "UtilAll.computeNextMinutesTimeMillis"],
+        [143, "common/src/main/java/org/apache/rocketmq/common/UtilAll.java", "UtilAll.computeNextHourTimeMillis"],
+        [153, "common/src/main/java/org/apache/rocketmq/common/UtilAll.java", "UtilAll.computeNextMorningTimeMillis"]
+      ],
+      "common/src/main/java/org/apache/rocketmq/common/stats/StatsItemSet.java": [
+        [88, "common/src/main/java/org/apache/rocketmq/common/UtilAll.java", "UtilAll.computeNextMinutesTimeMillis"],
+        [98, "common/src/main/java/org/apache/rocketmq/common/UtilAll.java", "UtilAll.computeNextHourTimeMillis"],
+        [108, "common/src/main/java/org/apache/rocketmq/common/UtilAll.java", "UtilAll.computeNextMorningTimeMillis"]
+      ]
+    }
+  },
+  "typeorm": {
+    "repo": "typeorm/typeorm",
+    "revision": "908d33f52c3d0f214fad71bb3e0f32da2401a20b",
+    "role": "ts_calls",
+    "sites": {
+      "packages/typeorm/src/metadata/ColumnMetadata.ts": [
+        [412, "packages/typeorm/src/util/ObjectUtils.ts", "ObjectUtils.isObject"],
+        [413, null, null],
+        [415, null, null],
+        [636, null, null],
+        [654, null, null],
+        [688, "packages/typeorm/src/util/ObjectUtils.ts", "ObjectUtils.isObject"],
+        [698, "packages/typeorm/src/util/OrmUtils.ts", "OrmUtils.mergeDeep"],
+        [774, "packages/typeorm/src/util/ObjectUtils.ts", "ObjectUtils.isObject"],
+        [782, "packages/typeorm/src/util/ObjectUtils.ts", "ObjectUtils.isObject"],
+        [814, "packages/typeorm/src/util/ObjectUtils.ts", "ObjectUtils.isObject"],
+        [822, "packages/typeorm/src/util/ObjectUtils.ts", "ObjectUtils.isObject"]
+      ],
+      "packages/typeorm/src/metadata/EntityMetadata.ts": [
+        [637, "packages/typeorm/src/util/ObjectUtils.ts", "ObjectUtils.isObject"],
+        [701, "packages/typeorm/src/util/OrmUtils.ts", "OrmUtils.compareIds"],
+        [961, "packages/typeorm/src/util/OrmUtils.ts", "OrmUtils.compareIds"],
+        [985, "packages/typeorm/src/util/OrmUtils.ts", "OrmUtils.mergeDeep"],
+        [1133, "packages/typeorm/src/util/OrmUtils.ts", "OrmUtils.mergeDeep"],
+        [1136, "packages/typeorm/src/util/OrmUtils.ts", "OrmUtils.mergeDeep"]
+      ]
+    }
+  },
+  "Hangfire": {
+    "repo": "HangfireIO/Hangfire",
+    "revision": "01f457f5d4e69a8f96cd52d1ae69347375428303",
+    "role": "cs_calls",
+    "sites": {
+      "src/Hangfire.Core/Storage/InvocationData.cs": [
+        [106, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Deserialize"],
+        [134, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Serialize"],
+        [148, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Deserialize"],
+        [164, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Serialize"],
+        [165, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Serialize"],
+        [169, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Deserialize"],
+        [177, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Deserialize"],
+        [188, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Deserialize"],
+        [190, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Serialize"],
+        [200, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Serialize"],
+        [211, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Deserialize"],
+        [217, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Deserialize"],
+        [257, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Serialize"],
+        [321, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Serialize"],
+        [347, null, null],
+        [366, "src/Hangfire.Core/Common/SerializationHelper.cs", "SerializationHelper.Deserialize"],
+        [385, null, null],
+        [413, null, null],
+        [422, null, null]
+      ]
+    }
+  }
+}

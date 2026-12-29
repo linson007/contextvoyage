@@ -113,6 +113,122 @@ def allocation(expr, call):
             return value
 
 
+def alternatives(expr, call):
+    """An exhaustive assignment pair is evidence of alternatives, never a definite destination."""
+    if expr.type != "identifier":
+        return []
+    statement = call.parent
+    if statement.type == "await_expression":
+        statement = statement.parent
+    block = statement.parent
+    if statement.type != "expression_statement" or block.type != "block":
+        return []
+    name = text(expr)
+    declarations = [
+        n
+        for n in block.named_children
+        if n.type == "local_declaration_statement" and compact(n) == "IntegrationEvent" + name + ";"
+    ]
+    if len(declarations) != 1:
+        return []
+    pairs = []
+    for node in block.named_children:
+        if node == declarations[0]:
+            continue
+        if node.type == "if_statement" and declarations[0].end_byte < node.start_byte < statement.start_byte:
+            for branch in ("consequence", "alternative"):
+                arm = field(node, branch)
+                if not arm or arm.type != "block" or len(arm.named_children) != 1:
+                    return []
+                stmt = arm.named_children[0]
+                if stmt.type != "expression_statement":
+                    return []
+                assignment = stmt.named_children[0]
+                if (
+                    assignment.type != "assignment_expression"
+                    or text(field(assignment, "left")) != name
+                    or text(field(assignment, "operator")) != "="
+                ):
+                    return []
+                right = field(assignment, "right")
+                if right.type != "object_creation_expression" or not (event := allocation(right, call)):
+                    return []
+                pairs.append(event)
+        elif not stable(node, name):
+            return []
+    return pairs if len(pairs) == 2 and pairs[0] != pairs[1] else []
+
+
+def sql_commands(owner, body, connections, sources):
+    """A single constant CommandText on an executed local command. No substitution or DB access."""
+    from depvoyage.schemas import sql
+
+    for block in nodes(body, "block", skip=LEAVES):
+        available = set(connections)
+        commands = set()
+        assignments = {}
+        unsafe = set()
+        for statement in block.named_children:
+            variables = list(nodes(statement, "variable_declarator", skip=("block", *LEAVES)))
+            if statement.type == "local_declaration_statement" and len(variables) == 1:
+                variable = variables[0]
+                name = text(field(variable, "name"))
+                value = compact(variable.named_children[-1])
+                if any(value == src + ".CreateConnection()" for src in sources) and all(
+                    stable(s, name) for s in block.named_children if s != statement
+                ):
+                    available.add(name)
+                if any(value == conn + ".CreateCommand()" for conn in available) or re.fullmatch(
+                    r"new(?:Sql|Npgsql|Sqlite)Command\(\)", value
+                ):
+                    if all(stable(s, name) for s in block.named_children if s != statement):
+                        commands.add(name)
+            for assignment in nodes(statement, "assignment_expression"):
+                target = field(assignment, "left")
+                if text(target) in commands:
+                    unsafe.add(text(target))
+                if target.type != "member_access_expression" or text(field(target, "name")) != "CommandText":
+                    continue
+                name = text(field(target, "expression"))
+                if name not in commands:
+                    continue
+                rhs = field(assignment, "right")
+                if (
+                    name in assignments
+                    or assignment.parent != statement
+                    or text(field(assignment, "operator")) != "="
+                    or statement.type != "expression_statement"
+                ):
+                    unsafe.add(name)
+                    continue
+                query = string(rhs)
+                if (
+                    rhs.type == "raw_string_literal"
+                    and text(rhs).startswith('"""')
+                    and not text(rhs).startswith('""""')
+                ):
+                    query = text(rhs)[3:-3]
+                if query and len(query) <= 65536:
+                    assignments[name] = (query, rhs.start_point.row)
+                else:
+                    unsafe.add(name)
+            for execution in nodes(statement, "invocation_expression", skip=("block", *LEAVES)):
+                fn = field(execution, "function")
+                if (
+                    not fn
+                    or fn.type != "member_access_expression"
+                    or not re.fullmatch(
+                        r"Execute(?:Reader|NonQuery|Scalar)(?:Async)?", text(field(fn, "name"))
+                    )
+                ):
+                    continue
+                name = text(field(fn, "expression"))
+                if name in assignments and name not in unsafe:
+                    query, offset = assignments.pop(name)
+                    for _, relation, table, line in sql("", query):
+                        yield owner, relation, table, offset + line
+
+
 def contracts(path, owner, item, methods, primary):
     base = next((c for c in item.named_children if c.type == "base_list"), None)
     entities = (
@@ -130,6 +246,19 @@ def contracts(path, owner, item, methods, primary):
             if (typ in ("IEventBus", "IEventBusBuilder") or typ.startswith("EntityTypeBuilder<"))
             and stable(body, name)
         }
+        if b"CommandText" in body.text:
+            types = {
+                n: t
+                for t, n in [*parameters(primary), *parameters(field(method, "parameters"))]
+                if stable(body, n)
+            }
+            connections = {
+                n
+                for n, t in types.items()
+                if t in ("DbConnection", "SqlConnection", "NpgsqlConnection", "SqliteConnection")
+            }
+            sources = {n for n, t in types.items() if t in ("DbDataSource", "NpgsqlDataSource")}
+            yield from sql_commands(owner, body, connections, sources)
         if not params and not buses and b"AddSubscription" not in body.text:
             continue
         builders = {k for k, t in params.items() if t == "IEventBusBuilder"}
@@ -149,6 +278,9 @@ def contracts(path, owner, item, methods, primary):
             if text(name) == "PublishAsync" and receiver in senders:
                 values = args(call)
                 event = allocation(values[0], call) if len(values) == 1 else None
+                if not event and len(values) == 1:
+                    for possible in alternatives(values[0], call):
+                        yield owner, "may_publish", topic(path, possible), line
                 yield owner, "publishes", topic(path, event) if event else f"unresolved:{owner}:{line}", line
             elif (
                 configure

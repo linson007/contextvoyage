@@ -149,7 +149,7 @@ async function api(action, args = {}, value = "", repo = key) {
 }
 const pretty = text => text.replaceAll("_"," ");
 const nodeLabel = id => id.replace(/^([^:]+):/, (_,kind) => pretty(kind)+" · ");
-const relation = name => ({py_calls:"Python call",py_receiver:"Python receiver",ts_calls:"TypeScript call",
+const relation = name => ({py_calls:"Python call",py_receiver:"Python receiver",cs_calls:"C# static call", queues_event:"Transactional outbox", may_publish:"Possible publication", ts_calls:"TypeScript call",
   go_calls:"Go call",java_calls:"Java call",provided_by:"provided by"})[name] || pretty(name);
 const owners = f => esc(f.owners.map(o=>o.replace(/^team:/,"")).join(", ") || (f.code === false ? "Metadata" : "No owner recorded")) +
   (f.owner_source ? " · "+esc(f.owner_source.replace("codeowners","CODEOWNERS")) : "");
@@ -271,7 +271,7 @@ function springNote(bean) {
        ${bean.origin === "factory" ? "@Bean factory" : bean.origin === "properties" ? "@ConfigurationProperties" : "Component"} · ${citation(bean.provider)}
        ${bean.implementation === "dynamic" ? "<br>The factory determines the implementation at runtime." : ""}`
     : esc(gaps[bean.status] || "Check the application context.");
-  return `<p class="confidence-note spring-note">Spring ${esc(bean.kind)} injection${bean.factory_inventory ? " · factory inventory" : ""} · ${citation(bean.injection)}<br>${detail}</p>`;
+  return `<p class="confidence-note spring-note">Spring ${esc(bean.kind)} injection${bean.factory_inventory ? " · factory inventory" : bean.closed_world ? " · closed-world model" : ""} · ${citation(bean.injection)}<br>${detail}</p>`;
 }
 
 function confidenceNote(e) {
@@ -282,6 +282,7 @@ function confidenceNote(e) {
     ? " · suggested by "+esc(basis[e.receiver_candidates[id]]) : "";
   return `<p class="confidence-note">Evidence ${esc(e.confidence.score)}/4 · ${esc(e.confidence.reason)}</p>
     ${springNote(e.spring_injection)}${injectionNote(e.injection)}
+    ${e.outbox_save ? `<p class="confidence-note">Transaction save call · ${citation(e.outbox_save)}<br>Delivery is unverified.</p>` : ""}
     ${e.declared_by ? "<p class=confidence-note>Declared by <code>"+esc(e.declared_by)+"</code></p>" : ""}
     ${candidates.length ? "<p>Possible dispatch · "+esc(e.dispatch_confidence.score)+"/4</p><ul>"+
       candidates.map(id=>"<li>"+esc(nodeLabel(id))+hint(id)+"</li>").join("")+"</ul>" : ""}

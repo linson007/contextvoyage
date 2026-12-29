@@ -96,6 +96,16 @@ def fact(db, row, revisions):
         ).fetchone()
     ):
         result["provenance"] = "inferred"
+    if rel == "queues_event":
+        proof = db.execute(
+            "SELECT node FROM bindings WHERE path=? AND symbol=? AND line=? AND role='di_outbox'",
+            (path, json.dumps([src, dst]), line),
+        ).fetchone()
+        if proof:
+            sink, n = json.loads(proof[0])
+            found = db.execute("SELECT digest FROM files WHERE path=?", (sink,)).fetchone()
+            if found:
+                result["outbox_save"] = dict(path=sink, line=n, digest=found[0])
     if rel == "injects":
         from depvoyage.injection import proof
 
@@ -1116,7 +1126,7 @@ def restrict(db, prefixes):
                 from depvoyage import spring_links
 
                 if nested:
-                    predicate += " AND rel!='injects'"
+                    predicate += " AND rel NOT IN ('injects','cs_calls','queues_event')"
                 predicate += spring_links.guard_legacy_routes(db)
                 # A mounted URL can reveal a prefix from another checkout.
                 # Require the controller/client and every source of its inferred name.

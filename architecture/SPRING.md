@@ -100,11 +100,31 @@ Use the same options on each standalone `index` or `depvoyage-sync` run. Keep se
 | `--spring-properties FILE` | An operator-provided JSON object for [ConditionalOnProperty](https://docs.spring.io/spring-boot/api/java/org/springframework/boot/autoconfigure/condition/ConditionalOnProperty.html). Java compiler analysis is required. Use exact keys, including any prefix. All listed annotation names must match. |
 | Boolean or simple string | Compare to `havingValue` without case sensitivity. With no expected value, any supplied value other than `false` matches. |
 | Explicit JSON `null` | Model a known absent property. Use the annotation's `matchIfMissing` setting, which defaults to false. |
-| Omitted key | Treat its actual value as unknown, even if the annotation sets `matchIfMissing`. |
+| Omitted key | Unknown by default, even with `matchIfMissing`. The optional closed-world model treats an omitted switch as absent. |
 
 Keep the JSON file outside indexed source. Use only nonsecret switches. The file may contain 1–256 keys and at most 64 KiB. Keys and string values accept 1–160 letters, digits, underscores, dots or hyphens. Duplicate keys, links in place of the file and nested objects are rejected. Property selections pass through the helper's standard input. The index records a fingerprint for refresh and the resulting decision. A decision can reveal the state of a switch.
 
 The planner does not derive effective property values from YAML, properties files, environment overrides, remote configuration or a running container. The other [Spring configuration extractors](../GUIDE.md#choose-what-to-index) retain their existing behavior.
+
+## Spring closed world
+
+Use `--spring-closed-world` only when the Java compiler unit contains the relevant providers and you know all the effective property switches. For example, run the [payment example](#try-a-payment-service) again with a separate database.
+
+```sh
+depvoyage --db "$trial/model.sqlite" index "$trial/shop" --java-modules \
+  --spring-profile qa --spring-properties "$trial/switches.json" --spring-closed-world
+depvoyage --db "$trial/model.sqlite" expand_node \
+  'java:src/main/java/Checkout.java.Checkout.submit' --direction forward
+```
+
+Look for `closed_world: true` under `spring_injection` or **closed-world model** in the private dashboard. This identifies a source assumption. Use a fresh database per profile, pass the same flags on each standalone sync and choose either `--java` or `--java-modules`. The option cannot be combined with `--spring-factories`.
+
+- An omitted property now means absent. `matchIfMissing` applies. With no explicit profile, profile-dependent choices can still be unknown.
+- `@ConditionalOnBean` and `@ConditionalOnMissingBean` check one assignable declared type or a factory's implicit return type. Visible but uncertain providers block proof of absence. The model accounts for literal `@Import` sibling order and earlier nested imports. After eight passes, unsettled bean conditions stay unknown.
+- `@ConditionalOnClass` can use a class visible to javac or an explicitly identified superclass or interface required by a concrete source class. A plain import alone cannot establish availability.
+- For `@Conditional` the model recognizes a source subclass of `AllNestedConditions` with a simple `REGISTER_BEAN` constructor and static nested property conditions. Prefer explicit imports for these types. Arbitrary predicates, unsupported selectors and unresolved class references can leave the decision open.
+
+External beans, component scans, test sources, missing classpath entries, configuration order and parent application contexts can invalidate the assumption. Keep the default when these inputs are unknown. The [closed-world replay](ACCURACY.md#spring-closed-world-replay) uses runtime observations only to score predictions.
 
 ## Spring factory inventory
 

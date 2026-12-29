@@ -147,7 +147,8 @@ def recommendations(db, catalog, paths, rows, limit=20):
         if is_test(path, annotated):
             link = (
                 "Calls the changed code"
-                if rel in {"java_calls", "py_calls", "calls", "ts_calls", "go_calls"} and hops == 1
+                if rel in {"java_calls", "py_calls", "calls", "cs_calls", "ts_calls", "go_calls"}
+                and hops == 1
                 else "Linked to the change"
             )
             add(path, 1 + hops, f"{link} · {hops} graph step" + ("s" if hops != 1 else ""), line)

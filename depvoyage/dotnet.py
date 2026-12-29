@@ -7,11 +7,17 @@ from depvoyage.injection import record
 
 
 def parse(path, source, regions, ports):
-    from depvoyage import aspnet, aspnet_conventions, dotnet_contracts, dotnet_http
+    from depvoyage import aspnet, aspnet_conventions, dotnet_calls, dotnet_contracts, dotnet_http
     from depvoyage.grpc_links import nodes
     from depvoyage.languages import check_syntax, field, parser, text
 
-    tree = parser("csharp").parse(source.encode())
+    grammar = parser("csharp")
+    data = source.encode()
+    tree = grammar.parse(data)
+    if tree.root_node.has_error:
+        from depvoyage.syntax_retry import retry
+
+        tree = retry(grammar, tree, "csharp", path, data)
     check_syntax(path, tree)
     root = tree.root_node
 
@@ -121,6 +127,9 @@ def parse(path, source, regions, ports):
                     if c.type == "constructor_declaration" and "public" in modifiers(c)
                 ]
                 primary = parameter_list(item)
+                dotnet_calls.collect(
+                    path, item, owner, qualified, methods, primary, [namespace, *imports], ports, aliases
+                )
                 edges.extend(dotnet_contracts.contracts(path, owner, item, methods, primary))
                 if primary:
                     constructors.append(primary)
@@ -149,6 +158,18 @@ def parse(path, source, regions, ports):
                     registration(call, [namespace, *imports])
 
     edges = list(aspnet.minimal("csharp:" + path, root))
+    aliases = set()
+    for directive in nodes(root, "using_directive"):
+        if "=" in text(directive):
+            aliases.add(text(directive).partition("=")[0].split()[-1])
+        elif text(directive).startswith("global using ") and directive.named_children:
+            record(
+                ports,
+                "cs_global",
+                "csharp:" + path,
+                directive.start_point.row + 1,
+                text(directive.named_children[-1]),
+            )
     builders = set()
     dotnet_http.startup(root, path, ports)
     visit(root, "", [])
@@ -156,7 +177,7 @@ def parse(path, source, regions, ports):
     return edges
 
 
-def dotnet_links(facts, link):
+def dotnet_links(db, facts, link):
     definitions = defaultdict(list)
     for path, owner, line, (name, concrete) in facts["cs_type"]:
         definitions[name].append((owner, path, line, concrete))
@@ -167,6 +188,9 @@ def dotnet_links(facts, link):
         if len(matches) == 1 and len(definitions[matches[0]]) == 1:
             return matches[0]
 
+    from depvoyage import dotnet_calls
+
+    dotnet_calls.resolve(db, facts, qualify)
     registrations = defaultdict(list)
     for path, _, line, (kind, service, impl, scope) in facts["cs_registration"]:
         if key := qualify(service, scope):

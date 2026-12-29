@@ -48,7 +48,11 @@ The [Java helper](../depvoyage/compiler/AnalyzeJava.java) first collects compone
 
 The [Python compiler adapter](../depvoyage/java_analysis.py) verifies the source paths and suppresses evidence when several calls would collapse into the same stored site. The writer stores the result in `bindings` under the caller, declaration and source line. A Java compiler version change or a new property selection invalidates the compiler facts. The static `java_calls` edge keeps its declared endpoint. The query layer joins visible file digests to the injection and provider locations. Nested grants suppress the bindings. The [Spring guide](SPRING.md) covers the execution model, configuration and limitations.
 
+The optional [closed-world pass](SPRING.md#spring-closed-world) evaluates property switches, literal imports and class or bean conditions before selecting a Spring provider. The mode participates in the compiler fingerprint. The Java helper returns a model flag with the call evidence. Factory inventories use a separate, mutually exclusive mode.
+
 ## Framework injection links
+
+The [C# resolver](INJECTION.md#transaction-saves-and-sql) rebuilds `cs_calls` and `queues_event` from per-file declarations and call records in each top-level folder. A queue link carries a separate save citation. Refreshing or deleting the sink invalidates the link. File-local branch alternatives and literal SQL use distinct relationship types. The [payload comparison](ACCURACY.md#cross-language-event-contracts) compares bounded literal paths across revisions and cites visible consumer reads.
 
 For [typed HTTP clients](INJECTION.md#typed-httpclient-and-aspire), the C# reader stores relative request templates, origin registrations, imports and Aspire resource paths. The HTTP resolver joins these facts within a top-level checkout and looks up the method and path in the selected provider. Multiple possible destinations suppress the join. A new host registration invalidates the result even if the user has only changed the startup file.
 

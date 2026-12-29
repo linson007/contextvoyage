@@ -183,7 +183,7 @@ def factory_inventory(root, groups, registrations, profile, flags):
     )
 
 
-def spring(name, spec, work, runs, dashboard, assisted=False):
+def spring(name, spec, work, runs, dashboard, assisted=False, closed=False):
     if len(runs) != len(spec["runs"]):
         raise ValueError("Missing Spring configurations")
     root = work / "source"
@@ -210,6 +210,7 @@ def spring(name, spec, work, runs, dashboard, assisted=False):
                 profile=case["profile"],
                 spring_properties=flags,
                 spring_factories=inventory,
+                spring_closed_world=closed,
                 code=True,
                 **options,
             )
@@ -238,6 +239,7 @@ def spring(name, spec, work, runs, dashboard, assisted=False):
                         else None,
                         predicted=info.get("bean"),
                         factory_inventory=info.get("factory_inventory", False),
+                        closed_world=info.get("closed_world", False),
                         status=info.get("status", "no_injection" if fact else "no_call"),
                         outcome=result,
                     )
@@ -265,6 +267,7 @@ def spring(name, spec, work, runs, dashboard, assisted=False):
                                 end=fact["target"],
                                 bean=info["bean"],
                                 inventory=assisted,
+                                closed=closed,
                                 dynamic=info["implementation"] == "dynamic",
                                 **citation,
                             )
@@ -302,7 +305,13 @@ def main():
         "--run", action="store_true", required=True, help="Build and run third-party applications with Docker"
     )
     parser.add_argument("--dashboard", action="store_true")
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--closed-world",
+        action="store_true",
+        help="Assume a complete source context without runtime registrations",
+    )
+    modes.add_argument(
         "--with-factories",
         action="store_true",
         help="Assist Spring inference with the context's factory registrations",
@@ -322,7 +331,9 @@ def main():
             repo, image = runtime.prepare(cache, name, spec, work, args.fetch)
             if "modules" in spec:
                 runs = [runtime.observe(image, runtime.arguments(spec, case)) for case in spec["runs"]]
-                project = spring(name, spec, work, runs, args.dashboard, args.with_factories)
+                project = spring(
+                    name, spec, work, runs, args.dashboard, args.with_factories, args.closed_world
+                )
                 gaps |= any(
                     r["outcome"] not in ("matched", "inactive_unselected")
                     for run in project["runs"]
@@ -345,6 +356,7 @@ def main():
                 analyzer_sha256=before,
                 inputs_sha256=runtime.INPUTS,
                 with_factories=args.with_factories,
+                closed_world=args.closed_world,
                 projects=projects,
             ),
             indent=2,

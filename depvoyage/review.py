@@ -141,6 +141,18 @@ PROTO_CHANGES = {
 }
 
 
+def avro_numeric_directions(src, before, after):
+    """Report primitive storage promotions only. Registry verdicts remain authoritative."""
+    numeric = ("int", "long", "float", "double")
+    if ".avsc#" not in src or before not in numeric or after not in numeric or before == after:
+        return {}
+    widening = numeric.index(before) < numeric.index(after)
+    return dict(
+        new_reader_old_writer="promotion" if widening else "unsupported",
+        old_reader_new_writer="unsupported" if widening else "promotion",
+    )
+
+
 def schema_details(before, after, category, src, dst):
     """Describe evidence at this field only. Keep registry and oasdiff verdicts separate."""
     for role, (change, note) in PROTO_CHANGES.items():
@@ -152,12 +164,24 @@ def schema_details(before, after, category, src, dst):
     if category == "changed_type":
         prior = [value for field, rel, value in before if field == src and rel == "declares_type"]
         if len(prior) == 1:
+            old, new = prior[0].removeprefix("type:"), dst.removeprefix("type:")
+            directions = avro_numeric_directions(src, old, new)
+            note = "Test the changed field type with readers of both revisions."
+            if directions:
+                supported, unsupported = (
+                    ("New", "old") if directions["new_reader_old_writer"] == "promotion" else ("Old", "new")
+                )
+                note = (
+                    f"{supported} readers allow primitive numeric promotion. The {unsupported} reader cannot reverse it. "
+                    "Verify precision, logical types and registry policy."
+                )
             return dict(
                 field=src,
-                before_type=prior[0].removeprefix("type:"),
-                after_type=dst.removeprefix("type:"),
+                before_type=old,
+                after_type=new,
                 compatibility="unverified",
-                schema_note="Test the changed field type with readers of both revisions.",
+                schema_note=note,
+                **directions,
             )
     if category == "required_field":
         return dict(

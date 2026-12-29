@@ -224,7 +224,7 @@ def verify_factories(db, inputs):
                     raise ValueError("Spring factory inventory does not match indexed Java sources")
 
 
-def spring_record(value, sources, assisted=False):
+def spring_record(value, sources, assisted=False, closed=False):
     """Keep compiler locations and selection reasons. Property values stay out of the index."""
     kind, site, line, *fields = value.split("\t")
 
@@ -235,6 +235,8 @@ def spring_record(value, sources, assisted=False):
         return dict(path=path, line=int(number))
 
     result = dict(kind=kind, injection=location(site, line))
+    if closed:
+        result["closed_world"] = True
     if assisted:
         result["factory_inventory"] = True
     if fields:
@@ -348,7 +350,7 @@ def compile_files(files, *, diagnostics=None, helper=None, libraries=(), spring=
             source = str(original(int(source), (offset for offset, _, _ in positions)))
         target = b64decode(dst).decode()
         if relation.startswith(b"java_spring_"):
-            target = spring_record(target, sources, b"!factory\t" in spring)
+            target = spring_record(target, sources, b"!factory\t" in spring, b"!closed\n" in spring)
         result[path].append((source, relation.decode(), target, int(line)))
     # Storage collapses calls with identical endpoints on one line. A hint
     # for one receiver must not be applied to another such call.

@@ -134,6 +134,12 @@ The [route reader](../depvoyage/aspnet.py) recognizes a subset of [MVC attribute
 
 These are declarations. A static match cannot prove that the host mapped the controller or ran a registration extension. Dynamic templates, global imports, inheritance, custom conventions, URL rewriting and conditional startup can change the effective route. Check actual application settings. The [running eShopOnWeb comparison](ACCURACY.md#aspnet-route-validation) shows why checking only source citations can miss incorrect URLs.
 
+## C sharp static calls
+
+With the language extra installed, `cs_calls` connects a call such as `Format.Render<Order>(order)` to a unique cross-file static method family. Open the calling file in **Dependency graph** or use `expand_node` on the caller. Check the declaring file, class, method and line. The [comparison](ACCURACY.md#cross-file-call-comparison) includes constructor callers and omitted optional arguments.
+
+The [reader](../depvoyage/dotnet_calls.py) looks for a simple, capitalized receiver in a method or constructor, a static class and a public or internal static method. It checks namespace imports, visible ancestor-directory `global using` declarations, argument counts, trailing defaults and explicit generic arity. Shadowing, aliases and competing overloads can suppress the result. Directory ancestry approximates project scope. It cannot resolve project references, conditional compilation, extension methods or C# type conversions. All links are inferred within one top-level folder.
+
 ## Typed events and table mappings
 
 With the C# language extra installed, index the parent of your checkout and inspect a publisher or a configuration class. For the [eShop replay](ACCURACY.md#eshop-event-and-table-checks), use a checkout named `eShop`.
@@ -149,6 +155,21 @@ The [C# extractor](../depvoyage/dotnet_contracts.py) follows a typed `IEventBus`
 The identity `topic:dotnet:<top-level folder>:<event type>` groups candidate contracts by simple type name within one checkout. Systems using different brokers or namespaces can share that name. No cross-checkout join, queue binding, delivery guarantee or payload compatibility follows. Literal Kafka topics use separate identities.
 
 For EF Core, a matching `IEntityTypeConfiguration<Order>` with `Configure(EntityTypeBuilder<Order> builder)` and `builder.ToTable("Orders")` produces a `defines_table` mapping. Inspect the same table in other services by declaring a shared `database` in `depvoyage.services.json`. Otherwise the table stays scoped to its service root. Dynamic names, multiple mappings and schema arguments are skipped. A mapping alone gives no evidence of reads or writes.
+
+## Transaction saves and SQL
+
+To inspect an order that may be published later, start with a candidate topic in the [pinned eShop checkout](ACCURACY.md#transaction-save-checks).
+
+```sh
+depvoyage --db /tmp/shop.sqlite expand_node \
+  'topic:dotnet:eShop:OrderStartedIntegrationEvent' --direction both
+```
+
+- Follow `queues_event` to the source call. Verify `outbox_save.path`, `line` and `digest` against the second file. A typed integration service must accept the allocation through `AddAndSaveEventAsync`. The visible implementation must pass the same event and a current transaction to `IIntegrationEventLogService.SaveEventAsync`. The private dashboard shows the transaction citation. Check the actual service registration, database commit, relay and broker separately.
+- A simple `if/else` that assigns two different allocations to one local before `PublishAsync` produces two `may_publish` candidates. The publication stays unresolved. Do not count two sends or assume a particular branch ran.
+- A constant `CommandText` on a recognized local ADO.NET command followed by `ExecuteReader`, `ExecuteNonQuery`, `ExecuteScalar` or their async variants can produce `reads_table` and `writes_table`. The extractor checks the block, SQL literal and table scope. An EF mapping, a dynamic query or an unexecuted declaration alone supplies no operation. Wrappers and aliases can hide mutations. No database connection is opened.
+
+Refresh the full source index after upgrading and use matching settings for both revisions. Nested grants omit derived static calls and transaction links because the source call and supporting file can have different permissions.
 
 ## Typed HttpClient and Aspire
 

@@ -204,6 +204,112 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
         self.refresh()
         self.assertNotIn("factory_inventory", self.call("run")["spring_injection"])
 
+    def test_closed_world_requires_explicit_mode_and_known_build_evidence(self):
+        source = (
+            IMPORTS
+            + """
+import external.BuildType;
+import org.springframework.boot.autoconfigure.condition.*;
+class Dependency extends BuildType {}
+@Configuration class Setup {
+    @Bean @ConditionalOnClass(BuildType.class) @Qualifier("local")
+    Payment service() { return new Other(); }
+}
+@Service class Order {
+    @Autowired @Qualifier("local") Payment payment;
+    void run() { payment.pay(); }
+}
+"""
+        )
+        path = self.write(UNIT + "Order.java", source)
+        self.refresh()
+        self.assertEqual(self.call("run")["spring_injection"]["status"], "conditional")
+        self.refresh(spring_closed_world=True)
+        entry = self.call("run")["spring_injection"]
+        self.assertEqual(entry["bean"], "service")
+        self.assertTrue(entry["closed_world"])
+        self.assertNotIn("factory_inventory", entry)
+        path.write_text(source.replace("extends BuildType", ""))
+        self.refresh(spring_closed_world=True)
+        self.assertEqual(self.call("run")["spring_injection"]["status"], "conditional")
+        self.refresh()
+        self.assertNotIn("closed_world", self.call("run")["spring_injection"])
+        with self.assertRaisesRegex(ValueError, "without a factory"):
+            self.refresh(spring_closed_world=True, spring_factories=path)
+
+    def test_nested_all_properties_and_missing_bean(self):
+        path = self.write(
+            UNIT + "Order.java",
+            IMPORTS
+            + """
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Conditional;
+import org.springframework.boot.autoconfigure.condition.AllNestedConditions;
+class Switch extends AllNestedConditions {
+    Switch(){ super(ConfigurationPhase.REGISTER_BEAN); }
+    @ConditionalOnProperty(name=Flags.PREFIX+".orders") static class Orders {}
+    @ConditionalOnProperty(name="open",matchIfMissing=true) static class Open {}
+}
+class Flags { static final String PREFIX="shop"; }
+@Configuration @Conditional(Switch.class) class Setup {
+    @Bean @ConditionalOnMissingBean Payment fallback(){ return new Other(); }
+}
+@Service class Order {
+    @Autowired Payment payment;
+    void run(){payment.pay();}
+}
+""",
+        )
+        self.provider.write_text(
+            IMPORTS + "interface Payment {void pay();} class Other implements Payment {public void pay(){}}"
+        )
+        settings = self.home / "switches.json"
+        for flags, expected in [
+            ({"shop.orders": True}, "matched"),
+            ({"shop.orders": True, "open": False}, "missing"),
+            ({"shop.orders": False}, "missing"),
+        ]:
+            settings.write_text(json.dumps(flags))
+            self.refresh(spring_closed_world=True, spring_properties=settings)
+            self.assertEqual(self.call("run")["spring_injection"]["status"], expected)
+        settings.write_text('{"shop.orders":true}')
+        path.write_text(path.read_text().replace("extends AllNestedConditions", "extends Custom"))
+        self.refresh(spring_closed_world=True, spring_properties=settings)
+        self.assertEqual(self.call("run")["spring_injection"]["status"], "conditional")
+
+    def test_bean_presence_backoff_absence_and_cycles(self):
+        source = (
+            IMPORTS
+            + """
+import org.springframework.boot.autoconfigure.condition.*;
+interface Marker {}
+@Configuration class Setup {
+    @Bean @ConditionalOnBean(Marker.class) Payment available(){return new Other();}
+    @Bean @ConditionalOnMissingBean(Marker.class) Payment fallback(){return new Other();}
+}
+@Service class Order {
+    @Autowired Payment payment;
+    void run(){payment.pay();}
+}
+"""
+        )
+        self.provider.write_text(
+            IMPORTS + "interface Payment {void pay();} class Other implements Payment {public void pay(){}}"
+        )
+        path = self.write(UNIT + "Order.java", source)
+        self.refresh(spring_closed_world=True)
+        self.assertEqual(self.call("run")["spring_injection"]["bean"], "fallback")
+        path.write_text(source + "@Service class Known implements Marker {}")
+        self.refresh(spring_closed_world=True)
+        self.assertEqual(self.call("run")["spring_injection"]["bean"], "available")
+        for extra in (
+            "@Service @ConditionalMystery class Maybe implements Marker {}",
+            "@Service @ConditionalOnBean(Payment.class) class Circular implements Marker {}",
+        ):
+            path.write_text(source + extra)
+            self.refresh(spring_closed_world=True)
+            self.assertEqual(self.call("run")["spring_injection"]["status"], "conditional")
+
     def test_type_qualification_and_visibility(self):
         self.write(
             UNIT + "Order.java",

@@ -338,7 +338,8 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             Map.entry("EnableConfigurationProperties", "org.springframework.boot.context.properties."),
             Map.entry("ConfigurationProperties", "org.springframework.boot.context.properties."),
             Map.entry("SpringBootApplication", "org.springframework.boot.autoconfigure."),
-            Map.entry("ConditionalOnProperty", CONDITION));
+            Map.entry("ConditionalOnBean", CONDITION), Map.entry("ConditionalOnMissingBean", CONDITION),
+            Map.entry("ConditionalOnClass", CONDITION), Map.entry("ConditionalOnProperty", CONDITION));
         private final Set<String> components = Set.of("Service", "Component", "Controller", "Repository",
                 "RestController", "Configuration", "SpringBootApplication");
         private final Map<CompilationUnitTree,Set<String>> imports = new IdentityHashMap<>();
@@ -368,7 +369,8 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         private String annotation(TreePath path, AnnotationTree annotation) {
             String name = annotation.getAnnotationType().toString();
             String simple = name.substring(name.lastIndexOf('.') + 1);
-            if (simple.startsWith("Conditional") && !simple.equals("ConditionalOnProperty")) return "Conditional";
+            if (simple.startsWith("Conditional") && !simple.equals("ConditionalOnProperty")
+                    && (!closed || !recognized.containsKey(simple))) return "Conditional";
             String pkg = recognized.get(simple);
             boolean inject = simple.equals("Inject") || simple.equals("Named");
             if (pkg == null && !inject) return "";
@@ -389,12 +391,13 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
                     if (inject && (available.contains("javax.inject.*") || available.contains("jakarta.inject.*")))
                         return simple;
                     if (!inject && available.contains(pkg + "*")) return simple;
+                    if (simple.startsWith("ConditionalOn")) return "Conditional";
                     return "";
                 }
             }
             if (inject) return name.equals("javax.inject." + simple) || name.equals("jakarta.inject." + simple)
                     ? simple : "";
-            return name.equals(pkg + simple) ? simple : "";
+            return name.equals(pkg + simple) ? simple : simple.startsWith("ConditionalOn") ? "Conditional" : "";
         }
 
         // Source-only constant lookup applies to property conditions, never to arbitrary bean names.
@@ -403,7 +406,15 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         private Object literal(AnnotationTree a, ExpressionTree item) {
             if (item instanceof LiteralTree token) return token.getValue();
             var path = propertyPaths.get(a);
-            if (path == null || !(item instanceof MemberSelectTree || item instanceof IdentifierTree)) return null;
+            if (path == null) return null;
+            if (closed && item instanceof BinaryTree sum && item.getKind() == Tree.Kind.PLUS
+                    && !(sum.getLeftOperand() instanceof BinaryTree) && !(sum.getRightOperand() instanceof BinaryTree)) {
+                var left = literal(a, sum.getLeftOperand());
+                var right = literal(a, sum.getRightOperand());
+                if (left instanceof String l && right instanceof String r) return l + r;
+                return null;
+            }
+            if (!(item instanceof MemberSelectTree || item instanceof IdentifierTree)) return null;
             var ref = TreePath.getPath(path, item);
             if (ref != null && trees.getElement(ref) instanceof VariableElement v && trees.getPath(v) != null
                     && v.getModifiers().containsAll(Set.of(Modifier.STATIC, Modifier.FINAL))) {
@@ -442,8 +453,200 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         }
 
         private enum Active { YES, NO, UNKNOWN }
+        private boolean closed;
+        private record Gate(TreePath path, boolean missing) {}
+        private final Map<AnnotationTree, Gate> gates = new IdentityHashMap<>();
+        private final Map<AnnotationTree, Active> decisions = new IdentityHashMap<>();
+        private final Set<String> requiredTypes = new HashSet<>();
+        private final Map<Element,Set<Element>> later = new HashMap<>();
+
+        private String qualified(TreePath path, Tree use) {
+            var ref = TreePath.getPath(path, use);
+            if (ref != null && trees.getElement(ref) instanceof TypeElement type
+                    && type.asType().getKind() == TypeKind.DECLARED)
+                return type.getQualifiedName().toString();
+            String name = use.toString();
+            if (name.contains(".")) return name;
+            for (var item : path.getCompilationUnit().getImports()) {
+                String target = item.getQualifiedIdentifier().toString();
+                if (!item.isStatic() && target.endsWith("." + name)) return target;
+            }
+            return "";
+        }
+
+        private boolean importedType(TreePath path, Tree use, String target) {
+            return use != null && qualified(path, use).equals(target);
+        }
+
+        // Only literal class lists and the current-context search option are modeled.
+        private List<Tree> classArgs(AnnotationTree a, boolean search) {
+            var result = new ArrayList<Tree>();
+            for (var arg : a.getArguments()) {
+                if (arg instanceof AssignmentTree pair) {
+                    if (search && pair.getVariable().toString().equals("search")
+                            && pair.getExpression().toString().equals("SearchStrategy.CURRENT")) continue;
+                    if (!pair.getVariable().toString().equals("value")) return null;
+                    arg = pair.getExpression();
+                }
+                var items = arg instanceof NewArrayTree array ? array.getInitializers() : List.of(arg);
+                if (items == null || items.isEmpty()) return null;
+                for (var item : items) {
+                    if (!(item instanceof MemberSelectTree m) || !m.getIdentifier().contentEquals("class"))
+                        return null;
+                    result.add(m.getExpression());
+                }
+            }
+            return result;
+        }
+
+        private Active classGate(TreePath path, AnnotationTree a) {
+            var args = classArgs(a, false);
+            if (args == null || args.isEmpty()) return Active.UNKNOWN;
+            for (var arg : args) {
+                var site = TreePath.getPath(path, arg);
+                if (site != null && trees.getElement(site) instanceof TypeElement t
+                        && t.asType().getKind() == TypeKind.DECLARED) continue;
+                // A direct supertype is a build requirement. Imports alone are insufficient.
+                if (!requiredTypes.contains(qualified(path,arg))) return Active.UNKNOWN;
+            }
+            return Active.YES;
+        }
+
+        private Active nestedGate(TreePath path, AnnotationTree a) {
+            var args = classArgs(a, false);
+            if (args == null || args.size() != 1) return Active.UNKNOWN;
+            var ref = TreePath.getPath(path, args.get(0));
+            if (ref == null || !(trees.getElement(ref) instanceof TypeElement type)) return Active.UNKNOWN;
+            var def = trees.getPath(type);
+            if (def == null || !(def.getLeaf() instanceof ClassTree node)
+                    || !importedType(def, node.getExtendsClause(), CONDITION + "AllNestedConditions")
+                    || !node.getModifiers().getAnnotations().isEmpty()) return Active.UNKNOWN;
+            var state = Active.YES;
+            int count = 0;
+            for (var member : node.getMembers()) {
+                if (member instanceof MethodTree ctor && ctor.getReturnType() == null && ctor.getBody() != null
+                        && ctor.getParameters().isEmpty() && ctor.getBody().getStatements().size() == 1
+                        && ctor.getBody().getStatements().get(0).toString().equals("super(ConfigurationPhase.REGISTER_BEAN);"))
+                    continue;
+                if (!(member instanceof ClassTree child) || child.getModifiers().getAnnotations().size()!=1
+                        || !child.getModifiers().getFlags().contains(Modifier.STATIC)
+                        || child.getExtendsClause()!=null || !child.getImplementsClause().isEmpty()) return Active.UNKNOWN;
+                var nested = new TreePath(def, child);
+                var rule = child.getModifiers().getAnnotations().get(0);
+                if (!annotation(nested,rule).equals("ConditionalOnProperty")) return Active.UNKNOWN;
+                propertyPaths.put(rule,new TreePath(nested,rule));
+                var result = condition(Map.of("ConditionalOnProperty",rule));
+                if (result == Active.NO) return result;
+                if (result == Active.UNKNOWN) state = result;
+                count++;
+            }
+            return count == 0 ? Active.UNKNOWN : state;
+        }
+
+        private Active beanGate(AnnotationTree a, Gate gate) {
+            var args = classArgs(a, true);
+            if (args == null || args.size()>1) return Active.UNKNOWN;
+            var path = gate.path;
+            var owner = trees.getElement(path);
+            TypeMirror wanted;
+            if (args.isEmpty()) {
+                if (!(owner instanceof ExecutableElement method)) return Active.UNKNOWN;
+                wanted = method.getReturnType();
+            } else {
+                var ref = TreePath.getPath(path, args.get(0));
+                if (ref == null) return Active.UNKNOWN;
+                wanted = trees.getTypeMirror(ref);
+            }
+            if (wanted == null || wanted.getKind()!=TypeKind.DECLARED || owner == null) return Active.UNKNOWN;
+            var config = owner instanceof TypeElement ? owner : owner.getEnclosingElement();
+            boolean uncertain = false;
+            for (var bean : beans) {
+                if (!types.isAssignable(bean.declared, wanted)) continue;
+                var provider = trees.getElement(bean.path);
+                if (provider == null || provider.equals(owner)) continue;
+                var group = provider instanceof TypeElement ? provider : provider.getEnclosingElement();
+                // A class condition runs before its own methods are registered.
+                if (group.equals(owner) || later.getOrDefault(config, Set.of()).contains(group)) continue;
+                if (bean.active == Active.YES) return gate.missing ? Active.NO : Active.YES;
+                uncertain = true;
+            }
+            return uncertain ? Active.UNKNOWN : gate.missing ? Active.YES : Active.NO;
+        }
+
+        // Evaluate a bounded fixed point over visible source definitions. Unknown
+        // candidates block absence, and circular conditions cannot prove each other.
+        void model(Iterable<? extends CompilationUnitTree> units) {
+            closed = true;
+            var classes = new LinkedHashMap<TypeElement,TreePath>();
+            for (var unit : units) new TreePathScanner<Void,Void>() {
+                public Void visitClass(ClassTree node, Void unused) {
+                    var path = getCurrentPath();
+                    if (trees.getElement(path) instanceof TypeElement t && t.getKind().isClass()
+                            && !t.getModifiers().contains(Modifier.ABSTRACT)
+                            && (t.getNestingKind()==NestingKind.TOP_LEVEL || t.getNestingKind()==NestingKind.MEMBER)) {
+                        classes.put(t,path);
+                        if (node.getExtendsClause()!=null) requiredTypes.add(qualified(path,node.getExtendsClause()));
+                        for (var item:node.getImplementsClause()) requiredTypes.add(qualified(path,item));
+                    }
+                    return super.visitClass(node,unused);
+                }
+            }.scan(unit,null);
+            requiredTypes.remove("");
+            Map<Element,List<Element>> importsByClass = new HashMap<>();
+            for (var entry:classes.entrySet()) {
+                var path = entry.getValue();
+                var node = (ClassTree)path.getLeaf();
+                for (var ann:node.getModifiers().getAnnotations()) {
+                    if (!annotation(path,ann).equals("Import")) continue;
+                    var args = classArgs(ann,false);
+                    if (args==null) continue;
+                    for (var arg:args) {
+                        var site = TreePath.getPath(path,arg);
+                        if (site!=null && trees.getElement(site) instanceof TypeElement t && classes.containsKey(t))
+                            importsByClass.computeIfAbsent(entry.getKey(),k->new ArrayList<>()).add(t);
+                    }
+                }
+            }
+            // Nested imports in an earlier branch precede later direct siblings.
+            for (var siblings:importsByClass.values()) {
+                if (siblings.size()>128) continue;
+                for (int i=0;i+1<siblings.size();i++) {
+                    var seen = new HashSet<Element>();
+                    var queue = new ArrayDeque<Element>();
+                    queue.add(siblings.get(i));
+                    while (!queue.isEmpty() && seen.size()<256) {
+                        var item = queue.remove();
+                        if (!seen.add(item)) continue;
+                        later.computeIfAbsent(item,k->new HashSet<>()).addAll(siblings.subList(i+1,siblings.size()));
+                        queue.addAll(importsByClass.getOrDefault(item,List.of()));
+                    }
+                }
+            }
+            for (int pass=0;pass<8;pass++) {
+                for (var unit:units) collectImports(new TreePath(unit),unit.getTypeDecls());
+                classes.forEach((t,path)->collect(path,(ClassTree)path.getLeaf(),t));
+                registerProperties();
+                var updates = new IdentityHashMap<AnnotationTree,Active>();
+                gates.forEach((annotation,gate)->updates.put(annotation, beanGate(annotation,gate)));
+                beans.clear(); points.clear(); enabledProperties.clear(); propertiesTypes.clear(); imported.clear();
+                if (updates.entrySet().stream().allMatch(e->decisions.getOrDefault(e.getKey(),Active.UNKNOWN)==e.getValue()))
+                    return;
+                decisions.putAll(updates);
+            }
+            gates.keySet().forEach(a->decisions.put(a,Active.UNKNOWN));
+        }
         private Active condition(Map<String,AnnotationTree> tags) {
             boolean uncertain = tags.containsKey("Conditional");
+            if (closed) {
+                for (var key : List.of("ConditionalOnBean", "ConditionalOnMissingBean",
+                                       "ConditionalOnClass", "NestedConditions")) {
+                    var annotation = tags.get(key);
+                    if (annotation == null) continue;
+                    var state = decisions.getOrDefault(annotation, Active.UNKNOWN);
+                    if (state == Active.NO) return state;
+                    if (state == Active.UNKNOWN) uncertain = true;
+                }
+            }
             if (tags.containsKey("Profile")) {
                 var options = values(tags.get("Profile"), "value");
                 if (profile.isEmpty() || options.isEmpty() || options.stream().anyMatch(s -> !s.matches("!?[\\w.-]+")))
@@ -462,7 +665,9 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
                 if (keys.isEmpty() || expected.equals(UNKNOWN) || expected.contains("${") || missing.equals(UNKNOWN))
                     return Active.UNKNOWN;
                 for (String key : keys) {
-                    if (!properties.containsKey(prefix + key)) { uncertain = true; continue; }
+                    if (key.equals(UNKNOWN) || prefix.contains(UNKNOWN) || key.contains("${") || prefix.contains("${"))
+                        return Active.UNKNOWN;
+                    if (!closed && !properties.containsKey(prefix + key)) { uncertain = true; continue; }
                     String actual = properties.get(prefix + key);
                     boolean matches = actual == null ? missing.equals("true") :
                             expected.isEmpty() ? !actual.equalsIgnoreCase("false") : actual.equalsIgnoreCase(expected);
@@ -507,6 +712,14 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             for (var a : mods.getAnnotations()) {
                 String key = annotation(path, a);
                 if (key.equals("ConditionalOnProperty")) propertyPaths.put(a, new TreePath(path, a));
+                if (closed && key.equals("ConditionalOnClass"))
+                    decisions.computeIfAbsent(a, k -> classGate(path, k));
+                if (closed && (key.equals("ConditionalOnBean") || key.equals("ConditionalOnMissingBean")))
+                    gates.put(a, new Gate(path, key.equals("ConditionalOnMissingBean")));
+                if (closed && key.equals("Conditional") && importedType(path, a.getAnnotationType(), CONTEXT + "Conditional")) {
+                    key = "NestedConditions";
+                    if (!decisions.containsKey(a)) decisions.put(a, nestedGate(path, a));
+                }
                 if (key.equals("Conditional")) {
                     var property = marker(path, a);
                     if (property != null) {
@@ -1120,10 +1333,12 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         List<Source> files = new ArrayList<>();
         Map<URI,String> names = new HashMap<>();
         String profile = "";
+        boolean closed = false;
         Map<String,String> properties = new HashMap<>();
         Map<String,Map<String,Set<String>>> factories = new HashMap<>();
         for (String row; (row = input.readLine()) != null;) {
             String[] fields = row.split("\t", -1);
+            if (fields[0].equals("!closed")) { closed = true; continue; }
             if (fields[0].equals("!profile")) { profile = decode(fields[1]); continue; }
             if (fields[0].equals("!factory")) {
                 factories.computeIfAbsent(decode(fields[1]), k -> new HashMap<>())
@@ -1197,6 +1412,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
                     });
                 }
             }
+            if (closed) scanner.spring.model(units);
             for (var unit : units) scanner.spring.collectImports(new TreePath(unit), unit.getTypeDecls());
             for (var unit : units) scanner.collectReceivers(unit);
             scanner.spring.registerProperties();

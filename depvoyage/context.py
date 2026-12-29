@@ -417,6 +417,7 @@ def references(db, node, kind="all", mode="native"):
                     "webclient_calls",
                     "feign_calls",
                     "java_calls",
+                    "cs_calls",
                     "ts_calls",
                     "go_calls",
                     "py_calls",

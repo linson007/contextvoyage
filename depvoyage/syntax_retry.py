@@ -29,10 +29,17 @@ def retry(parser, tree, language, path, source):
     """Require a clean second parse. Node.text still reads the original bytes."""
     data = bytearray(source)
     allocations = []
+    range_vars = []
     if language == "java":
         # The grammar mistakes the ellipsis after a type-use annotation
         # for part of a qualified annotation name. Keep the spread itself.
         for node in errors(tree.root_node):
+            # Java translates Unicode escapes before lexing. A generated
+            # escaped quote can spell its backslash with a Unicode escape.
+            literal = rb"'\u005c''"
+            if node.is_error and node.text.startswith(literal):
+                data[node.start_byte : node.start_byte + len(literal)] = rb"'\''" + b" " * (len(literal) - 4)
+                continue
             if not node.parent or node.parent.type != "formal_parameters" or not node.is_error:
                 continue
             match = VARARGS.search(node.text)
@@ -40,6 +47,20 @@ def retry(parser, tree, language, path, source):
                 continue
             start, end = match.span("marker")
             data[node.start_byte + start : node.start_byte + end] = b" " * (end - start)
+    elif language == "csharp":
+        # The grammar sometimes reads a query beginning with from _ in
+        # as a lambda. Require the recovered token to be a LINQ range variable.
+        for node in errors(tree.root_node):
+            start = node.start_byte
+            if (
+                node.is_error
+                and node.parent
+                and node.parent.type == "lambda_expression"
+                and start >= 5
+                and data[start - 5 : start + 5] == b"from _ in "
+            ):
+                data[start] = ord("q")
+                range_vars.append(start)
     elif language == "kotlin":
         # A parenthesized suspend function type can be parsed as nullable
         # with a missing '?'. Leave the function type and all expressions intact.
@@ -124,6 +145,10 @@ def retry(parser, tree, language, path, source):
     data[:] = source
     if candidate.root_node.has_error:
         return tree
+    for start in range_vars:
+        token = candidate.root_node.descendant_for_byte_range(start, start + 1)
+        if token.type != "identifier" or not token.parent or token.parent.type != "from_clause":
+            return tree
     for start in allocations:
         token = candidate.root_node.descendant_for_byte_range(start, start + 3)
         call = token.parent
