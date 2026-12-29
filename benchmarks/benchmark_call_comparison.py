@@ -37,7 +37,7 @@ def graphify(document, spec):
 
 def repowise(db, spec):
     if db.execute("SELECT head_commit FROM repositories").fetchall() != [(spec["revision"],)]:
-        raise ValueError("Expected a single Repowise index of the pinned NetBox revision.")
+        raise ValueError("Expected a single Repowise index of the pinned revision.")
     sites = selected_sites(spec)
     for src, dst, lines in db.execute(
         "SELECT source_node_id,target_node_id,call_lines_json FROM graph_edges WHERE edge_type='calls'"

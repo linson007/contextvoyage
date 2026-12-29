@@ -1,5 +1,6 @@
 """Run the JDK helper with base64 framed UTF-8 source records."""
 
+import hashlib
 import json
 import re
 import subprocess
@@ -123,18 +124,34 @@ def original(number, insertions):
     return number
 
 
-def spring_inputs(root, profile, properties):
+def spring_properties(root, properties):
+    """Read explicit conditions once so the inventory and compiler use the same bytes."""
+    from depvoyage.java_libraries import snapshot
+
+    if properties is None:
+        return b""
+    path = Path(properties)
+    if root in path.resolve().parents or path.parent.is_symlink():
+        raise ValueError("Keep Spring property selections outside indexed source")
+    return snapshot(path, 65536)
+
+
+def spring_inputs(root, profile, properties, factories=None):
     """Frame the selected simulation inputs separately from Java sources. Never read environment settings."""
     from depvoyage.java_libraries import snapshot
     from depvoyage.json_util import unique
 
     data = b"!profile\t" + b64encode(profile.encode()) + b"\n" if profile else b""
+    raw = spring_properties(root, properties)
+    if factories is not None:
+        path = Path(factories)
+        if root in path.resolve().parents or path.parent.is_symlink():
+            raise ValueError("Keep Spring factory selections outside indexed source")
+        inventory = json.loads(snapshot(path, 1048576), object_pairs_hook=unique)
+        data += factory_records(inventory, profile, hashlib.sha256(raw).hexdigest())
     if properties is None:
         return data
-    path = Path(properties)
-    if root in path.resolve().parents or path.parent.is_symlink():
-        raise ValueError("Keep Spring property selections outside indexed source")
-    settings = json.loads(snapshot(path, 65536), object_pairs_hook=unique)
+    settings = json.loads(raw, object_pairs_hook=unique)
     if not isinstance(settings, dict) or not 1 <= len(settings) <= 256:
         raise ValueError("Expected a JSON object with 1 to 256 Spring property selections")
     for key, value in sorted(settings.items()):
@@ -151,7 +168,63 @@ def spring_inputs(root, profile, properties):
     return data
 
 
-def spring_record(value, sources):
+def factory_records(inventory, profile, properties_hash):
+    """An inventory contains complete, nonempty method sets for individual configuration classes."""
+    if (
+        not isinstance(inventory, dict)
+        or set(inventory) != {"profile", "properties_sha256", "files"}
+        or inventory["profile"] != (profile or "")
+        or inventory["properties_sha256"] != properties_hash
+        or not isinstance(inventory["files"], dict)
+        or not 1 <= len(inventory["files"]) <= 1024
+    ):
+        raise ValueError("Check Spring factory inventory format, profile and properties digest")
+    records = []
+    for path, item in sorted(inventory["files"].items()):
+        if (
+            not path.endswith(".java")
+            or len(path) > 1024
+            or "\\" in path
+            or any(part in ("", ".", "..") for part in path.split("/"))
+            or not isinstance(item, dict)
+            or set(item) != {"sha256", "classes"}
+            or not isinstance(item["sha256"], str)
+            or not re.fullmatch("[0-9a-f]{64}", item["sha256"])
+            or not isinstance(item["classes"], dict)
+            or not 1 <= len(item["classes"]) <= 256
+        ):
+            raise ValueError("Expected a source path, SHA-256 and Spring factory classes")
+        for owner, methods in sorted(item["classes"].items()):
+            if (
+                len(owner) > 512
+                or not re.fullmatch(r"[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*", owner)
+                or not isinstance(methods, list)
+                or not 1 <= len(methods) <= 256
+                or not all(isinstance(m, str) and re.fullmatch(r"[A-Za-z_$][\w$]{0,159}", m) for m in methods)
+                or len(methods) != len(set(methods))
+            ):
+                raise ValueError("Expected Spring binary class name and unique factory method names")
+            fields = (path, item["sha256"], owner, ",".join(sorted(methods)))
+            records.append(b"!factory\t" + b"\t".join(b64encode(v.encode()) for v in fields) + b"\n")
+    return b"".join(records)
+
+
+def verify_factories(db, inputs):
+    """Reject stale, excluded or missing sources inside the same index transaction."""
+    checked = set()
+    for row in inputs.splitlines():
+        if row.startswith(b"!factory\t"):
+            _, path, digest, *_ = row.split(b"\t")
+            if path not in checked:
+                checked.add(path)
+                found = db.execute(
+                    "SELECT digest FROM files WHERE path=?", (b64decode(path).decode(),)
+                ).fetchone()
+                if not found or found[0] != b64decode(digest).decode():
+                    raise ValueError("Spring factory inventory does not match indexed Java sources")
+
+
+def spring_record(value, sources, assisted=False):
     """Keep compiler locations and selection reasons. Property values stay out of the index."""
     kind, site, line, *fields = value.split("\t")
 
@@ -162,6 +235,8 @@ def spring_record(value, sources):
         return dict(path=path, line=int(number))
 
     result = dict(kind=kind, injection=location(site, line))
+    if assisted:
+        result["factory_inventory"] = True
     if fields:
         reason, name, provider, n, origin, implementation = fields
         result.update(
@@ -181,6 +256,13 @@ def compile_files(files, *, diagnostics=None, helper=None, libraries=(), spring=
             sources[path] = data.decode().replace("\r\n", "\n").replace("\r", "\n").encode()
         except UnicodeError:
             continue
+    # Do not send registrations across compiler units or access boundaries.
+    if b"!factory\t" in spring:
+        spring = b"".join(
+            row
+            for row in spring.splitlines(keepends=True)
+            if not row.startswith(b"!factory\t") or b64decode(row.split(b"\t", 2)[1]).decode() in sources
+        )
     paths = sorted(path for path in sources if not path.endswith("/module-info.java"))
     result = defaultdict(list)
     if not paths:
@@ -266,7 +348,7 @@ def compile_files(files, *, diagnostics=None, helper=None, libraries=(), spring=
             source = str(original(int(source), (offset for offset, _, _ in positions)))
         target = b64decode(dst).decode()
         if relation.startswith(b"java_spring_"):
-            target = spring_record(target, sources)
+            target = spring_record(target, sources, b"!factory\t" in spring)
         result[path].append((source, relation.decode(), target, int(line)))
     # Storage collapses calls with identical endpoints on one line. A hint
     # for one receiver must not be applied to another such call.

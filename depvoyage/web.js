@@ -271,7 +271,7 @@ function springNote(bean) {
        ${bean.origin === "factory" ? "@Bean factory" : bean.origin === "properties" ? "@ConfigurationProperties" : "Component"} · ${citation(bean.provider)}
        ${bean.implementation === "dynamic" ? "<br>The factory determines the implementation at runtime." : ""}`
     : esc(gaps[bean.status] || "Check the application context.");
-  return `<p class="confidence-note spring-note">Spring ${esc(bean.kind)} injection · ${citation(bean.injection)}<br>${detail}</p>`;
+  return `<p class="confidence-note spring-note">Spring ${esc(bean.kind)} injection${bean.factory_inventory ? " · factory inventory" : ""} · ${citation(bean.injection)}<br>${detail}</p>`;
 }
 
 function confidenceNote(e) {

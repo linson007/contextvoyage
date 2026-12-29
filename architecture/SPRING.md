@@ -78,8 +78,8 @@ The [Java helper](../depvoyage/compiler/AnalyzeJava.java) collects declarations 
 
 1. Identify a concrete class marked `@Component`, `@Service`, `@Repository`, `@Controller`, `@RestController`, `@Configuration` or `@SpringBootApplication`. Read literal names, qualifiers and `@Primary`. Explicitly imported or fully qualified annotations work even when the Spring libraries are absent.
 2. Register `@Bean` methods on those classes by declared return type. The method name is the default bean name. Literal `name` or `value` aliases are supported. A body containing just `return new Type(...);` can supply a concrete type. A branch, proxy or delegated construction leaves the implementation open. A method with `autowireCandidate=false` is excluded.
-3. Recognize `@Autowired` or Javax/Jakarta `@Inject` fields and method parameters, a single constructor or an explicitly injected constructor, and `@Bean` parameters. A single direct assignment from a constructor or injected method parameter can establish a field. Reassignment suppresses the hint. Multiple calls to the same target from the same caller on one line cannot be separated reliably.
-4. For each eligible call through the injected variable, check compatible declared types. A literal `@Qualifier` or `@Named` narrows candidates by qualifier or, in its absence, bean name or alias. A unique primary can break a remaining tie. The analyzer excludes the [consumer itself](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html) from ordinary candidates, including a primary decorator. It leaves fallback self-injection unresolved. Unknown conditions on a possible match prevent a choice.
+3. Recognize `@Autowired` or Javax/Jakarta `@Inject` fields and method parameters, a single constructor or an explicitly injected constructor, and `@Bean` parameters. A single direct assignment from a constructor or injected method parameter can establish a field. Reassignment suppresses the hint. For a plain object returned directly by a factory, DepVoyage can follow an unchanged parameter through the constructor selected by javac to a field of the same type. It requires a single allocation, an unambiguous registration and a straight-line assignment. The factory parameter supplies the qualifier and the citation. Multiple calls to the same target from the same caller on one line cannot be separated reliably.
+4. For each eligible call through the injected variable, check compatible declared types. A literal `@Qualifier` or `@Named` narrows candidates by qualifier or, in its absence, bean name or alias. A unique primary can break a remaining tie. The analyzer excludes the [consumer itself](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html) from ordinary candidates, including a primary decorator. It leaves fallback self-injection unresolved. A known unique primary can win over a conditional non-primary. A competing conditional primary keeps the decision open.
 5. Store the decision as evidence on the existing `java_calls` site. Suggest an implementation only when javac also finds it in the visible hierarchy. The static edge, shortest paths, impact propagation and [confidence scores](CONTEXT.md#relationship-confidence) stay unchanged.
 
 Spring’s references explain [autowiring](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html), [qualifier narrowing](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html), [primary beans](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-primary.html) and [factory methods](https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html). DepVoyage implements the source patterns described above.
@@ -92,7 +92,7 @@ A properties declaration alone does not establish registration. Automatic proper
 
 ## Select runtime conditions
 
-Use the same options on each standalone `index` or `depvoyage-sync` run. Keep separate indexes for different deployments. Both options apply to the whole index. The indexer never starts a Spring container, executes factory methods or reads process environment variables to decide a bean.
+Use the same options on each standalone `index` or `depvoyage-sync` run. Keep separate indexes for different deployments. Profile and property inputs apply to the whole index. The indexer never starts a Spring container, executes factory methods or reads process environment variables to decide a bean.
 
 | Input | What DepVoyage uses |
 | --- | --- |
@@ -106,9 +106,49 @@ Keep the JSON file outside indexed source. Use only nonsecret switches. The file
 
 The planner does not derive effective property values from YAML, properties files, environment overrides, remote configuration or a running container. The other [Spring configuration extractors](../GUIDE.md#choose-what-to-index) retain their existing behavior.
 
+## Spring factory inventory
+
+When a profile and switches leave a call conditional, a trusted operator can supply the factory methods registered in that application context. Use `--spring-factories FILE` on a standalone Java `index` or `depvoyage-sync`. This is optional. An ordinary index never contacts the application.
+
+The [Spring probe](../benchmarks/containers/ServerProbe.java) reads `AnnotatedBeanDefinition.getFactoryMethodMetadata()` for every registered factory. Export the declaring class and method name before inspecting consumers. For each included class, supply the complete set of active factory methods for that deployment. A partial list can hide a conditional sibling. Omit a class if you cannot establish the full list. Never include customer data, bean instances, environment dumps or consumer-to-provider links.
+
+To try the format on the [payment example](#try-a-payment-service), assume the QA registry lists `Payments.card`. Use the same shell session. This example simulates a registry export.
+
+```sh
+printf '%s\n' '{"checkout.cards":true}' > "$trial/switches.json"
+python3 - "$trial" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+trial = Path(sys.argv[1])
+path = "src/main/java/Checkout.java"
+def digest(file):
+    return hashlib.sha256(file.read_bytes()).hexdigest()
+inventory = {
+    "profile": "qa",
+    "properties_sha256": digest(trial / "switches.json"),
+    "files": {path: {
+        "sha256": digest(trial / "shop" / path),
+        "classes": {"Payments": ["card"]}
+    }}
+}
+(trial / "factories.json").write_text(json.dumps(inventory))
+PY
+depvoyage --db "$trial/qa.sqlite" index "$trial/shop" --java-modules \
+  --spring-profile qa --spring-properties "$trial/switches.json" \
+  --spring-factories "$trial/factories.json"
+depvoyage --db "$trial/qa.sqlite" expand_node \
+  'java:src/main/java/Checkout.java.Checkout.submit' --direction forward
+```
+
+Keep this private JSON file outside the indexed workspace. Use workspace-relative Java paths and binary class names such as `demo.Setup$Payments`. Supply `""` for an unspecified profile and the SHA-256 of empty bytes when omitting the properties file. Digests cover exact bytes, including trailing newlines. The file limit is 1 MiB, with up to 1,024 paths, 256 classes per path and 256 distinct method names per class. Changed or missing indexed files, a profile mismatch or a changed properties file invalidate the refresh. The digests check consistency. They cannot authenticate an export or detect unrelated changes in a deployed context.
+
+Only conditional `@Bean` methods on a listed configuration class can be enabled or excluded by the list. An explicit negative profile or property condition still wins. An unknown or overloaded entry leaves that class to source analysis. Omitted classes retain source behavior. An inventory cannot create a source declaration or resolve a dynamic method body.
+
+Look for `factory_inventory: true` on Spring evidence in the assisted compiler unit and **factory inventory** beside the injection in the dashboard. The label applies even when source evidence alone would have made the same choice. Reindex without the file to remove the assistance. Refresh the export when the deployment changes. Compare the [paired container results](ACCURACY.md#spring-factory-inventory-replay).
+
 ## Read the evidence
 
-On a managed workspace, enable `depvoyage refresh --java-modules`. **Overview** shows the count of call sites with a matched bean when injection evidence is available. Under **Dependency graph**, inspect a Java node or trace a path and open the call details. Follow the injection and provider links to check the cited declarations. Managed refreshes use source evidence alone. Use the standalone commands above for profile or property simulations.
+On a managed workspace, enable `depvoyage refresh --java-modules`. **Overview** shows the count of call sites with a matched bean when injection evidence is available. Under **Dependency graph**, inspect a Java node or trace a path and open the call details. Follow the injection and provider links to check the cited declarations. Managed refreshes use source evidence alone. Use the standalone commands above for profiles, property switches or a factory inventory.
 
 CLI and MCP clients can use `index_status.spring_injections` for visible site counts and `expand_node` or `find_path` for `evidence[].spring_injection`. Counts refer to annotated call sites with a local compiler target. A bean referenced at five different sites can contribute five matches. A missing summary means no such evidence was returned.
 

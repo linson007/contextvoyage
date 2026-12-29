@@ -612,5 +612,7 @@ def resolve_topics(db):
         "SELECT path,src,rel,dst,line FROM edges WHERE dst GLOB 'topic:*' "
         "AND rel IN ('publishes','consumes','resolves_to')"
     ).fetchall():
+        if path.endswith(".cs") and dst.startswith("topic:dotnet:"):
+            continue
         raw = dst.removeprefix("topic:").rpartition("/")[2]
         replace_target(db, path, src, rel, line, dst, qualify(path, raw))

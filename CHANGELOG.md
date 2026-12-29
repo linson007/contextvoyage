@@ -1,5 +1,13 @@
 # Project updates
 
+## v1.1.48 · Check Spring factory registrations and trace typed .NET events · 29 December 2026
+
+- Follow a straight constructor assignment through a direct Spring factory. Optionally supply a [source-pinned factory inventory](architecture/SPRING.md#spring-factory-inventory) to standalone index or sync. CLI, MCP evidence and the private dashboard identify assisted selections.
+- Compare [the same eight Spring configurations](architecture/ACCURACY.md#spring-factory-inventory-replay) with and without registration metadata. Source and switches matched 10/15 active observations. Registration assistance matched 15/15. Both left all 13 inactive controls unselected.
+- Find [C# typed event contracts and EF Core mappings](architecture/INJECTION.md#typed-events-and-table-mappings). Check the [eShop replay](architecture/ACCURACY.md#eshop-event-and-table-checks) and the [FastAPI comparison with Repowise](architecture/ACCURACY.md#fastapi-call-comparison).
+- Allow both CI platforms 20 minutes for the test suites and release benchmarks. All existing checks still apply.
+- Run a full refresh with the language extra, rebuild comparison indexes under the same settings, republish private replicas and restart readers. The saved index format, gateway grants and MCP input schema are unchanged.
+
 ## v1.1.47 · Trace ASP.NET Core routes across services · 29 December 2026
 
 - Follow [controller and Minimal API routes](architecture/INJECTION.md#aspnet-core-routes) to their callers. Inspect both source locations when a naming convention transforms route tokens.

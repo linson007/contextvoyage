@@ -66,6 +66,7 @@ Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this
 - [Team workflows](architecture/SMALL_TEAM.md) · [Enterprise deployments](architecture/ENTERPRISE.md) · [Shared gateway](GATEWAY.md)
 - [FastAPI, NestJS and .NET dependency injection](architecture/INJECTION.md) · [Five applications checked in containers](architecture/ACCURACY.md#application-container-validation) · [Spring runtime checks](architecture/ACCURACY.md#spring-runtime-validation)
 - [ASP.NET Core routes and callers](architecture/INJECTION.md#aspnet-core-routes) · [Route validation in two running apps](architecture/ACCURACY.md#aspnet-route-validation)
+- [Spring factory inventories](architecture/SPRING.md#spring-factory-inventory) · [Typed .NET events and EF Core mappings](architecture/INJECTION.md#typed-events-and-table-mappings) · [FastAPI call comparison with Repowise](architecture/ACCURACY.md#fastapi-call-comparison)
 - [Spring dependency injection](architecture/SPRING.md) · [Java compiler analysis](architecture/COMPILER.md#java-method-resolution)
 - [How DepVoyage works](architecture/README.md) · [Accuracy and limits](architecture/ACCURACY.md) · [Project updates](CHANGELOG.md)
 

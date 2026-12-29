@@ -117,7 +117,7 @@ export function home({ esc }, latest) {
       ["Compare tools", "Explore what DepVoyage, Graphify and Repowise found in the same sample.", "compare.html#demo"],
       ["MCP tool reference", "Start with the focused review profile or browse the full registry.", "tools.html"],
       ["Framework dependency resolution", "Trace FastAPI, NestJS and .NET providers and ASP.NET Core routes.", "injection.html"],
-      ["Runtime validation", "Compare inferred links with five running applications and see which cases remain open.", "accuracy.html#application-container-validation"],
+      ["Runtime validation", "Check five applications and compare Spring results with and without registered factories.", "accuracy.html#application-container-validation"],
       ["Spring dependency injection", "Trace a Java call to its bean and compare deployment settings.", "spring.html"],
       ["System architecture", "Follow source through indexing, storage and graph traversal.", "system.html"],
       ["Agent evaluation", "Review the Spring PetClinic results and their limits.", "shadow.html"],

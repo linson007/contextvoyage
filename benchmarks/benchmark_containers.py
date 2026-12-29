@@ -131,7 +131,59 @@ def call(db, path, line, method):
     return facts[0] if len(facts) == 1 else {}
 
 
-def spring(name, spec, work, runs, dashboard):
+def factory_inventory(root, groups, registrations, profile, flags):
+    """Attach only the registry's class and method names to unambiguous local source files."""
+    from collections import defaultdict
+    from depvoyage.languages import field, parser, text
+
+    owners = defaultdict(set)
+    for row in registrations:
+        if len(row) != 3 or row[0] != "FACTORY" or not all(row[1:]):
+            raise ValueError("Expected a factory registration")
+        owners[row[1]].add(row[2])
+    packages = {owner.rpartition(".")[0] for owner in owners}
+    paths = defaultdict(list)
+
+    def collect(scope, prefix, path):
+        for item in scope.named_children:
+            if item.type == "class_declaration":
+                owner = prefix + text(field(item, "name"))
+                if owner in owners:
+                    paths[owner].append(path)
+                collect(field(item, "body"), owner + "$", path)
+
+    grammar = parser("java")
+    for group in groups:
+        for path in sorted((root / group).rglob("*.java")):
+            package = ".".join(path.relative_to(root / group).parent.parts)
+            if package not in packages:
+                continue
+            tree = grammar.parse(path.read_bytes())
+            declared = [
+                text(t.named_children[-1])
+                for t in tree.root_node.named_children
+                if t.type == "package_declaration"
+            ]
+            if not tree.root_node.has_error and declared == ([package] if package else []):
+                collect(tree.root_node, package + "." if package else "", path)
+    files = {}
+    for owner, choices in sorted(paths.items()):
+        if len(choices) != 1:
+            continue
+        path = choices[0]
+        record = files.setdefault(
+            path.relative_to(root).as_posix(),
+            dict(sha256=hashlib.sha256(path.read_bytes()).hexdigest(), classes={}),
+        )
+        record["classes"][owner] = sorted(owners[owner])
+    if not files:
+        raise ValueError("No matching source registrations")
+    return dict(
+        profile=profile, properties_sha256=hashlib.sha256(flags.read_bytes()).hexdigest(), files=files
+    )
+
+
+def spring(name, spec, work, runs, dashboard, assisted=False):
     if len(runs) != len(spec["runs"]):
         raise ValueError("Missing Spring configurations")
     root = work / "source"
@@ -143,10 +195,24 @@ def spring(name, spec, work, runs, dashboard):
     report = dict(revision=spec["revision"], boot=spec["boot"], runs=[])
     with closing(sqlite3.connect(home / (key + ".sqlite"))) as db:
         for case, observations in zip(spec["runs"], runs):
-            actual = bindings(spec, case, observations)
+            actual = bindings(spec, case, [row for row in observations if row[0] != "FACTORY"])
             flags = work / "flags.json"
             flags.write_text(json.dumps(case["properties"]))
-            engine.index(db, root, profile=case["profile"], spring_properties=flags, code=True, **options)
+            inventory = None
+            if assisted:
+                rows = [row for row in observations if row[0] == "FACTORY"]
+                data = factory_inventory(root, groups, rows, case["profile"], flags)
+                inventory = work / "registrations.json"
+                inventory.write_text(json.dumps(data, sort_keys=True))
+            engine.index(
+                db,
+                root,
+                profile=case["profile"],
+                spring_properties=flags,
+                spring_factories=inventory,
+                code=True,
+                **options,
+            )
             status = graph.index_status(db)
             if status["parse_errors"]:
                 raise ValueError("Source errors")
@@ -171,6 +237,7 @@ def spring(name, spec, work, runs, dashboard):
                         if citation
                         else None,
                         predicted=info.get("bean"),
+                        factory_inventory=info.get("factory_inventory", False),
                         status=info.get("status", "no_injection" if fact else "no_call"),
                         outcome=result,
                     )
@@ -197,6 +264,7 @@ def spring(name, spec, work, runs, dashboard):
                                 start=fact["source"],
                                 end=fact["target"],
                                 bean=info["bean"],
+                                inventory=assisted,
                                 dynamic=info["implementation"] == "dynamic",
                                 **citation,
                             )
@@ -212,6 +280,9 @@ def spring(name, spec, work, runs, dashboard):
                     profile=case["profile"],
                     properties=case["properties"],
                     files=status["files"],
+                    inventory_sha256=hashlib.sha256(inventory.read_bytes()).hexdigest()
+                    if inventory
+                    else None,
                     unresolved_calls=status["java_unresolved_calls"]["count"],
                     results=results,
                     controls={s: actual[s] for s in spec.get("controls", [])},
@@ -231,6 +302,11 @@ def main():
         "--run", action="store_true", required=True, help="Build and run third-party applications with Docker"
     )
     parser.add_argument("--dashboard", action="store_true")
+    parser.add_argument(
+        "--with-factories",
+        action="store_true",
+        help="Assist Spring inference with the context's factory registrations",
+    )
     parser.add_argument("--strict", action="store_true", help="Fail for unresolved or incorrect selections")
     args = parser.parse_args()
     cache = args.root.resolve()
@@ -246,7 +322,7 @@ def main():
             repo, image = runtime.prepare(cache, name, spec, work, args.fetch)
             if "modules" in spec:
                 runs = [runtime.observe(image, runtime.arguments(spec, case)) for case in spec["runs"]]
-                project = spring(name, spec, work, runs, args.dashboard)
+                project = spring(name, spec, work, runs, args.dashboard, args.with_factories)
                 gaps |= any(
                     r["outcome"] not in ("matched", "inactive_unselected")
                     for run in project["runs"]
@@ -265,7 +341,11 @@ def main():
     print(
         json.dumps(
             dict(
-                version=__version__, analyzer_sha256=before, inputs_sha256=runtime.INPUTS, projects=projects
+                version=__version__,
+                analyzer_sha256=before,
+                inputs_sha256=runtime.INPUTS,
+                with_factories=args.with_factories,
+                projects=projects,
             ),
             indent=2,
         )

@@ -1,5 +1,6 @@
 """Spring injection evidence stays separate from javac declarations and impact edges."""
 
+import hashlib
 import json
 import sqlite3
 import subprocess
@@ -43,6 +44,34 @@ class Simulation(Workspace):
                     self.assertTrue(result["spring_citation"])
                     self.assertEqual(result["dashboard_widths"], [1350, 390])
 
+    def test_private_inventory_validation(self):
+        filename = self.home / "inventory.json"
+        digest = hashlib.sha256(b"").hexdigest()
+        for path, owner, methods in [
+            ("../Foo.java", "demo.Foo", ["ok"]),
+            ("/tmp/Foo.java", "demo.Foo", ["ok"]),
+            ("app/Foo.java", "demo/Foo", ["ok"]),
+            ("app/Foo.java", "demo.Foo", []),
+            ("app/Foo.java", "demo.Foo", ["ok", "ok"]),
+            ("app/Foo.java", "demo.Foo", ["property=value"]),
+            ("app/Foo.java", "demo.Foo", [None]),
+        ]:
+            filename.write_text(
+                json.dumps(
+                    dict(
+                        profile="",
+                        properties_sha256=digest,
+                        files={path: dict(sha256=digest, classes={owner: methods})},
+                    )
+                )
+            )
+            with self.assertRaises(ValueError):
+                java_analysis.spring_inputs(self.root, None, None, filename)
+        with self.assertRaisesRegex(ValueError, "outside"):
+            java_analysis.spring_inputs(self.root, None, None, self.write("local.json", "{}"))
+        with self.assertRaisesRegex(ValueError, "requires Java"):
+            engine.index(self.index(), self.root, spring_factories=filename)
+
     def test_explicit_inputs_only(self):
         path = self.home / "inputs.json"
         for example in (
@@ -80,6 +109,100 @@ class SpringBeans(Workspace):
         rows = graph.run(self.db, "expand_node", node=site, direction="forward")["evidence"]
         (item,) = (e for e in rows if e["target"].endswith("Payment.pay"))
         return item
+
+    def test_factory_forwarding_follows_the_selected_constructor_only(self):
+        source = (
+            IMPORTS
+            + """
+class Order {
+    Payment selected;
+    Order(Payment value) { this.selected = value; }
+    Order(String s, Payment value) { this.selected = value; }
+    void run() { selected.pay(); }
+}
+@Configuration class Setup {
+    @Bean Order order(@Qualifier("wire") Payment in) { return new Order("a", in); }
+}
+"""
+        )
+        self.write(UNIT + "Order.java", source)
+        self.refresh()
+        row = self.call("run")["spring_injection"]
+        self.assertEqual((row["kind"], row["bean"], row["reason"]), ("factory", "transfer", "qualifier"))
+        for changed in [
+            source.replace("void run()", "void reset(Payment other){selected=other;} void run()"),
+            source.replace("void run()", "Order duplicate(){return new Order(selected);} void run()"),
+            source.replace('new Order("a", in)', 'new Order("a", new Card())'),
+            source.replace("this.selected = value;", "if (value != null) this.selected = value;"),
+        ]:
+            self.write(UNIT + "Order.java", changed)
+            self.refresh()
+            self.assertNotIn("spring_injection", self.call("run"))
+
+    def test_inventory_scopes_ambiguity_and_refresh(self):
+        source = self.write(
+            UNIT + "Order.java",
+            IMPORTS
+            + """
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+@Configuration class Setup {
+    @Bean @ConditionalOnMissingBean @Primary Payment live() { return new Other(); }
+    @Bean @ConditionalOnMissingBean @Primary Payment standby() { return new Other(); }
+}
+@Service class Order {
+    @Autowired Payment p;
+    void run() { p.pay(); }
+}
+""",
+        )
+        self.provider.write_text(IMPORTS + BEANS.replace("@Primary", ""))
+        flags = self.home / "switches.json"
+        flags.write_text('{"secret_switch":true}')
+        inventory = self.home / "factories.json"
+        options = dict(profile="qa", spring_properties=flags, spring_factories=inventory)
+
+        def select(methods):
+            inventory.write_text(
+                json.dumps(
+                    dict(
+                        profile="qa",
+                        properties_sha256=hashlib.sha256(flags.read_bytes()).hexdigest(),
+                        files={
+                            UNIT + "Order.java": dict(
+                                sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                                classes={"demo.Setup": methods},
+                            )
+                        },
+                    )
+                )
+            )
+
+        self.refresh()
+        self.assertEqual(self.call("run")["spring_injection"]["status"], "conditional")
+        for methods, expected in [
+            (["live"], "live"),
+            (["standby"], "standby"),
+            (["live", "standby"], "ambiguous"),
+            (["unknown"], "conditional"),
+        ]:
+            select(methods)
+            self.refresh(**options)
+            result = self.call("run")["spring_injection"]
+            self.assertEqual(result.get("bean", result["status"]), expected)
+            self.assertTrue(result["factory_inventory"])
+            self.assertNotIn("secret_switch", str(result))
+        select(["live"])
+        self.refresh(**options)
+        self.assertEqual(self.refresh(**options)["reindexed"], 0)
+        for key, value in [("profile", "prod"), ("spring_properties", None)]:
+            with self.assertRaisesRegex(ValueError, "digest"):
+                self.refresh(**{**options, key: value})
+        source.write_text(source.read_text() + "\n")
+        with self.assertRaisesRegex(ValueError, "indexed Java"):
+            self.refresh(**options)
+        self.assertEqual(self.call("run")["spring_injection"]["bean"], "live")
+        self.refresh()
+        self.assertNotIn("factory_inventory", self.call("run")["spring_injection"])
 
     def test_type_qualification_and_visibility(self):
         self.write(

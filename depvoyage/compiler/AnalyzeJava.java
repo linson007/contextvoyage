@@ -344,6 +344,26 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         private final Map<CompilationUnitTree,Set<String>> imports = new IdentityHashMap<>();
         private final Map<String,String> properties = new HashMap<>();
         private String profile = "";
+        private final Map<String,Map<String,Set<String>>> factories = new HashMap<>();
+
+        // A complete list for one class can settle conditional siblings. Ignore
+        // unknown or overloaded entries rather than guessing an overload.
+        private Set<String> inventory(TreePath path, ClassTree node, TypeElement type) {
+            if (factories.isEmpty()) return null;
+            var file = names.get(path.getCompilationUnit().getSourceFile().toUri());
+            var observed = factories.getOrDefault(file, Map.of()).get(elements.getBinaryName(type).toString());
+            if (observed == null) return null;
+            var remaining = new HashSet<>(observed);
+            for (var member : node.getMembers()) {
+                if (!(member instanceof MethodTree method)) continue;
+                String name = method.getName().toString();
+                if (!observed.contains(name)) continue;
+                var attrs = tags(new TreePath(path, method), method.getModifiers());
+                if (!remaining.remove(name) || !attrs.containsKey("Bean") || condition(attrs) == Active.NO)
+                    return null;
+            }
+            return remaining.isEmpty() ? observed : null;
+        }
 
         private String annotation(TreePath path, AnnotationTree annotation) {
             String name = annotation.getAnnotationType().toString();
@@ -506,6 +526,68 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         private final Map<Element,Point> points = new HashMap<>();
         private final Map<Element,Element> assigned = new HashMap<>();
         private final Set<Element> rewritten = new HashSet<>();
+        private final Map<TypeElement,Integer> allocations = new HashMap<>();
+        private final Map<ExecutableElement,Map<Element,Element>> constructorWrites = new HashMap<>();
+        private final Set<Element> unsafeWrites = new HashSet<>();
+
+        // Track straight-line constructor assignments independently for each overload.
+        // Only the constructor selected by javac for the single allocation can supply a field.
+        private void rememberWrite(VariableElement field, TreePath path) {
+            if (field.getModifiers().contains(Modifier.STATIC)) return;
+            var statement = path.getParentPath();
+            var block = statement.getParentPath();
+            if (path.getLeaf() instanceof AssignmentTree set && set.getExpression() instanceof IdentifierTree
+                    && (set.getVariable() instanceof IdentifierTree
+                        || set.getVariable() instanceof MemberSelectTree member && member.getExpression().toString().equals("this"))
+                    && statement.getLeaf() instanceof ExpressionStatementTree
+                    && block != null && block.getLeaf() instanceof BlockTree
+                    && block.getParentPath() != null && block.getParentPath().getLeaf() instanceof MethodTree
+                    && trees.getElement(block.getParentPath()) instanceof ExecutableElement ctor
+                    && ctor.getKind() == ElementKind.CONSTRUCTOR
+                    && ctor.getEnclosingElement().equals(field.getEnclosingElement())) {
+                var param = trees.getElement(new TreePath(path, set.getExpression()));
+                if (ctor.getParameters().contains(param)
+                        && constructorWrites.computeIfAbsent(ctor, k -> new HashMap<>()).put(field, param) == null)
+                    return;
+            }
+            unsafeWrites.add(field);
+        }
+
+        // A non-component built by a direct @Bean return can receive the factory
+        // parameter through its constructor. The factory remains the injection site.
+        void forwardFactories() {
+            Map<Element,Integer> counts = new HashMap<>();
+            for (var bean : beans) {
+                var declared = types.asElement(bean.declared);
+                counts.merge(declared, 1, Integer::sum);
+                if (bean.concrete != null && !bean.concrete.equals(declared))
+                    counts.merge(bean.concrete, 1, Integer::sum);
+            }
+            for (var bean : beans) {
+                if (bean.concrete == null || !(bean.path.getLeaf() instanceof MethodTree factory)
+                        || allocations.getOrDefault(bean.concrete, 0) != 1
+                        || counts.getOrDefault(bean.concrete, 0) != 1) continue;
+                var ret = (ReturnTree)factory.getBody().getStatements().get(0);
+                if (!(ret.getExpression() instanceof NewClassTree call)) continue;
+                var creation = TreePath.getPath(bean.path, call);
+                if (!(trees.getElement(creation) instanceof ExecutableElement ctor)
+                        || ctor.isVarArgs() || !ctor.getEnclosingElement().equals(bean.concrete)
+                        || call.getArguments().size() != ctor.getParameters().size()) continue;
+                for (var write : constructorWrites.getOrDefault(ctor, Map.of()).entrySet()) {
+                    var field = write.getKey();
+                    var param = write.getValue();
+                    if (unsafeWrites.contains(field) || points.containsKey(field) || assigned.containsKey(field)
+                            || unstable.contains(param)) continue;
+                    var argument = call.getArguments().get(ctor.getParameters().indexOf(param));
+                    if (!(argument instanceof IdentifierTree)) continue;
+                    var input = trees.getElement(new TreePath(creation, argument));
+                    var point = points.get(input);
+                    if (point != null && point.kind.equals("factory") && point.path.getParentPath().getLeaf() == factory
+                            && types.isSameType(point.type, param.asType()) && types.isSameType(point.type, field.asType()))
+                        assigned.put(field, input);
+                }
+            }
+        }
 
         private String qualifier(Map<String,AnnotationTree> tags) {
             var tag = tags.getOrDefault("Qualifier", tags.get("Named"));
@@ -603,6 +685,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             if (name.length() < 2 || !Character.isUpperCase(name.charAt(1)))
                 name = Character.toLowerCase(name.charAt(0)) + name.substring(1);
             register(path, type.asType(), type, name, labels.get(component.get()), labels, active);
+            var observed = inventory(path, node, type);
             long constructors = node.getMembers().stream()
                 .filter(t -> t instanceof MethodTree m && m.getReturnType() == null).count();
             long annotated = constructors > 1 ? node.getMembers().stream()
@@ -626,11 +709,15 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
                         var tag = attrs.get("Bean");
                         String eligible = scalar(tag, "autowireCandidate", "true");
                         if (eligible.equals("false")) continue;
-                        if (!eligible.equals("true") || !scalar(tag, "defaultCandidate", "true").equals("true"))
-                            enabled = Active.UNKNOWN;
                         Active own = condition(attrs);
                         if (own == Active.NO) continue;
                         if (own == Active.UNKNOWN) enabled = own;
+                        if (observed != null && enabled == Active.UNKNOWN) {
+                            if (!observed.contains(method.getName().toString())) continue;
+                            enabled = Active.YES;
+                        }
+                        if (!eligible.equals("true") || !scalar(tag, "defaultCandidate", "true").equals("true"))
+                            enabled = Active.UNKNOWN;
                         TypeElement concrete = null;
                         var block = method.getBody();
                         if (block != null && block.getStatements().size() == 1
@@ -652,6 +739,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         // a field. Any second write (including one from another method) invalidates it.
         void write(Element field, TreePath path) {
             if (!(field instanceof VariableElement f) || f.getKind() != ElementKind.FIELD) return;
+            rememberWrite(f, path);
             if (!rewritten.add(field)) { assigned.remove(field); return; }
             if (!(path.getLeaf() instanceof AssignmentTree set) || !(set.getExpression() instanceof IdentifierTree)
                     || !(path.getParentPath().getLeaf() instanceof ExpressionStatementTree)) return;
@@ -691,17 +779,23 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             if (point.active == Active.UNKNOWN || point.qualifier.equals(UNKNOWN))
                 return new Match("conditional", "", null);
             var matches = new ArrayList<Bean>();
+            boolean uncertain = false;
             for (var bean : beans) {
                 if (!types.isAssignable(bean.declared, point.type) || selfReference(point, bean)) continue;
                 if (!point.qualifier.isEmpty() && !bean.qualifier.equals(UNKNOWN) && !bean.names.contains(UNKNOWN)
                         && !(bean.qualifier.isEmpty() ? bean.names.contains(point.qualifier)
                                 : bean.qualifier.equals(point.qualifier))) continue;
-                if (bean.active == Active.UNKNOWN) return new Match("conditional", "", null);
-                matches.add(bean);
+                if (bean.active == Active.UNKNOWN) {
+                    if (bean.primary) return new Match("conditional", "", null);
+                    uncertain = true;
+                } else matches.add(bean);
             }
+            // A known @Primary wins even if a non-primary candidate also starts.
+            if (uncertain && matches.stream().noneMatch(b -> b.primary))
+                return new Match("conditional", "", null);
             if (matches.isEmpty()) return new Match("missing", "", null);
             String reason = point.qualifier.isEmpty() ? "single" : "qualifier";
-            if (matches.size() > 1) {
+            if (matches.size() > 1 || uncertain) {
                 matches.removeIf(b -> !b.primary);
                 if (matches.size() != 1) return new Match("ambiguous", "", null);
                 reason = point.qualifier.isEmpty() ? "primary" : "qualifier_primary";
@@ -838,6 +932,12 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
                     }
                 }
                 return super.visitMethodInvocation(node, unused);
+            }
+            public Void visitNewClass(NewClassTree node, Void unused) {
+                if (trees.getElement(getCurrentPath()) instanceof ExecutableElement ctor
+                        && ctor.getEnclosingElement() instanceof TypeElement owner)
+                    spring.allocations.merge(owner, 1, Integer::sum);
+                return super.visitNewClass(node, unused);
             }
             public Void visitClass(ClassTree node, Void unused) {
                 if (trees.getElement(getCurrentPath()) instanceof TypeElement type
@@ -1021,9 +1121,15 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         Map<URI,String> names = new HashMap<>();
         String profile = "";
         Map<String,String> properties = new HashMap<>();
+        Map<String,Map<String,Set<String>>> factories = new HashMap<>();
         for (String row; (row = input.readLine()) != null;) {
             String[] fields = row.split("\t", -1);
             if (fields[0].equals("!profile")) { profile = decode(fields[1]); continue; }
+            if (fields[0].equals("!factory")) {
+                factories.computeIfAbsent(decode(fields[1]), k -> new HashMap<>())
+                        .put(decode(fields[3]), Set.of(decode(fields[4]).split(",")));
+                continue;
+            }
             if (fields[0].equals("!property")) {
                 properties.put(decode(fields[1]), fields.length == 2 ? null : decode(fields[2]));
                 continue;
@@ -1081,6 +1187,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             scanner.errors.putAll(errors);
             scanner.spring.profile = profile;
             scanner.spring.properties.putAll(properties);
+            scanner.spring.factories.putAll(factories);
             for (File file : classpath) {
                 String digest = file.getName().substring(0, 64);
                 try (var jar = new java.util.zip.ZipFile(file)) {
@@ -1093,6 +1200,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             for (var unit : units) scanner.spring.collectImports(new TreePath(unit), unit.getTypeDecls());
             for (var unit : units) scanner.collectReceivers(unit);
             scanner.spring.registerProperties();
+            scanner.spring.forwardFactories();
             for (var unit : units) {
                 scanner.gaps = 0;
                 scanner.scan(unit, null);

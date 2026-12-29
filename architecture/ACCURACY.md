@@ -7,6 +7,9 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Public HTTP study](EVALUATION.md) | 31 expected method pairs and a historical field change | Development regression on one application |
 | [Language checks](PUBLIC_BENCHMARK.md) | Direct calls in seven public projects | Compiler and syntax coverage vary |
 | [Additional Python sites](../benchmarks/fresh_sites.json) | 9 of 10 labeled calls found and 0 of 10 named distractors linked | Selected sites in h11 and packaging. A constructor was missed |
+| [eShop event and table checks](#eshop-event-and-table-checks) | 26 static sites and three dynamic sends | C# source regression cases |
+| [Spring factory inventory replay](#spring-factory-inventory-replay) | Same 15 active and 13 inactive observations in two modes | Source evidence compared with registration assistance |
+| [FastAPI call comparison](#fastapi-call-comparison) | 23 Python calls and six controls | Side-by-side with Repowise on two route files |
 | [Typed HTTP client checks](#typed-http-client-checks) | Four eShop HTTP calls across two services | Source labels with configuration citations, independent of the route container study |
 | [ASP.NET route validation](#aspnet-route-validation) | 35 method and path pairs from two eShopOnWeb apps, including two file fallbacks | Development replay against endpoint registrations, without request traffic |
 | [Application container validation](#application-container-validation) | Five framework bindings plus 15 active and 13 inactive Spring observations | Selected sites repeated under different settings. The replay follows two resolver fixes |
@@ -56,6 +59,14 @@ The [newer eShop repository](https://github.com/dotnet/eShop/tree/f75cb1d7f56b6a
 | [OrderingService](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/WebApp/Services/OrderingService.cs) | GET and POST on `/api/Orders/` | [Ordering.API](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/Ordering.API/Apis/OrdersApi.cs) | 0/2 → 2/2 |
 
 The [first run](../benchmarks/aspire_first.json) preceded typed client and versioned group support. The [replay](../benchmarks/aspire_results.json) requires a single pair for each labeled call, the expected destination and handler line, and citations for the namespace import, registration and [Aspire project](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/eShop.AppHost/AppHost.cs). No additional pairs appeared in the selected files. The private dashboard opened ten handler and four outbound citations at 1350 and 390 pixels. These development checks do not measure application-wide accuracy or runtime behavior. Read the [limits](INJECTION.md#typed-httpclient-and-aspire) and [replay instructions](../CONTRIBUTING.md#replay-typed-http-clients).
+
+## eShop event and table checks
+
+The [source replay](../benchmarks/benchmark_dotnet_contracts.py) covers 17 files from the same [pinned eShop revision](https://github.com/dotnet/eShop/tree/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src). The [recorded run](../benchmarks/dotnet_contracts.json) found 17 typed event subscriptions, one statically identifiable publication and eight explicit EF Core table mappings. We verified all 29 source citations and the private dashboard at 1350 and 390 pixels.
+
+The [grace period publisher](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/OrderProcessor/Services/GracePeriodManagerService.cs#L60) and [Ordering registration](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/Ordering.API/Extensions/Extensions.cs#L57) share the event type. The [bus uses the runtime type name](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/EventBusRabbitMQ/RabbitMQEventBus.cs#L33). A shared name suggests a candidate link. It does not establish delivery.
+
+Three more sends had no static destination. The payment branch and catalog argument were flagged as unresolved. The Ordering outbox send through an aliased field had no publication evidence. The sample was used during implementation. It checks [source patterns](INJECTION.md#typed-events-and-table-mappings) and cannot measure general recall, broker behavior or database activity.
 
 ## ASP.NET route validation
 
@@ -110,6 +121,21 @@ The runner now looks up the factory class and method in the pinned source before
 The source indexes cover 182 Config Server files and 428 Data Flow files in five modules. They omit the runtime classpaths. There were 2,242 and 6,668 unresolved Java calls respectively in each configuration. We checked the private dashboards at 1350 and 390 pixels, including file search, change impact and caller citations. The replay followed a selected provider in six Spring configurations and a conditional injection in the two Git cases. The three other applications each had a provider check. See [reproduction, build dependencies and safety](../CONTRIBUTING.md#replay-application-containers).
 
 These are development measurements on deliberately chosen examples. They do not estimate repository-wide precision or recall. No production configuration, external Git server, real task execution or deployment traffic was used.
+
+## Spring factory inventory replay
+
+Two fresh runs used the same 1.1.48 analyzer, pinned application sources, eight configurations and seven repeated call sites. The [default report](../benchmarks/container_source.json) uses source, the selected profile and explicit property switches. The [assisted report](../benchmarks/container_assisted.json) adds the [factory inventory](SPRING.md#spring-factory-inventory) for each context.
+
+| Input | Config Server active | Data Flow active | Wrong active selections | Selections for absent consumers |
+| --- | --- | --- | --- | --- |
+| Source and switches | 2/6 | 8/9 | 0 | 0/13 |
+| Also supply registered factories | 6/6 | 9/9 | 0 | 0/13 |
+
+The source pass now follows the two health calls through the selected constructor to the factory argument. It leaves those choices, two Git calls and one scheduler call conditional. The inventory settles the five choices. The other three applications still matched their five selected dependencies. Both runs checked all eleven application configurations at 1350 and 390 pixels. The assisted run also verified the factory inventory label and a linked provider in each Spring configuration.
+
+Before inspecting consumers, the [probe](../benchmarks/containers/ServerProbe.java) reads registered factory owners and method names. The [runner](../benchmarks/benchmark_containers.py) maps unique owners to local files, binds the inventory to the profile, exact flags and source digests, and passes only that inventory to inference alongside the default inputs. Dependency edges, bean identities and expected citations remain in the scorer. Reports store an inventory digest per configuration.
+
+Registration assistance uses facts from the same running context that provides the reference. Its 15/15 result measures matching given those facts. Source-only coverage remains 10/15. The sample does not establish production precision or general Spring coverage. See [replay commands](../CONTRIBUTING.md#replay-application-containers).
 
 ## Spring runtime validation
 
@@ -505,6 +531,19 @@ python3 -m benchmarks.benchmark_events --fetch --validation --check
 Each static label requires the exact file, line, direction and topic. A wrong topic counts as a miss and an extra. The first run also produced two wrong topics from FastStream message values. A dynamic call must produce an unresolved marker at the correct site without a concrete guess. Missing files, parse failures and unexpected edges fail `--check`. The latest replay had no unreadable files or extra event edges.
 
 The first group covers [Spring Kafka](https://github.com/spring-projects/spring-kafka/tree/6b9112bce83e62db95231dbb3a30a75d1509e11c/samples), [KafkaJS](https://github.com/tulios/kafkajs/tree/55b0b416308b9e597a5a6b97b0a6fd6b846255dc/examples), [FastStream](https://github.com/ag2ai/faststream/tree/3045ce7d080d51ac60a5325f71dec81be79c79a9/docs/docs_src/getting_started) and the [OpenTelemetry Demo](https://github.com/open-telemetry/opentelemetry-demo/tree/312df1f4dd3e8e32800bf1be195d85057e0daf20/src). The demo uses a Go Sarama producer and Kotlin Kafka subscriptions with deployment-dependent topics. The separate [NestJS](https://github.com/nestjs/nest/tree/9c589290e1de81708ee19043f4afed66b4876437/integration/microservices) run exposed five missed typed client calls and three silent dynamic sends. Those findings informed the subsequent changes. Both sets are now regression checks. They measure selected topic sites. Cross-language key comparisons are tested separately with [synthetic fixtures](../tests/test_event_contracts.py).
+
+## FastAPI call comparison
+
+We selected a new [FastAPI full-stack template revision](https://github.com/fastapi/full-stack-fastapi-template/tree/7578e890e346fad139e34ce8900fd6b72ef7ccb1/backend/app/api/routes) and froze the [site list](../benchmarks/template_sites.json) before indexing it with either tool. The two route files are `login.py` and `users.py`. The sample contains calls to the project's CRUD, security and utility functions plus all six `session.add` and `session.commit` controls. The [scorer](../benchmarks/benchmark_template_calls.py) compares exact caller path, line and target file and function. A control should have no project-local callee.
+
+| Tool | Expected calls found | Extra targets | Controls with a false link |
+| --- | --- | --- | --- |
+| DepVoyage 1.1.47 | 23/23 | 0 | 0/6 |
+| Repowise 0.65.0, fast mode | 23/23 | 0 | 0/6 |
+
+The template [requires Python 3.14](https://github.com/fastapi/full-stack-fastapi-template/blob/7578e890e346fad139e34ce8900fd6b72ef7ccb1/backend/pyproject.toml). A preliminary DepVoyage run on 3.13 produced one syntax error in `backend/app/api/deps.py` outside the labels. The [recorded run](../benchmarks/template_results.json) used Python 3.14.4 and had zero parse errors. DepVoyage verified 29 citations and its private dashboard at 1350 and 390 pixels. No template application code was executed.
+
+These are source-derived labels from one evaluator. This tie concerns direct cross-file calls, with no independent human adjudication. The comparison does not measure framework injection, cross-service accuracy, dashboard quality or review outcomes. See [reproduction](../CONTRIBUTING.md#replay-source-comparisons) and the earlier NetBox comparison below.
 
 ## NetBox call comparison
 

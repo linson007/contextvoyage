@@ -132,5 +132,5 @@ def observe(image, args=()):
     return [
         line.split("\t")
         for line in output.splitlines()
-        if line.startswith(("BOOT\t", "DV\t", "ABSENT\t", "PRESENT\t"))
+        if line.startswith(("BOOT\t", "FACTORY\t", "DV\t", "ABSENT\t", "PRESENT\t"))
     ]

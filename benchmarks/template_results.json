@@ -1,0 +1,35 @@
+{
+  "revision": "7578e890e346fad139e34ce8900fd6b72ef7ccb1",
+  "version": "1.1.47",
+  "python": "3.14.4",
+  "analyzer_sha256": "a3bb2675edcff6e394909fb8316ad0bf87fd526df544546f690100ca33e645e7",
+  "labels_sha256": "1b5a341beba6241aceaac26f8f44201a750026e2f6baa34d024e4efaf393331f",
+  "sites": 29,
+  "controls": 6,
+  "citations": 29,
+  "errors": 0,
+  "dashboard_widths": [
+    1350,
+    390
+  ],
+  "depvoyage": {
+    "exact_sites": 29,
+    "expected": 23,
+    "reported": 23,
+    "matched": 23,
+    "false_positive_controls": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "differences": []
+  },
+  "repowise": {
+    "exact_sites": 29,
+    "expected": 23,
+    "reported": 23,
+    "matched": 23,
+    "false_positive_controls": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "differences": []
+  }
+}

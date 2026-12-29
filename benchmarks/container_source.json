@@ -1,0 +1,676 @@
+{
+  "version": "1.1.48",
+  "analyzer_sha256": "b71742547aa1822854d54ca2b925cfa1c0c9d4431aa8df09b291de63b7c79e55",
+  "inputs_sha256": "90fdbda555e6a211a8e7eceb8713e19c1ae947eeb685baa4140c6d51e324d0e1",
+  "with_factories": false,
+  "projects": {
+    "fastapi": {
+      "revision": "3c09ba28f63082a0ff1ab44ad699596d7f4d3673",
+      "scope": "docs_src/dependencies",
+      "files": 34,
+      "errors": 0,
+      "inferred": {
+        "fastapi": 34
+      },
+      "cases": [
+        {
+          "source": "read_query",
+          "line": 23,
+          "target": "query_or_cookie_extractor",
+          "matched": true,
+          "runtime": "query_or_cookie_extractor",
+          "source_match": true
+        },
+        {
+          "source": "query_or_cookie_extractor",
+          "line": 13,
+          "target": "query_extractor",
+          "matched": true,
+          "runtime": "query_extractor",
+          "source_match": true
+        }
+      ],
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "nest": {
+      "revision": "cc01faea7adbe6a549707b5d77a9016e97b8fc64",
+      "scope": "sample/01-cats-app/src",
+      "files": 20,
+      "errors": 0,
+      "inferred": {
+        "nestjs": 1
+      },
+      "cases": [
+        {
+          "source": "CatsController",
+          "line": 12,
+          "target": "CatsService",
+          "matched": true,
+          "runtime": "CatsService",
+          "source_match": true
+        }
+      ],
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "eShopOnWeb": {
+      "revision": "4da8212117e87d808d4bbc7da6286fd2147ce606",
+      "scope": "src/Web",
+      "files": 67,
+      "errors": 0,
+      "inferred": {
+        "dotnet": 6
+      },
+      "cases": [
+        {
+          "source": "IndexModel",
+          "line": 11,
+          "target": "CachedCatalogViewModelService",
+          "matched": true,
+          "runtime": "CachedCatalogViewModelService",
+          "source_match": true
+        },
+        {
+          "source": "CachedCatalogViewModelService",
+          "line": 16,
+          "target": "CatalogViewModelService",
+          "matched": true,
+          "runtime": "CatalogViewModelService",
+          "source_match": true
+        }
+      ],
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "config": {
+      "revision": "1221e682a28cdc98765e48030d8a672bc934ecf6",
+      "boot": "3.5.8",
+      "runs": [
+        {
+          "profile": "native",
+          "properties": {
+            "spring.cloud.config.server.health.enabled": true
+          },
+          "files": 182,
+          "inventory_sha256": null,
+          "unresolved_calls": 2242,
+          "results": [
+            {
+              "site": "nativeEnvironmentRepository:factory",
+              "runtime": {
+                "bean": "nativeEnvironmentRepositoryFactory",
+                "type": "org.springframework.cloud.config.server.environment.NativeEnvironmentRepositoryFactory",
+                "factory_class": "org.springframework.cloud.config.server.config.EnvironmentRepositoryConfiguration$NativeFactoryConfig",
+                "factory_method": "nativeEnvironmentRepositoryFactory"
+              },
+              "factory_source": {
+                "path": "config/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/config/EnvironmentRepositoryConfiguration.java",
+                "line": 387,
+                "digest": "c5bf47fab5e3d3353926d6872b42c9511ea7af82b4f381414f5c03b3d86578c6"
+              },
+              "original_label_agrees": true,
+              "predicted": "nativeEnvironmentRepositoryFactory",
+              "factory_inventory": false,
+              "status": "matched",
+              "outcome": "matched"
+            },
+            {
+              "site": "defaultEnvironmentRepository:factory",
+              "runtime": null,
+              "factory_source": null,
+              "original_label_agrees": null,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "conditional",
+              "outcome": "inactive_unselected"
+            },
+            {
+              "site": "configServerHealthIndicator:environmentRepository",
+              "runtime": {
+                "bean": "searchPathCompositeEnvironmentRepository",
+                "type": "org.springframework.cloud.config.server.environment.SearchPathCompositeEnvironmentRepository",
+                "factory_class": "org.springframework.cloud.config.server.config.CompositeConfiguration",
+                "factory_method": "searchPathCompositeEnvironmentRepository"
+              },
+              "factory_source": {
+                "path": "config/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/config/CompositeConfiguration.java",
+                "line": 43,
+                "digest": "5e666cb3fac5fde3f060b65decca303d5498e789e59d3fd36cfe6419c2be48c5"
+              },
+              "original_label_agrees": false,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "conditional",
+              "outcome": "unresolved"
+            }
+          ],
+          "controls": {},
+          "dashboard_widths": [
+            1350,
+            390
+          ],
+          "provider_checked": true,
+          "conditional_checked": false
+        },
+        {
+          "profile": "native",
+          "properties": {
+            "spring.cloud.config.server.health.enabled": false
+          },
+          "files": 182,
+          "inventory_sha256": null,
+          "unresolved_calls": 2242,
+          "results": [
+            {
+              "site": "nativeEnvironmentRepository:factory",
+              "runtime": {
+                "bean": "nativeEnvironmentRepositoryFactory",
+                "type": "org.springframework.cloud.config.server.environment.NativeEnvironmentRepositoryFactory",
+                "factory_class": "org.springframework.cloud.config.server.config.EnvironmentRepositoryConfiguration$NativeFactoryConfig",
+                "factory_method": "nativeEnvironmentRepositoryFactory"
+              },
+              "factory_source": {
+                "path": "config/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/config/EnvironmentRepositoryConfiguration.java",
+                "line": 387,
+                "digest": "c5bf47fab5e3d3353926d6872b42c9511ea7af82b4f381414f5c03b3d86578c6"
+              },
+              "original_label_agrees": true,
+              "predicted": "nativeEnvironmentRepositoryFactory",
+              "factory_inventory": false,
+              "status": "matched",
+              "outcome": "matched"
+            },
+            {
+              "site": "defaultEnvironmentRepository:factory",
+              "runtime": null,
+              "factory_source": null,
+              "original_label_agrees": null,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "conditional",
+              "outcome": "inactive_unselected"
+            },
+            {
+              "site": "configServerHealthIndicator:environmentRepository",
+              "runtime": null,
+              "factory_source": null,
+              "original_label_agrees": null,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "no_injection",
+              "outcome": "inactive_unselected"
+            }
+          ],
+          "controls": {},
+          "dashboard_widths": [
+            1350,
+            390
+          ],
+          "provider_checked": true,
+          "conditional_checked": false
+        },
+        {
+          "profile": "git",
+          "properties": {
+            "spring.cloud.config.server.health.enabled": true
+          },
+          "files": 182,
+          "inventory_sha256": null,
+          "unresolved_calls": 2242,
+          "results": [
+            {
+              "site": "nativeEnvironmentRepository:factory",
+              "runtime": null,
+              "factory_source": null,
+              "original_label_agrees": null,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "no_injection",
+              "outcome": "inactive_unselected"
+            },
+            {
+              "site": "defaultEnvironmentRepository:factory",
+              "runtime": {
+                "bean": "gitEnvironmentRepositoryFactory",
+                "type": "org.springframework.cloud.config.server.environment.MultipleJGitEnvironmentRepositoryFactory",
+                "factory_class": "org.springframework.cloud.config.server.config.EnvironmentRepositoryConfiguration$JGitFactoryConfig",
+                "factory_method": "gitEnvironmentRepositoryFactory"
+              },
+              "factory_source": {
+                "path": "config/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/config/EnvironmentRepositoryConfiguration.java",
+                "line": 192,
+                "digest": "c5bf47fab5e3d3353926d6872b42c9511ea7af82b4f381414f5c03b3d86578c6"
+              },
+              "original_label_agrees": true,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "conditional",
+              "outcome": "unresolved"
+            },
+            {
+              "site": "configServerHealthIndicator:environmentRepository",
+              "runtime": {
+                "bean": "searchPathCompositeEnvironmentRepository",
+                "type": "org.springframework.cloud.config.server.environment.SearchPathCompositeEnvironmentRepository",
+                "factory_class": "org.springframework.cloud.config.server.config.CompositeConfiguration",
+                "factory_method": "searchPathCompositeEnvironmentRepository"
+              },
+              "factory_source": {
+                "path": "config/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/config/CompositeConfiguration.java",
+                "line": 43,
+                "digest": "5e666cb3fac5fde3f060b65decca303d5498e789e59d3fd36cfe6419c2be48c5"
+              },
+              "original_label_agrees": false,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "conditional",
+              "outcome": "unresolved"
+            }
+          ],
+          "controls": {},
+          "dashboard_widths": [
+            1350,
+            390
+          ],
+          "provider_checked": false,
+          "conditional_checked": true
+        },
+        {
+          "profile": "git",
+          "properties": {
+            "spring.cloud.config.server.health.enabled": false
+          },
+          "files": 182,
+          "inventory_sha256": null,
+          "unresolved_calls": 2242,
+          "results": [
+            {
+              "site": "nativeEnvironmentRepository:factory",
+              "runtime": null,
+              "factory_source": null,
+              "original_label_agrees": null,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "no_injection",
+              "outcome": "inactive_unselected"
+            },
+            {
+              "site": "defaultEnvironmentRepository:factory",
+              "runtime": {
+                "bean": "gitEnvironmentRepositoryFactory",
+                "type": "org.springframework.cloud.config.server.environment.MultipleJGitEnvironmentRepositoryFactory",
+                "factory_class": "org.springframework.cloud.config.server.config.EnvironmentRepositoryConfiguration$JGitFactoryConfig",
+                "factory_method": "gitEnvironmentRepositoryFactory"
+              },
+              "factory_source": {
+                "path": "config/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/config/EnvironmentRepositoryConfiguration.java",
+                "line": 192,
+                "digest": "c5bf47fab5e3d3353926d6872b42c9511ea7af82b4f381414f5c03b3d86578c6"
+              },
+              "original_label_agrees": true,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "conditional",
+              "outcome": "unresolved"
+            },
+            {
+              "site": "configServerHealthIndicator:environmentRepository",
+              "runtime": null,
+              "factory_source": null,
+              "original_label_agrees": null,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "no_injection",
+              "outcome": "inactive_unselected"
+            }
+          ],
+          "controls": {},
+          "dashboard_widths": [
+            1350,
+            390
+          ],
+          "provider_checked": false,
+          "conditional_checked": true
+        }
+      ]
+    },
+    "dataflow": {
+      "revision": "aded769567a338ee32c1606ab78ec848e89d3b4e",
+      "boot": "2.7.18",
+      "runs": [
+        {
+          "profile": "local",
+          "properties": {
+            "spring.cloud.dataflow.features.tasks-enabled": true,
+            "spring.cloud.dataflow.features.schedules-enabled": false
+          },
+          "files": 428,
+          "inventory_sha256": null,
+          "unresolved_calls": 6668,
+          "results": [
+            {
+              "site": "auditController:auditRecordService",
+              "runtime": {
+                "bean": "auditRecordService",
+                "type": "org.springframework.cloud.dataflow.audit.service.DefaultAuditRecordService",
+                "factory_class": "org.springframework.cloud.dataflow.server.config.DataFlowControllerAutoConfiguration$AuditingConfiguration",
+                "factory_method": "auditRecordService"
+              },
+              "factory_source": {
+                "path": "dataflow/spring-cloud-dataflow-server-core/src/main/java/org/springframework/cloud/dataflow/server/config/DataFlowControllerAutoConfiguration.java",
+                "line": 545,
+                "digest": "2d6dafe164b7291bbfa17fa5e1fdb0e7b6d4d325ba364cca0c1a85c2280690b7"
+              },
+              "original_label_agrees": true,
+              "predicted": "auditRecordService",
+              "factory_inventory": false,
+              "status": "matched",
+              "outcome": "matched"
+            },
+            {
+              "site": "taskDefinitionController:taskSaveService",
+              "runtime": {
+                "bean": "saveTaskService",
+                "type": "org.springframework.cloud.dataflow.server.service.impl.DefaultTaskSaveService",
+                "factory_class": "org.springframework.cloud.dataflow.server.config.features.TaskConfiguration",
+                "factory_method": "saveTaskService"
+              },
+              "factory_source": {
+                "path": "dataflow/spring-cloud-dataflow-server-core/src/main/java/org/springframework/cloud/dataflow/server/config/features/TaskConfiguration.java",
+                "line": 188,
+                "digest": "4e5c1355240962a1b1f875ba70fffc1108a3840534217d576755aa3e1360e971"
+              },
+              "original_label_agrees": true,
+              "predicted": "saveTaskService",
+              "factory_inventory": false,
+              "status": "matched",
+              "outcome": "matched"
+            },
+            {
+              "site": "taskDefinitionController:taskDeleteService",
+              "runtime": {
+                "bean": "deleteTaskService",
+                "type": "org.springframework.cloud.dataflow.server.service.impl.DefaultTaskDeleteService",
+                "factory_class": "org.springframework.cloud.dataflow.server.config.features.TaskConfiguration$TaskDeleteServiceConfig",
+                "factory_method": "deleteTaskService"
+              },
+              "factory_source": {
+                "path": "dataflow/spring-cloud-dataflow-server-core/src/main/java/org/springframework/cloud/dataflow/server/config/features/TaskConfiguration.java",
+                "line": 291,
+                "digest": "4e5c1355240962a1b1f875ba70fffc1108a3840534217d576755aa3e1360e971"
+              },
+              "original_label_agrees": true,
+              "predicted": "deleteTaskService",
+              "factory_inventory": false,
+              "status": "matched",
+              "outcome": "matched"
+            },
+            {
+              "site": "taskSchedulerController:schedulerService",
+              "runtime": null,
+              "factory_source": null,
+              "original_label_agrees": null,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "conditional",
+              "outcome": "inactive_unselected"
+            }
+          ],
+          "controls": {
+            "localTaskPlatform": "org.springframework.cloud.dataflow.core.TaskPlatform"
+          },
+          "dashboard_widths": [
+            1350,
+            390
+          ],
+          "provider_checked": true,
+          "conditional_checked": false
+        },
+        {
+          "profile": "local",
+          "properties": {
+            "spring.cloud.dataflow.features.tasks-enabled": true,
+            "spring.cloud.dataflow.features.schedules-enabled": true
+          },
+          "files": 428,
+          "inventory_sha256": null,
+          "unresolved_calls": 6668,
+          "results": [
+            {
+              "site": "auditController:auditRecordService",
+              "runtime": {
+                "bean": "auditRecordService",
+                "type": "org.springframework.cloud.dataflow.audit.service.DefaultAuditRecordService",
+                "factory_class": "org.springframework.cloud.dataflow.server.config.DataFlowControllerAutoConfiguration$AuditingConfiguration",
+                "factory_method": "auditRecordService"
+              },
+              "factory_source": {
+                "path": "dataflow/spring-cloud-dataflow-server-core/src/main/java/org/springframework/cloud/dataflow/server/config/DataFlowControllerAutoConfiguration.java",
+                "line": 545,
+                "digest": "2d6dafe164b7291bbfa17fa5e1fdb0e7b6d4d325ba364cca0c1a85c2280690b7"
+              },
+              "original_label_agrees": true,
+              "predicted": "auditRecordService",
+              "factory_inventory": false,
+              "status": "matched",
+              "outcome": "matched"
+            },
+            {
+              "site": "taskDefinitionController:taskSaveService",
+              "runtime": {
+                "bean": "saveTaskService",
+                "type": "org.springframework.cloud.dataflow.server.service.impl.DefaultTaskSaveService",
+                "factory_class": "org.springframework.cloud.dataflow.server.config.features.TaskConfiguration",
+                "factory_method": "saveTaskService"
+              },
+              "factory_source": {
+                "path": "dataflow/spring-cloud-dataflow-server-core/src/main/java/org/springframework/cloud/dataflow/server/config/features/TaskConfiguration.java",
+                "line": 188,
+                "digest": "4e5c1355240962a1b1f875ba70fffc1108a3840534217d576755aa3e1360e971"
+              },
+              "original_label_agrees": true,
+              "predicted": "saveTaskService",
+              "factory_inventory": false,
+              "status": "matched",
+              "outcome": "matched"
+            },
+            {
+              "site": "taskDefinitionController:taskDeleteService",
+              "runtime": {
+                "bean": "deleteTaskService",
+                "type": "org.springframework.cloud.dataflow.server.service.impl.DefaultTaskDeleteService",
+                "factory_class": "org.springframework.cloud.dataflow.server.config.features.TaskConfiguration$TaskDeleteServiceConfig",
+                "factory_method": "deleteTaskService"
+              },
+              "factory_source": {
+                "path": "dataflow/spring-cloud-dataflow-server-core/src/main/java/org/springframework/cloud/dataflow/server/config/features/TaskConfiguration.java",
+                "line": 291,
+                "digest": "4e5c1355240962a1b1f875ba70fffc1108a3840534217d576755aa3e1360e971"
+              },
+              "original_label_agrees": true,
+              "predicted": "deleteTaskService",
+              "factory_inventory": false,
+              "status": "matched",
+              "outcome": "matched"
+            },
+            {
+              "site": "taskSchedulerController:schedulerService",
+              "runtime": {
+                "bean": "schedulerService",
+                "type": "org.springframework.cloud.dataflow.server.service.impl.DefaultSchedulerService",
+                "factory_class": "org.springframework.cloud.dataflow.server.config.features.SchedulerConfiguration",
+                "factory_method": "schedulerService"
+              },
+              "factory_source": {
+                "path": "dataflow/spring-cloud-dataflow-server-core/src/main/java/org/springframework/cloud/dataflow/server/config/features/SchedulerConfiguration.java",
+                "line": 69,
+                "digest": "e3650bbea8941f78fa5395e5cb1d2d0cf6dd18dca5721984b314d2cfaf21eb89"
+              },
+              "original_label_agrees": true,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "conditional",
+              "outcome": "unresolved"
+            }
+          ],
+          "controls": {
+            "localTaskPlatform": "org.springframework.cloud.dataflow.core.TaskPlatform"
+          },
+          "dashboard_widths": [
+            1350,
+            390
+          ],
+          "provider_checked": true,
+          "conditional_checked": false
+        },
+        {
+          "profile": "local",
+          "properties": {
+            "spring.cloud.dataflow.features.tasks-enabled": false,
+            "spring.cloud.dataflow.features.schedules-enabled": false
+          },
+          "files": 428,
+          "inventory_sha256": null,
+          "unresolved_calls": 6668,
+          "results": [
+            {
+              "site": "auditController:auditRecordService",
+              "runtime": {
+                "bean": "auditRecordService",
+                "type": "org.springframework.cloud.dataflow.audit.service.DefaultAuditRecordService",
+                "factory_class": "org.springframework.cloud.dataflow.server.config.DataFlowControllerAutoConfiguration$AuditingConfiguration",
+                "factory_method": "auditRecordService"
+              },
+              "factory_source": {
+                "path": "dataflow/spring-cloud-dataflow-server-core/src/main/java/org/springframework/cloud/dataflow/server/config/DataFlowControllerAutoConfiguration.java",
+                "line": 545,
+                "digest": "2d6dafe164b7291bbfa17fa5e1fdb0e7b6d4d325ba364cca0c1a85c2280690b7"
+              },
+              "original_label_agrees": true,
+              "predicted": "auditRecordService",
+              "factory_inventory": false,
+              "status": "matched",
+              "outcome": "matched"
+            },
+            {
+              "site": "taskDefinitionController:taskSaveService",
+              "runtime": null,
+              "factory_source": null,
+              "original_label_agrees": null,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "missing",
+              "outcome": "inactive_unselected"
+            },
+            {
+              "site": "taskDefinitionController:taskDeleteService",
+              "runtime": null,
+              "factory_source": null,
+              "original_label_agrees": null,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "conditional",
+              "outcome": "inactive_unselected"
+            },
+            {
+              "site": "taskSchedulerController:schedulerService",
+              "runtime": null,
+              "factory_source": null,
+              "original_label_agrees": null,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "conditional",
+              "outcome": "inactive_unselected"
+            }
+          ],
+          "controls": {
+            "localTaskPlatform": null
+          },
+          "dashboard_widths": [
+            1350,
+            390
+          ],
+          "provider_checked": true,
+          "conditional_checked": false
+        },
+        {
+          "profile": "local",
+          "properties": {
+            "spring.cloud.dataflow.features.tasks-enabled": false,
+            "spring.cloud.dataflow.features.schedules-enabled": true
+          },
+          "files": 428,
+          "inventory_sha256": null,
+          "unresolved_calls": 6668,
+          "results": [
+            {
+              "site": "auditController:auditRecordService",
+              "runtime": {
+                "bean": "auditRecordService",
+                "type": "org.springframework.cloud.dataflow.audit.service.DefaultAuditRecordService",
+                "factory_class": "org.springframework.cloud.dataflow.server.config.DataFlowControllerAutoConfiguration$AuditingConfiguration",
+                "factory_method": "auditRecordService"
+              },
+              "factory_source": {
+                "path": "dataflow/spring-cloud-dataflow-server-core/src/main/java/org/springframework/cloud/dataflow/server/config/DataFlowControllerAutoConfiguration.java",
+                "line": 545,
+                "digest": "2d6dafe164b7291bbfa17fa5e1fdb0e7b6d4d325ba364cca0c1a85c2280690b7"
+              },
+              "original_label_agrees": true,
+              "predicted": "auditRecordService",
+              "factory_inventory": false,
+              "status": "matched",
+              "outcome": "matched"
+            },
+            {
+              "site": "taskDefinitionController:taskSaveService",
+              "runtime": null,
+              "factory_source": null,
+              "original_label_agrees": null,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "missing",
+              "outcome": "inactive_unselected"
+            },
+            {
+              "site": "taskDefinitionController:taskDeleteService",
+              "runtime": null,
+              "factory_source": null,
+              "original_label_agrees": null,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "conditional",
+              "outcome": "inactive_unselected"
+            },
+            {
+              "site": "taskSchedulerController:schedulerService",
+              "runtime": null,
+              "factory_source": null,
+              "original_label_agrees": null,
+              "predicted": null,
+              "factory_inventory": false,
+              "status": "conditional",
+              "outcome": "inactive_unselected"
+            }
+          ],
+          "controls": {
+            "localTaskPlatform": null
+          },
+          "dashboard_widths": [
+            1350,
+            390
+          ],
+          "provider_checked": true,
+          "conditional_checked": false
+        }
+      ]
+    }
+  }
+}

@@ -1,4 +1,6 @@
 import java.util.Arrays;
+import java.util.TreeSet;
+import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
 import org.springframework.beans.factory.support.RootBeanDefinition;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.SpringBootVersion;
@@ -13,6 +15,17 @@ public final class ServerProbe {
             var factory = ctx.getBeanFactory();
             System.out.println("BOOT\t" + SpringBootVersion.getVersion() + "\t" +
                     String.join(",", ctx.getEnvironment().getActiveProfiles()));
+            // Snapshot registrations before querying any consumer. No dependency or
+            // bean names, object identity, or runtime implementation enter this stream.
+            var registrations = new TreeSet<String>();
+            for (String name : factory.getBeanDefinitionNames()) {
+                var definition = factory.getBeanDefinition(name);
+                if (!(definition instanceof AnnotatedBeanDefinition annotated)) continue;
+                var method = annotated.getFactoryMethodMetadata();
+                if (method != null) registrations.add("FACTORY\t" + method.getDeclaringClassName()
+                        + "\t" + method.getMethodName());
+            }
+            registrations.forEach(System.out::println);
             for (String site : args[1].split(",")) {
                 String[] parts = site.split(":");
                 String owner = parts[0];

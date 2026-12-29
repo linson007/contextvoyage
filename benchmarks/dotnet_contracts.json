@@ -1,0 +1,189 @@
+{
+  "revision": "f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd",
+  "analyzer_sha256": "b71742547aa1822854d54ca2b925cfa1c0c9d4431aa8df09b291de63b7c79e55",
+  "files": 17,
+  "sites": 29,
+  "citations": 29,
+  "expected": 26,
+  "matched": 26,
+  "unexpected": 0,
+  "contracts": [
+    [
+      "eShop/src/Catalog.API/Extensions/Extensions.cs",
+      32,
+      "consumes",
+      "topic:dotnet:eShop:OrderStatusChangedToAwaitingValidationIntegrationEvent"
+    ],
+    [
+      "eShop/src/Catalog.API/Extensions/Extensions.cs",
+      33,
+      "consumes",
+      "topic:dotnet:eShop:OrderStatusChangedToPaidIntegrationEvent"
+    ],
+    [
+      "eShop/src/Catalog.API/Infrastructure/EntityConfigurations/CatalogBrandEntityTypeConfiguration.cs",
+      8,
+      "defines_table",
+      "table:~eShop/catalogbrand"
+    ],
+    [
+      "eShop/src/Catalog.API/Infrastructure/EntityConfigurations/CatalogItemEntityTypeConfiguration.cs",
+      8,
+      "defines_table",
+      "table:~eShop/catalog"
+    ],
+    [
+      "eShop/src/Catalog.API/Infrastructure/EntityConfigurations/CatalogTypeEntityTypeConfiguration.cs",
+      8,
+      "defines_table",
+      "table:~eShop/catalogtype"
+    ],
+    [
+      "eShop/src/OrderProcessor/Services/GracePeriodManagerService.cs",
+      60,
+      "publishes",
+      "topic:dotnet:eShop:GracePeriodConfirmedIntegrationEvent"
+    ],
+    [
+      "eShop/src/Ordering.API/Extensions/Extensions.cs",
+      57,
+      "consumes",
+      "topic:dotnet:eShop:GracePeriodConfirmedIntegrationEvent"
+    ],
+    [
+      "eShop/src/Ordering.API/Extensions/Extensions.cs",
+      58,
+      "consumes",
+      "topic:dotnet:eShop:OrderStockConfirmedIntegrationEvent"
+    ],
+    [
+      "eShop/src/Ordering.API/Extensions/Extensions.cs",
+      59,
+      "consumes",
+      "topic:dotnet:eShop:OrderStockRejectedIntegrationEvent"
+    ],
+    [
+      "eShop/src/Ordering.API/Extensions/Extensions.cs",
+      60,
+      "consumes",
+      "topic:dotnet:eShop:OrderPaymentFailedIntegrationEvent"
+    ],
+    [
+      "eShop/src/Ordering.API/Extensions/Extensions.cs",
+      61,
+      "consumes",
+      "topic:dotnet:eShop:OrderPaymentSucceededIntegrationEvent"
+    ],
+    [
+      "eShop/src/Ordering.Infrastructure/EntityConfigurations/BuyerEntityTypeConfiguration.cs",
+      8,
+      "defines_table",
+      "table:~eShop/buyers"
+    ],
+    [
+      "eShop/src/Ordering.Infrastructure/EntityConfigurations/ClientRequestEntityTypeConfiguration.cs",
+      8,
+      "defines_table",
+      "table:~eShop/requests"
+    ],
+    [
+      "eShop/src/Ordering.Infrastructure/EntityConfigurations/OrderEntityTypeConfiguration.cs",
+      7,
+      "defines_table",
+      "table:~eShop/orders"
+    ],
+    [
+      "eShop/src/Ordering.Infrastructure/EntityConfigurations/OrderItemEntityTypeConfiguration.cs",
+      8,
+      "defines_table",
+      "table:~eShop/orderitems"
+    ],
+    [
+      "eShop/src/Ordering.Infrastructure/EntityConfigurations/PaymentMethodEntityTypeConfiguration.cs",
+      8,
+      "defines_table",
+      "table:~eShop/paymentmethods"
+    ],
+    [
+      "eShop/src/PaymentProcessor/Program.cs",
+      6,
+      "consumes",
+      "topic:dotnet:eShop:OrderStatusChangedToStockConfirmedIntegrationEvent"
+    ],
+    [
+      "eShop/src/WebApp/Extensions/Extensions.cs",
+      45,
+      "consumes",
+      "topic:dotnet:eShop:OrderStatusChangedToAwaitingValidationIntegrationEvent"
+    ],
+    [
+      "eShop/src/WebApp/Extensions/Extensions.cs",
+      46,
+      "consumes",
+      "topic:dotnet:eShop:OrderStatusChangedToPaidIntegrationEvent"
+    ],
+    [
+      "eShop/src/WebApp/Extensions/Extensions.cs",
+      47,
+      "consumes",
+      "topic:dotnet:eShop:OrderStatusChangedToStockConfirmedIntegrationEvent"
+    ],
+    [
+      "eShop/src/WebApp/Extensions/Extensions.cs",
+      48,
+      "consumes",
+      "topic:dotnet:eShop:OrderStatusChangedToShippedIntegrationEvent"
+    ],
+    [
+      "eShop/src/WebApp/Extensions/Extensions.cs",
+      49,
+      "consumes",
+      "topic:dotnet:eShop:OrderStatusChangedToCancelledIntegrationEvent"
+    ],
+    [
+      "eShop/src/WebApp/Extensions/Extensions.cs",
+      50,
+      "consumes",
+      "topic:dotnet:eShop:OrderStatusChangedToSubmittedIntegrationEvent"
+    ],
+    [
+      "eShop/src/Webhooks.API/Extensions/Extensions.cs",
+      21,
+      "consumes",
+      "topic:dotnet:eShop:ProductPriceChangedIntegrationEvent"
+    ],
+    [
+      "eShop/src/Webhooks.API/Extensions/Extensions.cs",
+      22,
+      "consumes",
+      "topic:dotnet:eShop:OrderStatusChangedToShippedIntegrationEvent"
+    ],
+    [
+      "eShop/src/Webhooks.API/Extensions/Extensions.cs",
+      23,
+      "consumes",
+      "topic:dotnet:eShop:OrderStatusChangedToPaidIntegrationEvent"
+    ]
+  ],
+  "dynamic": [
+    {
+      "path": "eShop/src/PaymentProcessor/IntegrationEvents/EventHandling/OrderStatusChangedToStockConfirmedIntegrationEventHandler.cs",
+      "line": 32,
+      "flagged": true
+    },
+    {
+      "path": "eShop/src/Catalog.API/IntegrationEvents/CatalogIntegrationEventService.cs",
+      "line": 18,
+      "flagged": true
+    },
+    {
+      "path": "eShop/src/Ordering.API/Application/IntegrationEvents/OrderingIntegrationEventService.cs",
+      "line": 24,
+      "flagged": false
+    }
+  ],
+  "dashboard_widths": [
+    1350,
+    390
+  ]
+}

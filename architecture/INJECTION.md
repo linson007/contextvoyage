@@ -134,6 +134,22 @@ The [route reader](../depvoyage/aspnet.py) recognizes a subset of [MVC attribute
 
 These are declarations. A static match cannot prove that the host mapped the controller or ran a registration extension. Dynamic templates, global imports, inheritance, custom conventions, URL rewriting and conditional startup can change the effective route. Check actual application settings. The [running eShopOnWeb comparison](ACCURACY.md#aspnet-route-validation) shows why checking only source citations can miss incorrect URLs.
 
+## Typed events and table mappings
+
+With the C# language extra installed, index the parent of your checkout and inspect a publisher or a configuration class. For the [eShop replay](ACCURACY.md#eshop-event-and-table-checks), use a checkout named `eShop`.
+
+```sh
+depvoyage --db /tmp/shop.sqlite index /path/to/checkouts
+depvoyage --db /tmp/shop.sqlite expand_node \
+  'topic:dotnet:eShop:GracePeriodConfirmedIntegrationEvent' --direction both
+```
+
+The [C# extractor](../depvoyage/dotnet_contracts.py) follows a typed `IEventBus` parameter in a primary constructor or method. A direct `PublishAsync(new PaidIntegrationEvent())` or a single local allocation in the same block can supply a candidate event. A branch, field alias or outbox record can leave a send unresolved or absent. A typed `IEventBusBuilder` or fluent `AddRabbitMqEventBus` chain can supply `AddSubscription<PaidIntegrationEvent,PaidHandler>()`. Inspect the cited lines before concluding the registration executes.
+
+The identity `topic:dotnet:<top-level folder>:<event type>` groups candidate contracts by simple type name within one checkout. Systems using different brokers or namespaces can share that name. No cross-checkout join, queue binding, delivery guarantee or payload compatibility follows. Literal Kafka topics use separate identities.
+
+For EF Core, a matching `IEntityTypeConfiguration<Order>` with `Configure(EntityTypeBuilder<Order> builder)` and `builder.ToTable("Orders")` produces a `defines_table` mapping. Inspect the same table in other services by declaring a shared `database` in `depvoyage.services.json`. Otherwise the table stays scoped to its service root. Dynamic names, multiple mappings and schema arguments are skipped. A mapping alone gives no evidence of reads or writes.
+
 ## Typed HttpClient and Aspire
 
 A C# [typed HTTP client](../depvoyage/dotnet_http.py) can supply a destination in one file while calling a relative URL in another. For example, a POST to `/api/webhooks` can resolve through `AddHttpClient<WebhooksClient>` and the Aspire resource `webhooks-api`. Follow `http_client` and `http_handler` and inspect the `configuration` array on each edge. In the [eShop study](ACCURACY.md#typed-http-client-checks) the global import, client setup and project declaration each supplied a different citation.

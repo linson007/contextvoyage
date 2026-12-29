@@ -89,6 +89,7 @@ async function check({home, key, file, line, digest, expected, attribution}) {
             }
           } else {
             assert.equal((await note.innerText()).includes("at runtime"),s.dynamic);
+            assert.equal((await note.innerText()).includes("factory inventory"),Boolean(s.inventory));
           }
         }
         await fits();

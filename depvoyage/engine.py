@@ -237,6 +237,7 @@ def index(
     java_groups=(),
     java_classpath=None,
     spring_properties=None,
+    spring_factories=None,
     go=False,
     embeddings=False,
     code=False,
@@ -301,7 +302,7 @@ def index(
             if not profile.replace("-", "").replace("_", "").isalnum():
                 raise ValueError("Expected one Spring profile name")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:grammar-retry3:xml-encoding1:js-web3:http-routes6:event-contracts3:schema-fields3:injection1"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints2:java-bridge1:grammar-retry3:xml-encoding1:js-web3:http-routes6:event-contracts4:schema-fields3:injection1"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -323,13 +324,15 @@ def index(
                 raise ValueError("Install requirements/languages.txt for --go")
             compiler_versions[".go"] = "go5"
             compilers[".go"] = go_analysis.compile_files
+        if spring_factories is not None and not (java or java_modules):
+            raise ValueError("--spring-factories requires Java compiler analysis")
         if spring_properties is not None and not (java or java_modules):
             raise ValueError("--spring-properties requires Java compiler analysis")
         if java or java_modules:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_java"):
                 raise ValueError("Install requirements/languages.txt for --java")
-            compiler_versions[".java"] = "java-modules9" if java_modules else "java10"
-            spring = java_analysis.spring_inputs(root, profile, spring_properties)
+            compiler_versions[".java"] = "java-modules10" if java_modules else "java11"
+            spring = java_analysis.spring_inputs(root, profile, spring_properties, spring_factories)
             if spring:
                 compiler_versions[".java"] += ":spring:" + hashlib.sha256(spring).hexdigest()
             if groups:
@@ -478,6 +481,8 @@ def index(
                     only=only,
                 )
 
+        if spring_factories is not None:
+            java_analysis.verify_factories(db, spring)
         if bulk_lookup:
             db.execute("CREATE INDEX lookup ON words(term,node)")
         if changed or removed:
@@ -1167,6 +1172,9 @@ def main():
     indexing.add_argument(
         "--spring-properties", type=Path, help="Private JSON of explicit Spring condition inputs for Java"
     )
+    indexing.add_argument(
+        "--spring-factories", type=Path, help="Private, source-pinned Spring factory inventory for Java"
+    )
     indexing.add_argument("--springdoc", type=Path, help="Revision-bound generated OpenAPI bundle")
     indexing.add_argument("--scip-manifest", type=Path, help="Revision-bound CI compiler exports for --git")
     indexing.add_argument(
@@ -1303,6 +1311,7 @@ def main():
                 pins=args.revision,
                 profile=args.spring_profile,
                 spring_properties=args.spring_properties,
+                spring_factories=args.spring_factories,
                 generated=args.springdoc,
                 scip_manifest=args.scip_manifest,
                 include=args.include,

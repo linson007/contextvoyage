@@ -7,7 +7,7 @@ from depvoyage.injection import record
 
 
 def parse(path, source, regions, ports):
-    from depvoyage import aspnet, aspnet_conventions, dotnet_http
+    from depvoyage import aspnet, aspnet_conventions, dotnet_contracts, dotnet_http
     from depvoyage.grpc_links import nodes
     from depvoyage.languages import check_syntax, field, parser, text
 
@@ -120,7 +120,9 @@ def parse(path, source, regions, ports):
                     for c in members.named_children
                     if c.type == "constructor_declaration" and "public" in modifiers(c)
                 ]
-                if primary := parameter_list(item):
+                primary = parameter_list(item)
+                edges.extend(dotnet_contracts.contracts(path, owner, item, methods, primary))
+                if primary:
                     constructors.append(primary)
                     edges.extend(dotnet_http.requests(owner, qualified, primary, members, methods, ports))
                 if concrete and len(constructors) == 1:
@@ -128,6 +130,7 @@ def parse(path, source, regions, ports):
                 for call in nodes(members, "invocation_expression"):
                     registration(call, [namespace, *imports])
             elif item.type == "global_statement":
+                edges.extend(dotnet_contracts.subscriptions(path, "csharp:" + path, item, set()))
                 for var in nodes(item, "variable_declarator"):
                     value = var.named_children[-1]
                     name = text(field(var, "name"))

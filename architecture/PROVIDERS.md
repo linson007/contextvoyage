@@ -269,6 +269,8 @@ python3 -m depvoyage.providers.catalog "$catalog/mapping.json" --jira "$catalog/
 
 ## Comparison
 
+The separate [FastAPI call comparison](ACCURACY.md#fastapi-call-comparison) checks exact cross-file targets against a pinned Repowise SQLite index. Both tools returned the expected 23 calls and left six controls unlinked. The Commerce comparison below evaluates service contracts and change reviews. Keep the two samples separate.
+
 On the included five fictional repositories, six selected direct relationships and two negative controls were checked with [the benchmark](../benchmarks/benchmark_providers.py). The raw run omitted the native manifests. The curated run added the alias, capability mapping, business rules and staging observation. Both used identical sources across adapters within each run. Times are local medians of 15 warm forward queries from the route, excluding provider startup, transport and indexing.
 
 | View | Positive links found in either run | Raw endpoints | Curated endpoints | Curated median ms |

@@ -130,6 +130,7 @@ def refresh(
     java_groups=(),
     java_classpath=None,
     spring_properties=None,
+    spring_factories=None,
     go=False,
     embeddings=False,
     code=False,
@@ -166,6 +167,7 @@ def refresh(
         java_groups=java_groups,
         java_classpath=java_classpath,
         spring_properties=spring_properties,
+        spring_factories=spring_factories,
         go=go,
         embeddings=embeddings,
         code=code,
@@ -196,6 +198,9 @@ def main():
     parser.add_argument("--spring-profile")
     parser.add_argument(
         "--spring-properties", type=Path, help="Private JSON of explicit Spring condition inputs for Java"
+    )
+    parser.add_argument(
+        "--spring-factories", type=Path, help="Private, source-pinned Spring factory inventory for Java"
     )
     parser.add_argument("--springdoc", type=Path)
     parser.add_argument(
@@ -294,6 +299,7 @@ def main():
                     pins=pins,
                     profile=args.spring_profile,
                     spring_properties=args.spring_properties,
+                    spring_factories=args.spring_factories,
                     generated=args.springdoc,
                     checkouts=args.checkout,
                 )

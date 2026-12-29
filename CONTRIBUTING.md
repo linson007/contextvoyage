@@ -170,6 +170,15 @@ The probe starts each application with no host mounts, published ports or extern
 
 The default command checks execution, source integrity, runtime controls and any requested browser checks. For active Spring cases, `factory_source` comes from the runtime factory class and method. Inspect `original_label_agrees` separately. Two Config Server observations correct the original source label, which remains in the frozen manifest for comparison. Inspect each `outcome` for accuracy. Adding `--strict` also requires all active bindings to match and all inactive controls to remain unselected. It exits nonzero for the documented unresolved cases.
 
+To reproduce the [paired Spring comparison](architecture/ACCURACY.md#spring-factory-inventory-replay), keep the default result and rerun the same pinned inputs with registration assistance.
+
+```sh
+python3 -m benchmarks.benchmark_containers --root "$root" --run --dashboard \
+  --with-factories --strict > "$root/assisted.json"
+```
+
+The second command requires the same Docker setup. It generates a separate private inventory for every configuration and checks the dashboard label. The probe captures factory metadata separately from the dependencies used for scoring. The result applies only to assisted inference.
+
 For the separate [ASP.NET route replay](architecture/ACCURACY.md#aspnet-route-validation), use the same prerequisites and isolation. The [probe image](benchmarks/containers/ApiProbe.Dockerfile) builds Web and PublicApi separately using the same eShopOnWeb snapshot. Pass `--strict` to reject any missing or extra method and path pair.
 
 ```sh
@@ -185,6 +194,28 @@ Run the [eShop source check](benchmarks/benchmark_aspire.py) from the full DepVo
 root=$(mktemp -d)
 python3 -m benchmarks.benchmark_aspire --root "$root" --fetch --dashboard --strict > "$root/aspire.json"
 ```
+
+## Replay source comparisons
+
+With the [language parsers](requirements/languages.txt), Python 3.14, Chrome and the site browser dependencies installed, run these commands from the DepVoyage checkout. Use a disposable environment for third-party tools. Repowise writes its own index and setup files, so give it a separate copy. Keep the original Git checkouts clean.
+
+```sh
+study=$(mktemp -d)
+git clone --depth 1 https://github.com/fastapi/full-stack-fastapi-template.git "$study/template"
+git -C "$study/template" fetch --depth 1 origin 7578e890e346fad139e34ce8900fd6b72ef7ccb1
+git -C "$study/template" checkout --detach FETCH_HEAD
+cp -R "$study/template" "$study/comparison"
+uv venv --python 3.13 "$study/rw"
+uv pip install --python "$study/rw/bin/python" repowise==0.65.0
+(cd "$study/comparison" && "$study/rw/bin/repowise" init --yes --mode fast --no-prose)
+python3 -m benchmarks.benchmark_template_calls "$study/template" \
+  "$study/comparison/.repowise/wiki.db" --dashboard
+git clone --filter=blob:none --no-checkout https://github.com/dotnet/eShop.git "$study/events"
+git -C "$study/events" checkout --detach f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd
+python3 -m benchmarks.benchmark_dotnet_contracts "$study/events" --dashboard
+```
+
+Compare the [FastAPI sites](architecture/ACCURACY.md#fastapi-call-comparison) and [eShop contracts](architecture/ACCURACY.md#eshop-event-and-table-checks) separately. The SQLite reader accepts a single repository at the pinned commit. Only use an index you generated yourself from that clean revision. The eShop replay copies just the selected files. Neither replay starts the application.
 
 ## Expanded CI checks
 
