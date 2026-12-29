@@ -38,6 +38,14 @@ def check_settings(item):
         raise ValueError("Expected owner as team:name")
 
 
+def bind_registry(db, rows):
+    db.execute(
+        "CREATE TEMP TABLE IF NOT EXISTS org_services(symbol TEXT, role TEXT, node TEXT, line INTEGER)"
+    )
+    db.execute("DELETE FROM org_services")
+    db.executemany("INSERT INTO org_services VALUES(?,?,?,?)", rows)
+
+
 def declarations(path, source, ports):
     """Validate the whole registry before accepting any entry."""
     document = json.loads(source, object_pairs_hook=unique)
@@ -191,6 +199,18 @@ class Catalog:
         self.owner_sites = defaultdict(list)
         self.cluster = defaultdict(set)
         roots = set()
+        # Load directory defaults first so repository declarations take precedence.
+        registry = (
+            db.execute("SELECT symbol,role FROM org_services").fetchall()
+            if db.execute("SELECT 1 FROM sqlite_temp_master WHERE name='org_services'").fetchone()
+            else []
+        )
+        for symbol, role in registry:
+            row = json.loads(symbol)
+            if role == "svc_declared":
+                self.declared.append(row)
+            else:
+                self.defaults[row["path"]] = row
         for path, symbol, role, node, line in db.execute(
             "SELECT path,symbol,role,node,line FROM bindings WHERE role GLOB 'svc_*' AND role IN "
             "('svc_declared','svc_defaults','svc_module','svc_catalog','svc_codeowner') ORDER BY path,line"
@@ -228,6 +248,8 @@ class Catalog:
             stats = db.execute("SELECT value FROM metadata WHERE key='checkout_stats'").fetchone()
             self.roots.update(p + "/" for p in json.loads(stats[0]) if p != ".")
         self.declared_paths = {row["path"]: row for row in self.declared}
+        if registry:
+            self.declared = [row for row in self.declared if self.declared_paths[row["path"]] is row]
         self.cached = {}
         for node, path in db.execute("SELECT node,path FROM bindings WHERE role='deploy_selector'"):
             self.cluster[node.rpartition("/")[2]].add(self.module(path))
@@ -555,6 +577,30 @@ def stream_targets(db, catalog):
         yield path, scope, line, only(targets) or name
 
 
+def bridged_topics(db):
+    """Yield `(path, scope, relation, line, topic)` for a library module's bare `${key}` topic.
+
+    The library reads a key that its application module defines, so the module-scoped
+    `config:` node has no value. Use the key's value elsewhere in the same repository only
+    when every main-resource definition agrees. The `config:` edge stays for its citations.
+    """
+    values = defaultdict(set)
+    for path, src, dst in db.execute(
+        "SELECT path,src,dst FROM edges WHERE rel='resolves_to' AND src GLOB 'config:*' "
+        "AND path GLOB '*/src/main/resources/*'"
+    ):
+        values[path.partition("/")[0], src.rpartition("/")[2]].add(dst)
+    resolved = {src for (src,) in db.execute("SELECT DISTINCT src FROM edges WHERE rel='resolves_to'")}
+    for path, scope, relation, dst, line in db.execute(
+        "SELECT path,src,rel,dst,line FROM edges WHERE rel IN ('publishes','consumes') AND dst GLOB 'config:*'"
+    ).fetchall():
+        if dst in resolved or "/src/test/" in "/" + path:
+            continue
+        found = values.get((path.partition("/")[0], dst.rpartition("/")[2]), ())
+        if len(found) == 1 and (target := next(iter(found))).startswith("topic:"):
+            yield path, scope, relation, line, target
+
+
 def resolve_topics(db):
     """Resolve cross-file topic constants, then separate declared broker clusters."""
     rows = db.execute(
@@ -579,6 +625,10 @@ def resolve_topics(db):
     expected = defaultdict(set)
     for path, scope, line, target in stream_targets(db, catalog):
         expected[path, scope, "publishes", line].add(qualify(path, target.removeprefix("topic:")))
+    for path, scope, relation, line, target in bridged_topics(db):
+        expected[path, scope, relation, line].add(
+            qualify(path, target.removeprefix("topic:").rpartition("/")[2])
+        )
     if rows:
         facts = settings(db)
         for path, symbol, scope, line in rows:

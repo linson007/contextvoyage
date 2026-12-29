@@ -18,6 +18,68 @@ class IndexLinks(Workspace):
                 sql = f"SELECT * FROM {table} ORDER BY 1,2,3,4,5"
                 self.assertEqual(list(self.db.execute(sql)), list(fresh.execute(sql)))
 
+    @unittest.skipUnless(installed("tree_sitter_java"), "Java grammar")
+    def test_message_headers_and_sibling_topic_settings(self):
+        self.index(
+            {
+                "shop/lib/src/main/java/Mail.java": """
+class Mail { KafkaTemplate<String,String> events;
+ void post() { events.send(MessageBuilder.withPayload(data).setHeader(KafkaHeaders.TOPIC,"receipt").build()); }
+ void ambiguous() { events.send(MessageBuilder.withPayload(data).setHeader(KafkaHeaders.TOPIC,"a")
+    .setHeader(KafkaHeaders.TOPIC,"b").build()); }
+ @KafkaListener(topics="${mail.topic.name}") void read() {}
+}""",
+                "shop/app/src/main/resources/application.properties": "mail.topic.name=receipt.${region}",
+                "shop/app/src/test/resources/application.properties": "mail.topic.name=test",
+                "other/src/main/resources/application.properties": "mail.topic.name=outside",
+            }
+        )
+
+        def topics(rel):
+            return {dst for _, _, dst in self.edges(rel) if dst.startswith("topic:")}
+
+        self.assertEqual(topics("publishes"), {"topic:receipt"})
+        self.assertEqual(topics("consumes"), {"topic:receipt.*"})
+        self.index({"shop/api/src/main/resources/application.properties": "mail.topic.name=other"})
+        self.assertFalse(topics("consumes"))
+        self.assert_fresh()
+
+    @unittest.skipUnless(installed("tree_sitter_typescript"), "TypeScript grammar")
+    def test_inline_platform_uses_unique_base(self):
+        builder = """const BOOKS = (env) => {
+            const baseUri = `${env.origin}/library/v2`
+            return {baseUri, endpoints: {}}
+        }"""
+        self.index(
+            {
+                "ui/lib/config.ts": builder + "\nconst cfg = {platforms: {catalog: BOOKS(env)}}",
+                "ui/lib/read.ts": 'client({uri: `${cfg.platforms.catalog.baseUri}/books/${id}`, verb: "get"})',
+                "depvoyage.services.json": {"services": [{"name": "catalog", "path": "store"}]},
+                "store/api.py": '@app.get("/library/v2/books/{book}")\ndef read(book): pass',
+            }
+        )
+        self.assertEqual(len(self.edges("http_client")), 1)
+        self.index({"ui/lib/other.ts": builder.replace("v2", "v3")})
+        self.assertFalse(self.edges("http_client"))
+        self.assert_fresh()
+
+    @unittest.skipUnless(installed("yaml"), "YAML parser")
+    def test_context_and_url_placeholders(self):
+        from depvoyage import values
+
+        self.index(
+            {
+                "store/application.yml": "prefix: shop\nserver.servlet.context-path: /${prefix}\nbooks: https://books/api",
+                "cart/application.properties": "prefix=shop\nserver.servlet.context-path=/${prefix}\nbooks.url=https://books/${unknown}/${prefix}",
+            }
+        )
+        self.assertEqual([dst for _, _, dst in self.edges("context_path")], ["/shop", "/shop"])
+        self.assertEqual(
+            {dst for _, _, dst in self.edges("resolves_to")},
+            {"url:https://books/api", "url:https://books/{}/shop"},
+        )
+        self.assertEqual(values.settle("/${api.version:v2}/${region:us}")[0], "/v2/{}")
+
     def test_maven_output_and_agent_settings_are_excluded(self):
         self.write(
             {

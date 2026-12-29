@@ -232,7 +232,13 @@ def cycle(state, integrations, *, parallel=4, allow_local=False):
         if local:
             with closing(sqlite3.connect(graph.resolve().as_uri() + "?mode=ro", uri=True)) as db:
                 source = context.active(db)
+                registry = org.registry(state)
+                row = db.execute("SELECT value FROM metadata WHERE key='hub_registry'").fetchone()
+                previous = row[0] if row else hub.registry_digest(())
         with closing(hub.Store(root / "store.sqlite")) if local else nullcontext() as store:
+            if local and previous != hub.registry_digest(registry):
+                # An edited services file re-resolves links even when no repository is due.
+                hub.sync(store, graph, source=source, registry=registry)
             while jobs := claim(state, 64, int(time.time()), cutoff):
                 # Keep at most one payload per worker in memory, then resolve the batch together.
                 pending = iter(jobs)
@@ -262,7 +268,7 @@ def cycle(state, integrations, *, parallel=4, allow_local=False):
                 rejected = set()
                 if local:
                     try:
-                        rejected = set(hub.sync(store, graph, source=source)["rejected"])
+                        rejected = set(hub.sync(store, graph, source=source, registry=registry)["rejected"])
                     except (sqlite3.Error, OSError, ValueError):
                         rejected = {entry["name"] for entry, _, _, _ in applied}
                 for entry, attempt, revision, analysis in applied:

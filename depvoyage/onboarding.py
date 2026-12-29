@@ -754,7 +754,7 @@ Obtain permission before refreshing an index or sharing any draft.""")
         if args.client and "none" in args.client and len(args.client) > 1:
             raise ValueError("Use --client none on its own.")
     workspace = web.Workspace(args.home, demo=False)
-    if args.action == "web" and (args.graph or args.organization):
+    if args.action == "web" and (args.graph or (args.organization and args.workspace is None)):
         return web.start(args)
     if args.action == "workspaces":
         if not workspace.repos:

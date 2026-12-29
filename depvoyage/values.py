@@ -39,7 +39,17 @@ def settle(value):
         value = "${" + match[1] + "}" + value[match.end() :]
     head = REFERENCE.match(value)
     start = head.end() if head else 0
-    return value[:start] + re.sub(r"\$\{[^{}]*\}", UNKNOWN, value[start:]), default
+    return value[:start] + re.sub(r"\$\{[^{}]*\}", UNKNOWN, version_defaults(value[start:])), default
+
+
+VERSION_DEFAULT = re.compile(r"(?<=/)\$\{[\w.-]*version:(v\d+(?:\.\d+)?)\}(?=/|$)")
+
+
+def version_defaults(rest):
+    """Keep `v2` from `/${service_api_version:v2}/`. Only a whole path segment named *version qualifies."""
+    scheme = re.match(r"[a-z][a-z0-9+.-]*://[^/]*", rest)
+    start = scheme.end() if scheme else 0
+    return rest[:start] + VERSION_DEFAULT.sub(lambda m: m[1], rest[start:])
 
 
 def remote(value):
@@ -273,6 +283,29 @@ class Values:
             ):
                 return None
         return branch
+
+    def topic_header(self, node):
+        """For `send(MessageBuilder...setHeader(KafkaHeaders.TOPIC, x)...build())` return `x`.
+
+        Any other argument is returned unchanged. A chain with no topic header, or with two,
+        returns None so the call stays unresolved.
+        """
+        field, text = self.field, self.text
+        if self.language != "java" or not node or node.type != "method_invocation":
+            return node
+        headers, chain, seen = [], node, False
+        while chain is not None and chain.type == "method_invocation":
+            name = text(field(chain, "name"))
+            seen = seen or (
+                name == "withPayload" and text(field(chain, "object")).split(".")[-1] == "MessageBuilder"
+            )
+            args = [a for a in field(chain, "arguments").named_children if a.type != "comment"]
+            if name == "setHeader" and len(args) == 2 and text(args[0]) == "KafkaHeaders.TOPIC":
+                headers.append(args[1])
+            chain = field(chain, "object")
+        if not seen:
+            return node
+        return headers[0] if len(headers) == 1 else None
 
     def java_choices(self, node):
         """Surface alternatives only when both arms resolve to complete values."""

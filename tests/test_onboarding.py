@@ -118,6 +118,10 @@ class SetupTests(unittest.TestCase):
         with patch.object(web, "start") as start:
             self.managed("web", "--workspace", "other")
             self.assertEqual(start.call_args.args[1], key)
+            start.reset_mock()
+            self.managed("web", "--workspace", "other", "--organization", "org.sqlite")
+            self.assertEqual(start.call_args.args[1], key)
+            self.assertEqual(start.call_args.args[0].organization, Path("org.sqlite"))
 
     def test_workspace_ambiguity_and_conflicting_targets(self):
         self.cli("init", "--yes")

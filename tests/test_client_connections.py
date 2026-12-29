@@ -97,6 +97,27 @@ class ClientConnections(unittest.TestCase):
         caller("47.tsv")
         check("tsv")
 
+    def test_provider_route_and_pair_counts_across_pages(self):
+        from depvoyage import dashboard_views
+
+        self.write(
+            "cart/api.py",
+            'def fetch():\n requests.get("https://store/books/1")\n requests.get("https://store/authors")',
+        )
+        self.write(
+            "store/api.py",
+            '@app.get("/books/{book}")\ndef read(): pass\n@app.get("/authors")\ndef authors(): pass',
+        )
+        self.refresh()
+        links = dashboard_views.connections(self.db, view="explore")["links"]
+        self.assertIn("GET /books/{book}", {site.get("route") for link in links for site in link["evidence"]})
+        for offset in (0, 1):
+            page = graph.run(self.db, "dependency_map", limit=1, offset=offset)
+            self.assertEqual(len(page["items"]), 1)
+            self.assertEqual(page["pairs_total"], 1)
+            self.assertEqual(page["pairs"], [dict(source="cart", target="store", count=2)])
+        self.assertEqual(graph.run(self.db, "dependency_map", kind="event")["pairs"], [])
+
     def test_folder_selection_keeps_root_registry(self):
         registry = self.write(
             "depvoyage.services.json",

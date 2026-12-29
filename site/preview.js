@@ -129,7 +129,16 @@ window.commercePreview = (() => {
           (!args.focus || (args.direction!=="dependents" && args.focus===r.source) ||
             (args.direction!=="dependencies" && args.focus===r.target)));
         const offset=args.offset||0, end=offset+(args.limit||50);
-        return {...sample,items:filtered.slice(offset,end),total:filtered.length,next_offset:end<filtered.length?end:null};
+        const counts = new Map();
+        for (const {source,target} of filtered) {
+          const key = JSON.stringify([source,target]);
+          if (!counts.has(key)) counts.set(key,{source,target,count:0});
+          counts.get(key).count++;
+        }
+        const pairs = [...counts.values()].sort((a,b)=>b.count-a.count ||
+          a.source.localeCompare(b.source) || a.target.localeCompare(b.target));
+        return {...sample,pairs:pairs.slice(0,40),pairs_total:pairs.length,
+          items:filtered.slice(offset,end),total:filtered.length,next_offset:end<filtered.length?end:null};
       }
       case "freshness": {
         const report = data.release.freshness;

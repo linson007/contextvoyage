@@ -478,6 +478,21 @@ def connections(db, targets=(), direction="both", *, view="comparison", kind="",
         if not targets and default is not None and view != "snapshot":
             targets = [default]
         rows, total, limit, kinds = [], 0, 250, {}
+
+        def named(sites):
+            """Give each handler citation the route text the provider wrote, with its variable names."""
+            result = []
+            for site in sites:
+                if site["relation"] == "http_handler":
+                    route = db.execute(
+                        "SELECT dst FROM edges WHERE path=? AND line=? AND rel='handles' AND dst GLOB 'route:*'",
+                        (site["path"], site["line"]),
+                    ).fetchall()
+                    # A line with several routes cannot be matched to this link, so leave it generic.
+                    site = dict(site, route=route[0][0][6:]) if len(route) == 1 else site
+                result.append(site)
+            return result
+
         for (a, b, contract), sites in sorted(edges.items()):
             if targets:
                 outgoing = direction != "called_by" and matches(a, b, *targets)
@@ -494,7 +509,7 @@ def connections(db, targets=(), direction="both", *, view="comparison", kind="",
                     dict(
                         consumer=a._asdict(),
                         provider=b._asdict(),
-                        evidence=sites,
+                        evidence=named(sites),
                         contract=contract,
                         kind=label,
                         cluster=cluster,

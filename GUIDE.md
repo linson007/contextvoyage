@@ -297,6 +297,8 @@ depvoyage dependency_map --workspace shop --focus orders --direction dependents 
 depvoyage dependency_map --workspace shop --level team --kind event
 ```
 
+With an existing organization directory, run `depvoyage web --workspace "$PWD" --organization "$HOME/.depvoyage/org.sqlite"` to [show team assignments](architecture/ORGANIZATION.md#apply-directory-settings) in the selected workspace. The dependency map ranks up to 40 consumer and provider pairs by distinct links across all filtered pages. Thicker lines indicate more links. In MCP, inspect `pairs` and `pairs_total` on `dependency_map` link pages and check for truncation. In Connections, matching handler citations show the provider’s route template, including parameter names.
+
 For an [Enterprise pilot with local Git checkouts](architecture/ORGANIZATION.md#start-with-existing-git-checkouts), run `depvoyage web --organization org.sqlite --checkout-root ~/shop --worker-seconds 15` in a private operator directory. Onboard teams first. Register each repository once, including its primary team, contributors and any monorepo path assignments. [Configure a Git worker](architecture/ORGANIZATION.md#index-and-refresh-repositories) or [connect a synchronized hub graph](architecture/ORGANIZATION.md#connect-a-shared-graph) before expecting facts. Read [access and deployment limits](architecture/ORGANIZATION.md#control-access-and-delegated-administration) before serving an organization to others.
 
 ## Review files before changing them

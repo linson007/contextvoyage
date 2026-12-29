@@ -151,9 +151,14 @@ class Workspace:
         review_state=None,
         directory=None,
         integrations=None,
+        overlay=None,
+        overlay_key=None,
     ):
         self.reader = None
         self.directory = directory
+        # Read-only onboarding directory that assigns teams to a local Teams workspace.
+        self.overlay = overlay
+        self.overlay_key = overlay_key
         self.integrations = integrations
         self.worker = None
         self.shared = shared
@@ -526,7 +531,11 @@ class Workspace:
 
     @contextmanager
     def read_snapshot(self, path, action):
-        directory = self.directory if path == self.shared else None
+        directory = (
+            self.directory
+            if path == self.shared
+            else (self.overlay if path.stem == self.overlay_key else None)
+        )
         if self.reader and not directory and action in ("browse", "summary"):
             with self.reader.snapshot(path) as snapshot:
                 yield snapshot
@@ -535,7 +544,7 @@ class Workspace:
                 context = {}
                 if directory and action == "connections":
                     with organization.store(directory) as records:
-                        organization.bind(db, records)
+                        organization.bind(db, records, organization.registry(directory))
                         context["team_names"] = {
                             "team:" + t["id"]: t["name"] for t in organization.teams(records).values()
                         }
@@ -786,11 +795,11 @@ class Workspace:
                         or db.execute("SELECT 1 FROM metadata WHERE key='hub_synced_at'").fetchone()
                     ),
                 )
-                if self.directory:
-                    with organization.store(self.directory) as records:
+                if self.directory or (self.overlay and key == self.overlay_key):
+                    with organization.store(self.directory or self.overlay) as records:
                         settings = organization.settings(records)[1]
                         result["organization_name"] = settings["name"] if settings else None
-                        if key == "shared":
+                        if key == "shared" or self.overlay:
                             result["team_options"] = [
                                 ("team:" + t["id"], t["name"]) for t in organization.teams(records).values()
                             ]
@@ -1051,6 +1060,13 @@ def start(args, key=None):
         raise SystemExit("Use --organization with provider settings.")
     if getattr(args, "allow_local", False) and poll is None:
         raise SystemExit("Use --allow-local only with --worker-seconds.")
+    overlay = None
+    if directory and args.workspace is not None and not (root or integrations or poll is not None):
+        # Teams mode: read team assignments from an existing onboarding directory.
+        overlay, directory = directory.expanduser().resolve(strict=True), None
+        with organization.store(overlay) as records:
+            if not organization.settings(records)[1]:
+                raise SystemExit("Choose an onboarded organization directory.")
     if directory:
         if args.workspace is not None or root:
             raise SystemExit("Choose either an organization or a workspace.")
@@ -1099,6 +1115,8 @@ def start(args, key=None):
             review_state=review_state,
             directory=directory,
             integrations=integrations,
+            overlay=overlay,
+            overlay_key=key if overlay else None,
         )
         stop = threading.Event()
         server.workspace.reader = reader

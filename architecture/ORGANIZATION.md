@@ -247,6 +247,27 @@ depvoyage org --state org.sqlite import projects.json
 depvoyage org --state org.sqlite --integrations providers.json worker --parallel 4
 ```
 
+## Apply directory settings
+
+To show team assignments from an existing, configured directory in one saved Teams workspace, run this from the workspace root. Replace the directory path with your own.
+
+```sh
+depvoyage web --workspace "$PWD" --organization "$HOME/.depvoyage/org.sqlite"
+```
+
+Repository names must match top-level folders. The dashboard reads labels for this workspace only. Switching workspaces drops those labels. This command leaves the directory and saved index unchanged. Run workers separately, without `--workspace`. Team labels grant no access.
+
+For a local Enterprise worker, place an optional [service registry](ENTERPRISE.md#name-your-services) named `depvoyage.services.json` beside the organization database. Use a dedicated private directory per organization. Paths start with the registered repository name. For example, this assigns two repositories to one Kafka cluster.
+
+```json
+{"services":[],"defaults":[
+  {"path":"orders","kafka_cluster":"commerce"},
+  {"path":"shipping","kafka_cluster":"commerce"}
+]}
+```
+
+Use an operator-owned regular UTF-8 file up to 1 MiB. Avoid symlinks and group or public write access. A repository declaration takes precedence at the same path. The local worker updates links on its next cycle after edits or removal, even with no scheduled repositories. The registry stays outside the source index. Dashboard reads can show updated labels before that cycle. For existing Teams indexes and signed replicas, put link settings in the indexed repositories and rebuild to change stored relationships.
+
 ## Index and refresh repositories
 
 Pick **one** publication mode for the managed worker in an installation. A local graph shows its own managed repositories. Combine managed projects and CI publishers through the signed hub when both must contribute to one graph.

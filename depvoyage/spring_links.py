@@ -83,7 +83,7 @@ def application(path, source, profile=None):
     entries = {key: value for key, (value, _) in fields.items()}
     for key, (value, line) in fields.items():
         if key == "server.servlet.context-path":
-            yield config(path, key), "context_path", context_value(path, value, line), line
+            yield config(path, key), "context_path", context_value(path, expand(value, entries), line), line
         if key == "spring.application.name" and HOST.fullmatch(value):
             yield "spring:" + path, "application_name", "service:" + value, line
         elif profile and key == "spring.application.name":
@@ -91,6 +91,10 @@ def application(path, source, profile=None):
         kind = setting(key) if re.fullmatch(r"[\w.-]+", key) else None
         if kind == "url" or (not kind and values.CLIENT_KEY.fullmatch(key)):
             kind, value = "url", expand(value, entries)
+        elif not kind and re.fullmatch(r"[\w.-]+", key):
+            # Match the properties reader: a key with no URL-like name is one when its value is.
+            if (expanded := expand(value, entries)).startswith(("http://", "https://")):
+                kind, value = "url", expanded
         if kind and (target := destination(path, kind, configured(value))):
             yield config(path, key), "resolves_to", target, line
         elif kind and (profile or values.CLIENT_KEY.fullmatch(key)):
