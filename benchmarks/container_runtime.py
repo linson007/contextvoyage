@@ -68,11 +68,12 @@ def prepare(cache, name, spec, work, fetch):
         copy_inputs(repo, spec, build / "source")
     if name == "dataflow":
         (build / "server.jar").write_bytes(dataflow_jar(cache, fetch))
-    for file in [name + ".Dockerfile", *spec["helpers"]]:
+    for file in [spec.get("recipe", name) + ".Dockerfile", *spec["helpers"]]:
         dest = "Dockerfile" if file.endswith(".Dockerfile") else file
         shutil.copyfile(HERE / "containers" / file, build / dest)
+    options = ["--build-arg", "AppProject=" + spec["app"]] if "app" in spec else []
     subprocess.run(
-        ["docker", "build", "--iidfile", str(work / "image"), "."],
+        ["docker", "build", *options, "--iidfile", str(work / "image"), "."],
         cwd=build,
         stdout=sys.stderr,
         check=True,
@@ -124,7 +125,9 @@ def observe(image, args=()):
             output = subprocess.check_output(command, text=True, timeout=180)
         except (subprocess.TimeoutExpired, KeyboardInterrupt):
             if cid.exists():
-                subprocess.run(["docker", "stop", "--time=2", cid.read_text().strip()], stdout=sys.stderr)
+                subprocess.run(
+                    ["docker", "stop", "--time=2", cid.read_text().strip()], stdout=sys.stderr, check=False
+                )
             raise
     return [
         line.split("\t")

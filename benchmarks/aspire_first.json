@@ -1,0 +1,45 @@
+{
+  "revision": "f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd",
+  "analyzer_sha256": "dbf8f01e3936f468cb1e2392a3e088a2abfc8cd33ae020c8594e410f58bb2233",
+  "cases": [
+    {
+      "path": "eShop/src/WebhookClient/Services/WebHooksClient.cs",
+      "line": 7,
+      "verb": "POST",
+      "provider": "eShop/src/Webhooks.API/Apis/WebHooksApi.cs",
+      "provider_line": 35,
+      "matched": false,
+      "observed": []
+    },
+    {
+      "path": "eShop/src/WebhookClient/Services/WebHooksClient.cs",
+      "line": 12,
+      "verb": "GET",
+      "provider": "eShop/src/Webhooks.API/Apis/WebHooksApi.cs",
+      "provider_line": 13,
+      "matched": false,
+      "observed": []
+    },
+    {
+      "path": "eShop/src/WebApp/Services/OrderingService.cs",
+      "line": 9,
+      "verb": "GET",
+      "provider": "eShop/src/Ordering.API/Apis/OrdersApi.cs",
+      "provider_line": 13,
+      "matched": false,
+      "observed": []
+    },
+    {
+      "path": "eShop/src/WebApp/Services/OrderingService.cs",
+      "line": 17,
+      "verb": "POST",
+      "provider": "eShop/src/Ordering.API/Apis/OrdersApi.cs",
+      "provider_line": 15,
+      "matched": false,
+      "observed": []
+    }
+  ],
+  "other_pairs": 0,
+  "routes": [],
+  "dashboard_widths": []
+}

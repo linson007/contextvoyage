@@ -121,6 +121,8 @@ CLI and MCP clients can use `index_status.spring_injections` for visible site co
 
 Check `kind` for `field`, `constructor`, `method` or `factory` injection. The selection reason is `single`, `qualifier`, `primary` or `qualifier_primary`. A suggested body has the value `spring` in `receiver_candidates`. The value describes the basis for a suggestion. It cannot establish execution.
 
+When checking a factory against a running context, compare the declaring class and method as well as the bean name. The [container study](ACCURACY.md#spring-profiles-and-feature-switches) found two different configurations declaring the same repository bean. The runtime check identified which factory was active in each profile.
+
 ## Composed property conditions
 
 Some applications put a switch on a marker annotation, then use that marker on a configuration class. For example, Data Flow's [task marker](https://github.com/spring-cloud/spring-cloud-dataflow/blob/aded769567a338ee32c1606ab78ec848e89d3b4e/spring-cloud-dataflow-server-core/src/main/java/org/springframework/cloud/dataflow/server/config/features/ConditionalOnTasksEnabled.java) uses constants for the property prefix and name. The [task configuration](https://github.com/spring-cloud/spring-cloud-dataflow/blob/aded769567a338ee32c1606ab78ec848e89d3b4e/spring-cloud-dataflow-server-core/src/main/java/org/springframework/cloud/dataflow/server/config/features/TaskConfiguration.java) also imports the configuration that declares the delete service.

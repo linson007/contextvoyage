@@ -1,4 +1,5 @@
 import java.util.Arrays;
+import org.springframework.beans.factory.support.RootBeanDefinition;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.SpringBootVersion;
 import org.springframework.util.ClassUtils;
@@ -38,7 +39,11 @@ public final class ServerProbe {
                     if (injection != null && candidate != injection) continue;
                     String type = ClassUtils.getUserClass(candidate).getName();
                     if (injection == null && !type.endsWith("RepositoryFactory")) continue;
-                    System.out.println("DV\t" + site + "\t" + dependency + "\t" + type);
+                    var definition = (RootBeanDefinition) factory.getMergedBeanDefinition(dependency);
+                    var method = definition.getResolvedFactoryMethod();
+                    if (method == null) throw new IllegalStateException("No factory method for " + site);
+                    System.out.println("DV\t" + site + "\t" + dependency + "\t" + type + "\t" +
+                            method.getDeclaringClass().getName() + "\t" + method.getName());
                     count++;
                 }
                 if (count != 1) throw new IllegalStateException("Expected one dependency for " + site);

@@ -98,7 +98,7 @@ def path_nodes(db, paths, catalog=None):
         found.update(
             node
             for (node,) in db.execute(
-                f"SELECT node FROM bindings WHERE role IN ('spring_proof','spring_client_proof') AND symbol IN ({marks})",
+                f"SELECT node FROM bindings WHERE role IN ('spring_proof','spring_client_proof','route_context') AND symbol IN ({marks})",
                 batch,
             )
         )

@@ -1,0 +1,280 @@
+{
+  "repo": "dotnet-architecture/eShopOnWeb",
+  "revision": "4da8212117e87d808d4bbc7da6286fd2147ce606",
+  "analyzer_sha256": "a662e99dfa79717b7d6cc0cc7a3224b284c26e6bc882eebf3c1cf8360711fec0",
+  "projects": {
+    "Web": {
+      "observed": [
+        "GET /manage/change-password",
+        "GET /manage/disable2fa-warning",
+        "GET /manage/enable-authenticator",
+        "GET /manage/external-logins",
+        "GET /manage/generate-recovery-codes-warning",
+        "GET /manage/link-login-callback",
+        "GET /manage/my-account",
+        "GET /manage/reset-authenticator-warning",
+        "GET /manage/set-password",
+        "GET /manage/show-recovery-codes",
+        "GET /manage/two-factor-authentication",
+        "GET /order/detail/{orderId}",
+        "GET /order/my-orders",
+        "GET /user",
+        "GET /{*path:nonfile}",
+        "HEAD /{*path:nonfile}",
+        "POST /manage/change-password",
+        "POST /manage/disable2fa",
+        "POST /manage/enable-authenticator",
+        "POST /manage/generate-recovery-codes",
+        "POST /manage/link-login",
+        "POST /manage/my-account",
+        "POST /manage/remove-login",
+        "POST /manage/reset-authenticator",
+        "POST /manage/send-verification-email",
+        "POST /manage/set-password",
+        "POST /user/Logout"
+      ],
+      "declarations": [
+        {
+          "route": "GET /manage/change-password",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 136,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "GET /manage/disable2fa-warning",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 337,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "GET /manage/enable-authenticator",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 374,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "GET /manage/external-logins",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 233,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "GET /manage/generate-recovery-codes-warning",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 486,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "GET /manage/link-login-callback",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 265,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "GET /manage/my-account",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 46,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "GET /manage/reset-authenticator-warning",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 440,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "GET /manage/set-password",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 185,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "GET /manage/show-recovery-codes",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 389,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "GET /manage/two-factor-authentication",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 318,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "GET /order/detail/{orderId}",
+          "path": "Web/Controllers/OrderController.cs",
+          "line": 31,
+          "digest": "5428e0b2e91fb7274acecc18129c36aa89ba9522bdc0a19303e590dc32a2b056"
+        },
+        {
+          "route": "GET /order/my-orders",
+          "path": "Web/Controllers/OrderController.cs",
+          "line": 22,
+          "digest": "5428e0b2e91fb7274acecc18129c36aa89ba9522bdc0a19303e590dc32a2b056"
+        },
+        {
+          "route": "GET /user",
+          "path": "Web/Controllers/UserController.cs",
+          "line": 35,
+          "digest": "a023c5405f562de94d70db51ab63702315de7c768c16e7f8c222a195b45fd00b"
+        },
+        {
+          "route": "GET /{*path:nonfile}",
+          "path": "Web/Program.cs",
+          "line": 199,
+          "digest": "355110edcf1572edc8a50bf31e5eb385a1dc50ff21fc5866b7a4c753ee72ea24"
+        },
+        {
+          "route": "HEAD /{*path:nonfile}",
+          "path": "Web/Program.cs",
+          "line": 199,
+          "digest": "355110edcf1572edc8a50bf31e5eb385a1dc50ff21fc5866b7a4c753ee72ea24"
+        },
+        {
+          "route": "POST /manage/change-password",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 155,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "POST /manage/disable2fa",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 354,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "POST /manage/enable-authenticator",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 403,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "POST /manage/generate-recovery-codes",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 463,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "POST /manage/link-login",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 252,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "POST /manage/my-account",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 67,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "POST /manage/remove-login",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 293,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "POST /manage/reset-authenticator",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 446,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "POST /manage/send-verification-email",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 106,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "POST /manage/set-password",
+          "path": "Web/Controllers/ManageController.cs",
+          "line": 205,
+          "digest": "0f2934842a4ddbebe12c684bbec8ed5b644e4cbf2a90010350f5bbca4c2a470c"
+        },
+        {
+          "route": "POST /user/Logout",
+          "path": "Web/Controllers/UserController.cs",
+          "line": 42,
+          "digest": "a023c5405f562de94d70db51ab63702315de7c768c16e7f8c222a195b45fd00b"
+        }
+      ],
+      "matched": 27,
+      "missing": [],
+      "extra": [],
+      "csharp_files": 64,
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    },
+    "PublicApi": {
+      "observed": [
+        "DELETE /api/catalog-items/{catalogItemId}",
+        "GET /api/catalog-brands",
+        "GET /api/catalog-items",
+        "GET /api/catalog-items/{catalogItemId}",
+        "GET /api/catalog-types",
+        "POST /api/authenticate",
+        "POST /api/catalog-items",
+        "PUT /api/catalog-items"
+      ],
+      "declarations": [
+        {
+          "route": "DELETE /api/catalog-items/{catalogItemId}",
+          "path": "PublicApi/CatalogItemEndpoints/DeleteCatalogItemEndpoint.cs",
+          "line": 20,
+          "digest": "fa8684c67779106fb068195c2f5fc22e1cddb44240f464595538a866826963ef"
+        },
+        {
+          "route": "GET /api/catalog-brands",
+          "path": "PublicApi/CatalogBrandEndpoints/CatalogBrandListEndpoint.cs",
+          "line": 27,
+          "digest": "b563cf637ced22e6493ffccb43ee8a792519e3ab307c80f6a0e5fb6960b1815a"
+        },
+        {
+          "route": "GET /api/catalog-items",
+          "path": "PublicApi/CatalogItemEndpoints/CatalogItemListPagedEndpoint.cs",
+          "line": 31,
+          "digest": "48ed480e2756ded208773202b05956987a295118929eca9c6480935604cbd3ab"
+        },
+        {
+          "route": "GET /api/catalog-items/{catalogItemId}",
+          "path": "PublicApi/CatalogItemEndpoints/CatalogItemGetByIdEndpoint.cs",
+          "line": 25,
+          "digest": "fa88389b6957623aa414b4e7faa283cb70f340d6999ab0ed05de702bf2af6a5b"
+        },
+        {
+          "route": "GET /api/catalog-types",
+          "path": "PublicApi/CatalogTypeEndpoints/CatalogTypeListEndpoint.cs",
+          "line": 27,
+          "digest": "370920edb94df1850b4c42e574cd92b90d0f251ad1ea6e314b6aef36df3c0054"
+        },
+        {
+          "route": "POST /api/authenticate",
+          "path": "PublicApi/AuthEndpoints/AuthenticateEndpoint.cs",
+          "line": 29,
+          "digest": "0913b3b43326a7dcb0c05dd4cd22c9120308e56d13475330e1e6a1858a699f4e"
+        },
+        {
+          "route": "POST /api/catalog-items",
+          "path": "PublicApi/CatalogItemEndpoints/CreateCatalogItemEndpoint.cs",
+          "line": 29,
+          "digest": "61b58a80b608ce3224f3fc58a87282bb8ce0dedf0a577be39ebd8156d3b84199"
+        },
+        {
+          "route": "PUT /api/catalog-items",
+          "path": "PublicApi/CatalogItemEndpoints/UpdateCatalogItemEndpoint.cs",
+          "line": 27,
+          "digest": "f0e6ce4126e4f03572395e70bfb131f8a39d6237225908042064698c646fe4b9"
+        }
+      ],
+      "matched": 8,
+      "missing": [],
+      "extra": [],
+      "csharp_files": 35,
+      "dashboard_widths": [
+        1350,
+        390
+      ]
+    }
+  }
+}

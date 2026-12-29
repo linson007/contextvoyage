@@ -354,6 +354,8 @@ def load(payload):
     # Structured symbols feed the resolvers, so reject malformed JSON here.
     for _, symbol, role, _, _ in rows["bindings"]:
         size = {
+            "svc_cs_client": 3,
+            "svc_cs_request": 3,
             "svc_url": 4,
             "svc_topic": 3,
             "svc_env": 2,

@@ -98,7 +98,52 @@ Dynamic modules, barrel exports, global visibility, symbols, property injection,
 
 The C# parser checks [service registrations](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-registration) in a method taking `IServiceCollection` or on a recognized top-level builder or service collection. It follows direct generic `AddScoped`, `AddTransient` and `AddSingleton` registrations using one or two named types, including self-registration. It matches visible declarations by namespace and ordinary using directives. A class with a single public constructor or primary constructor can be a consumer.
 
-This is a syntax check. It cannot establish assignability, whether a registration method runs or the final order of all registrations. Multiple candidates, keyed services, factories, open generics, runtime scanning and complex conditional setup need manual inspection. C# support here covers constructor injection, class and interface regions, source search and change traversal. General C# calls and Roslyn analysis remain outside this scope.
+This is a syntax check. It cannot establish assignability, whether a registration method runs or the final order of all registrations. Multiple candidates, keyed services, factories, open generics, runtime scanning and complex conditional setup need manual inspection. The same syntax tree supplies class and interface regions and HTTP declarations. General C# calls and Roslyn analysis remain outside this scope.
+
+## ASP.NET Core routes
+
+Which service receives an order lookup? Index the parent of a caller and a controller, then trace the HTTP request. The [C# language extra](../GUIDE.md#install-it-yourself) is required. This example only parses the files.
+
+```sh
+trial=$(mktemp -d)
+mkdir -p "$trial/src/orders" "$trial/src/cart"
+cat > "$trial/src/orders/Orders.cs" <<'CS'
+using Microsoft.AspNetCore.Mvc;
+[Route("v1/orders")]
+public class OrdersController : ControllerBase {
+    [HttpGet("{id:int}")]
+    public int Read(int id) => id;
+}
+CS
+cat > "$trial/src/cart/checkout.py" <<'PY'
+import requests
+def read():
+    return requests.get("https://orders/v1/orders/31")
+PY
+depvoyage --db "$trial/index.sqlite" index "$trial/src"
+depvoyage --db "$trial/index.sqlite" find_path python:cart/checkout.py.read csharp:orders/Orders.cs.OrdersController --direction forward
+```
+
+Expect `http_client` at `cart/checkout.py:3` and `http_handler` at `orders/Orders.cs:4`. Here the host matches the orders folder. Changing GET to POST or replacing 31 with a word removes the match on reindex. For a public hostname, configure service ownership explicitly. The dashboard lists the declaration in [API & events → Exposed APIs](../GUIDE.md#browse-apis-and-events) even without a matching caller.
+
+The [route reader](../depvoyage/aspnet.py) recognizes a subset of [MVC attribute routing](https://learn.microsoft.com/en-us/aspnet/core/mvc/controllers/routing) and [Minimal API mappings](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/route-handlers).
+
+- Public controller actions and Ardalis endpoint classes can combine literal `Route` and `HttpGet`, `HttpPost`, `HttpPut`, `HttpPatch` or `HttpDelete` attributes. A leading `/` or `~/` overrides the class prefix. Standalone `[controller]` and `[action]` segments use the class name without `Controller` and the method name. Renamed and `Async`-suffixed actions need review when used as tokens.
+- Direct `MapGet`, `MapPost`, `MapPut`, `MapPatch` and `MapDelete` calls can follow a top-level `WebApplication` builder, a typed endpoint parameter and literal `MapGroup` prefixes. The default [static file fallback](https://learn.microsoft.com/en-us/aspnet/core/breaking-changes/7/fallback-file-endpoints) follows ASP.NET Core 7+ GET and HEAD behavior. A catch-all cannot establish a caller link.
+- A [token transformer](../depvoyage/aspnet_conventions.py) can turn `MyAccount` into `my-account`. The resolver recognizes one top-level MVC convention registration and a single visible implementation that splits lowercase-to-uppercase ASCII boundaries with a hyphen and lowercases the result. It leaves literal segments untouched. Inspect the registration and implementation under `configuration`. An unfamiliar or competing detected transformer leaves the token route unresolved. Project expressions are never executed.
+
+These are declarations. A static match cannot prove that the host mapped the controller or ran a registration extension. Dynamic templates, global imports, inheritance, custom conventions, URL rewriting and conditional startup can change the effective route. Check actual application settings. The [running eShopOnWeb comparison](ACCURACY.md#aspnet-route-validation) shows why checking only source citations can miss incorrect URLs.
+
+## Typed HttpClient and Aspire
+
+A C# [typed HTTP client](../depvoyage/dotnet_http.py) can supply a destination in one file while calling a relative URL in another. For example, a POST to `/api/webhooks` can resolve through `AddHttpClient<WebhooksClient>` and the Aspire resource `webhooks-api`. Follow `http_client` and `http_handler` and inspect the `configuration` array on each edge. In the [eShop study](ACCURACY.md#typed-http-client-checks) the global import, client setup and project declaration each supplied a different citation.
+
+- Look for `HttpClient` on the class primary constructor. The reader recognizes direct calls such as `GetFromJsonAsync` and `PostAsJsonAsync`, and a local `HttpRequestMessage` with a fixed verb passed to `SendAsync`. A supported literal absolute HTTP URL can use the regular service matcher. It excludes credentials, query strings and fragments.
+- Relative paths must be literals or simple constant or readonly fields. The reader requires a unique compatible typed registration and a direct `BaseAddress` assignment in its callback. It accepts simple HTTP, HTTPS or `https+http` host origins. It follows explicit namespace imports or an applicable `global using` shared by the registration and consumer.
+- A direct `DistributedApplication.CreateBuilder` and `AddDotnetProject` call must identify one provider folder inside the same top-level checkout. No project file, DNS lookup or SDK build is needed. A conflicting service declaration or ambiguous resource blocks the join. Keep client, startup and provider sources in scope.
+- For these calls, matching considers the HTTP method and case-insensitive ASP.NET literals. A numeric `HasApiVersion` decoration can preserve a group prefix. The index cannot establish version compatibility. Competing equally specific handlers stay unresolved.
+
+Review runtime overrides, factories, request mutations, dynamic base URLs, API version negotiation and custom message handlers manually. A source-level connection does not establish traffic or authorize an operation.
 
 ## Refresh and permissions
 

@@ -50,6 +50,10 @@ The [Python compiler adapter](../depvoyage/java_analysis.py) verifies the source
 
 ## Framework injection links
 
+For [typed HTTP clients](INJECTION.md#typed-httpclient-and-aspire), the C# reader stores relative request templates, origin registrations, imports and Aspire resource paths. The HTTP resolver joins these facts within a top-level checkout and looks up the method and path in the selected provider. Multiple possible destinations suppress the join. A new host registration invalidates the result even if the user has only changed the startup file.
+
+The [ASP.NET Core reader](INJECTION.md#aspnet-core-routes) stores literal handler templates alongside file-local token, convention and transformer facts. The [HTTP resolver](../depvoyage/http_links.py) derives the effective path before disambiguating routes and matching service hosts. Replacing a convention can invalidate links without changing a controller. Configuration citations on both sides of the join protect nested grants. Source-free replicas can rebuild the joins from those facts.
+
 [FastAPI, NestJS and .NET](INJECTION.md) use an additional relationship called `injects`. Python AST and TypeScript and C# syntax trees produce file-local records in `bindings`. The [resolver](../depvoyage/injection.py) groups them by top-level scope. It follows FastAPI dependencies from route functions, checks Nest module membership and exports, and joins [C# registrations](../depvoyage/dotnet.py) to constructor parameters using visible namespaces. A unique supported match creates an inferred consumer-to-provider link with its own evidence. Provider and registration changes participate in reverse impact traversal.
 
 Staged refreshes mark this resolver dirty on insertion or removal of an input. Joins are rebuilt in the writer transaction, including links from unchanged consumers. Private replica publication repeats the join. Nested grants suppress these links and their proof rows. The optional [Spring runtime experiment](ACCURACY.md#spring-runtime-validation) runs separately from all indexing, dashboard and gateway processes.

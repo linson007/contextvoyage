@@ -104,6 +104,53 @@ async function check({home, key, file, line, digest, expected, attribution}) {
         await fits();
         await page.click("#close");
       }
+      if (attribution?.routes) {
+        step(width + " exposed APIs");
+        await go("api");
+        await page.locator("#catalog-title").getByText("Exposed APIs").waitFor();
+        const verifyCatalog = async rows => {
+          const pending = new Map(rows.map(row => [row.route,row]));
+          assert.equal(pending.size,rows.length);
+          const operations = page.locator(".catalog-operation");
+          let offset = 0;
+          while (true) {
+            const count = await operations.count();
+            assert.ok(count > 0);
+            for (let i = 0; i < count; i++) {
+              const operation = operations.nth(i);
+              const verb = await operation.getAttribute("data-method");
+              const route = verb + " " + await operation.locator("summary code").textContent();
+              step(width + " " + route);
+              assert.ok(pending.has(route), "Unexpected or repeated route");
+              const {path:source,line:n,digest:sha} = pending.get(route);
+              pending.delete(route);
+              await operation.locator("summary").click();
+              const link = operation.locator('[data-file="'+source+'"][data-line="'+n+'"]').first();
+              assert.equal(await link.getAttribute("data-digest"),sha);
+              await fits();
+              await link.click();
+              await page.locator(".file-review pre mark").first().waitFor();
+              assert.equal(await page.locator(".file-review h2").textContent(),source);
+              assert.equal(Number.parseInt(await page.locator(".file-review pre mark").first().textContent(),10),n);
+              await fits();
+              await page.click("#close");
+            }
+            offset += count;
+            const next = page.locator('.catalog [data-offset="'+offset+'"]');
+            if (!await next.count()) break;
+            await next.click();
+            await page.locator(".catalog-status").filter({hasText:"Showing " + (offset + 1) + "–"}).waitFor();
+          }
+          assert.equal(pending.size,0);
+        };
+        await verifyCatalog(attribution.routes);
+        if (attribution.outbound) {
+          step(width + " outbound");
+          await page.click('[data-catalog-section="outbound"]');
+          await page.locator("#catalog-title").getByText("Outbound calls").waitFor();
+          await verifyCatalog(attribution.outbound);
+        }
+      }
       step(width + " health");
       await go("health");
       await page.locator('.tile[data-status="tests"]').first().waitFor();

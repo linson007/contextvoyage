@@ -168,7 +168,23 @@ python3 -m benchmarks.benchmark_containers --root "$root" --fetch --run --dashbo
 
 The probe starts each application with no host mounts, published ports or external networking, a read-only filesystem and a writable temporary directory. Docker removes the running containers after exit. Images and build layers can remain on the disposable worker. The private dashboard runs separately on the host. The runner compares the analyzer digest before and after the experiment. Output includes only selected observations and aggregate index information. Preserve the first report. Use a separate output file when testing changes.
 
-The default command checks execution, source integrity, runtime controls and any requested browser checks. Inspect each `outcome` for accuracy. Adding `--strict` also requires all active bindings to match and all inactive controls to remain unselected. It exits nonzero for the documented unresolved cases.
+The default command checks execution, source integrity, runtime controls and any requested browser checks. For active Spring cases, `factory_source` comes from the runtime factory class and method. Inspect `original_label_agrees` separately. Two Config Server observations correct the original source label, which remains in the frozen manifest for comparison. Inspect each `outcome` for accuracy. Adding `--strict` also requires all active bindings to match and all inactive controls to remain unselected. It exits nonzero for the documented unresolved cases.
+
+For the separate [ASP.NET route replay](architecture/ACCURACY.md#aspnet-route-validation), use the same prerequisites and isolation. The [probe image](benchmarks/containers/ApiProbe.Dockerfile) builds Web and PublicApi separately using the same eShopOnWeb snapshot. Pass `--strict` to reject any missing or extra method and path pair.
+
+```sh
+root=$(mktemp -d)
+python3 -m benchmarks.benchmark_aspnet --root "$root" --fetch --run --dashboard --strict > "$root/routes.json"
+```
+
+## Replay typed HTTP clients
+
+Run the [eShop source check](benchmarks/benchmark_aspire.py) from the full DepVoyage checkout with the C# language extra. The command uses Git, Python and the dashboard browser dependencies. It does not build eShop or require Docker. Omit `--fetch` to reuse a clean pinned checkout named `eShop` under `--root`.
+
+```sh
+root=$(mktemp -d)
+python3 -m benchmarks.benchmark_aspire --root "$root" --fetch --dashboard --strict > "$root/aspire.json"
+```
 
 ## Expanded CI checks
 

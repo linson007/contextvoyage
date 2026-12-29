@@ -1,5 +1,13 @@
 # Project updates
 
+## v1.1.47 · Trace ASP.NET Core routes across services · 29 December 2026
+
+- Follow [controller and Minimal API routes](architecture/INJECTION.md#aspnet-core-routes) to their callers. Inspect both source locations when a naming convention transforms route tokens.
+- Check [Spring provider declarations](architecture/ACCURACY.md#spring-profiles-and-feature-switches) against the actual factory class and method. Two previously unresolved health checks shared a mislabeled factory. The correction leaves the published counts unchanged.
+- Trace [typed C# HTTP requests](architecture/INJECTION.md#typed-httpclient-and-aspire) through client setup and Aspire resources. Check the [four eShop source cases](architecture/ACCURACY.md#typed-http-client-checks) separately from the runtime study.
+- Compare [35 registrations in two running eShopOnWeb apps](architecture/ACCURACY.md#aspnet-route-validation), including the intermediate attempt that led to 25 incorrect URLs.
+- Upgrade the language extra and run a full `depvoyage refresh`. Rebuild comparison indexes, republish private replicas and restart readers. The CLI, MCP schema, saved index format and gateway grants are unchanged.
+
 ## v1.1.46 · Check dependency choices in running applications · 29 December 2026
 
 The report records the 1.1.45 build. Python 3.9 caught an assertion that treated a missing count and an explicit zero differently. That build did not publish. This release corrects the test and preserves the original measurements.

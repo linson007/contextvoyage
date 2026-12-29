@@ -116,7 +116,7 @@ export function home({ esc }, latest) {
       ["Incident investigation", "Correlate imported traces with indexed evidence.", "investigation.html#automated-root-cause-analysis"],
       ["Compare tools", "Explore what DepVoyage, Graphify and Repowise found in the same sample.", "compare.html#demo"],
       ["MCP tool reference", "Start with the focused review profile or browse the full registry.", "tools.html"],
-      ["Framework dependency resolution", "Follow FastAPI, NestJS and .NET providers to their declarations.", "injection.html"],
+      ["Framework dependency resolution", "Trace FastAPI, NestJS and .NET providers and ASP.NET Core routes.", "injection.html"],
       ["Runtime validation", "Compare inferred links with five running applications and see which cases remain open.", "accuracy.html#application-container-validation"],
       ["Spring dependency injection", "Trace a Java call to its bean and compare deployment settings.", "spring.html"],
       ["System architecture", "Follow source through indexing, storage and graph traversal.", "system.html"],

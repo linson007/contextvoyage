@@ -1,4 +1,4 @@
-"""Syntax-only C# constructor and Microsoft service collection bindings."""
+"""C# syntax evidence for service registrations, constructors and ASP.NET Core routes."""
 
 import re
 from collections import defaultdict
@@ -7,8 +7,9 @@ from depvoyage.injection import record
 
 
 def parse(path, source, regions, ports):
-    from depvoyage.languages import parser, check_syntax, field, text
+    from depvoyage import aspnet, aspnet_conventions, dotnet_http
     from depvoyage.grpc_links import nodes
+    from depvoyage.languages import check_syntax, field, parser, text
 
     tree = parser("csharp").parse(source.encode())
     check_syntax(path, tree)
@@ -33,6 +34,7 @@ def parse(path, source, regions, ports):
                 record(ports, "cs_param", owner, param.start_point.row + 1, typ, scope)
 
     def registration(call, scope):
+        dotnet_http.registration(call, scope[0], scope[1:], ports, builders)
         member = field(call, "function")
         if not member or member.type != "member_access_expression":
             return
@@ -104,6 +106,15 @@ def parse(path, source, regions, ports):
                 members = field(item, "body")
                 if not members:
                     continue
+                methods = [c for c in members.named_children if c.type == "method_declaration"]
+                if concrete and "public" in modifiers(item):
+                    edges.extend(aspnet.controller(owner, item, methods, imports, ports))
+                    aspnet_conventions.transformer(item, qualified, methods, imports, ports)
+                for method in methods:
+                    params = list(aspnet.endpoint_params(method, imports))
+                    block = field(method, "body")
+                    if params and block and block.type == "block":
+                        edges.extend(aspnet.minimal(owner, block, params))
                 constructors = [
                     parameter_list(c)
                     for c in members.named_children
@@ -111,6 +122,7 @@ def parse(path, source, regions, ports):
                 ]
                 if primary := parameter_list(item):
                     constructors.append(primary)
+                    edges.extend(dotnet_http.requests(owner, qualified, primary, members, methods, ports))
                 if concrete and len(constructors) == 1:
                     constructor(owner, constructors[0], [namespace, *imports])
                 for call in nodes(members, "invocation_expression"):
@@ -133,9 +145,12 @@ def parse(path, source, regions, ports):
                 for call in nodes(item, "invocation_expression"):
                     registration(call, [namespace, *imports])
 
+    edges = list(aspnet.minimal("csharp:" + path, root))
     builders = set()
+    dotnet_http.startup(root, path, ports)
     visit(root, "", [])
-    return []
+    aspnet_conventions.conventions(root, ports, builders)
+    return edges
 
 
 def dotnet_links(facts, link):

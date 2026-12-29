@@ -80,7 +80,7 @@ Object.assign(pages.get("architecture/PRODUCTS.md"), {
   description: "Compare one team’s local repository map with multi-team ownership, indexing and shared release readiness in Enterprise.",
 });
 pages.get("architecture/ORGANIZATION.md").description = "Onboard teams, assign repositories, index Git projects and trace dependencies in a private or shared DepVoyage installation.";
-pages.get("architecture/INJECTION.md").description = "Trace FastAPI, NestJS and .NET dependencies to providers, inspect registrations and compare Spring predictions with running Boot applications.";
+pages.get("architecture/INJECTION.md").description = "Trace FastAPI, NestJS and .NET providers, follow ASP.NET Core routes and compare Spring predictions with running Boot applications.";
 pages.get("architecture/SPRING.md").description = "Follow an injected Java call to a Spring bean or factory, compare profiles and verify qualifier and primary selection with source citations.";
 pages.get("GUIDE.md").description = "Install or upgrade DepVoyage, connect a coding agent, and review changes with the local dashboard, CLI and MCP tools.";
 for (const file of files) {
@@ -321,6 +321,9 @@ const comparison = {
 for (const [anchor, terms] of [
   ["injection.html#fastapi-dependencies", "FastAPI Depends Annotated dependency injection"],
   ["injection.html#nestjs-providers", "NestJS @Inject @Module useClass constructor"],
+  ["injection.html#typed-httpclient-and-aspire", "Aspire C# AddHttpClient AddDotnetProject HttpRequestMessage Service Discovery"],
+  ["injection.html#aspnet-core-routes", "ASP.NET Core C# Minimal API MapGet RouteTokenTransformerConvention MVC"],
+  ["accuracy.html#aspnet-route-validation", "PublicApi runtime route table EndpointDataSource eShopOnWeb C#"],
   ["injection.html#net-service-registration", ".NET C# AddScoped AddTransient AddSingleton IServiceCollection"],
   ["accuracy.html#spring-runtime-validation", "Spring Boot application context runtime validation"],
   ["accuracy.html#application-container-validation", "Docker NestJS FastAPI eShopOnWeb Data Flow Config Server runtime dependency checks"],

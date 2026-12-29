@@ -135,6 +135,68 @@ class Hub(Workspace):
             graph.restrict(db, allow)
             return graph.run(db, name, **arguments)
 
+    @unittest.skipUnless(
+        importlib.util.find_spec("tree_sitter_c_sharp") and importlib.util.find_spec("tree_sitter"),
+        "C# grammar",
+    )
+    def test_aspnet_token_evidence_survives_replica_and_remains_scoped(self):
+        from tests.test_aspnet import CALLER, SETUP, TOKEN, TRANSFORM
+
+        self.publish(self.bundle("cart", {"client.py": CALLER}))
+        self.publish(
+            self.bundle("orders", {"Program.cs": SETUP, "Format.cs": TRANSFORM, "Controllers/Api.cs": TOKEN})
+        )
+        self.hub.sync(self.store, self.graph)
+
+        def path(allow):
+            return self.query(
+                "find_path",
+                allow,
+                node="python:cart/client.py.read",
+                end="csharp:orders/Controllers/Api.cs.CustomerOrderController",
+                direction="forward",
+            )["evidence"]
+
+        self.assertFalse(path(["cart", "orders/Controllers"]))
+        self.assertFalse(path(["orders"]))
+        links = path(["cart", "orders"])
+        self.assertEqual([row["relation"] for row in links], ["http_client", "http_handler"])
+        self.assertEqual(
+            [c["path"] for c in links[1]["configuration"]], ["orders/Format.cs", "orders/Program.cs"]
+        )
+        self.publish(self.bundle("orders", {"Format.cs": TRANSFORM.replace("$1-$2", "$2$1")}))
+        self.hub.sync(self.store, self.graph)
+        self.assertFalse(path(["cart", "orders"]))
+
+    @unittest.skipUnless(
+        importlib.util.find_spec("tree_sitter_c_sharp") and importlib.util.find_spec("tree_sitter"),
+        "C# grammar",
+    )
+    def test_aspire_client_replica_rebuilds_from_three_configuration_sources(self):
+        from tests.test_dotnet_http import FILES, REGISTER
+
+        self.publish(self.bundle("orders", FILES))
+        self.hub.sync(self.store, self.graph)
+
+        def path(allow):
+            return self.query(
+                "find_path",
+                allow,
+                node="csharp:orders/Web/Services/Api.cs.Example.Clients.Inventory.Read",
+                end="csharp:orders/Inventory.API/Api.cs.Endpoint",
+                direction="forward",
+            )["evidence"]
+
+        self.assertFalse(path(["orders/Web", "orders/Inventory.API"]))
+        links = path(["orders"])
+        self.assertEqual([item["relation"] for item in links], ["http_client", "http_handler"])
+        self.assertEqual(len(links[0]["configuration"]), 3)
+        self.publish(
+            self.bundle("orders", {"Web/Extensions.cs": REGISTER.replace("stock-api", "unknown-api")})
+        )
+        self.hub.sync(self.store, self.graph)
+        self.assertFalse(path(["orders"]))
+
     def callers(self):
         found = self.query("impact_summary", node="python:orders/api.py.read")
         return [group["service"] for group in found["groups"]]

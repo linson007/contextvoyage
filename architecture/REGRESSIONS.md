@@ -209,6 +209,8 @@ The resolved calls preserve positional argument and bidirectional return flow, i
 
 ## Framework injection controls
 
+Run `python3 -m unittest tests.test_aspnet -v` with the C# grammar. Check wrong-host, method, type, dynamic-template and reassignment controls. Test naming-rule changes, nested grants and paginated citations against the [ASP.NET route experiment](ACCURACY.md#aspnet-route-validation).
+
 Run `python3 -m unittest tests.test_injection tests.test_spring_beans -v` with the language parsers and JDK. Controls cover imported Python callables, aliases, nested dependencies, shadowing, Nest module exports and ambiguity, C# constructor selection, duplicate and conditional registrations, provider replacement and restricted readers. The ordinary suite checks frozen reports offline. [Running the Boot projects](../CONTRIBUTING.md#check-running-spring-contexts) is a separate, explicit action.
 
 ## Spring injection controls

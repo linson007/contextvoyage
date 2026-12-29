@@ -7,6 +7,8 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Public HTTP study](EVALUATION.md) | 31 expected method pairs and a historical field change | Development regression on one application |
 | [Language checks](PUBLIC_BENCHMARK.md) | Direct calls in seven public projects | Compiler and syntax coverage vary |
 | [Additional Python sites](../benchmarks/fresh_sites.json) | 9 of 10 labeled calls found and 0 of 10 named distractors linked | Selected sites in h11 and packaging. A constructor was missed |
+| [Typed HTTP client checks](#typed-http-client-checks) | Four eShop HTTP calls across two services | Source labels with configuration citations, independent of the route container study |
+| [ASP.NET route validation](#aspnet-route-validation) | 35 method and path pairs from two eShopOnWeb apps, including two file fallbacks | Development replay against endpoint registrations, without request traffic |
 | [Application container validation](#application-container-validation) | Five framework bindings plus 15 active and 13 inactive Spring observations | Selected sites repeated under different settings. The replay follows two resolver fixes |
 | [Spring runtime validation](#spring-runtime-validation) | 6/9 calls matched initially and 9/9 on replay across two running Spring Boot contexts | Five bindings in small guide applications |
 | [Framework source checks](#framework-source-checks) | Five selected FastAPI, NestJS and .NET links with provider citations | Source and browser regressions |
@@ -44,6 +46,32 @@ The [offline planner](COMPILER.md#plan-java-dependencies) identified the followi
 
 Dynamic Gradle includes, external parents and unavailable managed versions leave gaps. Zero links does not establish independence. For example, Kill Bill has unresolved compile dependencies. The last three projects used only the published study's approved inventory. Its bytecode replay uses explicit classpaths that can also include transitive dependencies. Reproduce these [coverage counts](../benchmarks/benchmark_java_build.py) with the [pinned checkout instructions](../CONTRIBUTING.md).
 
+## Typed HTTP client checks
+
+The [newer eShop repository](https://github.com/dotnet/eShop/tree/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src) separates the HTTP call, client setup and Aspire service registration. We selected eleven C# files and labeled four calls from source. No code from this checkout ran. It is a separate project from eShopOnWeb.
+
+| Client | Source sites | Expected handler | Before → after |
+| --- | --- | --- | ---: |
+| [WebhooksClient](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/WebhookClient/Services/WebHooksClient.cs) | POST and GET on `/api/webhooks` | [Webhooks.API](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/Webhooks.API/Apis/WebHooksApi.cs) | 0/2 → 2/2 |
+| [OrderingService](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/WebApp/Services/OrderingService.cs) | GET and POST on `/api/Orders/` | [Ordering.API](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/Ordering.API/Apis/OrdersApi.cs) | 0/2 → 2/2 |
+
+The [first run](../benchmarks/aspire_first.json) preceded typed client and versioned group support. The [replay](../benchmarks/aspire_results.json) requires a single pair for each labeled call, the expected destination and handler line, and citations for the namespace import, registration and [Aspire project](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/eShop.AppHost/AppHost.cs). No additional pairs appeared in the selected files. The private dashboard opened ten handler and four outbound citations at 1350 and 390 pixels. These development checks do not measure application-wide accuracy or runtime behavior. Read the [limits](INJECTION.md#typed-httpclient-and-aspire) and [replay instructions](../CONTRIBUTING.md#replay-typed-http-clients).
+
+## ASP.NET route validation
+
+**A correct source line can still point to the wrong URL.** The [Web application](https://github.com/dotnet-architecture/eShopOnWeb/tree/4da8212117e87d808d4bbc7da6286fd2147ce606/src/Web) changes `MyAccount` to `my-account`. Applying the default MVC names produced 25 extra paths even though every dashboard link opened the expected file and line.
+
+The [probe](../benchmarks/containers/ApiProbe.cs) starts Web and [PublicApi](https://github.com/dotnet-architecture/eShopOnWeb/tree/4da8212117e87d808d4bbc7da6286fd2147ce606/src/PublicApi) in separate .NET 8 test servers. It reads the route pattern and each HTTP method from `EndpointDataSource`. The [comparison](../benchmarks/benchmark_aspnet.py) counts exact method and path pairs including duplicates, with a leading slash on each path. It compares each app against a separate index of its own source.
+
+| Application | C# files | Registered pairs | v1.1.46 matches | Default token expansion | With convention and fallback support |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Web | 64 | 27 | 0 | 0, with 25 extra paths | 27, no extras |
+| PublicApi | 35 | 8 | 0 | 8, no extras | 8, no extras |
+
+Compare the [original analyzer](../benchmarks/aspnet_first.json), [intermediate attempt](../benchmarks/aspnet_default_tokens.json) and [replay](../benchmarks/aspnet_results.json). Web includes 25 controller operations and the GET and HEAD static file fallback. PublicApi includes one attribute route and seven Minimal API registrations. The replay checks every declaration in Chrome at 1350 and 390 pixels, including the second page of Web results, file digest and highlighted line. No dashboard route check was possible for the baseline with no declarations.
+
+These are development cases from one known revision. We inspected source and runtime output while building the reader. The counts exclude endpoints without HTTP method metadata. Registration does not establish successful requests, deployed URLs, access rights or caller accuracy. See [supported patterns](INJECTION.md#aspnet-core-routes) and [reproduction instructions](../CONTRIBUTING.md#replay-application-containers).
+
 ## Application container validation
 
 **A deployment switch can change which source links are useful.** In Spring Cloud Data Flow, disabling tasks removed the task controller even with scheduling enabled. DepVoyage originally selected the delete service for that absent controller. It now leaves the selection open.
@@ -60,7 +88,7 @@ The analyzer must also cite the expected provider and any registration in the so
 
 ### Spring profiles and feature switches
 
-The [Spring probe](../benchmarks/containers/ServerProbe.java) starts each server's own Boot application class. It reads the effective profile, verifies the Boot version and asks Spring which dependencies are registered. For field checks it requires object identity. For repository creation it requires one repository factory dependency after excluding the enclosing configuration. The probe receives consumer identifiers and field selectors. It receives no proposed bean names.
+The [Spring probe](../benchmarks/containers/ServerProbe.java) starts each server's own Boot application class. It reads the effective profile, verifies the Boot version and asks Spring which dependencies are registered. For field checks it requires object identity. For repository creation it requires one repository factory dependency after excluding the enclosing configuration. The probe receives consumer identifiers and field selectors. It receives no proposed bean names. The current probe also reads the resolved factory method and its declaring class from Spring’s merged bean definition.
 
 | Project | Matrix | Active matches before → after | Selections for absent consumers before → after |
 | --- | --- | ---: | ---: |
@@ -72,8 +100,12 @@ Each observation is one selected call under one configuration. The seven sites r
 The [first run](../benchmarks/container_first.json) matched 8/15 active observations. The [replay](../benchmarks/container_results.json) matched 10/15 after the resolver learned to read a [composed property switch and direct configuration imports](SPRING.md#composed-property-conditions). No active observation selected an incorrect provider. Five remained unresolved.
 
 - In the Git profile, class availability and missing-bean conditions kept two repository factory selections open.
-- Both active health checks used a composite repository. The health indicator has multiple constructors and the source analysis supplied no injection evidence for those calls.
+- Both active health checks used a composite repository. A factory constructs the health indicator, which has multiple constructors. The source analysis supplied no injection evidence for those calls.
 - Data Flow supplied a scheduler once. Its nested conditions and missing-bean check remain undecided.
+
+**Correction to the original source label.** Two configurations declare `searchPathCompositeEnvironmentRepository`. The original manifest pointed to [the composite profile declaration](https://github.com/spring-cloud/spring-cloud-config/blob/1221e682a28cdc98765e48030d8a672bc934ecf6/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/config/EnvironmentRepositoryConfiguration.java#L574). The [factory replay](../benchmarks/container_factories.json) identified [CompositeConfiguration.java at line 43](https://github.com/spring-cloud/spring-cloud-config/blob/1221e682a28cdc98765e48030d8a672bc934ecf6/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/config/CompositeConfiguration.java#L43) in both active health checks. The two calls were unresolved in both earlier reports, so the scores are unchanged. The other 13 active observations agreed with their original labels.
+
+The runner now looks up the factory class and method in the pinned source before scoring a prediction. It requires a single source file, matching package, enclosing classes and one method declaration. Missing or overloaded declarations stop the run. The historical inputs and reports remain available for comparison.
 
 The source indexes cover 182 Config Server files and 428 Data Flow files in five modules. They omit the runtime classpaths. There were 2,242 and 6,668 unresolved Java calls respectively in each configuration. We checked the private dashboards at 1350 and 390 pixels, including file search, change impact and caller citations. The replay followed a selected provider in six Spring configurations and a conditional injection in the two Git cases. The three other applications each had a provider check. See [reproduction, build dependencies and safety](../CONTRIBUTING.md#replay-application-containers).
 

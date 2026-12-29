@@ -481,7 +481,7 @@ Publishers send complete fact bundles for their repositories. On sync, each quer
 
 ## What is not covered
 
-- C# support is limited to [service registration and constructor injection](INJECTION.md#net-service-registration), class and interface regions, source search and related impact traversal. General C# call analysis is unavailable. Refresh with the updated language extra and review retention before publishing private replicas.
+- C# support includes [ASP.NET Core routes](INJECTION.md#aspnet-core-routes), [selected typed HTTP clients](INJECTION.md#typed-httpclient-and-aspire), [service registration and constructor injection](INJECTION.md#net-service-registration), class and interface regions, source search and related impact traversal. General C# call analysis is unavailable. Refresh with the updated language extra and review retention before publishing private replicas.
 - Ruby, PHP, Scala, Rust, Swift and Terraform are not analyzed. Repositories in those languages appear only through formats such as OpenAPI, GraphQL and SQL.
 - Calls whose address is known only at run time stay unresolved. Add [trace evidence](../GUIDE.md#add-partner-and-runtime-evidence) for those.
 - Spring Cloud Config prefixes require a unique matching application and supported shared configuration. Independent hub publishers cannot mount controllers in other repositories. A URL variable that is assigned more than once also stays unresolved.

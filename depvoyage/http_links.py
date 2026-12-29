@@ -11,6 +11,7 @@ from depvoyage.spring_links import endpoint
 
 
 def resolve(db):
+    from depvoyage import aspnet_conventions
     from depvoyage.engine import store_edge
 
     local = spring_links.local_mounts(db)
@@ -20,12 +21,21 @@ def resolve(db):
     for module, prefix in db.execute("SELECT symbol,node FROM bindings WHERE role='svc_mount'"):
         mounts[module].add(prefix)
 
+    rewrites = aspnet_conventions.rewrites(db)
+    route_sites = defaultdict(set)
     groups = defaultdict(list)
     expected = defaultdict(set)
     for path, raw, owner, line in db.execute(
         "SELECT path,symbol,node,line FROM bindings WHERE role='http_route'"
     ):
         verb, _, route = raw[6:].partition(" ")
+        if (path, line, raw) in rewrites:
+            rewrite = rewrites[path, line, raw]
+            if not rewrite:
+                expected[path, owner, line].add(f"unresolved:mount:{owner}:{line}")
+                continue
+            route, sites = rewrite
+            route_sites[path, owner, line].update(sites)
         if path.endswith(".java"):
             if setting := local.get(spring_links.module_of(path)):
                 route = setting.prefix + route
@@ -48,6 +58,10 @@ def resolve(db):
             target = f"route:{verb} {route}" if len(rows) == 1 else f"scoped-route:{verb} {path} {route}"
             if path.endswith(".java") and (setting := local.get(spring_links.module_of(path))):
                 spring_links.record_mount(db, path, target, setting, "route_context")
+            for source, number in route_sites.get((path, owner, line), ()):
+                db.execute(
+                    "INSERT INTO bindings VALUES(?,?,'route_context',?,?)", (path, source, target, number)
+                )
             expected[path, owner, line].add(target)
 
     # A single Spring annotation may register several paths or verbs. Reconcile
@@ -76,7 +90,7 @@ def resolve(db):
         for target in sorted(targets - old):
             store_edge(db, path, owner, "handles", target, line)
 
-    link_clients(db, groups, local)
+    link_clients(db, groups, local, route_sites)
 
 
 PARAMETER = re.compile(r"\{(?:\w+(?::(?P<brace>\w+))?)?\}|<(?:(?P<angle>\w+):)?\w+>|^:\w+")
@@ -148,7 +162,7 @@ def match(templates, wanted):
     return best
 
 
-def link_clients(db, groups, local):
+def link_clients(db, groups, local, route_sites):
     """Join through service IDs, keeping client and handler evidence independently scoped."""
     from depvoyage import context, services
     from depvoyage.worktrees import load
@@ -214,7 +228,7 @@ def link_clients(db, groups, local):
     proofs = set()
     settings = set()
 
-    def join(path, src, line, verb, host, route, exact=None, sites=(), platform=""):
+    def join(path, src, line, verb, host, route, exact=None, sites=(), platform="", project=None):
         host = services.workload(host)
         redirected = catalog.gateway(host, route)
         if not redirected and platform:
@@ -225,7 +239,12 @@ def link_clients(db, groups, local):
             redirected = named[0], route
         if platform and redirected:
             sites = catalog.owner_sites["svc_declared", redirected[0]["path"]]
-        if redirected:
+        if project:
+            level, existing = resolve_host(host)
+            if redirected or (level is not None and existing != {project}):
+                return
+            level, prefixes = services.NAMED, {project}
+        elif redirected:
             level, prefixes, route = services.DECLARED, {redirected[0]["path"]}, redirected[1]
             if host == values.UNKNOWN:
                 host = redirected[0]["name"]
@@ -235,9 +254,22 @@ def link_clients(db, groups, local):
         for prefix in prefixes:
             available = templates(prefix)
             verbs = (verb, "ANY") if verb != "HTTP" else tuple(available)
-            found = match(
-                [t for v in verbs if v in available for t in available[v].get(len(parts), ())], parts
-            )
+            candidates = [t for v in verbs if v in available for t in available[v].get(len(parts), ())]
+            if project:
+                # ASP.NET endpoint literal matching is case-insensitive. Preserve the request spelling.
+                folded = [
+                    (
+                        tuple(part.lower() if not DYNAMIC.search(part) else part for part in route_parts),
+                        handler,
+                    )
+                    for route_parts, handler in candidates
+                    if handler[0].endswith(".cs")
+                ]
+                found = match(folded, tuple(part.lower() for part in parts))
+                if len(found) != 1:
+                    continue
+            else:
+                found = match(candidates, parts)
             if verb == "HTTP" and len({v for _, v, _, _ in found}) != 1:
                 continue
             for handler, served, owner, n in found:
@@ -253,6 +285,10 @@ def link_clients(db, groups, local):
                     links.add((handler, key, "http_handler", owner, n))
                     if not exact:
                         links.add((path, src, "http_client", key, line))
+                    for config, number in route_sites.get((handler, owner, n), ()):
+                        settings.add((handler, config, "route_context", key, number))
+                        if not exact:
+                            settings.add((path, config, "route_context", key, number))
                     for config, number in sites:
                         settings.add((handler, config, "spring_client_proof", key, number))
                         settings.add((path, config, "spring_client_proof", key, number))
@@ -291,7 +327,10 @@ def link_clients(db, groups, local):
                     for config, number in sites:
                         settings.add((path, config, "spring_client_proof", target, number))
                 join(path, src, line, verb, url.hostname, route, sites=sites)
-    from depvoyage import ts_endpoints
+    from depvoyage import dotnet_http, ts_endpoints
+
+    for path, src, line, verb, host, route, sites, prefix in dotnet_http.resolve(db):
+        join(path, src, line, verb, host, route, sites=sites, project=prefix)
 
     for path, src, line, verb, route, sites, platform in ts_endpoints.resolve(db):
         join(path, src, line, verb, values.UNKNOWN, route, sites=sites, platform=platform)

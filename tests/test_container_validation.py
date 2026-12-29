@@ -1,6 +1,7 @@
 """Offline checks for the opt-in container experiment. Never run Docker in discovery."""
 
 import hashlib
+import importlib.util
 import json
 from collections import Counter
 import unittest
@@ -35,7 +36,7 @@ class Containers(unittest.TestCase):
         rows = [
             ["BOOT", "3", "local"],
             ["PRESENT", "owner:service", "example.Consumer"],
-            ["DV", "owner:service", "service", "example.Service"],
+            ["DV", "owner:service", "service", "example.Service", "example.Config", "service"],
             ["ABSENT", "off:item"],
             ["PRESENT", "platform", "example.Platform"],
         ]
@@ -48,11 +49,56 @@ class Containers(unittest.TestCase):
             rows[:-1],
             rows + [rows[-1]],
             rows[:2] + rows[3:],
+            [*rows[:2], rows[2][:4], *rows[3:]],
             [["BOOT", "3", "local,extra"], *rows[1:]],
             [*rows[:3], ["PRESENT", "off:item", "unexpected"], rows[-1]],
         ):
             with self.assertRaises(ValueError):
                 study.bindings(spec, case, invalid)
+
+    @unittest.skipUnless(
+        importlib.util.find_spec("tree_sitter") and importlib.util.find_spec("tree_sitter_java"),
+        "Requires Java grammar",
+    )
+    def test_factory_class_selects_the_declaration_and_rejects_overloads(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "src/demo/Config.java"
+            source.parent.mkdir(parents=True)
+            value = """package demo;
+class Config {
+    static class A { @Bean Object same() { return this; } }
+    static class B {
+        @Bean
+        Object same() { return this; }
+    }
+}
+"""
+            source.write_text(value)
+
+            def locate(name):
+                return study.factory_citation(
+                    root, ["src"], {"factory_class": name, "factory_method": "same"}
+                )
+
+            self.assertEqual(
+                locate("demo.Config$B"),
+                {
+                    "path": "src/demo/Config.java",
+                    "line": 5,
+                    "digest": hashlib.sha256(source.read_bytes()).hexdigest(),
+                },
+            )
+            self.assertEqual(locate("demo.Config$A")["line"], 3)
+            for name in ("demo.Config$Absent", "demo.Config", "../demo.Config$B"):
+                with self.assertRaises(ValueError):
+                    locate(name)
+            source.write_text(value.replace("class B {", "class B { Object same(int n){return this;}"))
+            with self.assertRaises(ValueError):
+                locate("demo.Config$B")
+            source.write_text(value.replace("package demo;", "package other;"))
+            with self.assertRaises(ValueError):
+                locate("demo.Config$B")
 
     def test_frozen_matrix_does_not_pass_predictions_to_probes(self):
         specs = runtime.manifest()
@@ -140,6 +186,43 @@ class Containers(unittest.TestCase):
                 ),
             )
         self.assertEqual(*observations)
+
+    def test_resolved_factory_replay_preserves_scores_and_corrects_two_citations(self):
+        old = json.loads((runtime.HERE / "container_results.json").read_bytes())
+        replay = json.loads((runtime.HERE / "container_factories.json").read_bytes())
+        self.assertEqual(replay["inputs_sha256"], old["inputs_sha256"])
+        counts = Counter()
+        for name, project in replay["projects"].items():
+            previous = old["projects"][name]
+            if name not in ("config", "dataflow"):
+                self.assertEqual(previous["cases"], project["cases"])
+                continue
+            self.assertEqual(len(project["runs"]), 4)
+            for prior, run in zip(previous["runs"], project["runs"]):
+                self.assertEqual(run["dashboard_widths"], [1350, 390])
+                self.assertEqual(run["properties"], prior["properties"])
+                self.assertEqual(run["profile"], prior["profile"])
+                self.assertEqual(len(run["results"]), len(prior["results"]))
+                for before, now in zip(prior["results"], run["results"]):
+                    self.assertEqual(before["site"], now["site"])
+                    self.assertEqual(before["outcome"], now["outcome"])
+                    if not now["runtime"]:
+                        self.assertIsNone(now["factory_source"])
+                        continue
+                    actual = now["runtime"]
+                    self.assertEqual({k: actual[k] for k in ("type", "bean")}, before["runtime"])
+                    self.assertTrue(actual["factory_method"])
+                    self.assertTrue(actual["factory_class"])
+                    self.assertEqual(len(now["factory_source"]["digest"]), 64)
+                    counts[now["original_label_agrees"]] += 1
+                    if not now["original_label_agrees"]:
+                        self.assertEqual(now["site"], "configServerHealthIndicator:environmentRepository")
+                        self.assertEqual(now["outcome"], "unresolved")
+                        self.assertTrue(
+                            now["factory_source"]["path"].endswith("/config/CompositeConfiguration.java")
+                        )
+                        self.assertEqual(now["factory_source"]["line"], 43)
+        self.assertEqual(dict(counts), {True: 13, False: 2})
 
     def test_docker_isolation(self):
         with patch.object(runtime.subprocess, "check_output", return_value="log\nDV\ta\tb\n") as run:

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 import sqlite3
 import sys
 from contextlib import closing
@@ -52,12 +53,53 @@ def bindings(spec, case, observations):
             results[site] = owner[2]
             continue
         row = next(rows, [])
-        if len(row) != 4 or row[:2] != ["DV", site] or not all(row[2:]):
+        if len(row) != 6 or row[:2] != ["DV", site] or not all(row[2:]):
             raise ValueError("Missing dependency: " + site)
-        results[site] = dict(bean=row[2], type=row[3])
+        results[site] = {"bean": row[2], "type": row[3], "factory_class": row[4], "factory_method": row[5]}
     if next(rows, None) is not None:
         raise ValueError("Unexpected extra observations")
     return results
+
+
+def factory_citation(root, groups, actual):
+    """Map the runtime factory to one source method. Bean names alone cannot identify its configuration."""
+    from depvoyage.languages import field, parser, text
+
+    owner = actual["factory_class"]
+    if not re.fullmatch(r"(?:\w+\.)*\w+(?:\$\w+)*", owner):
+        raise ValueError("Unexpected factory name")
+    package, _, nested = owner.rpartition(".")
+    classes = nested.split("$")
+    relative = owner.partition("$")[0].replace(".", "/") + ".java"
+    matches = [group + "/" + relative for group in groups if (root / group / relative).is_file()]
+    if len(matches) != 1:
+        raise ValueError("Expected one factory file for " + owner)
+    path = matches[0]
+    data = (root / path).read_bytes()
+    tree = parser("java").parse(data)
+    scope = tree.root_node
+    declared = [
+        text(item.named_children[-1]) for item in scope.named_children if item.type == "package_declaration"
+    ]
+    if scope.has_error or declared != ([package] if package else []):
+        raise ValueError("Check factory package and syntax")
+    for name in classes:
+        choices = [
+            c
+            for c in scope.named_children
+            if c.type == "class_declaration" and text(field(c, "name")) == name
+        ]
+        if len(choices) != 1:
+            raise ValueError("Missing or ambiguous factory class")
+        scope = field(choices[0], "body")
+    methods = [
+        m
+        for m in scope.named_children
+        if m.type == "method_declaration" and text(field(m, "name")) == actual["factory_method"]
+    ]
+    if len(methods) != 1:
+        raise ValueError("Missing or overloaded factory method")
+    return {"path": path, "line": methods[0].start_point.row + 1, "digest": hashlib.sha256(data).hexdigest()}
 
 
 def outcome(actual, info, citation):
@@ -116,13 +158,18 @@ def spring(name, spec, work, runs, dashboard):
                     raise ValueError("Check frozen source line: " + path)
                 fact = call(db, path, line, method)
                 info = fact.get("spring_injection", {})
-                digest = hashlib.sha256((root / (prefix + declaration)).read_bytes()).hexdigest()
-                citation = dict(path=prefix + declaration, line=n, digest=digest)
+                citation = factory_citation(root, groups, actual[site]) if actual[site] else None
                 result = outcome(actual[site], info, citation)
                 results.append(
                     dict(
                         site=site,
                         runtime=actual[site],
+                        factory_source=citation,
+                        original_label_agrees=(
+                            citation["path"] == prefix + declaration and citation["line"] == n
+                        )
+                        if citation
+                        else None,
                         predicted=info.get("bean"),
                         status=info.get("status", "no_injection" if fact else "no_call"),
                         outcome=result,
