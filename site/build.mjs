@@ -327,6 +327,7 @@ for (const [anchor, terms] of [
   ["injection.html#net-service-registration", ".NET C# AddScoped AddTransient AddSingleton IServiceCollection"],
   ["injection.html#typed-events-and-table-mappings", "IEventBus AddSubscription PublishAsync EF Core ToTable"],
   ["accuracy.html#eshop-event-and-table-checks", "eShop event source checks database mapping"],
+  ["accuracy.html#public-scip-replay", "SCIP precision recall F1 hawkBit PetClinic Commons Lang NestJS Zod Gin client-go Repowise"],
   ["accuracy.html#fastapi-call-comparison", "full-stack-fastapi-template Repowise Python call sites"],
   ["accuracy.html#spring-factory-inventory-replay", "Spring registered factories 15/15 assisted replay"],
   ["spring.html#spring-closed-world", "--spring-closed-world closed_world ConditionalOnBean ConditionalOnMissingBean AllNestedConditions"],

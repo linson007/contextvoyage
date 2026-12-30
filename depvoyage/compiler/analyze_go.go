@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"go/ast"
+	"go/build"
+	"go/build/constraint"
 	"go/parser"
 	"go/token"
 	"go/types"
@@ -135,7 +137,7 @@ func (w *workspace) evidencePosition(site token.Pos) token.Position {
 }
 
 func (w *workspace) emit(site ast.Node, src, kind, dst string) {
-	if src == "" || dst == "" || src == dst {
+	if src == "" || dst == "" || (src == dst && kind != "go_calls") {
 		return
 	}
 	pos := w.evidencePosition(site.Pos())
@@ -771,6 +773,74 @@ func (w *workspace) visit(root ast.Node, scope string) {
 	})
 }
 
+// Only evaluate release constraints. Custom or platform tags depend on a
+// deployment target that is not part of this source-only snapshot.
+func inactiveRelease(source string) bool {
+	for _, line := range strings.Split(source, "\n") {
+		line = strings.TrimSpace(line)
+		if line != "" && !strings.HasPrefix(line, "//") {
+			break
+		}
+		if !constraint.IsGoBuild(line) {
+			continue
+		}
+		expr, err := constraint.Parse(line)
+		if err != nil {
+			return false
+		}
+		known := true
+		active := expr.Eval(func(tag string) bool {
+			if !strings.HasPrefix(tag, "go1.") || len(tag) == 4 || strings.Trim(tag[4:], "0123456789") != "" {
+				known = false
+				return false
+			}
+			for _, release := range build.Default.ReleaseTags {
+				if tag == release {
+					return true
+				}
+			}
+			return false
+		})
+		return known && !active
+	}
+	return false
+}
+
+func newInfo() *types.Info {
+	return &types.Info{
+		Types:      map[ast.Expr]types.TypeAndValue{},
+		Implicits:  map[ast.Node]types.Object{},
+		Defs:       map[*ast.Ident]types.Object{},
+		Uses:       map[*ast.Ident]types.Object{},
+		Instances:  map[*ast.Ident]types.Instance{},
+		Selections: map[*ast.SelectorExpr]*types.Selection{},
+	}
+}
+
+type testPackage struct{ path, name string }
+
+// Production packages are already checked and visited. Type-check each test
+// variant separately so test-only declarations never enter an importer's scope.
+func (w *workspace) visitTests(group testPackage, files []*ast.File) {
+	sources := files
+	name := group.path
+	if prod := w.files[name]; len(prod) > 0 {
+		if prod[0].Name.Name == group.name {
+			sources = append(append([]*ast.File{}, prod...), files...)
+		} else if group.name == prod[0].Name.Name+"_test" {
+			name += "_test"
+		} else {
+			return
+		}
+	}
+	w.info = newInfo()
+	cfg := types.Config{Importer: w, Error: func(error) {}}
+	cfg.Check(name, w.fset, sources, w.info)
+	for _, file := range files {
+		w.visit(file, "")
+	}
+}
+
 func main() {
 	input := map[string]string{}
 	if err := json.NewDecoder(os.Stdin).Decode(&input); err != nil {
@@ -786,14 +856,7 @@ func main() {
 		pairs:      map[string]bool{},
 		unresolved: map[string]*gaps{},
 		output:     [][]any{},
-		info: &types.Info{
-			Types:      map[ast.Expr]types.TypeAndValue{},
-			Implicits:  map[ast.Node]types.Object{},
-			Defs:       map[*ast.Ident]types.Object{},
-			Uses:       map[*ast.Ident]types.Object{},
-			Instances:  map[*ast.Ident]types.Instance{},
-			Selections: map[*ast.SelectorExpr]*types.Selection{},
-		},
+		info:       newInfo(),
 	}
 	names := []string{}
 	modules := map[string]string{}
@@ -810,11 +873,16 @@ func main() {
 		}
 	}
 	sort.Strings(names)
+	tests := map[testPackage][]*ast.File{}
+	var groups []testPackage
 	for _, name := range names {
-		if !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
+		if !strings.HasSuffix(name, ".go") {
 			continue
 		}
 		src := input[name]
+		if strings.Contains(src, "//go:build") && inactiveRelease(src) {
+			continue
+		}
 		file, err := parser.ParseFile(w.fset, name, src, parser.SkipObjectResolution)
 		if err != nil {
 			continue
@@ -841,7 +909,15 @@ func main() {
 				w.bodies[fn.Name.Pos()] = fn.Body
 			}
 		}
-		w.files[pkg] = append(w.files[pkg], file)
+		if strings.HasSuffix(name, "_test.go") {
+			group := testPackage{pkg, file.Name.Name}
+			if len(tests[group]) == 0 {
+				groups = append(groups, group)
+			}
+			tests[group] = append(tests[group], file)
+		} else {
+			w.files[pkg] = append(w.files[pkg], file)
+		}
 	}
 	keys := []string{}
 	for pkg := range w.files {
@@ -861,6 +937,9 @@ func main() {
 		for _, file := range w.files[pkg] {
 			w.visit(file, "")
 		}
+	}
+	for _, group := range groups {
+		w.visitTests(group, tests[group])
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(map[string]any{"edges": w.output, "unresolved": w.unresolved}); err != nil {
 		panic(err)

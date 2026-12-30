@@ -1,5 +1,7 @@
 # Public project benchmark
 
+For compiler agreement, [replay 42,963 SCIP targets across seven projects](ACCURACY.md#public-scip-replay). The study includes per-project precision, recall and F1 for DepVoyage and RepoWise.
+
 Start with the [six-project call benchmark](#reproduce-the-latest-call-results) for a reproducible compiler check. The service, deployment and incident experiments isolate different behaviors and report their limitations alongside the results.
 
 ## Service resolution

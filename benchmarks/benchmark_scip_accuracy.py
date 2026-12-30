@@ -73,6 +73,14 @@ def reference(db, language, head):
     }
 
 
+def metrics(tp, fp, fn):
+    return {
+        "precision": tp / (tp + fp) if tp + fp else None,
+        "recall": tp / (tp + fn),
+        "f1": 2 * tp / (2 * tp + fp + fn),
+    }
+
+
 def score(expected, predictions, details=False):
     if not expected:
         raise ValueError("No comparable SCIP calls with in-repository definitions")
@@ -87,9 +95,7 @@ def score(expected, predictions, details=False):
         "tp": tp,
         "fp": fp,
         "fn": fn,
-        "precision": tp / len(observed) if observed else None,
-        "recall": tp / len(expected),
-        "f1": 2 * tp / (len(expected) + len(observed)),
+        **metrics(tp, fp, fn),
     }
 
     if details:
@@ -103,6 +109,11 @@ def normalize(language, dst):
         path, separator, method = dst.rpartition(".java.")
         return path + separator + method.partition("(")[0]
     return dst
+
+
+def single_checkout(db):
+    """Prefer path/line lookups to scanning one revision per imported occurrence."""
+    db.execute("DROP INDEX occurrence_paths")
 
 
 def benchmark(root, manifest, language, details=False):
@@ -120,6 +131,7 @@ def benchmark(root, manifest, language, details=False):
             (path, line, normalize(language, dst))
             for path, line, dst in db.execute("SELECT path,line,dst FROM edges WHERE rel=?", (relation,))
         }
+        single_checkout(db)
         with db:
             db.execute("BEGIN")
             scip_manifest.refresh(db, manifest)

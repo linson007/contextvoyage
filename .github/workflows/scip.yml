@@ -1,0 +1,43 @@
+name: Public SCIP call accuracy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'depvoyage/**'
+      - 'benchmarks/*scip*'
+      - 'benchmarks/scip_sites/**'
+      - '.github/workflows/scip.yml'
+  pull_request:
+    paths:
+      - 'depvoyage/**'
+      - 'benchmarks/*scip*'
+      - 'benchmarks/scip_sites/**'
+      - '.github/workflows/scip.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - run: npm ci --prefix depvoyage/compiler --ignore-scripts --no-audit --no-fund
+      - run: python -m pip install --require-hashes -r requirements/ci.lock
+      - name: Validate labels and replay pinned Git sources without project builds
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
+          go version
+          python -m unittest tests.test_scip_accuracy tests.test_scip_public
+          python -m benchmarks.benchmark_scip_public "$RUNNER_TEMP/scip-public" --fetch --check
+          python -m benchmarks.benchmark_scip_public "$RUNNER_TEMP/scip-public" --checkout-scope --check

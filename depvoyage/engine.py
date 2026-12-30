@@ -318,12 +318,12 @@ def index(
         if typescript:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_typescript"):
                 raise ValueError("Install requirements/languages.txt for --typescript")
-            compiler_versions[".ts"] = "ts2"
+            compiler_versions[".ts"] = "ts3"
             compilers[".ts"] = ts_analysis.compile_files
         if go:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_go"):
                 raise ValueError("Install requirements/languages.txt for --go")
-            compiler_versions[".go"] = "go5"
+            compiler_versions[".go"] = "go6-" + go_analysis.toolchain_version()
             compilers[".go"] = go_analysis.compile_files
         if spring_closed_world and (not (java or java_modules) or spring_factories is not None):
             raise ValueError(
@@ -336,7 +336,7 @@ def index(
         if java or java_modules:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_java"):
                 raise ValueError("Install requirements/languages.txt for --java")
-            compiler_versions[".java"] = "java-modules11" if java_modules else "java12"
+            compiler_versions[".java"] = "java-modules12" if java_modules else "java13"
             spring = java_analysis.spring_inputs(root, profile, spring_properties, spring_factories)
             if spring_closed_world:
                 spring += b"!closed\n"
@@ -559,6 +559,8 @@ def resolve_changes(db, folder_selection, old_metadata, stage, changed, profile,
 
 def source_suffix(path):
     file = Path(path)
+    if file.name == "package.json":
+        return ".ts"
     return ".go" if file.name == "go.mod" else file.suffix
 
 

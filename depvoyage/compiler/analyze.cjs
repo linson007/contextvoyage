@@ -2,12 +2,12 @@
 // tsconfig, declarations from node_modules, or any files outside the input.
 const ts = require("typescript");
 const fs = require("node:fs");
-const input = JSON.parse(fs.readFileSync(0, "utf8"));
+const {sources: input, paths} = JSON.parse(fs.readFileSync(0, "utf8"));
 const files = new Map(Object.entries(input).map(([name, body]) => ["/" + name, body]));
 const options = {
   target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext,
   noEmit: true, noLib: true, types: [], strict: true,
-  moduleResolution: ts.ModuleResolutionKind.Bundler
+  moduleResolution: ts.ModuleResolutionKind.Bundler, paths, pathsBasePath: "/"
 };
 const host = {
   fileExists: name => files.has(name),
@@ -96,7 +96,7 @@ function scope(node) {
 }
 
 function emit(node, from, relation, to) {
-  if (!from || !to || from === to) return;
+  if (!from || !to || (from === to && relation !== "ts_calls")) return;
   const record = [id(node.getSourceFile()), from, relation, to, line(node)];
   output.set(JSON.stringify(record), record);
 }

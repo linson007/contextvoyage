@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.55 · Replay public SCIP call benchmarks · 30 December 2026
+
+- [Compare 42,963 call targets](architecture/ACCURACY.md#public-scip-replay) across seven pinned Java, TypeScript and Go projects. Replay the original labels locally or in the dedicated CI workflow. This benchmark needs no index migration or deployment change.
+- [Compiler analysis](architecture/COMPILER.md) now includes Go test callers, scoped TypeScript source packages and recursive Java, TypeScript and Go calls. Refresh using the original compiler flags, renew optional imports and republish shared indexes. Existing permissions and index formats remain valid.
+
 ## v1.1.54 · Trace configured topics and measure agent outcomes · 30 December 2026
 
 - Ask [who consumes a Kafka topic](architecture/CONTEXT.md#retrieve-method-context) in ordinary language. Inspect the listener and the visible configuration together. Spring profile selection now handles simple lists and alternatives. Partial topic segments stay unresolved.

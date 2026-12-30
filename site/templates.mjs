@@ -114,7 +114,7 @@ export function home({ esc }, latest) {
       ["Agent context", "Find methods from a question and verify callers and dependencies.", "context.html"],
       ["Change review", "Check Git changes and API or event contracts before merging.", "context.html#review-a-change"],
       ["Incident investigation", "Correlate imported traces with indexed evidence.", "investigation.html#automated-root-cause-analysis"],
-      ["Compare tools", "Compare three tools and inspect Java, TypeScript and C# calls alongside Repowise.", "compare.html#demo"],
+      ["Compare tools", "Explore the Commerce example and compare call targets against SCIP across seven public repositories.", "compare.html#demo"],
       ["MCP tool reference", "Start with the focused review profile or browse the full registry.", "tools.html"],
       ["Framework dependency resolution", "Trace FastAPI, NestJS and .NET providers, ASP.NET Core routes and outbox saves.", "injection.html"],
       ["Runtime validation", "Check five applications and compare default, closed-world and factory-assisted Spring results.", "accuracy.html#application-container-validation"],

@@ -4,6 +4,7 @@ Use these results to decide which evidence needs inspection. Each row measures a
 
 | Evaluation | What was measured | Limits |
 | --- | --- | --- |
+| [Public SCIP replay](#public-scip-replay) | 42,963 call targets on 35,915 lines in seven public projects | Compiler modes and RepoWise fast indexing, restricted to lines with mapped calls |
 | [SCIP call accuracy](#scip-call-accuracy) | Native Java, TypeScript and Go compiler targets against a separate export | Only lines with a mapped in-repository call |
 | [Public HTTP study](EVALUATION.md) | 31 expected method pairs and a historical field change | Development regression on one application |
 | [Language checks](PUBLIC_BENCHMARK.md) | Direct calls in seven public projects | Compiler and syntax coverage vary |
@@ -36,6 +37,114 @@ Run `python3 -m benchmarks.benchmark_abstention` for the synthetic check. The Py
 A node listed in `unknown_nodes` or queried with status `unknown_node` is absent from the visible index. Inspect `search_incomplete` for traversal limits and `output_truncated` for clipped conflict evidence. Missing links never establish safety. Check parser errors, active compilers, revision and folder grants before acting.
 
 These samples do not estimate precision on a new organization. A stronger study needs independent reviewers to label unseen repositories, expected links and expected abstentions before predictions are inspected.
+
+## Public SCIP replay
+
+On 30 December 2026 we replayed the same 42,963 internal call targets on 35,915 lines in seven public projects. **With the original repository roots, the compiler changes recovered 4,877 targets without increasing extra predictions.** With each checkout in one permission scope, they recovered 5,301 targets and removed 15 extra predictions. Compare before and after within the same layout to measure the code change.
+
+| Analyzer and layout | Matched | Extra | Missed | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original, repository root | 26,001 | 234 | 16,962 | 99.11% | 60.52% | 75.15% |
+| Updated, repository root | 30,878 | 234 | 12,085 | 99.25% | 71.87% | 83.37% |
+| Original, checkout under parent | 36,233 | 281 | 6,730 | 99.23% | 84.34% | 91.18% |
+| Updated, checkout under parent | 41,534 | 266 | 1,429 | 99.36% | 96.67% | 98.00% |
+| RepoWise 0.65.0, original run | 37,684 | 2,274 | 5,279 | 94.31% | 87.71% | 90.89% |
+
+These are pooled counts. HawkBit and client-go contribute about 79% of the targets. **Precision applies only to lines with a mapped internal SCIP target.** The updated runs excluded 37,243 and 38,569 predictions elsewhere respectively. There is no independent negative sample or whole-repository precision estimate. We used these projects to develop the changes. The results measure regression performance on familiar data. RepoWise scores come from the original run.
+
+### Effect of compiler changes and layout
+
+Each cell shows matched targets before and after the changes. The [replay data](../benchmarks/scip_recall_results.json) includes extra targets, errors, coverage, non-test Go scores and label hashes. We reproduced the original repository-root counts at `5bbf081` before editing the analyzers. The replay used JDK 21, TypeScript 5.9.3 and Go 1.27.5.
+
+| Project | Targets | Repository root | Checkout under parent |
+| --- | ---: | ---: | ---: |
+| Commons Lang | 3,961 | 3,930 → 3,961 | 3,930 → 3,961 |
+| Spring PetClinic | 307 | 305 → 305 | 305 → 305 |
+| Eclipse hawkBit | 20,849 | 14,140 → 14,143 | 20,459 → 20,462 |
+| NestJS | 2,079 | 1,361 → 1,717 | 1,361 → 1,761 |
+| Zod | 418 | 396 → 411 | 396 → 411 |
+| Gin | 2,358 | 443 → 2,313 | 467 → 2,352 |
+| Kubernetes client-go | 12,991 | 5,426 → 8,028 | 9,315 → 12,282 |
+
+- **Go** now checks test packages separately and filters inactive release-only build constraints. At repository roots it matched 1,863 Gin and 2,584 client-go test targets. Production matches grew by 7 and 18 respectively. Most of the improvement comes from tests.
+- **TypeScript** resolves unique scoped packages with local source entry points. NestJS still has two indexing errors in both layouts. Custom path aliases remain a gap.
+- **All three compilers** retain recursive calls. On hawkBit the code change adds only three matches. Of the remaining 6,706 misses at the repository root, 6,426 cross top-level folders. In client-go at least 4,189 of 4,963 misses cross folders.
+
+DepVoyage compiles each top-level folder separately to preserve access controls. If everyone with access to a repository may read all its modules, place the checkout under a dedicated parent and index that parent with the [compiler flags](COMPILER.md). Keep separately restricted modules in separate scopes. Changing the root changes path prefixes and grant boundaries. Use a fresh index and review permissions before publishing. The replay uses an isolated local Git clone per project and removes only the checkout prefix for scoring.
+
+### Original project results
+
+The files column shows files with imported occurrences divided by language files in the native index. P, R and F1 are percentages. See the [full JSON results](../benchmarks/scip_public_results.json) for hashes, errors, per-tool counts and excluded predictions.
+
+| Project and revision | Files | Targets | DepVoyage P / R / F1 | RepoWise P / R / F1 |
+| --- | ---: | ---: | ---: | ---: |
+| [Commons Lang 29ccc76](https://github.com/apache/commons-lang/tree/29ccc7665f3bc5d84155a3092ab2209a053324e6) | 249/500 | 3,961 | 99.02 / 99.22 / 99.12 | 93.13 / 93.76 / 93.45 |
+| [Spring PetClinic 3be767b](https://github.com/spring-projects/spring-petclinic/tree/3be767b4d6ebde5e331302c546d31a3e6884737c) | 50/50 | 307 | 100.00 / 99.35 / 99.67 | 98.56 / 89.25 / 93.68 |
+| [Eclipse hawkBit 9470635](https://github.com/eclipse-hawkbit/hawkbit/tree/9470635327bb7a15d66b32bcf3e865e1a189ebdd) | 1,025/1,027 | 20,849 | 98.65 / 67.82 / 80.38 | 92.72 / 88.49 / 90.56 |
+| [NestJS d0fb875](https://github.com/nestjs/nest/tree/d0fb875e23e3e6baae8537efd41d54709acade0c) | 932/1,600 | 2,079 | 99.93 / 65.46 / 79.10 | 99.19 / 93.84 / 96.44 |
+| [Zod ca42965](https://github.com/colinhacks/zod/tree/ca42965df46b2f7e2747db29c40a26bcb32a51d5) | 83/165 | 418 | 100.00 / 94.74 / 97.30 | 97.11 / 88.52 / 92.62 |
+| [Gin 75ccf94](https://github.com/gin-gonic/gin/tree/75ccf94d605a05fe24817fc2f166f6f2959d5cea) | 84/92 | 2,358 | 100.00 / 18.79 / 31.63 | 94.26 / 86.39 / 90.15 |
+| [Kubernetes client-go 02a19c3](https://github.com/kubernetes/client-go/tree/02a19c375c491042890be396d94a26a69da89563) | 2,096/2,096 | 12,991 | 100.00 / 41.77 / 58.92 | 96.48 / 83.82 / 89.71 |
+
+**Original coverage gaps**
+
+- DepVoyage matched 3,930 of 3,961 targets in Commons Lang and 305 of 307 in PetClinic. It missed 6,709 in hawkBit. A small Spring sample alone would substantially overstate recall here.
+- NestJS had two indexing errors. DepVoyage missed 718 targets, including [a call to DiscoveryService.getProviders](https://github.com/nestjs/nest/blob/d0fb875e23e3e6baae8537efd41d54709acade0c/integration/discovery/src/webhooks.explorer.ts#L13) through an imported service. The project uses path aliases in its root tsconfig.
+- The original [Go helper](../depvoyage/compiler/analyze_go.go) skipped `_test.go` files. The overall score retains all 1,863 Gin and 2,951 client-go test targets. On non-test files, DepVoyage recall was 89.49% for Gin and 54.04% for client-go. RepoWise reached 94.95% and 81.46% respectively. Of 4,614 non-test misses in client-go, 3,272 came from `kubernetes/typed/`. Another miss was [the nested call to internal.Parser](https://github.com/kubernetes/client-go/blob/02a19c375c491042890be396d94a26a69da89563/applyconfigurations/admissionregistration/v1/mutatingwebhookconfiguration.go#L72).
+
+**What was compared**
+
+The [DepVoyage analyzer at ee97e6d](https://github.com/linson007/depvoyage/commit/ee97e6dad4937088fccd34b153bda5e23a8e31f3) used its optional Java, TypeScript or Go compiler helper without project dependencies. The default syntax index does not emit those compiler relations. RepoWise used fast mode without prose. Both received the same Git revisions. A second DepVoyage replay from fresh shallow checkouts reproduced all seven reports.
+
+Each reference was extracted from a separate compiler export before scoring. The importer uses DepVoyage's own syntax checks to find named callers and declarations, so the set of eligible calls depends on that parser. Both tools are scored against identical source lines and qualified target families using the [SCIP scoring rules](#scip-call-accuracy). RepoWise call lines come from `graph_edges`. The adapter translates scope separators and removes overload ordinals and signatures. File paths, enclosing names and invocation line conventions can still differ. These are reproducible measurements of agreement under those choices. They do not rank whole products or establish overload-level accuracy.
+
+### Replay the frozen targets
+
+From the DepVoyage checkout, use Python 3.13 with the language dependencies, JDK 21, Node and Go. The [runner](../benchmarks/benchmark_scip_public.py) fetches only the pinned commits into a new directory. It reads committed files and runs DepVoyage’s bundled compiler helpers. It does not install dependencies from the target repositories, invoke their builds or need a live SCIP service.
+
+```sh
+python3 -m pip install --require-hashes -r requirements/ci.lock
+npm ci --prefix depvoyage/compiler --ignore-scripts --no-audit --no-fund
+work=$(mktemp -d)
+python3 -m benchmarks.benchmark_scip_public "$work" --fetch --check
+python3 -m benchmarks.benchmark_scip_public "$work" --checkout-scope --check
+python3 -m benchmarks.benchmark_scip_public "$work" --project nest --details
+```
+
+Repeat `--project` for subsets. Each layout has its own updated regression thresholds. The [CI workflow](../.github/workflows/scip.yml) checks the labels offline, then replays the pinned checkouts on relevant pull requests and pushes to main. Run it manually with **Public SCIP call accuracy**. A changed label digest, wrong commit, fewer indexed language files, more indexing errors, fewer matches or more extra targets in any project fails the check. The workflow is independent of release publishing. Counts can hide one miss replacing another. Inspect the source lines before accepting a new baseline.
+
+To repeat the comparison, install `repowise==0.65.0` in a separate Python 3.13 environment and put its executable on PATH. From the same shell with the seven fetched checkouts, run the following in a disposable environment without provider credentials. Use fresh sibling copies because the command writes local configuration. The scorer opens each wiki database read-only and verifies its recorded head.
+
+```sh
+mkdir -p "$work/home"
+for project in commons-lang spring-petclinic hawkbit nest zod gin client-go; do
+  git clone --quiet --no-hardlinks "$work/$project" "$work/$project-rw"
+  (cd "$work/$project-rw" && HOME="$work/home" repowise init . --mode fast \
+    --no-prose --no-hook --no-distill-hook --no-agents --no-workspace --no-claude-md --yes)
+done
+python3 -m benchmarks.benchmark_scip_public "$work" --repowise
+```
+
+### Regenerate the reference
+
+Keep this step separate from replay. External builds can execute arbitrary project code. Use isolated, disposable jobs with no secrets. Record the full Git revision before generation. Write `NAME.scip` outside each checkout, with paths relative to its root.
+
+- PetClinic and hawkBit used scip-java 0.12.3 with Maven and Temurin 21. Run `scip-java index --build-tool maven --output "$work/$project.scip" -- -B -ntp -DskipTests -Dcheckstyle.skip=true -Dspotless.check.skip=true test-compile`. The hawkBit run completed all 38 modules.
+- The Commons Lang build produced no SemanticDB output. Copy only the pinned `src/main/java` tree to a clean project. Use the [fixture POM](../benchmarks/benchmark_scip.py) with group `org.apache.commons`, artifact `commons-lang3`, version `3.17.0`, Java release 8, compiler plugin 3.13.0 and no dependencies. Run scip-java with Maven goals `clean compile`. Only production files contributed reference calls.
+- NestJS and Zod used scip-typescript 0.6.2 with each repository's root tsconfig and no project dependency installation. Run `scip-typescript index --output "$work/$project.scip"`. External types may be missing. DepVoyage’s native TypeScript helper uses 5.9.3 and does not load tsconfig aliases.
+- Gin and client-go used scip-go 0.2.10 with Go 1.27.5 on macOS arm64. Run `CGO_ENABLED=0 GOWORK=off scip-go index --output "$work/$project.scip"`. Keep tracked generated files and tests. Build tags and platform affect the export.
+
+With the artifacts in place, return to the DepVoyage checkout. Generate the manifests for the attested commits, freeze the targets in a fresh directory and compare the resulting source lines and target names with the checked-in files. Export fingerprints can change with build metadata.
+
+```sh
+for project in commons-lang spring-petclinic hawkbit nest zod gin client-go; do
+  sha=$(git -C "$work/$project" rev-parse HEAD)
+  python3 -m depvoyage.scip_manifest --directory "$work" \
+    --checkout . "$sha" "$project.scip" > "$work/$project.exports.json"
+done
+python3 -m benchmarks.benchmark_scip_public "$work" --freeze "$work/new-labels"
+python3 -m benchmarks.benchmark_scip_public "$work" --labels "$work/new-labels"
+```
 
 ## SCIP call accuracy
 

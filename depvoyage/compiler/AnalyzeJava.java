@@ -88,7 +88,9 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
     }
 
     void emitAt(CompilationUnitTree source, long start, String from, String relation, String to) {
-        if (from == null || to == null || from.equals(to) || start < 0) return;
+        if (from == null || to == null || start < 0) return;
+        // Recursion is a real call site even though it adds no traversal destination.
+        if (from.equals(to) && !relation.equals("java_calls")) return;
         String path = names.get(source.getSourceFile().toUri());
         long line = source.getLineMap().getLineNumber(start);
         System.out.println(encode(path)+"\t"+encode(from)+"\t"+relation+"\t"+encode(to)+"\t"+line);

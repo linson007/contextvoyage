@@ -79,7 +79,8 @@ class CompilerTests(unittest.TestCase):
     def test_raw_gap_locations_follow_lf_excerpts(self):
         source = "// x\rmissing();\r\n  other();\n// unrelated"
         output = subprocess.check_output(
-            ["node", str(ts_analysis.SCRIPT)], input=json.dumps({"sample.ts": source}).encode()
+            ["node", str(ts_analysis.SCRIPT)],
+            input=json.dumps({"sources": {"sample.ts": source}, "paths": {}}).encode()
         )
         [(path, gaps)] = json.loads(output)["unresolved"]
         self.assertEqual(path, "sample.ts")

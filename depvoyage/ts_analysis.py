@@ -1,17 +1,53 @@
 """Run the optional TypeScript compiler in isolated top-level access scopes."""
 
 import json
+import re
 import subprocess
 from collections import defaultdict
 from pathlib import Path
 
+from depvoyage.json_util import unique
+
 SCRIPT = Path(__file__).with_name("compiler") / "analyze.cjs"
+
+
+def package_paths(files):
+    """Resolve unique scoped source packages within this compiler input only."""
+    packages = defaultdict(list)
+    for path, data in files.items():
+        if Path(path).name != "package.json":
+            continue
+        try:
+            record = json.loads(data, object_pairs_hook=unique)
+        except (ValueError, RecursionError):
+            continue
+        name = record.get("name") if isinstance(record, dict) else None
+        if not isinstance(name, str) or not re.fullmatch(r"@[a-z0-9._-]+/[a-z0-9._-]+", name):
+            continue
+        base = path.removesuffix("package.json")
+        if "exports" in record or any(
+            key in record for key in ("main", "types", "typings", "typesVersions", "module")
+        ):
+            base = None
+        packages[name].append(base)
+    paths = {}
+    for name, roots in packages.items():
+        if len(roots) != 1:
+            continue
+        base = roots[0]
+        if not base or "*" in base or base + "index.ts" not in files:
+            continue
+        paths[name] = ["/" + base + "index.ts"]
+        paths[name + "/*"] = ["/" + base + "*"]
+    return paths
 
 
 def compile_files(files, *, diagnostics=None):
     """Compile one scope in memory. Keep the source snapshot out of SQLite."""
     sources = {}
     for path, data in files.items():
+        if not path.endswith(".ts"):
+            continue
         try:
             sources[path] = data.decode().replace("\r\n", "\n").replace("\r", "\n")
         except UnicodeError:
@@ -20,7 +56,7 @@ def compile_files(files, *, diagnostics=None):
     if sources:
         output = subprocess.run(
             ["node", str(SCRIPT)],
-            input=json.dumps(sources).encode(),
+            input=json.dumps({"sources": sources, "paths": package_paths(files)}).encode(),
             stdout=subprocess.PIPE,
             check=True,
             timeout=120,

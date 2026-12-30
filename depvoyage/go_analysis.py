@@ -10,6 +10,27 @@ from tempfile import TemporaryDirectory
 SCRIPT = Path(__file__).resolve().with_name("compiler") / "analyze_go.go"
 
 
+def environment():
+    return dict(
+        os.environ,
+        GO111MODULE="off",
+        GOWORK="off",
+        GOTOOLCHAIN="local",
+        GOPROXY="off",
+        CGO_ENABLED="0",
+        GOFLAGS="",
+        GOENV="off",
+    )
+
+
+def toolchain_version():
+    """Release build constraints depend on the local compiler version."""
+    with TemporaryDirectory() as temp:
+        return subprocess.check_output(
+            ["go", "env", "GOVERSION"], cwd=temp, env=environment(), timeout=15, text=True
+        ).strip()
+
+
 def compile_files(files, *, diagnostics=None):
     result = defaultdict(list)
     if not files:
@@ -20,20 +41,10 @@ def compile_files(files, *, diagnostics=None):
             sources[path] = data.decode()
         except UnicodeError:
             continue
-    env = dict(
-        os.environ,
-        GO111MODULE="off",
-        GOWORK="off",
-        GOTOOLCHAIN="local",
-        GOPROXY="off",
-        CGO_ENABLED="0",
-        GOFLAGS="",
-        GOENV="off",
-    )
     with TemporaryDirectory() as temp:
         rows = subprocess.run(
             ["go", "run", str(SCRIPT)],
-            env=env,
+            env=environment(),
             cwd=temp,
             input=json.dumps(sources).encode(),
             stdout=subprocess.PIPE,
