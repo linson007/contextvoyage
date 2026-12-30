@@ -10,6 +10,7 @@ from pathlib import Path
 from depvoyage.json_util import unique
 
 ARMS = ("grep", "grep+context")
+FIVE_ARMS = ("grep", "lexical", "graph", "hybrid", "planned")
 METRICS = ("tokens", "tool_calls", "latency_ms", "cost")
 
 
@@ -61,7 +62,8 @@ def summarize(task, pairs, arm):
     return result
 
 
-def compare(labels, trials):
+def compare(labels, trials, *, five_arms=False):
+    arms = FIVE_ARMS if five_arms else ARMS
     cases = {}
     pairs = defaultdict(dict)
     for case in labels:
@@ -84,7 +86,7 @@ def compare(labels, trials):
         cases[key] = case
     for run in trials:
         key, arm = run["id"], run["arm"]
-        if key not in cases or arm not in ARMS or arm in pairs[key]:
+        if key not in cases or arm not in arms or arm in pairs[key]:
             raise ValueError("Unexpected or duplicate trial")
         if (
             run["revisions"] != cases[key]["revisions"]
@@ -105,20 +107,31 @@ def compare(labels, trials):
     tasks = defaultdict(list)
     for key, case in cases.items():
         runs = pairs[key]
-        if set(runs) != set(ARMS) or len({(run["model"], run["token_budget"]) for run in runs.values()}) != 1:
-            raise ValueError("Pair both arms with the same model and budget")
+        if set(runs) != set(arms) or len({(run["model"], run["token_budget"]) for run in runs.values()}) != 1:
+            raise ValueError("Match all arms with the same model and budget")
         tasks[case["task"]].append((case, runs))
     report = {}
     for task, rows in tasks.items():
-        decisions = [tuple(outcome(case, runs[arm]) for arm in ARMS) for case, runs in rows]
-        wins, losses = decisions.count((False, True)), decisions.count((True, False))
-        report[task] = {
-            "pairs": len(rows),
-            "context_wins": wins,
-            "context_losses": losses,
-            "success_delta_pp": 100 * (wins - losses) / len(rows),
-            **{arm: summarize(task, rows, arm) for arm in ARMS},
-        }
+        summary = {arm: summarize(task, rows, arm) for arm in arms}
+        comparisons = {}
+        for arm in arms[1:]:
+            decisions = [(outcome(case, runs[arms[0]]), outcome(case, runs[arm])) for case, runs in rows]
+            wins, losses = decisions.count((False, True)), decisions.count((True, False))
+            comparisons[arm] = {
+                "wins": wins,
+                "losses": losses,
+                "success_delta_pp": 100 * (wins - losses) / len(rows),
+            }
+        if five_arms:
+            report[task] = dict(cases=len(rows), versus_grep=comparisons, **summary)
+        else:
+            report[task] = dict(
+                pairs=len(rows),
+                context_wins=wins,
+                context_losses=losses,
+                success_delta_pp=comparisons[arms[1]]["success_delta_pp"],
+                **summary,
+            )
     return report
 
 
@@ -126,11 +139,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("labels", type=Path)
     parser.add_argument("trials", type=Path)
+    parser.add_argument("--five-arms", action="store_true")
     args = parser.parse_args()
     print(
         json.dumps(
             compare(
-                *(json.loads(p.read_bytes(), object_pairs_hook=unique) for p in (args.labels, args.trials))
+                *(json.loads(p.read_bytes(), object_pairs_hook=unique) for p in (args.labels, args.trials)),
+                five_arms=args.five_arms,
             ),
             indent=2,
         )

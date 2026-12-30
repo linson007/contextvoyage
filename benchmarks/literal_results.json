@@ -1,0 +1,14 @@
+{
+  "commons-lang": {
+    "revision": "79782e2663415042a360d8366b0ed873ba1eb9fe",
+    "files": 704,
+    "errors": 0,
+    "recovered_methods": 2
+  },
+  "commons-text": {
+    "revision": "a346c30d8881a8cf3895c8bf77e43ac5eea8cc7c",
+    "files": 248,
+    "errors": 0,
+    "recovered_methods": 6
+  }
+}

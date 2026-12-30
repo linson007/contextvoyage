@@ -1,0 +1,104 @@
+{
+  "revision": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+  "results": {
+    "flatten": {
+      "calls": [
+        "list_symbols",
+        "locate_code",
+        "file_at",
+        "file_at",
+        "file_at"
+      ],
+      "paths": [
+        "flatten.py",
+        "reverse_linked_list.py",
+        "next_palindrome.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 7,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    },
+    "hanoi": {
+      "calls": [
+        "locate_code",
+        "file_at"
+      ],
+      "paths": [
+        "hanoi.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 8,
+      "generated": 54,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    },
+    "shunting_yard": {
+      "calls": [
+        "locate_code",
+        "file_at"
+      ],
+      "paths": [
+        "shunting_yard.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 6,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    },
+    "sqrt": {
+      "calls": [
+        "list_symbols",
+        "locate_code",
+        "file_at",
+        "file_at"
+      ],
+      "paths": [
+        "breadth_first_search_test.py",
+        "depth_first_search_test.py"
+      ],
+      "accepted_by_tests": true,
+      "retry_with_identifier": [
+        "list_symbols",
+        "locate_code",
+        "file_at"
+      ],
+      "retry_paths": [
+        "sqrt.py"
+      ],
+      "upstream": 7,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": false
+    },
+    "knapsack": {
+      "calls": [
+        "locate_code",
+        "file_at",
+        "file_at"
+      ],
+      "paths": [
+        "knapsack.py",
+        "shortest_paths.py"
+      ],
+      "accepted_by_tests": true,
+      "skipped_large": 1,
+      "upstream": 9,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    }
+  }
+}

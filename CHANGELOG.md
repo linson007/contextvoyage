@@ -1,5 +1,16 @@
 # Project updates
 
+## v1.1.62 · Resolve ordered Spring profiles and replay Java changes · 30 December 2026
+
+- [Rounds 21–40](architecture/SHADOW.md#rounds-21-through-40) add Java member hints, approved optional Spring imports, batched incident scans, review verification, Java release checks and full-index recovery. Empty scoped semantic searches now avoid model work.
+- [Rounds 11–20](architecture/SHADOW.md#rounds-11-through-20) cover Java string parsing and method ranking, incident timing, seven repair trials, review holdouts, duplicate JARs, cache memory and recovery. Refresh using the original flags, renew compiler exports and republish shared snapshots. Restart readers to activate the gateway change. No index format change.
+- [Five more evaluations](architecture/SHADOW.md#additional-validation-rounds) cover Java filenames, alert thresholds, UTF-16 XML, five new repairs and constrained caches. Refresh with the same flags to pick up XML changes, then republish shared snapshots and restart readers. Review newly readable XML before publication.
+- [Five follow-up evaluations](architecture/SHADOW.md#five-follow-up-evaluations) cover bare calls, acronym lookup, MCP-driven repair, incident scans without timestamps, runtime Spring checks and vector stability. Rebuild source embeddings on the next semantic refresh. The indexer now batches chunks by file. Java compatibility accepts repeatable `--dependency` JARs. Review proposals account for missing votes.
+- Select [multiple active profiles](architecture/SPRING.md#ordered-profiles) for configuration and Java bean analysis. Refresh and republish when changing the list or its order. The extractor changed. Refresh with the original flags, renew compiler imports, republish shared snapshots and restart readers. Review [pinned property imports](architecture/SPRING.md#import-a-pinned-properties-file) before opting in. No index format or grant change.
+- Group Spring profile conditions with parentheses. Planned prose lookup now considers explicit class members. Compare [paired repairs and incident windows](architecture/SHADOW.md#additional-open-source-evaluations), compile consumers selected by exact SCIP symbol and test content overlays. The [gateway vector cache](GATEWAY.md#optional-semantic-cache) is opt-in and requires a gateway restart.
+- Planned lookup tries joined words in weak queries. [Inspect public evaluation results](architecture/SHADOW.md#additional-open-source-evaluations) for repairs, RCA, DTO checks, MCP selection, concurrent views and semantic search. [Draft review policy changes](architecture/SHADOW.md#review-policy-proposals) from explicit labels. DuckDB is optional for the RCA replay only.
+- [Replay 30 public Java changes](architecture/SHADOW.md#open-source-java-replay) and verify incremental snapshots. The [outcome scorer](architecture/SHADOW.md#compare-agent-outcomes) also accepts five matched agent conditions.
+
 ## v1.1.61 · Compare cancellation evidence · 30 December 2026
 
 - [Compare cancellation evidence](https://linson007.github.io/depvoyage/compare.html#demo) starting with DepVoyage and its optional TypeScript compiler. The five-repository replay separates link coverage from the extra citations supplied by external tools. The application defaults and saved indexes are unchanged.

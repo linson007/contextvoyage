@@ -1,0 +1,35 @@
+{
+  "revision": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+  "repairs": {
+    "mergesort": {
+      "first_file": true,
+      "changed": true,
+      "reference_ast": true,
+      "upstream_cases": 14
+    },
+    "bitcount": {
+      "first_file": true,
+      "changed": true,
+      "reference_ast": true,
+      "upstream_cases": 9
+    },
+    "longest_common_subsequence": {
+      "first_file": true,
+      "changed": true,
+      "reference_ast": true,
+      "upstream_cases": 10
+    },
+    "is_valid_parenthesization": {
+      "first_file": true,
+      "changed": true,
+      "reference_ast": true,
+      "upstream_cases": 3
+    },
+    "powerset": {
+      "first_file": true,
+      "changed": true,
+      "reference_ast": true,
+      "upstream_cases": 5
+    }
+  }
+}

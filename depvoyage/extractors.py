@@ -787,9 +787,13 @@ def expand(value, entries):
     for _ in range(32):
         if len(value) > 4096:
             return ""
-        for match in re.finditer(r"\$\{([\w.-]+)\}", value):
-            if match[1] in entries:
-                value = value[: match.start()] + entries[match[1]] + value[match.end() :]
+        for match in re.finditer(r"\$\{([\w.-]+)(?::([^{}]*))?\}", value):
+            if match[1] in entries or (
+                match[2] is not None
+                and values.remote(match[2])
+                and match[2].startswith(("http://", "https://"))
+            ):
+                value = value[: match.start()] + entries.get(match[1], match[2]) + value[match.end() :]
                 break
         else:
             return value
@@ -1243,7 +1247,7 @@ def extract(path, source, regions=None, ports=None, flows=None, *, profile=None,
         return list(fn(path, source, profile))
     if fn in (spring_application, properties):
         selected = PROFILE_FILE.fullmatch(Path(path).name)
-        if selected and selected[1] != profile:
+        if selected and selected[1] not in (profile or "").split(","):
             return []
         return list(fn(path, source, profile))
     if fn is deployment.read:

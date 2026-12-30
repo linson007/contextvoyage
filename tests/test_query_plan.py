@@ -32,6 +32,11 @@ class Planner(unittest.TestCase):
     def locate(self, q, **opts):
         return graph.run(self.db, "locate_code", kind="planned", query=q, **opts)
 
+    def test_compound_identifier(self):
+        self.assertIn(("power", "set"), query_plan.compounds("power set"))
+        self.assertNotIn(("power", "set"), query_plan.compounds("power and set"))
+        self.assertNotIn(("power", "set"), query_plan.compounds("power, set"))
+
     def test_clause_coverage_and_bound(self):
         q = "Cancel order and retry payment"
         result = self.locate(q)

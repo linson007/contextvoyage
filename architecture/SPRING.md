@@ -96,7 +96,7 @@ Use the same options on each standalone `index` or `depvoyage-sync` run. Keep se
 
 | Input | What DepVoyage uses |
 | --- | --- |
-| `--spring-profile qa` | One explicit [profile](https://docs.spring.io/spring-framework/reference/core/beans/environment.html). Literal names, `!name` and arrays of alternatives work on a component or factory. No selection leaves profile-dependent choices open. This option also affects [Spring configuration links](CONTEXT.md). |
+| `--spring-profile qa` | One or more comma-separated names for Spring [profiles](https://docs.spring.io/spring-framework/reference/core/beans/environment.html). Literal names, `!name` and arrays of alternatives work on a component or factory. No selection leaves profile-dependent choices open. This option also affects [Spring configuration links](CONTEXT.md). |
 | `--spring-properties FILE` | An operator-provided JSON object for [ConditionalOnProperty](https://docs.spring.io/spring-boot/api/java/org/springframework/boot/autoconfigure/condition/ConditionalOnProperty.html). Java compiler analysis is required. Use exact keys, including any prefix. All listed annotation names must match. |
 | Boolean or simple string | Compare to `havingValue` without case sensitivity. With no expected value, any supplied value other than `false` matches. |
 | Explicit JSON `null` | Model a known absent property. Use the annotation's `matchIfMissing` setting, which defaults to false. |
@@ -125,6 +125,33 @@ Look for `closed_world: true` under `spring_injection` or **closed-world model**
 - For `@Conditional` the model recognizes a source subclass of `AllNestedConditions` with a simple `REGISTER_BEAN` constructor and static nested property conditions. Prefer explicit imports for these types. Arbitrary predicates, unsupported selectors and unresolved class references can leave the decision open.
 
 External beans, component scans, test sources, missing classpath entries, configuration order and parent application contexts can invalidate the assumption. Keep the default when these inputs are unknown. The [closed-world replay](ACCURACY.md#spring-closed-world-replay) uses runtime observations only to score predictions.
+
+## Ordered profiles
+
+Use the same ordered names for standalone indexing and synchronization. For example, to analyze a Git checkout with a JDK and the Java language extra, run
+
+```sh
+depvoyage --db qa-east.sqlite index "$CHECKOUT" --git --java-modules --spring-profile qa,east
+```
+
+Both `@Profile("qa")` and `@Profile("east")` can enable beans. A bean marked `@Profile("!qa")` is excluded. Two enabled implementations can leave a call ambiguous. Explicitly list distinct names without spaces. The factory inventory's `profile` field must match the complete ordered string.
+
+Within a directory, supported keys from `application-east.yml` override `application-qa.properties` when east comes last. Within one profile, properties take precedence over YAML. In a single YAML file, later matching documents win in file order. Conflicting shared Config Server prefixes remain ambiguous. Java annotations and YAML support grouped expressions such as `(qa | staging) & !(west | test)`. Use one operator per level. The parser caps expressions at 512 characters and 12 recursive steps. Invalid forms leave Java conditions uncertain and skip YAML matches. Verify runtime overrides separately. Simple same-file URL references and nested remote URL defaults such as `${HOST:${service.url:https://orders}}` expand within 32 substitutions and a 4,096-character limit. This does not model all Spring property sources.
+
+### Import a pinned properties file
+
+For an indexed `src/main/resources/application.properties` containing exactly one `spring.config.import=routes.properties`, use the following options on both the indexer and Git poller.
+
+```sh
+depvoyage --db qa-east.sqlite index "$CHECKOUT" --git --spring-profile qa,east \
+  --spring-import src/main/resources/routes.properties
+```
+
+The same command accepts `spring.config.import=optional:routes.properties` when the approved file exists. DepVoyage requires every explicitly selected input even if Spring could start without it. Remove the flag when the file is absent.
+
+Supply the workspace-relative path, including the checkout name in a multi-repository root. Use a dedicated, reviewed, nonsecret file. Approve one otherwise unindexed sibling per directory, up to 64 paths. Both files must be regular Git blobs of at most 256 KiB. The importer reads the pinned tree and stores the imported digest and selected settings with omitted excerpts. The imported body stays out of search. Changed keys override base settings and are overridden by profile files. Removing the declaration or file while keeping the flag fails the refresh. Remove the flag to stop importing. Nested imports, remote servers, directory traversal, symlinks and conditional import documents are unsupported. Use simple single-line key=value entries.
+
+Refresh existing indexes once to pick up the new extractor. To activate or reorder profiles, refresh with all original options and the new list, regenerate any inventory and compiler imports, republish shared snapshots and restart readers. Separate deployment configurations need separate indexes. Managed refreshes do not supply these inputs.
 
 ## Spring factory inventory
 

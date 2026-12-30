@@ -1,0 +1,97 @@
+{
+  "revision": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+  "results": {
+    "bucketsort": {
+      "calls": [
+        "list_symbols",
+        "search_code",
+        "file_at",
+        "file_at",
+        "file_at"
+      ],
+      "paths": [
+        "bucketsort.py",
+        "to_base.py",
+        "next_palindrome.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 7,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    },
+    "get_factors": {
+      "calls": [
+        "locate_code",
+        "file_at",
+        "file_at"
+      ],
+      "paths": [
+        "get_factors.py",
+        "shortest_path_length.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 11,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    },
+    "kth": {
+      "calls": [
+        "list_symbols",
+        "search_code",
+        "file_at",
+        "file_at"
+      ],
+      "paths": [
+        "kth.py",
+        "kheapsort.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 7,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    },
+    "pascal": {
+      "calls": [
+        "list_symbols",
+        "locate_code",
+        "file_at"
+      ],
+      "paths": [
+        "pascal.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 5,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    },
+    "possible_change": {
+      "calls": [
+        "list_symbols",
+        "locate_code",
+        "file_at"
+      ],
+      "paths": [
+        "possible_change.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 10,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    }
+  }
+}

@@ -1,0 +1,2810 @@
+{
+  "commons-cli": {
+    "revision": "bc5e8591eb97f6ec3234a6b7ac824eab7559d258",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 0,
+    "more_gold_function_sites_than_k": 0,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "auto",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_mrr@5": 0.95,
+        "files_recall@5": 0.9,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.1388888888888889,
+        "functions_recall@5": 0.2222222222222222,
+        "any_functions@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.1388888888888889,
+        "function_sites_recall@5": 0.2222222222222222,
+        "any_function_sites@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "latency_ms": 10.616291617043316,
+        "bytes": 5573.4,
+        "p95_ms": 13.075583148747683,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "auto-functions",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_mrr@5": 0.95,
+        "files_recall@5": 0.9,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 5,
+          "total": 9
+        },
+        "functions_feasible@5": {
+          "hits": 5,
+          "total": 9
+        },
+        "functions_mrr@5": 0.5185185185185186,
+        "functions_recall@5": 0.6481481481481481,
+        "any_functions@5": {
+          "hits": 7,
+          "total": 9
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "function_sites@5": {
+          "hits": 5,
+          "total": 9
+        },
+        "function_sites_feasible@5": {
+          "hits": 5,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.5185185185185186,
+        "function_sites_recall@5": 0.6481481481481481,
+        "any_function_sites@5": {
+          "hits": 7,
+          "total": 9
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "latency_ms": 31.48537906818092,
+        "bytes": 9217.0,
+        "p95_ms": 42.35279210843146,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "bm25",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_mrr@5": 0.85,
+        "files_recall@5": 0.9,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.4444444444444444,
+        "functions_recall@5": 0.3703703703703704,
+        "any_functions@5": {
+          "hits": 5,
+          "total": 9
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.4444444444444444,
+        "function_sites_recall@5": 0.3703703703703704,
+        "any_function_sites@5": {
+          "hits": 5,
+          "total": 9
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "latency_ms": 8.710858365520835,
+        "bytes": 5976.7,
+        "p95_ms": 11.445916956290603,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "context",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_mrr@5": 1.0,
+        "files_recall@5": 0.9,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 4,
+          "total": 9
+        },
+        "functions_feasible@5": {
+          "hits": 4,
+          "total": 9
+        },
+        "functions_mrr@5": 0.5648148148148148,
+        "functions_recall@5": 0.6296296296296297,
+        "any_functions@5": {
+          "hits": 7,
+          "total": 9
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "function_sites@5": {
+          "hits": 4,
+          "total": 9
+        },
+        "function_sites_feasible@5": {
+          "hits": 4,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.5648148148148148,
+        "function_sites_recall@5": 0.6296296296296297,
+        "any_function_sites@5": {
+          "hits": 7,
+          "total": 9
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "latency_ms": 31.179937697015703,
+        "bytes": 7982.4,
+        "p95_ms": 40.5627500731498,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "guided",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_mrr@5": 0.85,
+        "files_recall@5": 0.9,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.4444444444444444,
+        "functions_recall@5": 0.3703703703703704,
+        "any_functions@5": {
+          "hits": 5,
+          "total": 9
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.4444444444444444,
+        "function_sites_recall@5": 0.3703703703703704,
+        "any_function_sites@5": {
+          "hits": 5,
+          "total": 9
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "latency_ms": 8.773341728374362,
+        "bytes": 6075.7,
+        "p95_ms": 11.506625218316913,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "planned",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_mrr@5": 0.95,
+        "files_recall@5": 0.9,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 5,
+          "total": 9
+        },
+        "functions_feasible@5": {
+          "hits": 5,
+          "total": 9
+        },
+        "functions_mrr@5": 0.5592592592592592,
+        "functions_recall@5": 0.7407407407407408,
+        "any_functions@5": {
+          "hits": 8,
+          "total": 9
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "function_sites@5": {
+          "hits": 5,
+          "total": 9
+        },
+        "function_sites_feasible@5": {
+          "hits": 5,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.5037037037037037,
+        "function_sites_recall@5": 0.7407407407407408,
+        "any_function_sites@5": {
+          "hits": 8,
+          "total": 9
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "latency_ms": 33.78055414650589,
+        "bytes": 7936.7,
+        "p95_ms": 48.80841705016792,
+        "retries": 2,
+        "truncated_queries": 10
+      },
+      {
+        "system": "without_owner_hints",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_mrr@5": 0.95,
+        "files_recall@5": 0.9,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 4,
+          "total": 9
+        },
+        "functions_feasible@5": {
+          "hits": 4,
+          "total": 9
+        },
+        "functions_mrr@5": 0.5314814814814814,
+        "functions_recall@5": 0.6296296296296297,
+        "any_functions@5": {
+          "hits": 7,
+          "total": 9
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "function_sites@5": {
+          "hits": 4,
+          "total": 9
+        },
+        "function_sites_feasible@5": {
+          "hits": 4,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.4759259259259259,
+        "function_sites_recall@5": 0.6296296296296297,
+        "any_function_sites@5": {
+          "hits": 7,
+          "total": 9
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "latency_ms": 33.748745964840055,
+        "bytes": 7925.0,
+        "p95_ms": 48.45800017938018,
+        "retries": 2,
+        "truncated_queries": 10
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "commons-validator": {
+    "revision": "4e377788879a0ea0b5d716346fbd7e6e08506cac",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 0,
+    "more_gold_function_sites_than_k": 0,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "auto",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_mrr@5": 0.7166666666666667,
+        "files_recall@5": 0.8666666666666666,
+        "any_files@5": {
+          "hits": 9,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 3,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 3,
+          "total": 8
+        },
+        "functions_mrr@5": 0.22916666666666666,
+        "functions_recall@5": 0.375,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 3,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 3,
+          "total": 8
+        },
+        "function_sites_mrr@5": 0.22916666666666666,
+        "function_sites_recall@5": 0.375,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 7.16456628870219,
+        "bytes": 5356.8,
+        "p95_ms": 10.595290921628475,
+        "retries": 0,
+        "truncated_queries": 8
+      },
+      {
+        "system": "auto-functions",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_mrr@5": 0.475,
+        "files_recall@5": 0.6666666666666667,
+        "any_files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 5,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 5,
+          "total": 8
+        },
+        "functions_mrr@5": 0.3854166666666667,
+        "functions_recall@5": 0.7083333333333334,
+        "any_functions@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 5,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 5,
+          "total": 8
+        },
+        "function_sites_mrr@5": 0.3854166666666667,
+        "function_sites_recall@5": 0.7,
+        "any_function_sites@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 14.482391369529068,
+        "bytes": 6194.8,
+        "p95_ms": 23.309417068958282,
+        "retries": 0,
+        "truncated_queries": 9
+      },
+      {
+        "system": "bm25",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_mrr@5": 0.35333333333333333,
+        "files_recall@5": 0.6666666666666667,
+        "any_files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 5,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 5,
+          "total": 8
+        },
+        "functions_mrr@5": 0.4479166666666667,
+        "functions_recall@5": 0.625,
+        "any_functions@5": {
+          "hits": 5,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 5,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 5,
+          "total": 8
+        },
+        "function_sites_mrr@5": 0.4479166666666667,
+        "function_sites_recall@5": 0.625,
+        "any_function_sites@5": {
+          "hits": 5,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 5.932203936390579,
+        "bytes": 5299.4,
+        "p95_ms": 8.830124977976084,
+        "retries": 0,
+        "truncated_queries": 8
+      },
+      {
+        "system": "context",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_mrr@5": 0.6283333333333333,
+        "files_recall@5": 0.8666666666666666,
+        "any_files@5": {
+          "hits": 9,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "functions_mrr@5": 0.45625,
+        "functions_recall@5": 0.8333333333333334,
+        "any_functions@5": {
+          "hits": 7,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "function_sites_mrr@5": 0.45625,
+        "function_sites_recall@5": 0.85,
+        "any_function_sites@5": {
+          "hits": 7,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 15.88833334390074,
+        "bytes": 6620.0,
+        "p95_ms": 31.727208057418466,
+        "retries": 0,
+        "truncated_queries": 9
+      },
+      {
+        "system": "guided",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "files_mrr@5": 0.15,
+        "files_recall@5": 0.2,
+        "any_files@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "functions_mrr@5": 0.125,
+        "functions_recall@5": 0.125,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "function_sites_mrr@5": 0.125,
+        "function_sites_recall@5": 0.125,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 1.4344791183248162,
+        "bytes": 1969.4,
+        "p95_ms": 8.866749936714768,
+        "retries": 0,
+        "truncated_queries": 3
+      },
+      {
+        "system": "planned",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_mrr@5": 0.6333333333333333,
+        "files_recall@5": 0.8666666666666666,
+        "any_files@5": {
+          "hits": 9,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "functions_mrr@5": 0.4791666666666667,
+        "functions_recall@5": 0.8333333333333334,
+        "any_functions@5": {
+          "hits": 7,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "function_sites_mrr@5": 0.4791666666666667,
+        "function_sites_recall@5": 0.85,
+        "any_function_sites@5": {
+          "hits": 7,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 20.369287254288793,
+        "bytes": 6565.0,
+        "p95_ms": 52.32287500984967,
+        "retries": 5,
+        "truncated_queries": 9
+      },
+      {
+        "system": "without_owner_hints",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "files_mrr@5": 0.6333333333333333,
+        "files_recall@5": 0.8666666666666666,
+        "any_files@5": {
+          "hits": 9,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "functions_mrr@5": 0.4791666666666667,
+        "functions_recall@5": 0.8333333333333334,
+        "any_functions@5": {
+          "hits": 7,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "function_sites_mrr@5": 0.4791666666666667,
+        "function_sites_recall@5": 0.8,
+        "any_function_sites@5": {
+          "hits": 7,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 20.14419597107917,
+        "bytes": 6600.2,
+        "p95_ms": 52.144415909424424,
+        "retries": 5,
+        "truncated_queries": 9
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "error-prone": {
+    "revision": "8033cb820eae4af2b5cd4ef5a07f1c0525d07b17",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 1,
+    "more_gold_functions_than_k": 2,
+    "more_gold_function_sites_than_k": 2,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "auto",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 7,
+          "total": 9
+        },
+        "files_mrr@5": 0.6416666666666667,
+        "files_recall@5": 0.7875,
+        "any_files@5": {
+          "hits": 9,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 2
+        },
+        "functions_mrr@5": 0.125,
+        "functions_recall@5": 0.04772727272727273,
+        "any_functions@5": {
+          "hits": 2,
+          "total": 4
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 2
+        },
+        "function_sites_mrr@5": 0.125,
+        "function_sites_recall@5": 0.04772727272727273,
+        "any_function_sites@5": {
+          "hits": 2,
+          "total": 4
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "latency_ms": 38.37697913404554,
+        "bytes": 7049.9,
+        "p95_ms": 47.97108401544392,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "auto-functions",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 9
+        },
+        "files_mrr@5": 0.7083333333333333,
+        "files_recall@5": 0.75,
+        "any_files@5": {
+          "hits": 9,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 1,
+          "total": 4
+        },
+        "functions_feasible@5": {
+          "hits": 1,
+          "total": 2
+        },
+        "functions_mrr@5": 0.5625,
+        "functions_recall@5": 0.4015151515151515,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 4
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "function_sites@5": {
+          "hits": 1,
+          "total": 4
+        },
+        "function_sites_feasible@5": {
+          "hits": 1,
+          "total": 2
+        },
+        "function_sites_mrr@5": 0.5625,
+        "function_sites_recall@5": 0.4015151515151515,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 4
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "latency_ms": 51.214349921792746,
+        "bytes": 9052.8,
+        "p95_ms": 62.1421670075506,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "bm25",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 9
+        },
+        "files_mrr@5": 0.4033333333333333,
+        "files_recall@5": 0.5,
+        "any_files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 2
+        },
+        "functions_mrr@5": 0.25,
+        "functions_recall@5": 0.09090909090909091,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 4
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 2
+        },
+        "function_sites_mrr@5": 0.25,
+        "function_sites_recall@5": 0.09090909090909091,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 4
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "latency_ms": 31.385908159427345,
+        "bytes": 6729.2,
+        "p95_ms": 40.75679089874029,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "context",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 7,
+          "total": 9
+        },
+        "files_mrr@5": 0.6733333333333333,
+        "files_recall@5": 0.8125,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 2
+        },
+        "functions_mrr@5": 0.14583333333333331,
+        "functions_recall@5": 0.04772727272727273,
+        "any_functions@5": {
+          "hits": 2,
+          "total": 4
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 2
+        },
+        "function_sites_mrr@5": 0.08333333333333333,
+        "function_sites_recall@5": 0.025,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 4
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "latency_ms": 46.832591854035854,
+        "bytes": 7980.9,
+        "p95_ms": 63.26900003477931,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "guided",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 0,
+          "total": 9
+        },
+        "files_mrr@5": 0.0,
+        "files_recall@5": 0.0,
+        "any_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 2
+        },
+        "functions_mrr@5": 0.0,
+        "functions_recall@5": 0.0,
+        "any_functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 2
+        },
+        "function_sites_mrr@5": 0.0,
+        "function_sites_recall@5": 0.0,
+        "any_function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "latency_ms": 0.7903959602117538,
+        "bytes": 2720.1,
+        "p95_ms": 0.8757920004427433,
+        "retries": 0,
+        "truncated_queries": 9
+      },
+      {
+        "system": "planned",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 9
+        },
+        "files_mrr@5": 0.6366666666666666,
+        "files_recall@5": 0.7125,
+        "any_files@5": {
+          "hits": 9,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 2
+        },
+        "functions_mrr@5": 0.19583333333333333,
+        "functions_recall@5": 0.13106060606060604,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 4
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 2
+        },
+        "function_sites_mrr@5": 0.18333333333333335,
+        "function_sites_recall@5": 0.13106060606060604,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 4
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "latency_ms": 45.34402913413942,
+        "bytes": 8048.1,
+        "p95_ms": 61.11466605216265,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "without_owner_hints",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 9
+        },
+        "files_mrr@5": 0.6033333333333333,
+        "files_recall@5": 0.7125,
+        "any_files@5": {
+          "hits": 9,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 2
+        },
+        "functions_mrr@5": 0.2583333333333333,
+        "functions_recall@5": 0.13106060606060604,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 4
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 2
+        },
+        "function_sites_mrr@5": 0.2375,
+        "function_sites_recall@5": 0.13106060606060604,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 4
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 4
+        },
+        "latency_ms": 45.19047923386097,
+        "bytes": 8048.2,
+        "p95_ms": 61.21583399362862,
+        "retries": 0,
+        "truncated_queries": 10
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "commons-lang": {
+    "revision": "79782e2663415042a360d8366b0ed873ba1eb9fe",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 10,
+    "heads_with_parse_errors": 10,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 1,
+    "more_gold_function_sites_than_k": 1,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "auto",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_mrr@5": 1.0,
+        "files_recall@5": 1.0,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "functions_mrr@5": 0.0,
+        "functions_recall@5": 0.0,
+        "any_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "function_sites_mrr@5": 0.0,
+        "function_sites_recall@5": 0.0,
+        "any_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "latency_ms": 28.633653977885842,
+        "bytes": 4531.5,
+        "p95_ms": 44.285125099122524,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "auto-functions",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "files_mrr@5": 0.1,
+        "files_recall@5": 0.1,
+        "any_files@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "functions_mrr@5": 0.0,
+        "functions_recall@5": 0.0,
+        "any_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "function_sites_mrr@5": 0.0,
+        "function_sites_recall@5": 0.0,
+        "any_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "latency_ms": 46.79953332524747,
+        "bytes": 8554.6,
+        "p95_ms": 69.93887503631413,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "bm25",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_mrr@5": 0.4083333333333333,
+        "files_recall@5": 0.6,
+        "any_files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "functions_mrr@5": 0.0,
+        "functions_recall@5": 0.0,
+        "any_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "function_sites_mrr@5": 0.0,
+        "function_sites_recall@5": 0.0,
+        "any_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "latency_ms": 24.49714995454997,
+        "bytes": 6108.7,
+        "p95_ms": 40.44341598637402,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "context",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_mrr@5": 0.95,
+        "files_recall@5": 1.0,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "functions_mrr@5": 0.5,
+        "functions_recall@5": 0.007352941176470588,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "function_sites_mrr@5": 0.5,
+        "function_sites_recall@5": 0.007246376811594203,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "latency_ms": 62.30122500564903,
+        "bytes": 6863.7,
+        "p95_ms": 100.75749992392957,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "guided",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "files_mrr@5": 0.225,
+        "files_recall@5": 0.3,
+        "any_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "functions_mrr@5": 0.0,
+        "functions_recall@5": 0.0,
+        "any_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "function_sites_mrr@5": 0.0,
+        "function_sites_recall@5": 0.0,
+        "any_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "latency_ms": 8.899258309975266,
+        "bytes": 2576.7,
+        "p95_ms": 32.69558306783438,
+        "retries": 0,
+        "truncated_queries": 3
+      },
+      {
+        "system": "planned",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_mrr@5": 0.95,
+        "files_recall@5": 1.0,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "functions_mrr@5": 0.3333333333333333,
+        "functions_recall@5": 0.007352941176470588,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "function_sites_mrr@5": 0.3333333333333333,
+        "function_sites_recall@5": 0.007246376811594203,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "latency_ms": 61.633620667271316,
+        "bytes": 7131.9,
+        "p95_ms": 100.47187493182719,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "without_owner_hints",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_mrr@5": 0.95,
+        "files_recall@5": 1.0,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "functions_mrr@5": 0.3333333333333333,
+        "functions_recall@5": 0.007352941176470588,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "function_sites_mrr@5": 0.3333333333333333,
+        "function_sites_recall@5": 0.007246376811594203,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "latency_ms": 61.58116266597062,
+        "bytes": 7102.0,
+        "p95_ms": 99.16479093953967,
+        "retries": 0,
+        "truncated_queries": 10
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "commons-compress": {
+    "revision": "2336ed171aad62d9ee93993b62149813912f9f84",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 1,
+    "more_gold_function_sites_than_k": 1,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "auto",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "files_mrr@5": 0.4916666666666667,
+        "files_recall@5": 0.7333333333333333,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 1,
+          "total": 9
+        },
+        "functions_mrr@5": 0.175,
+        "functions_recall@5": 0.18333333333333332,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 1,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.175,
+        "function_sites_recall@5": 0.18333333333333332,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 22.93938749935478,
+        "bytes": 5353.5,
+        "p95_ms": 31.043333001434803,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "auto-functions",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "files_mrr@5": 0.6,
+        "files_recall@5": 0.7833333333333333,
+        "any_files@5": {
+          "hits": 9,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.495,
+        "functions_recall@5": 0.39166666666666666,
+        "any_functions@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.47000000000000003,
+        "function_sites_recall@5": 0.32,
+        "any_function_sites@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 32.63148316182196,
+        "bytes": 8973.1,
+        "p95_ms": 40.246207965537906,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "bm25",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "files_mrr@5": 0.3333333333333333,
+        "files_recall@5": 0.4333333333333333,
+        "any_files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.16999999999999998,
+        "functions_recall@5": 0.23333333333333334,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.16999999999999998,
+        "function_sites_recall@5": 0.23333333333333334,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 20.097216544672847,
+        "bytes": 6471.5,
+        "p95_ms": 28.149333782494068,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "context",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_mrr@5": 0.5083333333333333,
+        "files_recall@5": 0.6333333333333333,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.2533333333333333,
+        "functions_recall@5": 0.275,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.23333333333333334,
+        "function_sites_recall@5": 0.21666666666666665,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 30.27427070774138,
+        "bytes": 8019.2,
+        "p95_ms": 45.247749891132116,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "guided",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "files_mrr@5": 0.2,
+        "files_recall@5": 0.2833333333333333,
+        "any_files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 1,
+          "total": 9
+        },
+        "functions_mrr@5": 0.02,
+        "functions_recall@5": 0.1,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 1,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.02,
+        "function_sites_recall@5": 0.1,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 16.162704187445343,
+        "bytes": 5473.7,
+        "p95_ms": 28.71633297763765,
+        "retries": 0,
+        "truncated_queries": 8
+      },
+      {
+        "system": "planned",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.6,
+        "files_recall@5": 0.5333333333333333,
+        "any_files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.18333333333333332,
+        "functions_recall@5": 0.2125,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.18333333333333332,
+        "function_sites_recall@5": 0.20833333333333334,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 33.91428329050541,
+        "bytes": 8059.0,
+        "p95_ms": 60.255750082433224,
+        "retries": 2,
+        "truncated_queries": 10
+      },
+      {
+        "system": "without_owner_hints",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.6,
+        "files_recall@5": 0.5333333333333333,
+        "any_files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.2,
+        "functions_recall@5": 0.2125,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.2,
+        "function_sites_recall@5": 0.20833333333333334,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 33.95213752519339,
+        "bytes": 8052.7,
+        "p95_ms": 60.12441706843674,
+        "retries": 2,
+        "truncated_queries": 10
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "jsoup": {
+    "revision": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 2,
+    "more_gold_functions_than_k": 2,
+    "more_gold_function_sites_than_k": 2,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "auto",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "files_mrr@5": 0.7366666666666666,
+        "files_recall@5": 0.7237179487179487,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 1,
+          "total": 6
+        },
+        "functions_mrr@5": 0.3229166666666667,
+        "functions_recall@5": 0.20096544715447154,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 1,
+          "total": 6
+        },
+        "function_sites_mrr@5": 0.3229166666666667,
+        "function_sites_recall@5": 0.19956140350877194,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 12.143520871177316,
+        "bytes": 5445.7,
+        "p95_ms": 19.25879204645753,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "auto-functions",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 5,
+          "total": 8
+        },
+        "files_mrr@5": 0.4416666666666667,
+        "files_recall@5": 0.5326923076923077,
+        "any_files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 1,
+          "total": 6
+        },
+        "functions_mrr@5": 0.3229166666666667,
+        "functions_recall@5": 0.20096544715447154,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 1,
+          "total": 6
+        },
+        "function_sites_mrr@5": 0.3229166666666667,
+        "function_sites_recall@5": 0.19956140350877194,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 25.063425092957914,
+        "bytes": 7950.3,
+        "p95_ms": 39.11645896732807,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "bm25",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 5,
+          "total": 8
+        },
+        "files_mrr@5": 0.4583333333333333,
+        "files_recall@5": 0.5826923076923076,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 6
+        },
+        "functions_mrr@5": 0.1875,
+        "functions_recall@5": 0.07291666666666666,
+        "any_functions@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 6
+        },
+        "function_sites_mrr@5": 0.1875,
+        "function_sites_recall@5": 0.07291666666666666,
+        "any_function_sites@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 8.747624978423119,
+        "bytes": 5877.8,
+        "p95_ms": 15.19462512806058,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "context",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "files_mrr@5": 0.6333333333333333,
+        "files_recall@5": 0.6653846153846155,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "functions_mrr@5": 0.3125,
+        "functions_recall@5": 0.2842987804878049,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "function_sites_mrr@5": 0.3125,
+        "function_sites_recall@5": 0.28289473684210525,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 25.90811657719314,
+        "bytes": 7994.0,
+        "p95_ms": 37.27887477725744,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "guided",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 3,
+          "total": 8
+        },
+        "files_mrr@5": 0.225,
+        "files_recall@5": 0.35,
+        "any_files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 6
+        },
+        "functions_mrr@5": 0.1875,
+        "functions_recall@5": 0.07291666666666666,
+        "any_functions@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 6
+        },
+        "function_sites_mrr@5": 0.1875,
+        "function_sites_recall@5": 0.07291666666666666,
+        "any_function_sites@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 3.813054319471121,
+        "bytes": 3112.8,
+        "p95_ms": 15.46441693790257,
+        "retries": 0,
+        "truncated_queries": 4
+      },
+      {
+        "system": "planned",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "files_mrr@5": 0.5833333333333333,
+        "files_recall@5": 0.6653846153846155,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "functions_mrr@5": 0.3125,
+        "functions_recall@5": 0.2842987804878049,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "function_sites_mrr@5": 0.3125,
+        "function_sites_recall@5": 0.28289473684210525,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 29.141883295960724,
+        "bytes": 8031.1,
+        "p95_ms": 37.429416086524725,
+        "retries": 3,
+        "truncated_queries": 10
+      },
+      {
+        "system": "without_owner_hints",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "files_mrr@5": 0.5583333333333333,
+        "files_recall@5": 0.6653846153846155,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "functions_mrr@5": 0.3125,
+        "functions_recall@5": 0.2842987804878049,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "function_sites_mrr@5": 0.3125,
+        "function_sites_recall@5": 0.28289473684210525,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 29.01833753567189,
+        "bytes": 8046.9,
+        "p95_ms": 37.179999984800816,
+        "retries": 3,
+        "truncated_queries": 10
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  }
+}

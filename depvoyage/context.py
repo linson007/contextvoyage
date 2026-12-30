@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from contextlib import ExitStack, closing
 from urllib.parse import urlsplit
 
-from depvoyage import semantic
+from depvoyage import semantic, vector_cache
 from depvoyage.relations import OBSERVATIONS, PUBLISHERS, SUBSCRIBERS, TABLE_READS, TABLE_WRITES
 
 SIZE = 16
@@ -157,15 +157,32 @@ def store(db, path, start, header, body, indexed):
 
 
 def embed(db):
+    # Quantized inference depends on batch peers. Group by file and stable line order
+    # so an edit cannot move unrelated chunks into a different batch.
     while True:
-        batch = db.execute("""SELECT id,header,body FROM chunks JOIN code_search ON code_search.rowid=id
-                              WHERE vector IS NULL LIMIT 64""").fetchall()
-        if not batch:
+        row = db.execute("SELECT path FROM chunks WHERE vector IS NULL ORDER BY id LIMIT 1").fetchone()
+        if not row:
             break
-        vectors = semantic.encode([h + "\n" + b[:2048] for _, h, b in batch])
-        db.executemany(
-            "UPDATE chunks SET vector=? WHERE id=?", ((v.tobytes(), r[0]) for v, r in zip(vectors, batch))
-        )
+        start = 0
+        while True:
+            batch = db.execute(
+                """SELECT id,start,header,body FROM chunks JOIN code_search ON code_search.rowid=id
+                WHERE path=? AND start>? AND vector IS NULL ORDER BY start LIMIT 64""",
+                (row[0], start),
+            ).fetchall()
+            if not batch:
+                if not start:
+                    raise ValueError("Missing retained chunk. Rebuild the index with --code.")
+                break
+            vectors = semantic.encode([h + "\n" + body[:2048] for _, _, h, body in batch])
+            if len(vectors) != len(batch):
+                raise ValueError("Missing semantic vectors")
+            db.executemany(
+                "UPDATE chunks SET vector=? WHERE id=?", ((v.tobytes(), r[0]) for v, r in zip(vectors, batch))
+            )
+            start = batch[-1][1]
+            if len(batch) < 64:
+                break
 
 
 def revision(db, path):
@@ -339,10 +356,21 @@ def search_code(db, query, strategy="bm25", limit=5, *, keywords=None, session=N
                 if len(hits) > limit:
                     break
     if strategy in ("semantic", "hybrid", "rerank"):
+        # A grant can legitimately expose zero chunks. Avoid model work and cache entries.
+        if (
+            not db.execute("SELECT 1 FROM chunks LIMIT 1").fetchone()
+            and db.execute("SELECT 1 FROM sqlite_temp_master WHERE name='permitted'").fetchone()
+        ):
+            return {
+                "strategy": "scoped_" + strategy if scoped else strategy,
+                **({"lexical_strategy": scoped_strategy} if scoped else {}),
+                "matches": [],
+                "truncated": False,
+            }
         vector = semantic.encode([query])[0]
-        rows = db.execute("""SELECT path,start,digest,vector FROM chunks JOIN files USING(path)
-                           WHERE vector IS NOT NULL""")
-        best = heapq.nlargest(501, semantic.scored(rows, vector))
+        best = vector_cache.top(db, vector, 501)
+        if best is None:
+            best = heapq.nlargest(501, semantic.scored(db.execute(vector_cache.SQL), vector))
         if not best:
             raise ValueError("Index with --code --semantic first")
         truncated |= len(best) > 500

@@ -74,6 +74,21 @@ class CompilerExports(unittest.TestCase):
     def calls(self, db):
         return graph.run(db, "references", node="scip:" + TARGET, kind="callers")["evidence"]
 
+    def test_consumer_selection(self):
+        from depvoyage.java_compatibility import consumers
+
+        self.index()
+        (self.root / "shop/Client.java").write_text("dirty")
+        args = self.dbfile, self.root, TARGET, None, None
+        with patch("depvoyage.java_compatibility.check") as compiler:
+            compiler.side_effect = lambda sources, *_: {"text": sources[0].read_text()}
+            result = consumers(*args, allow=["shop", "orders"])
+            self.assertEqual(result[0]["text"], CLIENT)
+            for grant in (["orders"], ["shop"]):
+                with self.assertRaises(ValueError):
+                    consumers(*args, allow=grant)
+            self.assertEqual(compiler.call_count, 1)
+
     def test_import_reuse_expiry_and_manual_merge(self):
         self.assertEqual(self.index()["scip"], dict(imported=2, new_occurrences=3, reused=0, removed=0))
         self.assertEqual([row["role"] for row in self.occurrences()], ["definition", "reference"])

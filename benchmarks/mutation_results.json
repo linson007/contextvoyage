@@ -1,0 +1,201 @@
+{
+  "revision": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+  "results": {
+    "find_in_sorted": {
+      "cases": 7,
+      "lexical": {
+        "paths": [
+          "find_first_in_sorted.py",
+          "find_in_sorted.py",
+          "kheapsort.py"
+        ],
+        "attempts": 4,
+        "passed": true,
+        "reference_ast": true
+      },
+      "planned": {
+        "paths": [
+          "find_in_sorted.py",
+          "find_first_in_sorted.py",
+          "depth_first_search.py"
+        ],
+        "attempts": 4,
+        "passed": true,
+        "reference_ast": true
+      }
+    },
+    "gcd": {
+      "cases": 6,
+      "lexical": {
+        "paths": [
+          "gcd.py",
+          "lcs_length.py",
+          "longest_common_subsequence.py"
+        ],
+        "attempts": 1,
+        "passed": true,
+        "reference_ast": true
+      },
+      "planned": {
+        "paths": [
+          "longest_common_subsequence.py"
+        ],
+        "attempts": 0,
+        "passed": false
+      }
+    },
+    "levenshtein": {
+      "cases": 7,
+      "lexical": {
+        "paths": [
+          "levenshtein.py",
+          "longest_common_subsequence.py",
+          "shortest_path_length.py"
+        ],
+        "attempts": 1,
+        "passed": false,
+        "reference_ast": true
+      },
+      "planned": {
+        "paths": [
+          "shortest_path_length.py",
+          "to_base.py"
+        ],
+        "attempts": 0,
+        "passed": false
+      }
+    },
+    "max_sublist_sum": {
+      "cases": 6,
+      "lexical": {
+        "paths": [
+          "max_sublist_sum.py",
+          "kheapsort.py",
+          "knapsack.py"
+        ],
+        "attempts": 2,
+        "passed": true,
+        "reference_ast": true
+      },
+      "planned": {
+        "paths": [
+          "max_sublist_sum.py"
+        ],
+        "attempts": 2,
+        "passed": true,
+        "reference_ast": true
+      }
+    },
+    "quicksort": {
+      "cases": 13,
+      "lexical": {
+        "paths": [
+          "kth.py",
+          "quicksort.py",
+          "shortest_path_length.py"
+        ],
+        "attempts": 1,
+        "passed": true,
+        "reference_ast": true
+      },
+      "planned": {
+        "paths": [
+          "knapsack.py",
+          "quicksort.py",
+          "node.py"
+        ],
+        "attempts": 1,
+        "passed": true,
+        "reference_ast": true
+      }
+    },
+    "sieve": {
+      "cases": 6,
+      "lexical": {
+        "paths": [
+          "sieve.py",
+          "get_factors.py",
+          "bitcount.py"
+        ],
+        "attempts": 2,
+        "passed": true,
+        "reference_ast": true
+      },
+      "planned": {
+        "paths": [
+          "sieve.py"
+        ],
+        "attempts": 2,
+        "passed": true,
+        "reference_ast": true
+      }
+    },
+    "lis": {
+      "cases": 12,
+      "lexical": {
+        "paths": [
+          "lis.py",
+          "longest_common_subsequence.py",
+          "lcs_length.py"
+        ],
+        "attempts": 4,
+        "passed": true,
+        "reference_ast": true
+      },
+      "planned": {
+        "paths": [
+          "longest_common_subsequence.py",
+          "subsequences.py",
+          "lis.py"
+        ],
+        "attempts": 4,
+        "passed": true,
+        "reference_ast": true
+      }
+    },
+    "find_first_in_sorted": {
+      "cases": 7,
+      "lexical": {
+        "paths": [
+          "find_first_in_sorted.py",
+          "find_in_sorted.py",
+          "kheapsort.py"
+        ],
+        "attempts": 1,
+        "passed": true,
+        "reference_ast": true
+      },
+      "planned": {
+        "paths": [
+          "find_first_in_sorted.py",
+          "find_in_sorted.py",
+          "depth_first_search.py"
+        ],
+        "attempts": 1,
+        "passed": true,
+        "reference_ast": true
+      }
+    },
+    "to_base": {
+      "cases": 10,
+      "lexical": {
+        "paths": [
+          "to_base.py",
+          "next_palindrome.py",
+          "kth.py"
+        ],
+        "attempts": 2,
+        "passed": true,
+        "reference_ast": true
+      },
+      "planned": {
+        "paths": [
+          "to_base.py"
+        ],
+        "attempts": 2,
+        "passed": true,
+        "reference_ast": true
+      }
+    }
+  }
+}

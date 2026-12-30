@@ -1,0 +1,9 @@
+{
+  "clients": 32,
+  "requests_per_arm": 384,
+  "warmup_ms": 381.57,
+  "cache_bytes_estimate": 128254681,
+  "grants": 6,
+  "serial_controls": 18,
+  "cached_p95_ms": 243.72
+}

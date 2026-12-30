@@ -1,0 +1,109 @@
+{
+  "revision": "3ec57ddf8ff5c387bf60e09feab948057a5c4d05",
+  "metrics": {
+    "evaluation-other": {
+      "useful": {
+        "votes": 761,
+        "positive": 433,
+        "interval": [
+          0.5335432330966716,
+          0.6037400945884334
+        ]
+      },
+      "correct": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "resolved": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "observations": 761,
+      "unrated": 0,
+      "optimistic_usefulness_interval": [
+        0.5335432330966716,
+        0.6037400945884334
+      ]
+    },
+    "evaluation-question": {
+      "useful": {
+        "votes": 355,
+        "positive": 185,
+        "interval": [
+          0.4692124581537965,
+          0.5725887154002174
+        ]
+      },
+      "correct": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "resolved": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "observations": 355,
+      "unrated": 0,
+      "optimistic_usefulness_interval": [
+        0.4692124581537965,
+        0.5725887154002174
+      ]
+    },
+    "validation-other": {
+      "useful": {
+        "votes": 262,
+        "positive": 204,
+        "interval": [
+          0.724529206746591,
+          0.8246700156474962
+        ]
+      },
+      "correct": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "resolved": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "observations": 262,
+      "unrated": 0,
+      "optimistic_usefulness_interval": [
+        0.724529206746591,
+        0.8246700156474962
+      ]
+    },
+    "validation-question": {
+      "useful": {
+        "votes": 104,
+        "positive": 58,
+        "interval": [
+          0.4618751630220258,
+          0.6493991504154603
+        ]
+      },
+      "correct": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "resolved": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "observations": 104,
+      "unrated": 0,
+      "optimistic_usefulness_interval": [
+        0.4618751630220258,
+        0.6493991504154603
+      ]
+    }
+  }
+}

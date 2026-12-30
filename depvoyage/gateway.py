@@ -18,9 +18,10 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from depvoyage import engine, graph, metrics
+from depvoyage import engine, graph, metrics, vector_cache
 from depvoyage.json_util import unique
 
+VECTOR_CACHE = vector_cache.configured()
 MAX_REQUEST = 65536
 AUDIT_BYTES = 64 * 1024 * 1024
 AUDIT_LOCK = threading.Lock()
@@ -220,7 +221,11 @@ def authorized(
                 graph.restrict(db, allowed)
                 if organization:
                     directory.bind(db, records)
-                response = engine.dispatch(db, request, granted_tools=tools)
+                if VECTOR_CACHE is None:
+                    response = engine.dispatch(db, request, granted_tools=tools)
+                else:
+                    with VECTOR_CACHE.use(db):
+                        response = engine.dispatch(db, request, granted_tools=tools)
             outcome = (
                 "error"
                 if response and ("error" in response or response.get("result", {}).get("isError"))

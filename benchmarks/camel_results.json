@@ -1,0 +1,2872 @@
+{
+  "commons-lang": {
+    "revision": "79782e2663415042a360d8366b0ed873ba1eb9fe",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 1,
+    "more_gold_function_sites_than_k": 1,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "baseline",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_mrr@5": 0.95,
+        "files_recall@5": 1.0,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "functions_mrr@5": 0.3333333333333333,
+        "functions_recall@5": 0.007352941176470588,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "function_sites_mrr@5": 0.3333333333333333,
+        "function_sites_recall@5": 0.007246376811594203,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "latency_ms": 60.99030408076942,
+        "bytes": 7132.0,
+        "p95_ms": 97.90954203344882,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "camel",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_mrr@5": 0.95,
+        "files_recall@5": 1.0,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "functions_mrr@5": 0.3333333333333333,
+        "functions_recall@5": 0.007352941176470588,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "function_sites_mrr@5": 0.3333333333333333,
+        "function_sites_recall@5": 0.007246376811594203,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "latency_ms": 59.602608415298164,
+        "bytes": 7132.0,
+        "p95_ms": 96.24216705560684,
+        "retries": 0,
+        "truncated_queries": 10
+      }
+    ],
+    "cases": [
+      {
+        "id": "76b47e11ee787ad60a3763f360b4d52b578600c1",
+        "strategy": "baseline",
+        "bytes": 8106,
+        "ms": 49.027,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "76b47e11ee787ad60a3763f360b4d52b578600c1",
+        "strategy": "camel",
+        "bytes": 8106,
+        "ms": 47.418,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "68fd5fe0036a03405057a5b20f632a47bb9805c7",
+        "strategy": "baseline",
+        "bytes": 8024,
+        "ms": 85.583,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "68fd5fe0036a03405057a5b20f632a47bb9805c7",
+        "strategy": "camel",
+        "bytes": 8024,
+        "ms": 84.197,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "83ea4cc3e00ee59fd4cfa395a6a69961bafed7df",
+        "strategy": "baseline",
+        "bytes": 8074,
+        "ms": 94.839,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "83ea4cc3e00ee59fd4cfa395a6a69961bafed7df",
+        "strategy": "camel",
+        "bytes": 8074,
+        "ms": 92.594,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c0520747e677c9e2c5071007caf5c435024198aa",
+        "strategy": "baseline",
+        "bytes": 8181,
+        "ms": 94.018,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c0520747e677c9e2c5071007caf5c435024198aa",
+        "strategy": "camel",
+        "bytes": 8181,
+        "ms": 93.08,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c7951519517150ff93735584fe933f414e9824e6",
+        "strategy": "baseline",
+        "bytes": 7870,
+        "ms": 97.91,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c7951519517150ff93735584fe933f414e9824e6",
+        "strategy": "camel",
+        "bytes": 7870,
+        "ms": 96.242,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "be594e3dd937a4485f5919d17a654e74d3a2018e",
+        "strategy": "baseline",
+        "bytes": 4418,
+        "ms": 32.521,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "be594e3dd937a4485f5919d17a654e74d3a2018e",
+        "strategy": "camel",
+        "bytes": 4418,
+        "ms": 31.014,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "b0647c69252da0bce78066d5dfaaf59d4b248653",
+        "strategy": "baseline",
+        "bytes": 4863,
+        "ms": 54.058,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "b0647c69252da0bce78066d5dfaaf59d4b248653",
+        "strategy": "camel",
+        "bytes": 4863,
+        "ms": 53.049,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "0eb66ddeb9063ced9a7529bc0932f9f846f8ae31",
+        "strategy": "baseline",
+        "bytes": 7834,
+        "ms": 40.047,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "0eb66ddeb9063ced9a7529bc0932f9f846f8ae31",
+        "strategy": "camel",
+        "bytes": 7834,
+        "ms": 38.684,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "238f8327a759b4b21eeef113b66a38d8fc5b421b",
+        "strategy": "baseline",
+        "bytes": 7191,
+        "ms": 30.875,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 138,
+          "found": 1,
+          "first": 3
+        }
+      },
+      {
+        "id": "238f8327a759b4b21eeef113b66a38d8fc5b421b",
+        "strategy": "camel",
+        "bytes": 7191,
+        "ms": 29.71,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 138,
+          "found": 1,
+          "first": 3
+        }
+      },
+      {
+        "id": "79782e2663415042a360d8366b0ed873ba1eb9fe",
+        "strategy": "baseline",
+        "bytes": 6759,
+        "ms": 31.025,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "79782e2663415042a360d8366b0ed873ba1eb9fe",
+        "strategy": "camel",
+        "bytes": 6759,
+        "ms": 30.037,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "commons-compress": {
+    "revision": "2336ed171aad62d9ee93993b62149813912f9f84",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 1,
+    "more_gold_function_sites_than_k": 1,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "baseline",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.6,
+        "files_recall@5": 0.5333333333333333,
+        "any_files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.18333333333333332,
+        "functions_recall@5": 0.2125,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.18333333333333332,
+        "function_sites_recall@5": 0.20833333333333334,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 34.90629598964006,
+        "bytes": 8059.0,
+        "p95_ms": 61.322374967858195,
+        "retries": 2,
+        "truncated_queries": 10
+      },
+      {
+        "system": "camel",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.6,
+        "files_recall@5": 0.5333333333333333,
+        "any_files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.18333333333333332,
+        "functions_recall@5": 0.2125,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.18333333333333332,
+        "function_sites_recall@5": 0.20833333333333334,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 34.10846672486514,
+        "bytes": 8059.0,
+        "p95_ms": 60.271749971434474,
+        "retries": 2,
+        "truncated_queries": 10
+      }
+    ],
+    "cases": [
+      {
+        "id": "16afbd236d2d5ac4f2bdbaed44abeb03863b6924",
+        "strategy": "baseline",
+        "bytes": 8155,
+        "ms": 31.929,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "16afbd236d2d5ac4f2bdbaed44abeb03863b6924",
+        "strategy": "camel",
+        "bytes": 8155,
+        "ms": 30.757,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "29108f24385ea07dbe708b24c407bb7cd21493cb",
+        "strategy": "baseline",
+        "bytes": 7994,
+        "ms": 46.055,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "29108f24385ea07dbe708b24c407bb7cd21493cb",
+        "strategy": "camel",
+        "bytes": 7994,
+        "ms": 45.306,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "95c16f5c2b7a18c6cbcaf7b23de3a3907836bc81",
+        "strategy": "baseline",
+        "bytes": 8023,
+        "ms": 23.059,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "95c16f5c2b7a18c6cbcaf7b23de3a3907836bc81",
+        "strategy": "camel",
+        "bytes": 8023,
+        "ms": 22.367,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8a40dad7972f77495924a24a62f884df5f55f66e",
+        "strategy": "baseline",
+        "bytes": 8190,
+        "ms": 32.218,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8a40dad7972f77495924a24a62f884df5f55f66e",
+        "strategy": "camel",
+        "bytes": 8190,
+        "ms": 31.411,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "959dc7d7d3ebbc4362419236717774180b24ca64",
+        "strategy": "baseline",
+        "bytes": 8077,
+        "ms": 21.75,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 3,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 5,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "959dc7d7d3ebbc4362419236717774180b24ca64",
+        "strategy": "camel",
+        "bytes": 8077,
+        "ms": 20.881,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 3,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 5,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "3383ef92696909ec85b3a909fee1f8944d467046",
+        "strategy": "baseline",
+        "bytes": 8152,
+        "ms": 29.117,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "3383ef92696909ec85b3a909fee1f8944d467046",
+        "strategy": "camel",
+        "bytes": 8152,
+        "ms": 28.122,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "743d5a4061e3f21122341967f937e7c326ba3424",
+        "strategy": "baseline",
+        "bytes": 7832,
+        "ms": 61.322,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 12,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "743d5a4061e3f21122341967f937e7c326ba3424",
+        "strategy": "camel",
+        "bytes": 7832,
+        "ms": 60.272,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 12,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "f485c8e5d952dcf5ee4b6a36b6270a3456bbaddd",
+        "strategy": "baseline",
+        "bytes": 7992,
+        "ms": 27.159,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 1,
+          "first": 3
+        }
+      },
+      {
+        "id": "f485c8e5d952dcf5ee4b6a36b6270a3456bbaddd",
+        "strategy": "camel",
+        "bytes": 7992,
+        "ms": 26.118,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 1,
+          "first": 3
+        }
+      },
+      {
+        "id": "4ea0e1c29e9313d48c4916c15e3b8e21e27497b6",
+        "strategy": "baseline",
+        "bytes": 7996,
+        "ms": 33.57,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "4ea0e1c29e9313d48c4916c15e3b8e21e27497b6",
+        "strategy": "camel",
+        "bytes": 7996,
+        "ms": 33.113,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "bb8a4f92f2d527f3be1202ff85fdc310af440e15",
+        "strategy": "baseline",
+        "bytes": 8179,
+        "ms": 42.883,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "bb8a4f92f2d527f3be1202ff85fdc310af440e15",
+        "strategy": "camel",
+        "bytes": 8179,
+        "ms": 42.739,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 0,
+          "first": null
+        }
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "jsoup": {
+    "revision": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 2,
+    "more_gold_functions_than_k": 2,
+    "more_gold_function_sites_than_k": 2,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "baseline",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "files_mrr@5": 0.5833333333333333,
+        "files_recall@5": 0.6653846153846155,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "functions_mrr@5": 0.3125,
+        "functions_recall@5": 0.2842987804878049,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "function_sites_mrr@5": 0.3125,
+        "function_sites_recall@5": 0.28289473684210525,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 29.9751500133425,
+        "bytes": 8031.1,
+        "p95_ms": 36.68320900760591,
+        "retries": 3,
+        "truncated_queries": 10
+      },
+      {
+        "system": "camel",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "files_mrr@5": 0.5833333333333333,
+        "files_recall@5": 0.6653846153846155,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "functions_mrr@5": 0.3125,
+        "functions_recall@5": 0.2842987804878049,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "function_sites_mrr@5": 0.3125,
+        "function_sites_recall@5": 0.28289473684210525,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 29.086129227653146,
+        "bytes": 8032.5,
+        "p95_ms": 35.95483396202326,
+        "retries": 3,
+        "truncated_queries": 10
+      }
+    ],
+    "cases": [
+      {
+        "id": "4f7d3838333049bc6867b93927594354bbe40423",
+        "strategy": "baseline",
+        "bytes": 8133,
+        "ms": 33.682,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 13,
+          "found": 2,
+          "first": 3
+        },
+        "function_sites": {
+          "targets": 76,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "4f7d3838333049bc6867b93927594354bbe40423",
+        "strategy": "camel",
+        "bytes": 8133,
+        "ms": 32.844,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 13,
+          "found": 2,
+          "first": 3
+        },
+        "function_sites": {
+          "targets": 76,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "bcf979840fdc986893cce9eb54b88cabe74b18ff",
+        "strategy": "baseline",
+        "bytes": 8110,
+        "ms": 27.352,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "bcf979840fdc986893cce9eb54b88cabe74b18ff",
+        "strategy": "camel",
+        "bytes": 8110,
+        "ms": 26.341,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "82aa791756e99272bd9c3052eaff008dbb6f8317",
+        "strategy": "baseline",
+        "bytes": 7841,
+        "ms": 21.869,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 6,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 14,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "82aa791756e99272bd9c3052eaff008dbb6f8317",
+        "strategy": "camel",
+        "bytes": 7841,
+        "ms": 20.518,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 6,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 14,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "08d2572a25226b1d39e9e5770161234eacf99cf0",
+        "strategy": "baseline",
+        "bytes": 7808,
+        "ms": 36.683,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 3,
+          "first": 1
+        }
+      },
+      {
+        "id": "08d2572a25226b1d39e9e5770161234eacf99cf0",
+        "strategy": "camel",
+        "bytes": 7822,
+        "ms": 35.955,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 3,
+          "first": 1
+        }
+      },
+      {
+        "id": "76c125d1a260478ea2b92d31383e11416795be18",
+        "strategy": "baseline",
+        "bytes": 8030,
+        "ms": 32.274,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "76c125d1a260478ea2b92d31383e11416795be18",
+        "strategy": "camel",
+        "bytes": 8030,
+        "ms": 31.312,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "e1d48ba94bdd16fba82bf52a9baa18ca9e6fc878",
+        "strategy": "baseline",
+        "bytes": 7840,
+        "ms": 31.382,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "e1d48ba94bdd16fba82bf52a9baa18ca9e6fc878",
+        "strategy": "camel",
+        "bytes": 7840,
+        "ms": 30.386,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "6feca03b300096c07ef60b9d771e4e094d63ba3b",
+        "strategy": "baseline",
+        "bytes": 8106,
+        "ms": 26.745,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "6feca03b300096c07ef60b9d771e4e094d63ba3b",
+        "strategy": "camel",
+        "bytes": 8106,
+        "ms": 25.812,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "0c508f17a52d294aa846f4cbca312b2e65e9f94f",
+        "strategy": "baseline",
+        "bytes": 8112,
+        "ms": 30.035,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "0c508f17a52d294aa846f4cbca312b2e65e9f94f",
+        "strategy": "camel",
+        "bytes": 8112,
+        "ms": 29.397,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "659b7d27d32a9bbe082bcc19224693bc1e957b4d",
+        "strategy": "baseline",
+        "bytes": 8159,
+        "ms": 24.907,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "659b7d27d32a9bbe082bcc19224693bc1e957b4d",
+        "strategy": "camel",
+        "bytes": 8159,
+        "ms": 24.004,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+        "strategy": "baseline",
+        "bytes": 8172,
+        "ms": 34.823,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 4,
+          "found": 2,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+        "strategy": "camel",
+        "bytes": 8172,
+        "ms": 34.292,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 4,
+          "found": 2,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "commons-collections": {
+    "revision": "6222b1249370c1d808dd2729cd6c50732d6f0b5c",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 2,
+    "more_gold_function_sites_than_k": 2,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "baseline",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.32,
+        "files_recall@5": 0.4,
+        "any_files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 3
+        },
+        "functions_mrr@5": 0.2,
+        "functions_recall@5": 0.1,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 3
+        },
+        "function_sites_mrr@5": 0.2,
+        "function_sites_recall@5": 0.1,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "latency_ms": 49.024258367717266,
+        "bytes": 6243.2,
+        "p95_ms": 135.68570814095438,
+        "retries": 7,
+        "truncated_queries": 9
+      },
+      {
+        "system": "camel",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.34500000000000003,
+        "files_recall@5": 0.45,
+        "any_files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "functions_feasible@5": {
+          "hits": 1,
+          "total": 3
+        },
+        "functions_mrr@5": 0.25,
+        "functions_recall@5": 0.3,
+        "any_functions@5": {
+          "hits": 2,
+          "total": 5
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "function_sites_feasible@5": {
+          "hits": 1,
+          "total": 3
+        },
+        "function_sites_mrr@5": 0.24,
+        "function_sites_recall@5": 0.3,
+        "any_function_sites@5": {
+          "hits": 2,
+          "total": 5
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "latency_ms": 48.13719987869263,
+        "bytes": 6233.0,
+        "p95_ms": 135.1602920331061,
+        "retries": 7,
+        "truncated_queries": 9
+      }
+    ],
+    "cases": [
+      {
+        "id": "f1001845a0665bb7e30d54e586a3dcddc824940a",
+        "strategy": "baseline",
+        "bytes": 4073,
+        "ms": 7.306,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 52,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "f1001845a0665bb7e30d54e586a3dcddc824940a",
+        "strategy": "camel",
+        "bytes": 4073,
+        "ms": 6.377,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 52,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d2190a3e1897bdc7cbbbaad660ffc4553369a44f",
+        "strategy": "baseline",
+        "bytes": 941,
+        "ms": 2.7,
+        "truncated": false,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 7,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d2190a3e1897bdc7cbbbaad660ffc4553369a44f",
+        "strategy": "camel",
+        "bytes": 941,
+        "ms": 2.094,
+        "truncated": false,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 7,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "9c5f248ddfa32f2b013cd2f7bdc2c36c6125e6e9",
+        "strategy": "baseline",
+        "bytes": 4073,
+        "ms": 7.979,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "9c5f248ddfa32f2b013cd2f7bdc2c36c6125e6e9",
+        "strategy": "camel",
+        "bytes": 4073,
+        "ms": 6.814,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "5360206752d001b90da66848f44bb7e98870c47f",
+        "strategy": "baseline",
+        "bytes": 7894,
+        "ms": 73.318,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "5360206752d001b90da66848f44bb7e98870c47f",
+        "strategy": "camel",
+        "bytes": 8116,
+        "ms": 72.568,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "04b30be69f4355f218d587703bc20b1a591c3e3c",
+        "strategy": "baseline",
+        "bytes": 8155,
+        "ms": 97.692,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "04b30be69f4355f218d587703bc20b1a591c3e3c",
+        "strategy": "camel",
+        "bytes": 7831,
+        "ms": 97.881,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        }
+      },
+      {
+        "id": "9afdac6881976f546cea31e46c4fcfb4ea728618",
+        "strategy": "baseline",
+        "bytes": 8156,
+        "ms": 43.179,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "9afdac6881976f546cea31e46c4fcfb4ea728618",
+        "strategy": "camel",
+        "bytes": 8156,
+        "ms": 41.645,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+        "strategy": "baseline",
+        "bytes": 7982,
+        "ms": 51.022,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+        "strategy": "camel",
+        "bytes": 7982,
+        "ms": 49.701,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "21d6821190e0325022510393f41faa8ec95b6397",
+        "strategy": "baseline",
+        "bytes": 7988,
+        "ms": 135.686,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        }
+      },
+      {
+        "id": "21d6821190e0325022510393f41faa8ec95b6397",
+        "strategy": "camel",
+        "bytes": 7988,
+        "ms": 135.16,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        }
+      },
+      {
+        "id": "ba6ea29fb48ee8dfb61e66ee209189a9c787486f",
+        "strategy": "baseline",
+        "bytes": 8136,
+        "ms": 58.707,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "ba6ea29fb48ee8dfb61e66ee209189a9c787486f",
+        "strategy": "camel",
+        "bytes": 8136,
+        "ms": 57.608,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "f4b79927dbb3b2ac5597ab50a58753514dcba5a6",
+        "strategy": "baseline",
+        "bytes": 5034,
+        "ms": 12.653,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "f4b79927dbb3b2ac5597ab50a58753514dcba5a6",
+        "strategy": "camel",
+        "bytes": 5034,
+        "ms": 11.523,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "jackson-core": {
+    "revision": "55f7daf20c7be409079d014f5daa34e0ce9811a6",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 2,
+    "more_gold_function_sites_than_k": 2,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "baseline",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_mrr@5": 0.34833333333333333,
+        "files_recall@5": 0.6833333333333333,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "functions_mrr@5": 0.20833333333333334,
+        "functions_recall@5": 0.19166666666666668,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "function_sites_mrr@5": 0.20833333333333334,
+        "function_sites_recall@5": 0.19166666666666668,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 25.987566611729562,
+        "bytes": 8129.4,
+        "p95_ms": 51.00495903752744,
+        "retries": 9,
+        "truncated_queries": 10
+      },
+      {
+        "system": "camel",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_mrr@5": 0.34833333333333333,
+        "files_recall@5": 0.6833333333333333,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "functions_mrr@5": 0.20833333333333334,
+        "functions_recall@5": 0.19166666666666668,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "function_sites_mrr@5": 0.20833333333333334,
+        "function_sites_recall@5": 0.19166666666666668,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 24.87782915122807,
+        "bytes": 8129.4,
+        "p95_ms": 49.49216707609594,
+        "retries": 9,
+        "truncated_queries": 10
+      }
+    ],
+    "cases": [
+      {
+        "id": "4a84e7aa15fa68a91493fc865baa2eaa200c2f57",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 19.789,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "4a84e7aa15fa68a91493fc865baa2eaa200c2f57",
+        "strategy": "camel",
+        "bytes": 8122,
+        "ms": 18.871,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "6ea9db2447793087974b57f463faf2d8334ff446",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 19.975,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "6ea9db2447793087974b57f463faf2d8334ff446",
+        "strategy": "camel",
+        "bytes": 8122,
+        "ms": 19.216,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "15c33c244bfc4e467ffd89c6eef6751913eed373",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 20.522,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "15c33c244bfc4e467ffd89c6eef6751913eed373",
+        "strategy": "camel",
+        "bytes": 8122,
+        "ms": 19.338,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "139bbf9a4dd95f09b4444ffd972d28d84ea3357e",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 20.555,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 8,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "139bbf9a4dd95f09b4444ffd972d28d84ea3357e",
+        "strategy": "camel",
+        "bytes": 8122,
+        "ms": 19.932,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 8,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "7de7abf6f48e62d30ba7f49361889ec7d17015c0",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 21.016,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "7de7abf6f48e62d30ba7f49361889ec7d17015c0",
+        "strategy": "camel",
+        "bytes": 8122,
+        "ms": 19.762,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "581cd46355477ed715c423a81a759c92d2580220",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 20.832,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "581cd46355477ed715c423a81a759c92d2580220",
+        "strategy": "camel",
+        "bytes": 8122,
+        "ms": 19.583,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "0b607012dd1ef15f0ff4b4a6c8badd488be4f2d2",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 21.104,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 3
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 2,
+          "first": 3
+        }
+      },
+      {
+        "id": "0b607012dd1ef15f0ff4b4a6c8badd488be4f2d2",
+        "strategy": "camel",
+        "bytes": 8122,
+        "ms": 19.626,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 3
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 2,
+          "first": 3
+        }
+      },
+      {
+        "id": "e929c5fd5fb781e723dece87f880a0980ecbbd71",
+        "strategy": "baseline",
+        "bytes": 8165,
+        "ms": 44.439,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 3,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 6,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "e929c5fd5fb781e723dece87f880a0980ecbbd71",
+        "strategy": "camel",
+        "bytes": 8165,
+        "ms": 43.413,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 3,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 6,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "316c8031dd5dbe080e357bb6779202d694b33b11",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 20.638,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "316c8031dd5dbe080e357bb6779202d694b33b11",
+        "strategy": "camel",
+        "bytes": 8122,
+        "ms": 19.545,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "86743cfe16bbe9b760442befe352d69c5adbf67c",
+        "strategy": "baseline",
+        "bytes": 8153,
+        "ms": 51.005,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "86743cfe16bbe9b760442befe352d69c5adbf67c",
+        "strategy": "camel",
+        "bytes": 8153,
+        "ms": 49.492,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 1,
+          "first": 1
+        }
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "javapoet": {
+    "revision": "b9017a9503b76e11b4ad4c1a9f050e2d29112cb0",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 0,
+    "more_gold_function_sites_than_k": 0,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "baseline",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_mrr@5": 0.37,
+        "files_recall@5": 0.5,
+        "any_files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "functions_mrr@5": 0.21428571428571427,
+        "functions_recall@5": 0.11904761904761904,
+        "any_functions@5": {
+          "hits": 2,
+          "total": 7
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites_mrr@5": 0.21428571428571427,
+        "function_sites_recall@5": 0.11904761904761904,
+        "any_function_sites@5": {
+          "hits": 2,
+          "total": 7
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "latency_ms": 16.04502908885479,
+        "bytes": 6820.2,
+        "p95_ms": 22.684665862470865,
+        "retries": 4,
+        "truncated_queries": 10
+      },
+      {
+        "system": "camel",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_mrr@5": 0.37,
+        "files_recall@5": 0.5,
+        "any_files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "functions_mrr@5": 0.21428571428571427,
+        "functions_recall@5": 0.11904761904761904,
+        "any_functions@5": {
+          "hits": 2,
+          "total": 7
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites_mrr@5": 0.21428571428571427,
+        "function_sites_recall@5": 0.11904761904761904,
+        "any_function_sites@5": {
+          "hits": 2,
+          "total": 7
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "latency_ms": 15.185920847579837,
+        "bytes": 6820.2,
+        "p95_ms": 21.439458010718226,
+        "retries": 4,
+        "truncated_queries": 10
+      }
+    ],
+    "cases": [
+      {
+        "id": "8ce7d7568c23afbd1cbb56ffbd24ae696f1b92b1",
+        "strategy": "baseline",
+        "bytes": 8158,
+        "ms": 22.685,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8ce7d7568c23afbd1cbb56ffbd24ae696f1b92b1",
+        "strategy": "camel",
+        "bytes": 8158,
+        "ms": 21.439,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "2b7adc794b2ec7fbce3c23409283110757ca7596",
+        "strategy": "baseline",
+        "bytes": 8035,
+        "ms": 14.638,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "2b7adc794b2ec7fbce3c23409283110757ca7596",
+        "strategy": "camel",
+        "bytes": 8035,
+        "ms": 13.548,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "622e07eb0859fcf0eb9537ea5657277b7f3b18af",
+        "strategy": "baseline",
+        "bytes": 7981,
+        "ms": 19.725,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "622e07eb0859fcf0eb9537ea5657277b7f3b18af",
+        "strategy": "camel",
+        "bytes": 7981,
+        "ms": 18.329,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "e77793bc164c32982e3047a5260dbf009f208c7f",
+        "strategy": "baseline",
+        "bytes": 2230,
+        "ms": 5.256,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "e77793bc164c32982e3047a5260dbf009f208c7f",
+        "strategy": "camel",
+        "bytes": 2230,
+        "ms": 4.241,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8d7a39b2dab980363104164134638cf762d94edb",
+        "strategy": "baseline",
+        "bytes": 7898,
+        "ms": 19.876,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8d7a39b2dab980363104164134638cf762d94edb",
+        "strategy": "camel",
+        "bytes": 7898,
+        "ms": 18.701,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d59c75270d4a1dccf26c4aeee4a0163c10289a70",
+        "strategy": "baseline",
+        "bytes": 7833,
+        "ms": 21.462,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d59c75270d4a1dccf26c4aeee4a0163c10289a70",
+        "strategy": "camel",
+        "bytes": 7833,
+        "ms": 20.897,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "395609730a1d5a4fc47296a3df5f91b39c4739d4",
+        "strategy": "baseline",
+        "bytes": 2231,
+        "ms": 5.079,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "395609730a1d5a4fc47296a3df5f91b39c4739d4",
+        "strategy": "camel",
+        "bytes": 2231,
+        "ms": 4.081,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "70ef9bdf9a72743746e2315d3bdf9b89c7990b29",
+        "strategy": "baseline",
+        "bytes": 8059,
+        "ms": 20.31,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "70ef9bdf9a72743746e2315d3bdf9b89c7990b29",
+        "strategy": "camel",
+        "bytes": 8059,
+        "ms": 20.12,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "d682f2013751d25725349d79b449870d0e77354c",
+        "strategy": "baseline",
+        "bytes": 8025,
+        "ms": 16.061,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "d682f2013751d25725349d79b449870d0e77354c",
+        "strategy": "camel",
+        "bytes": 8025,
+        "ms": 14.77,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c9925e48577e3e74b91eb737b2c2b3c22109cde8",
+        "strategy": "baseline",
+        "bytes": 7752,
+        "ms": 15.359,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "c9925e48577e3e74b91eb737b2c2b3c22109cde8",
+        "strategy": "camel",
+        "bytes": 7752,
+        "ms": 15.733,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  }
+}

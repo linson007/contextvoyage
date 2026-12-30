@@ -1,0 +1,38 @@
+[
+  {
+    "combined_builds": 0,
+    "requests": 24,
+    "clients": 4,
+    "grants": 4,
+    "mib": 22,
+    "estimated_bytes": 9312878,
+    "entries": 1,
+    "oversized": 2,
+    "warm_build_attempts": 6,
+    "p95_ms": 554.05
+  },
+  {
+    "combined_builds": 0,
+    "requests": 24,
+    "clients": 4,
+    "grants": 4,
+    "mib": 27,
+    "estimated_bytes": 28256251,
+    "entries": 1,
+    "oversized": 1,
+    "warm_build_attempts": 14,
+    "p95_ms": 284.35
+  },
+  {
+    "combined_builds": 0,
+    "requests": 24,
+    "clients": 4,
+    "grants": 4,
+    "mib": 32,
+    "estimated_bytes": 28256251,
+    "entries": 1,
+    "oversized": 1,
+    "warm_build_attempts": 14,
+    "p95_ms": 284.31
+  }
+]

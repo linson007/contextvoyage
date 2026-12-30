@@ -199,6 +199,19 @@ def submit(order, limit):
             for case in cases
             for arm in benchmark_outcomes.ARMS
         ]
+        panel = [
+            dict(row, arm=arm)
+            for row in rows
+            if row["arm"] == "grep+context"
+            for arm in benchmark_outcomes.FIVE_ARMS[1:]
+        ]
+        panel.extend(row for row in rows if row["arm"] == "grep")
+        full = benchmark_outcomes.compare(cases, panel, five_arms=True)
+        self.assertEqual(full["coding"]["versus_grep"]["planned"]["wins"], 1)
+        self.assertEqual(full["incident"]["graph"]["correct_abstentions"], 1)
+        for invalid in (panel[1:], panel + panel[:1], [dict(panel[0], model="other")] + panel[1:]):
+            with self.assertRaises(ValueError):
+                benchmark_outcomes.compare(cases, invalid, five_arms=True)
         result = benchmark_outcomes.compare(cases, rows)
         self.assertEqual(result["coding"]["success_delta_pp"], 100)
         self.assertEqual(result["review"]["grep"]["correct_abstentions"], 0)

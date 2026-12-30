@@ -1,0 +1,90 @@
+{
+  "base": "93328cc41b9abeb4d1ad0a268b00a5b3c5bbf8bd",
+  "workers": 10,
+  "views": [
+    {
+      "removed": 0,
+      "added": 0,
+      "head": "ba2750d80c81e603a4d66b61dfe3900aa19ba63a",
+      "layer_bytes": 16384,
+      "head_bytes": 25313280
+    },
+    {
+      "removed": 5,
+      "added": 5,
+      "head": "3edbb6fb2c38f045551f2f8d5eca1d8fb4eeb9f0",
+      "layer_bytes": 16384,
+      "head_bytes": 25325568
+    },
+    {
+      "removed": 7,
+      "added": 7,
+      "head": "59f5c1eacf7c25df28eff2452b7b89fa7fb9f5ad",
+      "layer_bytes": 16384,
+      "head_bytes": 25350144
+    },
+    {
+      "removed": 8,
+      "added": 8,
+      "head": "6b6622c92fd06d028a1d4522addf0e214c079f29",
+      "layer_bytes": 16384,
+      "head_bytes": 25350144
+    },
+    {
+      "removed": 8,
+      "added": 8,
+      "head": "87d73a7af52d70e51823f44a67371b7a8a54b7c1",
+      "layer_bytes": 16384,
+      "head_bytes": 25415680
+    },
+    {
+      "removed": 9,
+      "added": 9,
+      "head": "963b8b9f5cbbacf59f8612c62a3ee09e585e0ca3",
+      "layer_bytes": 16384,
+      "head_bytes": 25415680
+    },
+    {
+      "removed": 29,
+      "added": 29,
+      "head": "1bb60dcb50716dc8105ce380ceec5a90c2928c94",
+      "layer_bytes": 16384,
+      "head_bytes": 25497600
+    },
+    {
+      "removed": 30,
+      "added": 30,
+      "head": "ba0b9d03507e8685de86201be159504c11302eff",
+      "layer_bytes": 16384,
+      "head_bytes": 25559040
+    },
+    {
+      "removed": 30,
+      "added": 30,
+      "head": "299bd944d432f111246e65a1d7c419629e898a9f",
+      "layer_bytes": 16384,
+      "head_bytes": 25948160
+    },
+    {
+      "removed": 31,
+      "added": 31,
+      "head": "fec4aa6cbf6e03959673e0da6fa1c871be4201a5",
+      "layer_bytes": 16384,
+      "head_bytes": 25612288
+    }
+  ],
+  "semantic": {
+    "parse_errors": 2,
+    "materialize_ms": 291.12,
+    "ranking_p95_ms": 16.39,
+    "vector_bytes": 73479168,
+    "clients": 16,
+    "requests": 96,
+    "p95_ms": 11277.06,
+    "visible_chunks": [
+      9048,
+      14871,
+      23919
+    ]
+  }
+}

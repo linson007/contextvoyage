@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import urlsplit
 
-from depvoyage import values
+from depvoyage import spring_config, values
 from depvoyage.languages import field, string, text
 
 HOST = re.compile(r"[a-z][a-z0-9-]*")
@@ -45,10 +45,8 @@ def yaml_scalars(source, profile):
             visited = set()
             fields = dict(flatten(doc))
             selector = fields.get("spring.config.activate.on-profile", fields.get("spring.profiles"))
-            if selector:
-                choices = [item.strip() for item in re.split(r"[,|]", selector[0])]
-                if profile not in choices or not all(re.fullmatch(r"[\w-]+", item) for item in choices):
-                    continue
+            if selector and not spring_config.matches(selector[0], profile):
+                continue
             values.update(fields)
     except yaml.YAMLError as exc:
         raise ValueError("Invalid application YAML") from exc
@@ -117,9 +115,12 @@ def application(path, source, profile=None):
 def shared_context(path, source, profile):
     """Keep only servlet prefix evidence from a conventional native Config Server tree."""
     service = Path(path).stem
-    selected = bool(profile and service.endswith("-" + profile))
+    matches = [name for name in (profile or "").split(",") if name and service.endswith("-" + name)]
+    if len(matches) > 1:
+        return  # Ambiguous service boundary, e.g. orders-us-east with east and us-east active.
+    selected = bool(matches)
     if selected:
-        service = service[: -len(profile) - 1]
+        service = service[: -len(matches[0]) - 1]
     key = "server.servlet.context-path"
     if path.endswith(".properties"):
         settings = {}
@@ -497,10 +498,12 @@ def feign(node, verb, value, path, scope, line, ports):
     return None
 
 
-def apply_profile(db):
+def apply_profile(db, profile):
     """Materialize per-directory overrides and restore defaults when overrides disappear."""
     from depvoyage.engine import store_edge
+    from depvoyage.extractors import PROFILE_FILE
 
+    priorities = {name: rank for rank, name in enumerate(profile.split(","), 2)}
     settings = {}
     paths = set()
     for row in db.execute("""SELECT path,src,rel,dst,line FROM spring_settings ORDER BY path,line"""):
@@ -512,7 +515,14 @@ def apply_profile(db):
             if rel in ("application_name", "unresolved_application")
             else (file.parent, rel, src)
         )
-        priority = (file.name.startswith("application-"), file.suffix == ".properties", path, line)
+        selected = PROFILE_FILE.fullmatch(file.name)
+        imported = file.suffix == ".properties" and file.name != "application.properties"
+        priority = (
+            priorities[selected[1]] if selected else int(imported),
+            file.suffix == ".properties",
+            path,
+            line,
+        )
         if key not in settings or priority > settings[key][0]:
             settings[key] = priority, row
     expected = {path: set() for path in paths}

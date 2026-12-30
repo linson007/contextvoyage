@@ -296,6 +296,26 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(signals(), [["static"]])
 
     @unittest.skipUnless(installed("tree_sitter_java", "tree_sitter", "yaml"), "Java and YAML")
+    def test_ordered_profiles(self):
+        base = "a/src/main/resources/application"
+        self.write(base + ".yml", "orders.topic: default\n")
+        qa = self.write(base + "-qa.properties", "orders.topic=quality\n")
+        self.write(base + "-east.yml", "spring.config.activate.on-profile: [qa, test]\norders.topic: east\n")
+
+        def topic(profile):
+            self.assertFalse(engine.index(self.db, self.root, profile=profile)["errors"])
+            return self.db.execute("SELECT dst FROM edges WHERE rel='resolves_to'").fetchall()
+
+        self.assertEqual(topic("qa,east"), [("topic:east",)])
+        self.assertEqual(topic("east,qa"), [("topic:quality",)])
+        qa.unlink()
+        self.assertEqual(topic("east,qa"), [("topic:east",)])
+        self.assertEqual(topic("east"), [("topic:default",)])
+        for invalid in ("east,,qa", "qa,qa", "qa, east"):
+            with self.assertRaises(ValueError):
+                topic(invalid)
+
+    @unittest.skipUnless(installed("tree_sitter_java", "tree_sitter", "yaml"), "Java and YAML")
     def test_feign_profile(self):
         client = '@FeignClient(name="orders",path="/v1")\ninterface Client {\n @GetMapping("/buy") String buy();\n}'
         self.write("a/Client.java", client)

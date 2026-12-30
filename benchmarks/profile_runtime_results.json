@@ -1,0 +1,17 @@
+{
+  "decisions": 35,
+  "active": 20,
+  "matches": 35,
+  "libraries": {
+    "spring-context-6.2.8.jar": "1cf85780301b86f8d876a2dfbfbdd9ee187179cdb361337a2ba4ee56025f6432",
+    "spring-core-6.2.8.jar": "27f640340164d74a0e90ee176b75d5a18a93f82fa96f444a757acf0bf3ae7257",
+    "spring-beans-6.2.8.jar": "a6ae270c6eb06e9502aa7e47ee3fc66deb1853285b4a4e020f3d22767f2fabd3",
+    "spring-expression-6.2.8.jar": "d46b922eb2200710ec5100f00d35fd8786d5e7bc459d09c8bbda32432726a5ba",
+    "spring-jcl-6.2.8.jar": "bd8b6add12db54602bc5926b8449a48fd922a36778323218aea88cfaea591e72",
+    "spring-aop-6.2.8.jar": "e74bfc1e95b60c73785258559020929885424ede9667a5163a9651d51b894e38",
+    "micrometer-commons-1.15.1.jar": "6799381c0809a74b80fd4bfaa10b4278f6adb0331a641013ff89dff4cc1f3484",
+    "micrometer-observation-1.15.1.jar": "5008b13db990cdaa3fa1b6f518f6f9535a7ea84421424a2a25aa88870ffbb31d"
+  },
+  "missing": "baseline_failed",
+  "resolved": "compile_regression"
+}

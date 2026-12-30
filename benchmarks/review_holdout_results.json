@@ -1,0 +1,137 @@
+{
+  "revision": "3ec57ddf8ff5c387bf60e09feab948057a5c4d05",
+  "approval_required": true,
+  "current": "87eca0d39f76a7660489bd644dbe7698709ed1a8af8d60429effa1f54f955e68",
+  "proposed": "87eca0d39f76a7660489bd644dbe7698709ed1a8af8d60429effa1f54f955e68",
+  "metrics": {
+    "question": {
+      "useful": {
+        "votes": 355,
+        "positive": 185,
+        "interval": [
+          0.4692124581537965,
+          0.5725887154002174
+        ]
+      },
+      "correct": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "resolved": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "observations": 355,
+      "unrated": 0,
+      "optimistic_usefulness_interval": [
+        0.4692124581537965,
+        0.5725887154002174
+      ]
+    },
+    "other": {
+      "useful": {
+        "votes": 761,
+        "positive": 433,
+        "interval": [
+          0.5335432330966716,
+          0.6037400945884334
+        ]
+      },
+      "correct": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "resolved": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "observations": 761,
+      "unrated": 0,
+      "optimistic_usefulness_interval": [
+        0.5335432330966716,
+        0.6037400945884334
+      ]
+    }
+  },
+  "rules": {
+    "question": {},
+    "other": {}
+  },
+  "rollback": {
+    "question": {},
+    "other": {}
+  },
+  "feedback_sha256": "564c3f22aaec65ec53c7c733661be07cf6170e98cc20df7439df6b3af085174d",
+  "holdout_sha256": "6a4769d061f5872fd13e183f2e0580215e067909ea4de67c744d63a4c9a1c142",
+  "shadow": {
+    "observations": 366,
+    "additional_hidden": 0,
+    "useful_hidden": 0,
+    "unrated_hidden": 0,
+    "no_coverage": [],
+    "metrics": {
+      "question": {
+        "useful": {
+          "votes": 104,
+          "positive": 58,
+          "interval": [
+            0.4618751630220258,
+            0.6493991504154603
+          ]
+        },
+        "correct": {
+          "votes": 0,
+          "positive": 0,
+          "interval": null
+        },
+        "resolved": {
+          "votes": 0,
+          "positive": 0,
+          "interval": null
+        },
+        "observations": 104,
+        "unrated": 0,
+        "optimistic_usefulness_interval": [
+          0.4618751630220258,
+          0.6493991504154603
+        ]
+      },
+      "other": {
+        "useful": {
+          "votes": 262,
+          "positive": 204,
+          "interval": [
+            0.724529206746591,
+            0.8246700156474962
+          ]
+        },
+        "correct": {
+          "votes": 0,
+          "positive": 0,
+          "interval": null
+        },
+        "resolved": {
+          "votes": 0,
+          "positive": 0,
+          "interval": null
+        },
+        "observations": 262,
+        "unrated": 0,
+        "optimistic_usefulness_interval": [
+          0.724529206746591,
+          0.8246700156474962
+        ]
+      }
+    }
+  },
+  "verification": {
+    "approval_required": true,
+    "proposal_sha256": "3fca861a65f29daefb3416f48485160a4340627564480c270e9a6a0c5d933496",
+    "status": "unchanged",
+    "blockers": {}
+  }
+}

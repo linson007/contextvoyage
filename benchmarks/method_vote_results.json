@@ -1,0 +1,5610 @@
+{
+  "commons-lang": {
+    "revision": "79782e2663415042a360d8366b0ed873ba1eb9fe",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 1,
+    "more_gold_function_sites_than_k": 1,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "baseline",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_mrr@5": 0.95,
+        "files_recall@5": 1.0,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "functions_mrr@5": 0.3333333333333333,
+        "functions_recall@5": 0.007352941176470588,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "function_sites_mrr@5": 0.3333333333333333,
+        "function_sites_recall@5": 0.007246376811594203,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "latency_ms": 61.12330842297524,
+        "bytes": 7132.0,
+        "p95_ms": 95.52137507125735,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "both",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_mrr@5": 0.95,
+        "files_recall@5": 1.0,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "functions_mrr@5": 0.0,
+        "functions_recall@5": 0.0,
+        "any_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "function_sites_mrr@5": 0.0,
+        "function_sites_recall@5": 0.0,
+        "any_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "latency_ms": 61.315837409347296,
+        "bytes": 7989.7,
+        "p95_ms": 96.32091596722603,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "diverse",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_mrr@5": 0.95,
+        "files_recall@5": 1.0,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "functions_mrr@5": 0.3333333333333333,
+        "functions_recall@5": 0.007352941176470588,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "function_sites_mrr@5": 0.3333333333333333,
+        "function_sites_recall@5": 0.007246376811594203,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 1
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "latency_ms": 59.506991622038186,
+        "bytes": 7132.0,
+        "p95_ms": 94.68962508253753,
+        "retries": 0,
+        "truncated_queries": 10
+      },
+      {
+        "system": "javadoc",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "files_mrr@5": 0.95,
+        "files_recall@5": 1.0,
+        "any_files@5": {
+          "hits": 10,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "functions_mrr@5": 0.0,
+        "functions_recall@5": 0.0,
+        "any_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 0
+        },
+        "function_sites_mrr@5": 0.0,
+        "function_sites_recall@5": 0.0,
+        "any_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 1
+        },
+        "latency_ms": 61.32501258980483,
+        "bytes": 7989.7,
+        "p95_ms": 96.0319999139756,
+        "retries": 0,
+        "truncated_queries": 10
+      }
+    ],
+    "cases": [
+      {
+        "id": "76b47e11ee787ad60a3763f360b4d52b578600c1",
+        "strategy": "baseline",
+        "bytes": 8106,
+        "ms": 49.648,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "76b47e11ee787ad60a3763f360b4d52b578600c1",
+        "strategy": "javadoc",
+        "bytes": 8011,
+        "ms": 49.215,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "76b47e11ee787ad60a3763f360b4d52b578600c1",
+        "strategy": "diverse",
+        "bytes": 8106,
+        "ms": 47.539,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "76b47e11ee787ad60a3763f360b4d52b578600c1",
+        "strategy": "both",
+        "bytes": 8011,
+        "ms": 49.219,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "68fd5fe0036a03405057a5b20f632a47bb9805c7",
+        "strategy": "baseline",
+        "bytes": 8024,
+        "ms": 86.145,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "68fd5fe0036a03405057a5b20f632a47bb9805c7",
+        "strategy": "javadoc",
+        "bytes": 8091,
+        "ms": 86.442,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "68fd5fe0036a03405057a5b20f632a47bb9805c7",
+        "strategy": "diverse",
+        "bytes": 8024,
+        "ms": 84.159,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "68fd5fe0036a03405057a5b20f632a47bb9805c7",
+        "strategy": "both",
+        "bytes": 8091,
+        "ms": 86.21,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "83ea4cc3e00ee59fd4cfa395a6a69961bafed7df",
+        "strategy": "baseline",
+        "bytes": 8074,
+        "ms": 95.521,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "83ea4cc3e00ee59fd4cfa395a6a69961bafed7df",
+        "strategy": "javadoc",
+        "bytes": 8064,
+        "ms": 95.65,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "83ea4cc3e00ee59fd4cfa395a6a69961bafed7df",
+        "strategy": "diverse",
+        "bytes": 8074,
+        "ms": 93.707,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "83ea4cc3e00ee59fd4cfa395a6a69961bafed7df",
+        "strategy": "both",
+        "bytes": 8064,
+        "ms": 95.659,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c0520747e677c9e2c5071007caf5c435024198aa",
+        "strategy": "baseline",
+        "bytes": 8181,
+        "ms": 94.926,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c0520747e677c9e2c5071007caf5c435024198aa",
+        "strategy": "javadoc",
+        "bytes": 8140,
+        "ms": 94.53,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c0520747e677c9e2c5071007caf5c435024198aa",
+        "strategy": "diverse",
+        "bytes": 8181,
+        "ms": 93.496,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c0520747e677c9e2c5071007caf5c435024198aa",
+        "strategy": "both",
+        "bytes": 8140,
+        "ms": 95.227,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c7951519517150ff93735584fe933f414e9824e6",
+        "strategy": "baseline",
+        "bytes": 7870,
+        "ms": 95.466,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c7951519517150ff93735584fe933f414e9824e6",
+        "strategy": "javadoc",
+        "bytes": 7836,
+        "ms": 96.032,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c7951519517150ff93735584fe933f414e9824e6",
+        "strategy": "diverse",
+        "bytes": 7870,
+        "ms": 94.69,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c7951519517150ff93735584fe933f414e9824e6",
+        "strategy": "both",
+        "bytes": 7836,
+        "ms": 96.321,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "be594e3dd937a4485f5919d17a654e74d3a2018e",
+        "strategy": "baseline",
+        "bytes": 4418,
+        "ms": 32.419,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "be594e3dd937a4485f5919d17a654e74d3a2018e",
+        "strategy": "javadoc",
+        "bytes": 7867,
+        "ms": 33.66,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "be594e3dd937a4485f5919d17a654e74d3a2018e",
+        "strategy": "diverse",
+        "bytes": 4418,
+        "ms": 30.905,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "be594e3dd937a4485f5919d17a654e74d3a2018e",
+        "strategy": "both",
+        "bytes": 7867,
+        "ms": 33.326,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "b0647c69252da0bce78066d5dfaaf59d4b248653",
+        "strategy": "baseline",
+        "bytes": 4863,
+        "ms": 54.48,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "b0647c69252da0bce78066d5dfaaf59d4b248653",
+        "strategy": "javadoc",
+        "bytes": 7925,
+        "ms": 54.704,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "b0647c69252da0bce78066d5dfaaf59d4b248653",
+        "strategy": "diverse",
+        "bytes": 4863,
+        "ms": 52.653,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "b0647c69252da0bce78066d5dfaaf59d4b248653",
+        "strategy": "both",
+        "bytes": 7925,
+        "ms": 54.671,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "0eb66ddeb9063ced9a7529bc0932f9f846f8ae31",
+        "strategy": "baseline",
+        "bytes": 7834,
+        "ms": 40.747,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "0eb66ddeb9063ced9a7529bc0932f9f846f8ae31",
+        "strategy": "javadoc",
+        "bytes": 7825,
+        "ms": 40.863,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "0eb66ddeb9063ced9a7529bc0932f9f846f8ae31",
+        "strategy": "diverse",
+        "bytes": 7834,
+        "ms": 38.622,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "0eb66ddeb9063ced9a7529bc0932f9f846f8ae31",
+        "strategy": "both",
+        "bytes": 7825,
+        "ms": 40.899,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "238f8327a759b4b21eeef113b66a38d8fc5b421b",
+        "strategy": "baseline",
+        "bytes": 7191,
+        "ms": 30.676,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 138,
+          "found": 1,
+          "first": 3
+        }
+      },
+      {
+        "id": "238f8327a759b4b21eeef113b66a38d8fc5b421b",
+        "strategy": "javadoc",
+        "bytes": 8074,
+        "ms": 30.544,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 138,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "238f8327a759b4b21eeef113b66a38d8fc5b421b",
+        "strategy": "diverse",
+        "bytes": 7191,
+        "ms": 29.389,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 138,
+          "found": 1,
+          "first": 3
+        }
+      },
+      {
+        "id": "238f8327a759b4b21eeef113b66a38d8fc5b421b",
+        "strategy": "both",
+        "bytes": 8074,
+        "ms": 30.666,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 138,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "79782e2663415042a360d8366b0ed873ba1eb9fe",
+        "strategy": "baseline",
+        "bytes": 6759,
+        "ms": 31.204,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "79782e2663415042a360d8366b0ed873ba1eb9fe",
+        "strategy": "javadoc",
+        "bytes": 8064,
+        "ms": 31.61,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "79782e2663415042a360d8366b0ed873ba1eb9fe",
+        "strategy": "diverse",
+        "bytes": 6759,
+        "ms": 29.909,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "79782e2663415042a360d8366b0ed873ba1eb9fe",
+        "strategy": "both",
+        "bytes": 8064,
+        "ms": 30.961,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "commons-compress": {
+    "revision": "2336ed171aad62d9ee93993b62149813912f9f84",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 1,
+    "more_gold_function_sites_than_k": 1,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "baseline",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.6,
+        "files_recall@5": 0.5333333333333333,
+        "any_files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.18333333333333332,
+        "functions_recall@5": 0.2125,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.18333333333333332,
+        "function_sites_recall@5": 0.20833333333333334,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 35.152799799107015,
+        "bytes": 8059.0,
+        "p95_ms": 61.27908290363848,
+        "retries": 2,
+        "truncated_queries": 10
+      },
+      {
+        "system": "both",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.55,
+        "files_recall@5": 0.5333333333333333,
+        "any_files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.175,
+        "functions_recall@5": 0.2125,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.175,
+        "function_sites_recall@5": 0.20833333333333334,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 34.51467924751341,
+        "bytes": 8060.1,
+        "p95_ms": 61.25941616483033,
+        "retries": 2,
+        "truncated_queries": 10
+      },
+      {
+        "system": "diverse",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.6,
+        "files_recall@5": 0.5333333333333333,
+        "any_files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.18333333333333332,
+        "functions_recall@5": 0.2125,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.18333333333333332,
+        "function_sites_recall@5": 0.20833333333333334,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 33.8353875791654,
+        "bytes": 8059.0,
+        "p95_ms": 59.606167022138834,
+        "retries": 2,
+        "truncated_queries": 10
+      },
+      {
+        "system": "javadoc",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.55,
+        "files_recall@5": 0.5333333333333333,
+        "any_files@5": {
+          "hits": 7,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "functions_mrr@5": 0.175,
+        "functions_recall@5": 0.2125,
+        "any_functions@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 9
+        },
+        "function_sites_mrr@5": 0.175,
+        "function_sites_recall@5": 0.20833333333333334,
+        "any_function_sites@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 34.6125666750595,
+        "bytes": 8060.1,
+        "p95_ms": 60.79837493598461,
+        "retries": 2,
+        "truncated_queries": 10
+      }
+    ],
+    "cases": [
+      {
+        "id": "16afbd236d2d5ac4f2bdbaed44abeb03863b6924",
+        "strategy": "baseline",
+        "bytes": 8155,
+        "ms": 32.302,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "16afbd236d2d5ac4f2bdbaed44abeb03863b6924",
+        "strategy": "javadoc",
+        "bytes": 8042,
+        "ms": 32.16,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "16afbd236d2d5ac4f2bdbaed44abeb03863b6924",
+        "strategy": "diverse",
+        "bytes": 8155,
+        "ms": 32.018,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "16afbd236d2d5ac4f2bdbaed44abeb03863b6924",
+        "strategy": "both",
+        "bytes": 8042,
+        "ms": 32.192,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "29108f24385ea07dbe708b24c407bb7cd21493cb",
+        "strategy": "baseline",
+        "bytes": 7994,
+        "ms": 45.877,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "29108f24385ea07dbe708b24c407bb7cd21493cb",
+        "strategy": "javadoc",
+        "bytes": 7999,
+        "ms": 45.593,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "29108f24385ea07dbe708b24c407bb7cd21493cb",
+        "strategy": "diverse",
+        "bytes": 7994,
+        "ms": 45.064,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "29108f24385ea07dbe708b24c407bb7cd21493cb",
+        "strategy": "both",
+        "bytes": 7999,
+        "ms": 45.66,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "95c16f5c2b7a18c6cbcaf7b23de3a3907836bc81",
+        "strategy": "baseline",
+        "bytes": 8023,
+        "ms": 23.409,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "95c16f5c2b7a18c6cbcaf7b23de3a3907836bc81",
+        "strategy": "javadoc",
+        "bytes": 8023,
+        "ms": 22.599,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "95c16f5c2b7a18c6cbcaf7b23de3a3907836bc81",
+        "strategy": "diverse",
+        "bytes": 8023,
+        "ms": 21.84,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "95c16f5c2b7a18c6cbcaf7b23de3a3907836bc81",
+        "strategy": "both",
+        "bytes": 8023,
+        "ms": 22.454,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8a40dad7972f77495924a24a62f884df5f55f66e",
+        "strategy": "baseline",
+        "bytes": 8190,
+        "ms": 31.813,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8a40dad7972f77495924a24a62f884df5f55f66e",
+        "strategy": "javadoc",
+        "bytes": 8190,
+        "ms": 31.837,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8a40dad7972f77495924a24a62f884df5f55f66e",
+        "strategy": "diverse",
+        "bytes": 8190,
+        "ms": 31.28,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8a40dad7972f77495924a24a62f884df5f55f66e",
+        "strategy": "both",
+        "bytes": 8190,
+        "ms": 31.758,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "959dc7d7d3ebbc4362419236717774180b24ca64",
+        "strategy": "baseline",
+        "bytes": 8077,
+        "ms": 21.702,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 3,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 5,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "959dc7d7d3ebbc4362419236717774180b24ca64",
+        "strategy": "javadoc",
+        "bytes": 8077,
+        "ms": 21.661,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 3,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 5,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "959dc7d7d3ebbc4362419236717774180b24ca64",
+        "strategy": "diverse",
+        "bytes": 8077,
+        "ms": 20.912,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 3,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 5,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "959dc7d7d3ebbc4362419236717774180b24ca64",
+        "strategy": "both",
+        "bytes": 8077,
+        "ms": 21.535,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 3,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 5,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "3383ef92696909ec85b3a909fee1f8944d467046",
+        "strategy": "baseline",
+        "bytes": 8152,
+        "ms": 29.83,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "3383ef92696909ec85b3a909fee1f8944d467046",
+        "strategy": "javadoc",
+        "bytes": 8174,
+        "ms": 28.423,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "3383ef92696909ec85b3a909fee1f8944d467046",
+        "strategy": "diverse",
+        "bytes": 8152,
+        "ms": 27.623,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "3383ef92696909ec85b3a909fee1f8944d467046",
+        "strategy": "both",
+        "bytes": 8174,
+        "ms": 28.153,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "743d5a4061e3f21122341967f937e7c326ba3424",
+        "strategy": "baseline",
+        "bytes": 7832,
+        "ms": 61.279,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 12,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "743d5a4061e3f21122341967f937e7c326ba3424",
+        "strategy": "javadoc",
+        "bytes": 7877,
+        "ms": 60.798,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 12,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "743d5a4061e3f21122341967f937e7c326ba3424",
+        "strategy": "diverse",
+        "bytes": 7832,
+        "ms": 59.606,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 12,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "743d5a4061e3f21122341967f937e7c326ba3424",
+        "strategy": "both",
+        "bytes": 7877,
+        "ms": 61.259,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 12,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "f485c8e5d952dcf5ee4b6a36b6270a3456bbaddd",
+        "strategy": "baseline",
+        "bytes": 7992,
+        "ms": 27.451,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 1,
+          "first": 3
+        }
+      },
+      {
+        "id": "f485c8e5d952dcf5ee4b6a36b6270a3456bbaddd",
+        "strategy": "javadoc",
+        "bytes": 8068,
+        "ms": 27.246,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "f485c8e5d952dcf5ee4b6a36b6270a3456bbaddd",
+        "strategy": "diverse",
+        "bytes": 7992,
+        "ms": 26.024,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 1,
+          "first": 3
+        }
+      },
+      {
+        "id": "f485c8e5d952dcf5ee4b6a36b6270a3456bbaddd",
+        "strategy": "both",
+        "bytes": 8068,
+        "ms": 26.736,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "4ea0e1c29e9313d48c4916c15e3b8e21e27497b6",
+        "strategy": "baseline",
+        "bytes": 7996,
+        "ms": 33.739,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "4ea0e1c29e9313d48c4916c15e3b8e21e27497b6",
+        "strategy": "javadoc",
+        "bytes": 7972,
+        "ms": 33.484,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "4ea0e1c29e9313d48c4916c15e3b8e21e27497b6",
+        "strategy": "diverse",
+        "bytes": 7996,
+        "ms": 32.299,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "4ea0e1c29e9313d48c4916c15e3b8e21e27497b6",
+        "strategy": "both",
+        "bytes": 7972,
+        "ms": 33.267,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "bb8a4f92f2d527f3be1202ff85fdc310af440e15",
+        "strategy": "baseline",
+        "bytes": 8179,
+        "ms": 44.127,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "bb8a4f92f2d527f3be1202ff85fdc310af440e15",
+        "strategy": "javadoc",
+        "bytes": 8179,
+        "ms": 42.325,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "bb8a4f92f2d527f3be1202ff85fdc310af440e15",
+        "strategy": "diverse",
+        "bytes": 8179,
+        "ms": 41.687,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "bb8a4f92f2d527f3be1202ff85fdc310af440e15",
+        "strategy": "both",
+        "bytes": 8179,
+        "ms": 42.132,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 0,
+          "first": null
+        }
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "jsoup": {
+    "revision": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 2,
+    "more_gold_functions_than_k": 2,
+    "more_gold_function_sites_than_k": 2,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "baseline",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "files_mrr@5": 0.5833333333333333,
+        "files_recall@5": 0.6653846153846155,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "functions_mrr@5": 0.3125,
+        "functions_recall@5": 0.2842987804878049,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "function_sites_mrr@5": 0.3125,
+        "function_sites_recall@5": 0.28289473684210525,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 32.46280839666724,
+        "bytes": 8031.1,
+        "p95_ms": 42.49804210849106,
+        "retries": 3,
+        "truncated_queries": 10
+      },
+      {
+        "system": "both",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "files_mrr@5": 0.6333333333333333,
+        "files_recall@5": 0.6653846153846155,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "functions_mrr@5": 0.3125,
+        "functions_recall@5": 0.2842987804878049,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "function_sites_mrr@5": 0.3125,
+        "function_sites_recall@5": 0.28289473684210525,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 33.65590423345566,
+        "bytes": 8015.3,
+        "p95_ms": 55.41404220275581,
+        "retries": 3,
+        "truncated_queries": 10
+      },
+      {
+        "system": "diverse",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "files_mrr@5": 0.5833333333333333,
+        "files_recall@5": 0.6653846153846155,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "functions_mrr@5": 0.3125,
+        "functions_recall@5": 0.2842987804878049,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "function_sites_mrr@5": 0.3125,
+        "function_sites_recall@5": 0.28289473684210525,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 33.76680410001427,
+        "bytes": 8068.6,
+        "p95_ms": 61.29450001753867,
+        "retries": 3,
+        "truncated_queries": 10
+      },
+      {
+        "system": "javadoc",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 8
+        },
+        "files_mrr@5": 0.6333333333333333,
+        "files_recall@5": 0.6653846153846155,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "functions_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "functions_mrr@5": 0.3125,
+        "functions_recall@5": 0.2842987804878049,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "function_sites@5": {
+          "hits": 2,
+          "total": 8
+        },
+        "function_sites_feasible@5": {
+          "hits": 2,
+          "total": 6
+        },
+        "function_sites_mrr@5": 0.3125,
+        "function_sites_recall@5": 0.28289473684210525,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 8
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 8
+        },
+        "latency_ms": 34.18767098337412,
+        "bytes": 8002.2,
+        "p95_ms": 56.12245900556445,
+        "retries": 3,
+        "truncated_queries": 10
+      }
+    ],
+    "cases": [
+      {
+        "id": "4f7d3838333049bc6867b93927594354bbe40423",
+        "strategy": "baseline",
+        "bytes": 8133,
+        "ms": 32.974,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 13,
+          "found": 2,
+          "first": 3
+        },
+        "function_sites": {
+          "targets": 76,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "4f7d3838333049bc6867b93927594354bbe40423",
+        "strategy": "javadoc",
+        "bytes": 8102,
+        "ms": 32.662,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 13,
+          "found": 2,
+          "first": 3
+        },
+        "function_sites": {
+          "targets": 76,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "4f7d3838333049bc6867b93927594354bbe40423",
+        "strategy": "diverse",
+        "bytes": 8133,
+        "ms": 32.122,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 13,
+          "found": 2,
+          "first": 3
+        },
+        "function_sites": {
+          "targets": 76,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "4f7d3838333049bc6867b93927594354bbe40423",
+        "strategy": "both",
+        "bytes": 8102,
+        "ms": 32.804,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 13,
+          "found": 2,
+          "first": 3
+        },
+        "function_sites": {
+          "targets": 76,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "bcf979840fdc986893cce9eb54b88cabe74b18ff",
+        "strategy": "baseline",
+        "bytes": 8110,
+        "ms": 27.279,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "bcf979840fdc986893cce9eb54b88cabe74b18ff",
+        "strategy": "javadoc",
+        "bytes": 8132,
+        "ms": 27.092,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "bcf979840fdc986893cce9eb54b88cabe74b18ff",
+        "strategy": "diverse",
+        "bytes": 8110,
+        "ms": 25.921,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "bcf979840fdc986893cce9eb54b88cabe74b18ff",
+        "strategy": "both",
+        "bytes": 8132,
+        "ms": 26.413,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "82aa791756e99272bd9c3052eaff008dbb6f8317",
+        "strategy": "baseline",
+        "bytes": 7841,
+        "ms": 21.604,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 6,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 14,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "82aa791756e99272bd9c3052eaff008dbb6f8317",
+        "strategy": "javadoc",
+        "bytes": 7875,
+        "ms": 21.165,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 6,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 14,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "82aa791756e99272bd9c3052eaff008dbb6f8317",
+        "strategy": "diverse",
+        "bytes": 7841,
+        "ms": 20.431,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 6,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 14,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "82aa791756e99272bd9c3052eaff008dbb6f8317",
+        "strategy": "both",
+        "bytes": 7875,
+        "ms": 20.854,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 6,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 14,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "08d2572a25226b1d39e9e5770161234eacf99cf0",
+        "strategy": "baseline",
+        "bytes": 7808,
+        "ms": 39.704,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 3,
+          "first": 1
+        }
+      },
+      {
+        "id": "08d2572a25226b1d39e9e5770161234eacf99cf0",
+        "strategy": "javadoc",
+        "bytes": 7742,
+        "ms": 39.443,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 3,
+          "first": 1
+        }
+      },
+      {
+        "id": "08d2572a25226b1d39e9e5770161234eacf99cf0",
+        "strategy": "diverse",
+        "bytes": 8165,
+        "ms": 37.958,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 3,
+          "first": 1
+        }
+      },
+      {
+        "id": "08d2572a25226b1d39e9e5770161234eacf99cf0",
+        "strategy": "both",
+        "bytes": 7855,
+        "ms": 38.382,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 3,
+          "first": 1
+        }
+      },
+      {
+        "id": "76c125d1a260478ea2b92d31383e11416795be18",
+        "strategy": "baseline",
+        "bytes": 8030,
+        "ms": 33.576,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "76c125d1a260478ea2b92d31383e11416795be18",
+        "strategy": "javadoc",
+        "bytes": 8041,
+        "ms": 33.411,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "76c125d1a260478ea2b92d31383e11416795be18",
+        "strategy": "diverse",
+        "bytes": 8030,
+        "ms": 32.661,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "76c125d1a260478ea2b92d31383e11416795be18",
+        "strategy": "both",
+        "bytes": 8041,
+        "ms": 32.579,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "e1d48ba94bdd16fba82bf52a9baa18ca9e6fc878",
+        "strategy": "baseline",
+        "bytes": 7840,
+        "ms": 32.513,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "e1d48ba94bdd16fba82bf52a9baa18ca9e6fc878",
+        "strategy": "javadoc",
+        "bytes": 7840,
+        "ms": 32.422,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "e1d48ba94bdd16fba82bf52a9baa18ca9e6fc878",
+        "strategy": "diverse",
+        "bytes": 7858,
+        "ms": 31.442,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "e1d48ba94bdd16fba82bf52a9baa18ca9e6fc878",
+        "strategy": "both",
+        "bytes": 7858,
+        "ms": 33.045,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "6feca03b300096c07ef60b9d771e4e094d63ba3b",
+        "strategy": "baseline",
+        "bytes": 8106,
+        "ms": 28.18,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "6feca03b300096c07ef60b9d771e4e094d63ba3b",
+        "strategy": "javadoc",
+        "bytes": 8152,
+        "ms": 28.447,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "6feca03b300096c07ef60b9d771e4e094d63ba3b",
+        "strategy": "diverse",
+        "bytes": 8106,
+        "ms": 27.227,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "6feca03b300096c07ef60b9d771e4e094d63ba3b",
+        "strategy": "both",
+        "bytes": 8152,
+        "ms": 28.867,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "0c508f17a52d294aa846f4cbca312b2e65e9f94f",
+        "strategy": "baseline",
+        "bytes": 8112,
+        "ms": 36.23,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "0c508f17a52d294aa846f4cbca312b2e65e9f94f",
+        "strategy": "javadoc",
+        "bytes": 8112,
+        "ms": 56.122,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "0c508f17a52d294aa846f4cbca312b2e65e9f94f",
+        "strategy": "diverse",
+        "bytes": 8112,
+        "ms": 61.295,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "0c508f17a52d294aa846f4cbca312b2e65e9f94f",
+        "strategy": "both",
+        "bytes": 8112,
+        "ms": 40.01,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "659b7d27d32a9bbe082bcc19224693bc1e957b4d",
+        "strategy": "baseline",
+        "bytes": 8159,
+        "ms": 30.07,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "659b7d27d32a9bbe082bcc19224693bc1e957b4d",
+        "strategy": "javadoc",
+        "bytes": 8143,
+        "ms": 28.318,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "659b7d27d32a9bbe082bcc19224693bc1e957b4d",
+        "strategy": "diverse",
+        "bytes": 8159,
+        "ms": 26.558,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "659b7d27d32a9bbe082bcc19224693bc1e957b4d",
+        "strategy": "both",
+        "bytes": 8143,
+        "ms": 28.191,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+        "strategy": "baseline",
+        "bytes": 8172,
+        "ms": 42.498,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 4,
+          "found": 2,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+        "strategy": "javadoc",
+        "bytes": 7883,
+        "ms": 42.793,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 4,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+        "strategy": "diverse",
+        "bytes": 8172,
+        "ms": 42.054,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 4,
+          "found": 2,
+          "first": 2
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d90d57521d931db7bf7ee464a4c0a1a9293db088",
+        "strategy": "both",
+        "bytes": 7883,
+        "ms": 55.414,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 4,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "commons-collections": {
+    "revision": "6222b1249370c1d808dd2729cd6c50732d6f0b5c",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 2,
+    "more_gold_function_sites_than_k": 2,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "baseline",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.32,
+        "files_recall@5": 0.4,
+        "any_files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 3
+        },
+        "functions_mrr@5": 0.2,
+        "functions_recall@5": 0.1,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 3
+        },
+        "function_sites_mrr@5": 0.2,
+        "function_sites_recall@5": 0.1,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "latency_ms": 57.87813332863152,
+        "bytes": 6243.2,
+        "p95_ms": 161.1152500845492,
+        "retries": 7,
+        "truncated_queries": 9
+      },
+      {
+        "system": "both",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.32,
+        "files_recall@5": 0.4,
+        "any_files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 3
+        },
+        "functions_mrr@5": 0.2,
+        "functions_recall@5": 0.05,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 3
+        },
+        "function_sites_mrr@5": 0.2,
+        "function_sites_recall@5": 0.05,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "latency_ms": 59.117375197820365,
+        "bytes": 6217.5,
+        "p95_ms": 159.92508409544826,
+        "retries": 7,
+        "truncated_queries": 9
+      },
+      {
+        "system": "diverse",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.32,
+        "files_recall@5": 0.4,
+        "any_files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 3
+        },
+        "functions_mrr@5": 0.2,
+        "functions_recall@5": 0.1,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 3
+        },
+        "function_sites_mrr@5": 0.2,
+        "function_sites_recall@5": 0.1,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "latency_ms": 57.06317094154656,
+        "bytes": 6243.2,
+        "p95_ms": 166.93741688504815,
+        "retries": 7,
+        "truncated_queries": 9
+      },
+      {
+        "system": "javadoc",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "files_mrr@5": 0.32,
+        "files_recall@5": 0.4,
+        "any_files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 3
+        },
+        "functions_mrr@5": 0.2,
+        "functions_recall@5": 0.05,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 3
+        },
+        "function_sites_mrr@5": 0.2,
+        "function_sites_recall@5": 0.05,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "latency_ms": 59.98063331935555,
+        "bytes": 6217.5,
+        "p95_ms": 174.02154207229614,
+        "retries": 7,
+        "truncated_queries": 9
+      }
+    ],
+    "cases": [
+      {
+        "id": "f1001845a0665bb7e30d54e586a3dcddc824940a",
+        "strategy": "baseline",
+        "bytes": 4073,
+        "ms": 7.731,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 52,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "f1001845a0665bb7e30d54e586a3dcddc824940a",
+        "strategy": "javadoc",
+        "bytes": 4073,
+        "ms": 8.852,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 52,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "f1001845a0665bb7e30d54e586a3dcddc824940a",
+        "strategy": "diverse",
+        "bytes": 4073,
+        "ms": 6.932,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 52,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "f1001845a0665bb7e30d54e586a3dcddc824940a",
+        "strategy": "both",
+        "bytes": 4073,
+        "ms": 8.147,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 52,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d2190a3e1897bdc7cbbbaad660ffc4553369a44f",
+        "strategy": "baseline",
+        "bytes": 941,
+        "ms": 2.806,
+        "truncated": false,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 7,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d2190a3e1897bdc7cbbbaad660ffc4553369a44f",
+        "strategy": "javadoc",
+        "bytes": 941,
+        "ms": 2.096,
+        "truncated": false,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 7,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d2190a3e1897bdc7cbbbaad660ffc4553369a44f",
+        "strategy": "diverse",
+        "bytes": 941,
+        "ms": 2.087,
+        "truncated": false,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 7,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d2190a3e1897bdc7cbbbaad660ffc4553369a44f",
+        "strategy": "both",
+        "bytes": 941,
+        "ms": 3.417,
+        "truncated": false,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 7,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "9c5f248ddfa32f2b013cd2f7bdc2c36c6125e6e9",
+        "strategy": "baseline",
+        "bytes": 4073,
+        "ms": 8.622,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "9c5f248ddfa32f2b013cd2f7bdc2c36c6125e6e9",
+        "strategy": "javadoc",
+        "bytes": 4073,
+        "ms": 8.698,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "9c5f248ddfa32f2b013cd2f7bdc2c36c6125e6e9",
+        "strategy": "diverse",
+        "bytes": 4073,
+        "ms": 10.869,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "9c5f248ddfa32f2b013cd2f7bdc2c36c6125e6e9",
+        "strategy": "both",
+        "bytes": 4073,
+        "ms": 9.316,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "5360206752d001b90da66848f44bb7e98870c47f",
+        "strategy": "baseline",
+        "bytes": 7894,
+        "ms": 81.946,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "5360206752d001b90da66848f44bb7e98870c47f",
+        "strategy": "javadoc",
+        "bytes": 7888,
+        "ms": 86.916,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "5360206752d001b90da66848f44bb7e98870c47f",
+        "strategy": "diverse",
+        "bytes": 7894,
+        "ms": 87.184,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "5360206752d001b90da66848f44bb7e98870c47f",
+        "strategy": "both",
+        "bytes": 7888,
+        "ms": 89.887,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "04b30be69f4355f218d587703bc20b1a591c3e3c",
+        "strategy": "baseline",
+        "bytes": 8155,
+        "ms": 117.532,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "04b30be69f4355f218d587703bc20b1a591c3e3c",
+        "strategy": "javadoc",
+        "bytes": 8155,
+        "ms": 116.545,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "04b30be69f4355f218d587703bc20b1a591c3e3c",
+        "strategy": "diverse",
+        "bytes": 8155,
+        "ms": 108.575,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "04b30be69f4355f218d587703bc20b1a591c3e3c",
+        "strategy": "both",
+        "bytes": 8155,
+        "ms": 125.402,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "9afdac6881976f546cea31e46c4fcfb4ea728618",
+        "strategy": "baseline",
+        "bytes": 8156,
+        "ms": 49.366,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "9afdac6881976f546cea31e46c4fcfb4ea728618",
+        "strategy": "javadoc",
+        "bytes": 8189,
+        "ms": 53.073,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "9afdac6881976f546cea31e46c4fcfb4ea728618",
+        "strategy": "diverse",
+        "bytes": 8156,
+        "ms": 50.606,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "9afdac6881976f546cea31e46c4fcfb4ea728618",
+        "strategy": "both",
+        "bytes": 8189,
+        "ms": 49.791,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+        "strategy": "baseline",
+        "bytes": 7982,
+        "ms": 64.366,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+        "strategy": "javadoc",
+        "bytes": 8038,
+        "ms": 63.712,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+        "strategy": "diverse",
+        "bytes": 7982,
+        "ms": 63.009,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+        "strategy": "both",
+        "bytes": 8038,
+        "ms": 65.272,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "21d6821190e0325022510393f41faa8ec95b6397",
+        "strategy": "baseline",
+        "bytes": 7988,
+        "ms": 161.115,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        }
+      },
+      {
+        "id": "21d6821190e0325022510393f41faa8ec95b6397",
+        "strategy": "javadoc",
+        "bytes": 7988,
+        "ms": 174.022,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        }
+      },
+      {
+        "id": "21d6821190e0325022510393f41faa8ec95b6397",
+        "strategy": "diverse",
+        "bytes": 7988,
+        "ms": 166.937,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        }
+      },
+      {
+        "id": "21d6821190e0325022510393f41faa8ec95b6397",
+        "strategy": "both",
+        "bytes": 7988,
+        "ms": 159.925,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        }
+      },
+      {
+        "id": "ba6ea29fb48ee8dfb61e66ee209189a9c787486f",
+        "strategy": "baseline",
+        "bytes": 8136,
+        "ms": 71.424,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "ba6ea29fb48ee8dfb61e66ee209189a9c787486f",
+        "strategy": "javadoc",
+        "bytes": 7796,
+        "ms": 71.365,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "ba6ea29fb48ee8dfb61e66ee209189a9c787486f",
+        "strategy": "diverse",
+        "bytes": 8136,
+        "ms": 62.268,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 2,
+          "first": 1
+        }
+      },
+      {
+        "id": "ba6ea29fb48ee8dfb61e66ee209189a9c787486f",
+        "strategy": "both",
+        "bytes": 7796,
+        "ms": 66.503,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "f4b79927dbb3b2ac5597ab50a58753514dcba5a6",
+        "strategy": "baseline",
+        "bytes": 5034,
+        "ms": 13.872,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "f4b79927dbb3b2ac5597ab50a58753514dcba5a6",
+        "strategy": "javadoc",
+        "bytes": 5034,
+        "ms": 14.528,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "f4b79927dbb3b2ac5597ab50a58753514dcba5a6",
+        "strategy": "diverse",
+        "bytes": 5034,
+        "ms": 12.165,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "f4b79927dbb3b2ac5597ab50a58753514dcba5a6",
+        "strategy": "both",
+        "bytes": 5034,
+        "ms": 13.514,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "jackson-core": {
+    "revision": "55f7daf20c7be409079d014f5daa34e0ce9811a6",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 2,
+    "more_gold_function_sites_than_k": 2,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "baseline",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_mrr@5": 0.34833333333333333,
+        "files_recall@5": 0.6833333333333333,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "functions_mrr@5": 0.20833333333333334,
+        "functions_recall@5": 0.19166666666666668,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "function_sites_mrr@5": 0.20833333333333334,
+        "function_sites_recall@5": 0.19166666666666668,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 31.46280013024807,
+        "bytes": 8129.4,
+        "p95_ms": 62.73037497885525,
+        "retries": 9,
+        "truncated_queries": 10
+      },
+      {
+        "system": "both",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_mrr@5": 0.2733333333333333,
+        "files_recall@5": 0.6833333333333333,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "functions_mrr@5": 0.11666666666666665,
+        "functions_recall@5": 0.19166666666666668,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "function_sites_mrr@5": 0.11666666666666665,
+        "function_sites_recall@5": 0.19166666666666668,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 31.58113753888756,
+        "bytes": 8083.2,
+        "p95_ms": 60.91962498612702,
+        "retries": 9,
+        "truncated_queries": 10
+      },
+      {
+        "system": "diverse",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_mrr@5": 0.34833333333333333,
+        "files_recall@5": 0.6833333333333333,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "functions_mrr@5": 0.20833333333333334,
+        "functions_recall@5": 0.19166666666666668,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "function_sites_mrr@5": 0.20833333333333334,
+        "function_sites_recall@5": 0.19166666666666668,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 31.205787556245923,
+        "bytes": 8129.4,
+        "p95_ms": 61.54087488539517,
+        "retries": 9,
+        "truncated_queries": 10
+      },
+      {
+        "system": "javadoc",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 6,
+          "total": 10
+        },
+        "files_mrr@5": 0.2733333333333333,
+        "files_recall@5": 0.6833333333333333,
+        "any_files@5": {
+          "hits": 8,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "functions_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "functions_mrr@5": 0.11666666666666665,
+        "functions_recall@5": 0.19166666666666668,
+        "any_functions@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "function_sites@5": {
+          "hits": 1,
+          "total": 10
+        },
+        "function_sites_feasible@5": {
+          "hits": 1,
+          "total": 8
+        },
+        "function_sites_mrr@5": 0.11666666666666665,
+        "function_sites_recall@5": 0.19166666666666668,
+        "any_function_sites@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "latency_ms": 32.00519988313317,
+        "bytes": 8083.2,
+        "p95_ms": 66.75016693770885,
+        "retries": 9,
+        "truncated_queries": 10
+      }
+    ],
+    "cases": [
+      {
+        "id": "4a84e7aa15fa68a91493fc865baa2eaa200c2f57",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 24.116,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "4a84e7aa15fa68a91493fc865baa2eaa200c2f57",
+        "strategy": "javadoc",
+        "bytes": 8122,
+        "ms": 25.016,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "4a84e7aa15fa68a91493fc865baa2eaa200c2f57",
+        "strategy": "diverse",
+        "bytes": 8122,
+        "ms": 24.186,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "4a84e7aa15fa68a91493fc865baa2eaa200c2f57",
+        "strategy": "both",
+        "bytes": 8122,
+        "ms": 26.706,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "6ea9db2447793087974b57f463faf2d8334ff446",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 22.126,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "6ea9db2447793087974b57f463faf2d8334ff446",
+        "strategy": "javadoc",
+        "bytes": 8122,
+        "ms": 23.126,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "6ea9db2447793087974b57f463faf2d8334ff446",
+        "strategy": "diverse",
+        "bytes": 8122,
+        "ms": 22.554,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "6ea9db2447793087974b57f463faf2d8334ff446",
+        "strategy": "both",
+        "bytes": 8122,
+        "ms": 22.773,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "15c33c244bfc4e467ffd89c6eef6751913eed373",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 22.3,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "15c33c244bfc4e467ffd89c6eef6751913eed373",
+        "strategy": "javadoc",
+        "bytes": 8122,
+        "ms": 22.967,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "15c33c244bfc4e467ffd89c6eef6751913eed373",
+        "strategy": "diverse",
+        "bytes": 8122,
+        "ms": 22.35,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "15c33c244bfc4e467ffd89c6eef6751913eed373",
+        "strategy": "both",
+        "bytes": 8122,
+        "ms": 22.157,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "139bbf9a4dd95f09b4444ffd972d28d84ea3357e",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 29.627,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 8,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "139bbf9a4dd95f09b4444ffd972d28d84ea3357e",
+        "strategy": "javadoc",
+        "bytes": 8122,
+        "ms": 27.251,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 8,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "139bbf9a4dd95f09b4444ffd972d28d84ea3357e",
+        "strategy": "diverse",
+        "bytes": 8122,
+        "ms": 25.492,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 8,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "139bbf9a4dd95f09b4444ffd972d28d84ea3357e",
+        "strategy": "both",
+        "bytes": 8122,
+        "ms": 25.524,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 8,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "7de7abf6f48e62d30ba7f49361889ec7d17015c0",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 24.41,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "7de7abf6f48e62d30ba7f49361889ec7d17015c0",
+        "strategy": "javadoc",
+        "bytes": 8122,
+        "ms": 24.868,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "7de7abf6f48e62d30ba7f49361889ec7d17015c0",
+        "strategy": "diverse",
+        "bytes": 8122,
+        "ms": 25.146,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "7de7abf6f48e62d30ba7f49361889ec7d17015c0",
+        "strategy": "both",
+        "bytes": 8122,
+        "ms": 26.025,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "581cd46355477ed715c423a81a759c92d2580220",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 25.578,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "581cd46355477ed715c423a81a759c92d2580220",
+        "strategy": "javadoc",
+        "bytes": 8122,
+        "ms": 27.05,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "581cd46355477ed715c423a81a759c92d2580220",
+        "strategy": "diverse",
+        "bytes": 8122,
+        "ms": 25.434,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "581cd46355477ed715c423a81a759c92d2580220",
+        "strategy": "both",
+        "bytes": 8122,
+        "ms": 26.36,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 4,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "0b607012dd1ef15f0ff4b4a6c8badd488be4f2d2",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 26.136,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 3
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 2,
+          "first": 3
+        }
+      },
+      {
+        "id": "0b607012dd1ef15f0ff4b4a6c8badd488be4f2d2",
+        "strategy": "javadoc",
+        "bytes": 8122,
+        "ms": 25.485,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 3
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 2,
+          "first": 3
+        }
+      },
+      {
+        "id": "0b607012dd1ef15f0ff4b4a6c8badd488be4f2d2",
+        "strategy": "diverse",
+        "bytes": 8122,
+        "ms": 26.768,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 3
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 2,
+          "first": 3
+        }
+      },
+      {
+        "id": "0b607012dd1ef15f0ff4b4a6c8badd488be4f2d2",
+        "strategy": "both",
+        "bytes": 8122,
+        "ms": 27.865,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 3
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 2,
+          "first": 3
+        }
+      },
+      {
+        "id": "e929c5fd5fb781e723dece87f880a0980ecbbd71",
+        "strategy": "baseline",
+        "bytes": 8165,
+        "ms": 53.558,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 3,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 6,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "e929c5fd5fb781e723dece87f880a0980ecbbd71",
+        "strategy": "javadoc",
+        "bytes": 7668,
+        "ms": 53.968,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 3,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 6,
+          "found": 1,
+          "first": 3
+        }
+      },
+      {
+        "id": "e929c5fd5fb781e723dece87f880a0980ecbbd71",
+        "strategy": "diverse",
+        "bytes": 8165,
+        "ms": 55.337,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 3,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 6,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "e929c5fd5fb781e723dece87f880a0980ecbbd71",
+        "strategy": "both",
+        "bytes": 7668,
+        "ms": 53.225,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 3,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 6,
+          "found": 1,
+          "first": 3
+        }
+      },
+      {
+        "id": "316c8031dd5dbe080e357bb6779202d694b33b11",
+        "strategy": "baseline",
+        "bytes": 8122,
+        "ms": 24.047,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "316c8031dd5dbe080e357bb6779202d694b33b11",
+        "strategy": "javadoc",
+        "bytes": 8122,
+        "ms": 23.57,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "316c8031dd5dbe080e357bb6779202d694b33b11",
+        "strategy": "diverse",
+        "bytes": 8122,
+        "ms": 23.249,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "316c8031dd5dbe080e357bb6779202d694b33b11",
+        "strategy": "both",
+        "bytes": 8122,
+        "ms": 24.257,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "86743cfe16bbe9b760442befe352d69c5adbf67c",
+        "strategy": "baseline",
+        "bytes": 8153,
+        "ms": 62.73,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "86743cfe16bbe9b760442befe352d69c5adbf67c",
+        "strategy": "javadoc",
+        "bytes": 8188,
+        "ms": 66.75,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 1,
+          "first": 4
+        }
+      },
+      {
+        "id": "86743cfe16bbe9b760442befe352d69c5adbf67c",
+        "strategy": "diverse",
+        "bytes": 8153,
+        "ms": 61.541,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "86743cfe16bbe9b760442befe352d69c5adbf67c",
+        "strategy": "both",
+        "bytes": 8188,
+        "ms": 60.92,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 4
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 1,
+          "first": 4
+        }
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "javapoet": {
+    "revision": "b9017a9503b76e11b4ad4c1a9f050e2d29112cb0",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 0,
+    "more_gold_functions_than_k": 0,
+    "more_gold_function_sites_than_k": 0,
+    "review_candidates": {
+      "eligible": 0,
+      "unchanged": 0,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "baseline",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_mrr@5": 0.37,
+        "files_recall@5": 0.5,
+        "any_files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "functions_mrr@5": 0.21428571428571427,
+        "functions_recall@5": 0.11904761904761904,
+        "any_functions@5": {
+          "hits": 2,
+          "total": 7
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites_mrr@5": 0.21428571428571427,
+        "function_sites_recall@5": 0.11904761904761904,
+        "any_function_sites@5": {
+          "hits": 2,
+          "total": 7
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "latency_ms": 19.037146004848182,
+        "bytes": 6820.2,
+        "p95_ms": 27.784958016127348,
+        "retries": 4,
+        "truncated_queries": 10
+      },
+      {
+        "system": "both",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_mrr@5": 0.37,
+        "files_recall@5": 0.5,
+        "any_files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "functions_mrr@5": 0.21428571428571427,
+        "functions_recall@5": 0.11904761904761904,
+        "any_functions@5": {
+          "hits": 2,
+          "total": 7
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites_mrr@5": 0.21428571428571427,
+        "function_sites_recall@5": 0.11904761904761904,
+        "any_function_sites@5": {
+          "hits": 2,
+          "total": 7
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "latency_ms": 18.885204126127064,
+        "bytes": 6823.8,
+        "p95_ms": 26.224832981824875,
+        "retries": 4,
+        "truncated_queries": 10
+      },
+      {
+        "system": "diverse",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_mrr@5": 0.37,
+        "files_recall@5": 0.5,
+        "any_files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "functions_mrr@5": 0.21428571428571427,
+        "functions_recall@5": 0.11904761904761904,
+        "any_functions@5": {
+          "hits": 2,
+          "total": 7
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites_mrr@5": 0.21428571428571427,
+        "function_sites_recall@5": 0.11904761904761904,
+        "any_function_sites@5": {
+          "hits": 2,
+          "total": 7
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "latency_ms": 18.267862405627966,
+        "bytes": 6817.2,
+        "p95_ms": 27.808875078335404,
+        "retries": 4,
+        "truncated_queries": 10
+      },
+      {
+        "system": "javadoc",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_feasible@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "files_mrr@5": 0.37,
+        "files_recall@5": 0.5,
+        "any_files@5": {
+          "hits": 5,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "functions_feasible@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "functions_mrr@5": 0.21428571428571427,
+        "functions_recall@5": 0.11904761904761904,
+        "any_functions@5": {
+          "hits": 2,
+          "total": 7
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites_feasible@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "function_sites_mrr@5": 0.21428571428571427,
+        "function_sites_recall@5": 0.11904761904761904,
+        "any_function_sites@5": {
+          "hits": 2,
+          "total": 7
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 7
+        },
+        "latency_ms": 18.893862469121814,
+        "bytes": 6826.8,
+        "p95_ms": 27.972749900072813,
+        "retries": 4,
+        "truncated_queries": 10
+      }
+    ],
+    "cases": [
+      {
+        "id": "8ce7d7568c23afbd1cbb56ffbd24ae696f1b92b1",
+        "strategy": "baseline",
+        "bytes": 8158,
+        "ms": 27.785,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8ce7d7568c23afbd1cbb56ffbd24ae696f1b92b1",
+        "strategy": "javadoc",
+        "bytes": 8158,
+        "ms": 27.973,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8ce7d7568c23afbd1cbb56ffbd24ae696f1b92b1",
+        "strategy": "diverse",
+        "bytes": 8158,
+        "ms": 27.809,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8ce7d7568c23afbd1cbb56ffbd24ae696f1b92b1",
+        "strategy": "both",
+        "bytes": 8158,
+        "ms": 26.055,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "2b7adc794b2ec7fbce3c23409283110757ca7596",
+        "strategy": "baseline",
+        "bytes": 8035,
+        "ms": 16.6,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "2b7adc794b2ec7fbce3c23409283110757ca7596",
+        "strategy": "javadoc",
+        "bytes": 8035,
+        "ms": 16.05,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "2b7adc794b2ec7fbce3c23409283110757ca7596",
+        "strategy": "diverse",
+        "bytes": 8035,
+        "ms": 16.866,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "2b7adc794b2ec7fbce3c23409283110757ca7596",
+        "strategy": "both",
+        "bytes": 8035,
+        "ms": 15.744,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "622e07eb0859fcf0eb9537ea5657277b7f3b18af",
+        "strategy": "baseline",
+        "bytes": 7981,
+        "ms": 23.306,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "622e07eb0859fcf0eb9537ea5657277b7f3b18af",
+        "strategy": "javadoc",
+        "bytes": 7981,
+        "ms": 23.205,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "622e07eb0859fcf0eb9537ea5657277b7f3b18af",
+        "strategy": "diverse",
+        "bytes": 7981,
+        "ms": 21.826,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "622e07eb0859fcf0eb9537ea5657277b7f3b18af",
+        "strategy": "both",
+        "bytes": 7981,
+        "ms": 23.662,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 2,
+          "found": 2,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 1,
+          "first": 2
+        }
+      },
+      {
+        "id": "e77793bc164c32982e3047a5260dbf009f208c7f",
+        "strategy": "baseline",
+        "bytes": 2230,
+        "ms": 5.283,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "e77793bc164c32982e3047a5260dbf009f208c7f",
+        "strategy": "javadoc",
+        "bytes": 2230,
+        "ms": 4.439,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "e77793bc164c32982e3047a5260dbf009f208c7f",
+        "strategy": "diverse",
+        "bytes": 2230,
+        "ms": 4.195,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "e77793bc164c32982e3047a5260dbf009f208c7f",
+        "strategy": "both",
+        "bytes": 2230,
+        "ms": 4.232,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8d7a39b2dab980363104164134638cf762d94edb",
+        "strategy": "baseline",
+        "bytes": 7898,
+        "ms": 23.721,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8d7a39b2dab980363104164134638cf762d94edb",
+        "strategy": "javadoc",
+        "bytes": 7909,
+        "ms": 23.265,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8d7a39b2dab980363104164134638cf762d94edb",
+        "strategy": "diverse",
+        "bytes": 7898,
+        "ms": 22.44,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "8d7a39b2dab980363104164134638cf762d94edb",
+        "strategy": "both",
+        "bytes": 7909,
+        "ms": 26.225,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 5
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d59c75270d4a1dccf26c4aeee4a0163c10289a70",
+        "strategy": "baseline",
+        "bytes": 7833,
+        "ms": 26.311,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d59c75270d4a1dccf26c4aeee4a0163c10289a70",
+        "strategy": "javadoc",
+        "bytes": 7833,
+        "ms": 24.976,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d59c75270d4a1dccf26c4aeee4a0163c10289a70",
+        "strategy": "diverse",
+        "bytes": 7833,
+        "ms": 24.265,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "d59c75270d4a1dccf26c4aeee4a0163c10289a70",
+        "strategy": "both",
+        "bytes": 7833,
+        "ms": 23.532,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "395609730a1d5a4fc47296a3df5f91b39c4739d4",
+        "strategy": "baseline",
+        "bytes": 2231,
+        "ms": 6.099,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "395609730a1d5a4fc47296a3df5f91b39c4739d4",
+        "strategy": "javadoc",
+        "bytes": 2231,
+        "ms": 5.887,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "395609730a1d5a4fc47296a3df5f91b39c4739d4",
+        "strategy": "diverse",
+        "bytes": 2231,
+        "ms": 5.417,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "395609730a1d5a4fc47296a3df5f91b39c4739d4",
+        "strategy": "both",
+        "bytes": 2231,
+        "ms": 5.194,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        },
+        "function_sites": {
+          "targets": 2,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "70ef9bdf9a72743746e2315d3bdf9b89c7990b29",
+        "strategy": "baseline",
+        "bytes": 8059,
+        "ms": 22.609,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "70ef9bdf9a72743746e2315d3bdf9b89c7990b29",
+        "strategy": "javadoc",
+        "bytes": 8070,
+        "ms": 22.97,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "70ef9bdf9a72743746e2315d3bdf9b89c7990b29",
+        "strategy": "diverse",
+        "bytes": 8029,
+        "ms": 22.829,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "70ef9bdf9a72743746e2315d3bdf9b89c7990b29",
+        "strategy": "both",
+        "bytes": 8040,
+        "ms": 25.103,
+        "truncated": true,
+        "retried": false,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "d682f2013751d25725349d79b449870d0e77354c",
+        "strategy": "baseline",
+        "bytes": 8025,
+        "ms": 18.281,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "d682f2013751d25725349d79b449870d0e77354c",
+        "strategy": "javadoc",
+        "bytes": 8069,
+        "ms": 20.079,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "d682f2013751d25725349d79b449870d0e77354c",
+        "strategy": "diverse",
+        "bytes": 8025,
+        "ms": 18.638,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "d682f2013751d25725349d79b449870d0e77354c",
+        "strategy": "both",
+        "bytes": 8069,
+        "ms": 20.747,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 1,
+          "first": 1
+        },
+        "function_sites": {
+          "targets": 3,
+          "found": 1,
+          "first": 1
+        }
+      },
+      {
+        "id": "c9925e48577e3e74b91eb737b2c2b3c22109cde8",
+        "strategy": "baseline",
+        "bytes": 7752,
+        "ms": 20.375,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "c9925e48577e3e74b91eb737b2c2b3c22109cde8",
+        "strategy": "javadoc",
+        "bytes": 7752,
+        "ms": 20.094,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "c9925e48577e3e74b91eb737b2c2b3c22109cde8",
+        "strategy": "diverse",
+        "bytes": 7752,
+        "ms": 18.393,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      },
+      {
+        "id": "c9925e48577e3e74b91eb737b2c2b3c22109cde8",
+        "strategy": "both",
+        "bytes": 7752,
+        "ms": 18.358,
+        "truncated": true,
+        "retried": true,
+        "files": {
+          "targets": 1,
+          "found": 0,
+          "first": null
+        }
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  }
+}

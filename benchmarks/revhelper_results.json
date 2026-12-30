@@ -1,0 +1,57 @@
+{
+  "revision": "3ec57ddf8ff5c387bf60e09feab948057a5c4d05",
+  "metrics": {
+    "evaluation": {
+      "useful": {
+        "votes": 1116,
+        "positive": 618,
+        "interval": [
+          0.52446304036546,
+          0.5826949719820005
+        ]
+      },
+      "correct": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "resolved": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "observations": 1116,
+      "unrated": 0,
+      "optimistic_usefulness_interval": [
+        0.52446304036546,
+        0.5826949719820005
+      ]
+    },
+    "validation": {
+      "useful": {
+        "votes": 366,
+        "positive": 262,
+        "interval": [
+          0.6675845555267185,
+          0.7596253635305211
+        ]
+      },
+      "correct": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "resolved": {
+        "votes": 0,
+        "positive": 0,
+        "interval": null
+      },
+      "observations": 366,
+      "unrated": 0,
+      "optimistic_usefulness_interval": [
+        0.6675845555267185,
+        0.7596253635305211
+      ]
+    }
+  }
+}

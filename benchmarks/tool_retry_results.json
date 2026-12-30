@@ -1,0 +1,924 @@
+{
+  "revision": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+  "summary": {
+    "words": {
+      "hits": 28,
+      "calls": 110
+    },
+    "joined": {
+      "hits": 28,
+      "calls": 219
+    },
+    "initials": {
+      "hits": 28,
+      "calls": 176
+    }
+  },
+  "cases": {
+    "find_in_sorted": {
+      "words": {
+        "calls": [
+          "search_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "search_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "gcd": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": false
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      }
+    },
+    "levenshtein": {
+      "words": {
+        "calls": [
+          "search_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "search_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "list_symbols"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "max_sublist_sum": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "quicksort": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": false
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": false
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "sieve": {
+      "words": {
+        "calls": [
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "lis": {
+      "words": {
+        "calls": [
+          "locate_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "locate_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      }
+    },
+    "find_first_in_sorted": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "list_symbols"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "to_base": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "mergesort": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "bitcount": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "longest_common_subsequence": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": false
+      }
+    },
+    "is_valid_parenthesization": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "list_symbols"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "powerset": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": false
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "list_symbols"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "bucketsort": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "get_factors": {
+      "words": {
+        "calls": [
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "list_symbols"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "kth": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "pascal": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "list_symbols"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "possible_change": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "list_symbols"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "next_permutation": {
+      "words": {
+        "calls": [
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "next_palindrome": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "list_symbols"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "lcs_length": {
+      "words": {
+        "calls": [
+          "search_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "search_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "list_symbols",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "subsequences": {
+      "words": {
+        "calls": [
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": false
+      }
+    },
+    "kheapsort": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": false
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": false
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "rpn_eval": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "wrap": {
+      "words": {
+        "calls": [
+          "search_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "search_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "flatten": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at",
+          "file_at"
+        ],
+        "files": 3,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "hanoi": {
+      "words": {
+        "calls": [
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "list_symbols"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "shunting_yard": {
+      "words": {
+        "calls": [
+          "locate_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "search_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "list_symbols"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "sqrt": {
+      "words": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": false
+      },
+      "joined": {
+        "calls": [
+          "list_symbols",
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": false
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    },
+    "knapsack": {
+      "words": {
+        "calls": [
+          "locate_code",
+          "file_at",
+          "file_at"
+        ],
+        "files": 2,
+        "hit": true
+      },
+      "joined": {
+        "calls": [
+          "search_code",
+          "file_at"
+        ],
+        "files": 1,
+        "hit": true
+      },
+      "initials": {
+        "calls": [
+          "locate_code",
+          "search_code"
+        ],
+        "files": 0,
+        "hit": false
+      }
+    }
+  }
+}

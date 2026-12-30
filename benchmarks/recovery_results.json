@@ -1,0 +1,40 @@
+{
+  "revision": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+  "model": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "head_vectors": 212,
+  "removed_files": 5,
+  "added_files": 5,
+  "removed_regions": 0,
+  "added_regions": 0,
+  "removed_chunks": 20,
+  "added_chunks": 20,
+  "removed": 0,
+  "added": 1,
+  "recovery": {
+    "restore_ms": 16.74,
+    "wrong_base_rejected": true,
+    "queries_per_strategy": 5,
+    "nonempty_matches": {
+      "literal": 5,
+      "bm25": 5,
+      "semantic": 5,
+      "hybrid": 5
+    },
+    "chunks": 212
+  },
+  "incremental": {
+    "removed_files": 5,
+    "added_files": 5,
+    "removed_regions": 0,
+    "added_regions": 0,
+    "removed_chunks": 20,
+    "added_chunks": 20,
+    "removed": 0,
+    "added": 1
+  },
+  "vectors_equal": true,
+  "matched_top_ten": 5,
+  "queries": 5,
+  "fresh_bytes": 131072,
+  "compact_bytes": 90112
+}

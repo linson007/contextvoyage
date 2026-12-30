@@ -31,6 +31,9 @@ def retry(parser, tree, language, path, source):
     allocations = []
     range_vars = []
     if language == "java":
+        # The parser treats literal NUL as EOF. Validate the token type after retry.
+        if b"\0" in source:
+            data[:] = source.replace(b"\0", b"x")
         # The grammar mistakes the ellipsis after a type-use annotation
         # for part of a qualified annotation name. Keep the spread itself.
         for node in errors(tree.root_node):
@@ -170,6 +173,14 @@ def retry(parser, tree, language, path, source):
     data[:] = source
     if candidate.root_node.has_error:
         return tree
+    if language == "java" and b"\0" in source:
+        # Check once per fragment, even when a string contains thousands of NULs.
+        start = source.find(b"\0")
+        while start >= 0:
+            token = candidate.root_node.descendant_for_byte_range(start, start + 1)
+            if token.type != "string_fragment" or token.end_byte <= start:
+                return tree
+            start = source.find(b"\0", token.end_byte)
     for start in range_vars:
         token = candidate.root_node.descendant_for_byte_range(start, start + 1)
         if token.type != "identifier" or not token.parent or token.parent.type != "from_clause":

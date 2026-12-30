@@ -36,6 +36,7 @@ from depvoyage import (
     semantic,
     services,
     snapshots,
+    spring_config,
     spring_links,
     springdoc,
     ts_analysis,
@@ -293,6 +294,7 @@ def index(
     java_modules=False,
     java_groups=(),
     java_classpath=None,
+    spring_imports=(),
     spring_properties=None,
     spring_factories=None,
     spring_closed_world=False,
@@ -352,15 +354,20 @@ def index(
             "tomllib" if sys.version_info >= (3, 11) else "tomli",
         )
         version = INDEX_FORMAT + ":" + "".join(str(int(find_spec(mod) is not None)) for mod in parsers)
+        if spring_imports:
+            version += ":imports=" + spring_config.approved(spring_imports, profile, git_mode, skip)
         if generated and not git_mode:
             raise ValueError("Springdoc requires Git mode")
         if pins and not git_mode:
             raise ValueError("Revision pins require Git mode")
         if profile:
-            if not profile.replace("-", "").replace("_", "").isalnum():
-                raise ValueError("Expected one Spring profile name")
+            profiles = profile.split(",")
+            if len(set(profiles)) != len(profiles) or any(
+                not name.replace("-", "").replace("_", "").isalnum() for name in profiles
+            ):
+                raise ValueError("Expected distinct comma-separated Spring profile names")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud4:ts-client1:ts-endpoints3:java-bridge1:grammar-retry5:xml-encoding1:js-web3:http-routes7:event-contracts6:schema-fields3:injection3"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud6:ts-client1:ts-endpoints3:java-bridge1:grammar-retry6:xml-encoding2:js-web3:http-routes7:event-contracts6:schema-fields3:injection3"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -521,6 +528,8 @@ def index(
             changed, removed = refresh_git(
                 db, root, compilers, java_modules, pins, skip, checkouts, repository=wide
             )
+            if spring_imports:
+                changed += spring_config.load(db, root, spring_imports, profile)
             compiler_report = ci_symbols.refresh(db, scip_manifest)
             added, expired = springdoc.refresh(db, generated)
             changed += added
@@ -578,7 +587,7 @@ def index(
             java_routes.refresh(db, root, git_mode, stage)
         resolve_changes(db, folder_selection, old_metadata, stage, changed or removed, profile, job)
         change_evidence.save(db, previous_contracts)
-        model_key = semantic.REVISION if embeddings else "disabled"
+        model_key = semantic.REVISION + ":file-batches1" if embeddings else "disabled"
         if db.execute("SELECT value FROM metadata WHERE key='model'").fetchone() != (model_key,):
             db.execute("UPDATE chunks SET vector=NULL WHERE vector IS NOT NULL")
             db.execute("UPDATE concepts SET vector=NULL WHERE vector IS NOT NULL")
@@ -627,7 +636,7 @@ def resolve_changes(db, folder_selection, old_metadata, stage, changed, profile,
             stage.dirty.add("http")
     if changed or previous_aliases != aliases:
         if profile:
-            spring_links.apply_profile(db)
+            spring_links.apply_profile(db, profile)
         for family, resolve in RESOLVERS:
             if stage is None or family in stage.dirty:
                 if job:
@@ -1269,7 +1278,10 @@ def main():
     indexing.add_argument(
         "--typescript", action="store_true", help="Resolve calls with the TypeScript compiler"
     )
-    indexing.add_argument("--spring-profile")
+    indexing.add_argument(
+        "--spring-import", action="append", default=[], help="Approved Git sibling properties path"
+    )
+    indexing.add_argument("--spring-profile", help="Ordered active profiles, e.g. qa,east")
     indexing.add_argument(
         "--spring-properties", type=Path, help="Private JSON of explicit Spring condition inputs for Java"
     )
@@ -1417,6 +1429,7 @@ def main():
                 region_chunks=args.region_chunks,
                 pins=args.revision,
                 profile=args.spring_profile,
+                spring_imports=args.spring_import,
                 spring_properties=args.spring_properties,
                 spring_factories=args.spring_factories,
                 spring_closed_world=args.spring_closed_world,

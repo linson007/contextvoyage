@@ -346,7 +346,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
                 "RestController", "Configuration", "SpringBootApplication");
         private final Map<CompilationUnitTree,Set<String>> imports = new IdentityHashMap<>();
         private final Map<String,String> properties = new HashMap<>();
-        private String profile = "";
+        private Set<String> profiles = Set.of();
         private final Map<String,Map<String,Set<String>>> factories = new HashMap<>();
 
         // A complete list for one class can settle conditional siblings. Ignore
@@ -637,6 +637,48 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             }
             gates.keySet().forEach(a->decisions.put(a,Active.UNKNOWN));
         }
+        private Active profileMatch(String expression) {
+            return profileMatch(expression.trim(), 0);
+        }
+        private Active profileMatch(String text, int depth) {
+            if (depth > 12 || text.isEmpty() || text.length() > 512) return Active.UNKNOWN;
+            int level = 0, start = 0;
+            char op = 0;
+            var parts = new ArrayList<String>();
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (c == '(') level++;
+                else if (c == ')') {
+                    if (--level < 0) return Active.UNKNOWN;
+                } else if (level == 0 && (c == '&' || c == '|')) {
+                    if (op != 0 && op != c) return Active.UNKNOWN;
+                    op = c;
+                    parts.add(text.substring(start, i));
+                    start = i + 1;
+                }
+            }
+            if (level != 0) return Active.UNKNOWN;
+            if (op != 0) {
+                parts.add(text.substring(start));
+                boolean result = op == '&';
+                for (String part : parts) {
+                    Active state = profileMatch(part.trim(), depth + 1);
+                    if (state == Active.UNKNOWN) return state;
+                    if (op == '&') result &= state == Active.YES;
+                    else result |= state == Active.YES;
+                }
+                return result ? Active.YES : Active.NO;
+            }
+            if (text.startsWith("!")) {
+                Active state = profileMatch(text.substring(1).trim(), depth + 1);
+                if (state == Active.UNKNOWN) return state;
+                return state == Active.YES ? Active.NO : Active.YES;
+            }
+            if (text.startsWith("(") && text.endsWith(")"))
+                return profileMatch(text.substring(1, text.length()-1).trim(), depth + 1);
+            if (!text.matches("[a-zA-Z0-9_.-]+")) return Active.UNKNOWN;
+            return profiles.contains(text) ? Active.YES : Active.NO;
+        }
         private Active condition(Map<String,AnnotationTree> tags) {
             boolean uncertain = tags.containsKey("Conditional");
             if (closed) {
@@ -651,9 +693,10 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             }
             if (tags.containsKey("Profile")) {
                 var options = values(tags.get("Profile"), "value");
-                if (profile.isEmpty() || options.isEmpty() || options.stream().anyMatch(s -> !s.matches("!?[\\w.-]+")))
+                if (profiles.isEmpty() || options.isEmpty() ||
+                    options.stream().anyMatch(s -> profileMatch(s) == Active.UNKNOWN))
                     uncertain = true;
-                else if (options.stream().noneMatch(s -> s.startsWith("!") ? !profile.equals(s.substring(1)) : profile.equals(s)))
+                else if (options.stream().noneMatch(s -> profileMatch(s) == Active.YES))
                     return Active.NO;
             }
             var rule = tags.get("ConditionalOnProperty");
@@ -1509,7 +1552,7 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             }
             var scanner = new AnalyzeJava(task, names);
             scanner.errors.putAll(errors);
-            scanner.spring.profile = profile;
+            scanner.spring.profiles = profile.isEmpty() ? Set.of() : Set.of(profile.split(","));
             scanner.spring.properties.putAll(properties);
             scanner.spring.factories.putAll(factories);
             for (File file : classpath) {

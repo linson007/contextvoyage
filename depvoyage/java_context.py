@@ -12,7 +12,12 @@ from depvoyage import scip
 
 
 def xml_text(data):
-    """Honor an explicit Latin-1 declaration without accepting arbitrary codec names."""
+    """Allow UTF-16 byte order marks and explicit Latin-1, never arbitrary codecs."""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = data.decode("utf-16")
+        if "\0" in text:
+            raise ValueError("Invalid UTF-16 XML")
+        return text
     declaration = re.match(
         rb"""<\?xml\s+version\s*=\s*(['"])1\.[01]\1\s+encoding\s*=\s*(['"])ISO-8859-1\2(?=\s|\?>)""",
         data[:512],

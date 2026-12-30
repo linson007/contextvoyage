@@ -1,0 +1,141 @@
+{
+  "revision": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+  "results": {
+    "next_permutation": {
+      "calls": [
+        "locate_code",
+        "file_at",
+        "file_at"
+      ],
+      "paths": [
+        "next_permutation.py",
+        "next_palindrome.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 8,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": false
+    },
+    "next_palindrome": {
+      "calls": [
+        "list_symbols",
+        "locate_code",
+        "file_at",
+        "file_at"
+      ],
+      "paths": [
+        "next_palindrome.py",
+        "next_permutation.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 5,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    },
+    "lcs_length": {
+      "calls": [
+        "search_code",
+        "file_at",
+        "file_at"
+      ],
+      "paths": [
+        "lcs_length.py",
+        "longest_common_subsequence.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 9,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    },
+    "subsequences": {
+      "calls": [
+        "locate_code",
+        "file_at",
+        "file_at"
+      ],
+      "paths": [
+        "subsequences.py",
+        "longest_common_subsequence.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 12,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    },
+    "kheapsort": {
+      "calls": [
+        "list_symbols",
+        "locate_code",
+        "file_at",
+        "file_at",
+        "file_at"
+      ],
+      "paths": [
+        "find_in_sorted.py",
+        "find_first_in_sorted.py",
+        "reverse_linked_list.py"
+      ],
+      "accepted_by_tests": true,
+      "retry_with_identifier": [
+        "locate_code",
+        "file_at"
+      ],
+      "retry_paths": [
+        "kheapsort.py"
+      ],
+      "upstream": 4,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    },
+    "rpn_eval": {
+      "calls": [
+        "list_symbols",
+        "search_code",
+        "file_at",
+        "file_at"
+      ],
+      "paths": [
+        "rpn_eval.py",
+        "shunting_yard.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 6,
+      "generated": 50,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": true
+    },
+    "wrap": {
+      "calls": [
+        "search_code",
+        "file_at"
+      ],
+      "paths": [
+        "wrap.py"
+      ],
+      "accepted_by_tests": true,
+      "upstream": 5,
+      "generated": 52,
+      "baseline_failed": true,
+      "upstream_passed": true,
+      "generated_passed": true,
+      "reference_ast": false
+    }
+  }
+}

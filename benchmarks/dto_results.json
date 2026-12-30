@@ -1,0 +1,75 @@
+{
+  "getBytePosition": {
+    "sources": {
+      "Consumer.java": "db3d8cbd13e35a268c23367084e2eb44018a4a4d366e1680c3a3abc2d0f7339a"
+    },
+    "before": {
+      "sha256": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe",
+      "passed": true,
+      "diagnostics": []
+    },
+    "after": {
+      "sha256": "2d06e6a07a636baf777ad8e659256f2119109dde23551c9b80c5422d424b808c",
+      "passed": false,
+      "diagnostics": [
+        "compiler.err.cant.resolve.location.args"
+      ]
+    },
+    "status": "compile_regression"
+  },
+  "getRecordNumber": {
+    "sources": {
+      "Consumer.java": "d9aae9449d5f042f6bb15560255373f4ec9e50e97686a85d54905397282dddbf"
+    },
+    "before": {
+      "sha256": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe",
+      "passed": true,
+      "diagnostics": []
+    },
+    "after": {
+      "sha256": "2d06e6a07a636baf777ad8e659256f2119109dde23551c9b80c5422d424b808c",
+      "passed": true,
+      "diagnostics": []
+    },
+    "status": "compiles"
+  },
+  "duplicate_rejected": true,
+  "11": {
+    "release": 11,
+    "sources": {
+      "Consumer.java": "dda2d7fec3db709d295dff2bf8c33c5669b108ebe6cce20ffbc2947e4407f738"
+    },
+    "before": {
+      "sha256": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe",
+      "passed": false,
+      "diagnostics": [
+        "compiler.err.cant.resolve.location.args"
+      ]
+    },
+    "after": {
+      "sha256": "2d06e6a07a636baf777ad8e659256f2119109dde23551c9b80c5422d424b808c",
+      "passed": false,
+      "diagnostics": [
+        "compiler.err.cant.resolve.location.args"
+      ]
+    },
+    "status": "baseline_failed"
+  },
+  "17": {
+    "release": 17,
+    "sources": {
+      "Consumer.java": "dda2d7fec3db709d295dff2bf8c33c5669b108ebe6cce20ffbc2947e4407f738"
+    },
+    "before": {
+      "sha256": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe",
+      "passed": true,
+      "diagnostics": []
+    },
+    "after": {
+      "sha256": "2d06e6a07a636baf777ad8e659256f2119109dde23551c9b80c5422d424b808c",
+      "passed": true,
+      "diagnostics": []
+    },
+    "status": "compiles"
+  }
+}

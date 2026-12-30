@@ -14,7 +14,7 @@ from depvoyage import behavior, engine, review
 from depvoyage.git_sources import git
 
 
-def history(repo, revision, count, after):
+def history(repo, revision, count, after, *, source_root=None):
     """Use only existing production Java files. Added files have no searchable parent."""
     if not re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", revision):
         raise ValueError("Pin a full Git revision")
@@ -22,6 +22,9 @@ def history(repo, revision, count, after):
         raise ValueError("Expected a commit")
     if count < 1 or after < 0:
         raise ValueError("Expected a positive sample and a nonnegative time cutoff")
+    if source_root and not re.fullmatch(r"(?:[A-Za-z0-9_-]+/)+", source_root):
+        raise ValueError("Expected relative source folder ending in /")
+    patterns = [source_root + "*.java"] if source_root else ["*/src/main/java/*.java", "src/main/java/*.java"]
     raw = git(
         repo,
         "log",
@@ -30,8 +33,7 @@ def history(repo, revision, count, after):
         "--format=%H%x09%P%x09%ct%x09%s",
         revision,
         "--",
-        "*/src/main/java/*.java",
-        "src/main/java/*.java",
+        *patterns,
     )
     cases = []
     for line in raw.decode(errors="replace").splitlines():
@@ -56,7 +58,12 @@ def history(repo, revision, count, after):
             .decode()
             .split("\0")
         )
-        files = sorted(p for p in paths if "/src/main/java/" in "/" + p and p.endswith(".java"))
+        files = sorted(
+            p
+            for p in paths
+            if (p.startswith(source_root) if source_root else "/src/main/java/" in "/" + p)
+            and p.endswith(".java")
+        )
         if files:
             cases.append((sha, parent, question, files))
         if len(cases) == count:
@@ -117,7 +124,7 @@ def measure(repo, revision, count=10, after=0, semantic=False, k=5, method_conte
                 db, repo, True, code=True, pins=[parent], embeddings=semantic, region_chunks=method_context
             )
             errors += int(bool(result["errors"]))
-            case = dict(id=sha, task="commit_subject", revisions={"": parent}, query=query)
+            case = {"id": sha, "task": "commit_subject", "revisions": {"": parent}, "query": query}
             with db:
                 predictions = list(benchmark_context.retrieve(db, [case], strategies))
             sites = methods(db, repo, parent, sha, files)

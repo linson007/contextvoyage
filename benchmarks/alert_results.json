@@ -1,0 +1,1294 @@
+{
+  "RE2-TT-1": {
+    "summary": {
+      "first": {
+        "correct": 17,
+        "early": 6,
+        "wrong": 6,
+        "silent": 1,
+        "median_correct_delay_ms": 235000
+      },
+      "strong": {
+        "correct": 23,
+        "early": 3,
+        "wrong": 2,
+        "silent": 2,
+        "median_correct_delay_ms": 235000
+      }
+    },
+    "cases": [
+      {
+        "case": "re2tt_ts-auth-service_cpu_1",
+        "sha256": "89dc1794060960e4dd47e3d4b24075bd6f5b768761fa86f51ed38c4748c8f955",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 395000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 395000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-auth-service_delay_1",
+        "sha256": "6eec67bafabb51a63960cbb35ae8244885af39cd161f4c7813de222fe244ab2a",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 235000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 235000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-auth-service_disk_1",
+        "sha256": "08492a63366cb47ca2c345d242ea4c4aadca8b06d9725d33aedbed88b7a2c534",
+        "first": {
+          "outcome": "early",
+          "delay_ms": -166000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "early",
+          "delay_ms": -166000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2tt_ts-auth-service_loss_1",
+        "sha256": "d93dfa200ef29e1452be58782eb151d22476b51e1a7bc48633eb3ebd36bae310",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 147000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 297000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-auth-service_mem_1",
+        "sha256": "ef6a5c6f2fbdb821d0d2911153e1b15b5c544271add5588aa427b12f62ec903e",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 100000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 100000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-auth-service_socket_1",
+        "sha256": "448460a3ee55480c5fcd057533febe22efb7307c2da5f60a0d5e02028c4c77c3",
+        "first": {
+          "outcome": "early",
+          "delay_ms": -8000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "early",
+          "delay_ms": -8000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2tt_ts-order-service_cpu_1",
+        "sha256": "bb2fe8cf69ff16e8d80f1ef02d20657c55ba23cea8fca2ef1c57476b9b14a18a",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 25000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 175000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-order-service_delay_1",
+        "sha256": "2d895b8c6ee7b306faf8bde3e42d2f5ae8eb81136d92e991c4f9f620755c1a24",
+        "first": {
+          "outcome": "silent"
+        },
+        "strong": {
+          "outcome": "silent"
+        }
+      },
+      {
+        "case": "re2tt_ts-order-service_disk_1",
+        "sha256": "bf9656a180ace787ed0232e0d3dec57d68711e23e9dfafc8a24bbb520fa9c07d",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 119000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 119000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-order-service_loss_1",
+        "sha256": "6ba3e2c8063835c460be17688634df5ef06224fc7d97c638127affe41fe2a6dc",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 284000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 284000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-order-service_mem_1",
+        "sha256": "95b96177653f861e785da99b25c36d7272ddf61f421f89c73294539f6d3db251",
+        "first": {
+          "outcome": "early",
+          "delay_ms": -202000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 98000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-order-service_socket_1",
+        "sha256": "e97435dd7da66bb427e93002faf92e29e3f2e24de52cb0ec5e0f43ee81a7ca40",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 128000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 278000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-route-service_cpu_1",
+        "sha256": "8f02fee866534dc08e87bd133911f83531d3e008371fd6608a0f3ee0423edd5f",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 183000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 183000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-route-service_delay_1",
+        "sha256": "e17446132384f61ffb991603036a54cee0f4dd4174f0d3e1b972b21b9ce8e2f1",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 189000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 189000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-route-service_disk_1",
+        "sha256": "8fb3ccf39e1ac44143f6d49d9b0c5e3544da05a650888de526c36e170a8b5772",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 254000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 254000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-route-service_loss_1",
+        "sha256": "8a5cb937caac62a3d60f7968a43ac27765b9b02566104ed65df0f5b5d9097835",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 261000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 261000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-route-service_mem_1",
+        "sha256": "37289852cc0ee06646807d0d1f6ac81753e4127a95731f3dea28c6fd3018babf",
+        "first": {
+          "outcome": "early",
+          "delay_ms": -70000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "early",
+          "delay_ms": -70000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2tt_ts-route-service_socket_1",
+        "sha256": "cafbc4e3a501cbd94a7492fb1f25d6f2de1de531fe862b3fbc4175703195d014",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 254000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 254000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-train-service_cpu_1",
+        "sha256": "c4dac2682f0372a9f80fc4fb1decdf76eaf8333f41cc0529c72a9e0bf48a2c9b",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 201000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 201000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-train-service_delay_1",
+        "sha256": "6c6bfcd4337b87c3d5d4397b5e5795132596c74d34d921030b9b5f0f50f891f8",
+        "first": {
+          "outcome": "early",
+          "delay_ms": -242000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 208000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-train-service_disk_1",
+        "sha256": "868487b829c162ba0880ec65fcf43672d6519c03bd3a68280a6314cc633481d2",
+        "first": {
+          "outcome": "early",
+          "delay_ms": -107000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 193000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2tt_ts-train-service_loss_1",
+        "sha256": "a9a1c2e28a5bf2387dd00300e145846c9cea80a9e33c2ce3b282e5196db293b8",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 227000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 227000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-train-service_mem_1",
+        "sha256": "cb98b4915680dccb6e3d4dacb7ccd732a6aca5e7638f319a008284bdef6e4b2f",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 188000,
+          "rank": 2
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 188000,
+          "rank": 2
+        }
+      },
+      {
+        "case": "re2tt_ts-train-service_socket_1",
+        "sha256": "5e0f2943f28bcd6d7c36740a987015bb0b9dec5356b6485891059f3b6ea6b9d0",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 533000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "silent"
+        }
+      },
+      {
+        "case": "re2tt_ts-travel-service_cpu_1",
+        "sha256": "6771534e2ff58c663e462a1b4dde80f916e701c4c5c55a51dc211bbf5b2f2b70",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 144000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 294000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-travel-service_delay_1",
+        "sha256": "b9d6e0e843c17598fe376e24f052ee482e9591716a213568ba1f47aa8b330e2e",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 176000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 176000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-travel-service_disk_1",
+        "sha256": "1a4227d4064fb90f68284e0dd7872d70d382d142c67f9b8428ca104093c3ca0a",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 167000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 317000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-travel-service_loss_1",
+        "sha256": "18c7369bdbb6306eaeac41317d8706d1f220744f881f815d994d0b12830d8eb9",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 252000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 252000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-travel-service_mem_1",
+        "sha256": "6d6c4d1fa66108d759d7e241b891cb15fcc2b00a5a8473dc7457833d4851b78a",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 300000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 300000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2tt_ts-travel-service_socket_1",
+        "sha256": "85a16a11846c8aa11b338490b743253fc6509a240b7c9e7b4a1d32f64a85f766",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 176000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 176000,
+          "rank": 1
+        }
+      }
+    ]
+  },
+  "RE2-OB-1": {
+    "summary": {
+      "first": {
+        "correct": 19,
+        "early": 0,
+        "wrong": 10,
+        "silent": 1,
+        "median_correct_delay_ms": 270000
+      },
+      "strong": {
+        "correct": 18,
+        "early": 0,
+        "wrong": 9,
+        "silent": 3,
+        "median_correct_delay_ms": 260500.0
+      }
+    },
+    "cases": [
+      {
+        "case": "re2ob_checkoutservice_cpu_1",
+        "sha256": "56ca8f6dbeb76fab2d33faeca54bce8f40e9c5491ebd76404ebb2dfd83409367",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 234000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 234000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_checkoutservice_delay_1",
+        "sha256": "a86818c7ab72aa360c3d81aafd9c4dc6a4da0ef75204cbf3a0c70d07a1fd44da",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 289000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 289000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_checkoutservice_disk_1",
+        "sha256": "473bc25fb7eb659bb6492336a942aeca9416f234c87a1b09585ac7eccd2ca05c",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 240000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 240000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_checkoutservice_loss_1",
+        "sha256": "4ac9a4ca2bc346ca9713131b2a6f38967437014bfe6070807d3b31364fdb80be",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 284000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 284000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_checkoutservice_mem_1",
+        "sha256": "05b3971a30ddd08f70fc08f39380a551ec2d03672c9df9657ca728d3f9e745aa",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 280000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 280000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_checkoutservice_socket_1",
+        "sha256": "ca7f15c502c6e7453169cfa3d76f0476083148f905ddf2712da802b086b8e30c",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 287000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 287000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_currencyservice_cpu_1",
+        "sha256": "04d1512a44ece85f370caeaa09d24e441adc7f67bbebc0de689faea0d5563a63",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 333000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "silent"
+        }
+      },
+      {
+        "case": "re2ob_currencyservice_delay_1",
+        "sha256": "9e6b77c4512536fa9d83cb6ff2c037e31af6db28e752891ba35f822d888f23af",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 188000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 188000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2ob_currencyservice_disk_1",
+        "sha256": "c919dbc323bbd2dec5873c76856e9d5942b7339751308c8e679a9144ec3c7b5b",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 231000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 231000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2ob_currencyservice_loss_1",
+        "sha256": "ebba409588650edab31d79d02819af64edbf3e17e5359f320893fc30f9b8fea7",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 209000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 209000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2ob_currencyservice_mem_1",
+        "sha256": "fbe435f1ac87ad1822a90e1635a0bfad6f7e5a3ea30715cf61f6cd53ad397b7d",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 231000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 231000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2ob_currencyservice_socket_1",
+        "sha256": "577a16fc1be0d402c176628b3b13146b34f22a9e9731943853a136a25c44f324",
+        "first": {
+          "outcome": "silent"
+        },
+        "strong": {
+          "outcome": "silent"
+        }
+      },
+      {
+        "case": "re2ob_emailservice_cpu_1",
+        "sha256": "c98764ff45836b7514480c515a4e0bfe685fb0ce15de8484eae012451b5aea6e",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 285000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 285000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_emailservice_delay_1",
+        "sha256": "569e86b874736c9815ea4be07726a4abe4a76990c93c1b992e356b686fed1a9d",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 204000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 204000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2ob_emailservice_disk_1",
+        "sha256": "b25ca9bf883885a83d36c548fb5d528d6e608b56ce0080e84ad083cd66fddff8",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 305000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "silent"
+        }
+      },
+      {
+        "case": "re2ob_emailservice_loss_1",
+        "sha256": "aa788bd6bca85d8f753070ed19499ce0ffe1ab34d8bc758c3701a032a8ee5847",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 318000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 318000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2ob_emailservice_mem_1",
+        "sha256": "353671ca7f53ed0fb63901a6ebbf3cbb49497dbcb2c789a7b4e9ddac6d1e3a1d",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 195000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 195000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2ob_emailservice_socket_1",
+        "sha256": "d6e043dc5a0fedf9f7c846f9fe71e6541ff5387960ce6eef52a65cbbfea55c80",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 240000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 240000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_productcatalogservice_cpu_1",
+        "sha256": "fcc49515cf5f50a84000a1dfddf0d75ab5ca06e9712a7f4775bfd2c364283135",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 308000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 308000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_productcatalogservice_delay_1",
+        "sha256": "5669ed603a30e6727cc2279b774844c545fd6410a9dc9ac5f869f9ae67f15036",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 272000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 272000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_productcatalogservice_disk_1",
+        "sha256": "5ae6042b40e421c75979eb5f887bf40a608a7c92ad87e27c990718f630782874",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 251000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 251000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_productcatalogservice_loss_1",
+        "sha256": "4f71566bc777b122a4abdab69d12abdbdd57d6493eb3a2957692ed00a3b57b4a",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 270000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 270000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_productcatalogservice_mem_1",
+        "sha256": "0295a4c78cdb39db6559530d5660cb4ebe1cba340bc03be004b25ffe7be436c5",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 184000,
+          "rank": 3
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 184000,
+          "rank": 3
+        }
+      },
+      {
+        "case": "re2ob_productcatalogservice_socket_1",
+        "sha256": "6dc173f02e639ab3e0855b2adbdfa8557334a36afa0ba359cf1d230956a97bdc",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 217000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 217000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_recommendationservice_cpu_1",
+        "sha256": "59a3f6b063779d3088d8eea40bbfcf24c79cbde1fe6a6bb3af326ad0bff793b0",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 35000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 35000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2ob_recommendationservice_delay_1",
+        "sha256": "146cbe4ce4a6f73c0375ebd8a413cd44b9623198a797adf1d7f9d223e5ffd533",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 173000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 173000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_recommendationservice_disk_1",
+        "sha256": "67772f4dab6993826d873c5b2cab5201c3653f9da23e8c02ab98f8dd17d57ff5",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 278000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 278000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_recommendationservice_loss_1",
+        "sha256": "28363eb92bc7407f763bcd7d25c61f6d0208497358a9ee93da7bd88393a23188",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 219000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 219000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_recommendationservice_mem_1",
+        "sha256": "3c948e36b46d0a69f569ea091ad8d5485a2669e7c7a67f52077ea7a93e0cd709",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 218000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 218000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_recommendationservice_socket_1",
+        "sha256": "1be24676f4033617521983c50ee5791351de13cd15b53c363c81f9e847b64649",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 208000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 208000,
+          "rank": 1
+        }
+      }
+    ]
+  },
+  "RE2-OB-2": {
+    "summary": {
+      "first": {
+        "correct": 19,
+        "early": 1,
+        "wrong": 8,
+        "silent": 2,
+        "median_correct_delay_ms": 241000
+      },
+      "strong": {
+        "correct": 19,
+        "early": 0,
+        "wrong": 6,
+        "silent": 5,
+        "median_correct_delay_ms": 252000
+      }
+    },
+    "cases": [
+      {
+        "case": "re2ob_checkoutservice_cpu_2",
+        "sha256": "f833e959286b706b60307fc3beca2980f26a0dda62782362dbcb34e7f696b3d1",
+        "first": {
+          "outcome": "silent"
+        },
+        "strong": {
+          "outcome": "silent"
+        }
+      },
+      {
+        "case": "re2ob_checkoutservice_delay_2",
+        "sha256": "7280e269cfc28daa5bc6e44b184ec430996295dd203f55fc2d8fabfff289c02c",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 279000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 279000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_checkoutservice_disk_2",
+        "sha256": "ffccbbc9a5f21d879efcae4c71147fce4974ba82ee37a1f03c79740083d446dd",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 272000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 272000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_checkoutservice_loss_2",
+        "sha256": "aff63f170543593cc282d1aff27d3825aa6e98e830e649f04f35200b1672f9bf",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 238000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 238000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_checkoutservice_mem_2",
+        "sha256": "e126fdd6b5d0bb5d8cb83aa0658234bdf047eabcc3c045ff0fc99078f2b1f408",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 223000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 223000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_checkoutservice_socket_2",
+        "sha256": "382089543181648a89a48ac47afcbdf677e9f3225394c576d9e63ddeab7d37db",
+        "first": {
+          "outcome": "early",
+          "delay_ms": -5000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "silent"
+        }
+      },
+      {
+        "case": "re2ob_currencyservice_cpu_2",
+        "sha256": "0f0954b806eefe4c74540afd3eb25ce22ed4463d73df6c99bdbcc6248be0450b",
+        "first": {
+          "outcome": "silent"
+        },
+        "strong": {
+          "outcome": "silent"
+        }
+      },
+      {
+        "case": "re2ob_currencyservice_delay_2",
+        "sha256": "6b0a0f7ada98756df9c0b076667ea5f9e977230ff1d4a20fc09cae1808b73b29",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 257000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 257000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2ob_currencyservice_disk_2",
+        "sha256": "b34905517fb7063b573b20a6a2226881609190678577a025bfb8b15d59426153",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 316000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "silent"
+        }
+      },
+      {
+        "case": "re2ob_currencyservice_loss_2",
+        "sha256": "aea30bd6de802aa7d2d52951881917b73a650ecf8f29b943a3ad7ae1c8ebea1d",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 229000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 229000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2ob_currencyservice_mem_2",
+        "sha256": "bcea2effb074eef8883be4558525b6be0149c3b7667e0142b628c0e5ff9a8550",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 311000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 311000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2ob_currencyservice_socket_2",
+        "sha256": "3615a314e6fd8c505f4bf44c2d1b03bb2bf843ccdd6eb9b54f20a8fa9552d665",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 309000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "silent"
+        }
+      },
+      {
+        "case": "re2ob_emailservice_cpu_2",
+        "sha256": "1075d795eea30f170a19ddaa1f5c97b0712ca6f697938db90cff4975192135be",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 302000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 302000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_emailservice_delay_2",
+        "sha256": "480da7546046056e2be34e24dce910276c6d884a09a5499681a2fb0fb1be7123",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 248000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 248000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2ob_emailservice_disk_2",
+        "sha256": "8dd29ba9fbbdfa02a2101da34579744847331e7fbef420ec97190954ebbfbc61",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 236000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 236000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_emailservice_loss_2",
+        "sha256": "a17e365b325b783d8ed152870244048df9a9642851b2a2846b4c7e3f477d6e06",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 336000,
+          "rank": null
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 336000,
+          "rank": null
+        }
+      },
+      {
+        "case": "re2ob_emailservice_mem_2",
+        "sha256": "6827c3b13b4f61b04bce5db338fcd9bd70792330183eb8992e2074d00d747e80",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 265000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 265000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_emailservice_socket_2",
+        "sha256": "73c6a7a0a258551b42e2f98571a3bf641f4c41dbb9882bafa48006bcdff4b95f",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 275000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 275000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_productcatalogservice_cpu_2",
+        "sha256": "9c599bc635232ea9139bfb69beed83d7aac28b55da31037e69d55a9d492ced33",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 252000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 252000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_productcatalogservice_delay_2",
+        "sha256": "00472fae707b0dfe2f5d7094077b7435e7529b639fa256c814db02b5023dcd80",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 204000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 204000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_productcatalogservice_disk_2",
+        "sha256": "c6e9ada74541372dfefa2bc0280652dbd1d7c8a58ffc96f2469ef429ed2e322e",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 139000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 289000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_productcatalogservice_loss_2",
+        "sha256": "44375776fdf06f919dad345a4e39d6d4761c460c36dcfd72a17c6095609cf0bc",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 236000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 236000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_productcatalogservice_mem_2",
+        "sha256": "c3255d786af4fd8ae5f9fd0727b45e0a5762caa7c262a42ca8b12474b6eacb6c",
+        "first": {
+          "outcome": "wrong",
+          "delay_ms": 249000,
+          "rank": 4
+        },
+        "strong": {
+          "outcome": "wrong",
+          "delay_ms": 249000,
+          "rank": 4
+        }
+      },
+      {
+        "case": "re2ob_productcatalogservice_socket_2",
+        "sha256": "4b40babacce933b96ba52f20fd931dc60718140a1960b16fe8ac9b7f92346946",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 223000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 223000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_recommendationservice_cpu_2",
+        "sha256": "7a463118ae51402404605e64b12ebb838c8b3069b281f0f6f950a708b0481840",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 268000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 268000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_recommendationservice_delay_2",
+        "sha256": "ec4cb51696692e95e9684b0f10ca260e1bc8731444d2f02b5bc653d8ed99e454",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 285000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 285000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_recommendationservice_disk_2",
+        "sha256": "b99334ba20d45f3242c16485ab759b16cf98de63b4716b86d0560a12a642befe",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 239000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 239000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_recommendationservice_loss_2",
+        "sha256": "58d458017be446c66c42d38ada9607c86a2976b0ad5df922298d9577c3629265",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 241000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 241000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_recommendationservice_mem_2",
+        "sha256": "456d57a83409212be167beb1363457a5ac08b4d58bdc264dda9f1e3e15e21e89",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 208000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 208000,
+          "rank": 1
+        }
+      },
+      {
+        "case": "re2ob_recommendationservice_socket_2",
+        "sha256": "9dad19a637459844ea0a96ebd458460fd41b6d1d36444ee9cf72627278a38d16",
+        "first": {
+          "outcome": "correct",
+          "delay_ms": 254000,
+          "rank": 1
+        },
+        "strong": {
+          "outcome": "correct",
+          "delay_ms": 254000,
+          "rank": 1
+        }
+      }
+    ]
+  }
+}

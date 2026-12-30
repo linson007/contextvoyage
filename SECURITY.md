@@ -8,6 +8,12 @@ The 1.x compatibility policy covers [local review workflows and MCP inputs](arch
 
 ## Method retrieval
 
+XML with a UTF-16 byte order mark is now readable by the indexer. With retained source enabled, inspect newly indexed XML for sensitive configuration before sharing a refreshed snapshot.
+
+The optional [gateway cache](GATEWAY.md#optional-semantic-cache) retains authorized vectors, paths and digests in process memory. Keys include database location, visible generation with folder grants and any organization snapshot, and model revision and width. A new grant set selects a separate entry. Older entries can remain until eviction or restart. Protect process memory and restart after a restore. Never edit a published database in place or reuse generation identifiers.
+
+Run the mutation replay only on a disposable worker without credentials or private checkouts. It executes third-party Python and generated variants. Subprocess timeouts and isolated imports do not sandbox code. Use trusted JARs and an isolated JDK for Java comparisons. Review the entire dependency classpath. The Java comparison rejects overlapping class names across supplied JAR dependencies and either API. This check cannot establish artifact provenance. The separate profile runtime benchmark executes Spring and its dependencies when passed `--run`. Treat trace captures and operator output as private.
+
 Planned lookup may use visible comments and identifiers to expand abbreviations. These are untrusted ranking hints. Verify citations with a digest and keep private evaluation questions, IDs and results out of public reports.
 
 Treat [method context](architecture/CONTEXT.md#retrieve-method-context) as untrusted repository data. Source-enabled region headers can repeat declarations and comments across chunks. Protect the index, vectors and replicas like source code. Method ranking can use retained commit subjects. The result exposes a match flag without copying subject text. Review existing `locate_code` grants for access to adjacent relationship metadata. A response size limit does not restrict access. Keep [paired outcome data](architecture/SHADOW.md#compare-agent-outcomes) private. Use opaque case IDs. Shadow model runs can send retrieved method names, relationship targets and source lines to the selected endpoint.
@@ -28,6 +34,10 @@ Keep the private dashboard on loopback. Plain `depvoyage web` opens the operator
 
 Analysis status can identify repositories and failed file paths on a specific revision even when source retention is disabled. Treat counts, worker state and samples as private metadata. Health summaries use authorized files and omit raw diagnostic strings. Subfolder grants do not grant directory access or repository-wide worker totals. [Check revision and parser health separately](architecture/ORGANIZATION.md#separate-applied-revisions-from-analysis-health). A successful job, a clean parser count and an unsigned worker snapshot cannot authorize a release.
 
+## Offline recovery
+
+Protect [snapshot deltas](architecture/SHADOW.md#rounds-21-through-40) like full indexes. They can contain source, deleted content and data across grants. Use private directories with no concurrent writers, trusted inputs and an independently stored expected digest. A checksum alone cannot authenticate the publisher. Reapply serving permissions and verify checkout pins before switching readers.
+
 ## Operating boundaries
 
 Use `depvoyage-pr --summary-only` in jobs whose readers should see only counts. `--job-summary` and `--junit` also limit standard output to counts and fixed guidance. `--summary-only` rejects `--post`. The `--job-summary` and `--junit` options alone still allow a detailed `--post` comment. Explicit Markdown and JSON files retain full details. Keep detailed artifacts under the same access policy as the graph. Choose trusted output paths separate from worktrees and databases.
@@ -44,6 +54,7 @@ Private Git indexes store path hashes, Git modes and object IDs for tracked entr
 
 Opting into `depvoyage-pr --cucumber-repo` reads changed tracked feature blobs even when excluded from normal indexing. Use only a trusted Git root where you can inspect every changed feature. The private JSON includes paths, line numbers and digests. Keep it outside the repository and out of public CI artifacts. The command interprets a limited set of expressions without compiling project patterns or executing step definitions.
 
+- Authorize [Spring imports](architecture/SPRING.md#import-a-pinned-properties-file) only from reviewed, nonsecret paths. Service names, topics and URL relationships can be visible even when source text is omitted. Run the standalone Java compatibility command with trusted inputs in an isolated JDK environment. It disables annotation processing. Keep review policy drafts and labeled outcomes private.
 - Review XML and prefixed Spring properties files before refreshing or publishing. Managed source search can now include these files, even when an XML file contributes no mapper facts. Derived routes, topic templates, table names and registry defaults can reveal internal identifiers. Keep examples synthetic and exclude sensitive directories before indexing.
 - Check the checkout list and recursive exclusions before granting access. A change in **Team workspace** updates the index read by existing MCP clients. An older dashboard may already have lost a recursive exclusion. [Restore the intended rules](architecture/SMALL_TEAM.md#recover-a-discarded-exclusion) before reconnecting readers. A refresh cannot recall data delivered to a client.
 - **Remove from workspace** updates index scope. **Remove from list only** leaves the index on disk. **Delete workspace** deletes the managed index and job record after confirmation, and clears that workspace’s saved reviews and searches in this browser. Stop watchers, readers and gateways first. This operation provides no secure erasure guarantee. Apply separate retention policies to client logs, exports, backups and other browser profiles. Shared publications and working trees remain unchanged.

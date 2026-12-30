@@ -14,6 +14,12 @@ To require both a trusted Unix account and a signed access token, see [federated
 
 After changing [service mappings](architecture/ENTERPRISE.md#name-your-services), test both full and restricted queries. A TypeScript endpoint-table link requires access to its builder and platform mapping. Registry defaults describe services and do not grant access. Keep Java source groups within one top-level folder.
 
+## Optional semantic cache
+
+Set `DEPVOYAGE_VECTOR_CACHE_MIB=128` in the gateway process environment and restart to try [cached exact search](architecture/SHADOW.md#concurrent-snapshots-and-search). The default is 0, with a maximum of 4096 per process. No extra dependencies beyond the semantic model are required. Keep it off for highly variable grants or tight memory budgets. The estimate covers retained vectors and identifiers. Cold builds, concurrent requests, sorting and the model need additional memory. Oversized entries fall back to streaming. The process remembers up to 256 oversized keys so repeat searches skip failed allocations. Changes to the visible generation or grants trigger a new size check. Adjacent chunks share path and digest strings within each authorized matrix. This reduces retained identifiers while keeping each grant separate. Cache hits can proceed while a different matrix is built. Concurrent cold builds remain serialized. Compare timings and access scopes before rollout.
+
+An authorized folder with no visible code chunks returns empty semantic matches without loading the encoder. Visible code without embeddings still requires a semantic index. See the [mixed-grant replay](architecture/SHADOW.md#rounds-21-through-40).
+
 ## Method context permissions
 
 When a client selects [planned lookup](architecture/CONTEXT.md#plan-a-multi-part-lookup), the extra lexical search runs under the same grants and snapshot. The retry reuses a request-local scoped FTS index when it fits. Larger scopes may scan visible matches twice. MCP omits a `locate_code` next step outside the effective tool list.

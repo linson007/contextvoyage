@@ -1,0 +1,8 @@
+{
+  "clients": 16,
+  "requests_per_arm": 96,
+  "warmup_ms": 239.67,
+  "cache_bytes_estimate": 90605554,
+  "stream_p95_ms": 10347.13,
+  "cached_p95_ms": 71.27
+}

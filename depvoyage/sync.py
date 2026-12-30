@@ -130,6 +130,7 @@ def refresh(
     java_modules=False,
     java_groups=(),
     java_classpath=None,
+    spring_imports=(),
     spring_properties=None,
     spring_factories=None,
     spring_closed_world=False,
@@ -169,6 +170,7 @@ def refresh(
         java_modules=java_modules,
         java_groups=java_groups,
         java_classpath=java_classpath,
+        spring_imports=spring_imports,
         spring_properties=spring_properties,
         spring_factories=spring_factories,
         spring_closed_world=spring_closed_world,
@@ -199,7 +201,10 @@ def main():
     parser.add_argument("--environment")
     parser.add_argument("--max-age", type=int, default=86400, help="Observation lifetime in seconds")
     parser.add_argument("--interval", type=int, default=60, help="Seconds between refreshes")
-    parser.add_argument("--spring-profile")
+    parser.add_argument(
+        "--spring-import", action="append", default=[], help="Approved Git sibling properties path"
+    )
+    parser.add_argument("--spring-profile", help="Ordered active profiles, e.g. qa,east")
     parser.add_argument(
         "--spring-properties", type=Path, help="Private JSON of explicit Spring condition inputs for Java"
     )
@@ -309,6 +314,7 @@ def main():
                     scip_manifest=args.scip_manifest,
                     pins=pins,
                     profile=args.spring_profile,
+                    spring_imports=args.spring_import,
                     spring_properties=args.spring_properties,
                     spring_factories=args.spring_factories,
                     spring_closed_world=args.spring_closed_world,
