@@ -48,6 +48,18 @@ Look for the `order.cancelled` subscriber at `shipping/listener.py:1` and its ow
 
 Open **Change Planner** in your Teams dashboard or [try the Commerce scenario](https://linson007.github.io/depvoyage/dashboard.html?view=planner). [Analyze a ticket in the CLI](GUIDE.md#plan-a-change-from-a-ticket) with `depvoyage ticket --workspace "$PWD" "Cancel an order"`. Confirm suggested files with `--path` and save a private Markdown, HTML or JSON report. With retained source, `--rules` flags simple Python comparisons followed by a raise or a call. Verify these candidates by hand. Dynamic conditions and indirect effects can be missed.
 
+## Find methods from a question
+
+DepVoyage provides local code intelligence and context retrieval for AI agents. Ask a question through the CLI or MCP and follow the method citations into the indexed source. From this repository, try the [method context walkthrough](architecture/CONTEXT.md#retrieve-method-context).
+
+```sh
+db=$(mktemp -d)/example.sqlite
+depvoyage --db "$db" index example --code --region-chunks
+depvoyage --db "$db" locate_code 'Where do we release inventory after an order is cancelled?' --kind context --limit 1
+```
+
+The first match is `release_inventory`. Its evidence cites the cancellation subscription and the warehouse request. Your agent can verify those lines with `file_at` and use them to answer the question.
+
 ## Connect a coding agent
 
 Run `depvoyage connect` in the workspace to configure Claude Code, Codex or Cursor. Reload the client, approve the MCP server if prompted and try asking it this question.

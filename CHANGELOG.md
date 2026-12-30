@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.53 · Find methods and their dependencies from a question · 30 December 2026
+
+- Ask [`locate_code` for method context](architecture/CONTEXT.md#retrieve-method-context) in the CLI or full and compact MCP. Verify ranked declarations, callers and contracts with digest-bound citations. [Compare retrieval strategies](architecture/SHADOW.md#compare-method-retrieval) against exact method locations.
+- Refresh indexes using `--region-chunks` with their original flags to rebuild enriched headers. Renew optional imports, republish shared copies and restart readers and clients. Review [existing tool grants](GATEWAY.md#method-context-permissions). No new dependency or index format is required.
+
 ## v1.1.52 · Compare Java, TypeScript and Go calls with SCIP · 30 December 2026
 
 - [Measure call targets](architecture/ACCURACY.md#scip-call-accuracy) against a revision-bound export. The benchmark reports precision, recall, F1 and coverage for comparable lines.

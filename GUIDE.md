@@ -787,7 +787,7 @@ The table covers the full source registry. The [generated MCP reference](https:/
 
 | MCP tool | Inputs | Result |
 |---|---|---|
-| `locate_code` | query, optional task, kind, mode and limit | Locate code by route, topic or identifier. Use `task=auto` for stack frames, file locations and prose. `kind=functions` ranks individual methods |
+| `locate_code` | query, optional task, kind, mode, limit and max_bytes | Use [method context](architecture/CONTEXT.md#retrieve-method-context) for ranked methods with caller and dependency citations. Locate code by route, topic or identifier. Use `task=auto` for stack frames, file locations and prose. `kind=functions` ranks individual methods |
 | `search_code` | query, optional strategy and limit | Ranked source pointers in an opt-in code index |
 | `file_history` | path, optional limit | Recent commits and optional cross-repository issue matches for a file. Subjects require `--code` |
 | `file_at` | path, revision_id, optional line and count | Bounded source lines at an indexed commit or file digest |
@@ -834,13 +834,16 @@ The equivalent CLI subcommands use the same names except `analyze_impact`, which
 
 ## Retrieve context for a particular change
 
+For a business question, use `locate_code` with `kind=context` on a full or compact client. It ranks individual methods and attaches up to four links per method. Review `matched_terms` and the evidence lines before choosing a result. Use `kind=functions` for locations alone. The eight-tool review profile and the dashboard have their own workflows. See [method retrieval and index upgrades](architecture/CONTEXT.md#retrieve-method-context).
+
 **Upgrading an index** Refresh existing workspaces with the same source, compiler, profile and retention flags. The Spring, TypeScript and Go extractor updates trigger a one-time refresh. Reimport matching optional artifacts, regenerate replicas and republish shared facts. The SQLite format remains 35. Restart clients after upgrading.
 
 [Agent context guide](architecture/CONTEXT.md) covers pinned Git revisions, independent PR views, deployment investigations, source retrieval, provider enrichment and review evaluation. See the [Spring agent comparison](architecture/SHADOW.md) and [HTTP gateway](GATEWAY.md#streamable-http). A native example with no external services follows.
 
 ```sh
 work=$(mktemp -d)
-python3 -m depvoyage --db "$work/code.sqlite" index example --code
+python3 -m depvoyage --db "$work/code.sqlite" index example --code --region-chunks
+python3 -m depvoyage --db "$work/code.sqlite" locate_code "Where do we release inventory?" --kind context --max_bytes 4096
 python3 -m depvoyage --db "$work/code.sqlite" locate_code "who consumes topic:order.cancelled" --task auto --kind functions
 python3 -m depvoyage --db "$work/code.sqlite" locate_code "symbol:release_inventory" --task auto
 python3 -m depvoyage --db "$work/code.sqlite" search_code cancel_order

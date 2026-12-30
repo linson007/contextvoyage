@@ -353,6 +353,7 @@ search.push(
   [comparison.title, "Compare", comparison.url],
   ["Compare evidence for partial cancellation", "Compare", "compare.html#demo"],
   ["Plan Java dependencies", "Compiler · transitive Maven and Gradle dependencies, pinned POMs", "compiler.html#plan-java-dependencies"],
+  ["Method context for AI agents", "Code intelligence · code RAG, method retrieval, callers and dependencies", "context.html#retrieve-method-context"],
   ["Relationship confidence", "Agent context · evidence scores and path strength", "context.html#relationship-confidence"],
   ["Cross-repository history", "Agent context · shared issue keys and paired commits", "context.html#cross-repository-history"],
   ["Java receivers and module visibility", "Accuracy · JUnit, jsoup, Joda-Time, Resilience4j and Maven Resolver", "accuracy.html#java-receivers-and-module-visibility"],

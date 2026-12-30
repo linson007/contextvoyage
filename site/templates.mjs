@@ -38,7 +38,7 @@ export function home({ esc }, latest) {
   <section class="wrap quick" id="setup" aria-labelledby="setup-title">
     <div>
       <h2 id="setup-title">Set up DepVoyage</h2>
-      <p>Run <code>depvoyage init</code> and choose Teams to review your local checkouts. To set up a coding agent, paste this prompt in a trusted repository.</p>
+      <p>Run <code>depvoyage init</code> and choose Teams to review your local checkouts. Paste this prompt in a trusted repository. For <a href="context.html#retrieve-method-context">method context</a>, choose compact or full MCP.</p>
       <div class="setup-links">
         <a href="setup.html">Read the setup prompt ${arrow}</a>
         <a href="docs.html#install-it-yourself">Install it yourself ${arrow}</a>
@@ -111,7 +111,7 @@ export function home({ esc }, latest) {
       <a href="walkthrough.html">Read the product walkthrough ${arrow}</a>
     </div>
     <ul class="resource-list" id="integrations">${[
-      ["Agent context", "Find callers, trace a deployed revision and cite evidence.", "context.html"],
+      ["Agent context", "Find methods from a question and verify callers and dependencies.", "context.html"],
       ["Change review", "Check Git changes and API or event contracts before merging.", "context.html#review-a-change"],
       ["Incident investigation", "Correlate imported traces with indexed evidence.", "investigation.html#automated-root-cause-analysis"],
       ["Compare tools", "Compare three tools and inspect Java, TypeScript and C# calls alongside Repowise.", "compare.html#demo"],

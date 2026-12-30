@@ -68,7 +68,7 @@ export function compare({ repo, sourceRef }, { exports, modes }, plans) {
         <tr><td>DepVoyage</td><td>${modes.native.hits.length}/6</td><td>All six links above with default parsers. The aliased TypeScript call was missing.</td></tr>
       </tbody></table></div>
       <div class="choices">
-        <div><a href="docs.html#quick-start">DepVoyage quick start →</a><p>Trace callers locally or coordinate a release across service owners.</p></div>
+        <div><a href="docs.html#quick-start">DepVoyage quick start →</a><p>Find methods and callers from a question or coordinate a release across service owners.</p></div>
         <div><a href="https://github.com/Graphify-Labs/graphify">Graphify on GitHub ↗</a><p>Explore how symbols, documents and subsystems connect in a knowledge graph.</p></div>
         <div><a href="https://github.com/repowise-dev/repowise">Repowise on GitHub ↗</a><p>Check service contracts and find consumers affected by an API change.</p></div>
       </div>

@@ -284,9 +284,21 @@ def focus(db, hit, words):
     hit["symbol"] = name
 
 
-def rank(db, query, candidates, limit):
+def rank(db, query, candidates, limit, *, intent=False):
     """Rank prose by source and path, attaching any corroborating graph evidence."""
-    text = context.search_code(db, query, "auto", limit=100)
+    if intent:
+        from depvoyage import retrieval, semantic
+
+        terms = retrieval.concepts(query)
+        use_vectors = db.execute("SELECT 1 FROM chunks WHERE vector IS NOT NULL LIMIT 1").fetchone()
+        try:
+            text = context.search_code(db, query, "rerank" if use_vectors else "bm25", 100, keywords=terms)
+        except semantic.Unavailable:
+            text = dict(
+                context.search_code(db, query, "bm25", 100, keywords=terms), fallback="semantic_unavailable"
+            )
+    else:
+        text = context.search_code(db, query, "auto", limit=100)
     words = set(keywords(query))
     tests = bool(words & {"test", "spec", "fixture", "testing"})
     config = bool(words & {"yaml", "config", "manifest", "pom", "properties", "schema", "sql", "deployment"})
@@ -297,6 +309,8 @@ def rank(db, query, candidates, limit):
         if path not in rows:
             scores[path] = 1 / (30 + len(rows))
             rows[path] = hit
+        if intent:
+            rows[path].setdefault("lines", set()).add(hit["line"])
     for path in rows:
         if path in candidates:
             rows[path].update(sources=candidates[path]["sources"], evidence=candidates[path]["evidence"])
@@ -312,6 +326,8 @@ def rank(db, query, candidates, limit):
     ranked = sorted(rows, key=lambda p: -scores[p])
     for path in ranked[:limit]:
         focus(db, rows[path], words)
+        if intent:
+            rows[path]["lines"].add(rows[path]["line"])
     if not ranked and candidates:
         return dict(
             strategy="one_hop", matches=list(candidates.values())[:limit], truncated=len(candidates) > limit

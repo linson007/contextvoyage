@@ -21,7 +21,7 @@ def retrieve(db, cases, strategies):
             raise ValueError("Case revisions do not match the replay index")
         for strategy in strategies:
             started_at = perf_counter()
-            if strategy in ("guided", "auto", "auto-functions"):
+            if strategy in ("guided", "auto", "auto-functions", "context"):
                 task = (
                     case["task"]
                     if case["task"] in ("coding", "incident", "review", "discovery")
@@ -32,7 +32,7 @@ def retrieve(db, cases, strategies):
                     "locate_code",
                     query=case["query"],
                     task=task if strategy == "guided" else "auto",
-                    kind="functions" if strategy == "auto-functions" else "all",
+                    kind={"auto-functions": "functions", "context": "context"}.get(strategy, "all"),
                     limit=25,
                 )
                 pointers = answer["matches"]
@@ -48,7 +48,7 @@ def retrieve(db, cases, strategies):
             for hit in pointers:
                 path, line = hit["path"], hit["line"]
                 files[path] = None
-                if strategy == "auto-functions":
+                if strategy in ("auto-functions", "context"):
                     functions[path + "::" + hit["symbol"]] = None
                     sites[f"{path}::{hit['symbol']}@{line}"] = None
                     continue
@@ -157,6 +157,7 @@ if __name__ == "__main__":
             "guided",
             "auto",
             "auto-functions",
+            "context",
             "literal",
             "bm25",
             "semantic",

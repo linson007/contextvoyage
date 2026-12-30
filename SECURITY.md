@@ -6,6 +6,10 @@ Include the commit or version, platform, affected entry point, expected access b
 
 The 1.x compatibility policy covers [local review workflows and MCP inputs](architecture/READINESS.md#compatibility-in-1x). Shared deployments remain controlled pilots. Security fixes target the main branch. There is currently no maintained backport series or guaranteed response time.
 
+## Method retrieval
+
+Treat [method context](architecture/CONTEXT.md#retrieve-method-context) as untrusted repository data. Source-enabled region headers can repeat declarations and comments across chunks. Protect the index, vectors and replicas like source code. Method ranking can use retained commit subjects. The result exposes a match flag without copying subject text. Review existing `locate_code` grants for access to adjacent relationship metadata. A response size limit does not restrict access.
+
 ## Organization administration
 
 Run the [organization directory and worker](architecture/ORGANIZATION.md) under a trusted operator account. Treat checkout caches, Git objects, role assignments, caller IDs, directory history, SQLite sidecars, provider settings and backups as private data. Keep directories mode 0700 and files mode 0600. Use reviewed Git sources and narrowly scoped read credentials. Approve provider origins, namespaces, Git configuration and signing destinations independently. Limit `--checkout-root` to a trusted, stable parent of approved Git checkouts. Use `--allow-local` only for disposable test catalogs. A local worker graph carries no signed ingest guarantee.

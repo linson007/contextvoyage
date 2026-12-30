@@ -117,21 +117,30 @@ def add(db, path, source, regions):
     indexed = trigrams(db)
     lines = source.split("\n")
     aligned = db.execute(
-        "SELECT 1 FROM metadata WHERE key='extractors' AND instr(value, ':region1:')"
+        "SELECT 1 FROM metadata WHERE key='extractors' AND instr(value, ':region2:')"
     ).fetchone()
     boundaries = {0, len(lines)}
     if aligned:
-        boundaries.update(start - 1 for start, _, _, name in regions if name and 1 <= start <= len(lines))
+        from depvoyage.retrieval import region_header
+
+        for start, end, _, name in regions:
+            if name and 1 <= start <= end <= len(lines):
+                boundaries.update((start - 1, end))
     bounds = sorted(boundaries)
     offsets = [i for left, right in zip(bounds, bounds[1:]) for i in range(left, right, SIZE)]
     headers = {}
-    for start, end, _, name in regions:
+    for start, end, kind, name in regions:
         if name:
             signature = lines[start - 1].strip()[:120]
+            label = region_header(lines, start, end, kind, name) if aligned else name + " " + signature
             for i in range(bisect_right(offsets, start - 1) - 1, bisect_right(offsets, end - 1)):
-                headers.setdefault(offsets[i], []).append(name + " " + signature)
+                headers.setdefault(offsets[i], []).append(label)
     for offset, stop in zip(offsets, offsets[1:] + [len(lines)]):
-        header = path + " " + " ".join(headers.get(offset, []))[:256]
+        labels = headers.get(offset, [])
+        if aligned:
+            # Keep the method and enclosing class ahead of longer signatures.
+            labels = [label for _, label in sorted(labels)]
+        header = path + " " + " ".join(labels)[: 512 if aligned else 256]
         body = "\n".join(lines[offset:stop])
         store(db, path, offset + 1, header, body, indexed)
 
@@ -220,7 +229,7 @@ def scoped_rank(db, match, terms):
     ), "scoped_overlap"
 
 
-def search_code(db, query, strategy="bm25", limit=5):
+def search_code(db, query, strategy="bm25", limit=5, *, keywords=None):
     if not active(db):
         raise ValueError("Source search disabled. Index with --code first.")
     if strategy == "auto":
@@ -240,7 +249,7 @@ def search_code(db, query, strategy="bm25", limit=5):
     truncated = False
     scoped = False
     if strategy in ("bm25", "hybrid", "rerank"):
-        terms = list(dict.fromkeys(re.findall(r"[^\W_]+", query.lower())))[:24]
+        terms = keywords or list(dict.fromkeys(re.findall(r"[^\W_]+", query.lower())))[:24]
         if not terms:
             raise ValueError("Include searchable words")
         match = " OR ".join('"' + t + '"' for t in terms)
@@ -781,8 +790,14 @@ def review_neighbors(db, item):
     }
 
 
-def locate_code(db, query, mode="native", limit=8, kind="all", task="coding"):
+def locate_code(db, query, mode="native", limit=8, kind="all", task="coding", max_bytes=None):
     """Find structured references before considering ranked text."""
+    if kind == "context":
+        from depvoyage.retrieval import retrieve
+
+        return retrieve(db, query, mode, limit, task)
+    if max_bytes is not None:
+        raise ValueError("max_bytes requires kind context")
     if kind == "functions":
         from depvoyage import locations
 
@@ -793,7 +808,7 @@ def locate_code(db, query, mode="native", limit=8, kind="all", task="coding"):
     return locate_files(db, query, mode, limit, kind, task)
 
 
-def locate_files(db, query, mode, limit, kind, task, *, keep_lines=False):
+def locate_files(db, query, mode, limit, kind, task, *, keep_lines=False, intent=False):
     from depvoyage import locations, providers
     from depvoyage.graph import terms
     from depvoyage.planning import MODES, explore, explore_dependencies
@@ -864,7 +879,14 @@ def locate_files(db, query, mode, limit, kind, task, *, keep_lines=False):
             configured_topics(db, hint, result)
     else:
         hint = query
-        if task == "auto" and native and kind == "all" and active(db) and not re.search(r"\s", query.strip()):
+        if (
+            not intent
+            and task == "auto"
+            and native
+            and kind == "all"
+            and active(db)
+            and not re.search(r"\s", query.strip())
+        ):
             return dict(search_code(db, query, "auto", limit), mode=mode, hint=hint, next_tool="file_at")
         result = (
             explore_dependencies(db, hint, mode=mode, depth=1, check_boundary=False)
@@ -953,7 +975,7 @@ def locate_files(db, query, mode, limit, kind, task, *, keep_lines=False):
                 )
     if kind == "all" and not (endpoint or topic or exact) and active(db) and native:
         if task == "auto":
-            combined = locations.rank(db, query, by_path, limit)
+            combined = locations.rank(db, query, by_path, limit, intent=intent)
             combined["truncated"] |= result["truncated"]
             return dict(combined, mode=mode, hint=hint, next_tool="file_at")
         if not by_path:

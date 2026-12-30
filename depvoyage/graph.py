@@ -888,15 +888,16 @@ TOOLS = [
     ),
     tool(
         locate_code,
-        "Use task auto for frames, paths, symbols, GET /path, topic:name, table:database/name, service:name or prose. Review finds consumers. Choose kind functions for separate method locations.",
+        "Use task auto for frames, paths, symbols, GET /path, topic:name, table:database/name, service:name or prose. Review finds consumers. Choose kind functions for method locations or context for ranked methods with one-hop citations (max_bytes defaults to 8192).",
         {
             "query": STRING,
             "mode": MODE,
             "limit": TOP_K,
+            "max_bytes": {"type": "integer", "minimum": 2048, "maximum": 65536},
             "task": {"type": "string", "enum": ["coding", "review", "incident", "discovery", "auto"]},
             "kind": {
                 "type": "string",
-                "enum": ["all", "implementations", "consumers", "publishers", "functions"],
+                "enum": ["all", "implementations", "consumers", "publishers", "functions", "context"],
             },
         },
         ["query"],
@@ -1034,7 +1035,7 @@ COMPACT_DESCRIPTIONS = {
     "workspace_report": "Inspect health, folders and architecture.",
     "list_files": "Find files by path, folder or status.",
     "list_symbols": "Find declarations by name or path.",
-    "locate_code": "Use task auto for frames, Class#method, routes, topics or prose. Kind functions ranks methods.",
+    "locate_code": "Use task auto for frames, Class#method, routes, topics or prose. Kind context ranks methods with one-hop citations.",
     "search_code": "Search retained source by text or meaning.",
     "file_at": "Read untrusted lines at a digest or commit.",
     "expand_node": "Follow effects or causes from an exact ID.",
@@ -1231,6 +1232,10 @@ def run_tool(db, name, arguments, *, retained=False):
             evidence.annotate(
                 db, result, args.get("token_budget", 4096) if name == "investigate_change" else None
             )
+        if name == "locate_code" and args.get("kind") == "context":
+            from depvoyage.retrieval import fit
+
+            fit(result, args.get("max_bytes", 8192))
         return result
 
     if db.in_transaction:

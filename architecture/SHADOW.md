@@ -1,5 +1,18 @@
 # Measuring agent context
 
+## Compare method retrieval
+
+From the repository root, run this small check with Python and SQLite FTS5. The gold site includes the decorator line. Both strategies read the same index. Set `--k` to the number of suggestions an agent can inspect.
+
+```sh
+work=$(mktemp -d)
+python3 -m depvoyage --db "$work/shop.sqlite" index example --code --region-chunks
+echo '[{"task":"coding","query":"Where do we release inventory after an order is cancelled?","gold_function_sites":["fulfilment/warehouse.py::release_inventory@1"]}]' > "$work/cases.json"
+python3 -m benchmarks.benchmark_context "$work/cases.json" --db "$work/shop.sqlite" --strategy auto-functions --strategy context --k 1
+```
+
+The `context` strategy measures the methods that fit the default response budget, including the cost of carrying links. Compare `function_sites@1`, latency and truncation. For your own evaluation, freeze independent queries and declaration lines before tuning. Include ambiguous overloads, missing handlers and restricted grants. A successful lookup alone cannot establish that an agent can fix a bug.
+
 ## Agent lookup replay
 
 The [26 December development results](../benchmarks/agent_context_results.json) cover three public service graphs, the five PetClinic questions, 60 historical changes and two synthetic checks. They use Python 3.13.7, optional Java parsing, SQLite and the [pinned local MiniLM model](DISCOVERY.md). No agent generated patches or comments in this replay.

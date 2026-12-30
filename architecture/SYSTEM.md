@@ -1,5 +1,21 @@
 # From source snapshots to agent answers
 
+## Method retrieval for agents
+
+A full or compact MCP client can ask [`locate_code` for method context](CONTEXT.md#retrieve-method-context). The CLI uses the same registry. The query runs on one SQLite read snapshot. Visible source chunks supply lexical and optional local vector matches. Named regions map hits to declarations, then the native graph supplies neighboring sites. The ranker reads recent visible Git subjects when retained. It returns pointers so the agent can request only the lines it needs. Generation stays with the client.
+
+```mermaid
+flowchart LR
+  Q[Question] --> R{Input}
+  R -->|Frame or identifier| A[Exact lookup]
+  R -->|Prose| B[Lexical and optional vector search]
+  A --> M[Visible methods]
+  B --> M
+  M --> E[One-hop evidence]
+  E --> P[Rank and fit citations]
+  P --> V[Verify with file_at]
+```
+
 ## Team and organization boundaries
 
 [Teams](SMALL_TEAM.md) groups selected checkouts into one local graph. [Enterprise](ORGANIZATION.md) stores an independent organization directory with a many-to-many relationship between teams and repositories. One primary assignment, contributor lists and more specific file ownership allow shared repositories to be indexed once. The operator can use either a private Git coordinator or signed publishers and a synchronized graph.

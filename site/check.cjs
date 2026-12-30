@@ -102,6 +102,7 @@ const { chromium } = require("playwright-core"),
     await page.locator("#setup .copy").click();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator("#setup pre code").textContent());
     await page.goto(base);
+    assert.equal(await page.locator('#setup a[href="context.html#retrieve-method-context"]').count(), 1);
     const update = page.locator(".news a");
     assert.doesNotMatch(await update.innerText(), /Unreleased/);
     await update.click();
@@ -342,6 +343,7 @@ const { chromium } = require("playwright-core"),
     await page.keyboard.press("Home");
     assert.ok(await page.locator(".results a:first-child").evaluate(el => el === document.activeElement));
     for (const [query, target] of [
+      ["code RAG", "context.html#retrieve-method-context"],
       ["VS Code extension", "vscode.html#depvoyage-for-visual-studio-code"],
       ["compare saved reviews", "small-team.html#compare-saved-reviews"],
       ["FastAPI dependencies", "injection.html#fastapi-dependencies"],

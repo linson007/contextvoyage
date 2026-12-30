@@ -12,6 +12,10 @@ To require both a trusted Unix account and a signed access token, see [federated
 
 After changing [service mappings](architecture/ENTERPRISE.md#name-your-services), test both full and restricted queries. A TypeScript endpoint-table link requires access to its builder and platform mapping. Registry defaults describe services and do not grant access. Keep Java source groups within one top-level folder.
 
+## Method context permissions
+
+A grant for `locate_code` also permits [method context](architecture/CONTEXT.md#retrieve-method-context). Review that grant before upgrading. It can return visible method identifiers, neighboring relationships and citation metadata, and use retained Git subjects for ranking. Source reads still require `file_at`. Restart gateway readers and reconnect clients. Test a denied caller as well as an allowed method after refreshing region-aligned indexes.
+
 ## Keep a review on one snapshot
 
 For a signed hub, check [branch expectations and reconciliation](architecture/OPERATIONS.md#reconcile-a-branch-head) independently of deployment and release pins. A stale or uncertain head can hide a consumer. `index_status` lists visible `uncertain_repositories`. Reviewers should restart after synchronization.

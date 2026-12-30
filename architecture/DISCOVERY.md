@@ -7,6 +7,7 @@ If you know a topic or function, start with the MCP tool `analyze_impact` or the
 | Starting point | Use | What to check |
 | --- | --- | --- |
 | A known topic or function | `analyze_impact` (MCP) or `query` (CLI) | Check the matching entry point and cited callers |
+| A question about where behavior is implemented | [`locate_code` with `kind=context`](CONTEXT.md#retrieve-method-context) | Verify the method, callers and dependencies at the returned digest |
 | A customer phrase with little overlap with the code | `discover` | Verify the candidate label with `get_evidence` before using it |
 | A symbol or topic from a provider report | `explore_dependencies` | Inspect source, revision and confidence with `provider_evidence` |
 | A declared capability or ticket alias | `plan_business_change` | Confirm the selected capability and supply the applicable condition labels |

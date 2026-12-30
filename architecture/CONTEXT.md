@@ -158,6 +158,41 @@ A named view pins a read transaction for the command or stdio session. Use publi
 
 Trace selection reads the named service's visible spans in that environment. It requires one full Git SHA in the normalized span's `revision` field and one matching view. The OTLP converter can populate `revision` from `service.version`. Missing, mixed and ambiguous mappings fail. This checks the selected service only. Verify other services' revisions separately. Include the incident folder in the grant when required.
 
+## Retrieve method context
+
+Use `kind=context` for the retrieval step of code RAG (retrieval-augmented generation). DepVoyage finds methods and likely dependencies. Your agent reads the cited lines and writes the answer. No model is required for lexical retrieval.
+
+From a checkout of DepVoyage, run the following commands with the core package installed.
+
+```sh
+db=$(mktemp -d)/shop.sqlite
+depvoyage --db "$db" index example --code --region-chunks
+depvoyage --db "$db" locate_code 'Where do we release inventory after an order is cancelled?' --kind context --limit 1 --max_bytes 4096
+```
+
+For full or compact MCP, call `locate_code` with the same question.
+
+```json
+{"kind":"context","query":"Where do we release inventory after an order is cancelled?","limit":1,"max_bytes":4096}
+```
+
+The sample returns `release_inventory` at `fulfilment/warehouse.py:1`, where the decorator subscribes to `order.cancelled`. Line 3 posts to the warehouse. Pass the returned path and digest to `file_at` as `path` and `revision_id`, with `line=1` and `count=3`. Verify what the caller sends. A static call cannot establish that the warehouse released stock.
+
+### How candidates are ranked
+
+1. Use native mode. Coding, auto and discovery route explicit frames, qualified symbols, routes and topics first. An exact miss stays empty. Review and incident retain their specialized routing. Use the regular `locate_code` modes for external providers.
+2. For prose, split identifiers, add common word forms and search retained chunks. With vectors, the local model embeds the original question and the hybrid search reranks a shortlist. A missing runtime falls back to lexical search with `fallback=semantic_unavailable`. Corrupt vectors or mismatched model checksums fail the query.
+3. Keep matching lines within each file, then rank up to 25 method candidates from the first 25 visible locations. A name match carries more weight than a matching neighbor. Overlap with at least two terms in a recent retained Git subject can give a small boost (`history_match`). Only the last eight visible subjects per candidate file are considered. These are file-level hints.
+4. For an identifiable node, inspect up to 32 adjacent records and return up to four distinct links. Check the source, relation, target, provenance and line. `graph_status` flags missing or ambiguous identities. Shared names can suppress incoming links. Inspect overloads by declaration line. Dynamic calls, unsupported languages, grants and missing parsers can hide relevant methods.
+
+The default `max_bytes` is 8192 (range 2048–65536) for the JSON result before transport wrapping. It applies only to `kind=context`. Under pressure, the server trims snapshot revisions, lower-ranked methods and then links from the top match. Check `budget_limited` and `truncated` even on an empty result. Increase the budget or narrow the question. These flags describe result limits, not confidence.
+
+### Indexing and upgrades
+
+Existing indexes remain readable. Use `--code` for prose lookup and `file_at`. For method-aware indexing add `--region-chunks` and the [language parsers](COMPILER.md) for the relevant languages. The index splits at named region boundaries and every 16 lines within a region. Headers include the path, enclosing class where available, identifier words, a short declaration preview and nearby comments. [Optional local embeddings](DISCOVERY.md) use the same headers with `--semantic`. A long method can have several vectors. Declarations sharing a line can share a chunk.
+
+Refresh with the same flags to rebuild earlier region-aligned indexes once. Renew optional compiler imports and republish affected snapshots. Restart MCP clients and readers to pick up the new input schema. No SQLite format change, additional grants or new dependencies are required. See [evaluation instructions](SHADOW.md#compare-method-retrieval) before relying on rankings in a new project.
+
 ## Locate code and request small slices
 
 ### Automatic lookup

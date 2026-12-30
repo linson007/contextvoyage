@@ -25,6 +25,7 @@ Already using Graphify or Repowise and still piecing together changes or failure
 | Identify the Spring bean behind a Java call | [Spring dependency injection](SPRING.md) · [Three-project validation](ACCURACY.md#spring-injection-validation) · [Running containers](ACCURACY.md#application-container-validation) |
 | Follow a compiler-resolved call | [Compiler analysis](COMPILER.md) |
 | Explore nested code decisions | [Directional slices](SLICES.md) |
+| Find methods, callers and dependencies from a question | [Method context for agents](CONTEXT.md#retrieve-method-context) |
 | Start with business language | [Local semantic discovery](DISCOVERY.md) |
 | Run one graph for many teams | [Shared service graph](ENTERPRISE.md) |
 | Assess adoption across e-commerce platforms | [Historical Enterprise review and rollout plan](ENTERPRISE_REVIEW.md) |
