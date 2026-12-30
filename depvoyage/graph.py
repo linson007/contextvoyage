@@ -461,6 +461,7 @@ def index_status(db):
         "last_completed_refresh": metadata.get("refreshed_at"),
         "mode": metadata.get("mode", "unknown"),
         "source_search": metadata.get("source_search") == "1",
+        "compiler_scope": metadata.get("compiler_scope", "restricted"),
         "enabled_compilers": json.loads(metadata.get("compilers", "[]")),
         "files": total,
         "parse_errors": failed,
@@ -1102,6 +1103,10 @@ def restrict(db, prefixes):
         return
     if any(not p or any(part in ("", ".", "..") for part in p.split("/")) for p in prefixes):
         raise ValueError("Use exact folder names below the index root")
+    # Recheck in the views too, in case a writer replaces the scope during a session.
+    safe_scope = "NOT EXISTS (SELECT 1 FROM main.metadata WHERE key='compiler_scope' AND value='repository')"
+    if not db.execute("SELECT " + safe_scope).fetchone()[0]:
+        raise ValueError("Folder grants require reindexing with --compiler-scope restricted")
     nested = any("/" in p for p in prefixes)
     visible = (
         "EXISTS (SELECT 1 FROM temp.permitted WHERE substr(path,1,length(prefix))=prefix)"
@@ -1130,7 +1135,7 @@ def restrict(db, prefixes):
             "spring_settings",
             "spring_specs",
         ):
-            predicate = visible
+            predicate = safe_scope + " AND " + visible
             if table == "edges":
                 from depvoyage import spring_links
 

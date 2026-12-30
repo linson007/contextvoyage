@@ -20,18 +20,40 @@ In the [provider benchmark](PROVIDERS.md#check-the-compiler-baseline), the nativ
 
 Choose the compiler when you need local argument or return flow. Import an existing provider export when you need its relationships or corroborating citations. Keep using `find_path` for the native graph alone.
 
+## Choose a compiler scope
+
+Use `--compiler-scope` on `index` or `depvoyage-sync` with `--typescript`, `--go` or `--java`. The default is `auto`. Check the effective `compiler_scope` in the index result or `index_status` when compilers are enabled.
+
+| Scope | When to use it | What can resolve together |
+| --- | --- | --- |
+| `repository` | A fresh Git checkout whose readers may see every module | Root files and all included folders in that checkout. Paths stay relative to the checkout. |
+| `workspace` | A directory containing sibling checkouts | Each top-level folder compiles independently. With `--git` only direct checkouts are indexed. Disk indexing also includes ordinary folders and a separate unit for root files. |
+| `restricted` | Folder grants, managed refreshes, folder selections or an ordinary directory | Each top-level folder is isolated from its siblings and root files. Nested paths within a folder can still influence one another. |
+
+For example, run one of these from a trusted directory containing a Git checkout named `shop`, with the Go toolchain and language parsers installed.
+
+```sh
+depvoyage --db shop.sqlite index shop --git --go
+depvoyage --db team.sqlite index . --git --go --compiler-scope workspace
+depvoyage --db limited.sqlite index shop --git --go --compiler-scope restricted
+```
+
+Automatic selection uses the layout above for fresh indexes. Older indexes keep folder isolation. To upgrade an existing checkout, stop readers, verify whole-repository access and repeat the original command with `--compiler-scope repository`. Changing that boundary rebuilds compiler evidence. Repeat explicit settings on scheduled refreshes, renew optional imports and republish shared snapshots. Use current readers throughout. No new dependencies or index format changes are required.
+
+Repository-wide compilation can reprocess more files after a change. For nested Git worktrees use committed snapshots with `--git`. For independent permissions below a top-level folder, use separate indexes. Java source sets, group validation and classpath restrictions still apply. Imported SCIP records have their own validation rules.
+
 ## Implementation
 
-Java, TypeScript and Go record recursive calls at their source lines. Refresh with the original compiler flags to replace older compiler facts, then republish any shared snapshot. Existing access scopes and index formats are unchanged. See the [public replay](ACCURACY.md#public-scip-replay) for the effect of indexing a checkout from its parent.
+Java, TypeScript and Go record recursive calls at their source lines. See the [public replay](ACCURACY.md#public-scip-replay) for measured accuracy by scope.
 
-1. The indexer assembles each changed top-level folder's TypeScript files from disk or committed Git blobs. Files in the root form a separate scope. A top-level folder is the retrieval permission boundary. Place each checkout under a common parent if its internal directories need to resolve each other.
+1. The indexer assembles TypeScript files for each changed compiler scope from disk or committed Git blobs.
 2. [The Node helper](../depvoyage/compiler/analyze.cjs) creates an in-memory TypeScript program. It loads the pinned compiler from DepVoyage. Project code, tsconfig plugins and dependencies from the indexed checkout are never executed. The compiler can read the supplied snapshot and its own bundled ES5, collection, iterator and symbol declarations. These preserve local receiver types through arrays and maps.
 3. `ts_calls` links caller and resolved declaration. `ts_flows` links simple values to other values or formal parameters. `ts_returns` links a function result to a destination. `ts_controls` links a syntactic guard to a nested action. `ts_http` records a recognized HTTP call with a resolved URL. These facts carry compiler provenance. The separate `ts_workflow` relation infers links for supported workflow patterns. The checker resolves signatures and symbols. DepVoyage derives control and value relationships from syntax.
 4. SQLite stores evidence at the original path and line. A changed signature, renamed export or removed file can invalidate a caller even if the caller has the same digest. Recompiling the affected scope removes obsolete facts inside the same transaction. The refresh count includes files reprocessed for that reason.
 
 The checker can resolve a scoped import such as `@team/lib` when a single indexed `package.json` in the same scope names that package and sits next to `index.ts`. It also looks up subpaths such as `@team/lib/api` in that directory. These source mappings are inferred. A manifest with explicit entry points, exports or type mappings disables this shortcut. Changing the manifest refreshes the scope. The compiler never reads installed packages from the project.
 
-With `--typescript`, place `tsconfig.json` at the root of the compiler scope. For example, index the parent of `shop/` to use this `shop/tsconfig.json` across `shop/src/` and `shop/test/`.
+With `--typescript`, place `tsconfig.json` at the root of the compiler scope. For example, index the `shop/` checkout in repository mode to use this `shop/tsconfig.json` across `shop/src/` and `shop/test/`.
 
 ```json
 {
@@ -144,7 +166,7 @@ After a syntax error, the pinned grammars can retry a marker annotation on a fin
 
 New SQLite databases store search terms directly under their composite key. Fresh compiler builds create the term lookup index once in the same transaction. Existing indexes retain their original table layout. To measure storage savings, build a separate fresh index with the same flags and revision.
 
-[The Java helper](../depvoyage/compiler/AnalyzeJava.java) calls javac's parse and analyze phases within one top-level folder at a time. Use `--java-modules` to compile conventional `src/<set>/java` trees separately, or repeat `--java-group` to compile selected source sets together. See the [source-set example](PUBLIC_BENCHMARK.md#java-source-sets). The project classpath is empty by default. The source path stays empty and annotation processing stays disabled even with explicit libraries. It does not execute the project's build or generate bytecode. A user with access to an indexed folder can see method names and source references within that folder.
+[The Java helper](../depvoyage/compiler/AnalyzeJava.java) calls javac's parse and analyze phases within one compiler scope at a time. Use `--java-modules` to compile conventional `src/<set>/java` trees separately, or repeat `--java-group` to compile selected source sets together. See the [source-set example](PUBLIC_BENCHMARK.md#java-source-sets). The project classpath is empty by default. The source path stays empty and annotation processing stays disabled even with explicit libraries. It does not execute the project's build or generate bytecode. A user with access to an indexed folder can see method names and source references within that folder.
 
 Managed workspaces remember the compiler settings. For example, from the parent of a checkout named `shop`, run the following with the language parsers and JDK 17+ installed.
 
@@ -247,7 +269,7 @@ The POM reader follows bounded property substitutions within one file, including
 
 ## Go package resolution
 
-Add `--go` to the indexer or poller with the Go toolchain on PATH and the optional language packages installed. A parent of checkouts is the preferred root. That arrangement keeps each go.mod file and its subpackages inside the same permission scope.
+Add `--go` to the indexer or poller with the Go toolchain on PATH and the optional language packages installed. Repository and workspace scopes keep each checkout’s go.mod and its subpackages together.
 
 DepVoyage runs [its own Go helper](../depvoyage/compiler/analyze_go.go) from a temporary directory. It parses the supplied source text and uses go/types with an in-memory importer. The helper compiles against the Go standard library, with module fetching and toolchain downloads disabled. It does not run application code, build the target project, fetch its dependencies or execute go generate. The first invocation may need time to build the helper.
 
@@ -271,7 +293,7 @@ Without dependency jars the Java helper supplies minimal in-memory signatures fo
 
 With `--java` or `--go`, inspect `index_status.java_unresolved_calls` or `index_status.go_unresolved_calls`. Each field is null when disabled or when the index predates support. Refreshing with the compiler enabled rebuilds older extraction data. An enabled compiler with no visible gaps reports zero and an empty sample list.
 
-The indexer checks that each compiler invocation covers one language and one top-level folder. Root files form a separate unit. A sibling folder cannot supply a method body or change a caller’s gap reason, even when the reader can access both folders. Nested directories share permissions within one folder. Java source-set mode can separate their compiler invocations and miss calls across groups. Use separate top-level folders for independently restricted repositories.
+Each compiler invocation covers one language within the [selected scope](#choose-a-compiler-scope). Java source sets can further separate invocations and miss calls across groups.
 
 Each language follows the TypeScript evidence contract above. The total counts every visited unresolved source site once, including nested calls and repeated calls on one line. Argument and return analysis do not count sites again. Each file retains its first 25 samples in syntax traversal order. Status filters by repository and language before summing counts and taking up to 25 samples in path order. Each report sets `truncated` when its count exceeds the returned sample size. Any truncated visible report also sets the overall flag. Gaps add no edges, parse errors or `unresolved_targets`.
 

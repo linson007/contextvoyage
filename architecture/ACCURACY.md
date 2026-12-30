@@ -42,12 +42,12 @@ These samples do not estimate precision on a new organization. A stronger study 
 
 The latest [compiler follow-up](../benchmarks/scip_followup_results.json) recovered **1,249 of the 1,429 previously missed targets** with each checkout under its own parent. All 180 remaining misses were in hawkBit. The original repository-root layout recovered 252 targets. Extra predictions stayed unchanged in each layout. Both NestJS decorator parse errors cleared. The labels, revisions and scoring rules are unchanged.
 
-| Follow-up layout | Matched | Extra | Missed | Precision | Recall | F1 |
+| Compiler scope | Matched | Extra | Missed | Precision | Recall | F1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Repository root | 31,130 | 234 | 11,833 | 99.25% | 72.46% | 83.76% |
-| Checkout under parent | 42,783 | 266 | 180 | 99.38% | 99.58% | 99.48% |
+| Folder-isolated | 31,130 | 234 | 11,833 | 99.25% | 72.46% | 83.76% |
+| Repository-wide | 42,783 | 266 | 180 | 99.38% | 99.58% | 99.48% |
 
-| Project | Missed before → after under parent | Root F1 | Parent F1 | RepoWise F1 |
+| Project | Missed before → after repository-wide | Folder-isolated F1 | Repository-wide F1 | RepoWise F1 |
 | --- | ---: | ---: | ---: | ---: |
 | Commons Lang | 0 → 0 | 99.51% | 99.51% | 93.45% |
 | Spring PetClinic | 2 → 0 | 100.00% | 100.00% | 93.68% |
@@ -57,7 +57,7 @@ The latest [compiler follow-up](../benchmarks/scip_followup_results.json) recove
 | Gin | 6 → 0 | 99.08% | 100.00% | 90.15% |
 | Kubernetes client-go | 709 → 0 | 76.42% | 99.99% | 89.71% |
 
-These are development results on the same 42,963 mapped targets, across 35,915 source lines. The scorer excluded 37,888 root and 39,803 parent predictions outside those lines. **Precision only covers scored lines.** RepoWise 0.65.0 fast mode reproduced the original comparison. The [compiler guide](COMPILER.md) describes the local alias handling, opaque Go types and partial Java test signatures behind the changes. Of the remaining hawkBit misses, 108 are in `hawkbit-rest`. Across hawkBit, 52 occur on lines using `methodOn` to construct links through a proxy. Other misses include repository results and generated accessors. Use a complete classpath or verify against the source when a missing relationship matters.
+These are development results on the same 42,963 mapped targets, across 35,915 source lines. The scorer excluded 37,888 folder-isolated and 39,803 repository-wide predictions outside those lines. **Precision only covers scored lines.** RepoWise 0.65.0 fast mode reproduced the original comparison. The [compiler guide](COMPILER.md) describes the local alias handling, opaque Go types and partial Java test signatures behind the changes. Of the remaining hawkBit misses, 108 are in `hawkbit-rest`. Across hawkBit, 52 occur on lines using `methodOn` to construct links through a proxy. Other misses include repository results and generated accessors. Use a complete classpath or verify against the source when a missing relationship matters.
 
 ### First compiler replay
 
@@ -91,7 +91,7 @@ Each cell shows matched targets before and after the changes. The [replay data](
 - **TypeScript** resolves unique scoped packages with local source entry points. NestJS had two indexing errors in both layouts at this stage. The follow-up above adds support for local path aliases.
 - **All three compilers** retain recursive calls. On hawkBit the code change adds only three matches. Of the remaining 6,706 misses at the repository root, 6,426 cross top-level folders. In client-go at least 4,189 of 4,963 misses cross folders.
 
-DepVoyage compiles each top-level folder separately to preserve access controls. If everyone with access to a repository may read all its modules, place the checkout under a dedicated parent and index that parent with the [compiler flags](COMPILER.md). Keep separately restricted modules in separate scopes. Changing the root changes path prefixes and grant boundaries. Use a fresh index and review permissions before publishing. The replay uses an isolated local Git clone per project and removes only the checkout prefix for scoring.
+The replay keeps the original result keys for reproducibility. `root` explicitly uses folder isolation. `checkout` uses one checkout under a dedicated workspace and strips the checkout prefix for scoring. The new `--repository-scope` replay indexes each checkout directly with automatic detection and checks it against the same workspace scores. It reproduced 42,783 matches, 266 extra predictions and 180 misses without changing paths. [Choose a compiler scope](COMPILER.md#choose-a-compiler-scope) before sharing an index.
 
 ### Original project results
 
@@ -129,6 +129,7 @@ npm ci --prefix depvoyage/compiler --ignore-scripts --no-audit --no-fund
 work=$(mktemp -d)
 python3 -m benchmarks.benchmark_scip_public "$work" --fetch --check
 python3 -m benchmarks.benchmark_scip_public "$work" --checkout-scope --check
+python3 -m benchmarks.benchmark_scip_public "$work" --repository-scope --check
 python3 -m benchmarks.benchmark_scip_public "$work" --project nest --details
 ```
 

@@ -1340,8 +1340,8 @@ dialog button {
   .score-grid th[scope=row] { grid-column: 1/-1; display: flex; justify-content: space-between; align-items: center; }
   .score-grid td { width: auto; border: 0; font-size: 13px; padding-top: 0; }
   .score-grid td::before { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
-  .score-grid .series-0::before { content: "DV · root"; }
-  .score-grid .series-1::before { content: "DV · parent"; }
+  .score-grid .series-0::before { content: "DV · folder"; }
+  .score-grid .series-1::before { content: "DV · repo"; }
   .score-grid .series-2::before { content: "Repowise"; }
   .comparison-page #other-studies table { min-width: 590px; }
   .comparison-page #standalone table, .comparison-page #benchmarks table { min-width: 475px; }

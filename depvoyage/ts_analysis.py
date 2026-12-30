@@ -42,12 +42,12 @@ def package_paths(files):
     return paths
 
 
-def compile_files(files, *, diagnostics=None):
+def compile_files(files, *, diagnostics=None, repository=False):
     """Compile one scope in memory. Keep the source snapshot out of SQLite."""
     sources = {}
     config = None
     for path, data in files.items():
-        if Path(path).name == "tsconfig.json" and path.count("/") <= 1:
+        if Path(path).name == "tsconfig.json" and path.count("/") <= (0 if repository else 1):
             try:
                 config = [path, data.decode("utf-8-sig")]
             except UnicodeError:

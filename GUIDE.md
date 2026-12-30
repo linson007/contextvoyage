@@ -643,6 +643,8 @@ The [manifest](demo/partners/contracts.depvoyage.jsonl) supplies the alias, busi
 
 ### Resolve TypeScript calls across files
 
+The optional Java, Go and TypeScript compilers automatically group a fresh Git checkout as one repository. A workspace of sibling checkouts keeps them separate. For folder grants use `--compiler-scope restricted`. Existing indexes retain isolation until you [choose a compiler scope](architecture/COMPILER.md#choose-a-compiler-scope).
+
 Install the optional TypeScript compiler in the DepVoyage checkout, alongside the Tree-sitter packages. Run from the project root with Node.js and npm.
 
 ```sh

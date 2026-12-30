@@ -127,7 +127,7 @@ def evaluate(expected, predictions, language, details=False):
     return result
 
 
-def measure(repo, key, labels, rw=False, details=False, checkout_scope=False):
+def measure(repo, key, labels, rw=False, details=False, checkout_scope=False, repository_scope=False):
     owner, sha, language = PROJECTS[key]
     if labels["revision"] != sha or revision(repo) != sha:
         raise ValueError("Wrong labels or checkout")
@@ -147,7 +147,10 @@ def measure(repo, key, labels, rw=False, details=False, checkout_scope=False):
             if revision(root / key) != sha:
                 raise ValueError("Wrong isolated checkout revision")
             prefix = key + "/"
-        result = engine.index(db, root, True, code=True, **{language: True})
+        scope = "workspace" if checkout_scope else "auto" if repository_scope else "restricted"
+        result = engine.index(db, root, True, code=True, compiler_scope=scope, **{language: True})
+        if repository_scope and result["compiler_scope"] != "repository":
+            raise ValueError("Automatic checkout detection failed")
         predictions = {
             (path.removeprefix(prefix), line, accuracy.normalize(language, dst).replace(":" + prefix, ":", 1))
             for path, line, dst in db.execute("SELECT path,line,dst FROM edges WHERE rel=?", (relation,))
@@ -173,7 +176,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--project", choices=PROJECTS, action="append")
-    parser.add_argument(
+    scopes = parser.add_mutually_exclusive_group()
+    scopes.add_argument(
+        "--repository-scope", action="store_true", help="Test automatic whole-checkout compilation"
+    )
+    scopes.add_argument(
         "--checkout-scope", action="store_true", help="Index each checkout under an isolated parent"
     )
     parser.add_argument("--fetch", action="store_true")
@@ -187,9 +194,11 @@ def main():
         "--details", action="store_true", help="Show up to 25 extra and missing targets per tool per project"
     )
     args = parser.parse_args()
-    if args.freeze and (args.check or args.repowise or args.details or args.checkout_scope):
+    if args.freeze and (
+        args.check or args.repowise or args.details or args.checkout_scope or args.repository_scope
+    ):
         parser.error("--freeze is separate from prediction and regression checks")
-    layout = "checkout" if args.checkout_scope else "root"
+    layout = "checkout" if args.checkout_scope or args.repository_scope else "root"
     results = {}
     baseline = json.loads(FOLLOWUP.read_text())[layout]["projects"] if args.check else {}
     failed = []
@@ -208,7 +217,15 @@ def main():
         digest = hashlib.sha256(raw).hexdigest()
         if args.check and baseline[key]["labels_sha256"] != digest:
             raise ValueError("Changed labels for " + key)
-        row = measure(repo, key, json.loads(raw), args.repowise, args.details, args.checkout_scope)
+        row = measure(
+            repo,
+            key,
+            json.loads(raw),
+            args.repowise,
+            args.details,
+            args.checkout_scope,
+            args.repository_scope,
+        )
         results[key] = {"labels_sha256": digest, **row}
         if args.check and regression(row, baseline[key]):
             failed.append(key)
@@ -217,7 +234,13 @@ def main():
         totals = {name: aggregate([row[name] for row in results.values()]) for name in names}
         print(
             json.dumps(
-                {"layout": layout, "version": __version__, "projects": results, "micro": totals}, indent=2
+                {
+                    "layout": "repository" if args.repository_scope else layout,
+                    "version": __version__,
+                    "projects": results,
+                    "micro": totals,
+                },
+                indent=2,
             )
         )
     if failed:

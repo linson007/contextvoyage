@@ -301,6 +301,8 @@ const { chromium } = require("playwright-core"),
     await page.waitForURL("**/compare.html");
     assert.equal(await page.locator("#scenarios h3").count(), 8);
     assert.equal(await page.locator(".score-summary tbody tr").count(), 3);
+    assert.deepEqual(await page.locator(".score-summary tbody th").allTextContents(),
+      ["DepVoyage · folder-isolated", "DepVoyage · repository-wide", "Repowise · fast"]);
     const raw = require("../benchmarks/scip_followup_results.json");
     const original = require("../benchmarks/scip_public_results.json");
     for (const metric of ["precision", "recall", "f1"]) {

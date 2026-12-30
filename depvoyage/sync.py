@@ -124,6 +124,7 @@ def refresh(
     now=None,
     *,
     incident_dir=None,
+    compiler_scope="auto",
     typescript=False,
     java=False,
     java_modules=False,
@@ -162,6 +163,7 @@ def refresh(
         root,
         git_mode=True,
         runtime_update=update,
+        compiler_scope=compiler_scope,
         typescript=typescript,
         java=java,
         java_modules=java_modules,
@@ -233,6 +235,7 @@ def main():
         "--java-classpath", type=Path, help="Trusted JAR lock file by source set (implies --java-modules)"
     )
     parser.add_argument("--java", action="store_true")
+    engine.add_compiler_scope(parser)
     parser.add_argument("--typescript", action="store_true")
     parser.add_argument("--once", action="store_true")
     parser.add_argument(
@@ -293,6 +296,7 @@ def main():
                     args.root.resolve(),
                     traces,
                     incident_dir=incident_dir,
+                    compiler_scope=args.compiler_scope,
                     typescript=args.typescript,
                     java=args.java,
                     java_modules=args.java_modules,

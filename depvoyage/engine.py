@@ -225,12 +225,69 @@ def initialize_schema(db: sqlite3.Connection) -> None:
     db.execute(f"CREATE INDEX IF NOT EXISTS test_candidates ON files(path) WHERE {CANDIDATE_SQL}")
 
 
+SCOPES = ("auto", "repository", "workspace", "restricted")
+
+
+def add_compiler_scope(parser):
+    parser.add_argument(
+        "--compiler-scope",
+        choices=SCOPES,
+        default="auto",
+        help="Group compiler inputs by checkout or isolate top-level folders",
+    )
+
+
+def resolve_compiler_scope(root, requested, previous, limited, git_mode, skip):
+    if requested not in SCOPES:
+        raise ValueError("Unknown compiler scope")
+    if limited:
+        if requested not in ("auto", "restricted"):
+            raise ValueError("Folder selections and managed jobs require restricted compiler scope")
+        return "restricted"
+    checkout = (root / ".git").exists()
+    if requested == "auto":
+        if previous.get("extractors") and previous.get("compiler_scope") != "repository":
+            return (
+                "workspace"
+                if not checkout and previous.get("compiler_scope") == "workspace"
+                else "restricted"
+            )
+        if checkout:
+            requested = "repository"
+        elif git_mode or any(
+            child.name not in skip and not child.is_symlink() and (child / ".git").exists()
+            for child in root.iterdir()
+        ):
+            return "workspace"
+        else:
+            return "restricted"
+    if requested == "repository":
+        if not checkout:
+            raise ValueError("Repository scope requires a Git checkout root")
+        if not git_mode:
+            try:
+                valid = git_sources.git(root, "rev-parse", "--show-toplevel").rstrip(b"\n") == os.fsencode(
+                    root
+                )
+            except (OSError, subprocess.CalledProcessError):
+                valid = False
+            if not valid:
+                raise ValueError("Repository scope requires a Git checkout root")
+    if requested == "workspace":
+        if checkout:
+            raise ValueError("Workspace scope requires a parent directory of checkouts")
+        if not git_mode:
+            git_sources.repositories(root, skip)
+    return requested
+
+
 def index(
     db,
     root,
     git_mode=False,
     *,
     runtime_update=None,
+    compiler_scope="auto",
     typescript=False,
     java=False,
     java_modules=False,
@@ -368,6 +425,25 @@ def index(
         refresh_suffixes = set()
         populate_code = False
         old_metadata = dict(db.execute("SELECT key,value FROM metadata"))
+        scope = (
+            resolve_compiler_scope(
+                root,
+                compiler_scope,
+                old_metadata,
+                folder_selection is not None or job is not None,
+                git_mode,
+                skip,
+            )
+            if compilers
+            else "restricted"
+        )
+        wide = scope == "repository"
+        if wide:
+            # Invalidate every old compiler unit, including unchanged files and deletions.
+            base_version += ":repository1"
+            version += ":repository1"
+            if typescript:
+                compilers[".ts"] = partial(ts_analysis.compile_files, repository=True)
         stage = None
         if job is not None:
             from depvoyage.staging import Stage
@@ -442,7 +518,9 @@ def index(
             db.execute(
                 "DELETE FROM metadata WHERE key IN ('skipped','checkout_stats','history_keys','root_checkout')"
             )
-            changed, removed = refresh_git(db, root, compilers, java_modules, pins, skip, checkouts)
+            changed, removed = refresh_git(
+                db, root, compilers, java_modules, pins, skip, checkouts, repository=wide
+            )
             compiler_report = ci_symbols.refresh(db, scip_manifest)
             added, expired = springdoc.refresh(db, generated)
             changed += added
@@ -486,6 +564,8 @@ def index(
                     populate_code,
                     progress=progress,
                     only=only,
+                    repository=wide,
+                    workspace=scope == "workspace",
                 )
 
         if spring_factories is not None:
@@ -512,6 +592,7 @@ def index(
             "refreshed_at": datetime.now(timezone.utc).isoformat(),
             "mode": "git" if git_mode else "filesystem",
             "filesystem_base": "" if git_mode else base_version,
+            "compiler_scope": scope,
             "compilers": json.dumps(sorted(compilers)),
             "java_diagnostics": "enabled" if java or java_modules else "disabled",
             "go_diagnostics": "enabled" if go else "disabled",
@@ -531,6 +612,8 @@ def index(
         if job:
             job.update("Committing")
     result = {"reindexed": changed, "removed": removed, "errors": errors}
+    if compilers:
+        result["compiler_scope"] = scope
     if compiler_report is not None:
         result["scip"] = compiler_report
     return result
@@ -564,7 +647,7 @@ def source_suffix(path):
     return ".go" if file.name == "go.mod" else file.suffix
 
 
-def compilation_unit(path, java_modules=False):
+def compilation_unit(path, java_modules=False, repository=False):
     """Keep languages and top-level access boundaries separate."""
     if java_modules and path.endswith(".java"):
         parts = Path(path).parts
@@ -572,7 +655,7 @@ def compilation_unit(path, java_modules=False):
             if parts[i] == "src" and parts[i + 2] == "java":
                 root = "/".join(parts[: i + 3])
                 return (".java", java_modules.get(root, root) if isinstance(java_modules, dict) else root)
-    return (source_suffix(path), path.partition("/")[0] if "/" in path else "")
+    return (source_suffix(path), path.partition("/")[0] if not repository and "/" in path else "")
 
 
 def refresh_files(
@@ -587,6 +670,8 @@ def refresh_files(
     *,
     progress=None,
     only=None,
+    repository=False,
+    workspace=False,
 ):
     stats = dict(db.execute("SELECT path,signature FROM file_stats")) if fast else {}
     old = dict(db.execute("SELECT path,digest FROM files"))
@@ -597,6 +682,8 @@ def refresh_files(
     checkouts = {}
 
     def register(directory):
+        if (repository and directory.parts) or (workspace and len(directory.parts) > 1):
+            raise ValueError("Nested checkout found. Use --git to compile committed checkout files.")
         checkouts[str(directory)] = {"files": 0, "errors": 0}
 
     def count(path, field):
@@ -638,7 +725,7 @@ def refresh_files(
             )
             changed += 1
             if source_suffix(path) in compilers:
-                dirty.add(compilation_unit(path, java_modules))
+                dirty.add(compilation_unit(path, java_modules, repository))
             continue
         digest = hashlib.sha256(data).hexdigest()
         modified = old.pop(path, None) != digest or source_suffix(path) in refresh_suffixes
@@ -653,7 +740,7 @@ def refresh_files(
                 )
                 context.add(db, path, source, regions)
         if source_suffix(path) in compilers:
-            unit = compilation_unit(path, java_modules)
+            unit = compilation_unit(path, java_modules, repository)
             units.setdefault(unit, {})[path] = data
             if modified:
                 dirty.add(unit)
@@ -667,17 +754,19 @@ def refresh_files(
     db.execute("INSERT OR REPLACE INTO metadata VALUES('skipped',?)", (json.dumps(skipped, sort_keys=True),))
     for path in old:
         if source_suffix(path) in compilers:
-            dirty.add(compilation_unit(path, java_modules))
+            dirty.add(compilation_unit(path, java_modules, repository))
         clear(db, path)
     for unit in sorted(dirty):
-        changed += store_compiled(db, units.get(unit, {}), compilers[unit[0]])
+        changed += store_compiled(db, units.get(unit, {}), compilers[unit[0]], repository=repository)
     for (path,) in db.execute("SELECT path FROM files WHERE error IS NOT NULL"):
         count(path, "errors")
     db.execute("INSERT OR REPLACE INTO metadata VALUES('checkout_stats',?)", (json.dumps(checkouts),))
     return changed, len(old)
 
 
-def refresh_git(db, root, compilers, java_modules=False, pins=(), skip=SKIP, checkouts=()):
+def refresh_git(
+    db, root, compilers, java_modules=False, pins=(), skip=SKIP, checkouts=(), *, repository=False
+):
     repos = git_sources.repositories(root, skip)
     if checkouts:
         if not pins or "" in repos or any(name + "/" not in repos for name in checkouts):
@@ -730,7 +819,7 @@ def refresh_git(db, root, compilers, java_modules=False, pins=(), skip=SKIP, che
         if compilers:
             entries = list(entries)
             dirty = {
-                compilation_unit(prefix + name, java_modules)
+                compilation_unit(prefix + name, java_modules, repository)
                 for name, _ in entries
                 if source_suffix(name) in compilers
             }
@@ -742,15 +831,15 @@ def refresh_git(db, root, compilers, java_modules=False, pins=(), skip=SKIP, che
                     for name, oid in snapshot
                     if source_suffix(name) in compilers
                     and oid
-                    and compilation_unit(prefix + name, java_modules) in dirty
+                    and compilation_unit(prefix + name, java_modules, repository) in dirty
                 ]
                 units = {}
                 for name, data in git_sources.blobs(repo, selected):
                     path = prefix + name
                     stale.discard(path)
-                    units.setdefault(compilation_unit(path, java_modules), {})[path] = data
+                    units.setdefault(compilation_unit(path, java_modules, repository), {})[path] = data
                 for (suffix, _), files in units.items():
-                    changed += store_compiled(db, files, compilers[suffix])
+                    changed += store_compiled(db, files, compilers[suffix], repository=repository)
                 entries = [
                     (name, oid) for name, oid in entries if source_suffix(name) not in compilers or not oid
                 ]
@@ -769,9 +858,9 @@ def refresh_git(db, root, compilers, java_modules=False, pins=(), skip=SKIP, che
     return changed, removed + len(stale)
 
 
-def store_compiled(db, files, analyze):
+def store_compiled(db, files, analyze, *, repository=False):
     # Filtering caller paths at query time cannot undo cross-scope resolution.
-    if len({compilation_unit(path) for path in files}) > 1:
+    if len({compilation_unit(path, repository=repository) for path in files}) > 1:
         raise ValueError("Compiler input spans multiple compilation units")
     diagnostics = {}
     facts = analyze(files, diagnostics=diagnostics)
@@ -1176,6 +1265,7 @@ def main():
     indexing.add_argument(
         "--java-classpath", type=Path, help="Trusted JAR lock file by source set (implies --java-modules)"
     )
+    add_compiler_scope(indexing)
     indexing.add_argument("--java", action="store_true", help="Resolve local methods with javac")
     indexing.add_argument("--semantic", action="store_true", help="Embed local capability labels")
     indexing.add_argument(
@@ -1317,6 +1407,7 @@ def main():
                 db,
                 args.root.resolve(),
                 args.git,
+                compiler_scope=args.compiler_scope,
                 typescript=args.typescript,
                 java=args.java,
                 java_modules=args.java_modules,

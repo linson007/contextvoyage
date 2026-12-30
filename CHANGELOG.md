@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.60 · Choose compiler scope · 30 December 2026
+
+- [Resolve calls across a Git checkout](architecture/COMPILER.md#choose-a-compiler-scope) automatically on fresh compiler indexes. Existing indexes keep folder isolation. Upgrade readers first and use `--compiler-scope restricted` for folder grants. No new dependencies or index format changes are required.
+- [Compare folder-isolated and repository-wide analysis](architecture/ACCURACY.md#public-scip-replay). Direct checkout indexing reproduced 99.48% F1 across seven public projects.
+
 ## v1.1.59 · Compare tools by task · 30 December 2026
 
 - [Compare DepVoyage, Graphify and Repowise](https://linson007.github.io/depvoyage/compare.html) for exploration, change review and incident investigation. Switch between precision, recall and F1 to see how workspace layout affects seven projects. No index or deployment changes are needed.

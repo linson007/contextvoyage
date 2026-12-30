@@ -353,7 +353,7 @@ search.push(
   ["Review a partial cancellation", "Impact analysis · Commerce demo", "dashboard.html?view=impact"],
   [comparison.title, "Compare", comparison.url],
   ["Choose by task", "Compare · Graphify Repowise incident history change review", "compare.html#scenarios"],
-  ["Compare call accuracy", "Compare · DepVoyage Repowise F1 precision recall", "compare.html#accuracy"],
+  ["Compare call accuracy", "Compare · DepVoyage Repowise F1 precision recall folder-isolated repository-wide compiler scope", "compare.html#accuracy"],
   ["Compare evidence for partial cancellation", "Compare", "compare.html#demo"],
   ["Plan Java dependencies", "Compiler · transitive Maven and Gradle dependencies, pinned POMs", "compiler.html#plan-java-dependencies"],
   ["Paired agent outcomes", "Evaluation · coding tests, review precision and incident controls", "shadow.html#compare-agent-outcomes"],

@@ -80,6 +80,8 @@ For multi-module Maven or Gradle builds, inspect `python3 -m depvoyage.java_buil
 
 For external Java calls, ask for a trusted dependency manifest if the project has no operator-supplied one. Never download dependencies or use an untrusted project manifest automatically. For a standalone index, pass `--java-classpath` on each run. Managed workspaces use a private `<workspace-id>.classpath/manifest.json` beside the SQLite index with `--java-modules` enabled. Refresh in full after library changes. Report `java_unresolved_calls.library_edges` when present and distinguish compiler evidence from package declarations.
 
+For direct compiler indexing, verify whole-checkout access before using repository scope. Use `--compiler-scope restricted` for folder grants. Check `compiler_scope` in `index_status` when compilers are enabled.
+
 For optional Java call analysis, check for JDK 17+ and the `languages` extra. If requested and supported by `--help`, use `--java-modules` on `init` or a full `refresh`. Repeat `--java-group` for known groups of source roots within a single top-level folder. Later CLI and dashboard refreshes reuse the choice. Use `depvoyage refresh --no-java-modules` to clear it. After upgrading the extractors, run a full refresh before selecting individual repositories.
 
 ## Check linked Git worktrees

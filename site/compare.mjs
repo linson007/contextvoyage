@@ -22,7 +22,7 @@ function accuracy({repo, sourceRef}, {root, checkout}, original, previous) {
       throw new Error("Mismatched comparison inputs for " + id);
     return [rows[0].depvoyage, rows[1].depvoyage, rows[2].repowise];
   };
-  const names = ["DepVoyage · root", "DepVoyage · parent", "Repowise · fast"];
+  const names = ["DepVoyage · folder-isolated", "DepVoyage · repository-wide", "Repowise · fast"];
   const pooled = scores();
   const metrics = {f1: "F1", precision: "Precision", recall: "Recall"};
   const earlier = previous.checkout.micro.depvoyage;
@@ -43,10 +43,10 @@ function accuracy({repo, sourceRef}, {root, checkout}, original, previous) {
     <h2>Which tool finds more internal calls?</h2>
     <p>We checked <strong>${count(pooled[0].tp + pooled[0].fn)} targets on ${count(pooled[0].scored_lines)} lines</strong> in seven Java, TypeScript and Go projects against frozen SCIP compiler exports. DepVoyage used its optional compilers. Repowise 0.65.0 used fast mode. Graphify was outside this test.</p>
     <div class="finding">
-      <h3>Workspace layout changes the answer</h3>
-      <p><b>Index each checkout from its parent</b> and DepVoyage leads on F1 in ${wins(1)} of ${keys.length} projects. It missed ${count(pooled[1].fn)} targets, all in hawkBit. <b>Index the repository root</b> and DepVoyage leads in ${wins(0)} of ${keys.length}. Repowise has higher pooled recall and F1 in that comparison.</p>
-      <p>In the parent layout, DepVoyage matched <strong>${count(pooled[1].tp - pooled[2].tp)} more targets</strong> than Repowise with <strong>${count(pooled[2].fp - pooled[1].fp)} fewer extra predictions</strong> on the scored lines.</p>
-      <p>DepVoyage compiles each top-level folder separately. A parent lets modules in one checkout resolve each other. Use it only when those modules share access permissions. <a href="compiler.html#implementation">Check your setup →</a></p>
+      <h3>When can the compiler follow calls across folders?</h3>
+      <p>With <b>repository-wide analysis</b>, DepVoyage leads on F1 in ${wins(1)} of ${keys.length} projects. It missed ${count(pooled[1].fn)} targets, all in hawkBit. With <b>folder-isolated analysis</b>, DepVoyage leads in ${wins(0)} of ${keys.length}. Repowise has higher pooled recall and F1 in that comparison.</p>
+      <p>Repository-wide analysis matched <strong>${count(pooled[1].tp - pooled[2].tp)} more targets</strong> than Repowise with <strong>${count(pooled[2].fp - pooled[1].fp)} fewer extra predictions</strong> on the scored lines.</p>
+      <p>On a fresh Git checkout, the optional compilers can follow a call from <code>client/</code> into <code>lib/</code> automatically. For separate folder permissions, use <code>--compiler-scope restricted</code>. In a workspace, each checkout stays separate. <a href="compiler.html#choose-a-compiler-scope">Check your setup →</a></p>
     </div>
     <div class="table" tabindex="0" role="region" aria-label="Pooled call scores">
       <table class="score-summary" aria-label="Pooled call targets"><thead><tr><th>Configuration</th><th>Matched</th><th>Extra</th><th>Missed</th><th>F1</th><th>Precision</th><th>Recall</th></tr></thead><tbody>${totals}</tbody></table>
@@ -56,7 +56,7 @@ function accuracy({repo, sourceRef}, {root, checkout}, original, previous) {
     <p class="note">Precision measures how many predictions matched. Recall measures how many expected calls were found. F1 balances the two. Higher is better for all three.</p>
     <div class="score-grid" aria-live="polite">${panels}</div>
     <h3 class="replay-heading">What improved in DepVoyage?</h3>
-    <p>In the same parent layout, missed targets fell from ${count(earlier.fn)} to ${count(pooled[1].fn)} after fixes for TypeScript aliases and overloads, Go generic receivers and Java test and builder calls. Extra predictions stayed at ${count(pooled[1].fp)}. <a href="${repo}/blob/${sourceRef}/benchmarks/scip_recall_results.json">Earlier results →</a></p>
+    <p>With repository-wide analysis, missed targets fell from ${count(earlier.fn)} to ${count(pooled[1].fn)} after fixes for TypeScript aliases and overloads, Go generic receivers and Java test and builder calls. Extra predictions stayed at ${count(pooled[1].fp)}. <a href="${repo}/blob/${sourceRef}/benchmarks/scip_recall_results.json">Earlier results →</a></p>
     <p class="note">These projects informed the fixes. We scored only lines with a mapped internal call. Extra targets can include differences in source locations or naming. The scores do not measure accuracy across an entire codebase, runtime behavior or agent productivity.</p>
     <p><a href="accuracy.html#public-scip-replay">Method and limitations</a> · <a href="accuracy.html#replay-the-frozen-targets">Repeat the test</a> · <a href="${repo}/blob/${sourceRef}/benchmarks/scip_followup_results.json">DepVoyage data</a> · <a href="${repo}/blob/${sourceRef}/benchmarks/scip_public_results.json">Repowise data</a></p>
   </section>`;
@@ -74,7 +74,7 @@ function guide() {
       <div><h3>Find consumers of a service contract</h3><p>Use <a href="providers.html#how-repowise-builds-relationships">Repowise</a> to match service contracts. For a review that also needs source citations, policy or runtime observations, <a href="providers.html#use-existing-exports">import the contracts into DepVoyage</a>.</p></div>
       <div><h3>Trace a failed request across services</h3><p><a href="providers.html#trace-a-failure-back-to-the-order-api">DepVoyage</a> can follow an imported warehouse timeout upstream to an order route. Check the observed trace separately from possible paths inferred from code.</p></div>
       <div><h3>Reuse a graph you already trust</h3><p><a href="#benchmarks">Combine the exports</a> when the sources complement one another. In the Commerce example, Graphify reveals a fourth endpoint and Repowise corroborates the order handler. DepVoyage keeps the citations together.</p></div>
-      <div><h3>Check callers before a refactor</h3><p>For Java, TypeScript and Go, <a href="#accuracy">compare both DepVoyage layouts with Repowise</a>. For C# overloads, Repowise found all 13 selected FluentValidation calls where DepVoyage found 10. <a href="#other-studies">See the smaller studies</a>.</p></div>
+      <div><h3>Check callers before a refactor</h3><p>For Java, TypeScript and Go, <a href="#accuracy">compare both DepVoyage scopes with Repowise</a>. For C# overloads, Repowise found all 13 selected FluentValidation calls where DepVoyage found 10. <a href="#other-studies">See the smaller studies</a>.</p></div>
     </div>
   </section>`;
 }

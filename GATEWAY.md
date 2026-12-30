@@ -2,6 +2,8 @@
 
 The 1.x local workflow is stable. Treat shared deployment as a controlled pilot. Before rolling out an upgrade, [rehearse recovery](architecture/READINESS.md#upgrade-and-rollback), compare tool grants and verify that each test identity can read only its authorized evidence. Retest with tokens issued and revoked by the intended provider.
 
+For folder grants inside a Git checkout, index with `--compiler-scope restricted` and keep that flag on sync. Repository-wide indexes reject folder grants. Upgrade readers before writers. For grants to entire sibling checkouts, use [workspace scope](architecture/COMPILER.md#choose-a-compiler-scope).
+
 For a single trusted developer, use the standalone server in [the user guide](GUIDE.md). For multiple OS accounts on one host, the optional gateway owns the database. Agents run a stdio relay that only needs access to a Unix socket.
 
 The retained-line fallback for `get_evidence` applies only to the local `--review-tools` server. Gateway clients still need a stored fact excerpt or a separate grant for `file_at` to read retained source.

@@ -41,3 +41,4 @@ jobs:
           python -m unittest tests.test_scip_accuracy tests.test_scip_public
           python -m benchmarks.benchmark_scip_public "$RUNNER_TEMP/scip-public" --fetch --check
           python -m benchmarks.benchmark_scip_public "$RUNNER_TEMP/scip-public" --checkout-scope --check
+          python -m benchmarks.benchmark_scip_public "$RUNNER_TEMP/scip-public" --repository-scope --check
