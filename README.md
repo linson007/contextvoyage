@@ -86,6 +86,7 @@ Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this
 - [C# transaction saves and SQL](architecture/INJECTION.md#transaction-saves-and-sql) · [Array changes and subscriber reads](architecture/ACCURACY.md#cross-language-event-contracts)
 - [Spring factory inventories](architecture/SPRING.md#spring-factory-inventory) · [Typed .NET events and EF Core mappings](architecture/INJECTION.md#typed-events-and-table-mappings) · [FastAPI call comparison with Repowise](architecture/ACCURACY.md#fastapi-call-comparison)
 - [Spring dependency injection](architecture/SPRING.md) · [Java compiler analysis](architecture/COMPILER.md#java-method-resolution)
+- [Choose between DepVoyage, Graphify and Repowise by task](https://linson007.github.io/depvoyage/compare.html#scenarios) · [Compare call accuracy by repository](https://linson007.github.io/depvoyage/compare.html#accuracy)
 - [Import SCIP calls](architecture/CONTEXT.md#refresh-compiler-exports-with-git) · [Compare 42,963 Java, TypeScript and Go call targets](architecture/ACCURACY.md#public-scip-replay)
 - [How DepVoyage works](architecture/README.md) · [Accuracy and limits](architecture/ACCURACY.md) · [Project updates](CHANGELOG.md)
 

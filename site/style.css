@@ -1256,6 +1256,97 @@ dialog button {
   .comparison-page :is(td, th) { min-width: auto; padding: 9px; white-space: normal; }
 }
 
+.scenario-list {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 44px;
+}
+.scenario-list > div {
+  border-top: 1px solid var(--rule);
+  padding: 20px 0;
+}
+.scenario-list h3, .finding h3 { font-size: 18px; line-height: 1.4; }
+.comparison-page .scenario-list p { margin-top: 6px; font-size: 15px; }
+.comparison-page .finding {
+  margin-top: 24px;
+  padding: 24px;
+  background: #f0eefb;
+  border-radius: 14px;
+}
+.comparison-page .finding p { max-width: none; color: var(--ink); }
+.replay-heading { margin-top: 28px; }
+.metric-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 30px;
+}
+.metric-line [role=group] {
+  display: flex;
+  padding: 4px;
+  border-radius: 24px;
+  background: #ebeaf2;
+}
+.metric-line button {
+  font: 750 14px Manrope, sans-serif;
+  padding: 9px 16px;
+  color: var(--ink);
+  cursor: pointer;
+  border-radius: 22px;
+  border: 0;
+  background: transparent;
+}
+.metric-line button[aria-pressed=true] { color: white; background: var(--brand); }
+.metric-line button[aria-pressed=false]:hover { background: #dcd8fa; }
+.comparison-page table { font-variant-numeric: tabular-nums; }
+.comparison-page th[scope=row] { background: white; border-top: 1px solid var(--rule); }
+.score-summary td, .score-summary th:not(:first-child) { text-align: right; }
+.score-summary td:nth-child(5) { font-weight: 800; }
+.score-grid small { display: block; font-weight: 500; color: var(--muted); }
+.score-grid td { width: 25%; font-weight: 750; }
+.series-0 { --series: #7267aa; }
+.series-1 { --series: var(--brand); }
+.series-2 { --series: #137365; }
+.score-grid meter {
+  width: 100%;
+  height: 12px;
+  display: block;
+  margin-top: 4px;
+  border: 0;
+  background: none;
+}
+.score-grid meter::-webkit-meter-bar { border: 0; background: #e8e7ef; }
+.score-grid meter::-webkit-meter-optimum-value { background: var(--series); }
+.score-grid meter::-moz-meter-bar { background: var(--series); }
+@media (max-width: 700px) {
+  .scenario-list { grid-template-columns: 1fr; }
+  .comparison-page .finding { padding: 18px; }
+  .score-summary thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .score-summary tr { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .score-summary th[scope=row] { grid-column: 1/-1; background: #f0eff7; }
+  .score-summary td { text-align: left; font-weight: 750; }
+  .score-summary td::before { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+  .score-summary td:nth-child(2)::before { content: "Matched"; }
+  .score-summary td:nth-child(3)::before { content: "Extra"; }
+  .score-summary td:nth-child(4)::before { content: "Missed"; }
+  .score-summary td:nth-child(5)::before { content: "F1"; }
+  .score-summary td:nth-child(6)::before { content: "Precision"; }
+  .score-summary td:nth-child(7)::before { content: "Recall"; }
+  .score-grid thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .score-grid tr { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .score-grid th[scope=row] { grid-column: 1/-1; display: flex; justify-content: space-between; align-items: center; }
+  .score-grid td { width: auto; border: 0; font-size: 13px; padding-top: 0; }
+  .score-grid td::before { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .score-grid .series-0::before { content: "DV · root"; }
+  .score-grid .series-1::before { content: "DV · parent"; }
+  .score-grid .series-2::before { content: "Repowise"; }
+  .comparison-page #other-studies table { min-width: 590px; }
+  .comparison-page #standalone table, .comparison-page #benchmarks table { min-width: 475px; }
+}
+
 /* Let the sample dashboard own the scrolling area below site navigation. */
 body:has(.demo-page) {
   height: 100vh;

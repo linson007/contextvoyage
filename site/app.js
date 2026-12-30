@@ -1,7 +1,7 @@
 const one = (selector) => document.querySelector(selector);
 const all = (selector) => document.querySelectorAll(selector);
 
-for (const toggle of all("button[aria-controls]")) {
+for (const toggle of all("button[aria-controls]:not([data-metric])")) {
   const menu = document.getElementById(toggle.getAttribute("aria-controls"));
   const setOpen = (open) => {
     menu.classList.toggle("open", open);
@@ -219,5 +219,12 @@ for (const button of all(".lab-controls button")) {
       result.hidden = result.dataset.result !== button.dataset.input;
     const result = one("[data-result]:not([hidden])");
     one("#comparison-status").textContent = result?.dataset.summary ?? "";
+  };
+}
+
+for (const button of all("[data-metric]")) {
+  button.onclick = () => {
+    for (const item of all("[data-metric]")) item.setAttribute("aria-pressed", String(item === button));
+    for (const panel of all("[data-scores]")) panel.hidden = panel.dataset.scores !== button.dataset.metric;
   };
 }

@@ -297,8 +297,23 @@ const { chromium } = require("playwright-core"),
     }
     await page.click(".carrier");
     assert.match(await page.textContent(".caption"), /Shipping/);
-    await page.click('.resource-list a[href="compare.html#demo"]');
-    await page.waitForURL("**/compare.html#demo");
+    await page.click('.resource-list a[href="compare.html"]');
+    await page.waitForURL("**/compare.html");
+    assert.equal(await page.locator("#scenarios h3").count(), 8);
+    assert.equal(await page.locator(".score-summary tbody tr").count(), 3);
+    const raw = require("../benchmarks/scip_followup_results.json");
+    const original = require("../benchmarks/scip_public_results.json");
+    for (const metric of ["precision", "recall", "f1"]) {
+      await page.click(`[data-metric="${metric}"]`);
+      const grid = page.locator("[data-scores]:visible");
+      assert.equal(await grid.getAttribute("data-scores"),metric);
+      assert.equal(await page.locator("[data-metric][aria-pressed=true]").getAttribute("data-metric"),metric);
+      const expected = Object.keys(original.projects).flatMap(key =>
+        [raw.root.projects[key].depvoyage, raw.checkout.projects[key].depvoyage, original.projects[key].repowise]
+          .map(row => (row[metric]*100).toFixed(2)+"%"));
+      assert.deepEqual(await grid.locator("td span").allTextContents(),expected);
+    }
+    assert.equal(await page.locator("#other-studies tbody tr").count(),4);
     assert.equal(await page.title(), "DepVoyage vs Graphify vs Repowise · DepVoyage");
     await page.locator('.compare-jumps a[href="#demo"]').click();
     await page.waitForURL("**/compare.html#demo");
@@ -343,6 +358,8 @@ const { chromium } = require("playwright-core"),
     await page.keyboard.press("Home");
     assert.ok(await page.locator(".results a:first-child").evaluate(el => el === document.activeElement));
     for (const [query, target] of [
+      ["Choose by task", "compare.html#scenarios"],
+      ["Compare call accuracy", "compare.html#accuracy"],
       ["Paired agent outcomes", "shadow.html#compare-agent-outcomes"],
       ["clause_ids", "context.html#plan-a-multi-part-lookup"],
       ["Planner replay", "shadow.html#evaluate-planned-lookup"],

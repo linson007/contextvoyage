@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.59 · Compare tools by task · 30 December 2026
+
+- [Compare DepVoyage, Graphify and Repowise](https://linson007.github.io/depvoyage/compare.html) for exploration, change review and incident investigation. Switch between precision, recall and F1 to see how workspace layout affects seven projects. No index or deployment changes are needed.
+
 ## v1.1.58 · Plan multi-part method lookups and compare retrieval · 30 December 2026
 
 - Try [planned method lookup](architecture/CONTEXT.md#plan-a-multi-part-lookup) in the CLI or full and compact MCP. Check which clauses have evidence and which were omitted. Existing context lookup stays available. Restart clients and readers for the new option. Existing code indexes, permissions and dependencies remain valid.

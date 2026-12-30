@@ -2,6 +2,8 @@
 
 Already using Graphify or Repowise but still switching between repositories to work out what a change affects or where a failure started? Use DepVoyage to [follow a change downstream](#how-the-plan-is-built) or [trace an issue upstream](#trace-a-failure-back-to-the-order-api). You can use either export independently.
 
+[Choose a tool by task](https://linson007.github.io/depvoyage/compare.html#scenarios) or [compare call accuracy by repository](https://linson007.github.io/depvoyage/compare.html#accuracy). The public SCIP comparison covers DepVoyage and Repowise. The Commerce lab below uses all three tools and checks different parts of their exports.
+
 ## How the plan is built
 
 For a managed workspace, open **Integrations** in `depvoyage web`. Enter an absolute path to a local Graphify `graph.json` or Repowise `contracts.json` export up to 128 MiB. Choose **Preview import**. DepVoyage validates the file and rolls back the preview transaction. Review added, removed, skipped and duplicate counts before confirming replacement. If the artifact, refresh or previous projection changes, preview again.

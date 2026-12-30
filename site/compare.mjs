@@ -7,7 +7,80 @@ const labels = {
   combined: "All three",
 };
 
-export function compare({ repo, sourceRef }, { exports, modes }, plans) {
+const projects = {
+  "commons-lang": "Commons Lang", "spring-petclinic": "Spring PetClinic", hawkbit: "Eclipse hawkBit",
+  nest: "NestJS", zod: "Zod", gin: "Gin", "client-go": "Kubernetes client-go",
+};
+
+function accuracy({repo, sourceRef}, {root, checkout}, original, previous) {
+  const count = n => n.toLocaleString("en-US");
+  const pct = n => (100 * n).toFixed(2) + "%";
+  const keys = Object.keys(projects);
+  const scores = id => {
+    const rows = [root, checkout, original].map(report => id ? report.projects[id] : report.micro);
+    if (id && !rows.every(row => row.labels_sha256 === rows[0].labels_sha256 && row.revision === rows[0].revision))
+      throw new Error("Mismatched comparison inputs for " + id);
+    return [rows[0].depvoyage, rows[1].depvoyage, rows[2].repowise];
+  };
+  const names = ["DepVoyage · root", "DepVoyage · parent", "Repowise · fast"];
+  const pooled = scores();
+  const metrics = {f1: "F1", precision: "Precision", recall: "Recall"};
+  const earlier = previous.checkout.micro.depvoyage;
+  const totals = pooled.map((row, i) => `<tr><th scope="row">${names[i]}</th>${["tp","fp","fn"].map(k =>
+    `<td>${count(row[k])}</td>`).join("")}${Object.keys(metrics).map(k => `<td>${pct(row[k])}</td>`).join("")}</tr>`).join("");
+  const panels = Object.entries(metrics).map(([metric, label]) => {
+    const table = keys.map(id => {
+      const values = scores(id).map(row => row[metric]);
+      return `<tr><th scope="row">${projects[id]}<small>${count(root.projects[id].expected)} targets</small></th>${values.map((v, i) =>
+        `<td class="series-${i}"><span>${pct(v)}</span><meter aria-label="${projects[id]} · ${names[i]} · ${label}" min="0" max="1" value="${v}"></meter></td>`).join("")}</tr>`;
+    }).join("");
+    return `<div data-scores="${metric}" id="scores-${metric}" ${metric === "f1" ? "" : "hidden"}>
+      <div class="table"><table aria-label="${label} by repository"><thead><tr><th>Repository</th>${names.map(name => `<th scope="col">${name}</th>`).join("")}</tr></thead><tbody>${table}</tbody></table></div>
+    </div>`;
+  }).join("");
+  const wins = i => keys.filter(id => scores(id)[i].f1 > scores(id)[2].f1).length;
+  return `<section id="accuracy">
+    <h2>Which tool finds more internal calls?</h2>
+    <p>We checked <strong>${count(pooled[0].tp + pooled[0].fn)} targets on ${count(pooled[0].scored_lines)} lines</strong> in seven Java, TypeScript and Go projects against frozen SCIP compiler exports. DepVoyage used its optional compilers. Repowise 0.65.0 used fast mode. Graphify was outside this test.</p>
+    <div class="finding">
+      <h3>Workspace layout changes the answer</h3>
+      <p><b>Index each checkout from its parent</b> and DepVoyage leads on F1 in ${wins(1)} of ${keys.length} projects. It missed ${count(pooled[1].fn)} targets, all in hawkBit. <b>Index the repository root</b> and DepVoyage leads in ${wins(0)} of ${keys.length}. Repowise has higher pooled recall and F1 in that comparison.</p>
+      <p>In the parent layout, DepVoyage matched <strong>${count(pooled[1].tp - pooled[2].tp)} more targets</strong> than Repowise with <strong>${count(pooled[2].fp - pooled[1].fp)} fewer extra predictions</strong> on the scored lines.</p>
+      <p>DepVoyage compiles each top-level folder separately. A parent lets modules in one checkout resolve each other. Use it only when those modules share access permissions. <a href="compiler.html#implementation">Check your setup →</a></p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Pooled call scores">
+      <table class="score-summary" aria-label="Pooled call targets"><thead><tr><th>Configuration</th><th>Matched</th><th>Extra</th><th>Missed</th><th>F1</th><th>Precision</th><th>Recall</th></tr></thead><tbody>${totals}</tbody></table>
+    </div>
+    <div class="metric-line"><h3>By repository</h3><div role="group" aria-label="Score to compare">${Object.entries(metrics).map(([key, name]) =>
+      `<button data-metric="${key}" aria-controls="scores-${key}" aria-pressed="${key === "f1"}">${name}</button>`).join("")}</div></div>
+    <p class="note">Precision measures how many predictions matched. Recall measures how many expected calls were found. F1 balances the two. Higher is better for all three.</p>
+    <div class="score-grid" aria-live="polite">${panels}</div>
+    <h3 class="replay-heading">What improved in DepVoyage?</h3>
+    <p>In the same parent layout, missed targets fell from ${count(earlier.fn)} to ${count(pooled[1].fn)} after fixes for TypeScript aliases and overloads, Go generic receivers and Java test and builder calls. Extra predictions stayed at ${count(pooled[1].fp)}. <a href="${repo}/blob/${sourceRef}/benchmarks/scip_recall_results.json">Earlier results →</a></p>
+    <p class="note">These projects informed the fixes. We scored only lines with a mapped internal call. Extra targets can include differences in source locations or naming. The scores do not measure accuracy across an entire codebase, runtime behavior or agent productivity.</p>
+    <p><a href="accuracy.html#public-scip-replay">Method and limitations</a> · <a href="accuracy.html#replay-the-frozen-targets">Repeat the test</a> · <a href="${repo}/blob/${sourceRef}/benchmarks/scip_followup_results.json">DepVoyage data</a> · <a href="${repo}/blob/${sourceRef}/benchmarks/scip_public_results.json">Repowise data</a></p>
+  </section>`;
+}
+
+function guide() {
+  return `<section id="scenarios">
+    <h2>Which tool fits your task?</h2>
+    <p>Start with the question you need to answer. These recommendations draw on documented features and the tests below. Several tools can handle the same task.</p>
+    <div class="scenario-list">
+      <div><h3>Review a change across services</h3><p><a href="#demo">DepVoyage</a> follows a proposal across handlers, events and partner calls. Add reviewed ownership and policy records to identify a blocker, the team to contact and the questions still open.</p></div>
+      <div><h3>Give a coding agent a starting point</h3><p>Use <a href="context.html#retrieve-method-context">DepVoyage method lookup</a> to turn a question into ranked declarations, callers and dependencies. Check the cited lines and revision before editing.</p></div>
+      <div><h3>Understand an unfamiliar system</h3><p><a href="https://github.com/Graphify-Labs/graphify#readme">Graphify ↗</a> connects source, documents and schemas in a graph. Explore clusters to find subsystem boundaries, then follow the evidence behind a link.</p></div>
+      <div><h3>Find the history behind a bug</h3><p><a href="https://github.com/repowise-dev/repowise#readme">Repowise ↗</a> brings related changes, past bugs and team decisions into code exploration. Start here when you need to know why a file changed or what changed with it.</p></div>
+      <div><h3>Find consumers of a service contract</h3><p>Use <a href="providers.html#how-repowise-builds-relationships">Repowise</a> to match service contracts. For a review that also needs source citations, policy or runtime observations, <a href="providers.html#use-existing-exports">import the contracts into DepVoyage</a>.</p></div>
+      <div><h3>Trace a failed request across services</h3><p><a href="providers.html#trace-a-failure-back-to-the-order-api">DepVoyage</a> can follow an imported warehouse timeout upstream to an order route. Check the observed trace separately from possible paths inferred from code.</p></div>
+      <div><h3>Reuse a graph you already trust</h3><p><a href="#benchmarks">Combine the exports</a> when the sources complement one another. In the Commerce example, Graphify reveals a fourth endpoint and Repowise corroborates the order handler. DepVoyage keeps the citations together.</p></div>
+      <div><h3>Check callers before a refactor</h3><p>For Java, TypeScript and Go, <a href="#accuracy">compare both DepVoyage layouts with Repowise</a>. For C# overloads, Repowise found all 13 selected FluentValidation calls where DepVoyage found 10. <a href="#other-studies">See the smaller studies</a>.</p></div>
+    </div>
+  </section>`;
+}
+
+
+export function compare({ repo, sourceRef }, { exports, modes }, plans, latest, original, previous) {
   const entries = Object.entries(labels);
   const report = ([mode, name]) => {
     const row = modes[mode];
@@ -40,12 +113,17 @@ export function compare({ repo, sourceRef }, { exports, modes }, plans) {
   const score = checks => checks.filter(Boolean).length + "/" + checks.length;
   return `<main class="wrap comparison-page" id="main">
     <h1>DepVoyage <em>vs</em> Graphify <em>vs</em> Repowise</h1>
-    <p class="intro">Compare the evidence each tool provides for one change across five fictional repositories. The Warehouse blocker comes from a declared rule in this example.</p>
+    <p class="intro">Start with DepVoyage for cross-service change reviews, Graphify for exploring a system and Repowise for code history. See where the tools overlap and how they performed on the same code.</p>
     <nav class="compare-jumps" aria-label="On this page">
+      <a href="#scenarios">Choose by task</a>
+      <a href="#accuracy">Call accuracy</a>
       <a href="#demo">Try the comparison</a>
-      <a href="#standalone">Standalone results</a>
-      <a href="#benchmarks">Combined results and setup</a>
+      <a href="#standalone">Export checks</a>
+      <a href="#benchmarks">Combine tools</a>
+      <a href="#other-studies">More studies</a>
     </nav>
+    ${guide()}
+    ${accuracy({repo, sourceRef}, latest, original, previous)}
     <section id="demo">
       <h2>Can a customer cancel one item after payment?</h2>
       <p>Assume the order hasn’t shipped. Select a source to see which links it contributes in the recorded run. Export-only views show imported relationships.</p>
@@ -67,11 +145,7 @@ export function compare({ repo, sourceRef }, { exports, modes }, plans) {
         <tr><td>Repowise</td><td>${score(exports.repowise)}</td><td>Handler, two event subscriptions and warehouse POST in contracts.json. The warehouse subscription was missing.</td></tr>
         <tr><td>DepVoyage</td><td>${modes.native.hits.length}/6</td><td>All six links above with default parsers. The aliased TypeScript call was missing.</td></tr>
       </tbody></table></div>
-      <div class="choices">
-        <div><a href="docs.html#quick-start">DepVoyage quick start →</a><p>Find methods and callers from a question or coordinate a release across service owners.</p></div>
-        <div><a href="https://github.com/Graphify-Labs/graphify">Graphify on GitHub ↗</a><p>Explore how symbols, documents and subsystems connect in a knowledge graph.</p></div>
-        <div><a href="https://github.com/repowise-dev/repowise">Repowise on GitHub ↗</a><p>Check service contracts and find consumers affected by an API change.</p></div>
-      </div>
+      <p class="note">Graphify found both selected calls, including one missed by the default DepVoyage parser. The different tasks make these fractions unsuitable for ranking the tools.</p>
     </section>
     <section id="benchmarks">
       <h2>What changes when you combine them?</h2>
@@ -88,17 +162,18 @@ export function compare({ repo, sourceRef }, { exports, modes }, plans) {
       <h3>Reproduce the benchmark</h3>
       <p>Graphify 0.9.132 (code only) and Repowise 0.65.0 (mock embeddings, no prose) ran on the same curated Commerce fixture. DepVoyage used language parsers without the optional TypeScript compiler. The <a href="dashboard.html?view=review">Teams dashboard demo</a> uses a smaller Python sample with three services. Expand <a href="dashboard.html?view=connections">Connections</a> to see an API call and a shared event in that sample. Its counts differ from this five-repository lab.</p>
       <p>For method localization, <a href="shadow.html#evaluate-planned-lookup">compare planned lookup with existing search</a>.</p>
-      <p>See <a href="providers.html#how-repowise-builds-relationships">how Repowise matches contracts and Maven packages</a> and how DepVoyage checks <a href="accuracy.html#published-bytecode-validation">Java library calls against published bytecode</a>. Review the <a href="context.html#relationship-confidence">evidence scores</a>, the <a href="accuracy.html#java-dispatch-validation">Java dispatch benchmark</a> and the <a href="accuracy.html#java-receivers-and-module-visibility">five-project receiver and module study</a>. For Spring, <a href="spring.html">trace an injected call to its provider</a> and check the <a href="accuracy.html#spring-injection-validation">Mall, JHipster and Shopizer results</a>. The <a href="accuracy.html#application-container-validation">container study</a> compares DepVoyage with five running applications. It does not score other tools.</p>
-      <p>The <a href="accuracy.html#public-scip-replay">public SCIP replay</a> compares DepVoyage and Repowise against 42,963 call targets in seven Java, TypeScript and Go projects. See the per-project scores and how Go test coverage and workspace layout affect recall.</p>
-      <p>On a separate <a href="accuracy.html#fastapi-call-comparison">FastAPI call sample</a>, DepVoyage and Repowise each found 23 of 23 calls and left six controls unlinked. The sample covers two Python route files.</p>
-      <p>In a <a href="accuracy.html#cross-file-call-comparison">cross-file call comparison</a>, DepVoyage first found 24 of 39 calls across RocketMQ, TypeORM and Hangfire. It then missed all 14 Serilog calls on a fresh sample. After C# fixes, both tools found all 39 and all 14, with no links on 18 controls. These samples cover selected method families. The replays include fixes informed by the misses.</p>
-      <p>On the separate <a href="accuracy.html#fluentvalidation-call-comparison">FluentValidation sample</a>, DepVoyage missed all 13 calls on the first run. The update recovered ten and left three overloads unresolved. Repowise matched all 13. Both left 103 framework controls unlinked.</p>
-      <p>In the <a href="accuracy.html#spring-factory-inventory-replay">Spring replay</a>, DepVoyage matched 10 of 15 active observations using source and switches, and 15 of 15 after adding factory registrations. The optional <a href="accuracy.html#spring-closed-world-replay">closed-world model</a> also matched 15 of 15 without an inventory, assuming complete sources and switches. The <a href="accuracy.html#transaction-save-checks">eShop source check</a> connects event allocations to transaction saves and identifies a SQL read. These two studies evaluated DepVoyage alone.</p>
-      <p>See how the predictions compared with <a href="accuracy.html#spring-runtime-validation">two running Spring Boot applications</a>. The <a href="injection.html">FastAPI, NestJS and .NET guide</a> shows what provider registrations can tell you from source. The <a href="accuracy.html#aspnet-route-validation">ASP.NET route check</a> explains how a naming convention changed 25 URLs in one application.</p>
-      <p>The <a href="accuracy.html#resolution-replay">four-project replay</a> recovered five missed calls and cleared eight syntax errors. Compare the <a href="accuracy.html#frozen-source-validation">original scores</a> before and after including Directus application prefixes.</p>
-      <p>The <a href="accuracy.html#enterprise-dashboard-study">nine-project study</a> records initial misses and repeat measurements. A separate <a href="accuracy.html#historical-schema-changes">schema replay</a> checks Protobuf and Avro changes against their Git parents.</p>
-      <p>A separate <a href="evaluation.html#recorded-local-run">pinned Petclinic run</a> found 31 of 31 selected Angular and Java method pairs with no extra pairs for those callers. The map grouped them into 30 API contracts. This development fixture does not estimate accuracy on other projects.</p>
       <p><a href="providers.html#reproduce-the-five-repository-lab">Run the lab →</a> · <a href="${repo}/blob/${sourceRef}/benchmarks/comparison.py">Export checks</a> · <a href="providers.html#comparison">Raw results and limitations</a></p>
+    </section>
+    <section id="other-studies">
+      <h2>Where Repowise leads or ties</h2>
+      <p>These smaller studies use separate samples and scoring rules. The results below include development replays after fixes.</p>
+      <div class="table" tabindex="0" role="region" aria-label="Smaller call studies"><table aria-label="Selected call studies"><thead><tr><th>Sample</th><th>DepVoyage</th><th>Repowise</th><th>What changed</th></tr></thead><tbody>
+        <tr><td><a href="accuracy.html#fluentvalidation-call-comparison">FluentValidation · C#</a></td><td>10/13</td><td>13/13</td><td>DepVoyage recovered ten calls after missing all 13. Three overloads remain unresolved.</td></tr>
+        <tr><td><a href="accuracy.html#fastapi-call-comparison">FastAPI · Python</a></td><td>23/23</td><td>23/23</td><td>Both left six negative controls unlinked across two route files.</td></tr>
+        <tr><td><a href="accuracy.html#cross-file-call-comparison">RocketMQ, TypeORM and Hangfire</a></td><td>39/39</td><td>39/39</td><td>DepVoyage initially found 24 calls. Both matched all 39 on replay.</td></tr>
+        <tr><td><a href="accuracy.html#cross-file-call-comparison">Serilog · C#</a></td><td>14/14</td><td>14/14</td><td>DepVoyage missed the first sample and recovered all 14 on replay.</td></tr>
+      </tbody></table></div>
+      <p>For your own evaluation, freeze the same commits, label expected calls and incorrect alternatives before indexing, then inspect disagreements. <a href="docs.html#quick-start">Start with DepVoyage →</a></p>
     </section>
   </main>`;
 }

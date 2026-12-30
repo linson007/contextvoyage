@@ -314,7 +314,7 @@ const plans = JSON.parse(read("benchmarks/provider_example.json"));
 const comparison = {
   url: "compare.html",
   title: "DepVoyage vs Graphify vs Repowise",
-  description: "Compare standalone checks and combined change analysis in an interactive five-repository benchmark.",
+  description: "Choose DepVoyage, Graphify or Repowise by task. Compare compiler call accuracy across seven projects and explore a five-repository change review.",
 };
 // Enrich the generated headings so searches for annotations and flags
 // reach the guide without duplicating a result for the same section.
@@ -352,6 +352,8 @@ for (const [anchor, terms] of [
 search.push(
   ["Review a partial cancellation", "Impact analysis · Commerce demo", "dashboard.html?view=impact"],
   [comparison.title, "Compare", comparison.url],
+  ["Choose by task", "Compare · Graphify Repowise incident history change review", "compare.html#scenarios"],
+  ["Compare call accuracy", "Compare · DepVoyage Repowise F1 precision recall", "compare.html#accuracy"],
   ["Compare evidence for partial cancellation", "Compare", "compare.html#demo"],
   ["Plan Java dependencies", "Compiler · transitive Maven and Gradle dependencies, pinned POMs", "compiler.html#plan-java-dependencies"],
   ["Paired agent outcomes", "Evaluation · coding tests, review precision and incident controls", "shadow.html#compare-agent-outcomes"],
@@ -387,7 +389,10 @@ search.push(
   ["See a team workspace", "Indexed repositories · Teams dashboard", "dashboard.html?view=directory"],
 );
 output.set(comparison.url, layout(common, comparison,
-  compare(common, JSON.parse(read("benchmarks/comparison.json")), plans)));
+  compare(common, JSON.parse(read("benchmarks/comparison.json")), plans,
+    JSON.parse(read("benchmarks/scip_followup_results.json")),
+    JSON.parse(read("benchmarks/scip_public_results.json")),
+    JSON.parse(read("benchmarks/scip_recall_results.json")))));
 output.set(
   "index.html",
   layout(
