@@ -34,5 +34,14 @@
     "files": 9,
     "unknowns": 3,
     "carrier_check": true
+  },
+  "compiler": {
+    "relationships": 19,
+    "citations": 19,
+    "graphify": 0,
+    "repowise": 0,
+    "files": 9,
+    "unknowns": 3,
+    "carrier_check": true
   }
 }

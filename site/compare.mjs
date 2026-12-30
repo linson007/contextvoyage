@@ -1,7 +1,8 @@
 const labels = {
+  compiler: "DepVoyage + TypeScript",
+  native: "DepVoyage parsers",
   graphify: "Graphify export",
   repowise: "Repowise export",
-  native: "DepVoyage",
   "native+graphify": "DepVoyage + Graphify",
   "native+repowise": "DepVoyage + Repowise",
   combined: "All three",
@@ -82,6 +83,8 @@ function guide() {
 
 export function compare({ repo, sourceRef }, { exports, modes }, plans, latest, original, previous) {
   const entries = Object.entries(labels);
+  const standalone = modes.compiler;
+  const coverage = `${standalone.hits.length}/6 links and ${standalone.endpoints} endpoints`;
   const report = ([mode, name]) => {
     const row = modes[mode];
     const plan = plans[mode];
@@ -93,9 +96,10 @@ export function compare({ repo, sourceRef }, { exports, modes }, plans, latest, 
       return `<li class="${found ? "found" : "missing"}"><span>${from} → ${to}</span>
         <small>${found ? citations : "No match"}</small></li>`;
     }
-    return `<section data-result="${mode}" data-summary="${name}, ${row.hits.length} of 6 links, ${row.endpoints} endpoints" ${mode === "combined" ? "" : "hidden"}>
+    return `<section data-result="${mode}" data-summary="${name}, ${row.hits.length} of 6 links, ${row.endpoints} endpoints" ${mode === "compiler" ? "" : "hidden"}>
       <div class="lab-title"><h3>${name}</h3><strong>${row.hits.length}/6 links · ${row.endpoints} endpoints</strong></div>
       ${exports[mode] ? `<p><b>Direct export check · ${score(exports[mode])}</b> ${mode === "graphify" ? "selected function calls in graph.json" : "selected contracts in contracts.json"}. The map below checks all six links after import.</p>` : ""}
+      ${mode === "compiler" ? `<p>The optional TypeScript compiler resolves <code>checkStatus</code> to <code>lookup()</code>, revealing the carrier’s <code>/check</code> endpoint.</p>` : ""}
       <div class="probe-map">
         <ul>${edge(1, "POST /v1/orders/cancel", "cancel()")}</ul>
         <div class="topic">order.cancelled</div>
@@ -126,11 +130,17 @@ export function compare({ repo, sourceRef }, { exports, modes }, plans, latest, 
     ${accuracy({repo, sourceRef}, latest, original, previous)}
     <section id="demo">
       <h2>Can a customer cancel one item after payment?</h2>
-      <p>Assume the order hasn’t shipped. Select a source to see which links it contributes in the recorded run. Export-only views show imported relationships.</p>
+      <p><strong>No, under this sample’s warehouse policy.</strong> Even before dispatch, the warehouse blocks partial releases. The carrier’s policy is still unknown.</p>
+      <dl class="lab-guide">
+        <div><dt>Best standalone coverage</dt><dd>DepVoyage with the TypeScript compiler found ${coverage} without external exports.</dd></div>
+        <div><dt>Same coverage with Graphify</dt><dd>With the compiler off, Graphify supplies the missing call from <code>listen()</code> to <code>lookup()</code> for DepVoyage.</dd></div>
+        <div><dt>Most supporting evidence</dt><dd>All three tools give ${plans.combined.citations} citations for the same ${plans.compiler.relationships} relationships. DepVoyage with TypeScript gives ${plans.compiler.citations}.</dd></div>
+      </dl>
+      <p>Choose a configuration to see which links it found in this five-repository example.</p>
       <div class="lab">
         <fieldset class="source-group"><legend class="visually-hidden">Evidence sources</legend>
           <div class="lab-controls">${entries.map(([key, name]) =>
-            `<button data-input="${key}" aria-pressed="${key === "combined"}">${name}</button>`).join("")}</div>
+            `<button data-input="${key}" aria-pressed="${key === "compiler"}">${name}</button>`).join("")}</div>
         </fieldset>
         <p id="comparison-status" class="visually-hidden" role="status"></p>
         <div>${entries.map(report).join("")}</div>
@@ -143,13 +153,14 @@ export function compare({ repo, sourceRef }, { exports, modes }, plans, latest, 
       <div class="table"><table aria-label="Standalone checks"><thead><tr><th>Tool</th><th>Matches</th><th>What we checked</th></tr></thead><tbody>
         <tr><td>Graphify</td><td>${score(exports.graphify)}</td><td>Call edges in graph.json from listen to lookup and release to release_stock.</td></tr>
         <tr><td>Repowise</td><td>${score(exports.repowise)}</td><td>Handler, two event subscriptions and warehouse POST in contracts.json. The warehouse subscription was missing.</td></tr>
-        <tr><td>DepVoyage</td><td>${modes.native.hits.length}/6</td><td>All six links above with default parsers. The aliased TypeScript call was missing.</td></tr>
+        <tr><td>DepVoyage + TypeScript</td><td>${standalone.hits.length}/6</td><td>All six links with the optional compiler, including the aliased shipping call.</td></tr>
+        <tr><td>DepVoyage parsers</td><td>${modes.native.hits.length}/6</td><td>All six links above with default parsers. The aliased TypeScript call was missing.</td></tr>
       </tbody></table></div>
       <p class="note">Graphify found both selected calls, including one missed by the default DepVoyage parser. The different tasks make these fractions unsuitable for ranking the tools.</p>
     </section>
     <section id="benchmarks">
       <h2>What changes when you combine them?</h2>
-      <p>These six runs use the same DepVoyage queries. The native-enabled modes also check “Allow partial order cancellation” with <code>paid</code> and <code>before_dispatch</code>. Graphify adds the call that reveals a fourth endpoint. Repowise confirms three selected links. With both, the plan retains ${plans.combined.citations} citations across ${plans.combined.relationships} relationships.</p>
+      <p>These ${entries.length} configurations use the same DepVoyage queries. The native-enabled modes also check “Allow partial order cancellation” with <code>paid</code> and <code>before_dispatch</code>. With the compiler off, Graphify adds the call that reveals a fourth endpoint. Repowise confirms three selected links. With both, the plan retains ${plans.combined.citations} citations across ${plans.combined.relationships} relationships.</p>
       <div class="table"><table aria-label="DepVoyage evidence comparison"><thead><tr><th>Input</th><th>Links</th><th>Endpoints</th><th>False links</th><th>Plan citations</th></tr></thead><tbody>
         ${entries.map(([key, label]) => `<tr><td>${label}</td><td>${modes[key].hits.length}/6</td><td>${modes[key].endpoints}</td><td>${modes[key].false_links}/2</td><td>${plans[key]?.citations ?? "—"}</td></tr>`).join("")}
       </tbody></table></div>
@@ -160,9 +171,9 @@ export function compare({ repo, sourceRef }, { exports, modes }, plans, latest, 
       <h3>What if cancellation fails?</h3>
       <p>The sample trace records an HTTP 504 from the warehouse. <a href="providers.html#trace-a-failure-back-to-the-order-api">Follow the timeout back to the order API →</a></p>
       <h3>Reproduce the benchmark</h3>
-      <p>Graphify 0.9.132 (code only) and Repowise 0.65.0 (mock embeddings, no prose) ran on the same curated Commerce fixture. DepVoyage used language parsers without the optional TypeScript compiler. The <a href="dashboard.html?view=review">Teams dashboard demo</a> uses a smaller Python sample with three services. Expand <a href="dashboard.html?view=connections">Connections</a> to see an API call and a shared event in that sample. Its counts differ from this five-repository lab.</p>
+      <p>Graphify 0.9.132 (code only) and Repowise 0.65.0 (mock embeddings, no prose) ran on the same curated Commerce fixture. Only the DepVoyage + TypeScript row uses the optional compiler. All three combines the default parsers with both exports. The <a href="dashboard.html?view=review">Teams dashboard demo</a> uses a smaller Python sample with three services. Expand <a href="dashboard.html?view=connections">Connections</a> to see an API call and a shared event in that sample. Its counts differ from this five-repository lab.</p>
       <p>For method localization, <a href="shadow.html#evaluate-planned-lookup">compare planned lookup with existing search</a>.</p>
-      <p><a href="providers.html#reproduce-the-five-repository-lab">Run the lab →</a> · <a href="${repo}/blob/${sourceRef}/benchmarks/comparison.py">Export checks</a> · <a href="providers.html#comparison">Raw results and limitations</a></p>
+      <p><a href="providers.html#reproduce-the-five-repository-lab">Run the lab →</a> · <a href="providers.html#check-the-compiler-baseline">Compiler replay</a> · <a href="${repo}/blob/${sourceRef}/benchmarks/comparison.py">Export checks</a> · <a href="providers.html#comparison">Raw results and limitations</a></p>
     </section>
     <section id="other-studies">
       <h2>Where Repowise leads or ties</h2>

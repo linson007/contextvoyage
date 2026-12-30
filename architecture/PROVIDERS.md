@@ -14,7 +14,7 @@ Comparable revisions must match. Attest only if you verified identical inputs wh
 
 In the [Commerce dashboard](https://linson007.github.io/depvoyage/dashboard.html?view=impact), choose **Describe a change** and select **Analyze proposal**. **External systems** shows each reached partner endpoint and the policy or call site behind its status. With `paid, before_dispatch`, the warehouse policy blocks the release. With `paid` alone, the policy does not apply and the warehouse needs confirmation. **Check changed files** starts from indexed paths and answers which services and tests to review.
 
-The [five-repository Commerce lab](#reproduce-the-five-repository-lab) reproduces the plan below, including its five review tasks. The [comparison snapshot](https://github.com/linson007/depvoyage/blob/a5894aa/benchmarks/comparison.json) was checked in on 24 December 2026.
+The [five-repository Commerce lab](#reproduce-the-five-repository-lab) reproduces the plan below, including its five review tasks. The [comparison snapshot](../benchmarks/comparison.json) includes the native TypeScript compiler replay.
 
 1. **Start with the order flow.** A reviewed declaration maps partial cancellation to the order capability and `POST /v1/orders/cancel`. DepVoyage follows the Java handler to `order.cancelled`, then to the warehouse and shipping subscribers. A staging observation connects the carrier cancellation to the Go tracking service.
 2. **Extend the path with Graphify.** The [shipping listener](../demo/shipping/listener.ts) imports `lookup` under the name `checkStatus`. Graphify supplies the call from `listen` to [`lookup`](../demo/shipping/status.ts). DepVoyage follows that function's HTTP call to the carrier's `/check` endpoint. The optional TypeScript compiler can resolve the same call independently.
@@ -33,7 +33,7 @@ All four rows use the same curated five-repository fixture, explicit conditions 
 | + Repowise | 17 | 22 | 8 | 2 |
 | + Both | 19 | 26 | 9 | 3 |
 
-The combined plan retains 18 native, two Graphify and six Repowise citations. The extra open question is useful because it identifies an additional partner call that needs review. The blocker stays the same in all four views. Removing the declarations removes the explicit blocker. If no capability matches, inspect `discovery` for up to five visible source leads. A native file with a single unambiguous route can include a `mapping_draft`. Verify its digest with `file_at`, confirm the intended route with its owner and review the proposed declaration before adding it. Suggestions never authorize a partner action. These are [recorded example results](../benchmarks/provider_example.json) for a fictional workspace.
+In the separate TypeScript run, DepVoyage alone found 19 relationships across nine files, with 19 citations and three open questions. The combined plan retains 18 native, two Graphify and six Repowise citations. The extra open question is useful because it identifies an additional partner call that needs review. The blocker stays the same in all four views. Removing the declarations removes the explicit blocker. If no capability matches, inspect `discovery` for up to five visible source leads. A native file with a single unambiguous route can include a `mapping_draft`. Verify its digest with `file_at`, confirm the intended route with its owner and review the proposed declaration before adding it. Suggestions never authorize a partner action. These are [recorded example results](../benchmarks/provider_example.json) for a fictional workspace.
 
 Already have exports? [Import them](#use-existing-exports). To generate both from scratch, [run the five-repository lab](#reproduce-the-five-repository-lab). The optional [live queries](#live-lookups) display separate search results and never update the plan automatically.
 
@@ -145,7 +145,12 @@ db="$lab/curated/index.sqlite"
   --conditions paid --conditions before_dispatch "$lab/combined.html"
 ```
 
-To regenerate the homepage comparison, run `.venv/bin/python -m benchmarks.provider_example "$lab/curated"` and compare the output with [the recorded counts](../benchmarks/provider_example.json). For the [comparison page](https://linson007.github.io/depvoyage/compare.html), also run `.venv/bin/python -m benchmarks.comparison "$lab/curated"` and compare with [the export checks and traversal counts](../benchmarks/comparison.json). Only publish the aggregate fixture results. Keep private reports and databases out of the site.
+After the [compiler replay](#reproduce-all-four-variants), verify the [comparison page](https://linson007.github.io/depvoyage/compare.html#demo) against the [plan counts](../benchmarks/provider_example.json) and [link checks](../benchmarks/comparison.json). The compiler row uses only native evidence from the second run. Publish only aggregate fixture results.
+
+```sh
+.venv/bin/python -m benchmarks.provider_example "$lab/curated" --typed "$lab/typed-curated" | diff -u benchmarks/provider_example.json -
+.venv/bin/python -m benchmarks.comparison "$lab/curated" --typed "$lab/typed-curated" | diff -u benchmarks/comparison.json -
+```
 
 Compare the four dashboard views. The default parser configuration has no optional TypeScript compiler. The Graphify call from `listen` to `lookup` makes the carrier check visible. Repowise independently cites the route and event subscriber. See [measured results and limitations](#comparison).
 

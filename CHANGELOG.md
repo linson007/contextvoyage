@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.61 · Compare cancellation evidence · 30 December 2026
+
+- [Compare cancellation evidence](https://linson007.github.io/depvoyage/compare.html#demo) starting with DepVoyage and its optional TypeScript compiler. The five-repository replay separates link coverage from the extra citations supplied by external tools. The application defaults and saved indexes are unchanged.
+- Preserve the Python index refresh result format. The CLI and `index_status` still report compiler scope.
+
 ## v1.1.60 · Choose compiler scope · 30 December 2026
 
 - [Resolve calls across a Git checkout](architecture/COMPILER.md#choose-a-compiler-scope) automatically on fresh compiler indexes. Existing indexes keep folder isolation. Upgrade readers first and use `--compiler-scope restricted` for folder grants. No new dependencies or index format changes are required.

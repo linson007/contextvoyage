@@ -612,8 +612,6 @@ def index(
         if job:
             job.update("Committing")
     result = {"reindexed": changed, "removed": removed, "errors": errors}
-    if compilers:
-        result["compiler_scope"] = scope
     if compiler_report is not None:
         result["scip"] = compiler_report
     return result
@@ -1428,6 +1426,17 @@ def main():
                 exclude=args.exclude,
                 fast=args.fast,
             )
+            if (
+                args.typescript
+                or args.go
+                or args.java
+                or args.java_modules
+                or args.java_group
+                or args.java_classpath
+            ):
+                result["compiler_scope"] = db.execute(
+                    "SELECT value FROM metadata WHERE key='compiler_scope'"
+                ).fetchone()[0]
             result.update(report)
     else:
         if not args.db.is_file():

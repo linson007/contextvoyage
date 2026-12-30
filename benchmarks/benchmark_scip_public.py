@@ -149,7 +149,9 @@ def measure(repo, key, labels, rw=False, details=False, checkout_scope=False, re
             prefix = key + "/"
         scope = "workspace" if checkout_scope else "auto" if repository_scope else "restricted"
         result = engine.index(db, root, True, code=True, compiler_scope=scope, **{language: True})
-        if repository_scope and result["compiler_scope"] != "repository":
+        if repository_scope and db.execute(
+            "SELECT value FROM metadata WHERE key='compiler_scope'"
+        ).fetchone() != ("repository",):
             raise ValueError("Automatic checkout detection failed")
         predictions = {
             (path.removeprefix(prefix), line, accuracy.normalize(language, dst).replace(":" + prefix, ":", 1))

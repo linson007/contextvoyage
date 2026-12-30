@@ -1137,6 +1137,16 @@ dialog button {
   background: white;
   overflow: hidden;
 }
+.lab-guide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 18px 32px;
+  padding: 20px 0;
+  margin: 22px 0;
+  border-block: 1px solid var(--rule);
+}
+.lab-guide dt { font-weight: 750; color: var(--brand); }
+.lab-guide dd { font-size: 15px; line-height: 1.55; margin: 6px 0 0; }
 .lab-controls, .lab-title {
   display: flex;
   align-items: center;
@@ -1154,6 +1164,11 @@ dialog button {
   font-size: 14px;
   font-weight: 750;
   border-radius: 9px;
+}
+@media (min-width: 701px) {
+  .lab-controls { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .lab-controls button { grid-column: span 3; height: 100%; }
+  .lab-controls button:nth-child(n+5) { grid-column: span 4; }
 }
 .lab-controls button:hover {
   background: white;
@@ -1251,6 +1266,7 @@ dialog button {
 @media (max-width: 700px) {
   .choices { grid-template-columns: 1fr; gap: 16px; }
   .lab-controls { display: grid; grid-template-columns: 1fr 1fr; }
+  .lab-controls button:first-child { grid-column: 1/-1; }
   .lab-controls button { font-size: 13px; padding: 6px 2px; }
   .probe-map li, .probe-map small { font-size: 12px; }
   .comparison-page :is(td, th) { min-width: auto; padding: 9px; white-space: normal; }

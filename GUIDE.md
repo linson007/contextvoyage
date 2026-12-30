@@ -577,7 +577,7 @@ The [cancellation benchmark](benchmarks/benchmark_providers.py) checks six speci
 | Native + both providers | 6/6 | 4 |
 | Native with the TypeScript compiler | 6/6 | 4 |
 
-Graphify supplied a cross-file TypeScript call. Repowise corroborated three selected links. The [optional compiler](#resolve-typescript-calls-across-files) resolved the same call independently, so it is enough to reach all four endpoints here. No configuration returned either negative control.
+The [interactive cancellation example](https://linson007.github.io/depvoyage/compare.html#demo) starts with the optional TypeScript compiler. It found 19 relationships with 19 citations. All three tools together found the same relationships with 26 citations. With the compiler off, Graphify supplied a cross-file TypeScript call. Repowise corroborated three selected links. The [optional compiler](#resolve-typescript-calls-across-files) resolved the same call independently, so it is enough to reach all four endpoints here. No configuration returned either negative control.
 
 See [how Repowise builds relationships](architecture/PROVIDERS.md#how-repowise-builds-relationships) and how DepVoyage handles the same evidence. These results cover the relationships our adapters import from Graphify 0.9.132 and Repowise 0.65.0. They cannot rank the products overall. [See the raw and curated runs, provider-only results and limitations](architecture/PROVIDERS.md#comparison).
 

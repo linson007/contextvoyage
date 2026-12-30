@@ -29,10 +29,10 @@ def export_checks(workspace):
     }
 
 
-def comparison(lab):
+def comparison(lab, *, typescript=False):
     stats = json.loads((lab / "results.json").read_text())
-    if stats["fixture"] != "curated" or stats["typescript"]:
-        raise ValueError("Use the curated lab without the TypeScript compiler")
+    if stats["fixture"] != "curated" or stats["typescript"] != typescript:
+        raise ValueError("Expected a curated lab with the requested compiler setting")
     modes = {}
     for mode, row in stats["modes"].items():
         if row["truncated"]:
@@ -48,4 +48,9 @@ def comparison(lab):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lab", type=Path)
-    print(json.dumps(comparison(parser.parse_args().lab), indent=2))
+    parser.add_argument("--typed", type=Path, help="Include native results from the curated --typescript run")
+    args = parser.parse_args()
+    report = comparison(args.lab)
+    if args.typed:
+        report["modes"]["compiler"] = comparison(args.typed, typescript=True)["modes"]["native"]
+    print(json.dumps(report, indent=2))

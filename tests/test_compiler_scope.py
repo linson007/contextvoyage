@@ -55,7 +55,8 @@ class CompilerScopeTests(unittest.TestCase):
 
     def test_auto_and_delete(self):
         result = engine.index(self.db, self.repo, True, typescript=True)
-        self.assertEqual(result["compiler_scope"], "repository")
+        self.assertNotIn("compiler_scope", result)
+        self.assertEqual(graph.index_status(self.db)["compiler_scope"], "repository")
         self.assertEqual(self.calls(), [("client/send.ts", "typescript:lib/units.ts.scale")])
         with self.assertRaisesRegex(ValueError, "restricted"):
             graph.restrict(self.db, ["client"])
@@ -72,7 +73,8 @@ class CompilerScopeTests(unittest.TestCase):
         self.assertTrue(self.calls())
         refresh("restricted")
         self.assertFalse(self.calls())
-        self.assertEqual(refresh()["compiler_scope"], "restricted")
+        refresh()
+        self.assertEqual(graph.index_status(self.db)["compiler_scope"], "restricted")
         reader = sqlite3.connect(self.root / "test.sqlite")
         self.addCleanup(reader.close)
         graph.restrict(reader, ["client"])

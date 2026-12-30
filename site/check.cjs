@@ -320,10 +320,15 @@ const { chromium } = require("playwright-core"),
     await page.locator('.compare-jumps a[href="#demo"]').click();
     await page.waitForURL("**/compare.html#demo");
     assert.equal(await page.locator("fieldset legend").textContent(), "Evidence sources");
-    assert.equal(await page.locator('[data-result]:visible').getAttribute("data-result"), "combined");
+    assert.equal(await page.locator('[data-result]:visible').getAttribute("data-result"), "compiler");
+    assert.equal(await page.locator('.lab-controls [aria-pressed=true]').getAttribute("data-input"), "compiler");
+    assert.match(await page.locator('[data-result="compiler"] .plan-count').textContent(), /19 relationships · 19 citations/);
+    assert.match(await page.locator('[data-result="combined"] .plan-count').textContent(), /19 relationships · 26 citations/);
+    assert.deepEqual(await page.locator('[data-result="compiler"] .found small').allTextContents(),
+      Array(6).fill("DepVoyage"));
     for (const [mode, hits, endpoints] of [
       ["graphify", 2, 0], ["repowise", 3, 0], ["native", 5, 3],
-      ["native+graphify", 6, 4], ["native+repowise", 5, 3], ["combined", 6, 4],
+      ["native+graphify", 6, 4], ["native+repowise", 5, 3], ["combined", 6, 4], ["compiler", 6, 4],
     ]) {
       await page.click(`[data-input="${mode}"]`);
       const result = page.locator("[data-result]:visible");
@@ -332,7 +337,7 @@ const { chromium } = require("playwright-core"),
       assert.equal(await result.locator(".lab-title strong").textContent(), `${hits}/6 links · ${endpoints} endpoints`);
       assert.match(await page.locator("#comparison-status").textContent(), new RegExp(`${hits} of 6 links, ${endpoints} endpoints`));
     }
-    assert.deepEqual(await page.locator("#standalone td:nth-child(2)").allTextContents(), ["2/2", "3/4", "5/6"]);
+    assert.deepEqual(await page.locator("#standalone td:nth-child(2)").allTextContents(), ["2/2", "3/4", "6/6", "5/6"]);
     await page.click(".toggle");
     await page.click('#primary a[href="docs.html"]');
     await page.waitForURL("**/docs.html");

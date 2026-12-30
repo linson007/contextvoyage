@@ -11,10 +11,10 @@ from benchmarks.benchmark_providers import QUESTION, WMS
 from depvoyage import graph
 
 
-def example(lab):
+def example(lab, *, typescript=False):
     stats = json.loads((lab / "results.json").read_text())
-    if stats["fixture"] != "curated" or stats["typescript"]:
-        raise ValueError("Use the curated benchmark without the optional TypeScript compiler")
+    if stats["fixture"] != "curated" or stats["typescript"] != typescript:
+        raise ValueError("Expected a curated lab with the requested compiler setting")
     result = {}
     with closing(sqlite3.connect((lab / "index.sqlite").resolve().as_uri() + "?mode=ro", uri=True)) as db:
         for mode in ("native", "native+graphify", "native+repowise", "combined"):
@@ -43,4 +43,9 @@ def example(lab):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lab", type=Path)
-    print(json.dumps(example(parser.parse_args().lab), indent=2))
+    parser.add_argument("--typed", type=Path, help="Include native results from the curated --typescript run")
+    args = parser.parse_args()
+    report = example(args.lab)
+    if args.typed:
+        report["compiler"] = example(args.typed, typescript=True)["native"]
+    print(json.dumps(report, indent=2))

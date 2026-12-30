@@ -354,7 +354,7 @@ search.push(
   [comparison.title, "Compare", comparison.url],
   ["Choose by task", "Compare · Graphify Repowise incident history change review", "compare.html#scenarios"],
   ["Compare call accuracy", "Compare · DepVoyage Repowise F1 precision recall folder-isolated repository-wide compiler scope", "compare.html#accuracy"],
-  ["Compare evidence for partial cancellation", "Compare", "compare.html#demo"],
+  ["Compare evidence for partial cancellation", "Compare · TypeScript compiler Graphify Repowise warehouse policy", "compare.html#demo"],
   ["Plan Java dependencies", "Compiler · transitive Maven and Gradle dependencies, pinned POMs", "compiler.html#plan-java-dependencies"],
   ["Paired agent outcomes", "Evaluation · coding tests, review precision and incident controls", "shadow.html#compare-agent-outcomes"],
   ["Plan a coding question", "Multi-part lookup · planned retrieval, query decomposition, plan.unmatched, clause_ids", "context.html#plan-a-multi-part-lookup"],
