@@ -19,6 +19,7 @@ from depvoyage.git_sources import revision
 BASE = Path(__file__).resolve().parent
 RESULTS = BASE / "scip_public_results.json"
 REPLAY = BASE / "scip_recall_results.json"
+FOLLOWUP = BASE / "scip_followup_results.json"
 PROJECTS = {
     "commons-lang": ("apache", "29ccc7665f3bc5d84155a3092ab2209a053324e6", "java"),
     "spring-petclinic": ("spring-projects", "3be767b4d6ebde5e331302c546d31a3e6884737c", "java"),
@@ -190,7 +191,7 @@ def main():
         parser.error("--freeze is separate from prediction and regression checks")
     layout = "checkout" if args.checkout_scope else "root"
     results = {}
-    baseline = json.loads(REPLAY.read_text())[layout]["projects"] if args.check else {}
+    baseline = json.loads(FOLLOWUP.read_text())[layout]["projects"] if args.check else {}
     failed = []
     for key in args.project or PROJECTS:
         print(key, file=sys.stderr, flush=True)

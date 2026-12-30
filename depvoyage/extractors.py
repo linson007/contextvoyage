@@ -1135,7 +1135,13 @@ def csharp(path, source, regions, ports):
     return parse(path, source, regions, ports if ports is not None else [])
 
 
+def typescript_config(path, source):
+    # Alias configuration invalidates the compiler unit but contributes no syntax edges.
+    return []
+
+
 REGISTRY = {
+    "tsconfig.json": typescript_config,
     ".cs": csharp,
     **dict.fromkeys(MANIFESTS, dependencies),
     ".avsc": avro_schema,

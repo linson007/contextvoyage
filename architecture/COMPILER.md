@@ -25,13 +25,26 @@ Choose the compiler when you need local argument or return flow. Import an exist
 Java, TypeScript and Go record recursive calls at their source lines. Refresh with the original compiler flags to replace older compiler facts, then republish any shared snapshot. Existing access scopes and index formats are unchanged. See the [public replay](ACCURACY.md#public-scip-replay) for the effect of indexing a checkout from its parent.
 
 1. The indexer assembles each changed top-level folder's TypeScript files from disk or committed Git blobs. Files in the root form a separate scope. A top-level folder is the retrieval permission boundary. Place each checkout under a common parent if its internal directories need to resolve each other.
-2. [The Node helper](../depvoyage/compiler/analyze.cjs) creates an in-memory TypeScript program. It loads the pinned compiler from DepVoyage. Project code, tsconfig plugins and dependencies from the indexed checkout are never executed. Only the supplied files are visible to module resolution.
+2. [The Node helper](../depvoyage/compiler/analyze.cjs) creates an in-memory TypeScript program. It loads the pinned compiler from DepVoyage. Project code, tsconfig plugins and dependencies from the indexed checkout are never executed. The compiler can read the supplied snapshot and its own bundled ES5, collection, iterator and symbol declarations. These preserve local receiver types through arrays and maps.
 3. `ts_calls` links caller and resolved declaration. `ts_flows` links simple values to other values or formal parameters. `ts_returns` links a function result to a destination. `ts_controls` links a syntactic guard to a nested action. `ts_http` records a recognized HTTP call with a resolved URL. These facts carry compiler provenance. The separate `ts_workflow` relation infers links for supported workflow patterns. The checker resolves signatures and symbols. DepVoyage derives control and value relationships from syntax.
 4. SQLite stores evidence at the original path and line. A changed signature, renamed export or removed file can invalidate a caller even if the caller has the same digest. Recompiling the affected scope removes obsolete facts inside the same transaction. The refresh count includes files reprocessed for that reason.
 
 The checker can resolve a scoped import such as `@team/lib` when a single indexed `package.json` in the same scope names that package and sits next to `index.ts`. It also looks up subpaths such as `@team/lib/api` in that directory. These source mappings are inferred. A manifest with explicit entry points, exports or type mappings disables this shortcut. Changing the manifest refreshes the scope. The compiler never reads installed packages from the project.
 
-The backend is opt-in and supports local .ts files. It omits project-specific path aliases, external library declarations, dynamic dispatch, precise object aliasing and complete control-flow analysis. Scope size affects both peak memory and refresh time. The backend does not claim that the project type-checks or that any path was executed.
+With `--typescript`, place `tsconfig.json` at the root of the compiler scope. For example, index the parent of `shop/` to use this `shop/tsconfig.json` across `shop/src/` and `shop/test/`.
+
+```json
+{
+  "compilerOptions": {
+    "baseUrl": "./src",
+    "paths": { "@shop/*": ["./domain/*"], "@sales": ["./sales/index"] }
+  }
+}
+```
+
+Exact aliases and trailing `/*` mappings with local targets can override inferred package paths. Absolute paths and parent traversal are ignored. The helper accepts comments and trailing commas. It skips project references, inherited configurations, nested overrides and plugins. Configuration edits invalidate the unit. The code search index omits the configuration text. Calls through overloads require one implementation on the same symbol in the same container. A tagged template can link to its tag function.
+
+The backend is opt-in and supports local .ts files. It omits external project library declarations, dynamic dispatch, precise object aliasing and complete control-flow analysis. Scope size affects both peak memory and refresh time. The backend does not claim that the project type-checks or that any path was executed.
 
 Run `.venv/bin/python -m unittest tests.test_compiler -v` to exercise renamed imports, re-exports, unchanged checkouts, rollback, deletion and isolation between folders.
 
@@ -246,7 +259,13 @@ See the engineering appendix for [go receiver regression cases](REGRESSIONS.md#g
 
 With Go 1.18 or later, direct calls such as `Convert[int](n)` and `p.First[int, string](n, label)` use the instantiation recorded by go/types and the function declaration from the snapshot. Call, argument and result edges share the same declaration across type arguments, so paths can combine different instantiations. A bracketed expression alone is insufficient. Indexed function values and calls through variables holding instantiated functions remain unresolved. Type errors can still leave partial checker information.
 
-The Go checker analyzes production files first. It then checks same-package tests alongside production and external test packages separately. Test helpers stay out of production imports. Test callers can now appear in impact results. Release-only `//go:build` expressions use the local Go toolchain version. Switching toolchains invalidates Go compiler facts on refresh. Platform and custom tags remain unfiltered. The compiler skips resolution of imports outside the snapshot, including external library and standard-library calls. Syntax extraction can still recognize common HTTP calls. Build tags, workspace replacements and multiple return values need further validation. Go compilation is optional. Ordinary syntax extraction does not require an installed Go toolchain.
+The Go checker analyzes production files first. It then checks same-package tests alongside production and external test packages separately. Test helpers stay out of production imports. Test callers can now appear in impact results. Release-only `//go:build` expressions use the local Go toolchain version. Switching toolchains invalidates Go compiler facts on refresh. Platform and custom tags remain unfiltered. For unavailable explicitly aliased imports used in generic arguments, the helper can retain an opaque type name. It supplies no external methods or fields. The checker can recover local calls after a type assertion or inside an unresolved call by checking the expression in its lexical scope. It can read the installed Go toolchain's `sync/atomic` signatures to resolve local calls after `Pointer.Load`. Only local declarations with bodies become call targets. Syntax extraction can still recognize common HTTP calls. Build tags, workspace replacements and multiple return values need further validation. Go compilation is optional. Ordinary syntax extraction does not require an installed Go toolchain.
+
+## Java builder and test calls
+
+When a missing argument type causes javac to lose a builder’s result type, the analyzer can continue from a resolved local method returning its own declaring type. Each following step must be an unambiguous public instance method returning that same type. The retry rejects overloads, generic owners, varargs and incompatible known argument types. It only adds call links. It cannot verify arguments whose types are missing.
+
+Without dependency jars the Java helper supplies minimal in-memory signatures for explicitly imported Mockito verification and AssertJ `ThrowingCallable`. This lets javac type-check the mock receiver and exception-checking lambdas. The models cannot establish that the installed dependency version accepts the test. Model methods never become graph targets. Local source packages take precedence. With a configured classpath only the supplied signatures apply. A Mockito verification cites the verified method line and does not prove that production code ran.
 
 ## Unresolved Java and Go calls
 

@@ -117,6 +117,31 @@ def retry(parser, tree, language, path, source):
                     and parent.child_by_field_name("source")
                 ):
                     data[node.start_byte : node.end_byte] = b"    "
+            # Some grammar versions reject @((...arrow...)()). Validate
+            # the expression separately before reparsing as decorator arguments.
+            for node in errors(tree.root_node):
+                if not (node.parent and node.parent.type == "decorator" and node.text == b"(("):
+                    continue
+                start = node.start_byte
+                end = source.find(b")())", start)
+                if end < 0:
+                    continue
+                expression = parser.parse(b"const d = " + source[start : end + 4]).root_node
+                if expression.has_error or expression.named_child_count != 1:
+                    continue
+                value = expression.named_children[0].named_children[0].child_by_field_name("value")
+                if not value or value.type != "parenthesized_expression":
+                    continue
+                call = value.named_children[0]
+                if (
+                    call.type != "call_expression"
+                    or call.named_children[0].type != "parenthesized_expression"
+                ):
+                    continue
+                if call.named_children[0].named_children[0].type != "arrow_function":
+                    continue
+                data[start] = ord("_")
+                data[end + 1 : end + 4] = b"   "
             for match in IMPORT_TYPE.finditer(source):
                 start, end = match.span(1)
                 if b"\n" not in source[start:end]:

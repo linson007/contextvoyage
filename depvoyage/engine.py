@@ -303,7 +303,7 @@ def index(
             if not profile.replace("-", "").replace("_", "").isalnum():
                 raise ValueError("Expected one Spring profile name")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud4:ts-client1:ts-endpoints3:java-bridge1:grammar-retry4:xml-encoding1:js-web3:http-routes7:event-contracts6:schema-fields3:injection3"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud4:ts-client1:ts-endpoints3:java-bridge1:grammar-retry5:xml-encoding1:js-web3:http-routes7:event-contracts6:schema-fields3:injection3"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -318,12 +318,12 @@ def index(
         if typescript:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_typescript"):
                 raise ValueError("Install requirements/languages.txt for --typescript")
-            compiler_versions[".ts"] = "ts3"
+            compiler_versions[".ts"] = "ts4"
             compilers[".ts"] = ts_analysis.compile_files
         if go:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_go"):
                 raise ValueError("Install requirements/languages.txt for --go")
-            compiler_versions[".go"] = "go6-" + go_analysis.toolchain_version()
+            compiler_versions[".go"] = "go7-" + go_analysis.toolchain_version()
             compilers[".go"] = go_analysis.compile_files
         if spring_closed_world and (not (java or java_modules) or spring_factories is not None):
             raise ValueError(
@@ -336,7 +336,7 @@ def index(
         if java or java_modules:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_java"):
                 raise ValueError("Install requirements/languages.txt for --java")
-            compiler_versions[".java"] = "java-modules12" if java_modules else "java13"
+            compiler_versions[".java"] = "java-modules13" if java_modules else "java14"
             spring = java_analysis.spring_inputs(root, profile, spring_properties, spring_factories)
             if spring_closed_world:
                 spring += b"!closed\n"
@@ -559,7 +559,7 @@ def resolve_changes(db, folder_selection, old_metadata, stage, changed, profile,
 
 def source_suffix(path):
     file = Path(path)
-    if file.name == "package.json":
+    if file.name in ("package.json", "tsconfig.json"):
         return ".ts"
     return ".go" if file.name == "go.mod" else file.suffix
 

@@ -108,6 +108,10 @@ def clear(db, path=None):
 def add(db, path, source, regions):
     if not path.endswith(SEARCHABLE) or not active(db):
         return
+    # Compiler settings can contain arbitrary plugin options. Only retain
+    # the file digest for invalidation, never the raw configuration.
+    if path.rsplit("/", 1)[-1] == "tsconfig.json":
+        return
     # Shared service configuration often includes application credentials.
     from depvoyage.extractors import cloud_context, handler
 

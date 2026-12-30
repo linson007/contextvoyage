@@ -45,7 +45,13 @@ def package_paths(files):
 def compile_files(files, *, diagnostics=None):
     """Compile one scope in memory. Keep the source snapshot out of SQLite."""
     sources = {}
+    config = None
     for path, data in files.items():
+        if Path(path).name == "tsconfig.json" and path.count("/") <= 1:
+            try:
+                config = [path, data.decode("utf-8-sig")]
+            except UnicodeError:
+                pass
         if not path.endswith(".ts"):
             continue
         try:
@@ -56,7 +62,7 @@ def compile_files(files, *, diagnostics=None):
     if sources:
         output = subprocess.run(
             ["node", str(SCRIPT)],
-            input=json.dumps({"sources": sources, "paths": package_paths(files)}).encode(),
+            input=json.dumps({"sources": sources, "paths": package_paths(files), "config": config}).encode(),
             stdout=subprocess.PIPE,
             check=True,
             timeout=120,

@@ -1,19 +1,48 @@
 // Feed a committed or working snapshot to TypeScript. Do not load project plugins,
-// tsconfig, declarations from node_modules, or any files outside the input.
+// inherited configs or project dependencies. Standard declarations come from the pinned compiler.
 const ts = require("typescript");
 const fs = require("node:fs");
-const {sources: input, paths} = JSON.parse(fs.readFileSync(0, "utf8"));
+const {sources: input, paths: inferred, config} = JSON.parse(fs.readFileSync(0, "utf8"));
+const paths = Object.assign(Object.create(null), inferred);
 const files = new Map(Object.entries(input).map(([name, body]) => ["/" + name, body]));
+// Parse only local source mappings. Never ask TypeScript to open an extends
+// target, enumerate files, or run plugins from the indexed project.
+if (config) {
+  const [name, body] = config;
+  const parsed = ts.parseConfigFileTextToJson(name, body);
+  const settings = parsed.config?.compilerOptions;
+  const mappings = settings?.paths;
+  const base = settings?.baseUrl ?? ".";
+  const local = value => typeof value === "string" && /^[a-zA-Z0-9_./@-]+$/.test(value) &&
+    !value.startsWith("/") && !value.split("/").includes("..");
+  if (!parsed.error && local(base) && mappings && typeof mappings === "object" && !Array.isArray(mappings)) {
+    const root = "/" + name.slice(0, name.lastIndexOf("/") + 1);
+    for (const [alias, targets] of Object.entries(mappings)) {
+      const wildcard = alias.endsWith("/*");
+      if (!local(wildcard ? alias.slice(0, -2) : alias) || alias.startsWith(".") ||
+          !Array.isArray(targets) || !targets.length ||
+          !targets.every(t => typeof t === "string" && (wildcard ? t.endsWith("/*") && local(t.slice(0, -2)) : local(t)))) continue;
+      paths[alias] = targets.map(t => root + base + "/" + t);
+    }
+  }
+}
+// Standard collection and array signatures propagate local types through
+// get(), iteration and indexed access. Only read the pinned compiler's libs.
+const libraries = new Map();
+for (const lib of ["es5", "es2015.collection", "es2015.iterable", "es2015.symbol"]) {
+  const file = "lib." + lib + ".d.ts";
+  libraries.set("/" + file, fs.readFileSync(require.resolve("typescript/lib/" + file), "utf8"));
+}
 const options = {
   target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext,
   noEmit: true, noLib: true, types: [], strict: true,
   moduleResolution: ts.ModuleResolutionKind.Bundler, paths, pathsBasePath: "/"
 };
 const host = {
-  fileExists: name => files.has(name),
-  readFile: name => files.get(name),
-  getSourceFile: (name, version) => files.has(name)
-    ? ts.createSourceFile(name, files.get(name), version, true) : undefined,
+  fileExists: name => files.has(name) || libraries.has(name),
+  readFile: name => files.get(name) ?? libraries.get(name),
+  getSourceFile: (name, version) => files.has(name) || libraries.has(name)
+    ? ts.createSourceFile(name, files.get(name) ?? libraries.get(name), version, true) : undefined,
   getDefaultLibFileName: () => "",
   getCurrentDirectory: () => "/",
   getCanonicalFileName: name => name,
@@ -21,7 +50,7 @@ const host = {
   useCaseSensitiveFileNames: () => true,
   writeFile: () => { throw new Error("Unexpected compiler output"); }
 };
-const program = ts.createProgram([...files.keys()], options, host);
+const program = ts.createProgram([...files.keys(), ...libraries.keys()], options, host);
 const checker = program.getTypeChecker();
 const output = new Map();
 const unresolved = new Map();
@@ -102,7 +131,14 @@ function emit(node, from, relation, to) {
 }
 
 function callee(call) {
-  const decl = checker.getResolvedSignature(call)?.declaration;
+  let decl = checker.getResolvedSignature(call)?.declaration;
+  // A resolved overload signature has no body. Require one implementation
+  // on that exact symbol, in the same declaration container.
+  if (decl && !decl.body && decl.name && (ts.isFunctionDeclaration(decl) || ts.isMethodDeclaration(decl))) {
+    const bodies = checker.getSymbolAtLocation(decl.name)?.declarations?.filter(
+      d => d.kind === decl.kind && d.parent === decl.parent && d.body);
+    if (bodies?.length === 1) decl = bodies[0];
+  }
   if (!decl || !decl.body || !files.has(decl.getSourceFile().fileName)) return;
   if (ts.isFunctionDeclaration(decl) || ts.isMethodDeclaration(decl) ||
       ((ts.isFunctionExpression(decl) || ts.isArrowFunction(decl)) && ts.isVariableDeclaration(decl.parent))) {
@@ -190,6 +226,10 @@ function visit(node, guards = []) {
     const dest = "return:" + scope(node);
     dependencies(ts.isArrowFunction(node) ? node.body : node.expression, dest, node);
     for (const guard of guards) emit(node, guard, "ts_controls", dest);
+  }
+  if (ts.isTaggedTemplateExpression(node)) {
+    const fn = callee(node);
+    if (fn) emit(node, scope(node), "ts_calls", scope(fn));
   }
   if (ts.isCallExpression(node)) {
     httpCall(node);

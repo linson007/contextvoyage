@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.57 · Resolve more compiler calls across packages · 30 December 2026
+
+- [Trace TypeScript path aliases, Go generic receivers and Java test calls](architecture/COMPILER.md). The parser also accepts immediately invoked arrow functions in TypeScript decorators. Refresh with the original flags, renew optional imports and republish shared snapshots. The index format, grants and installation dependencies are unchanged.
+- [Review both layouts in the public replay](architecture/ACCURACY.md#public-scip-replay) on the same 42,963 targets.
+
 ## v1.1.56 · Rank write handlers for action and validation questions · 30 December 2026
 
 - [Find write handlers](architecture/CONTEXT.md#find-write-handlers-from-a-question) and check same-file helper mentions. [Compare the development and held-out replays](architecture/SHADOW.md#write-handler-ranking). Shorter compact MCP descriptions keep the tool list within 6,000 bytes. Existing code indexes work without a refresh.

@@ -7,12 +7,14 @@ import (
 	"go/ast"
 	"go/build"
 	"go/build/constraint"
+	"go/importer"
 	"go/parser"
 	"go/token"
 	"go/types"
 	"os"
 	"path"
 	"sort"
+	"strconv"
 	"strings"
 	"unicode/utf16"
 )
@@ -46,6 +48,15 @@ func (w *workspace) Import(name string) (*types.Package, error) {
 	}
 	files := w.files[name]
 	if len(files) == 0 {
+		// The toolchain supplies Pointer[T].Load's result type. Use the
+		// workspace FileSet to keep export positions disjoint from local bodies.
+		if name == "sync/atomic" {
+			pkg, err := importer.ForCompiler(w.fset, "gc", nil).Import("sync/atomic")
+			if err == nil {
+				w.packages[name] = pkg
+			}
+			return pkg, err
+		}
 		return nil, fmt.Errorf("outside snapshot")
 	}
 	w.packages[name] = nil
@@ -656,6 +667,71 @@ func (w *workspace) initializerFlows(stmts []ast.Stmt, scope string, functionBod
 	}
 }
 
+// Missing imports can stop go/types before it visits nested arguments
+// or records the result of a type assertion. Recheck only those expressions
+// inside their original lexical scope, retaining only local call targets.
+func (w *workspace) recoverCalls(file *ast.File, pkg *types.Package) {
+	if pkg == nil {
+		return
+	}
+	asserted := map[types.Object]types.Type{}
+	ast.Inspect(file, func(n ast.Node) bool {
+		switch v := n.(type) {
+		case *ast.AssignStmt:
+			if v.Tok != token.DEFINE || len(v.Rhs) != 1 || len(v.Lhs) == 0 {
+				break
+			}
+			assertion, ok := unparen(v.Rhs[0]).(*ast.TypeAssertExpr)
+			id, local := v.Lhs[0].(*ast.Ident)
+			if !ok || !local || assertion.Type == nil {
+				break
+			}
+			obj := w.info.Defs[id]
+			if obj == nil || obj.Type() != types.Typ[types.Invalid] {
+				break
+			}
+			extra := newInfo()
+			if types.CheckExpr(w.fset, pkg, assertion.Type.Pos(), assertion.Type, extra) == nil && extra.Types[assertion.Type].IsType() {
+				asserted[obj] = extra.TypeOf(assertion.Type)
+			}
+		case *ast.CallExpr:
+			sel, ok := unparen(v.Fun).(*ast.SelectorExpr)
+			if !ok || w.info.Uses[sel.Sel] != nil {
+				break
+			}
+			var target types.Object
+			receiver := sel.X
+			var field string
+			if sub, ok := receiver.(*ast.SelectorExpr); ok {
+				receiver = sub.X
+				field = sub.Sel.Name
+			}
+			if id, ok := receiver.(*ast.Ident); ok {
+				if t := asserted[w.info.Uses[id]]; t != nil {
+					if field != "" {
+						member, _, _ := types.LookupFieldOrMethod(t, true, pkg, field)
+						if _, ok := member.(*types.Var); !ok {
+							break
+						}
+						t = member.Type()
+					}
+					target, _, _ = types.LookupFieldOrMethod(t, true, pkg, sel.Sel.Name)
+				}
+			}
+			if _, direct := sel.X.(*ast.Ident); direct && target == nil && w.info.TypeOf(v.Fun) == nil {
+				extra := newInfo()
+				if types.CheckExpr(w.fset, pkg, sel.Pos(), sel, extra) == nil {
+					target = extra.Uses[sel.Sel]
+				}
+			}
+			if w.fn(target) != "" {
+				w.info.Uses[sel.Sel] = target
+			}
+		}
+		return true
+	})
+}
+
 func (w *workspace) visit(root ast.Node, scope string) {
 	ast.Inspect(root, func(n ast.Node) bool {
 		switch v := n.(type) {
@@ -835,10 +911,68 @@ func (w *workspace) visitTests(group testPackage, files []*ast.File) {
 	}
 	w.info = newInfo()
 	cfg := types.Config{Importer: w, Error: func(error) {}}
-	cfg.Check(name, w.fset, sources, w.info)
+	pkg, _ := cfg.Check(name, w.fset, sources, w.info)
 	for _, file := range files {
+		w.recoverCalls(file, pkg)
 		w.visit(file, "")
 	}
+}
+
+// Preserve the identity of unavailable imported types used as explicit
+// generic arguments. Never synthesize members, functions or target bodies.
+func (w *workspace) externalArguments(file *ast.File) {
+	imports := map[string]string{}
+	for _, spec := range file.Imports {
+		key, err := strconv.Unquote(spec.Path.Value)
+		if err != nil || key == "sync/atomic" || w.files[key] != nil || spec.Name == nil || spec.Name.Name == "_" || spec.Name.Name == "." {
+			continue
+		}
+		imports[spec.Name.Name] = key
+	}
+	if len(imports) == 0 {
+		return
+	}
+	add := func(arg ast.Expr) {
+		if ptr, ok := arg.(*ast.StarExpr); ok {
+			arg = ptr.X
+		}
+		sel, ok := arg.(*ast.SelectorExpr)
+		if !ok || !sel.Sel.IsExported() {
+			return
+		}
+		id, ok := sel.X.(*ast.Ident)
+		if !ok {
+			return
+		}
+		key := imports[id.Name]
+		if key == "" {
+			return
+		}
+		pkg := w.packages[key]
+		if pkg == nil {
+			pkg = types.NewPackage(key, id.Name)
+			pkg.MarkComplete()
+			w.packages[key] = pkg
+		}
+		if pkg.Scope().Lookup(sel.Sel.Name) == nil {
+			obj := types.NewTypeName(token.NoPos, pkg, sel.Sel.Name, nil)
+			types.NewNamed(obj, types.Typ[types.Invalid], nil)
+			pkg.Scope().Insert(obj)
+		}
+	}
+	ast.Inspect(file, func(n ast.Node) bool {
+		switch v := n.(type) {
+		case *ast.IndexListExpr:
+			for _, arg := range v.Indices {
+				add(arg)
+			}
+		case *ast.IndexExpr:
+			if _, ok := v.Index.(*ast.StarExpr); ok {
+				add(v.Index)
+			}
+		}
+		return true
+	})
 }
 
 func main() {
@@ -925,6 +1059,11 @@ func main() {
 	}
 	sort.Strings(keys)
 	for _, pkg := range keys {
+		for _, file := range w.files[pkg] {
+			w.externalArguments(file)
+		}
+	}
+	for _, pkg := range keys {
 		w.Import(pkg)
 	}
 	// Classify helpers before visiting callers, independent of package order.
@@ -935,6 +1074,7 @@ func main() {
 	}
 	for _, pkg := range keys {
 		for _, file := range w.files[pkg] {
+			w.recoverCalls(file, w.packages[pkg])
 			w.visit(file, "")
 		}
 	}

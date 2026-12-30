@@ -66,6 +66,29 @@ class PublicSCIP(unittest.TestCase):
                 report["micro"]["depvoyage"], study.aggregate([row["depvoyage"] for row in projects.values()])
             )
 
+    def test_followup_preserves_reference_and_thresholds(self):
+        previous = json.loads(study.REPLAY.read_text())
+        current = json.loads(study.FOLLOWUP.read_text())
+        for layout in ("root", "checkout"):
+            report = current[layout]
+            self.assertEqual(report["layout"], layout)
+            self.assertEqual(report["projects"].keys(), study.PROJECTS.keys())
+            for key, row in report["projects"].items():
+                with self.subTest(layout=layout, project=key):
+                    base = previous[layout]["projects"][key]
+                    for field in ("labels_sha256", "revision", "expected", "covered_files"):
+                        self.assertEqual(row[field], base[field])
+                    score = row["depvoyage"]
+                    self.assertEqual(score["tp"] + score["fn"], row["expected"])
+                    self.assertEqual(score["scored_lines"], base["depvoyage"]["scored_lines"])
+                    self.assertFalse(study.regression(row, base))
+                    for field, value in study.accuracy.metrics(score["tp"], score["fp"], score["fn"]).items():
+                        self.assertEqual(score[field], value)
+            self.assertEqual(
+                report["micro"]["depvoyage"],
+                study.aggregate([row["depvoyage"] for row in report["projects"].values()]),
+            )
+
     def test_same_line_and_go_test_coverage(self):
         calls = {("main.go", 2, "go:x.go.A"), ("main.go", 2, "go:x.go.B"), ("main_test.go", 1, "go:x.go.A")}
         self.assertEqual(study.unpack(study.pack(calls)), calls)

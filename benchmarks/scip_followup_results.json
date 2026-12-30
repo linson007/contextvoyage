@@ -1,0 +1,393 @@
+{
+  "base_revision": "6c7ca48c2e85ff5412d8ed371b619fcf095bffe4",
+  "analysis": "Compiler follow-up in the working tree",
+  "toolchains": {
+    "go": "1.27.5",
+    "typescript": "5.9.3",
+    "jdk": "21"
+  },
+  "root": {
+    "layout": "root",
+    "version": "1.1.56",
+    "projects": {
+      "commons-lang": {
+        "labels_sha256": "19c2ba17515ba236edfffdbe9978cfa6241c668b40e94cb6815a83a2bd17ffe7",
+        "repository": "apache/commons-lang",
+        "revision": "29ccc7665f3bc5d84155a3092ab2209a053324e6",
+        "language": "java",
+        "indexed_files": 500,
+        "errors": 0,
+        "covered_files": 249,
+        "linked_calls": 7893,
+        "unmapped_calls": 3925,
+        "expected": 3961,
+        "depvoyage": {
+          "scored_lines": 3589,
+          "excluded_predictions": 27937,
+          "tp": 3961,
+          "fp": 39,
+          "fn": 0,
+          "precision": 0.99025,
+          "recall": 1.0,
+          "f1": 0.9951011179500063
+        }
+      },
+      "spring-petclinic": {
+        "labels_sha256": "30dc03bb7ff16892e9fca3ce66d6fae38fc122a01407f45fe602cbac6def1fc4",
+        "repository": "spring-projects/spring-petclinic",
+        "revision": "3be767b4d6ebde5e331302c546d31a3e6884737c",
+        "language": "java",
+        "indexed_files": 50,
+        "errors": 0,
+        "covered_files": 50,
+        "linked_calls": 1408,
+        "unmapped_calls": 1101,
+        "expected": 307,
+        "depvoyage": {
+          "scored_lines": 284,
+          "excluded_predictions": 5,
+          "tp": 307,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "hawkbit": {
+        "labels_sha256": "4b0894262d752ccd6f0eefe608029585f4b31572f55f908e3aa27e481243da08",
+        "repository": "eclipse-hawkbit/hawkbit",
+        "revision": "9470635327bb7a15d66b32bcf3e865e1a189ebdd",
+        "language": "java",
+        "indexed_files": 1027,
+        "errors": 0,
+        "covered_files": 1025,
+        "linked_calls": 51887,
+        "unmapped_calls": 31038,
+        "expected": 20849,
+        "depvoyage": {
+          "scored_lines": 15407,
+          "excluded_predictions": 1948,
+          "tp": 14286,
+          "fp": 194,
+          "fn": 6563,
+          "precision": 0.9866022099447513,
+          "recall": 0.685212720034534,
+          "f1": 0.8087406946134903
+        }
+      },
+      "nest": {
+        "labels_sha256": "c025ac1e5cf83f3d11aaac31eab8bf967540bf4c8f0c7c369260dbb557ee881c",
+        "repository": "nestjs/nest",
+        "revision": "d0fb875e23e3e6baae8537efd41d54709acade0c",
+        "language": "typescript",
+        "indexed_files": 1600,
+        "errors": 0,
+        "covered_files": 932,
+        "linked_calls": 3213,
+        "unmapped_calls": 1134,
+        "expected": 2079,
+        "depvoyage": {
+          "scored_lines": 2040,
+          "excluded_predictions": 3208,
+          "tp": 1810,
+          "fp": 1,
+          "fn": 269,
+          "precision": 0.9994478188845941,
+          "recall": 0.8706108706108706,
+          "f1": 0.9305912596401028
+        }
+      },
+      "zod": {
+        "labels_sha256": "1caeaa4d6b3b45aa7659a507f97bbff5d5dc47b23c8c1eaaf7617dc52fd9db51",
+        "repository": "colinhacks/zod",
+        "revision": "ca42965df46b2f7e2747db29c40a26bcb32a51d5",
+        "language": "typescript",
+        "indexed_files": 165,
+        "errors": 0,
+        "covered_files": 83,
+        "linked_calls": 642,
+        "unmapped_calls": 224,
+        "expected": 418,
+        "depvoyage": {
+          "scored_lines": 387,
+          "excluded_predictions": 4761,
+          "tp": 418,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "gin": {
+        "labels_sha256": "9f88e3eda1e86293c83b43086cfbe9c32e54288873e06b193d3ec505a3865160",
+        "repository": "gin-gonic/gin",
+        "revision": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "language": "go",
+        "indexed_files": 92,
+        "errors": 0,
+        "covered_files": 84,
+        "linked_calls": 6080,
+        "unmapped_calls": 3722,
+        "expected": 2358,
+        "depvoyage": {
+          "scored_lines": 2251,
+          "excluded_predictions": 12,
+          "tp": 2315,
+          "fp": 0,
+          "fn": 43,
+          "precision": 1.0,
+          "recall": 0.9817642069550466,
+          "f1": 0.9907982024395463,
+          "non_test": {
+            "scored_lines": 456,
+            "excluded_predictions": 7,
+            "tp": 452,
+            "fp": 0,
+            "fn": 43,
+            "precision": 1.0,
+            "recall": 0.9131313131313131,
+            "f1": 0.9545934530095037
+          }
+        }
+      },
+      "client-go": {
+        "labels_sha256": "3ae3af507923cda5523812b770b2fe0ee69082241036b62c78f76ffedd7f4acd",
+        "repository": "kubernetes/client-go",
+        "revision": "02a19c375c491042890be396d94a26a69da89563",
+        "language": "go",
+        "indexed_files": 2096,
+        "errors": 0,
+        "covered_files": 2096,
+        "linked_calls": 26078,
+        "unmapped_calls": 13087,
+        "expected": 12991,
+        "depvoyage": {
+          "scored_lines": 11957,
+          "excluded_predictions": 17,
+          "tp": 8033,
+          "fp": 0,
+          "fn": 4958,
+          "precision": 1.0,
+          "recall": 0.618351166191979,
+          "f1": 0.7641742770167428,
+          "non_test": {
+            "scored_lines": 9343,
+            "excluded_predictions": 13,
+            "tp": 5445,
+            "fp": 0,
+            "fn": 4595,
+            "precision": 1.0,
+            "recall": 0.5423306772908366,
+            "f1": 0.7032612205360026
+          }
+        }
+      }
+    },
+    "micro": {
+      "depvoyage": {
+        "scored_lines": 35915,
+        "excluded_predictions": 37888,
+        "tp": 31130,
+        "fp": 234,
+        "fn": 11833,
+        "precision": 0.9925392169366152,
+        "recall": 0.7245769615715848,
+        "f1": 0.8376498446055942
+      }
+    }
+  },
+  "checkout": {
+    "layout": "checkout",
+    "version": "1.1.56",
+    "projects": {
+      "commons-lang": {
+        "labels_sha256": "19c2ba17515ba236edfffdbe9978cfa6241c668b40e94cb6815a83a2bd17ffe7",
+        "repository": "apache/commons-lang",
+        "revision": "29ccc7665f3bc5d84155a3092ab2209a053324e6",
+        "language": "java",
+        "indexed_files": 500,
+        "errors": 0,
+        "covered_files": 249,
+        "linked_calls": 7893,
+        "unmapped_calls": 3925,
+        "expected": 3961,
+        "depvoyage": {
+          "scored_lines": 3589,
+          "excluded_predictions": 27937,
+          "tp": 3961,
+          "fp": 39,
+          "fn": 0,
+          "precision": 0.99025,
+          "recall": 1.0,
+          "f1": 0.9951011179500063
+        }
+      },
+      "spring-petclinic": {
+        "labels_sha256": "30dc03bb7ff16892e9fca3ce66d6fae38fc122a01407f45fe602cbac6def1fc4",
+        "repository": "spring-projects/spring-petclinic",
+        "revision": "3be767b4d6ebde5e331302c546d31a3e6884737c",
+        "language": "java",
+        "indexed_files": 50,
+        "errors": 0,
+        "covered_files": 50,
+        "linked_calls": 1408,
+        "unmapped_calls": 1101,
+        "expected": 307,
+        "depvoyage": {
+          "scored_lines": 284,
+          "excluded_predictions": 5,
+          "tp": 307,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "hawkbit": {
+        "labels_sha256": "4b0894262d752ccd6f0eefe608029585f4b31572f55f908e3aa27e481243da08",
+        "repository": "eclipse-hawkbit/hawkbit",
+        "revision": "9470635327bb7a15d66b32bcf3e865e1a189ebdd",
+        "language": "java",
+        "indexed_files": 1027,
+        "errors": 0,
+        "covered_files": 1025,
+        "linked_calls": 51887,
+        "unmapped_calls": 31038,
+        "expected": 20849,
+        "depvoyage": {
+          "scored_lines": 15407,
+          "excluded_predictions": 2232,
+          "tp": 20669,
+          "fp": 224,
+          "fn": 180,
+          "precision": 0.9892787057866271,
+          "recall": 0.9913664923977169,
+          "f1": 0.9903214987302956
+        }
+      },
+      "nest": {
+        "labels_sha256": "c025ac1e5cf83f3d11aaac31eab8bf967540bf4c8f0c7c369260dbb557ee881c",
+        "repository": "nestjs/nest",
+        "revision": "d0fb875e23e3e6baae8537efd41d54709acade0c",
+        "language": "typescript",
+        "indexed_files": 1600,
+        "errors": 0,
+        "covered_files": 932,
+        "linked_calls": 3213,
+        "unmapped_calls": 1134,
+        "expected": 2079,
+        "depvoyage": {
+          "scored_lines": 2040,
+          "excluded_predictions": 4835,
+          "tp": 2079,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9995192307692308,
+          "recall": 1.0,
+          "f1": 0.9997595575859581
+        }
+      },
+      "zod": {
+        "labels_sha256": "1caeaa4d6b3b45aa7659a507f97bbff5d5dc47b23c8c1eaaf7617dc52fd9db51",
+        "repository": "colinhacks/zod",
+        "revision": "ca42965df46b2f7e2747db29c40a26bcb32a51d5",
+        "language": "typescript",
+        "indexed_files": 165,
+        "errors": 0,
+        "covered_files": 83,
+        "linked_calls": 642,
+        "unmapped_calls": 224,
+        "expected": 418,
+        "depvoyage": {
+          "scored_lines": 387,
+          "excluded_predictions": 4761,
+          "tp": 418,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "gin": {
+        "labels_sha256": "9f88e3eda1e86293c83b43086cfbe9c32e54288873e06b193d3ec505a3865160",
+        "repository": "gin-gonic/gin",
+        "revision": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "language": "go",
+        "indexed_files": 92,
+        "errors": 0,
+        "covered_files": 84,
+        "linked_calls": 6080,
+        "unmapped_calls": 3722,
+        "expected": 2358,
+        "depvoyage": {
+          "scored_lines": 2251,
+          "excluded_predictions": 12,
+          "tp": 2358,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "non_test": {
+            "scored_lines": 456,
+            "excluded_predictions": 7,
+            "tp": 495,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "client-go": {
+        "labels_sha256": "3ae3af507923cda5523812b770b2fe0ee69082241036b62c78f76ffedd7f4acd",
+        "repository": "kubernetes/client-go",
+        "revision": "02a19c375c491042890be396d94a26a69da89563",
+        "language": "go",
+        "indexed_files": 2096,
+        "errors": 0,
+        "covered_files": 2096,
+        "linked_calls": 26078,
+        "unmapped_calls": 13087,
+        "expected": 12991,
+        "depvoyage": {
+          "scored_lines": 11957,
+          "excluded_predictions": 21,
+          "tp": 12991,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.9998460709612869,
+          "recall": 1.0,
+          "f1": 0.9999230295566502,
+          "non_test": {
+            "scored_lines": 9343,
+            "excluded_predictions": 15,
+            "tp": 10040,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.9998008364867557,
+            "recall": 1.0,
+            "f1": 0.9999004083258639
+          }
+        }
+      }
+    },
+    "micro": {
+      "depvoyage": {
+        "scored_lines": 35915,
+        "excluded_predictions": 39803,
+        "tp": 42783,
+        "fp": 266,
+        "fn": 180,
+        "precision": 0.9938209946804804,
+        "recall": 0.9958103484393548,
+        "f1": 0.9948146770218109
+      }
+    }
+  }
+}

@@ -1303,17 +1303,86 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         return true;
     }
 
+    // javac can resolve a fluent method but assign its invocation an error
+    // type when an argument is missing. Follow only a chain of self-returning
+    // instance methods on that same local type. Never guess between overloads.
+    private ExecutableElement fluentTarget(TreePath path) {
+        List<TreePath> missing = new ArrayList<>();
+        ExecutableElement anchor;
+        while (true) {
+            Element element = trees.getElement(path);
+            if (element instanceof ExecutableElement fn) {
+                anchor = fn;
+                break;
+            }
+            if (!(path.getLeaf() instanceof MethodInvocationTree invocation)
+                    || !(invocation.getMethodSelect() instanceof MemberSelectTree select)
+                    || !(select.getExpression() instanceof MethodInvocationTree)
+                    || !invocation.getTypeArguments().isEmpty() || missing.size() >= 32) return null;
+            missing.add(path);
+            path = new TreePath(new TreePath(path, select), select.getExpression());
+        }
+        if (missing.isEmpty() || method(anchor) == null || !(anchor.getEnclosingElement() instanceof TypeElement owner)
+                || anchor.getModifiers().contains(Modifier.STATIC)
+                || !owner.getTypeParameters().isEmpty()
+                || !types.isSameType(anchor.getReturnType(), owner.asType())
+                || trees.getTypeMirror(path) == null || trees.getTypeMirror(path).getKind() != TypeKind.ERROR)
+            return null;
+        var members = elements.getAllMembers(owner);
+        for (int i = missing.size() - 1; i >= 0; i--) {
+            var step = missing.get(i);
+            var invocation = (MethodInvocationTree)step.getLeaf();
+            var name = ((MemberSelectTree)invocation.getMethodSelect()).getIdentifier();
+            ExecutableElement candidate = null;
+            for (var member : members) {
+                if (member instanceof ExecutableElement fn && fn.getSimpleName().equals(name)) {
+                    if (candidate != null || fn.isVarArgs() || !fn.getTypeParameters().isEmpty()
+                            || !fn.getModifiers().contains(Modifier.PUBLIC)
+                            || fn.getModifiers().contains(Modifier.STATIC)
+                            || !types.isSameType(fn.getReturnType(), owner.asType())
+                            || fn.getParameters().size() != invocation.getArguments().size()
+                            || method(fn) == null) return null;
+                    candidate = fn;
+                }
+            }
+            if (candidate == null) return null;
+            for (int j = 0; j < invocation.getArguments().size(); j++) {
+                var arg = trees.getTypeMirror(new TreePath(step, invocation.getArguments().get(j)));
+                if (arg != null && arg.getKind() != TypeKind.ERROR
+                        && !types.isAssignable(arg, candidate.getParameters().get(j).asType())) return null;
+            }
+            anchor = candidate;
+        }
+        return anchor;
+    }
+
     public Void visitMethodInvocation(MethodInvocationTree node, Void ignored) {
         Element symbol = trees.getElement(getCurrentPath());
         if (symbol instanceof ExecutableElement target && method(target) != null) {
-            emit(node, caller(), "java_calls", method(target));
+            // Mockito verifies a recorded invocation. Cite the method being
+            // verified rather than the start of the verification setup.
+            if (node.getMethodSelect() instanceof MemberSelectTree select
+                    && select.getExpression() instanceof MethodInvocationTree receiver
+                    && trees.getElement(new TreePath(new TreePath(getCurrentPath(), select), receiver))
+                        instanceof ExecutableElement factory
+                    && factory.getSimpleName().contentEquals("verify")
+                    && factory.getEnclosingElement() instanceof TypeElement owner
+                    && owner.getQualifiedName().contentEquals("org.mockito.Mockito")) {
+                var unit = getCurrentPath().getCompilationUnit();
+                long end = trees.getSourcePositions().getEndPosition(unit, select);
+                if (end > 0) emitAt(unit, end - 1, caller(), "java_calls", method(target));
+                else emit(node, caller(), "java_calls", method(target));
+            } else emit(node, caller(), "java_calls", method(target));
             dispatch(node, target);
             wrappedHttp(node, target);
             int count = Math.min(node.getArguments().size(), target.getParameters().size());
             for (int i=0; i<count; i++)
                 flow(node.getArguments().get(i), value(target.getParameters().get(i)));
         } else if (!libraryCall(node, symbol)) {
-            gap(node, symbol);
+            var recovered = symbol instanceof ExecutableElement ? null : fluentTarget(getCurrentPath());
+            if (recovered != null)
+                emit(node, caller(), "java_calls", method(recovered));
+            else gap(node, symbol);
         }
         return super.visitMethodInvocation(node, ignored);
     }
@@ -1328,6 +1397,39 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
         String caller = method(current);
         if (caller != null) flow(node.getExpression(), "return:" + caller);
         return super.visitReturn(node, ignored);
+    }
+
+    // Minimal test-library signatures for source-only attribution. The
+    // declarations have no indexed path, so cannot become graph targets.
+    static void addSignatures(JavaCompiler compiler, StandardJavaFileManager manager,
+                              List<Source> files) throws Exception {
+        var candidates = files.stream().filter(f -> f.body.contains("mockito")
+                || f.body.contains("assertj")).toList();
+        if (candidates.isEmpty()) return;
+        var packages = new HashSet<String>();
+        var imports = new HashSet<String>();
+        var parse = (JavacTask) compiler.getTask(null, manager, diagnostic -> {},
+                List.of("-proc:none"), null, candidates);
+        for (var unit : parse.parse()) {
+            if (unit.getPackageName() != null) packages.add(unit.getPackageName().toString());
+            for (var item : unit.getImports()) imports.add(item.getQualifiedIdentifier().toString());
+        }
+        if (imports.contains("org.assertj.core.api.ThrowableAssert.ThrowingCallable")
+                && !packages.contains("org.assertj.core.api")) {
+            files.add(new Source("__signatures__/ThrowableAssert.java",
+                    "package org.assertj.core.api; public class ThrowableAssert {"
+                    + " public interface ThrowingCallable { void call() throws Throwable; } }"));
+        }
+        if ((imports.contains("org.mockito.Mockito.verify") || imports.contains("org.mockito.Mockito"))
+                && !packages.contains("org.mockito") && !packages.contains("org.mockito.verification")) {
+            files.add(new Source("__signatures__/VerificationMode.java",
+                    "package org.mockito.verification; public interface VerificationMode {}"));
+            files.add(new Source("__signatures__/Mockito.java",
+                    "package org.mockito; import org.mockito.verification.VerificationMode;"
+                    + " public class Mockito { public static native VerificationMode times(int count);"
+                    + " public static native <T> T verify(T mock);"
+                    + " public static native <T> T verify(T mock, VerificationMode mode); }"));
+        }
     }
 
     public static void main(String[] args) throws Exception {
@@ -1361,6 +1463,9 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             var classpath = Arrays.stream(args).map(File::new).toList();
             manager.setLocation(StandardLocation.CLASS_PATH, classpath);
             manager.setLocation(StandardLocation.SOURCE_PATH, List.of());
+            if (classpath.isEmpty() && names.keySet().stream().noneMatch(
+                    uri -> uri.getPath().startsWith("/__signatures__/")))
+                addSignatures(compiler, manager, files);
             Map<URI,NavigableSet<Long>> errors = new HashMap<>();
             DiagnosticListener<JavaFileObject> listener = d -> {
                 if (!classpath.isEmpty() && d.getKind() == Diagnostic.Kind.ERROR && d.getSource() != null)
@@ -1383,7 +1488,9 @@ class AnalyzeJava extends TreePathScanner<Void, Void> {
             }
             var active = new ActiveSource();
             task.addTaskListener(active);
-            var units = task.parse();
+            var units = new ArrayList<CompilationUnitTree>();
+            for (var unit : task.parse())
+                if (names.containsKey(unit.getSourceFile().toUri())) units.add(unit);
             try {
                 task.analyze();
             } catch (IllegalStateException failure) {
