@@ -189,6 +189,14 @@ For a dotted topic, try `Who consumes order.cancelled?` or `Who publishes order.
 
 For validation or rejection questions with matching domain terms, ranking favors a method with an indexed `if` over a short accessor. Check `decision_line` in the source. It identifies the first indexed conditional in that method, which may check a different condition. Test paths receive less weight unless the question asks about tests, specs or fixtures.
 
+### Find write handlers from a question
+
+For an indexed API, ask `depvoyage --db "$db" locate_code 'Where are invoices updated?' --kind context --limit 5`. Substitute a resource from your project. The Commerce sample has no invoice endpoint.
+
+- `route_hint=operation` means an indexed handler matches the action and a term in the last literal route segment. Create suggests POST, update suggests PUT or PATCH, and delete suggests DELETE. A question about invoices can match PUT /invoices/{id}. For a known endpoint, use its explicit verb and path.
+- `route_hint=validation` suggests a write handler where input might be checked. Look for validation in the source before attributing behavior. The search inspects up to 64 handler records per candidate file.
+- `mention_line` points to a possible helper reference in the same file. The search checks up to eight retained chunks per matching handler and the first 4096 characters of each. It favors names mentioned in multiple handlers and skips duplicate declarations. Strings, comments and dynamic resolution can mislead this text search. Use the file digest to read the line and check compiler evidence before reporting a call.
+
 The default `max_bytes` is 8192 (range 2048–65536) for the JSON result before transport wrapping. It applies only to `kind=context`. Under pressure, the server trims snapshot revisions, lower-ranked methods and then links from the top match. Check `budget_limited` and `truncated` even on an empty result. Increase the budget or narrow the question. These flags describe result limits, not confidence.
 
 ### Indexing and upgrades

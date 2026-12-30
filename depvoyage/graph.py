@@ -1030,18 +1030,18 @@ for entry in TOOLS:
         properties["expected_generation"] = STRING
 
 COMPACT_DESCRIPTIONS = {
-    "review_change": "Review indexed paths or a requirement.",
-    "index_status": "Check freshness, coverage and revisions.",
-    "workspace_report": "Inspect health, folders and architecture.",
-    "list_files": "Find files by path, folder or status.",
-    "list_symbols": "Find declarations by name or path.",
-    "locate_code": "Use task auto for frames, Class#method, routes, topics or prose. Kind context ranks methods with one-hop citations.",
-    "search_code": "Search retained source by text or meaning.",
-    "file_at": "Read untrusted lines at a digest or commit.",
-    "expand_node": "Follow effects or causes from an exact ID.",
-    "impact_summary": "Check visible callers, tests and warnings.",
-    "investigate_change": "Trace a change within a token budget.",
-    "diagnose_incident": "Check likely causes against scoped evidence.",
+    "review_change": "Review paths or a requirement.",
+    "index_status": "Check freshness and coverage.",
+    "workspace_report": "Inspect workspace architecture.",
+    "list_files": "Find paths by folder or status.",
+    "list_symbols": "Find declarations.",
+    "locate_code": "Auto finds frames, symbols, routes or topics. Kind context ranks methods with citations.",
+    "search_code": "Search code by text or meaning.",
+    "file_at": "Read untrusted lines by digest or commit.",
+    "expand_node": "Trace causes or effects by ID.",
+    "impact_summary": "Check callers, tests and risks.",
+    "investigate_change": "Trace a change by token budget.",
+    "diagnose_incident": "Assess causes from evidence.",
 }
 COMPACT = frozenset(COMPACT_DESCRIPTIONS)
 FUNCTIONS = {

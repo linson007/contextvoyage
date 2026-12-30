@@ -355,6 +355,7 @@ search.push(
   ["Compare evidence for partial cancellation", "Compare", "compare.html#demo"],
   ["Plan Java dependencies", "Compiler · transitive Maven and Gradle dependencies, pinned POMs", "compiler.html#plan-java-dependencies"],
   ["Paired agent outcomes", "Evaluation · coding tests, review precision and incident controls", "shadow.html#compare-agent-outcomes"],
+  ["Rank API write handlers", "Method context · route_hint, mention_line, validation and update requests", "context.html#find-write-handlers-from-a-question"],
   ["Method context for AI agents", "Code intelligence · code RAG, method retrieval, callers and dependencies", "context.html#retrieve-method-context"],
   ["Relationship confidence", "Agent context · evidence scores and path strength", "context.html#relationship-confidence"],
   ["Cross-repository history", "Agent context · shared issue keys and paired commits", "context.html#cross-repository-history"],

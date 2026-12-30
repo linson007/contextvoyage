@@ -162,6 +162,76 @@ def behavior_score(db, hit, words):
     return 0
 
 
+OPERATIONS = {
+    "POST": {
+        "create",
+        "created",
+        "creating",
+        "creation",
+        "register",
+        "registered",
+        "submit",
+        "submitted",
+        "insert",
+    },
+    "PUT": {"update", "updated", "updating", "edit", "edited", "editing", "replace", "modify", "modified"},
+    "PATCH": {"update", "updated", "updating", "edit", "edited", "editing", "patch", "modify", "modified"},
+    "DELETE": {"delete", "deleted", "deleting", "remove", "removed", "removing", "deletion"},
+}
+
+
+def operation_routes(db, anchors, words):
+    """Include handler lines even when the search chunk starts outside the method."""
+    verbs = {verb for verb, actions in OPERATIONS.items() if words.intersection(actions)}
+    if verbs:
+        reason = "operation"
+    elif words.intersection(CHECKS) and words.isdisjoint({"get", "read", "fetch", "list", "find"}):
+        verbs = {"POST", "PUT", "PATCH"}
+        reason = "validation"
+    else:
+        return {}
+    resources = (words | locations.method_terms(" ".join(sorted(words)))).difference(
+        CHECKS, *OPERATIONS.values(), {"api", "route"}
+    )
+    routes = {}
+    for hit in anchors["matches"]:
+        if "start" not in hit:
+            continue
+        path = hit["path"]
+        rows = db.execute(
+            """SELECT line,dst FROM edges WHERE path=? AND rel='handles'
+               ORDER BY line,dst LIMIT 65""",
+            (path,),
+        ).fetchall()
+        anchors["truncated"] |= len(rows) > 64
+        for line, target in rows[:64]:
+            verb, _, endpoint = target.removeprefix("route:").partition(" ")
+            if verb not in verbs:
+                continue
+            literals = [p for p in endpoint.split("/") if re.fullmatch(r"[\w-]+", p)]
+            if literals and resources.intersection(locations.method_terms(literals[-1])):
+                hit.setdefault("lines", {hit["line"]}).add(line)
+                routes[path, line, target] = reason
+    return routes
+
+
+def helper_mentions(db, handler):
+    """Lexical hints only. Look within the handler and skip qualified calls."""
+    first, last = handler["line"], handler["end"]
+    chunks = db.execute(
+        """SELECT start,substr(body,1,4096) FROM chunks JOIN code_search ON code_search.rowid=id
+           WHERE path=? AND start BETWEEN
+           (SELECT max(start) FROM chunks WHERE path=? AND start<=?) AND ? ORDER BY start LIMIT 8""",
+        (handler["path"], handler["path"], first, last),
+    )
+    for start, body in chunks:
+        for line, text in enumerate(body.split("\n"), start):
+            if first <= line <= last and not text.lstrip().startswith(("//", "#", "*", "/*")):
+                for name in re.findall(r"(?<![.\w$])([A-Za-z_]\w*)\s*\(", text):
+                    if name != handler["symbol"]:
+                        yield (handler["path"], name), line
+
+
 def retrieve(db, query, mode, limit, task):
     if mode != "native":
         raise ValueError("Method context requires native mode")
@@ -177,14 +247,17 @@ def retrieve(db, query, mode, limit, task):
         keep_lines=True,
         intent=True,
     )
+    words = set(concepts(query))
+    routes = operation_routes(db, anchors, words)
     result = locations.functions(db, query, anchors, 25)
     result.update(
         strategy="context",
         scope="Visible method candidates and up to four native links each. Verify overloads and revisions with file_at.",
     )
-    words = set(concepts(query))
     prose = any("start" in hit for hit in anchors["matches"])
     history = {}
+    mentions = {}
+    candidates = {(h["path"], h["symbol"]) for h in result["matches"]}
     ranked = []
     for rank, hit in enumerate(result["matches"]):
         result["truncated"] |= neighbors(db, hit, words)
@@ -212,6 +285,16 @@ def retrieve(db, query, mode, limit, task):
                 hit["matched_terms"] = sorted(name_terms.union(hit.get("matched_terms", [])))
             score += 0.02 * len(name_terms)
             score += behavior_score(db, hit, words)
+            for edge in hit.get("evidence", ()):
+                reason = routes.get((path, edge["line"], edge["target"]))
+                if not reason or edge["relation"] != "handles" or edge["source"] != hit.get("node"):
+                    continue
+                hit["route_hint"] = reason
+                score += 0.14 if reason == "operation" else 0.09
+                for key, line in helper_mentions(db, hit):
+                    if key in candidates:
+                        mentions.setdefault(key, {}).setdefault(hit["line"], line)
+                break
             if not words.intersection(
                 {"test", "spec", "fixture", "testing"}
             ) and test_selection.exclude_from_package(path):
@@ -220,6 +303,22 @@ def retrieve(db, query, mode, limit, task):
                 (len(e.get("matched_terms", [])) for e in hit.get("evidence", [])), default=0
             )
         ranked.append((score, hit))
+    for index, (score, hit) in enumerate(ranked):
+        sites = mentions.get((hit["path"], hit["symbol"]))
+        if (
+            sites
+            and hit.get("matched_terms")
+            and not hit.get("route_hint")
+            and (
+                db.execute(
+                    "SELECT count(*) FROM regions WHERE path=? AND name=? AND kind IN ('method','function')",
+                    (hit["path"], hit["symbol"]),
+                ).fetchone()[0]
+                == 1
+            )
+        ):
+            hit["mention_line"] = next(iter(sites.values()))
+            ranked[index] = (score + (0.085 if len(sites) > 1 else 0.035), hit)
     ranked.sort(key=lambda pair: -pair[0])
     result["matches"] = [hit for _, hit in ranked[:limit]]
     result["truncated"] |= len(ranked) > limit

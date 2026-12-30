@@ -794,5 +794,229 @@
     "bytes": 913408,
     "restore_ms": 6.764583056792617,
     "verified": 400
+  },
+  "write_hints_development": {
+    "revision": "0c39b29a45925503fabdffa810e25ca330b21f17",
+    "count": 30,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 5,
+    "more_gold_functions_than_k": 7,
+    "more_gold_function_sites_than_k": 7,
+    "review_candidates": {
+      "eligible": 88,
+      "unchanged": 22,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "auto-functions",
+        "task": "commit_subject",
+        "count": 30,
+        "files@5": {
+          "hits": 7,
+          "total": 30
+        },
+        "files_recall@5": 0.2937252221462748,
+        "any_files@5": {
+          "hits": 14,
+          "total": 30
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 30
+        },
+        "functions@5": {
+          "hits": 4,
+          "total": 22
+        },
+        "functions_recall@5": 0.21103896103896105,
+        "any_functions@5": {
+          "hits": 6,
+          "total": 22
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 22
+        },
+        "function_sites@5": {
+          "hits": 4,
+          "total": 22
+        },
+        "function_sites_recall@5": 0.21103896103896105,
+        "any_function_sites@5": {
+          "hits": 6,
+          "total": 22
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 22
+        },
+        "latency_ms": 12.968422270690402,
+        "truncated_queries": 30
+      },
+      {
+        "system": "context",
+        "task": "commit_subject",
+        "count": 30,
+        "files@5": {
+          "hits": 8,
+          "total": 30
+        },
+        "files_recall@5": 0.343900660742766,
+        "any_files@5": {
+          "hits": 17,
+          "total": 30
+        },
+        "exact_files@5": {
+          "hits": 1,
+          "total": 30
+        },
+        "functions@5": {
+          "hits": 7,
+          "total": 22
+        },
+        "functions_recall@5": 0.35497835497835495,
+        "any_functions@5": {
+          "hits": 9,
+          "total": 22
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 22
+        },
+        "function_sites@5": {
+          "hits": 7,
+          "total": 22
+        },
+        "function_sites_recall@5": 0.35497835497835495,
+        "any_function_sites@5": {
+          "hits": 9,
+          "total": 22
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 22
+        },
+        "latency_ms": 13.473390198002258,
+        "truncated_queries": 30
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
+  },
+  "write_hints_earlier_changes": {
+    "revision": "8513779b791de694c54816d29f5c8df9fbf59183",
+    "count": 10,
+    "after_epoch": 0,
+    "region_chunks": true,
+    "parents_with_parse_errors": 0,
+    "heads_with_parse_errors": 0,
+    "k": 5,
+    "more_gold_files_than_k": 6,
+    "more_gold_functions_than_k": 1,
+    "more_gold_function_sites_than_k": 1,
+    "review_candidates": {
+      "eligible": 15,
+      "unchanged": 22,
+      "unavailable": 0
+    },
+    "retrieval": [
+      {
+        "system": "auto-functions",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "files_recall@5": 0.09144144144144144,
+        "any_files@5": {
+          "hits": 3,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "functions_recall@5": 0.15,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites_recall@5": 0.15,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "latency_ms": 10.152449877932668,
+        "truncated_queries": 7
+      },
+      {
+        "system": "context",
+        "task": "commit_subject",
+        "count": 10,
+        "files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "files_recall@5": 0.1181081081081081,
+        "any_files@5": {
+          "hits": 4,
+          "total": 10
+        },
+        "exact_files@5": {
+          "hits": 0,
+          "total": 10
+        },
+        "functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "functions_recall@5": 0.15,
+        "any_functions@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_functions@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "function_sites_recall@5": 0.15,
+        "any_function_sites@5": {
+          "hits": 1,
+          "total": 5
+        },
+        "exact_function_sites@5": {
+          "hits": 0,
+          "total": 5
+        },
+        "latency_ms": 10.489320987835526,
+        "truncated_queries": 7
+      }
+    ],
+    "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes."
   }
 }

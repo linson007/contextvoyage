@@ -75,6 +75,71 @@ def checkout():
         page = call("file_at", path=hit["path"], line=hit["line"], revision_id=hit["digest"], count=2)
         self.assertEqual(json.loads(page)["untrusted_lines"], ["def retry_payment():", "    charge()"])
 
+    def test_operation_and_same_file_mentions(self):
+        self.write(
+            "shop/api.py",
+            """@app.get("/orders")
+def get_order():
+    return "order"
+
+@app.post("/orders")
+def submit(order):
+    return save_order(order)
+
+@app.put("/orders/{id}")
+def replace_order(order):
+    return save_order(order)
+
+def save_order(order):
+    return order
+
+@app.post("/orders/{id}/refunds")
+def refund_order(order):
+    return order
+""",
+        )
+        engine.index(self.db, self.root, code=True, region_chunks=True)
+        hits = self.locate("Where do we handle creating and updating orders?", limit=10)["matches"]
+        self.assertEqual({h["symbol"] for h in hits[:2]}, {"submit", "replace_order"})
+        self.assertEqual({h["symbol"] for h in hits if h.get("route_hint")}, {"submit", "replace_order"})
+        helper = next(h for h in hits if h["symbol"] == "save_order")
+        self.assertIn(helper["mention_line"], (7, 11))
+        self.assertFalse(any("route_hint" in h for h in self.locate("GET /orders")["matches"]))
+        self.assertFalse(
+            any(
+                "route_hint" in h
+                for h in self.locate("Where do we validate order reads on fetch?")["matches"]
+            )
+        )
+        checks = self.locate("Reject invalid orders")["matches"]
+        self.assertTrue(any(h.get("route_hint") == "validation" for h in checks))
+        graph.restrict(self.db, ["shop/billing.py"])
+        self.assertFalse(
+            any("route_hint" in h or "mention_line" in h for h in self.locate("create orders")["matches"])
+        )
+
+    def test_ambiguous_and_qualified_mentions(self):
+        self.write(
+            "shop/api.py",
+            """@app.post("/orders")
+def submit(order):
+    save_order(order)
+    return remote.send_order(order)
+
+def save_order(order):
+    return order
+def save_order(order, user):
+    return user
+def send_order(order):
+    return order
+""",
+        )
+        engine.index(self.db, self.root, code=True, region_chunks=True)
+        hits = self.locate("Where do we create orders?", limit=10)["matches"]
+        self.assertEqual(hits[0]["route_hint"], "operation")
+        self.assertTrue({"save_order", "send_order"}.issubset({h["symbol"] for h in hits}))
+        self.assertFalse(any("mention_line" in h for h in hits))
+
     def test_budget_and_exact_misses(self):
         self.write(
             "shop/large.py",
@@ -122,6 +187,30 @@ def checkout():
             self.assertRaisesRegex(ValueError, "checksum"),
         ):
             self.locate("retry payment")
+
+    @unittest.skipUnless(installed("tree_sitter", "tree_sitter_java"), "Java")
+    def test_spring_validation_is_a_write_hint(self):
+        self.write(
+            "shop/InvoiceResource.java",
+            """@RestController
+class InvoiceResource {
+    @GetMapping("/invoices")
+    String getInvoiceStatus() { return "ok"; }
+    @PostMapping("/invoices")
+    void store(Invoice invoice) { validateInvoice(invoice); }
+    @PutMapping("/invoices/{id}")
+    void change(Invoice invoice) { validateInvoice(invoice); }
+    void validateInvoice(Invoice invoice) {}
+}
+""",
+        )
+        engine.index(self.db, self.root, code=True, region_chunks=True)
+        hits = self.locate("Reject invoices with invalid status")["matches"]
+        self.assertEqual(
+            {h["symbol"] for h in hits if h.get("route_hint") == "validation"}, {"store", "change"}
+        )
+        self.assertEqual(self.locate("Where are invoices updated?")["matches"][0]["symbol"], "change")
+        self.assertEqual(self.locate("GET /invoices")["matches"][0]["symbol"], "getInvoiceStatus")
 
     @unittest.skipUnless(installed("tree_sitter", "tree_sitter_java"), "Java")
     def test_java_context_headers_and_continuation(self):

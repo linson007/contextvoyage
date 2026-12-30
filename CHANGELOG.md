@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.56 · Rank write handlers for action and validation questions · 30 December 2026
+
+- [Find write handlers](architecture/CONTEXT.md#find-write-handlers-from-a-question) and check same-file helper mentions. [Compare the development and held-out replays](architecture/SHADOW.md#write-handler-ranking). Shorter compact MCP descriptions keep the tool list within 6,000 bytes. Existing code indexes work without a refresh.
+
 ## v1.1.55 · Replay public SCIP call benchmarks · 30 December 2026
 
 - [Compare 42,963 call targets](architecture/ACCURACY.md#public-scip-replay) across seven pinned Java, TypeScript and Go projects. Replay the original labels locally or in the dedicated CI workflow. This benchmark needs no index migration or deployment change.

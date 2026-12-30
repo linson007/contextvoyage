@@ -344,6 +344,7 @@ const { chromium } = require("playwright-core"),
     assert.ok(await page.locator(".results a:first-child").evaluate(el => el === document.activeElement));
     for (const [query, target] of [
       ["Paired agent outcomes", "shadow.html#compare-agent-outcomes"],
+      ["route_hint", "context.html#find-write-handlers-from-a-question"],
       ["code RAG", "context.html#retrieve-method-context"],
       ["VS Code extension", "vscode.html#depvoyage-for-visual-studio-code"],
       ["compare saved reviews", "small-team.html#compare-saved-reviews"],

@@ -23,6 +23,19 @@ python3 -m benchmarks.benchmark_git_context "$REPO" --revision 0c39b29a45925503f
 
 On 30 December 2026, both `context` and `auto-functions` returned all changed production files in the top five for 7 of 30 subjects and all changed method sites for 4 of 22 eligible subjects. Mean method-site recall was 21.9% and 21.1% respectively. Seven cases required more than five sites. All 30 context responses flagged truncation. The validation heuristic left these aggregate scores unchanged. We used this sample for tuning. Commit subjects and edited methods are imperfect proxies for independent questions and answers. See `benchmarks/method_context_results.json` for the measurements.
 
+#### Write handler ranking
+
+We repeated the command above with route and helper hints enabled. The first sample informed tuning. To replay the ten earlier changes held out from tuning, use `--revision 8513779b791de694c54816d29f5c8df9fbf59183 --count 10` with the same flags.
+
+| Sample | Strategy | All files in top five | All method sites in top five | Mean site recall |
+| --- | --- | --- | --- | --- |
+| Development | Previous context | 7/30 | 4/22 | 21.9% |
+| Development | Context with write hints | 8/30 | 7/22 | 35.5% |
+| Earlier changes | Auto functions | 0/10 | 0/5 | 15.0% |
+| Earlier changes | Context with write hints | 0/10 | 0/5 | 15.0% |
+
+Six earlier changes required more than five files, and one required more than five method sites. The earlier sample shows no advantage over ordinary method search. Both samples use the same project. Test with independent questions and accepted fixes before drawing conclusions about agent performance.
+
 ## Compare agent outcomes
 
 Use this offline scorer to compare an agent with ordinary search (`grep`) against the same agent with search and DepVoyage (`grep+context`). Run both on the same pinned checkouts with the same model and token budget. Randomize order and reset the agent between attempts. Freeze labels independently before running the agents. Keep private trials and their labels outside the checkout.
