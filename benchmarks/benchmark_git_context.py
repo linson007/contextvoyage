@@ -98,10 +98,12 @@ def methods(db, repo, parent, sha, files):
     return sorted(found)
 
 
-def measure(repo, revision, count=10, after=0, semantic=False, k=5):
+def measure(repo, revision, count=10, after=0, semantic=False, k=5, method_context=False):
     if k < 1 or k > 25:
         raise ValueError("k must be between 1 and 25")
     strategies = ["bm25", "guided", "auto", "auto-functions"]
+    if method_context:
+        strategies.append("context")
     if semantic:
         strategies.extend(("semantic", "hybrid", "rerank"))
     rows = []
@@ -111,7 +113,9 @@ def measure(repo, revision, count=10, after=0, semantic=False, k=5):
     with TemporaryDirectory() as temp, closing(sqlite3.connect(Path(temp) / "work.sqlite")) as db:
         for sha, parent, query, files in changes:
             # Exclude the child commit, its diff, and any source outside the index from retrieval.
-            result = engine.index(db, repo, True, code=True, pins=[parent], embeddings=semantic)
+            result = engine.index(
+                db, repo, True, code=True, pins=[parent], embeddings=semantic, region_chunks=method_context
+            )
             errors += int(bool(result["errors"]))
             case = dict(task="commit_subject", revisions={"": parent}, query=query)
             with db:
@@ -129,7 +133,7 @@ def measure(repo, revision, count=10, after=0, semantic=False, k=5):
                 rows.append(prediction)
             with closing(sqlite3.connect(":memory:")) as head:
                 db.backup(head)
-                updated = engine.index(head, repo, True, pins=[sha], code=True)
+                updated = engine.index(head, repo, True, pins=[sha], code=True, region_chunks=method_context)
                 head_errors += int(bool(updated["errors"]))
                 with db:
                     report = review.compare(db, head)
@@ -139,6 +143,7 @@ def measure(repo, revision, count=10, after=0, semantic=False, k=5):
         "revision": revision,
         "count": count,
         "after_epoch": after,
+        "region_chunks": method_context,
         "parents_with_parse_errors": errors,
         "heads_with_parse_errors": head_errors,
         "k": k,
@@ -158,8 +163,18 @@ if __name__ == "__main__":
     parser.add_argument("--count", type=int, default=10)
     parser.add_argument("--after", type=int, default=0)
     parser.add_argument("--semantic", action="store_true")
+    parser.add_argument(
+        "--method-context",
+        action="store_true",
+        help="Compare method context on region-aligned snapshots for all strategies",
+    )
     parser.add_argument("--k", type=int, default=5)
     args = parser.parse_args()
     print(
-        json.dumps(measure(args.repo, args.revision, args.count, args.after, args.semantic, args.k), indent=2)
+        json.dumps(
+            measure(
+                args.repo, args.revision, args.count, args.after, args.semantic, args.k, args.method_context
+            ),
+            indent=2,
+        )
     )

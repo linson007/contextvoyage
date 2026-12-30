@@ -13,6 +13,50 @@ python3 -m benchmarks.benchmark_context "$work/cases.json" --db "$work/shop.sqli
 
 The `context` strategy measures the methods that fit the default response budget, including the cost of carrying links. Compare `function_sites@1`, latency and truncation. For your own evaluation, freeze independent queries and declaration lines before tuning. Include ambiguous overloads, missing handlers and restricted grants. A successful lookup alone cannot establish that an agent can fix a bug.
 
+### Replay method retrieval on Spring PetClinic
+
+With a full [PetClinic microservices](https://github.com/spring-petclinic/spring-petclinic-microservices) clone in `$REPO` and the local semantic model installed, run
+
+```sh
+python3 -m benchmarks.benchmark_git_context "$REPO" --revision 0c39b29a45925503fabdffa810e25ca330b21f17 --count 30 --method-context --semantic
+```
+
+On 30 December 2026, both `context` and `auto-functions` returned all changed production files in the top five for 7 of 30 subjects and all changed method sites for 4 of 22 eligible subjects. Mean method-site recall was 21.9% and 21.1% respectively. Seven cases required more than five sites. All 30 context responses flagged truncation. The validation heuristic left these aggregate scores unchanged. We used this sample for tuning. Commit subjects and edited methods are imperfect proxies for independent questions and answers. See `benchmarks/method_context_results.json` for the measurements.
+
+## Compare agent outcomes
+
+Use this offline scorer to compare an agent with ordinary search (`grep`) against the same agent with search and DepVoyage (`grep+context`). Run both on the same pinned checkouts with the same model and token budget. Randomize order and reset the agent between attempts. Freeze labels independently before running the agents. Keep private trials and their labels outside the checkout.
+
+The example below uses fictional trial records to demonstrate the format. The scorer only reads JSON. It does not launch agents, run patches or validate human judgments.
+
+```sh
+work=$(mktemp -d)
+cat > "$work/labels.json" <<'JSON'
+[{"id":"change1","task":"coding","independent":true,"revisions":{"shop/":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}]
+JSON
+cat > "$work/trials.json" <<'JSON'
+[
+  {"id":"change1","arm":"grep","model":"demo","token_budget":5000,"revisions":{"shop/":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"adjudicated":true,"completed":true,"accepted":false,"tests_passed":false,"tokens":3000,"tool_calls":7,"latency_ms":9000,"cost":0.03},
+  {"id":"change1","arm":"grep+context","model":"demo","token_budget":5000,"revisions":{"shop/":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"adjudicated":true,"completed":true,"accepted":true,"tests_passed":true,"tokens":2800,"tool_calls":5,"latency_ms":8000,"cost":0.03}
+]
+JSON
+python3 -m benchmarks.benchmark_outcomes "$work/labels.json" "$work/trials.json"
+```
+
+| Task | Independent labels and trial results | Successful outcome |
+| --- | --- | --- |
+| `coding` | Record `tests_passed` and independent `accepted` on each trial | Both are true |
+| `review` | Put distinct finding IDs in the label's `expected` array and adjudicated IDs in each trial's `found` array | All expected findings and no extras |
+| `incident` | Use the same arrays for service and mechanism pairs, such as `["warehouse/timeout"]` | Exact agreement, including multiple failures |
+
+Include clean reviews and quiet periods with `expected: []`. An unfinished run counts as a failure even if its output is empty. Reported precision and recall count individual findings. Success requires completion. Compare wins, losses, the success difference in percentage points, mean usage and total cost divided by successes. Use one cost unit throughout. A null ratio means the denominator was zero.
+
+### Separate retrieval from task completion
+
+For Java history, run `python3 -m benchmarks.benchmark_git_context "$REPO" --revision "$SHA" --count 30 --method-context` from this checkout with the Java grammar installed. This adds `context` to the baseline strategies and uses region-aligned source for every arm. Add `--semantic` for the pinned local model. Use a full commit ID and keep the time cutoff consistent.
+
+For the [Spring localization experiment](#spring-localization-experiment), add `--arm context` to `benchmark_shadow`. The agent can request ranked methods, dependency citations, literal search and numbered file reads. With `--first-lookup`, the context arm uses the original question and spends a turn. Labels remain local. The chosen model endpoint receives questions and retrieved evidence, so only use an approved endpoint. These runs measure file localization separately from the outcomes above.
+
 ## Agent lookup replay
 
 The [26 December development results](../benchmarks/agent_context_results.json) cover three public service graphs, the five PetClinic questions, 60 historical changes and two synthetic checks. They use Python 3.13.7, optional Java parsing, SQLite and the [pinned local MiniLM model](DISCOVERY.md). No agent generated patches or comments in this replay.
@@ -188,7 +232,7 @@ For historical regression pairs, add `--guards` to `benchmark_regressions` to sc
 [{"id":"ID_FROM_RUN","useful":true,"correct":true,"resolved":false}]
 ```
 
-The summary includes explicit labels alongside the five-run addressed proxy and optional Git line changes. Save the returned `feedback` array as input to `depvoyage.review --feedback`. Only useful votes enter category suppression. Missing labels stay unknown.
+The summary includes explicit labels alongside the five-run addressed proxy and optional Git line changes. Save the returned `feedback` array as input to `depvoyage.review --feedback`. Only explicit usefulness votes enter suppression. New reports retain the selected extension-specific rule, such as `removed_route:.java`. Earlier reports use the category. Missing labels stay unknown.
 
 ## Retrieval and capacity experiments
 
@@ -203,6 +247,7 @@ for db in fixed.sqlite aligned.sqlite; do
   python3 -m benchmarks.benchmark_rank "$db" benchmarks/spring_shadow.json --allow petclinic
 done
 python3 -m benchmarks.benchmark_capacity --repos 200 --clients 16 --requests 400
+python3 -m benchmarks.benchmark_capacity --repos 200 --clients 16 --requests 400 --method-context
 ```
 
 The guided strategy calls `locate_code`. The model-driven `benchmark_shadow` also accepts `--arm guided`, `--arm auto` and `--arm rerank`. The ranking experiment builds eight in-memory hash tables over visible vectors only. It compares approximate and exact chunk neighbors, then fits a linear reranker on other questions' hybrid candidates while holding one question out. File scores count only eligible positive questions. This small experiment cannot estimate performance on independent repositories.
@@ -217,6 +262,8 @@ The [recorded replay](../benchmarks/context_pilot_results.json) counted a hit wh
 Direct guided lookup returned the expected file sets on all five questions with both chunk modes. Three queries flagged truncated exploration, so a matching answer does not establish exhaustive coverage. No model selected the tools in this replay. Approximate search and learned ranking remain experimental. On the separate curated five-repository fixture without the TypeScript compiler, native recovered 5/6 links, native with Graphify 6/6, native with Repowise 5/6 and combined 6/6. Neither negative probe was reported in these runs. See [provider setup](PROVIDERS.md).
 
 The capacity command creates temporary one-file Git checkouts. It measures cold and unchanged refresh, one edit, parallel scoped search and file reads, then backup restoration and a read check. One local run with 200 repositories verified 400 sessions at 16 clients. Cold indexing took 3.11 s, unchanged refresh 269 ms, one edit 308 ms and p99 reads 49.7 ms. The tiny database restored in 1.3 ms. A separate synchronized mixed gateway run verified 550 requests at 32 clients with p99 of 155 ms. These are local observations on small fixtures.
+
+The separate `--method-context` run verified method identity and source digest on 400 of 400 scoped reads. Median latency was 186 ms, p95 was 233 ms and p99 was 280 ms. Each request could see one repository with one small Python file and no vectors. Measure again with representative repository sizes, grants and concurrency before sizing a deployment.
 
 For an existing snapshot use `python3 -m benchmarks.benchmark_capacity --db "$DB" --workload workload.json --allow orders --clients 8 --limits limits.json`. The read-only mode issues one query per workload entry, checks any exact expected path sets, and skips index writes and restoration.
 

@@ -14,7 +14,7 @@ After changing [service mappings](architecture/ENTERPRISE.md#name-your-services)
 
 ## Method context permissions
 
-A grant for `locate_code` also permits [method context](architecture/CONTEXT.md#retrieve-method-context). Review that grant before upgrading. It can return visible method identifiers, neighboring relationships and citation metadata, and use retained Git subjects for ranking. Source reads still require `file_at`. Restart gateway readers and reconnect clients. Test a denied caller as well as an allowed method after refreshing region-aligned indexes.
+A grant for `locate_code` also permits [method context](architecture/CONTEXT.md#retrieve-method-context). Review that grant before upgrading. It can return visible method identifiers, neighboring relationships and citation metadata, and use retained Git subjects for ranking. Source reads still require `file_at`. Restart gateway readers and reconnect clients. Test a denied caller as well as an allowed method after refreshing region-aligned indexes. For a configured topic, verify that the setting citation disappears when its folder is excluded. A visible listener alone cannot establish the effective deployment value.
 
 ## Keep a review on one snapshot
 

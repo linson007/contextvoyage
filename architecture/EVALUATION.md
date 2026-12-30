@@ -8,6 +8,7 @@ The [recorded evaluation snapshot](https://github.com/linson007/depvoyage/blob/6
 
 | Question | Fixture and measure |
 | --- | --- |
+| Does context help the agent finish its task? | [Paired agent outcomes](SHADOW.md#compare-agent-outcomes) for tests, review findings and incidents |
 | How well do calls resolve across unfamiliar stacks? | [Seven public projects](PUBLIC_BENCHMARK.md), direct implementation checks, parse errors and compiler limits |
 | Does adding Graphify or Repowise reveal more relationships? | [Five fictional repositories](PROVIDERS.md#comparison), six direct links, two false-link checks and reachable endpoints |
 | Does the native compiler close the same gap? | [TypeScript baseline](PROVIDERS.md#check-the-compiler-baseline) on those same repositories |
@@ -157,7 +158,7 @@ The [PRAXIS artifact](https://doi.org/10.5281/zenodo.19247887) supplies 30 scena
 python3 -m benchmarks.benchmark_praxis /path/to/itbench-lite-ae/sre/ground_truths_all.json
 ```
 
-The audit identified nine single-Service cases, seven pairs of Services, nine ConfigMaps, one Deployment plus Service, one Pod and three chaos resources. The current primary prediction can express only one service. These counts describe label coverage. They provide no accuracy estimate.
+The audit identified nine single-Service cases, seven pairs of Services, nine ConfigMaps, one Deployment plus Service, one Pod and three chaos resources. The primary prediction can express one service. The additional service-set comparison can also score the seven service pairs when traces are available. These counts describe label coverage. They provide no accuracy estimate.
 
 For replay, preselect a representative trace per scenario independently of the prediction. Index the [normalized telemetry](INVESTIGATION.md#bring-runtime-evidence-into-a-local-index) with the corresponding source snapshot. Supply a JSON file with a fixed mapping from telemetry service names to published group IDs and the captured trace IDs. Replace the illustrative trace below.
 
@@ -173,4 +174,4 @@ python3 -m benchmarks.benchmark_praxis /path/to/ground_truths_all.json \
   --db /path/to/snapshot.sqlite --captures /path/to/captures.json
 ```
 
-The scorer sends only the trace and environment to `explain_root_cause`. It counts exact root groups with their kinds, reports abstentions and lists untested IDs. An unmapped prediction, a partial multi-root match or an abstention receives no credit. This strict measure omits alias expansion and prose grading. It cannot reproduce the paper's RCI or RCR numbers. The separate `python3 -m unittest tests.test_guided_investigation` regression checks the guided report against all 35 synthetic incident cases.
+The scorer sends only the trace and environment to `explain_root_cause`. It counts exact root groups with their kinds, reports abstentions and lists untested IDs. An unmapped prediction, a partial multi-root match or an abstention receives no credit. The separate `service_set_exact` count compares every supported failure service against the complete set of labeled Service groups. A missing mapping, a collision, a non-Service root or an extra service prevents credit. This measures localization of symptoms and cannot prove causation. This strict measure omits alias expansion and prose grading. It cannot reproduce the paper's RCI or RCR numbers. The separate `python3 -m unittest tests.test_guided_investigation` regression checks the guided report against all 35 synthetic incident cases.

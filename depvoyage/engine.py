@@ -303,7 +303,7 @@ def index(
             if not profile.replace("-", "").replace("_", "").isalnum():
                 raise ValueError("Expected one Spring profile name")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud3:ts-client1:ts-endpoints3:java-bridge1:grammar-retry4:xml-encoding1:js-web3:http-routes7:event-contracts6:schema-fields3:injection3"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud4:ts-client1:ts-endpoints3:java-bridge1:grammar-retry4:xml-encoding1:js-web3:http-routes7:event-contracts6:schema-fields3:injection3"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:

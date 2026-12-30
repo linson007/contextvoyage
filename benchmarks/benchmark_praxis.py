@@ -55,11 +55,23 @@ def replay(db, truth, captures):
             service = report["primary"]["service"] if report["primary"] else None
             predicted = mapping.get(service)
             exact = truth[key] == {predicted: "Service"}
-            results[key] = dict(status=report["status"], service=service, predicted=predicted, exact=exact)
+            services = {f["service"] for f in report["supported_failures"]}
+            groups = {mapping.get(name) for name in services}
+            complete = bool(groups) and None not in groups and len(groups) == len(services)
+            set_exact = complete and truth[key] == {group: "Service" for group in groups}
+            results[key] = dict(
+                status=report["status"],
+                service=service,
+                predicted=predicted,
+                exact=exact,
+                supported_services=sorted(services),
+                service_set_exact=set_exact,
+            )
     return dict(
         evaluated=len(results),
         untested=sorted(truth.keys() - results.keys()),
         exact=sum(r["exact"] for r in results.values()),
+        service_set_exact=sum(r["service_set_exact"] for r in results.values()),
         abstentions=sum(r["service"] is None for r in results.values()),
         results=results,
     )

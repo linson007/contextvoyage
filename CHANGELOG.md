@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.54 · Trace configured topics and measure agent outcomes · 30 December 2026
+
+- Ask [who consumes a Kafka topic](architecture/CONTEXT.md#retrieve-method-context) in ordinary language. Inspect the listener and the visible configuration together. Spring profile selection now handles simple lists and alternatives. Partial topic segments stay unresolved.
+- Inspect [supported failures](architecture/INVESTIGATION.md#guided-investigation) across branches. [Compare agent outcomes](architecture/SHADOW.md#compare-agent-outcomes) with paired trials. Shadow review feedback now follows language-specific rules.
+- Refresh with the original index flags, repeat optional imports, rebuild comparison indexes, republish shared copies and restart readers. The extractor changed. Format 35, permissions and dependencies are unchanged.
+
 ## v1.1.53 · Find methods and their dependencies from a question · 30 December 2026
 
 - Ask [`locate_code` for method context](architecture/CONTEXT.md#retrieve-method-context) in the CLI or full and compact MCP. Verify ranked declarations, callers and contracts with digest-bound citations. [Compare retrieval strategies](architecture/SHADOW.md#compare-method-retrieval) against exact method locations.

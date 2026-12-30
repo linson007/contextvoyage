@@ -209,8 +209,23 @@ def explain_root_cause(db, trace, environment):
                 )
         branches.append(branch)
     analysis = report["analysis"]
+    # Keep all supported failing services separate from the single primary.
+    # A partial set is unsafe for exact-set comparisons.
+    candidates = {}
+    if analysis["status"] in ("likely", "multiple_candidates"):
+        for span, finding in _sites(report):
+            cause = finding["cause"]
+            if not cause or cause in GENERIC or not finding["support"].get(cause):
+                candidates.clear()
+                break
+            key = (finding["service"], cause)
+            candidates.setdefault(key, []).append(span)
     return dict(
         **_summary(report),
+        supported_failures=[
+            {"service": service, "mechanism": cause, "spans": sorted(spans)}
+            for (service, cause), spans in sorted(candidates.items())
+        ],
         branches=branches,
         more=len(analysis["findings"]) > len(branches),
         resends=[

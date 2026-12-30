@@ -870,7 +870,7 @@ TOOLS = [
     ),
     tool(
         investigation.explain_root_cause,
-        "Investigate up to three failure branches with cited evidence and next checks.",
+        "Check supported service failures and inspect up to three branches with cited evidence.",
         INCIDENT,
         list(INCIDENT),
     ),

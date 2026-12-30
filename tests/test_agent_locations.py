@@ -167,6 +167,10 @@ def charged():
         self.assertNotIn("PrivateInvoice", str(result))
         self.assertEqual(result["parents_with_parse_errors"], 0)
         self.assertEqual([r["functions@5"]["total"] for r in result["retrieval"]], [1, 1, 1, 1])
+        aligned = benchmark_git_context.measure(self.root, current, 1, method_context=True)
+        self.assertTrue(aligned["region_chunks"])
+        self.assertIn("context", {r["system"] for r in aligned["retrieval"]})
+        self.assertNotIn("PrivateInvoice", str(aligned))
 
     @unittest.skipUnless(installed("tree_sitter_java", "tree_sitter"), "Java")
     def test_jvm_frame_and_argument_evidence(self):

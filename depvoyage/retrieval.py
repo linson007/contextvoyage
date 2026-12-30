@@ -1,9 +1,10 @@
 """Rank visible method declarations and return a small, cited neighborhood."""
 
 import json
+import re
 from itertools import chain
 
-from depvoyage import context, locations, py_links
+from depvoyage import context, locations, py_links, test_selection
 
 
 def concepts(text):
@@ -91,6 +92,13 @@ def neighbors(db, hit, words):
         fact = graph.fact(db, row, revisions)
         fact.pop("untrusted_excerpt", None)
         peer = dst if src == node else src
+        if (
+            rel in ("consumes", "publishes")
+            and dst.startswith("config:")
+            and (setting := context.visible_topic(db, dst))
+        ):
+            fact["resolved_target"], fact["configuration"] = setting
+            peer += " " + setting[0]
         matched = sorted(words.intersection(concepts(peer)))
         if matched:
             fact["matched_terms"] = matched
@@ -100,9 +108,65 @@ def neighbors(db, hit, words):
     return limited or len(ranked) > 4
 
 
+def topic_query(query):
+    """Only infer a topic when one messaging verb directly introduces a dotted name."""
+    if ":" in query or "/" in query:
+        return query
+    match = re.fullmatch(
+        r"(?:(?:who|what|which (?:methods?|services?|functions?))\s+)?"
+        r"(consumes?|subscribes? to|publishes|publish|sends? to)\s+(?:the\s+)?(?:topic\s+)?"
+        r"`?([\w-]+(?:\.[\w-]+)+)`?[?.!]?",
+        query.strip(),
+        re.IGNORECASE,
+    )
+    if not match:
+        return query
+    role = "consumes" if match[1].lower().startswith(("consume", "subscribe")) else "publishes"
+    return role + " topic:" + match[2]
+
+
+CHECKS = frozenset(
+    {
+        "reject",
+        "rejects",
+        "prevent",
+        "validate",
+        "validation",
+        "invalid",
+        "guard",
+        "cannot",
+        "deny",
+        "denied",
+        "disallow",
+    }
+)
+
+
+def behavior_score(db, hit, words):
+    """For validation questions favor methods with a visible decision and matching domain words."""
+    if not words.intersection(CHECKS) or not hit.get("matched_terms"):
+        return 0
+    if not set(hit["matched_terms"]).difference(CHECKS):
+        return 0
+    path, line, end = hit["path"], hit["line"], hit["end"]
+    guard = db.execute(
+        """SELECT start FROM regions WHERE path=? AND start BETWEEN ? AND ?
+                          AND end<=? AND kind='if' ORDER BY start LIMIT 1""",
+        (path, line, end, end),
+    ).fetchone()
+    if guard:
+        hit["decision_line"] = guard[0]
+        return 0.05
+    if end - line <= 2 and re.match(r"^(?:get|set|is)(?:[A-Z]|_)", hit["symbol"]):
+        return -0.04
+    return 0
+
+
 def retrieve(db, query, mode, limit, task):
     if mode != "native":
         raise ValueError("Method context requires native mode")
+    if task in ("coding", "auto", "discovery"):
+        query = topic_query(query)
     anchors = context.locate_files(
         db,
         query,
@@ -147,6 +211,11 @@ def retrieve(db, query, mode, limit, task):
             if name_terms:
                 hit["matched_terms"] = sorted(name_terms.union(hit.get("matched_terms", [])))
             score += 0.02 * len(name_terms)
+            score += behavior_score(db, hit, words)
+            if not words.intersection(
+                {"test", "spec", "fixture", "testing"}
+            ) and test_selection.exclude_from_package(path):
+                score *= 0.5
             score += 0.006 * max(
                 (len(e.get("matched_terms", [])) for e in hit.get("evidence", [])), default=0
             )

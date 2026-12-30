@@ -801,7 +801,7 @@ The table covers the full source registry. The [generated MCP reference](https:/
 | `next_investigation_step` | trace, environment, optional after and expected_generation | Next candidate and tool arguments |
 | `trace_failure_cause` | trace, environment, span | Ancestors, source locations and backward code dependencies |
 | `evaluate_hypothesis` | trace, environment, span, mechanism | Supporting evidence, alternatives and verdict |
-| `explain_root_cause` | trace, environment | [Guided investigation](architecture/INVESTIGATION.md#guided-investigation) of up to three branches |
+| `explain_root_cause` | trace, environment | [Guided investigation](architecture/INVESTIGATION.md#guided-investigation) of up to three branches with supported service failures and span IDs |
 | `diagnose_incident` | trace, environment and optional window | [Automated root-cause analysis](architecture/INVESTIGATION.md#automated-root-cause-analysis), evidence, possible callers and next checks |
 | `plan_business_change` | requirement, optional conditions, capability, mode, depth, field with new_type or remove | [Review tasks, blockers, owners, unknowns and evidence](architecture/PROVIDERS.md#agent-interface) |
 | `explore_dependencies` | query, optional mode, direction and depth | Traverse native and provider evidence |
@@ -836,7 +836,7 @@ The equivalent CLI subcommands use the same names except `analyze_impact`, which
 
 For a business question, use `locate_code` with `kind=context` on a full or compact client. It ranks individual methods and attaches up to four links per method. Review `matched_terms` and the evidence lines before choosing a result. Use `kind=functions` for locations alone. The eight-tool review profile and the dashboard have their own workflows. See [method retrieval and index upgrades](architecture/CONTEXT.md#retrieve-method-context).
 
-**Upgrading an index** Refresh existing workspaces with the same source, compiler, profile and retention flags. The Spring, TypeScript and Go extractor updates trigger a one-time refresh. Reimport matching optional artifacts, regenerate replicas and republish shared facts. The SQLite format remains 35. Restart clients after upgrading.
+**Upgrading an index** Refresh existing workspaces with the same source, compiler, profile and retention flags. The Spring profile and topic changes trigger a one-time refresh. A partial placeholder such as `${topic}-suffix` can remove a previously inferred link. Recheck the active configuration. Reimport matching optional artifacts, regenerate replicas and republish shared facts. The SQLite format remains 35. Restart clients after upgrading.
 
 [Agent context guide](architecture/CONTEXT.md) covers pinned Git revisions, independent PR views, deployment investigations, source retrieval, provider enrichment and review evaluation. See the [Spring agent comparison](architecture/SHADOW.md) and [HTTP gateway](GATEWAY.md#streamable-http). A native example with no external services follows.
 
@@ -844,6 +844,7 @@ For a business question, use `locate_code` with `kind=context` on a full or comp
 work=$(mktemp -d)
 python3 -m depvoyage --db "$work/code.sqlite" index example --code --region-chunks
 python3 -m depvoyage --db "$work/code.sqlite" locate_code "Where do we release inventory?" --kind context --max_bytes 4096
+python3 -m depvoyage --db "$work/code.sqlite" locate_code "Who consumes order.cancelled?" --kind context
 python3 -m depvoyage --db "$work/code.sqlite" locate_code "who consumes topic:order.cancelled" --task auto --kind functions
 python3 -m depvoyage --db "$work/code.sqlite" locate_code "symbol:release_inventory" --task auto
 python3 -m depvoyage --db "$work/code.sqlite" search_code cancel_order

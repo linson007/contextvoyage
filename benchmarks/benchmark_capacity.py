@@ -43,7 +43,7 @@ def commit(repo, value):
     )
 
 
-def exercise(repos, clients, requests):
+def exercise(repos, clients, requests, *, method_context=False):
     if not 1 <= clients <= requests or repos < 1:
         raise ValueError("Use positive repository and client counts and at least one request per client")
     with TemporaryDirectory() as directory:
@@ -53,14 +53,19 @@ def exercise(repos, clients, requests):
         commit(first, 1)
         for i in range(1, repos):
             shutil.copytree(first, root / f"app{i}", ignore=shutil.ignore_patterns("*.lock"))
-        report = {"repositories": repos, "clients": clients, "requests": requests}
+        report = {
+            "repositories": repos,
+            "clients": clients,
+            "requests": requests,
+            "method_context": method_context,
+        }
         path = root / "live.sqlite"
         with closing(sqlite3.connect(path)) as db:
             for stage, expected in (("cold", repos), ("unchanged", 0), ("edit", 1)):
                 if stage == "edit":
                     commit(first, 2)
                 start = perf_counter()
-                result = engine.index(db, root, True, code=True)
+                result = engine.index(db, root, True, code=True, region_chunks=method_context)
                 report[stage + "_ms"] = (perf_counter() - start) * 1000
                 if result["errors"] or result["reindexed"] != expected:
                     raise ValueError("Unexpected work on " + stage)
@@ -75,7 +80,16 @@ def exercise(repos, clients, requests):
             start = perf_counter()
             with closing(reader(path)) as db:
                 graph.restrict(db, ["app" + str(i % repos)])
-                result = graph.run(db, "search_code", query="order_limit")
+                if method_context:
+                    result = graph.run(
+                        db, "locate_code", query="Where is the order limit?", kind="context", max_bytes=2048
+                    )
+                    if [hit["symbol"] for hit in result["matches"]] != ["order_limit"] or len(
+                        json.dumps(result)
+                    ) > 2048:
+                        raise ValueError("Unexpected method result or budget overflow")
+                else:
+                    result = graph.run(db, "search_code", query="order_limit")
                 item = result["matches"][0]
                 page = graph.run(db, "file_at", path=item["path"], revision_id=item["digest"])
                 ok = item["path"] == f"app{i % repos}/orders.py" and page["untrusted_lines"][1].strip() == (
@@ -162,13 +176,20 @@ if __name__ == "__main__":
     parser.add_argument("--db", type=Path, help="Read-only snapshot, skips synthetic indexing and recovery")
     parser.add_argument("--workload", type=Path)
     parser.add_argument("--allow", action="append")
+    parser.add_argument(
+        "--method-context",
+        action="store_true",
+        help="Exercise scoped method retrieval and digest reads on the synthetic fleet",
+    )
     args = parser.parse_args()
+    if args.db and args.method_context:
+        parser.error("For a saved snapshot specify kind context in the workload")
     if bool(args.db) != bool(args.workload) or (args.allow and not args.db):
         parser.error("Use --db and --workload together for scoped reads")
     result = (
         probe(args.db, json.loads(args.workload.read_bytes()), args.clients, args.allow)
         if args.db
-        else exercise(args.repos, args.clients, args.requests)
+        else exercise(args.repos, args.clients, args.requests, method_context=args.method_context)
     )
     if args.limits:
         result["exceeded"] = assess(result, json.loads(args.limits.read_bytes()))

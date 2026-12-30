@@ -60,6 +60,8 @@ depvoyage --db "$db" locate_code 'Where do we release inventory after an order i
 
 The first match is `release_inventory`. Its evidence cites the cancellation subscription and the warehouse request. Your agent can verify those lines with `file_at` and use them to answer the question.
 
+Ask `Who consumes order.cancelled?` with `--kind context` to find both subscribers. For Java listeners using a Spring property, check `resolved_target` and `configuration`. [Compare agent outcomes](architecture/SHADOW.md#compare-agent-outcomes) using paired coding, review and incident cases.
+
 ## Connect a coding agent
 
 Run `depvoyage connect` in the workspace to configure Claude Code, Codex or Cursor. Reload the client, approve the MCP server if prompted and try asking it this question.

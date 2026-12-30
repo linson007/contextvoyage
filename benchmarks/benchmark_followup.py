@@ -67,7 +67,9 @@ def outcome_events(run, labels):
                     raise ValueError("Expected boolean outcomes")
                 comment[field] = row[field]
         if "useful" in row:
-            votes.append({"rule": comment["category"], "id": key, "useful": row["useful"]})
+            votes.append(
+                {"rule": comment.get("rule", comment["category"]), "id": key, "useful": row["useful"]}
+            )
     return votes
 
 
@@ -110,6 +112,7 @@ def score(original, finals, root=None):
         comment = {
             "id": comment_id(original, candidate),
             "category": candidate["category"],
+            "rule": row.get("rule", candidate["category"]),
             "reproduced_runs": times,
             "addressed": times == 0,
         }

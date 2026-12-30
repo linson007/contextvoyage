@@ -23,7 +23,7 @@ GRAPH_PROMPT = """
 You can also use {"action":"graph","query":"symbol or endpoint words"} to follow one hop of
 dependencies, or {"action":"bm25","query":"keywords"} for lexical search."""
 GRAPH_ARMS = ("native", "combined", "native+graphify", "native+repowise")
-ARMS = ("guided", "auto", "literal", "bm25", "semantic", "hybrid", "rerank", *GRAPH_ARMS)
+ARMS = ("guided", "auto", "context", "literal", "bm25", "semantic", "hybrid", "rerank", *GRAPH_ARMS)
 
 
 def locate(db, action, arm, files, providers=None):
@@ -35,7 +35,13 @@ def locate(db, action, arm, files, providers=None):
         path, digest = files[number - 1]
         result = graph.run(db, "file_at", path=path, revision_id=digest, line=action["line"], count=12)
         return {"file": number, "lines": [s[:180] for s in result["untrusted_lines"]]}
-    if tool == arm and arm in ("guided", "auto"):
+    if tool == arm == "context":
+        answer = graph.run(db, "locate_code", query=action["query"], kind="context", limit=6, max_bytes=4096)
+        pointers = []
+        for hit in answer["matches"]:
+            pointers.append(hit)
+            pointers.extend(hit.get("evidence", []))
+    elif tool == arm and arm in ("guided", "auto"):
         pointers = graph.run(
             db,
             "locate_code",
@@ -61,7 +67,17 @@ def locate(db, action, arm, files, providers=None):
         if key not in files:
             files.append(key)
         row = {"file": files.index(key) + 1, "path": path, "line": line}
-        if tool == "graph":
+        if tool == "context":
+            if "symbol" in hit:
+                row["method"] = hit["symbol"]
+                row["end"] = hit["end"]
+            else:
+                row["edge"] = [
+                    hit["source"][-130:],
+                    hit["relation"],
+                    hit.get("resolved_target", hit["target"])[-130:],
+                ]
+        elif tool == "graph":
             if providers is not None:
                 providers.add(hit["provider"])
             row["edge"] = [hit["source"][-130:], hit["relation"], hit["target"][-130:]]
@@ -76,6 +92,8 @@ def trial(db, case, arm, endpoint, model, turns, first_lookup=False):
     prompt = PROMPT
     if arm in GRAPH_ARMS:
         prompt += GRAPH_PROMPT
+    elif arm == "context":
+        prompt += '\nUse {"action":"context","query":"question"} to see ranked methods and one-hop dependencies. Verify relevant lines with read.'
     elif arm == "auto":
         prompt += '\nStart with {"action":"auto","query":"question"} for cited locations. Preserve any HTTP verb and path, topic:name, symbol or stack frame.'
     elif arm == "guided":
@@ -93,11 +111,13 @@ def trial(db, case, arm, endpoint, model, turns, first_lookup=False):
     started = perf_counter()
     providers = set()
     if first_lookup:
-        if not case.get("hint") or case["hint"] not in case["query"]:
+        if arm not in ("guided", "auto", "context") and (
+            not case.get("hint") or case["hint"] not in case["query"]
+        ):
             raise ValueError("The initial lookup must be a substring of the question")
         action = {
             "action": "graph" if arm in GRAPH_ARMS else arm,
-            "query": case["query"] if arm in ("guided", "auto") else case["hint"],
+            "query": case["query"] if arm in ("guided", "auto", "context") else case["hint"],
         }
         payload["history"].append({"action": action, "result": locate(db, action, arm, files, providers)})
         actions.append(action["action"])

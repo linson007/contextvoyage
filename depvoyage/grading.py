@@ -70,9 +70,13 @@ def evidence(db, item, side, source):
     return data
 
 
-def rule_for(rules, item):
+def rule_name(rules, item):
     specific = item["category"] + ":" + Path(item["path"]).suffix
-    return rules.get(specific, rules.get(item["category"]))
+    return specific if specific in rules else item["category"]
+
+
+def rule_for(rules, item):
+    return rules.get(rule_name(rules, item))
 
 
 def feedback_rules(rules, events, min_votes=10, min_useful=0.5):
@@ -133,7 +137,13 @@ def score(base, head, items, config):
             ):
                 raise ValueError("Invalid grade")
             grades.append(
-                {"candidate": item, "untrusted_comment": comment, "verdict": verdict, "score": confidence}
+                {
+                    "candidate": item,
+                    "rule": rule_name(config["rules"], item),
+                    "untrusted_comment": comment,
+                    "verdict": verdict,
+                    "score": confidence,
+                }
             )
         except (
             OSError,

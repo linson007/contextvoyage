@@ -14,7 +14,7 @@ HOST = re.compile(r"[a-z][a-z0-9-]*")
 
 
 def yaml_scalars(source, profile):
-    """Read scalar paths in default and simple on-profile YAML documents only."""
+    """Read scalar settings only in documents selected by the active profile."""
     import yaml
 
     def flatten(node, prefix="", depth=0):
@@ -27,7 +27,14 @@ def yaml_scalars(source, profile):
             if not isinstance(key, yaml.ScalarNode):
                 continue
             name = prefix + key.value
-            if isinstance(value, yaml.ScalarNode):
+            if name in ("spring.config.activate.on-profile", "spring.profiles") and isinstance(
+                value, yaml.SequenceNode
+            ):
+                # A sequence is a choice of profiles. Never drop the selector
+                # and accidentally interpret the whole document as a default.
+                choices = [item.value if isinstance(item, yaml.ScalarNode) else "" for item in value.value]
+                yield name, (",".join(choices), value.start_mark.line + 1)
+            elif isinstance(value, yaml.ScalarNode):
                 yield name, (value.value, value.start_mark.line + 1)
             else:
                 yield from flatten(value, name + ".", depth + 1)
@@ -38,8 +45,10 @@ def yaml_scalars(source, profile):
             visited = set()
             fields = dict(flatten(doc))
             selector = fields.get("spring.config.activate.on-profile", fields.get("spring.profiles"))
-            if selector and selector[0] != profile:
-                continue
+            if selector:
+                choices = [item.strip() for item in re.split(r"[,|]", selector[0])]
+                if profile not in choices or not all(re.fullmatch(r"[\w-]+", item) for item in choices):
+                    continue
             values.update(fields)
     except yaml.YAMLError as exc:
         raise ValueError("Invalid application YAML") from exc
@@ -57,6 +66,10 @@ def stream_topic(destination):
     Replace placeholders with the same marker. Require a meaningful literal part.
     """
     name = re.sub(r"\$\{[^}]*\}", "*", destination.strip())
+    # A symbolic segment can stand for an environment. A partial word
+    # such as ${topic}-suffix can hide the entire identity of the topic.
+    if any("*" in part and part != "*" for part in name.split(".")):
+        return None
     if not re.fullmatch(r"[\w.*-]+", name) or len(re.sub(r"[^A-Za-z0-9]", "", name)) < 3:
         return None
     return name
