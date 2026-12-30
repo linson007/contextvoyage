@@ -20,6 +20,12 @@ A local MCP client can access the selected index. Tool profiles control the tool
 
 A connected agent can send retrieved text to its provider. Review [outbound operations](#optional-outbound-operations) and publication settings before connecting external services.
 
+## Batch and export evidence
+
+[Batch indexing](architecture/BATCHES.md) can reveal schedules, storage locations, object keys, table names and job identities in graph facts. Review these before signing or sharing bundles. The XML parser rejects DTDs and loads no external resources. Indexed source and excerpts can still contain unrelated credentials. Keep protected configuration outside the selected inputs and keep dashboard exports private.
+
+Only supply sanitized `observed_run` records. Never include job parameters, exception text, signed URLs, credentials or row contents. Manifests can be retained with source-free publications. DepVoyage reads these declarations locally and does not start jobs or connect to the referenced destinations.
+
 ## Method retrieval
 
 XML with a UTF-16 byte order mark is now readable by the indexer. With retained source enabled, inspect newly indexed XML for sensitive configuration before sharing a refreshed snapshot.

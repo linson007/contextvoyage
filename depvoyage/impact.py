@@ -8,6 +8,7 @@ from typing import Any, Iterator
 
 from depvoyage import analysis_health, change_evidence, evidence as evidence_info, not_indexed
 from depvoyage.assessment import ImpactOptions, ImpactResult, assess
+from depvoyage.batch import DECLARATIONS, FILES_IN, FILES_OUT, LINKS
 from depvoyage.relations import PROVENANCE, PROVIDER, PUBLISHERS, SOURCE_DEPENDS, TARGET_DEPENDS
 from depvoyage.services import Catalog
 from depvoyage.test_selection import (
@@ -23,6 +24,25 @@ LANGUAGES = ("csharp", "java", "kotlin", "typescript", "javascript", "go", "pyth
 EDGE_LIMIT = 100000
 CHAIN_LIMIT = 40
 SEEDS = 20000
+WORKFLOW_INTERNAL = (LINKS | DECLARATIONS) - FILES_IN - FILES_OUT
+WORKFLOW_OUTPUTS = {
+    "starts_step",
+    "includes_step",
+    "uses_writer",
+    "uses_tasklet",
+    "uses_delegate",
+    "uses_listener",
+    "uses_decider",
+    "uses_parent",
+    "batch_component",
+    "uses_flow",
+    "uses_implementation",
+    "launches_job",
+    "schedules",
+    "invokes_method",
+    "runs_job_detail",
+    "runs_component",
+}
 
 
 def source_depends(rel: str) -> bool:
@@ -54,7 +74,13 @@ def adjacent(db, nodes):
         for path, src, rel, dst, line in db.execute(
             f"SELECT path,src,rel,dst,line FROM edges WHERE src IN ({marks})", batch
         ):
-            if rel in TARGET_DEPENDS:
+            # A change to an input, processor or job can affect its outputs.
+            # Do not walk from the step into unrelated input providers.
+            if (
+                rel in TARGET_DEPENDS
+                or rel in WORKFLOW_OUTPUTS
+                and not dst.startswith(("batch:", "unresolved:"))
+            ):
                 yield dst, src, (path, line, src, rel, dst)
         for src, rel, dst, path, line in db.execute(
             f"""SELECT r.node,r.role,d.node,r.path,r.line FROM bindings d JOIN bindings r ON r.symbol=d.symbol
@@ -109,6 +135,8 @@ def path_nodes(db, paths, catalog=None):
                 continue
             if rel == "internally_calls":
                 continue
+            if rel in ("batch_selector", "batch_setting"):
+                found.add(src)
             if rel in PROVIDER and rel not in ("implements", "resolves_to", "provided_by"):
                 found.update((src, dst))
             elif path in src or rel in TARGET_DEPENDS:
@@ -125,7 +153,7 @@ def path_nodes(db, paths, catalog=None):
     return found
 
 
-def traverse(db, seeds, depth, catalog, *, parents=None):
+def traverse(db, seeds, depth, catalog, *, parents=None, stop_at_exchange=False):
     """Visit all dependents within depth service boundaries.
 
     Depth counts entries into another service root, not raw hops, so a call chain that
@@ -146,6 +174,10 @@ def traverse(db, seeds, depth, catalog, *, parents=None):
             for node, cause, evidence in adjacent(db, frontier):
                 root = catalog.root(evidence[0])
                 crossed = home.get(cause, root) != root
+                # When listing a provider's contracts, an importer's own
+                # tables and exports are downstream impact, not changes.
+                if stop_at_exchange and crossed and cause.startswith("artifact:"):
+                    continue
                 level = cost + crossed + 1
                 if level > depth:
                     reasons.add("depth_limit")
@@ -207,7 +239,7 @@ def _summary_pages(
     """Traverse and aggregate once. Materialize only the requested page's citations."""
     catalog = Catalog(db)
     parents: dict[str, str] = {}
-    _, rows, reasons = traverse(db, seeds, depth, catalog, parents=parents)
+    reachable, rows, reasons = traverse(db, seeds, depth, catalog, parents=parents)
     discover_origins = not origin
     origin = set(origin)
     if discover_origins:
@@ -229,6 +261,10 @@ def _summary_pages(
         if rel in PROVIDER or rel in TARGET_DEPENDS or path.startswith("@"):
             continue
         root = catalog.root(path)
+        # Keep internal steps in the causal chain. A downstream job's
+        # declarations are not separate callers of the changed file.
+        if rel in WORKFLOW_INTERNAL and root not in home:
+            continue
         entry = affected.get(root)
         if entry is None:
             entry = affected[root] = {
@@ -263,7 +299,8 @@ def _summary_pages(
     }
 
     def chain(src, rel, dst):
-        caller, cause = (dst, src) if rel in TARGET_DEPENDS else (src, dst)
+        forward = rel in TARGET_DEPENDS or (rel in WORKFLOW_OUTPUTS and parents.get(dst) == src)
+        caller, cause = (dst, src) if forward else (src, dst)
         nodes = [caller, cause]
         while nodes[-1] in parents and len(nodes) <= CHAIN_LIMIT:
             nodes.append(parents[nodes[-1]])
@@ -380,7 +417,7 @@ def _summary_pages(
         # roots. A coordinated migration can include both ends of a contract.
         publishers = defaultdict(set)
         for path, _, src, rel, dst in rows:
-            if rel in PUBLISHERS or rel == "handles":
+            if rel in PUBLISHERS or rel == "handles" or rel in FILES_OUT:
                 publishers[dst].add(catalog.root(path))
                 if rel in PUBLISHERS and dst.startswith("unresolved:"):
                     pending = True
@@ -412,6 +449,18 @@ def _summary_pages(
         ).fetchone()
     ):
         result["unresolved_events"] = True
+    # A dynamic file or bean can hide downstream consumers. Only mark the
+    # selected workflow, never unrelated jobs elsewhere in the workspace.
+    if unresolved and any(
+        src in reachable
+        for (src,) in db.execute("""
+            SELECT DISTINCT src FROM edges WHERE dst GLOB 'unresolved:*'
+            AND rel IN ('reads_artifact','writes_artifact','reads_resource','writes_resource','uses_reader','uses_writer','uses_tasklet',
+                        'uses_processor','uses_delegate','uses_listener','uses_decider','uses_parent','uses_flow',
+                        'starts_step','includes_step','launches_job')
+            """)
+    ):
+        result["unresolved_batch"] = True
     if repositories := analysis_health.coverage(db):
         result["repository_coverage"] = repositories
     analysis = assess(

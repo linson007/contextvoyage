@@ -87,12 +87,14 @@ def stream_bindings(path, fields):
 
 
 def application(path, source, profile=None):
+    from depvoyage.batch import setting as batch_setting
     from depvoyage.extractors import config, configured, destination, expand, setting
 
     fields = yaml_scalars(source, profile)
     yield from stream_bindings(path, fields)
     entries = {key: value for key, (value, _) in fields.items()}
     for key, (value, line) in fields.items():
+        yield from batch_setting(path, key, value, line)
         if key == "server.servlet.context-path":
             yield config(path, key), "context_path", context_value(path, expand(value, entries), line), line
         if key == "spring.application.name" and HOST.fullmatch(value):

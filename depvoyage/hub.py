@@ -27,7 +27,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
-from depvoyage import branch_heads, change_evidence, context, engine, java_context, services
+from depvoyage import batch, branch_heads, change_evidence, context, engine, java_context, services
 from depvoyage.gateway import check_file
 from depvoyage.impact import SOURCE_DEPENDS, TARGET_DEPENDS, adjacent
 from depvoyage.json_util import unique
@@ -46,6 +46,7 @@ REVISION = re.compile(r"[a-f0-9]{40}(?:[a-f0-9]{24})?")
 DERIVED = {
     *SCHEMA_LINKS,
     "maps_statement",
+    *batch.LINKS,
     "injects",
     "queues_event",
     "http_client",
@@ -75,6 +76,7 @@ RELATIONS = (
     | TARGET_DEPENDS
     | COLUMN_RELATIONS
     | {
+        "observed_run",
         "implemented_by",
         "application_name",
         "context_path",
@@ -98,7 +100,7 @@ RELATIONS = (
     | {"calls_" + verb for verb in ("get", "post", "put", "delete", "patch", "http")}
 ) - (DERIVED | CODE | SYMBOLS)
 ROLES = re.compile(
-    r"(?:svc|rpc|kit|deploy)_\w+|http_route|java_choice|java_forwarded|java_default|mapper_method|mapper_statement|sql_candidate"
+    r"(?:svc|rpc|kit|deploy)_\w+|batch_def|batch_ref|http_route|java_choice|java_forwarded|java_default|mapper_method|mapper_statement|sql_candidate"
 )
 
 
@@ -364,12 +366,12 @@ def load(payload):
     if len(citations) != len(rows["excerpts"]):
         raise ValueError("Duplicate excerpt row")
     for path, src, rel, dst, line in rows["edges"]:
-        if rel in OBSERVATIONS:
+        if rel in OBSERVATIONS or rel in ("declared_import", "declared_export"):
             body = citations.get((path, line), "")
             if not path.endswith(".depvoyage.jsonl") or list(manifest(path, body)) != [(src, rel, dst, 1)]:
                 raise ValueError("Expected matching observation and citation")
     # Structured symbols feed the resolvers, so reject malformed JSON here.
-    for _, symbol, role, _, _ in rows["bindings"]:
+    for binding_path, symbol, role, owner, line in rows["bindings"]:
         if role == "sql_candidate":
             from depvoyage.sql_columns import decode_candidate
 
@@ -387,6 +389,34 @@ def load(payload):
             "rpc_client": 3,
             "rpc_register": 2,
         }.get(role)
+        if role in ("batch_def", "batch_ref"):
+            key, sep, value = symbol.partition(":")
+            declaration = owner.removeprefix("component:").removeprefix("transition:")
+            kind, _, name = declaration.partition(":")
+            if (
+                line < 1
+                or not sep
+                or not value
+                or not binding_path.endswith((".xml", ".java"))
+                or kind not in ("java", "xml", "job", "step", "flow", "schedule")
+                or not name.startswith(binding_path + ("." if kind == "java" else "#"))
+            ):
+                raise ValueError("Invalid batch binding")
+            if role == "batch_def" and key not in (
+                "bean",
+                "type",
+                "call",
+                "class",
+                "job",
+                "jobName",
+                "step",
+                "flow",
+                "local",
+                "method",
+            ):
+                raise ValueError("Invalid batch definition")
+            if role == "batch_ref" and key not in batch.LINKS:
+                raise ValueError("Invalid batch reference")
         if size:
             value = json.loads(symbol)
             optional = role in ("svc_url", "svc_topic")

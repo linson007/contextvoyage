@@ -10,6 +10,8 @@
 
 When a service calls `payment.pay()`, javac can identify the `Payment.pay` declaration. To find the code that may actually run, check how the application obtains `payment`. DepVoyage uses the visible Spring declarations and any configuration you supply to suggest a bean. You can inspect the injection point and the provider before following a proposed implementation.
 
+For XML jobs, Java `JobBuilder` and `StepBuilder` chains, launchers and file transfers, use the [batch workflow catalog](BATCHES.md). Its syntax and configuration analysis runs without javac. Inspect the selected profile and verify runtime bean selection independently.
+
 ## Try a payment service
 
 Use JDK 17+ and the [language parsers](COMPILER.md#java-method-resolution). This shell example builds a disposable source tree and a private settings file. The example needs no Spring dependencies or application startup.

@@ -4,7 +4,7 @@
 const activities = [
   ["", ["home","directory","map"]],
   ["Review changes", ["review","planner","impact","compare"]],
-  ["Explore", ["architecture","files","symbols","api","database","links","services","connections","packages","search"]],
+  ["Explore", ["architecture","files","symbols","api","batches","database","links","services","connections","packages","search"]],
   ["Investigate", ["traces","runtime"]],
   ["Manage", ["health","repos","freshness","tools"]],
 ];

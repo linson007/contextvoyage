@@ -24,6 +24,7 @@ class WarningAction(TypedDict):
 ACTIONS = {
     "parse_errors": "Fix parse failures in affected files and refresh before counting callers.",
     "other_parse_errors": "Inspect parse failures elsewhere in the workspace for missing consumers.",
+    "unresolved_batch": "Verify dynamic file locations and missing batch components before counting readers.",
     "unresolved_events": "Resolve dynamic event names and refresh before deciding whether subscribers gained or lost a publisher.",
     "stale_callers": "Cited callers differ from the saved index or could not be checked. Refresh and rebuild the review.",
     "caller_check_limit": "Some cited files were not checked. Narrow the review and verify them separately.",

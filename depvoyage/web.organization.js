@@ -103,7 +103,7 @@ const DirectoryUI = (() => {
       <datalist id="dir-nodes">${data.nodes.map(n => `<option value="${h(n)}"></option>`).join("")}</datalist>
       ${select("direction", "Direction", [["both","Both"],["dependencies","Depends on"],["dependents","Used by"]],direction)}
       ${select("depth","Service depth",[[1,"Direct"],[2,"2 hops"],[4,"4 hops"],[8,"8 hops"]],depth)}
-      ${select("kind","Relationship", [["","All types"],["api","API"],["event","Event"],["grpc","gRPC"],["database","Database"],["package","Package"],["code","Code"]],kind)}
+      ${select("kind","Relationship", [["","All types"],["api","API"],["event","Event"],["grpc","gRPC"],["database","Database"],["artifact","File exchange"],["package","Package"],["code","Code"]],kind)}
       ${submit("Trace")}${button("level","Reset",level)}</form>`;
     const hints = [
       data.nodes_truncated && "Suggestions show the first 200 names. Enter any exact visible name.",

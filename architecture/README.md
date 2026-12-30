@@ -63,6 +63,7 @@ Already using Graphify or Repowise and still piecing together changes or failure
 | Trace an injected service across FastAPI, NestJS or .NET | [Framework dependency resolution](INJECTION.md) · [Source checks](ACCURACY.md#framework-source-checks) |
 | Check a prediction against a running Spring context | [Runtime validation](ACCURACY.md#spring-runtime-validation) |
 | Identify the Spring bean behind a Java call | [Spring dependency injection](SPRING.md) · [Three-project validation](ACCURACY.md#spring-injection-validation) · [Running containers](ACCURACY.md#application-container-validation) |
+| Trace a Spring job or file transfer to its readers | [Batch jobs and file exchanges](BATCHES.md) |
 | Follow a compiler-resolved call | [Compiler analysis](COMPILER.md) |
 | Explore nested code decisions | [Directional slices](SLICES.md) |
 | Find methods, callers and dependencies from a question | [Method context for agents](CONTEXT.md#retrieve-method-context) |

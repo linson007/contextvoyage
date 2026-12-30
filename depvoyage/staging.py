@@ -7,6 +7,7 @@ import os
 import subprocess
 from collections import deque
 from concurrent.futures import ProcessPoolExecutor
+from itertools import chain
 from tempfile import TemporaryFile
 
 from depvoyage import engine, worktrees
@@ -277,7 +278,9 @@ class Stage:
             self.invalidate(db, path)
             engine.store_parsed(db, path, digest, parsed)
             self.track_deployments((p[1], p[2]) for p in parsed.ports)
-            self.dirty.update(families((p[1] for p in parsed.ports), (e[1] for e in parsed.edges)))
+            self.dirty.update(
+                families((p[1] for p in parsed.ports), (e[1] for e in chain(parsed.edges, parsed.settings)))
+            )
             job.advance()
         for row in self.checkouts.values():
             row["errors"] = 0

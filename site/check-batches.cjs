@@ -1,0 +1,66 @@
+/* Verify the same workflow against the private reader and offline fixture. */
+const assert = require("node:assert/strict");
+
+module.exports = async function checkBatches(view, capture) {
+  const click = selector => view.locator(selector).first().click();
+  const section = async id => {
+    await click(`[data-catalog-section="${id}"]`);
+    await view.locator(`[data-catalog-section="${id}"][aria-pressed=true]`).waitFor();
+  };
+  const fits = async () => {
+    assert(await view.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth+1));
+    assert(await view.locator(".batch-operation").first().evaluate(el => el.scrollWidth <= el.clientWidth+1));
+  };
+  const job = view.locator(".batch-operation").filter({hasText:"nightlyStock"});
+  assert.equal(await view.locator('[data-catalog-section="steps"] .batch-count').textContent(),"2");
+  await view.getByLabel("All triggers").selectOption("Startup");
+  await view.locator("[data-catalog-reset]").waitFor();
+  assert.match(await job.innerText(),/Startup/);
+  await click("[data-catalog-reset]");
+  await view.locator("[data-catalog-reset]").waitFor({state:"detached"});
+  await job.locator("summary").click();
+  assert.match(await job.innerText(),/warehouse\/application\.properties:1/);
+  assert.match(await job.innerText(),/inventory/);
+  assert.match(await job.innerText(),/stock\.csv/);
+  assert.match(await job.innerText(),/Chunk size/);
+  await fits();
+  if (capture) await capture();
+  await job.locator(".batch-trail [data-file]").filter({hasText:"warehouse/stock.xml:18"}).first().click();
+  await view.locator(".file-review mark").getByText(/commerce-reports\/stock.csv/).waitFor();
+  await click("#close");
+  await click(".batch-actions [data-node]");
+  await view.locator("dialog h2").getByText(/nightlyStock/).waitFor();
+  await click("#close");
+  await click(".batch-actions [data-node-impact]");
+  await view.locator("dialog h2").getByText(/Impact/).waitFor();
+  assert.match(await view.locator("dialog[open]").innerText(), /partners\/stock\.depvoyage\.jsonl:1 · declared import/);
+  await click("#close");
+  await section("schedules");
+  await click(".batch-operation summary");
+  await view.locator(".batch-trail").getByText("cron 0 0 3 * * *").waitFor();
+  await view.locator("#catalog-filter [name=unresolved]").check();
+  await view.locator(".catalog-status").getByText("No matches",{exact:true}).waitFor();
+  await click("[data-catalog-reset]");
+  await section("steps");
+  await view.locator("#catalog-filter [name=query]").fill("exportStock");
+  await click("#catalog-filter button.primary");
+  await view.locator(".batch-operation summary").getByText("exportStock",{exact:true}).waitFor();
+  await click("[data-catalog-reset]");
+  await section("exports");
+  await view.locator(".batch-operation summary").getByText(/stock.csv/).waitFor();
+  await section("imports");
+  await view.locator(".batch-operation summary").getByText(/inventory/).waitFor();
+  await section("files");
+  await view.locator(".catalog-count").getByText("2 sources",{exact:true}).waitFor();
+  await click(".batch-operation summary");
+  await fits();
+  await view.locator("#catalog-filter [name=scope]").selectOption("@warehouse");
+  await view.locator(".catalog-count").getByText("1 source",{exact:true}).waitFor();
+  await click("[data-catalog-reset]");
+  await section("runs");
+  await click(".batch-operation summary");
+  await view.locator(".catalog-evidence").getByText("COMPLETED",{exact:true}).waitFor();
+  await click('.catalog-evidence [data-file="warehouse/stock.depvoyage.jsonl"]');
+  await view.locator(".file-review mark").filter({hasText:/observed_run/}).waitFor();
+  await click("#close");
+};

@@ -611,6 +611,17 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
       if (process.env.DATABASE_MOBILE_PREVIEW) await page.screenshot({path:process.env.DATABASE_MOBILE_PREVIEW});
       await page.setViewportSize({width:1350,height:890});
     });
+    await route("batches");
+    await require("./check-batches.cjs")(page,async()=>{
+      if (process.env.BATCH_PREVIEW) await page.screenshot({path:process.env.BATCH_PREVIEW,fullPage:true});
+      await page.setViewportSize({width:390,height:840});
+      assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+      if (process.env.BATCH_MOBILE_PREVIEW) {
+        await page.locator(".batch-operation").evaluate(el=>el.scrollIntoView({block:"start"}));
+        await page.screenshot({path:process.env.BATCH_MOBILE_PREVIEW});
+      }
+      await page.setViewportSize({width:1350,height:890});
+    });
     await route("api");
     await page.locator("#catalog-title").getByText("Exposed APIs").waitFor();
     await click('.catalog-operation[data-method="POST"] summary');

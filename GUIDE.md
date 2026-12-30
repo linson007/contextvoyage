@@ -381,7 +381,9 @@ Managed `team-review --workspace shop` compares the selected indexed files again
 
 In **Team review**, start with the summary counts and the selected-file status. Open **Edit draft** to filter source citations and tests. **Undo regeneration** restores the preceding draft. [Review the limits](architecture/SMALL_TEAM.md#draft-a-team-review) before sharing.
 
-**Previous callers** · After refreshing a managed workspace, run `depvoyage team-review --workspace shop orders/api.py` for a modified or deleted file. If a route or event publication disappeared from that path, inspect **Who to involve** and **Check for a move or removal** in the dashboard or `consumer_comparison` and `removed_contracts` in JSON. These historical citations come from the earlier index. Verify moves and compare revisions before concluding that a contract was deleted. [Retention and coverage](architecture/SMALL_TEAM.md#draft-a-team-review) are limited.
+**Previous callers** · After refreshing a managed workspace, run `depvoyage team-review --workspace shop orders/api.py` for a modified or deleted file. If a route, event publication or file export disappeared from that path, inspect **Who to involve** and **Check for a move or removal** in the dashboard or `consumer_comparison` and `removed_contracts` in JSON. These historical citations come from the earlier index. Verify moves and compare revisions before concluding that a contract was deleted. [Retention and coverage](architecture/SMALL_TEAM.md#draft-a-team-review) are limited.
+
+**Batch changes** · [Trace a job or file exchange](architecture/BATCHES.md) and inspect `unresolved_batch` before relying on consumer counts. Check previous readers when a location disappears. Verify ordered column changes against the importer's expected layout.
 
 **Event changes** · `consumer_comparison.selected_consumers` separates consumers in the selected services from external totals. Unresolved event names can leave a count unavailable or a lower bound. For supported [Python, Java and JavaScript or TypeScript event payloads](architecture/ACCURACY.md#cross-language-event-contracts), `changed_event_payload` lists top-level keys, nested paths and literal type changes. Follow `consumer_reads` to check affected subscriber lines. Review [schema changes](architecture/ACCURACY.md#schema-compatibility) separately. The [enterprise dashboard study](architecture/ACCURACY.md#enterprise-dashboard-study) includes exact matches, misses, parse errors and two separate validation projects. See the [public event benchmark](architecture/ACCURACY.md#public-event-benchmark) for the tested patterns. Run subscriber contract tests to verify compatibility.
 
@@ -469,7 +471,7 @@ In Enterprise with an organization directory, the picker lists the teams created
 
 Open **Packages** to filter direct package declarations and compare ranges by team or service. The team filter applies to both totals and individual declarations. Provider citations can lead to another team. Different ranges may overlap. **Hub & freshness** shows per-repository timestamps and highlights pending, rejected and carried-forward facts. Hub and replica views include sync age and sequence when available. An indexed local checkout is a snapshot. Check selected files in Team review for subsequent edits.
 
-An Enterprise **Team** selection follows you through Packages, Files, Repository health, Symbols, Services, Architecture, Dependency graph, API & events, Code search and Hub & freshness. Choose **All teams** to clear it. Dependency map and Connections have their own team and service focus controls. Cross-team evidence and release decisions use the full workspace or shared graph.
+An Enterprise **Team** selection follows you through Packages, Files, Repository health, Symbols, Services, Architecture, Dependency graph, API & events, Batch & exports, Database, Code search and Hub & freshness. Choose **All teams** to clear it. Dependency map and Connections have their own team and service focus controls. Cross-team evidence and release decisions use the full workspace or shared graph.
 
 To inspect a [synchronized graph or published replica](architecture/ENTERPRISE.md#inspect-a-query-host) in the private dashboard, use `depvoyage web --graph /path/to/graph.sqlite`. This opens the whole local graph read-only. Only use it on a trusted machine where you are authorized to read every repository in the graph.
 
@@ -516,6 +518,19 @@ Filter by **Repository** in a Git workspace, or **Source folder** in the Commerc
 
 In the Commerce sample select **Message topics** and filter for **Observed publisher**. Open the `commerce/shipment.dispatched` citation to verify its staging environment. Clear the filter to compare the declaration and observed consumer. Restart `depvoyage web` after upgrading and refresh your workspace.
 
+### Browse batch jobs and exports
+
+Open [Batch & exports](https://linson007.github.io/depvoyage/dashboard.html?view=batches) beside **API & events**. Expand `nightlyStock` to trace its startup setting, reader, export step and archive tasklet. Open **File exchanges** and expand `s3://commerce-reports/stock.csv` to compare the Warehouse writer with the partner import. Use **Check impact** before changing a column or moving the file.
+
+The [Spring Batch walkthrough](architecture/BATCHES.md) covers XML, Java builders, legacy factories, schedules, standalone file operations and mixed configurations. Static paths can depend on profiles, bean conditions or runtime parameters. **Observed runs** contains only supplied records. Install the language parsers for Java and YAML, refresh with your original index flags and restart readers after upgrading.
+
+```sh
+depvoyage list_batches --workspace shop --section jobs --trigger Scheduled
+depvoyage list_batches --workspace shop --section exports --status unresolved
+depvoyage list_batches --workspace shop --section files --query stock.csv
+depvoyage dependency_map --workspace shop --kind artifact
+```
+
 ### Inspect a database column
 
 In **Explore → Database** or the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=database), search for `OrderSummary.totalAmount`, open `sales.orders`, then choose `total_amount`. Follow the SQL definition, MyBatis statements and mapped properties to their source lines. Check **Possible uses** for statements such as `SELECT *`. Open `customer_id` to follow its foreign key to `sales.customers.id`.
@@ -558,7 +573,7 @@ Find in files searches the retained snapshot. Refresh the workspace after editin
 
 **Combined result** The agent sees 19 relationships supported by 26 citations. The warehouse rule blocks a partial release. Three carrier endpoints still need confirmation. These are results for the [fictional five-repository lab](architecture/PROVIDERS.md#what-changes-with-each-input).
 
-DepVoyage also runs independently. The native engine indexes local sources in SQLite and exposes 43 read-only MCP tools. No LLM or hosted database is required. For many teams and repositories, see the [shared service graph](architecture/ENTERPRISE.md).
+DepVoyage also runs independently. The native engine indexes local sources in SQLite and exposes 44 read-only MCP tools. No LLM or hosted database is required. For many teams and repositories, see the [shared service graph](architecture/ENTERPRISE.md).
 
 **Status** Stable local review workflow in 1.x. Shared deployments remain a pilot. DepVoyage finds candidate relationships. Review the cited evidence before treating a dependency as real.
 
@@ -851,6 +866,7 @@ Filter the [generated MCP reference](https://linson007.github.io/depvoyage/tools
 | `review_change` | paths or requirement, optional analysis_mode, capability, conditions and remove (the last three require a requirement) | One indexed review with [owners, callers, suggested tests and policy checks](architecture/CONTEXT.md#review-changed-files-with-an-agent) |
 | `dependency_map` | optional level, section, focus, direction, depth, kind, offset, limit, expected_generation | [Trace repository, team or service dependencies](architecture/ORGANIZATION.md#trace-dependencies) with contract citations, visible nodes and unresolved targets. [Compiled HTTP callers](architecture/COMPILER.md#trace-a-qualified-api-call) cite the specification and an optional inferred handler |
 | `impact_summary` | node, nodes, path, paths or service, optional depth, group_by, offset, limit, expected_generation and detail (files for nodes grouped by service) | [Total affected services and teams](architecture/ENTERPRISE.md#ask-who-is-affected) by service depth, with evidence, paging and visible client target names absent from the index |
+| `list_batches` | optional section, query, service, trigger, language, tests, status, offset, limit and expected_generation | [Batch workflows, file exchanges and supplied execution records](architecture/BATCHES.md#read-the-evidence) with source citations |
 | `list_services` | optional query, offset, limit and expected_generation | Services with their folders, hosts and owners |
 | `package_usage` | package, optional offset, limit and expected_generation | Repositories that depend on a package and the versions they request |
 | `find_path` | node, end, optional direction and depth | One shortest bounded path with its weakest evidence score and available injection citations |
@@ -971,6 +987,7 @@ Direct dependency edges cover literal requirements, PEP 621 project dependencies
 - **HTTP joins** require a matching method, route template and service host. Hosts resolve through the [service registry](architecture/ENTERPRISE.md#name-your-services), application names, folders and Kubernetes services. An ambiguous host stays unresolved. A Go handler without a method accepts any supported verb. Duplicate route declarations receive file-qualified identities. Check for aliases, ports, proxy rewrites and dynamic path parameters. Spring mappings include a literal `server.servlet.context-path` in module settings or a [uniquely matched shared file](architecture/CONTEXT.md#spring-service-identity).
 - **Coverage** includes parse failures, unsupported file counts and excluded folder names in unrestricted filesystem indexes. Git and restricted results omit aggregate skip counts. The default exclusions include `build`, `dist`, `venv` and `.opencode`. Filesystem scans also skip `target` beside a Maven `pom.xml`. Python impact reports unknown paths and symbols separately from parsing failures.
 - **gRPC** links Go clients to registered Go methods and selected JavaScript `addService` handlers through the fully qualified service and method. It uses checked-in `*_grpc.pb.go` constants and a root or nested `go.mod`. Protobuf service declarations add contract evidence. [Schema review](architecture/ACCURACY.md#schema-compatibility) compares field numbers and RPC signatures. Dynamic dispatch and generated files missing from the checkout can leave gaps.
+- **Spring Batch** follows [XML and Java configuration](architecture/BATCHES.md), selected scheduling patterns, tasklets and file operations. Literal locations and supplied manifests can connect importers to exporters. Dynamic resource expressions can leave destinations unresolved.
 - **Spring Feign** recognizes literal service names and optional paths on `@FeignClient` interfaces with supported verb mappings. An explicit URL takes priority. A simple property can supply the URL. Dynamic or conflicting settings can leave a client unresolved. A matching Spring service name and controller in the conventional Java layout can supply the handler. Bare verb annotations inherit the class route. Use `--springdoc` for [revision-bound generated contracts](architecture/CONTEXT.md#run-compatibility-checks-in-ci).
 - **Spring YAML** reads scalar topic and URL settings in `application.yml` and `application.yaml`. Use `--spring-profile qa,east` to activate both profiles. Matching application files for east override qa per key. See [profile precedence](architecture/SPRING.md#ordered-profiles). Group mixed operators as in `(qa | staging) & !west`. For an approved Git properties file see [pinned imports](architecture/SPRING.md#import-a-pinned-properties-file). Verify runtime overrides separately.
 - **Maven and Avro** connect direct compile/runtime JAR coordinates using [local POM properties and managed versions](architecture/COMPILER.md#maven-declarations) and identify named top-level records, field additions and bounded union, map and array types in `.avsc`. Parent builds, imported BOMs and runtime compatibility require external evidence. A package match can cross versions.

@@ -185,6 +185,9 @@ def workspace_report(db, section="health", query=None, offset=0, limit=20):
 # Join the declared contract to its consumers. Keep direction independent of
 # whether the contract is stored on the source or target side of a graph edge.
 PROVIDERS = {
+    "writes_resource",
+    "writes_artifact",
+    "declared_export",
     "defines_operation",
     "http_handler",
     "spring_handler",
@@ -201,6 +204,9 @@ PROVIDERS = {
     "defined_in",
 }
 CONSUMERS = {
+    "reads_resource",
+    "reads_artifact",
+    "declared_import",
     "ts_http",
     "ts_http_template",
     "http_client",
@@ -248,6 +254,9 @@ def endpoints(db, catalog, group=None, evidence=None):
                 in (
                     "publishes",
                     "declared_publish",
+                    "writes_resource",
+                    "writes_artifact",
+                    "declared_export",
                     "defines_table",
                     "writes_table",
                     "declared_write",

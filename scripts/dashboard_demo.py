@@ -12,6 +12,7 @@ from depvoyage import (
     analysis_health,
     dashboard_browse,
     dashboard_catalog,
+    batch_catalog,
     dashboard_search,
     dashboard_views,
     database,
@@ -330,12 +331,14 @@ def snapshot(home):
     with closing(sqlite3.connect((home / "demo.sqlite").as_uri() + "?mode=ro", uri=True)) as db:
         catalog = dashboard_catalog.demo_snapshot(db)
         schema = database_pages(db)
+        batches = batch_catalog.demo_snapshot(db)
         # Only the bundled fictional declarations and telemetry are public.
         manifest_excerpts = {
-            "partners/rules.depvoyage.jsonl": dict(
-                db.execute(
-                    "SELECT line,body FROM excerpts WHERE path='partners/rules.depvoyage.jsonl' ORDER BY line"
-                )
+            path: dict(db.execute("SELECT line,body FROM excerpts WHERE path=? ORDER BY line", (path,)))
+            for path in (
+                "partners/rules.depvoyage.jsonl",
+                "partners/stock.depvoyage.jsonl",
+                "warehouse/stock.depvoyage.jsonl",
             )
         }
         sources = {
@@ -372,6 +375,7 @@ def snapshot(home):
         "browse": browse,
         "api": catalog,
         "database": schema,
+        "batches": batches,
         "manifest_excerpts": manifest_excerpts,
         "files": files,
         "reviews": reviews,
@@ -438,10 +442,11 @@ def snapshot(home):
         data["directory"] = directory
         data["scenarios"] = review_scenarios(home, directory)
         # Apply the same assignments as the private organization dashboard.
-        # Even the unlinked partner rules have an assigned team in Enterprise.
+        # The partner rules and file import have an assigned team in Enterprise.
         with closing(sqlite3.connect((home / "demo.sqlite").as_uri() + "?mode=ro", uri=True)) as db:
             organization.bind(db, records)
             data["organization_catalog"] = dashboard_catalog.demo_snapshot(db)
+            data["organization_batches"] = batch_catalog.demo_snapshot(db)
             data["team_views"] = {}
             for row in directory["teams"]:
                 team = "team:" + row["id"]

@@ -6,6 +6,8 @@ DepVoyage indexes local Git checkouts and shows callers, owners and suggested te
 
 [Try the Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=review) · [User guide](https://linson007.github.io/depvoyage/docs.html) · [MCP reference](https://linson007.github.io/depvoyage/tools.html)
 
+For Spring Boot and Spring Batch, [trace a batch export](https://linson007.github.io/depvoyage/dashboard.html?view=batches) from its XML or Java definition to a file reader. [Run the local example](architecture/BATCHES.md) to check launchers, steps and cross-repository impact.
+
 ## Quick start
 
 On macOS or Linux, run these commands in a trusted repository or the parent folder of several checkouts. The core CLI needs Python 3.9+ and SQLite with FTS5. No API key, hosted database or LLM is required.

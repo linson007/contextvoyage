@@ -412,6 +412,8 @@ function showTeamDraft({report, markdown, choices}) {
     edge_limit: "The dependency search reached its link limit.",
     stale_callers: "Some cited callers differ from the index. Refresh the workspace before relying on them.",
     caller_check_limit: "Only 200 cited files were checked. Refresh and verify the remaining callers.",
+    unresolved_batch: "Verify dynamic file locations and unresolved batch components before counting readers.",
+    base_unresolved_batch: "Check the previous batch configuration for missing readers or writers.",
     unresolved_events: "A dynamic event topic may hide callers. Verify the publisher and subscriptions.",
     base_unresolved_events: "Check unresolved event topics in the previous revision.",
     stale_repository: "A repository snapshot is stale. Check Hub & freshness.",

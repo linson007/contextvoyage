@@ -98,6 +98,8 @@ def summary(report: dict[str, Any]) -> str:
         lines.append(
             f"\nConsumers already in the change · {len(included['previous'])} previous · {len(included['current'])} current."
         )
+    if report.get("unresolved_batch"):
+        lines.append("\nPartial consumer evidence. Verify batch configuration and file locations.")
     if report.get("unresolved_events"):
         lines.append("\nPartial consumer evidence. Verify unresolved event names.")
     if comparison.get("shared_only_count"):

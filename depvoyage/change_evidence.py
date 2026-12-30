@@ -1,10 +1,10 @@
-"""Private, bounded evidence for the last managed change to a route or publisher."""
+"""Private, bounded evidence for the last managed change to a route, publisher or export."""
 
 import hashlib
 import json
 import secrets
 
-from depvoyage import __version__
+from depvoyage import __version__, batch
 from depvoyage.services import Catalog
 
 HUB_ANALYSIS = "hub-v1-" + __version__ + "-"
@@ -59,6 +59,7 @@ def contract_id(chain, target=None):
             if n.startswith(
                 (
                     "topic:",
+                    "artifact:",
                     "service-http:",
                     "http:",
                     "route:",
@@ -114,7 +115,7 @@ def callers(db, catalog, path, src, rel, target, line):
     for node in sorted(nodes):
         for p, n, digest, source, relation in db.execute(
             """SELECT DISTINCT path,line,digest,src,rel FROM edges JOIN files USING(path)
-               WHERE dst=? AND rel IN ('consumes','http_client','feign_calls','webclient_calls','ts_http')
+               WHERE dst=? AND rel IN ('consumes','reads_artifact','reads_resource','declared_import','http_client','feign_calls','webclient_calls','ts_http')
                ORDER BY path,line LIMIT 21""",
             (node,),
         ):
@@ -164,7 +165,7 @@ def capture(db, stage, metadata, selection, version):
         stage.job.check()
         for src, rel, target, line, digest in db.execute(
             """SELECT src,rel,dst,line,digest FROM edges JOIN files USING(path)
-               WHERE path=? AND rel IN ('publishes','handles') AND error IS NULL ORDER BY line,src,dst""",
+               WHERE path=? AND rel IN ('publishes','handles','writes_artifact','writes_resource','declared_export') AND error IS NULL ORDER BY line,src,dst""",
             (path,),
         ):
             if len(saved) == 500:
@@ -197,18 +198,20 @@ def save(db, saved):
     for row in saved:
         path = row["path"]
         key = row.pop("route_key", None)
-        if row["relation"] == "publishes" and (
+        roles = batch.transfer_roles(row["relation"])
+        marks = ",".join("?" for _ in roles)
+        if row["relation"] in ("publishes", *batch.FILES_OUT) and (
             row["target"].startswith("unresolved:")
             or db.execute(
-                "SELECT 1 FROM edges WHERE path=? AND rel='publishes' AND dst GLOB 'unresolved:*' LIMIT 1",
-                (path,),
+                f"SELECT 1 FROM edges WHERE path=? AND rel IN ({marks}) AND dst GLOB 'unresolved:*' LIMIT 1",
+                (path, *roles),
             ).fetchone()
         ):
             continue
         if db.execute("SELECT 1 FROM files WHERE path=? AND error IS NOT NULL", (path,)).fetchone():
             continue
         if not db.execute(
-            "SELECT 1 FROM edges WHERE path=? AND rel=? AND dst=?", (path, row["relation"], row["target"])
+            f"SELECT 1 FROM edges WHERE path=? AND rel IN ({marks}) AND dst=?", (path, *roles, row["target"])
         ).fetchone():
             if key:
                 if after is None:

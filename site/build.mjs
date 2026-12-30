@@ -38,6 +38,7 @@ const groups = {
     COMPILER: "Compiler analysis",
     INJECTION: "Framework dependency resolution",
     SPRING: "Spring dependency injection",
+    BATCHES: "Batch jobs and file exchanges",
     SLICES: "Dependency slices",
     DISCOVERY: "Semantic search",
     PROVIDERS: "Graphify & Repowise",
@@ -83,6 +84,7 @@ Object.assign(pages.get("architecture/PRODUCTS.md"), {
 pages.get("architecture/ORGANIZATION.md").description = "Onboard teams, assign repositories, index Git projects and trace dependencies in a private or shared DepVoyage installation.";
 pages.get("architecture/INJECTION.md").description = "Trace FastAPI, NestJS and .NET providers, follow ASP.NET Core routes and compare Spring predictions with running Boot applications.";
 pages.get("architecture/SPRING.md").description = "Follow an injected Java call to a Spring bean or factory, compare profiles and verify qualifier and primary selection with source citations.";
+pages.get("architecture/BATCHES.md").description = "Trace Spring Batch XML and Java jobs through schedules, steps, readers and writers to the services that import their files.";
 pages.get("GUIDE.md").description = "Install or upgrade DepVoyage, connect a coding agent, and review changes with the local dashboard, CLI and MCP tools.";
 const descriptions = {
   database: "Check SQL declarations, foreign keys, MyBatis queries and ORM properties before changing a database column.",
@@ -145,6 +147,7 @@ const search = [];
 const argumentNotes = {
   database_schema: "Start with no arguments or filter using query. Use a returned table ID to list columns. Give that table and an unqualified column name for evidence. Query applies only to lists. Check possible uses and inferred mappings separately.",
   simulate_proposal: "For remove_column, set node to an exact table ID and replacement to the current column name. Check details.column_impact and the broader table references separately.",
+  list_batches: "Use trigger with jobs only. The default excludes test fixtures. Choose files for exchanges and runs for supplied observations.",
   index_status: "When available, spring_injections counts visible Java call sites by bean selection status. framework_injections counts inferred FastAPI, NestJS and .NET links.",
   expand_node: "For injects links, check injection.provider and the optional injection.registration. For Spring calls, check spring_injection for the injection point, provider citation and selection reason. A dynamic factory can return different implementations. Check closed_world for complete-input assumptions and outbox_save for a second queues_event citation.",
   find_path: "Follow injects links from consumers to providers. Inspect spring_injection on individual Java links. Bean suggestions do not alter the shortest path.",
@@ -389,10 +392,11 @@ for (const [url, label, title, frame, guide] of demos) {
   const tabs = demos.map(([path, name]) =>
     `<a href="${path}"${path === url ? ' aria-current="page"' : ""}>${name}</a>`).join("");
   search.push([title, "Interactive dashboard · Commerce demo", url]);
-  if (url !== "review-portal.html")
+  if (url !== "review-portal.html") {
+    search.push(["Batch & exports", "Spring Batch jobs, XML steps, schedules and file exchanges · " + title, url + "?view=batches"]);
     search.push(["Database", "SQL tables, MyBatis mappings and column impact · " + title, url + "?view=database"]);
-  if (url !== "review-portal.html")
     search.push(["API & events", "Exposed APIs, outbound calls and message topics · " + title, url + "?view=api"]);
+  }
   output.set(url, layout(common, {url, title, description: `Explore the ${title} with synthetic data from the read-only Commerce sample.`}, `
     <main id="main" class="demo-page">
       <div class="demo-bar"><h1>Commerce demo<span class="visually-hidden"> · ${title}</span></h1>
@@ -454,6 +458,9 @@ for (const [anchor, terms, preferred] of [
   ["accuracy.html#application-container-validation", "Docker NestJS FastAPI eShopOnWeb Data Flow Config Server runtime dependency checks"],
   ["spring.html#composed-property-conditions", "Spring @Import ConditionalOnProperty feature switches marker annotations"],
   ["spring.html#configuration-properties", "@EnableConfigurationProperties @ConfigurationProperties"],
+  ["batches.html#batch-jobs-and-file-exchanges", "Spring Batch XML jobs tasklets chunk reader writer exporter", "spring batch"],
+  ["batches.html#trace-a-spring-boot-launcher", "Spring Batch JobBuilder StepBuilder JobLauncher JobOperator @Scheduled cron Quartz startup"],
+  ["batches.html#supply-external-evidence", "observed_run declared_import declared_export SFTP S3 batch files"],
   ["spring.html#how-resolution-works", "Spring bean resolution @Autowired @Qualifier @Primary @Bean"],
   ["spring.html#select-runtime-conditions", "@Profile @ConditionalOnProperty --spring-profile --spring-properties"],
   ["accuracy.html#spring-injection-validation", "Mall JHipster Shopizer"],

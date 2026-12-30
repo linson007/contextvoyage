@@ -17,6 +17,7 @@ from typing import NamedTuple, Optional
 
 from depvoyage import (
     __version__,
+    batch,
     change_evidence,
     context,
     deployment,
@@ -74,6 +75,7 @@ SKIP = {
 
 # Joins across files. Replicas and the shared graph run the same list.
 RESOLVERS = (
+    ("batch", batch.resolve),
     ("topics", services.resolve_topics),
     ("rpc", grpc_links.resolve),
     ("http", http_links.resolve),
@@ -157,6 +159,8 @@ def initialize_schema(db: sqlite3.Connection) -> None:
         CREATE TABLE IF NOT EXISTS chunks(id INTEGER PRIMARY KEY,path TEXT,start INTEGER,vector BLOB,UNIQUE(path,start));
         CREATE INDEX IF NOT EXISTS pending_chunks ON chunks(id) WHERE vector IS NULL;
         CREATE TABLE IF NOT EXISTS bindings(path TEXT, symbol TEXT, role TEXT, node TEXT, line INTEGER);
+        CREATE INDEX IF NOT EXISTS batch_definitions ON bindings(role) WHERE role='batch_def';
+        CREATE INDEX IF NOT EXISTS batch_references ON bindings(role) WHERE role='batch_ref';
         CREATE INDEX IF NOT EXISTS deploy_facts ON bindings(role) WHERE role GLOB 'deploy_*';
         CREATE INDEX IF NOT EXISTS injection_facts ON bindings(role) WHERE role GLOB 'di_*';
         CREATE INDEX IF NOT EXISTS kit_facts ON bindings(role) WHERE role GLOB 'kit_*';
@@ -229,6 +233,7 @@ def initialize_schema(db: sqlite3.Connection) -> None:
         CREATE INDEX IF NOT EXISTS embedded ON concepts(path) WHERE vector IS NOT NULL;
         CREATE INDEX IF NOT EXISTS lookup ON words(term,node);
     """)
+    db.execute(f"CREATE INDEX IF NOT EXISTS batch_edges ON edges(rel) WHERE rel IN ({batch.CATALOG_SQL})")
     db.execute(f"CREATE INDEX IF NOT EXISTS test_candidates ON files(path) WHERE {CANDIDATE_SQL}")
 
 
@@ -373,7 +378,7 @@ def index(
             ):
                 raise ValueError("Expected distinct comma-separated Spring profile names")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud6:ts-client1:ts-endpoints3:java-bridge1:grammar-retry6:xml-encoding2:js-web3:http-routes7:event-contracts6:schema-fields3:injection3:columns1"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud6:ts-client1:ts-endpoints3:java-bridge1:grammar-retry6:xml-encoding2:js-web3:http-routes7:event-contracts6:schema-fields3:injection3:columns1:batch1"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -919,7 +924,7 @@ def compile_staged(db, root, analyze, java_modules, stage, *, recompile):
             # Replacing unchanged callers also removes their previously resolved links.
             stage.invalidate(db, path)
         store_compiled(db, files, analyze)
-        stage.dirty.update(("java", "http", "spring", "topics"))
+        stage.dirty.update(("java", "http", "spring", "topics", "batch"))
         job.advance()
 
 
@@ -1040,7 +1045,7 @@ def store_parsed(db, path, digest, parsed, gaps=None):
     elif edges:
         # Model defaults and SQL annotations often share the declaration
         # line with other literals. Keep the citation without copying the line.
-        for _, rel, _, line in edges:
+        for _, rel, destination, line in edges:
             if rel in COLUMN_RELATIONS or rel in (
                 "maps_table",
                 "reads_table",
@@ -1048,6 +1053,12 @@ def store_parsed(db, path, digest, parsed, gaps=None):
                 "defines_table",
             ):
                 lines[line - 1] = "[database metadata omitted]"
+            elif path.endswith((".properties", ".java")) and (
+                rel in ("batch_setting", "batch_selector", "batch_enabled")
+                or rel in ("writes_artifact", "reads_artifact", "scheduled_at", "resource_location")
+                and destination.startswith("unresolved:")
+            ):
+                lines[line - 1] = "[batch configuration omitted]"
     if gaps:
         for sample in gaps["samples"]:
             line = sample["line"]
@@ -1061,6 +1072,7 @@ def store_parsed(db, path, digest, parsed, gaps=None):
             continue
         db.execute("INSERT OR IGNORE INTO excerpts VALUES(?,?,?)", (path, line, lines[line - 1][:400]))
         if role in (
+            "batch_ref",
             "py_calls",
             "py_receiver",
             "rpc_client",

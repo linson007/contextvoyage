@@ -522,12 +522,21 @@ def java_test_bindings(node, ports):
             line = annotation.start_point.row + 1
             if node.type == "method_declaration" and name in JAVA_TEST_METHODS:
                 ports.append((name, "java_test", text(field(node, "name")), line))
-            if node.type != "class_declaration" or name not in ("WebMvcTest", "WebFluxTest"):
+            if node.type != "class_declaration":
+                continue
+            batch_test = name in ("ContextConfiguration", "SpringBootTest") and any(
+                other.type in ("annotation", "marker_annotation")
+                and text(field(other, "name")).split(".")[-1] == "SpringBatchTest"
+                for other in modifiers.named_children
+            )
+            if not batch_test and name not in ("WebMvcTest", "WebFluxTest"):
                 continue
             args = field(annotation, "arguments")
             for arg in args.named_children if args else ():
                 if arg.type == "element_value_pair":
-                    if text(field(arg, "key")) not in ("controllers", "value"):
+                    if text(field(arg, "key")) not in (
+                        ("classes",) if batch_test else ("controllers", "value")
+                    ):
                         continue
                     arg = field(arg, "value")
                 for item in arg.named_children if arg.type == "element_value_array_initializer" else [arg]:
@@ -604,6 +613,11 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
     evaluate = resolver.evaluate
     if ports is not None:
         constants(path, resolver.exported(path), ports)
+    if language == "java":
+        from depvoyage import batch_java
+
+        if any(marker in source for marker in batch_java.SIGNALS):
+            yield from batch_java.extract(path, tree.root_node, evaluate, ports)
     web = Web(path, language, tree.root_node, evaluate, ports)
     if language == "go" and "modules/web" in source and "web.NewRouter" in source:
         from depvoyage.go_http import router_registrations

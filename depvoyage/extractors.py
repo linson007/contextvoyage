@@ -803,12 +803,16 @@ def expand(value, entries):
 
 
 def properties(path, source, profile=None):
+    from depvoyage.batch import setting as batch_setting
+
     lines = source.split("\n")
     entries = {}
     for line in lines:
         if match := re.fullmatch(r"\s*([\w.-]+)\s*=\s*(\S+)\s*", line):
             entries[match[1]] = match[2]
     for n, line in enumerate(lines, 1):
+        if prop := re.fullmatch(r"\s*([\w.-]+)\s*[:=]\s*(.*?)\s*", line):
+            yield from batch_setting(path, prop[1], prop[2], n)
         context = re.fullmatch(r"\s*server\.servlet\.context-path\s*[:=]\s*(.*?)\s*", line)
         if context:
             from depvoyage.spring_links import context_value
@@ -892,6 +896,9 @@ def manifest(path, source):
             "implements",
             "alias",
             "observed_call",
+            "observed_run",
+            "declared_export",
+            "declared_import",
             "declared_call",
             "observed_publish",
             "observed_consume",
@@ -932,6 +939,36 @@ def manifest(path, source):
                 raise ValueError("Expected a typed identifier")
             if node.startswith("url:") and endpoint(node[4:]) != node:
                 raise ValueError("Use canonical URLs")
+        if rel in ("declared_import", "declared_export", "observed_run"):
+            from depvoyage import batch
+
+            allowed = {"source", "relation", "target"}
+            if len(line) > 400 or not re.fullmatch(r"service:[\w.-]+", src):
+                raise ValueError("Expected a bounded batch manifest and service")
+            if rel == "observed_run":
+                allowed.update(("environment", "observed_at", "status", "duration_ms"))
+                if (
+                    not re.fullmatch(r"run:" + re.escape(src[8:]) + r"/[\w.-]{1,128}", dst)
+                    or row.get("status")
+                    not in (
+                        "COMPLETED",
+                        "FAILED",
+                        "STOPPED",
+                        "STARTED",
+                        "STARTING",
+                        "STOPPING",
+                        "ABANDONED",
+                        "UNKNOWN",
+                    )
+                    or not services.NAME.fullmatch(row["environment"])
+                    or type(row.get("duration_ms", 0)) is not int
+                    or not 0 <= row.get("duration_ms", 0) < 2**53
+                ):
+                    raise ValueError("Invalid batch job observation")
+            elif not dst.startswith("artifact:") or not batch.shared(dst[9:]):
+                raise ValueError("Expected a fully qualified file exchange")
+            if row.keys() - allowed:
+                raise ValueError("Unexpected batch metadata")
         if rel.endswith(("_publish", "_consume")) and (
             not re.fullmatch(r"service:[\w./-]+", src) or not valid_topic(dst) or "method" in row
         ):
@@ -1246,6 +1283,10 @@ def supported(path):
 
 def extract(path, source, regions=None, ports=None, flows=None, *, profile=None, route_hints=None):
     fn = handler(path)
+    if fn is schemas.mybatis:
+        from depvoyage import batch_xml
+
+        return [*fn(path, source, ports), *batch_xml.extract(path, source, ports)]
     if fn is cloud_context:
         return list(fn(path, source, profile))
     if fn in (spring_application, properties):
@@ -1265,7 +1306,7 @@ def extract(path, source, regions=None, ports=None, flows=None, *, profile=None,
         module(path, source, ports)
     if fn is compiled:
         return list(fn(path, source, regions, flows, ports, route_hints))
-    if fn in (javascript, kotlin, avro_schema, proto, schemas.mybatis, schemas.sql):
+    if fn in (javascript, kotlin, avro_schema, proto, schemas.sql):
         return list(fn(path, source, ports))
     if fn in (services.declarations, services.codeowners, services.backstage, schemas.helm):
         return fn(path, source, ports if ports is not None else [])

@@ -832,6 +832,15 @@ def review_neighbors(db, item):
         from depvoyage.database import review_sites
 
         return review_sites(db, item["target"])
+    elif category in ("removed_export", "removed_import") and item["target"].startswith("artifact:"):
+        candidates = db.execute(
+            """SELECT path,line,src,rel,dst,digest FROM edges JOIN files USING(path)
+            WHERE dst=? AND rel IN ('reads_artifact','writes_artifact','reads_resource','writes_resource','declared_import','declared_export')
+            ORDER BY path,line,src LIMIT 9""",
+            (item["target"],),
+        ).fetchall()
+        limited = len(candidates) > 8
+        scope = "Exact file location. Verify storage, environment and the reader's expected format."
     elif category in ("removed_publisher", "removed_subscription") and item["target"].startswith("topic:"):
         candidates = db.execute(
             """SELECT path,line,src,rel,dst,digest FROM edges JOIN files USING(path)

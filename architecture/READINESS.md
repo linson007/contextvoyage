@@ -12,6 +12,8 @@ The [MCP input baseline](../tests/mcp-v1.json) records the tool names, required 
 
 ## Upgrade and rollback
 
+**Enabling [Batch & exports](BATCHES.md)?** Refresh existing indexes with the original flags and republish affected bundles. Verify a known job, one file reader and a restricted view before rollout. Review the new `unresolved_batch` coverage warning on a representative change. Keep the previous package and snapshots for rollback.
+
 **Moving to 1.1.60 or later?** Record `compiler_scope` from `index_status` before changing a compiler index. Older indexes without a scope retain folder isolation. Fresh standalone Git checkouts can compile across folders. Managed refreshes and folder selections stay restricted.
 
 Upgrade readers before writers. For grants inside a checkout, use `--compiler-scope restricted` on the index and scheduled sync commands. Repository-wide indexes reject folder grants. For independent access below a top-level folder, use separate indexes. Follow the [scope table](COMPILER.md#choose-a-compiler-scope) before changing grouping. Verify one allowed path and one excluded path on the candidate snapshot before republishing. Repeat both checks on the replica.

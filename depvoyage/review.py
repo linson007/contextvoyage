@@ -12,7 +12,7 @@ from contextlib import closing
 from pathlib import Path
 
 from depvoyage import behavior, compatibility, context, engine, evidence, git_sources, grading, http_links
-from depvoyage import event_contracts, route_changes
+from depvoyage import batch, change_evidence, event_contracts, route_changes
 from depvoyage.publish_index import reader
 from depvoyage.relations import ADDED, REMOVED
 from depvoyage.services import Catalog
@@ -246,6 +246,24 @@ def schema_details(before, after, category, src, dst, old_columns):
     return {}
 
 
+def uncertain_batch(src, rel, target, others):
+    if rel in ("declares_job", "declares_step"):
+        return src.endswith("/?") or any(r == rel and s.endswith("/?") and t == target for s, r, t in others)
+    if rel in (*batch.READS, *batch.WRITES, "scheduled_at", "batch_setting", "resource_location"):
+        roles = batch.transfer_roles(rel)
+        return target.startswith("unresolved:") or any(
+            s == src and r in roles and t.startswith("unresolved:") for s, r, t in others
+        )
+    return False
+
+
+def preserved_file(rel, target, others):
+    if rel not in (*batch.READS, *batch.WRITES):
+        return False
+    roles = batch.transfer_roles(rel)
+    return any(r in roles and t == target for _, r, t in others)
+
+
 def candidates(before, after):
     # A type edit is a change to one column. Do not infer renames from two
     # unrelated fields or assume a migration was applied to a live schema.
@@ -269,10 +287,14 @@ def candidates(before, after):
         additions[change[:2]].append(change)
     for key in sorted(before.keys() - after.keys()):
         _a, rel, b = key
+        if uncertain_batch(_a, rel, b, after):
+            continue
         if uncertain_event(rel, b, after):
             continue
         if rel in REMOVED:
             # A method rename on the same endpoint is not an endpoint removal.
+            if preserved_file(rel, b, after):
+                continue
             if rel in ("handles", "consumes", "publishes") and any(r == rel and t == b for _, r, t in after):
                 continue
             yield REMOVED[rel], key, "base", before[key]
@@ -283,6 +305,8 @@ def candidates(before, after):
             for other in additions.get(key[:2], ()):
                 yield category, other, "head", after[other]
     for key in sorted(after.keys() - before.keys()):
+        if uncertain_batch(*key, before) or preserved_file(key[1], key[2], before):
+            continue
         if key[1] in ADDED:
             yield ADDED[key[1]], key, "head", after[key]
 
@@ -356,12 +380,21 @@ def compare(base, head, report=None, checks=(), *, live=None, guards=False):
     if guards and not (context.active(base) and context.active(head)):
         raise ValueError("Guard review requires --code on both snapshots")
     findings = []
+    base_catalog = None
+    uncertain_artifacts: dict[str, set[str]] = {"added": set(), "removed": set()}
     uncertain_topics: dict[str, set[str]] = {"added": set(), "removed": set()}
     for path in changed:
         if guards:
             findings.extend(behavior.changes(base, head, path, old.get(path), new.get(path)))
         before, after = facts(base, path), facts(head, path)
         for side, facts_here, opposite in (("added", after, before), ("removed", before, after)):
+            uncertain_artifacts[side].update(
+                t
+                for s, r, t in facts_here
+                if r in (*batch.WRITES, "resource_location")
+                and t.startswith("artifact:")
+                and uncertain_batch(s, r, t, opposite)
+            )
             if any(r == "publishes" and t.startswith("unresolved:") for _, r, t in opposite):
                 uncertain_topics[side].update(
                     t for _, r, t in facts_here if r == "publishes" and t.startswith("topic:")
@@ -385,6 +418,11 @@ def compare(base, head, report=None, checks=(), *, live=None, guards=False):
                     **details,
                 }
             )
+            if category == "removed_export":
+                if base_catalog is None:
+                    base_catalog = Catalog(base)
+                readers, truncated = change_evidence.callers(base, base_catalog, path, src, rel, dst, line)
+                findings[-1].update(consumers=readers, consumers_truncated=truncated)
     routes = (
         unique_routes(base, set(changed)) if any(r["category"] == "removed_route" for r in findings) else {}
     )
@@ -451,6 +489,7 @@ def compare(base, head, report=None, checks=(), *, live=None, guards=False):
         "route_moves": moves,
         "effective_routes": effective,
         "comparison_gaps": comparison_gaps,
+        "uncertain_artifacts": {side: sorted(values) for side, values in uncertain_artifacts.items()},
         "uncertain_topics": {side: sorted(topics) for side, topics in uncertain_topics.items()},
         "parse_errors": errors,
         "resolved_parse_errors": sorted(old_errors.keys() & new.keys()),

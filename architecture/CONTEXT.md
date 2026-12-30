@@ -10,6 +10,8 @@ Start with the native SQLite index. All examples work without Graphify or Repowi
 
 For a visual starting point, open [API & events](../GUIDE.md#browse-apis-and-events) in the private dashboard. Repository filters scope the source evidence, so filtering a topic to one checkout can hide publishers or consumers elsewhere. Use the full workspace and verify the indexed broker and environment when tracing a topic across services.
 
+For a [batch review](BATCHES.md), call `list_batches` in the full MCP profile and pass a job or artifact ID to `impact_summary`. Check the writer, reader and field order at their cited revisions. Record any unresolved job parameters or truncated evidence. Only supplied observations can attest to a specific execution.
+
 ## Coverage by workflow
 
 | Workflow | Independent DepVoyage capabilities | Optional evidence and limits |

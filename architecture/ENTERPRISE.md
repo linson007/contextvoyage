@@ -105,7 +105,9 @@ clients:
 
 In **Connections**, expand a team pair to inspect consumers and providers together. A declared `kafka_cluster` qualifies matched topics and identifies the cluster. An unqualified topic appears as an event. Inspect [direct links and their assignment rules](ORGANIZATION.md#trace-dependencies) before using a match to identify reviewers.
 
-Run `depvoyage refresh` after edits, then check `depvoyage list_services` and the dashboard’s **API & events** and **Connections** views. Java, Go and TypeScript syntax extraction use the existing [optional language grammars](../GUIDE.md#what-the-graph-represents).
+Run `depvoyage refresh` after edits, then check `depvoyage list_services` and the dashboard’s **API & events**, [Batch & exports](BATCHES.md) and **Connections** views. Java, Go and TypeScript syntax extraction use the existing [optional language grammars](../GUIDE.md#what-the-graph-represents).
+
+For batch deployments, upgrade publishers and readers, refresh each index and republish bundles. XML and Java bean references are recomputed after merging visible facts. Verify the exact location in `list_batches --section files` and use `dependency_map --kind artifact` to check repository links. Run observations are supplied separately and can carry sensitive operational metadata.
 
 ## Publish from each repository
 
@@ -259,7 +261,7 @@ For example, changing `server.servlet.context-path` from `/v1` to `/v2` can move
 
 **Selected evidence checks passed** applies only to the selected flags. **Contract review required** asks reviewers to validate changes and consumers even on a successful check. **Policy not checked** means PR impact did not assess a business requirement. Run independent contract tests before approval. Count-only check summaries omit source names, owners and citations.
 
-By default, `--gate` exits 2 for incomplete traversal, omitted Git paths, incomplete pinned consumer evidence, unresolved event names relevant to the change, known visible repository coverage gaps, changed files with parse errors, visible graph parse errors or missing owners. A missing, stale, degraded or unknown repository can hide callers even if traversal reaches none of its files. For topic changes, a dynamic subscription in the visible graph can also hide a match. General unresolved calls and compiler diagnostics remain opt-in checks. Without `--gate`, the report marks incomplete evidence and the command remains advisory.
+By default, `--gate` exits 2 for incomplete traversal, omitted Git paths, incomplete pinned consumer evidence, unresolved event names, batch components or file locations relevant to the change, known visible repository coverage gaps, changed files with parse errors, visible graph parse errors or missing owners. A missing, stale, degraded or unknown repository can hide callers even if traversal reaches none of its files. For topic changes, a dynamic subscription in the visible graph can also hide a match. General unresolved calls and compiler diagnostics remain opt-in checks. Without `--gate`, the report marks incomplete evidence and the command remains advisory.
 
 To replace the default gate, specify every required check on the trusted CI command line. This example keeps all four defaults and adds compiler gaps.
 
@@ -275,6 +277,8 @@ For two private `--git` snapshots, `path_coverage` counts changed Git paths, rev
 Refresh both revisions with the same current extractor and indexing options before comparing. Keep the previous snapshots separately if you need the older baseline. This refresh rebuilds the extracted facts. A shallow checkout omits boundary commits from co-change suggestions, so fetch more history when those suggestions matter.
 
 Before upgrading a required PR job, run the new client without `--gate` against its pinned inputs and inspect the private coverage flags. Upgrade the gateway with the PR client to pick up shared checks for dynamic subscriptions. Use the [separate governance gate](#enforce-the-release-policy) with an explicit release inventory for release decisions. The PR client can check only the inventory and evidence it receives. Repositories outside the grant, or omitted from the graph without a corresponding registration or publication, can still hide consumers.
+
+For a [batch change](BATCHES.md), inspect `unresolved_batch` in private JSON. Dynamic destinations and missing workflow links can hide consumers. The `coverage` check holds on this flag. A literal export becoming unresolved cannot establish removal. A confirmed removal can include up to 20 cited readers in the base snapshot. Check the storage account and environment with the owners before changing the file format.
 
 A unique route that retains the same service boundary, method and normalized path appears under `route_moves`. Ambiguous matches remain candidates for review.
 

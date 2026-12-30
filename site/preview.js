@@ -2,7 +2,7 @@
 window.commercePreview = (() => {
   const data = window.commerceData;
   const pages = ["home", "directory", "map", "health", "symbols", "architecture", "files", "services", "connections",
-    "links", "review", "planner", "impact", "api", "database", "traces", "runtime", "search"];
+    "links", "review", "planner", "impact", "api", "batches","database", "traces", "runtime", "search"];
   const enterprise = document.body.hasAttribute("data-enterprise");
   if (enterprise) pages.push("freshness");
   const narrow = matchMedia("(max-width: 600px)");
@@ -180,25 +180,31 @@ window.commercePreview = (() => {
         });
         return {...page, items, total:items.length};
       }
+      case "batches":
       case "api": {
-        const {kind = "exposed", method = "", scope = null, tests = false, offset = 0} = args;
-        const {sections, methods, scopes, scope_label, page_size, citations} = enterprise ? data.organization_catalog : data.api;
+        const {kind = action==="batches" ? "jobs" : "exposed", method = "", scope = null, tests = false, offset = 0} = args;
+        const {sections, methods, scopes, scope_label, page_size, citations} = action==="batches" ? (enterprise ? data.organization_batches : data.batches) : enterprise ? data.organization_catalog : data.api;
         const tokens = (args.query || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
         const items = [], f=args.filters || {};
         const available = sections[kind].filter(item=>item.evidence.some(e=>!f.team || e.teams.includes(f.team)));
         const evidenceRows=available.flatMap(item=>item.evidence).filter(e=>!f.team || e.teams.includes(f.team));
         const unique=k=>[...new Set(evidenceRows.flatMap(e=>e[k]))].sort();
         const facets={services:unique("service"),owners:unique("owners"),languages:unique("language"),roles:unique("role")};
+        if (kind==="jobs") facets.roles=[...new Set(facets.roles.flatMap(role=>role.split(" · ")))].sort();
         for (const item of sections[kind]) {
           if (method && item.method !== method) continue;
           const evidence = item.evidence.filter(e =>
             (!f.owner || e.owners.includes(f.owner)) && (!f.team || e.teams.includes(f.team)) &&
-            ["role","service","language"].every(k=>!f[k] || f[k]===e[k]) &&
+            ["service","language"].every(k=>!f[k] || f[k]===e[k]) &&
+            (!f.role || (kind==="jobs" ? e.role.split(" · ").includes(f.role) : f.role===e.role)) &&
             (scope === null || e.scope === scope) && (tests || !e.test) && (!args.unresolved || e.unresolved) &&
-            tokens.every(t => `${item.method} ${item.name} ${e.search}`.toLowerCase().includes(t)));
+            tokens.every(t => `${item.method || ""} ${item.name} ${e.search}`.toLowerCase().includes(t)));
           if (evidence.length) items.push({...item, total: evidence.length, evidence: evidence.slice(0, citations)});
         }
-        return {methods,available_methods:available.map(item=>item.method), scopes, scope_label, facets, items: items.slice(offset, offset + page_size),
+        const counts = action==="batches" ? Object.fromEntries(Object.entries(sections).map(([key,rows])=>[
+          key,rows.filter(item=>item.evidence.some(e=>(!f.team||e.teams.includes(f.team)) && (tests||!e.test) && (scope===null||scope===e.scope))).length
+        ])) : undefined;
+        return {counts,methods,available_methods:available.map(item=>item.method), scopes, scope_label, facets, items: items.slice(offset, offset + page_size),
           total: items.length, next_offset: offset + page_size < items.length ? offset + page_size : null};
       }
       case "expand_node": return data.nodes[args.node];

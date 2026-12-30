@@ -172,7 +172,7 @@ const { chromium } = require("playwright-core"),
     await checkEnterprise(page, base);
     await page.goto(base);
     assert.equal(await page.locator(".hero .secondary").getAttribute("href"), "docs.html#review-two-repositories");
-    for (const [view, title] of [["review","Team review"], ["planner","Change Planner"], ["map", "Dependency map"], ["files", "Files"], ["api", "API & events"], ["database", "Database"], ["connections", "Connections"]]) {
+    for (const [view, title] of [["review","Team review"], ["planner","Change Planner"], ["map", "Dependency map"], ["files", "Files"], ["api", "API & events"], ["batches", "Batch & exports"], ["database", "Database"], ["connections", "Connections"]]) {
       await page.goto(base);
       await page.click(`#review a[href="dashboard.html?view=${view}"]`);
       await page.waitForURL(`**/dashboard.html?view=${view}`);
@@ -255,7 +255,7 @@ const { chromium } = require("playwright-core"),
     await page.click('#setup a[href="setup.html"]');
     await page.waitForURL("**/setup.html");
     assert.equal(await page.locator('article a[href="enterprise.html#check-cucumber-steps"]').count(), 1);
-    for (const guide of ["vscode", "setup", "regressions", "organization", "spring", "injection"]) {
+    for (const guide of ["vscode", "setup", "regressions", "organization", "spring", "batches", "injection"]) {
       assert.equal(await page.locator(`#directory a[href="${guide}.html"]`).count(), 1);
     }
     await page.goto(base);
@@ -267,12 +267,18 @@ const { chromium } = require("playwright-core"),
     assert.match(source, /\/blob\/[0-9a-f]{40}\/depvoyage\/graph\.py$/);
     assert.equal(source.split("/").at(-3), build.split("/").at(-1));
     assert.equal(await page.locator("#review-tools + p + p a").count(),8);
-    for (const [name, size] of [["Review",8], ["Compact",12], ["Full",43]]) {
+    for (const [name, size] of [["Review",8], ["Compact",12], ["Full",44]]) {
       await page.selectOption("#tool-profile", name);
       assert.equal(await page.locator(".tool-entry:visible").count(), size);
+      assert.equal(await page.locator("#list_batches").isVisible(),name==="Full");
+      assert.equal(await page.locator("#database_schema").isVisible(),name==="Full");
       assert.equal(await page.locator("#get_evidence").isVisible(), name !== "Compact");
       assert.equal(await page.locator("#locate_code").isVisible(), name !== "Review");
     }
+    const batchArgs = await page.locator("#list_batches + p + ul").innerText();
+    assert.match(batchArgs, /section · string · jobs, schedules, steps, exports, imports, files, runs/);
+    assert.match(batchArgs, /trigger · string · Scheduled, HTTP, Message, Startup, Launcher, Unknown/);
+    assert.match(batchArgs, /limit · integer · 1–25/);
     await page.selectOption("#tool-profile", "Compact");
     await page.click('article p a[href="#get_evidence"]');
     await page.locator("#get_evidence").waitFor();
@@ -389,6 +395,8 @@ const { chromium } = require("playwright-core"),
     assert.equal(await page.locator(".search-status").textContent(), "Popular destinations");
     assert.equal(await page.locator(".results a").count(), 5);
     for (const [query, href] of [
+      ["Spring Batch","batches.html#batch-jobs-and-file-exchanges"], ["list_batches","tools.html#list_batches"],
+      ["Batch & exports","dashboard.html?view=batches"],
       ["quickstart","docs.html#quick-start"], ["Codex","docs.html#connect-a-coding-agent"],
       ["--review-tools","tools.html#review-tools"], ["--compact","tools.html#compact-mode"],
       ["MCP profiles","tools.html#review-tools"], ["privacy","security.html#security-policy"],
@@ -420,6 +428,8 @@ const { chromium } = require("playwright-core"),
       ["FastAPI dependencies", "injection.html#fastapi-dependencies"],
       ["useClass", "injection.html#nestjs-providers"],
       ["AddDotnetProject", "injection.html#typed-httpclient-and-aspire"],
+      ["JobLauncher", "batches.html#trace-a-spring-boot-launcher"],
+      ["observed_run", "batches.html#supply-external-evidence"],
       ["--spring-closed-world", "spring.html#spring-closed-world"],
       ["queues_event", "injection.html#transaction-saves-and-sql"],
       ["cs_calls", "injection.html#c-sharp-static-calls"],
@@ -648,6 +658,8 @@ async function checkDemo(page) {
     await require("./check-database.cjs")(demo,async()=>{
       if (process.env.DEMO_SHOTS) await page.screenshot({path:`/tmp/dv-database-${width}.png`});
     });
+    await route("batches");
+    await require("./check-batches.cjs")(demo);
     await route("api");
     await demo.locator("#catalog-title").getByText("Exposed APIs").waitFor();
     await click('.catalog-operation[data-method="POST"] summary');
@@ -995,6 +1007,12 @@ async function checkEnterprise(page, base) {
     assert.equal(await frame.locator(".pair-link").count(),2);
     await fits();
     await require("./check-connections.cjs").chooseConnection(frame,"first","team:shop/partners");
+    await frame.locator('[data-peer="team:shop/warehouse"] summary').click();
+    await frame.locator(".pair-artifact .pair-contract").getByText("s3://commerce-reports/stock.csv").waitFor();
+    await click('[data-link-kind="artifact"]');
+    await frame.locator('[data-link-kind="artifact"][aria-pressed=true]').waitFor();
+    assert.equal(await frame.locator(".connection-pair").count(),1);
+    await require("./check-connections.cjs").chooseConnection(frame,"second","team:shop/shipping");
     await frame.getByRole("heading",{name:"No direct connections found"}).waitFor();
     assert.equal(await frame.locator(".connection-pair").count(),0);
     await fits();
@@ -1006,6 +1024,9 @@ async function checkEnterprise(page, base) {
     assert.equal(await frame.locator("[data-do=team-filter]").count(),1);
     await click('[data-do=team-map][data-value="team:shop/partners"]');
     await frame.getByRole("heading",{name:"Links for shop/partners"}).waitFor();
+    await frame.locator(".dir-edge").filter({hasText:"artifact:s3://commerce-reports/stock.csv"}).waitFor();
+    await frame.locator('[data-task=map] [name=kind]').selectOption("api");
+    await click('[data-task=map] button[type=submit]');
     await frame.getByText(/No matching connections/).waitFor();
     await page.goto(base + "enterprise-dashboard.html?view=directory");
     await frame.getByText("Index health",{exact:true}).first().waitFor();
@@ -1028,6 +1049,13 @@ async function checkEnterprise(page, base) {
     await frame.locator('[data-area="orders"]').getByText(/code .* tests .* errors/).waitFor();
     await click('[data-section="debt"]');
     await frame.getByRole("heading", {name:"Technical debt",exact:true}).waitFor();
+    await fits();
+    await page.goto(base + "enterprise-dashboard.html?view=batches");
+    await frame.locator(".batch-operation summary").getByText("nightlyStock",{exact:true}).waitFor();
+    await frame.getByLabel("Team",{exact:true}).selectOption("team:shop/partners");
+    await frame.locator(".catalog-status").getByText("No matches",{exact:true}).waitFor();
+    await click('[data-catalog-section="files"]');
+    await frame.locator(".catalog-count").getByText("1 source",{exact:true}).waitFor();
     await fits();
     await page.goto(base + "enterprise-dashboard.html?view=api");
     await frame.getByRole("heading", {name:"Exposed APIs", exact:true}).waitFor();

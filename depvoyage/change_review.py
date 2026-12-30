@@ -412,12 +412,13 @@ def local(source, root, args):
             result["effective_routes"] = effective
             result["gaps"].extend(gaps)
         for item in changes:
-            if item["category"] == "removed_publisher" and before:
+            if item["category"] in ("removed_publisher", "removed_export") and before:
                 item["consumers"] = [
                     e
                     for e in before["own_service_evidence"]
                     + [f for g in before["groups"] for f in g["evidence"]]
-                    if e["relation"] == "consumes" and e["target"] == item["target"]
+                    if e["relation"] in ("consumes", "reads_artifact", "reads_resource", "declared_import")
+                    and e["target"] == item["target"]
                 ]
         result["scope_note"] = (
             "Selected Git files were parsed without compiler enrichment. JAX-RS constants may also use digest-checked Java files in the same folder. Other files and compiler settings reflect the saved index."

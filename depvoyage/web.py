@@ -21,6 +21,7 @@ from depvoyage import (
     __version__,
     dashboard_browse,
     dashboard_catalog,
+    batch_catalog,
     dashboard_search,
     dashboard_views,
     database,
@@ -107,6 +108,41 @@ CREATE INDEX orders_by_customer ON sales.orders (customer_id);
     __tablename__ = "orders"
     __table_args__ = {"schema": "sales"}
     total = mapped_column("total_amount", Numeric(12, 2))
+"""
+        files["warehouse/stock.xml"] = """<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xmlns:task="http://www.springframework.org/schema/task">
+  <batch:job id="nightlyStock">
+    <batch:step id="exportStock" next="archive">
+      <batch:tasklet>
+        <batch:chunk reader="inventory" writer="stockFile" commit-interval="100"/>
+      </batch:tasklet>
+    </batch:step>
+    <batch:step id="archive">
+      <batch:tasklet ref="archiveStock"/>
+    </batch:step>
+  </batch:job>
+  <bean id="inventory" class="org.springframework.batch.item.database.JdbcCursorItemReader">
+    <property name="sql" value="select sku, quantity from inventory"/>
+  </bean>
+  <bean id="stockFile" class="org.springframework.batch.item.file.FlatFileItemWriter">
+    <property name="resource" value="s3://commerce-reports/stock.csv"/>
+  </bean>
+  <bean id="archiveStock" class="commerce.ArchiveTasklet"/>
+  <bean id="stockCleanup" class="commerce.StockCleanup"/>
+  <task:scheduled-tasks>
+    <task:scheduled ref="stockCleanup" method="purge" cron="0 0 3 * * *"/>
+  </task:scheduled-tasks>
+</beans>
+"""
+        files[
+            "partners/stock.depvoyage.jsonl"
+        ] = """{"source":"service:partners","relation":"declared_import","target":"artifact:s3://commerce-reports/stock.csv"}
+"""
+        files["warehouse/application.properties"] = "spring.batch.job.name=nightlyStock\n"
+        files[
+            "warehouse/stock.depvoyage.jsonl"
+        ] = """{"source":"service:warehouse","relation":"observed_run","target":"run:warehouse/nightlyStock","observed_at":"2026-09-21T02:05:00Z","environment":"staging","status":"COMPLETED","duration_ms":28000}
 """
         files["shipping/listener.py"] += """
 def request_cancellation(order_id):
@@ -927,6 +963,8 @@ class Workspace:
                 return result
             if action == "database":
                 return database.database_schema(db, **args)
+            if action == "batches":
+                return batch_catalog.browse(db, **args)
             if action == "api":
                 return dashboard_catalog.browse(db, **args)
             if action == "links":

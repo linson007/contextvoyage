@@ -38,6 +38,7 @@ class ReleaseReview(unittest.TestCase):
             "package_usage": {"package": "npm:shop"},
             "list_files": {},
             "list_services": {},
+            "list_batches": {},
             "next_investigation_step": {"trace": "a" * 32, "environment": "prod", "after": "b" * 16},
         }
         paged = {

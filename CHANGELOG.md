@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.65 · Trace Spring Batch jobs and file exchanges · 30 December 2026
+
+- [Browse a warehouse export](https://linson007.github.io/depvoyage/dashboard.html?view=batches) or [run the XML and Java example](architecture/BATCHES.md). Follow launchers, schedules, steps, readers and writers. Use `list_batches` from the CLI or Full MCP and `dependency_map --kind artifact` to locate importers. Supplied run records remain separate from static evidence.
+- Review literal schedule and file changes, ordered fields and former readers. Relevant unresolved batch links now flag incomplete consumer evidence under the [coverage gate](architecture/ENTERPRISE.md#choose-pr-gate-checks). Upgrade publishers and readers, refresh with the original flags, republish signed bundles or replicas and restart readers. Review file locations and [gateway grants](GATEWAY.md) before sharing. The index format and optional dependencies are unchanged.
+
 ## v1.1.64 · Review database columns and MyBatis mappings · 30 December 2026
 
 - [Inspect a table or column](architecture/DATABASE.md) in the dashboard, CLI or full MCP profile. Follow keys, SQL operations, MyBatis statements and ORM properties to source. [Try the Commerce example](https://linson007.github.io/depvoyage/dashboard.html?view=database).

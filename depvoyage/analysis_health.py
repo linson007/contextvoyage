@@ -26,6 +26,11 @@ CONTRACTS = frozenset(
         "maps_table",
         "reads_table",
         "writes_table",
+        "declares_job",
+        "declares_step",
+        "declared_export",
+        "declared_import",
+        "schedules",
     }
 )
 

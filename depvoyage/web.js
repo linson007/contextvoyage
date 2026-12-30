@@ -42,6 +42,7 @@ const pages = {
   planner: ["Change Planner", "M4 4h16v16H4zM8 9h8M8 13h4M8 17h6"],
   impact: ["Impact analysis", "M13 2 4 14h7l-1 8 10-13h-8z"],
   database: ["Database", "M4 6a8 3 0 1 0 16 0a8 3 0 1 0-16 0M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"],
+  batches: ["Batch & exports", "M4 4h16v5H4zM4 15h9v5H4zM8 9v6m8 2h6l-3-3m3 3-3 3"],
   api: ["API & events", "m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"],
   runtime: ["Runtime evidence","M3 12h5l3-8 4 16 3-8h4"],
   traces: ["Incidents", "M2 12h5l3-9 4 18 3-9h5"],
@@ -162,12 +163,12 @@ const choices = (key, title, values, filters, label=title) =>
     const [v,label] = Array.isArray(pair) ? pair : [pair,pair];
     return `<option value="${esc(v)}" ${filters[key]===v?"selected":""}>${esc(label)}</option>`;
   }).join("") + "</select>";
-function facets(r,f,role=true) {
-  return (role ? choices("role","All roles",r.roles,f) : "") +
+function facets(r,f,role=true,roleLabel="All roles") {
+  return (role ? choices("role",roleLabel,r.roles,f) : "") +
     choices("language","All languages",r.languages,f) + choices("service","All services",r.services,f) +
     choices("owner","All owners",r.owners.map(o=>[o,o.replace(/^team:/,"")]),f);
 }
-const teamPages = new Set(["files","symbols","health","architecture","services","packages","links","api","database","search","freshness"]);
+const teamPages = new Set(["files","symbols","health","architecture","services","packages","links","api","batches","database","search","freshness"]);
 const teamSelections = new Map();
 function changeTeam(value) {
   if (value === (teamSelections.get(key) || "")) return;
@@ -601,7 +602,7 @@ async function watchJob(id, openAfter = null, startArgs = null) {
         else if (page === "repos") await render(page);
         else if (key===id && page==="connections" && dialog.open && $("#connection-choices"))
           $(".coverage")?.insertAdjacentHTML("afterend",note("Refresh finished. Choose a connection target or reopen this view to load the new snapshot."));
-        else if (key===id && ["home","directory","map","files","health","links","connections","symbols","architecture","packages","services"].includes(page))
+        else if (key===id && ["home","directory","map","files","health","links","connections","symbols","architecture","packages","services","api","batches"].includes(page))
           await render(page,currentFilter,currentOffset,currentDetail);
         else if (key===id) $(".coverage")?.insertAdjacentHTML("afterend",note("Refresh finished. Reopen this view to load the new snapshot."));
         return true;
@@ -1771,6 +1772,50 @@ function databasePage(data, query) {
     pager(offset,next,25) + scope);
 }
 
+const batchSections = {
+  jobs: ["Batch jobs", "Expand a job to see its launchers, steps, readers and writers. Branches show possible paths."],
+  schedules: ["Schedules", "Inspect Spring schedules, Quartz cron expressions and Kubernetes CronJobs. Timing reflects source configuration."],
+  steps: ["Steps & flows", "Find a step, its parent job and the components that process each chunk or task."],
+  exports: ["Exports", "Inspect batch writers and standalone file outputs. A writer can target a database or message broker."],
+  imports: ["Imports", "Follow readers back to indexed files, tables and other inputs."],
+  files: ["File exchanges", "Compare exporters and importers by exact location. Local paths stay within their source module."],
+  runs: ["Observed runs", "Only supplied execution records appear here. Check the environment and timestamp before relying on a run."],
+};
+
+function batchEvidence(item, kind) {
+  const details = item.evidence.map(e => {
+    // An inline XML step is declared on the same line as its membership.
+    const trail = e.trail.filter(r => !(r.role==="Definition" && r.node.startsWith("xml:"))).map(r => `<div class="batch-fact" data-depth="${Math.min(r.depth,4)}" data-relation="${esc(r.relation)}">
+      <span>${esc(r.role)}</span>
+      <div><code>${esc(r.symbol)}</code>${r.unresolved ? badge("Unresolved","warn") : ""}
+        <small>${citation(r)} · ${esc(r.quality)}</small></div></div>`).join("");
+    const value = e.observed_at ? `${badge(e.status)} ${esc(e.environment)} · ${esc(e.observed_at)}${e.duration_ms == null ? "" : " · "+esc(e.duration_ms)+" ms"}` :
+      `<code>${esc(e.symbol)}</code>`;
+    return `<li>
+      <div class="catalog-evidence-role">${kind==="jobs" ? "Trigger · " : ""}${esc(e.role)} ${e.test ? badge("Test") : ""}</div>
+      <div>${value}<small>${citation(e)} · ${esc(e.language)} · ${esc(e.service)} · ${owners(e)}</small>
+        ${trail ? '<div class="batch-trail">'+trail+'</div>' : ""}
+        ${e.truncated ? note("Showing a bounded sample. Inspect graph links for additional evidence.") : ""}
+        ${e.unresolved ? note("Some references are dynamic, ambiguous or outside this index. Check the cited source.","warn") : ""}
+        ${fileActions(e)}
+      </div></li>`;
+  }).join("");
+  const actions = item.node.length <= 512 ? `<div class="actions batch-actions">
+    <button data-node="${esc(item.node)}">Inspect graph links</button>
+    <button data-node-impact="${esc(item.node)}">Check impact</button>
+  </div>` : "";
+  const row = item.evidence[0];
+  const brief = kind==="jobs" ? [row.role, ...row.trail.filter(r=>["starts_step","includes_step"].includes(r.relation) && !r.depth).map(r=>r.symbol)] :
+    kind==="files" ? [...new Set(item.evidence.map(e=>e.role))] : row.trail.filter(r=>["scheduled_at","batch_setting"].includes(r.relation)).map(r=>r.symbol);
+  return `<details class="catalog-operation batch-operation">
+    <summary><div><code>${esc(item.name)}</code>${item.evidence.some(e=>e.unresolved) ? badge("Unresolved","warn") : ""}
+    ${brief.length ? "<small>"+esc(brief.slice(0,5).join(" · "))+ (brief.length>5?" …":"") +"</small>" : ""}</div>
+    <span class="catalog-count">${item.total} ${item.total===1 ? "source" : "sources"}</span></summary>
+    ${actions}<ul class="catalog-evidence">${details}</ul>
+    ${item.total>item.evidence.length ? "<p>Showing the first "+item.evidence.length+" locations. Filter by folder or service for additional sources.</p>" : ""}
+  </details>`;
+}
+
 const catalogSections = {
   exposed: ["Exposed APIs", "Browse route handlers, OpenAPI operations and GraphQL fields."],
   outbound: ["Outbound calls", "Browse destinations called by indexed code, including other services in this workspace."],
@@ -1779,14 +1824,15 @@ const catalogSections = {
   schemas: ["Schemas", "Browse indexed OpenAPI, Avro and protobuf fields by schema."],
 };
 
-function apiCatalogPage(data, filters, offset) {
-  const kind = filters.kind || "exposed";
-  const [title, hint] = catalogSections[kind];
+function apiCatalogPage(data, filters, offset, batches) {
+  const sections = batches ? batchSections : catalogSections;
+  const kind = filters.kind || (batches ? "jobs" : "exposed");
+  const [title, hint] = sections[kind];
   const verbs = kind === "exposed" || kind === "outbound";
   const options = (choices, selected) => choices.map(([value, label]) =>
     `<option value="${esc(value)}"${value === selected ? " selected" : ""}>${esc(label)}</option>`).join("");
-  const tabs = Object.entries(catalogSections).map(([id, [label]]) =>
-    `<button type="button" data-catalog-section="${id}" aria-pressed="${id === kind}">${label}</button>`).join("");
+  const tabs = Object.entries(sections).map(([id, [label]]) =>
+    `<button type="button" data-catalog-section="${id}" aria-pressed="${id === kind}">${label}${batches ? ' <span class="batch-count">'+esc(data.counts[id])+'</span>' : ""}</button>`).join("");
   const scopeLabel = data.scope_label === "Repository" ? "All repositories" : "All folders";
   // The empty scope is meaningful for files outside any checkout. Reserve a
   // distinct value for "all" and prefix every indexed option.
@@ -1799,13 +1845,13 @@ function apiCatalogPage(data, filters, offset) {
     "No non-test entries indexed for this scope. Check test code, supported formats and parser coverage in Repository health.";
   const controls = `<form id="catalog-filter">
     <label class="catalog-search">Search <input type="search" name="query" maxlength="250"
-      placeholder="${kind === "topics" ? "Topic, file or symbol" : "Path, destination or symbol"}" value="${esc(filters.query || "")}"></label>
+      placeholder="${batches ? "Job, step, file or table" : kind === "topics" ? "Topic, file or symbol" : "Path, destination or symbol"}" value="${esc(filters.query || "")}"></label>
     <label>${data.scope_label}<select name="scope" aria-label="${esc(data.scope_label)}">${scopes}</select></label>
     ${verbs ? `<label>HTTP method <select name="method" aria-label="HTTP method">${methods}</select></label>` : ""}
     <button class="primary">Apply filters</button>
     <label class="catalog-tests"><input type="checkbox" name="tests"${filters.tests ? " checked" : ""}> Include test code</label>
     <label class="catalog-tests"><input type="checkbox" name="unresolved"${filters.unresolved ? " checked" : ""}> Unresolved only</label>
-    <div class="search-facets">${facets(data.facets,filters.filters || {})}</div>
+    <div class="search-facets">${facets(data.facets,filters.filters || {},true,kind==="jobs" ? "All triggers" : "All roles")}</div>
     ${filtered
       ? '<button type="button" class="link" data-catalog-reset>Clear filters</button>' : ""}
   </form>`;
@@ -1813,6 +1859,7 @@ function apiCatalogPage(data, filters, offset) {
   const rows = data.items.map(item => {
     const section = item.section && item.section !== lastSection ? `<h3>${esc(item.section)}</h3>` : "";
     lastSection = item.section;
+    if (batches) return section + batchEvidence(item, kind);
     const evidence = item.evidence.map(e => `<li>
       <div class="catalog-evidence-role">${esc(e.role)}${e.test ? badge("Test") : ""}</div>
       <div>${citation(e)} <code>${esc(e.symbol)}</code>
@@ -1849,7 +1896,7 @@ function apiCatalogPage(data, filters, offset) {
 
 function catalogFilters(form) {
   return {
-    kind: currentFilter.kind || "exposed",
+    kind: currentFilter.kind || (page==="batches" ? "jobs" : "exposed"),
     query: form.elements.query.value.trim(),
     scope: form.elements.scope.value ? form.elements.scope.value.slice(1) : null,
     method: form.elements.method?.value || "",
@@ -2148,6 +2195,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     links:
       "Drag to pan, zoom with + and −, or select a node to inspect its connections.",
     database: "Follow SQL and ORM mappings from a table to the files that use each column.",
+    batches: "Trace scheduled work and file exchanges. Static links describe possible execution paths.",
     api: "Explore interfaces and integrations found in the indexed source.",
     search: "Find text across the retained source in this workspace.",
     planner: "Trace a ticket through the saved index, simulate a contract change and review the evidence.",
@@ -2160,11 +2208,11 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   };
   let body = "", connectionData;
   if (id === "map" || id === "directory") body = '<div id="directory-panel"></div>';
-  if (id === "api") {
+  if (id === "api" || id === "batches") {
     const filters = filter || {};
-    const data = await api("api", {...filters, filters:{...filters.filters,...teamArgs}, offset});
+    const data = await api(id, {...filters, filters:{...filters.filters,...teamArgs}, offset});
     if (serial !== token) return;
-    body = apiCatalogPage(data, filters, offset);
+    body = apiCatalogPage(data, filters, offset, id==="batches");
   }
   const f = typeof filter==="string" ? {query:filter} : filter;
   if (id==="database") {
@@ -2293,7 +2341,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     const rerun = search && $("#results").hasChildNodes();
     const nextTeam = picker.value;
     // Only retain free text. Facets, detail IDs and offsets belong to the old inventory.
-    const next = id==="api" ? {kind:f.kind,query:f.query} :
+    const next = ["api","batches"].includes(id) ? {kind:f.kind,query:f.query} :
       id==="architecture" || detail && ["services","packages"].includes(id) ? "" : {query:f.query || ""};
     const request = serial+1;
     try {
@@ -2358,7 +2406,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   if (pathFields) {
     for (const [name,value] of pathFields) $("#path").elements.namedItem(name).value = value;
   }
-  if (id === "api") $("#catalog-filter").onchange = e => {
+  if (id === "api" || id === "batches") $("#catalog-filter").onchange = e => {
     if (e.target.name !== "query") e.currentTarget.requestSubmit();
   };
   if ($("#compare select")) {
@@ -2610,14 +2658,14 @@ document.onclick = async (e) => {
     if (d.catalogSection) {
       const filters = catalogFilters($("#catalog-filter"));
       if (filters.kind !== d.catalogSection) {
-        await render("api", {...filters, filters:{}, kind: d.catalogSection, method: ""});
+        await render(page, {...filters, filters:{}, kind: d.catalogSection, method: ""});
         $(`[data-catalog-section="${d.catalogSection}"]`)?.focus({preventScroll: true});
       }
       return;
     }
     if ("catalogReset" in d) {
       const kind = currentFilter.kind;
-      await render("api", {kind});
+      await render(page, {kind});
       $("#catalog-filter [name=query]")?.focus({preventScroll: true});
       return;
     }
@@ -2944,8 +2992,8 @@ Keep the previous JSON to restore it.`)) return;
     }
     if (id === "catalog-filter") {
       const focused = document.activeElement?.name;
-      await render("api", catalogFilters(f));
-      if (page === "api") {
+      await render(page, catalogFilters(f));
+      if (page === "api" || page==="batches") {
         const field = $("#catalog-filter")?.elements.namedItem(focused || "query");
         field?.focus({preventScroll: true});
       }

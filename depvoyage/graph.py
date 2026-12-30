@@ -6,7 +6,8 @@ from collections import deque
 from datetime import datetime, timezone
 from itertools import chain
 
-from depvoyage import change_evidence, evidence, investigation, py_links, regions
+from depvoyage import batch, change_evidence, evidence, investigation, py_links, regions
+from depvoyage.batch_catalog import SECTIONS as BATCH_SECTIONS, list_batches
 from depvoyage.change_review import review_change
 from depvoyage.context import file_at, find_symbol, locate_code, reconcile, references, search_code
 from depvoyage.database import database_schema
@@ -107,6 +108,28 @@ def fact(db, row, revisions):
             found = db.execute("SELECT digest FROM files WHERE path=?", (sink,)).fetchone()
             if found:
                 result["outbox_save"] = dict(path=sink, line=n, digest=found[0])
+    if rel in batch.LINKS and not dst.startswith("unresolved:"):
+        definition = db.execute(
+            """SELECT b.path,b.line,f.digest FROM bindings b JOIN files f USING(path)
+            WHERE b.role='batch_def' AND b.node=? ORDER BY b.path,b.line LIMIT 1""",
+            (dst,),
+        ).fetchone()
+        if rel in ("reads_resource", "writes_resource"):
+            definition = db.execute(
+                """SELECT loc.path,loc.line,f.digest FROM edges r
+                JOIN edges loc ON r.dst=loc.src JOIN files f ON loc.path=f.path
+                WHERE r.src=? AND r.path=? AND r.line=? AND r.rel='uses_resource'
+                  AND loc.rel='resource_location' AND loc.dst=? ORDER BY loc.path,loc.line LIMIT 1""",
+                (src, path, line, dst),
+            ).fetchone()
+        if rel == "uses_timing":
+            definition = db.execute(
+                """SELECT e.path,e.line,f.digest FROM edges e JOIN files f USING(path)
+                WHERE e.rel='batch_setting' AND e.src=? ORDER BY e.path,e.line LIMIT 1""",
+                (dst,),
+            ).fetchone()
+        if rel == "conditional_step":
+            result["conditional"] = True
     if rel == "injects":
         from depvoyage.injection import proof
 
@@ -183,6 +206,8 @@ def fact(db, row, revisions):
             result["method"] = manifest["method"]
         if rel in OBSERVATIONS:
             result.update(observed_at=manifest["observed_at"], environment=manifest["environment"])
+            if rel == "observed_run":
+                result.update(status=manifest["status"], duration_ms=manifest.get("duration_ms"))
     return result
 
 
@@ -740,6 +765,25 @@ TOOLS = [
         [],
     ),
     tool(
+        list_batches,
+        "Trace Spring Batch jobs, steps, schedules, imports, exports, file exchanges or supplied run observations. Use the returned node with expand_node and impact_summary.",
+        {
+            "section": {"type": "string", "enum": list(BATCH_SECTIONS)},
+            "query": STRING,
+            "service": STRING,
+            "trigger": {
+                "type": "string",
+                "enum": ["Scheduled", "HTTP", "Message", "Startup", "Launcher", "Unknown"],
+            },
+            "language": {"type": "string", "enum": ["Java", "Spring XML", "Kubernetes", "Manifest"]},
+            "tests": {"type": "string", "enum": ["exclude", "include"]},
+            "status": {"type": "string", "enum": ["all", "unresolved"]},
+            "offset": OFFSET,
+            "limit": {"type": "integer", "minimum": 1, "maximum": 25},
+        },
+        [],
+    ),
+    tool(
         list_services,
         "List inferred services, owners and ambiguous names.",
         {"query": STRING, "offset": OFFSET, "limit": PAGE},
@@ -1086,6 +1130,7 @@ FUNCTIONS = {
         impact_summary,
         list_files,
         list_services,
+        list_batches,
         package_usage,
         file_history,
         plan_business_change,
@@ -1148,7 +1193,17 @@ def restrict(db, prefixes):
                 from depvoyage import spring_links
 
                 if nested:
-                    predicate += " AND rel NOT IN ('injects','cs_calls','queues_event')"
+                    # An XML class binding can be a third, hidden source of a method bridge.
+                    predicate += " AND rel NOT IN ('injects','cs_calls','queues_event','invokes_method')"
+                    predicate += f""" AND (rel NOT IN ({batch.LINK_SQL}) OR dst GLOB 'unresolved:*'
+                        OR (rel IN ('reads_resource','writes_resource') AND EXISTS (
+                          SELECT 1 FROM main.edges r JOIN main.edges loc ON loc.src=r.dst JOIN files f ON f.path=loc.path
+                          WHERE r.rel='uses_resource' AND r.src=main.edges.src AND r.path=main.edges.path
+                            AND r.line=main.edges.line AND loc.rel='resource_location' AND loc.dst=main.edges.dst))
+                        OR (rel='uses_timing' AND EXISTS (SELECT 1 FROM main.edges e JOIN files f ON e.path=f.path
+                          WHERE e.rel='batch_setting' AND e.src=main.edges.dst))
+                        OR EXISTS (SELECT 1 FROM main.bindings b JOIN files f ON b.path=f.path
+                          WHERE b.role='batch_def' AND b.node=main.edges.dst))"""
                 predicate += """ AND (rel!='maps_statement' OR EXISTS (
                     SELECT 1 FROM main.bindings m JOIN files f ON f.path=m.path
                     WHERE m.node=main.edges.dst AND m.role='mapper_statement'))"""

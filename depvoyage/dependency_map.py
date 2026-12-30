@@ -18,7 +18,7 @@ from depvoyage.services import Catalog
 
 MAX_LINKS = 100000
 PAIRS = 40
-KINDS = ("api", "grpc", "event", "database", "package", "code")
+KINDS = ("api", "grpc", "event", "database", "artifact", "package", "code")
 
 
 class Endpoint(NamedTuple):
@@ -39,6 +39,7 @@ def contract_kind(contract):
         "topic": "event",
         "table": "database",
         "column": "database",
+        "artifact": "artifact",
         "grpc": "grpc",
         "http": "api",
         "service-http": "api",

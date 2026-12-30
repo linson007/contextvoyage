@@ -24,7 +24,21 @@ def prior_evidence(db, path, row, facts, remaining):
     # ordinary source edit, especially for a large dependency update.
     if not any(
         rel
-        in ("handles", "publishes", "defines_operation", "declares_rpc", "declares_field", "defines_column")
+        in (
+            "handles",
+            "publishes",
+            "declares_job",
+            "declares_step",
+            "writes_resource",
+            "writes_artifact",
+            "resource_location",
+            "declared_export",
+            "artifact_field",
+            "defines_operation",
+            "declares_rpc",
+            "declares_field",
+            "defines_column",
+        )
         for _, rel, _ in facts
     ):
         return (empty if route_changes.modules(db, [path]) else None), 0
@@ -38,6 +52,7 @@ def prior_evidence(db, path, row, facts, remaining):
         tests=tests,
         incomplete=any(previous["parse_errors"].values()),
         unresolved_events=previous.get("unresolved_events", False),
+        unresolved_batch=previous.get("unresolved_batch", False),
         partial=previous["next_offset"] is not None or not previous["complete"],
     ), cost
 
@@ -53,6 +68,7 @@ def incomplete_consumers(view, known_absent=()):
         or view.get("partial")
         or view.get("next_offset") is not None
         or view.get("unresolved_events")
+        or view.get("unresolved_batch")
         or any(view.get("parse_errors", {}).values())
         or analysis_health.coverage_gaps(view.get("repository_coverage", {}))
     )
@@ -493,10 +509,11 @@ def compare_saved(db, result, *, required=True):
             prior["groups"].extend(stored["groups"])
             prior["tests"]["candidates"].extend(stored["tests"])
             prior["partial"] |= stored["partial"]
-            if stored.get("unresolved_events"):
-                prior["unresolved_events"] = True
-                if "base_unresolved_events" not in result["gaps"]:
-                    result["gaps"].append("base_unresolved_events")
+            for flag in ("unresolved_events", "unresolved_batch"):
+                if stored.get(flag):
+                    prior[flag] = True
+                    if "base_" + flag not in result["gaps"]:
+                        result["gaps"].append("base_" + flag)
             if stored.get("incomplete"):
                 prior["incomplete"] = True
         if current and current[1]:

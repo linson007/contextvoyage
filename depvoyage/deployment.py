@@ -92,6 +92,26 @@ def read(path, source, ports):
         scope = repo + "/" + namespace
         node = f"k8s:{scope}/{kind}/{name}"
         line = meta["name"].start_mark.line + 1
+        if (
+            kind == "CronJob"
+            and scalar(data.get("apiVersion")) in ("batch/v1", "batch/v1beta1")
+            and "schedule" in spec
+        ):
+            from depvoyage.batch import Facts
+
+            facts = Facts(path, ports)
+            schedule = f"schedule:{path}#{namespace}/{name}"
+            facts.edge(schedule, "schedules", node, line)
+            facts.timing(
+                schedule,
+                "cron",
+                scalar(spec["schedule"]),
+                spec["schedule"].start_mark.line + 1,
+                scalar(spec.get("timeZone")),
+            )
+            if scalar(spec.get("suspend")).lower() == "true":
+                facts.detail(schedule, "trigger_kind", "Suspended", spec["suspend"].start_mark.line + 1)
+            edges.extend(facts.edges)
         if kind == "Service" and scalar(data.get("apiVersion")) == "v1":
             if scalar(spec.get("type")) == "ExternalName":
                 continue

@@ -2,13 +2,13 @@
 
 // Both the private API and the offline Commerce snapshot provide endpoint-level evidence.
 const ConnectionUI = (() => {
-  const labels={api:"APIs",kafka:"Kafka",event:"Events",grpc:"gRPC",database:"Database",package:"Packages",code:"Code"};
+  const labels={api:"APIs",kafka:"Kafka",event:"Events",grpc:"gRPC",database:"Database",artifact:"File exchange",package:"Packages",code:"Code"};
   const icons={
     api:"m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16",
     event:"M3 5h18v14H3zM3 6l9 7 9-7",
     kafka:"M3 12h18M6 5h12M6 19h12M9 2v6M15 9v6M10 16v6",
     database:"M4 6c0-5 16-5 16 0s-16 5-16 0v12c0 5 16 5 16 0V6M4 12c0 5 16 5 16 0",
-    grpc:"M3 8h16l-4-4m6 12H5l4 4",package:pagesIcon("packages"),code:pagesIcon("symbols"),
+    artifact:pagesIcon("files"),grpc:"M3 8h16l-4-4m6 12H5l4 4",package:pagesIcon("packages"),code:pagesIcon("symbols"),
     swap:"M4 7h16l-4-4m4 14H4l4 4",expand:"m6 9 6 6 6-6",
   };
   // This script loads before web.js. Shared icons become available at render time.
@@ -169,7 +169,7 @@ const ConnectionUI = (() => {
   function evidence(link,list,focus) {
     const roles={
       api:["Caller","Handler"],grpc:["Client","Server"],event:["Subscriber","Publisher"],
-      kafka:["Subscriber","Publisher"],database:["Reader","Writer or schema"],
+      kafka:["Subscriber","Publisher"],database:["Reader","Writer or schema"],artifact:["Importer","Exporter"],
       package:["Consumer","Package source"],code:["Reference","Definition"],
     };
     const sides=[link.consumer,link.provider].map((node,i)=>{

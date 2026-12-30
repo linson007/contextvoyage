@@ -1,5 +1,7 @@
 """Shared edge semantics for traversal, provenance, refresh and contract review."""
 
+from depvoyage.batch import DECLARATIONS, FILES_IN, FILES_OUT, LINKS
+
 PUBLISHERS = {"publishes", "declared_publish", "observed_publish"}
 SUBSCRIBERS = {"consumes", "declared_consume", "observed_consume"}
 TABLE_READS = {"reads_table", "declared_read", "observed_read"}
@@ -31,9 +33,20 @@ COLUMN_SCHEMA = {
 }
 COLUMN_GAPS = {"reads_all_columns", "positional_insert", "uncertain_columns"}
 COLUMN_RELATIONS = COLUMN_USES | COLUMN_SCHEMA | COLUMN_GAPS
-OBSERVATIONS = {"observed_call", "observed_publish", "observed_consume", "observed_read", "observed_write"}
-REVERSE = SUBSCRIBERS | {"handles", "mentions", "java_overrides"}
+OBSERVATIONS = {
+    "observed_run",
+    "observed_call",
+    "observed_publish",
+    "observed_consume",
+    "observed_read",
+    "observed_write",
+}
+REVERSE = SUBSCRIBERS | {"handles", "mentions", "java_overrides", *FILES_IN}
 PROVENANCE = {
+    **{rel: "configuration" for rel in DECLARATIONS},
+    **{rel: "inferred" for rel in LINKS},
+    "declared_import": "declared",
+    "declared_export": "declared",
     **{
         key: "declared"
         for key in COLUMN_SCHEMA | {"maps_column", "maps_table", "indexes_column", "references_column"}
@@ -124,6 +137,9 @@ SOURCE_DEPENDS = {
     *COLUMN_USES,
     "maps_table",
     "maps_statement",
+    *(LINKS - FILES_OUT),
+    *DECLARATIONS,
+    *FILES_IN,
     "injects",
     "cs_calls",
     "calls",
@@ -169,6 +185,7 @@ TARGET_DEPENDS = {
     "drops_column",
     "renames_column",
     "alters_column",
+    *FILES_OUT,
     "handles",
     *PUBLISHERS,
     "queues_event",
@@ -198,6 +215,18 @@ PROVIDER = {
     "resolves_to",
 }
 REMOVED = {
+    "declares_job": "removed_batch_job",
+    "declares_step": "removed_batch_step",
+    "writes_artifact": "removed_export",
+    "reads_artifact": "removed_import",
+    "reads_resource": "removed_import",
+    "writes_resource": "removed_export",
+    "resource_location": "removed_resource",
+    "declared_export": "removed_export",
+    "declared_import": "removed_import",
+    "artifact_field": "removed_artifact_field",
+    "scheduled_at": "removed_schedule",
+    "batch_setting": "removed_schedule_setting",
     "context_path": "removed_context_path",
     "cloud_context": "removed_context_path",
     "cloud_profile_context": "removed_context_path",
@@ -223,6 +252,18 @@ ADDED = {
     "drops_column": "drop_column_statement",
     "renames_column": "rename_column_statement",
     "alters_column": "alter_column_statement",
+    "declares_job": "added_batch_job",
+    "declares_step": "added_batch_step",
+    "writes_artifact": "added_export",
+    "reads_artifact": "added_import",
+    "reads_resource": "added_import",
+    "writes_resource": "added_export",
+    "resource_location": "added_resource",
+    "declared_export": "added_export",
+    "declared_import": "added_import",
+    "artifact_field": "added_artifact_field",
+    "scheduled_at": "added_schedule",
+    "batch_setting": "added_schedule_setting",
     "context_path": "added_context_path",
     "cloud_context": "added_context_path",
     "cloud_profile_context": "added_context_path",
@@ -248,6 +289,8 @@ def families(roles, relations) -> set[str]:
     for role in roles:
         if role in ("mapper_statement", "mapper_method", "sql_candidate"):
             result.add("topics")
+        if role.startswith("batch_") or role in ("svc_module", "svc_declared", "java_test"):
+            result.add("batch")
         if role.startswith("di_") or role == "definition":
             result.add("injection")
         if role.startswith("rpc_"):
@@ -280,6 +323,8 @@ def families(roles, relations) -> set[str]:
     for rel in relations:
         if rel in COLUMN_RELATIONS or rel == "maps_table":
             result.add("topics")
+        if rel in ("batch_setting", "batch_selector", "batch_enabled"):
+            result.add("batch")
         if rel in ("java_calls", "java_overrides") or rel.startswith("calls_"):
             result.add("java")
         if rel in ("http_client", "publishes", "consumes", "reads_table", "writes_table"):

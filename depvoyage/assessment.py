@@ -49,6 +49,7 @@ class ImpactOptions(ImpactFacts, total=False):
     own_citations: dict[str, int]
     selected_consumers: list[dict[str, Any]]
     unresolved_events: bool
+    unresolved_batch: bool
     snapshot_info: dict[str, Any]
     removed_contracts: list[dict[str, Any]]
     tests: dict[str, Any]
@@ -106,6 +107,8 @@ def assess(
         warnings.append("unresolved_calls")
     if result.get("unresolved_events"):
         warnings.append("unresolved_events")
+    if result.get("unresolved_batch"):
+        warnings.append("unresolved_batch")
     if gaps:
         warnings.append("compiler_gaps")
     return {

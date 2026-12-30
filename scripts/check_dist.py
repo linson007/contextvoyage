@@ -21,6 +21,8 @@ def check(directory):
             "setup.md",
             "scripts/organization_demo.py",
             "architecture/ORGANIZATION.md",
+            "architecture/BATCHES.md",
+            "architecture/batch-exports.png",
             "architecture/dependency-map.png",
             "architecture/DATABASE.md",
             "architecture/database.png",
@@ -116,6 +118,17 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
         run(*db, "index", "schema")
         table = json.loads(run(*db, "database_schema"))["items"][0]["table"]
         args = {"table": table, "column": "amount"}
+        # The core wheel must handle Spring XML without language grammars.
+        workflow = root / "workflow"
+        workflow.mkdir()
+        (workflow / "job.xml").write_text(
+            '<job xmlns="http://www.springframework.org/schema/batch" id="nightly">'
+            '<step id="deliver"><tasklet ref="send"/></step></job>'
+        )
+        run("depvoyage", "--db", "batch.sqlite", "index", "workflow")
+        jobs = json.loads(run("depvoyage", "--db", "batch.sqlite", "list_batches", "--status", "unresolved"))
+        if jobs["total"] != 1 or jobs["items"][0]["name"] != "nightly":
+            raise ValueError("Installed CLI lost Spring XML job evidence")
         request = {
             "jsonrpc": "2.0",
             "id": 1,
@@ -126,6 +139,15 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
         sites = json.loads(reply["result"]["content"][0]["text"])
         assert sites["counts"] == {"defines_column": 1, "reads_column": 1}
         assert sites["items"][1]["detail"] == "OrderMapper.load"
+        request = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {"name": "list_batches", "arguments": {"status": "unresolved"}},
+        }
+        reply = json.loads(run("depvoyage", "--db", "batch.sqlite", "serve", data=json.dumps(request) + "\n"))
+        if json.loads(reply["result"]["content"][0]["text"])["items"] != jobs["items"]:
+            raise ValueError("Installed CLI and Full MCP disagree on Spring XML jobs")
         run("depvoyage", "sample", "commerce")
         run(
             "depvoyage",

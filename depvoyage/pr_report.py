@@ -40,6 +40,7 @@ CONTRACTS = (
     "maven:",
     "gomod:",
     "operation:",
+    "artifact:",
     "avro:",
     "symbol:",
 )
@@ -50,7 +51,7 @@ MAX_SERVICES = 5000
 
 def contracts(db, changed):
     """Follow callers inside the repository until they reach something other teams use."""
-    seen, _, reasons = traverse(db, sorted(path_nodes(db, changed)), 8, Catalog(db))
+    seen, _, reasons = traverse(db, sorted(path_nodes(db, changed)), 8, Catalog(db), stop_at_exchange=True)
     providers = {
         node
         for (node,) in db.execute(
@@ -185,8 +186,9 @@ def dependents(run, nodes, own, *, snapshot=None, unknown=None):
                     snapshot["repository_coverage"] = page["repository_coverage"]
             notes.update(page["search_incomplete"])
             notes.update(analysis_health.coverage_gaps(page.get("repository_coverage", {})))
-            if page.get("unresolved_events"):
-                notes.add("unresolved_events")
+            for flag in ("unresolved_events", "unresolved_batch"):
+                if page.get(flag):
+                    notes.add(flag)
             if page.get("status") == "unknown_start":
                 notes.add("unknown_start")
             compiler_gaps = max(compiler_gaps, page.get("analysis", {}).get("compiler_gaps", 0))
@@ -245,12 +247,35 @@ def dependents(run, nodes, own, *, snapshot=None, unknown=None):
     )
 
 
+def unresolved_resources(base, head, candidates):
+    """A deleted bean can leave an unchanged writer or reader without a location."""
+    for change in candidates:
+        if change.get("relation") != "resource_location":
+            continue
+        known, other = (base, head) if change["side"] == "base" else (head, base)
+        # The reference lives in the workflow file. It disappears from the
+        # reverse lookup when the last visible definition goes away.
+        for path, owner in known.execute(
+            "SELECT DISTINCT path,src FROM edges WHERE dst=? AND rel='uses_resource'", (change["source"],)
+        ):
+            if other.execute(
+                """SELECT 1 FROM edges WHERE path=? AND src=?
+                AND rel IN ('reads_resource','writes_resource','reads_artifact','writes_artifact')
+                AND dst GLOB 'unresolved:*' LIMIT 1""",
+                (path, owner),
+            ).fetchone():
+                yield path, change["target"]
+
+
 def build(base, head, run) -> dict:
     """Compare two snapshots, then ask the shared graph who uses the touched contracts."""
     comparison = review.compare(base, head)
     changed = comparison["changed"]
-    before, first = contracts(base, changed)
-    after, second = contracts(head, changed)
+    missing = set(unresolved_resources(base, head, comparison["candidates"]))
+    touched = sorted(set(changed) | {path for path, _ in missing}) if missing else changed
+    uncertain = {target for _, target in missing}
+    before, first = contracts(base, touched)
+    after, second = contracts(head, touched)
     for transition in comparison["effective_routes"]:
         before.update(transition["base"]["nodes"])
         after.update(transition["head"]["nodes"])
@@ -275,12 +300,16 @@ def build(base, head, run) -> dict:
     # compare() excludes failed head files from the diff. Still recover callers
     # from their readable base without presenting the failed edit as a removal.
     failed = comparison["changed_parse_errors"]
-    previous = from_paths(base, [*changed, *failed], limit=200, suggest=True)
+    previous = from_paths(base, [*touched, *failed], limit=200, suggest=True)
     recovered = set(comparison["resolved_parse_errors"])
     additions = after - before
     if recovered:
         additions -= contracts(head, sorted(recovered))[0]
-    current = from_paths(head, changed, limit=200, suggest=True)
+    current = from_paths(head, touched, limit=200, suggest=True)
+    shared_batch_gap = "unresolved_batch" in notes
+    unresolved_batch = bool(
+        shared_batch_gap or current.get("unresolved_batch") or previous.get("unresolved_batch")
+    )
     shared_event_gap = "unresolved_events" in notes
     unresolved_events = bool(
         shared_event_gap or current.get("unresolved_events") or previous.get("unresolved_events")
@@ -292,10 +321,14 @@ def build(base, head, run) -> dict:
         previous,
         routes=comparison["effective_routes"],
         excluded=own | {catalog.root(path) for path in failed},
-        coverage_gap=bool(shared_gaps or shared_event_gap or path_gap or comparison["comparison_gaps"]),
+        coverage_gap=bool(
+            shared_gaps or shared_event_gap or shared_batch_gap or path_gap or comparison["comparison_gaps"]
+        ),
     )
     if unresolved_events:
         notes.append("unresolved_events")
+    if unresolved_batch:
+        notes.append("unresolved_batch")
     pinned_paging = changed and any(
         view.get("next_offset") is not None or view["search_incomplete"] for view in (previous, current)
     )
@@ -350,15 +383,23 @@ def build(base, head, run) -> dict:
             | set(consumers["contacts"])
         ),
         "unresolved_events": unresolved_events,
+        "unresolved_batch": unresolved_batch,
         "changed_contracts": dict(
             added=sorted(
                 n
-                for n in additions - set(comparison["uncertain_topics"]["added"])
+                for n in additions
+                - set(comparison["uncertain_topics"]["added"])
+                - set(comparison["uncertain_artifacts"]["added"])
+                - uncertain
                 if not n.startswith("file:")
             ),
             removed=sorted(
                 n
-                for n in before - after - set(comparison["uncertain_topics"]["removed"])
+                for n in before
+                - after
+                - set(comparison["uncertain_topics"]["removed"])
+                - set(comparison["uncertain_artifacts"]["removed"])
+                - uncertain
                 if not n.startswith("file:")
             ),
         ),
@@ -408,6 +449,10 @@ def markdown(report, rows=40, repository_url=None) -> str:
     ]
     if comparison := report.get("consumer_comparison"):
         lines.extend(review_service.comparison_markdown(comparison, code, tests=True))
+        if report.get("unresolved_batch"):
+            lines.append(
+                "Unresolved batch components or file locations may hide consumers. Verify the selected workflow."
+            )
         if report.get("unresolved_events"):
             lines.append(
                 "Unresolved event names may hide subscribers. Verify the publisher and consumer contracts."
@@ -465,6 +510,13 @@ def markdown(report, rows=40, repository_url=None) -> str:
                 f"- {label}: {code(item['target'])} at {code(item['path'] + ':' + str(item['line']))}"
                 + (ci_publish.link(repository_url, item, report) if repository_url else "")
             )
+            if item["category"] == "removed_export":
+                for importer in item.get("consumers", [])[:3]:
+                    lines.append(
+                        f"  - Previous reader {code(importer['service'])} at {code(importer['path'] + ':' + str(importer['line']))}"
+                    )
+                if item.get("consumers_truncated") or len(item.get("consumers", [])) > 3:
+                    lines.append("  - More reader locations may be present in the base snapshot.")
         if len(findings) > 20:
             lines.append(f"- {len(findings) - 20} more in the JSON report")
     if services:

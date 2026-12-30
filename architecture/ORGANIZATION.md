@@ -26,7 +26,7 @@ depvoyage init ~/shop
 
 Open **Manage → Workspaces** to see the current organization’s registered and published repositories, their teams and their index status. **Manage repositories** opens the repository inventory. The **Workspace** picker switches between the organization graph and any saved local workspaces.
 
-Use **Files**, **Dependency map** and **API & events** to explore facts from managed Git indexing. [Enable private code search](#search-code-in-locally-managed-repositories) to search text and declarations in the local worker graph. For **Compare branches**, select a local Teams workspace that includes the checkout. A synchronized graph needs approved source publication and [source enabled on the query host](ENTERPRISE.md#share-searchable-source).
+Use **Files**, **Dependency map**, **API & events** and [Batch & exports](BATCHES.md) to explore facts from managed Git indexing. [Enable private code search](#search-code-in-locally-managed-repositories) to search text and declarations in the local worker graph. For **Compare branches**, select a local Teams workspace that includes the checkout. A synchronized graph needs approved source publication and [source enabled on the query host](ENTERPRISE.md#share-searchable-source).
 
 Use **Team** in the dashboard catalogs to focus on one team’s files, services, package declarations and other evidence. Repository assignments and the most specific path override determine team scope. CODEOWNERS and registry owners remain visible as reviewer labels. Shared graphs without an organization directory use indexed owner labels. The filter is a dashboard selection. Release checks, cross-team citations and gateway access retain their existing scope.
 
@@ -378,13 +378,14 @@ depvoyage --organization org.sqlite dependency_map --section nodes
 depvoyage --organization org.sqlite dependency_map --focus orders --direction dependents --depth 3
 depvoyage --organization org.sqlite dependency_map --level team --focus team:shop/orders --kind event
 depvoyage --organization org.sqlite dependency_map --level service
+depvoyage --organization org.sqlite dependency_map --kind artifact
 depvoyage --organization org.sqlite dependency_map --section unresolved
 depvoyage --organization org.sqlite impact_summary --paths orders/api.py --group_by team
 ```
 
 These commands use the local worker graph. For a synchronized host also supply `--db graph.sqlite` before the tool name. For a Teams index replace `--organization org.sqlite` with `--workspace shop` after the tool name. The full MCP profile exposes `dependency_map` as a read-only tool. Use `--expected_generation` from `snapshot_info.generation` with `--offset` when paging and restart if graph content, ownership or visibility changes.
 
-Inspect the contract and its citations. Matches include HTTP APIs, gRPC, events, database tables, packages and code references where supported. When several visible services provide the same contract, each link reports the number of candidates. Check which one is intended. Declared event and table edges contribute when their named service matches the manifest's service. Central declarations about other services and runtime observations require separate verification. A code reference can have only a caller citation. Look for unresolved references, missing client targets, parse errors, unowned files and incomplete repository coverage before drawing conclusions. Unowned endpoints cannot yield team links. The map limits analysis to 100,000 links and indicates truncation. An empty result cannot establish isolation or runtime behavior.
+Inspect the contract and its citations. Matches include HTTP APIs, gRPC, events, database tables, [file exchanges](BATCHES.md), packages and code references where supported. When several visible services provide the same contract, each link reports the number of candidates. Check which one is intended. Declared event, file and table edges contribute when their named service matches the manifest's service. Central declarations about other services and runtime observations require separate verification. A code reference can have only a caller citation. Look for unresolved references, missing client targets, parse errors, unowned files and incomplete repository coverage before drawing conclusions. Unowned endpoints cannot yield team links. The map limits analysis to 100,000 links and indicates truncation. An empty result cannot establish isolation or runtime behavior.
 
 ## Control access and delegated administration
 

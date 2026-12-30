@@ -60,6 +60,14 @@ flowchart LR
 
 The query layer applies folder grants and any explicit membership restrictions, then loads visible ownership overrides into temporary tables on the graph connection. It joins consumers to providers using visible contracts and code references. A dependency map follows service paths before projecting links onto repositories or teams. The visible ownership digest participates in pagination. Changing assignments does not rewrite source facts.
 
+## Batch workflows and file exchanges
+
+The [Spring XML reader](../depvoyage/batch_xml.py) uses namespace-aware parsing and records source line numbers. The [Java reader](../depvoyage/batch_java.py) reuses the syntax tree. Both write declarations, resource operations and ordered column evidence to `edges`. They store bean names and references as `batch_def` and `batch_ref` in `bindings`. Indexing neither reads the referenced data nor runs the application.
+
+The [batch resolver](../depvoyage/batch.py) runs after effective profile settings have been applied. It rebuilds inferred links on relevant insertions and deletions. A resource reference links to the definition and, when uniquely resolved, to the exact artifact. Cross-service edges need a matching complete remote location. Local paths include their source module or folder. Job and step IDs include their defining source. Shared publications carry the declarations and bindings. Query hosts resolve them again when merging repositories.
+
+The [catalog](../depvoyage/batch_catalog.py) reads visible rows and follows incoming triggers and outgoing work separately. The dashboard, CLI and MCP use the same evidence model. The offline demo embeds only its reviewed Commerce data. Review output keeps previous readers separate from current ones. [Supplied observations](BATCHES.md#supply-external-evidence) are timestamped manifest records.
+
 ## Spring injection evidence
 
 The [Java helper](../depvoyage/compiler/AnalyzeJava.java) first collects components, `@Bean` providers and injected variables within a compiler unit. For a call on an injected variable, it compares assignable types, literal qualifiers and explicit conditions, then checks for a unique primary. A factory can be identified even when its returned implementation depends on runtime state.

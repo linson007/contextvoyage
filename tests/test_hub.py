@@ -256,6 +256,75 @@ class Hub(Workspace):
             self.assertEqual(query(scope)["total"], 0)
         self.assertNotIn("orders", str(query(["cart"])))
 
+    def test_batch_joins_rebuilt_only_between_visible_polled_facts(self):
+        from tests.test_batches import XML
+
+        self.publish(
+            self.bundle("orders", {"workflow.xml": XML.replace("FlatFileItemReader", "FlatFileItemWriter")})
+        )
+        self.publish(self.bundle("cart", {"workflow.xml": XML}))
+        self.hub.sync(self.store, self.graph)
+        self.assertEqual(self.query("list_batches", section="files")["items"][0]["total"], 2)
+        self.assertEqual(self.query("dependency_map", kind="artifact")["total"], 1)
+        self.assertIn(
+            "orders/workflow.xml",
+            str(self.query("list_batches", query="reports/orders.csv", service="orders")),
+        )
+        limited = self.query("list_batches", allow=["cart"], section="files")
+        self.assertEqual(limited["items"][0]["total"], 1)
+        self.assertNotIn("orders/workflow.xml", str(limited))
+        self.publish(
+            self.bundle(
+                "orders",
+                {
+                    "workflow.xml": XML.replace("orders.csv", "updated.csv").replace(
+                        "FlatFileItemReader", "FlatFileItemWriter"
+                    )
+                },
+            )
+        )
+        self.hub.sync(self.store, self.graph)
+        self.assertEqual(self.query("dependency_map", kind="artifact")["total"], 0)
+        self.assertEqual(self.query("list_batches", section="files")["total"], 2)
+
+    def test_shared_batch_resource_and_observation(self):
+        from tests.test_batches import XML, NS
+
+        writer = XML.replace("FlatFileItemReader", "FlatFileItemWriter").replace(
+            'value="s3://reports/orders.csv"', 'ref="destination"'
+        )
+        resource = f'<beans {NS}><bean id="destination" class="org.springframework.core.io.UrlResource"><constructor-arg value="s3://reports/orders.csv"/></bean></beans>'
+        record = json.dumps(
+            dict(
+                source="service:orders",
+                relation="observed_run",
+                target="run:orders/importOrders",
+                status="COMPLETED",
+                environment="staging",
+                observed_at="2026-09-21T02:00:00Z",
+            )
+        )
+        self.publish(
+            self.bundle(
+                "orders",
+                {
+                    "workflow.xml": writer,
+                    "files.xml": resource,
+                    "exec.depvoyage.jsonl": record,
+                    "application.properties": "spring.batch.job.name=importOrders",
+                },
+            )
+        )
+        self.publish(self.bundle("cart", {"workflow.xml": XML}))
+        self.hub.sync(self.store, self.graph)
+        self.assertEqual(self.query("list_batches", trigger="Startup")["total"], 1)
+        self.assertEqual(self.query("list_batches", section="files")["items"][0]["total"], 2)
+        self.assertEqual(
+            self.query("list_batches", section="runs")["items"][0]["evidence"][0]["status"], "COMPLETED"
+        )
+        self.assertFalse(self.query("list_batches", allow=["cart"], section="runs")["items"])
+        self.assertEqual(self.query("dependency_map", kind="artifact")["total"], 1)
+
     def test_registry_defaults_are_scoped_to_the_publisher(self):
         payload = self.bundle(
             "orders",
@@ -995,6 +1064,11 @@ class Hub(Workspace):
             ["edges", "orders/../cart/a.py", "a", "handles", "b", 1],
             ["edges", "orders/a.py", "a", "invented", "b", 1],
             ["edges", "orders/a.py", "a", "http_client", "b", 1],
+            ["bindings", "orders/job.xml", "fake:job:x", "batch_ref", "job:orders/job.xml#x", 1],
+            ["bindings", "orders/job.xml", "bean:x", "batch_def", "job:cart/job.xml#orders/job.xml", 1],
+            ["bindings", "orders/job.xml", "bean:x", "batch_def", "job:orders/job.xml#x", 0],
+            ["bindings", "orders/job.xml", "unknown:x", "batch_def", "job:orders/job.xml#x", 1],
+            ["edges", "orders/a.py", "service:orders", "declared_export", "artifact:/tmp/secret", 1],
             ["bindings", "orders/a.py", "[1]", "svc_url", "x", 1],
             ["bindings", "orders/a.py", outside, "svc_declared", "x", 1],
             ["metadata", "orders/a.py"],
