@@ -94,7 +94,7 @@ def refresh(db, manifest):
     for prefix, exports in grouped.items():
         head = revisions[prefix]
         fingerprint = sorted((path.suffix, digest) for path, digest in exports)
-        key = hashlib.sha256(json.dumps([head, fingerprint]).encode()).hexdigest()
+        key = hashlib.sha256(json.dumps(["calls-v2", head, fingerprint]).encode()).hexdigest()
         reuse = previous.get(prefix) == key
         if not reuse:
             db.execute("DELETE FROM occurrences WHERE prefix=?", (prefix,))

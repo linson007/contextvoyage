@@ -70,6 +70,7 @@ Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this
 - [C# transaction saves and SQL](architecture/INJECTION.md#transaction-saves-and-sql) · [Array changes and subscriber reads](architecture/ACCURACY.md#cross-language-event-contracts)
 - [Spring factory inventories](architecture/SPRING.md#spring-factory-inventory) · [Typed .NET events and EF Core mappings](architecture/INJECTION.md#typed-events-and-table-mappings) · [FastAPI call comparison with Repowise](architecture/ACCURACY.md#fastapi-call-comparison)
 - [Spring dependency injection](architecture/SPRING.md) · [Java compiler analysis](architecture/COMPILER.md#java-method-resolution)
+- [Import SCIP calls](architecture/CONTEXT.md#refresh-compiler-exports-with-git) · [Measure Java, TypeScript and Go call accuracy](architecture/ACCURACY.md#scip-call-accuracy)
 - [How DepVoyage works](architecture/README.md) · [Accuracy and limits](architecture/ACCURACY.md) · [Project updates](CHANGELOG.md)
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)

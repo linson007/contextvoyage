@@ -4,6 +4,7 @@ Use these results to decide which evidence needs inspection. Each row measures a
 
 | Evaluation | What was measured | Limits |
 | --- | --- | --- |
+| [SCIP call accuracy](#scip-call-accuracy) | Native Java, TypeScript and Go compiler targets against a separate export | Only lines with a mapped in-repository call |
 | [Public HTTP study](EVALUATION.md) | 31 expected method pairs and a historical field change | Development regression on one application |
 | [Language checks](PUBLIC_BENCHMARK.md) | Direct calls in seven public projects | Compiler and syntax coverage vary |
 | [Additional Python sites](../benchmarks/fresh_sites.json) | 9 of 10 labeled calls found and 0 of 10 named distractors linked | Selected sites in h11 and packaging. A constructor was missed |
@@ -35,6 +36,31 @@ Run `python3 -m benchmarks.benchmark_abstention` for the synthetic check. The Py
 A node listed in `unknown_nodes` or queried with status `unknown_node` is absent from the visible index. Inspect `search_incomplete` for traversal limits and `output_truncated` for clipped conflict evidence. Missing links never establish safety. Check parser errors, active compilers, revision and folder grants before acting.
 
 These samples do not estimate precision on a new organization. A stronger study needs independent reviewers to label unseen repositories, expected links and expected abstentions before predictions are inspected.
+
+## SCIP call accuracy
+
+Use a clean single Git checkout and an export produced from that exact commit. The benchmark runs the selected [native compiler helper](COMPILER.md) in a fresh in-memory index and saves its predictions **before** importing SCIP. It checks the manifest revision and artifact digest. The producer must attest which source it built. Keep build credentials and artifacts in trusted CI.
+
+From the DepVoyage checkout, install `python3 -m pip install -e '.[languages,scip]'`. Java needs a JDK, TypeScript needs Node and `npm ci --prefix depvoyage/compiler --ignore-scripts`, and Go needs the Go toolchain. Set `repo` to the absolute path of the target checkout and `bundle` to a private directory outside it. With scip-java installed, run this Maven example in an isolated build job.
+
+```sh
+sha=$(git -C "$repo" rev-parse HEAD)
+(cd "$repo" && scip-java index --build-tool maven --output "$bundle/index.scip")
+python3 -m depvoyage.scip_manifest --directory "$bundle" \
+  --checkout . "$sha" index.scip > "$bundle/exports.json"
+python3 -m benchmarks.benchmark_scip_accuracy "$repo" \
+  --language java --scip-manifest "$bundle/exports.json"
+```
+
+For a TypeScript project with a tsconfig, substitute `scip-typescript index --output "$bundle/index.scip"` and `--language typescript`. For a Go module use `scip-go index --output "$bundle/index.scip"` and `--language go`. Use a separate bundle per checkout. A prebuilt [manifest](CONTEXT.md#refresh-compiler-exports-with-git) only needs the final command. Record the indexer and toolchain versions with the JSON report.
+
+Each scored item combines the source path, one-based invocation start line and target file plus qualified method or function name. Multiple calls to the same target on a line count once. Java overloads share a method family. The syntax join needs an unambiguous global caller and callee, both with local declarations. Native predictions on other lines are excluded. Any extra target on a scored line counts as a false positive, including on mixed lines where the export may be incomplete.
+
+- `tp`, `fp` and `fn` count matching, extra and missing targets. Precision divides matches by scored predictions, recall divides matches by expected targets and F1 is their harmonic mean. With no predictions, precision is null and recall and F1 are zero. An empty reference set fails the run.
+- Compare `covered_files` (files with imported occurrences) with `indexed_files`, then inspect `linked_calls`, `unmapped_calls`, `scored_lines` and `excluded_predictions`. Missing syntax or symbols can exclude entire lines. These scores measure agreement on covered lines only. They cannot establish whole-project precision, runtime dispatch or framework resolution.
+- Add `--details` for up to 25 examples of each error type. Keep these paths and symbol names private. The default report contains counts, scores, revision, version and export fingerprint.
+
+On 30 December 2026, disposable fixtures produced one matching Java invocation (scip-java 0.12.3), two TypeScript calls including a variable-bound arrow (scip-typescript 0.6.2) and two Go calls including a pointer receiver (scip-go 0.2.10). These five calls check interoperability only. Run `python3 -m unittest tests.test_scip_accuracy` to exercise disagreement, exclusions and revision checks. TSX supports imported calls but the native TypeScript helper scores only `.ts`.
 
 ## Java build coverage
 

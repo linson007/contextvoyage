@@ -101,6 +101,8 @@ The class query includes imported constructor calls, direct `isinstance` and `is
 
 ## Java method resolution
 
+To compare native compiler predictions against a separate export, run the [SCIP call benchmark](ACCURACY.md#scip-call-accuracy) for Java, TypeScript or Go.
+
 For a project with a working dependency build, [import a revision-bound scip-java manifest](CONTEXT.md#refresh-compiler-exports-with-git). The Git indexer consumes completed artifacts. The optional [two-project verification](SHADOW.md#compiler-check) builds a provider and client in temporary directories and checks cross-JAR calls. Use the syntax extractors for repositories lacking a build and the local javac helper below for additional source-only resolution.
 
 Add `--java` to `depvoyage index` or `depvoyage-sync` with a JDK 17+ installation available on PATH and the language dependencies installed. It can be combined with `--typescript`. Changing compiler flags rebuilds the extraction index.

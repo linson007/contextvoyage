@@ -182,66 +182,19 @@ def call_table(db):
 
 
 def link_calls(db, prefix, commit, path):
-    """Join exact SCIP coordinates to Java syntax without interpreting references as calls."""
-    from depvoyage import context, languages
+    from depvoyage import scip_calls
 
-    if not path.endswith(".java") or not context.active(db):
-        return
-    try:
-        parser = languages.parser("java")
-    except ImportError:
-        return
-    source = "\n".join(
-        body
-        for (body,) in db.execute(
-            """SELECT body FROM chunks JOIN code_search ON code_search.rowid=id
-        WHERE path=? ORDER BY start""",
-            (path,),
-        )
-    )
-    if not source:
+    if Path(path).suffix not in scip_calls.GRAMMARS:
         return
     call_table(db)
     db.execute("DELETE FROM scip_calls WHERE path=?", (path,))
-    root = parser.parse(source.encode()).root_node
-    if root.has_error:
-        return
-    positions = {}
-    for line, col, symbol, role in db.execute(
-        """SELECT line,col,symbol,role FROM occurrences WHERE path=? AND prefix=? AND head=?
-           AND role IN ('definition','reference')""",
-        (path, prefix, commit),
-    ):
-        positions.setdefault((line - 1, col, role), set()).add(symbol)
-    lines = source.split("\n")
-
-    def symbol(node, role):
-        name = node.child_by_field_name("name")
-        if name:
-            row, col = name.start_point
-            # Avoid guessing the producer's character encoding after non-ASCII text.
-            if lines[row][:col].isascii():
-                matches = positions.get((row, col, role), set())
-                if len(matches) == 1:
-                    return next(iter(matches))
-        return None
-
-    stack = [(root, None)]
-    while stack:
-        node, caller = stack.pop()
-        if node.type in ("method_declaration", "constructor_declaration"):
-            caller = symbol(node, "definition")
-        elif node.type in ("class_body", "lambda_expression", "interface_body", "enum_body"):
-            caller = None
-        elif caller and node.type == "method_invocation":
-            callee = symbol(node, "reference")
-            if callee:
-                line = node.child_by_field_name("name").start_point[0] + 1
-                db.execute(
-                    "INSERT OR IGNORE INTO scip_calls VALUES(?,?,?,?,?,?)",
-                    (prefix, commit, path, line, caller, callee),
-                )
-        stack.extend((child, caller) for child in node.named_children)
+    for caller, node, callee in scip_calls.sites(db, prefix, commit, path):
+        if callee:
+            line = scip_calls.callee_name(node).start_point[0] + 1
+            db.execute(
+                "INSERT OR IGNORE INTO scip_calls VALUES(?,?,?,?,?,?)",
+                (prefix, commit, path, line, caller, callee),
+            )
 
 
 def symbol_key(symbol):

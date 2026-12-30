@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.52 · Compare Java, TypeScript and Go calls with SCIP · 30 December 2026
+
+- [Measure call targets](architecture/ACCURACY.md#scip-call-accuracy) against a revision-bound export. The benchmark reports precision, recall, F1 and coverage for comparable lines.
+- [Import direct calls](architecture/CONTEXT.md#refresh-compiler-exports-with-git) from TypeScript, TSX and Go alongside Java. Refresh with `--git --code`, the language grammars and the manifest. Repeat manual imports and republish shared snapshots. Existing databases, grants and MCP inputs remain compatible.
+
 ## v1.1.51 · Trace service routes and Kafka topics across modules · 29 December 2026
 
 - Follow [TypeScript base paths, Spring configuration and Kafka headers](architecture/ENTERPRISE.md#check-inferred-links). Connections shows the handler’s parameter names when its citations agree.
