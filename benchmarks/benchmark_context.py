@@ -1,14 +1,63 @@
 """Score gold locations and review outcomes independently of the agent that produced them."""
 
 import argparse
+import hashlib
 import json
+import re
 from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
 from time import perf_counter
 
 from depvoyage import engine, graph
+from depvoyage.json_util import unique
 from depvoyage.publish_index import reader
+
+
+def frozen_cases(db, data, digest):
+    """Validate the full pinned view and separate unavailable labels from explicit controls."""
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("Case file checksum mismatch")
+    pins = dict(db.execute("SELECT prefix,head FROM revisions"))
+    if not pins or not all(
+        re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", head or "") for head in pins.values()
+    ):
+        raise ValueError("Frozen evaluation requires a Git snapshot")
+    kept, unavailable, seen = [], [], set()
+    for case in json.loads(data, object_pairs_hook=unique):
+        key = case["id"]
+        if not isinstance(key, str) or not key.strip() or key in seen or case["revisions"] != pins:
+            raise ValueError("Use unique case IDs and all visible revision pins")
+        seen.add(key)
+        groups = case["gold_function_sites"]
+        if not isinstance(groups, list):
+            raise TypeError("Supply an array of method sites, or [] for a control")
+        aliases = {}
+        gold = []
+        for group in groups:
+            sites = [group] if isinstance(group, str) else group
+            if not isinstance(sites, list) or not sites:
+                raise ValueError("Empty alternate site group")
+            visible = []
+            for site in sites:
+                path, decl = site.rsplit("::", 1)
+                name, line = decl.rsplit("@", 1)
+                if db.execute(
+                    "SELECT 1 FROM regions WHERE path=? AND name=? AND start=? AND kind IN ('method','function')",
+                    (path, name, int(line)),
+                ).fetchone():
+                    visible.append(site)
+            if not visible:
+                unavailable.append(key)
+                break
+            for site in visible:
+                if site in aliases:
+                    raise ValueError("Duplicate method site")
+                aliases[site] = visible[0]
+            gold.append(visible[0])
+        else:
+            kept.append(dict(case, gold_function_sites=gold, aliases=aliases))
+    return kept, unavailable
 
 
 def retrieve(db, cases, strategies):
@@ -21,7 +70,7 @@ def retrieve(db, cases, strategies):
             raise ValueError("Case revisions do not match the replay index")
         for strategy in strategies:
             started_at = perf_counter()
-            if strategy in ("guided", "auto", "auto-functions", "context"):
+            if strategy in ("guided", "auto", "auto-functions", "context", "planned"):
                 task = (
                     case["task"]
                     if case["task"] in ("coding", "incident", "review", "discovery")
@@ -32,7 +81,9 @@ def retrieve(db, cases, strategies):
                     "locate_code",
                     query=case["query"],
                     task=task if strategy == "guided" else "auto",
-                    kind={"auto-functions": "functions", "context": "context"}.get(strategy, "all"),
+                    kind={"auto-functions": "functions", "context": "context", "planned": "planned"}.get(
+                        strategy, "all"
+                    ),
                     limit=25,
                 )
                 pointers = answer["matches"]
@@ -42,13 +93,14 @@ def retrieve(db, cases, strategies):
             else:
                 answer = graph.run(db, "search_code", query=case["query"], strategy=strategy, limit=25)
                 pointers = answer["matches"]
+            elapsed = (perf_counter() - started_at) * 1000
             files = {}
             functions = {}
             sites = {}
             for hit in pointers:
                 path, line = hit["path"], hit["line"]
                 files[path] = None
-                if strategy in ("auto-functions", "context"):
+                if strategy in ("auto-functions", "context", "planned"):
                     functions[path + "::" + hit["symbol"]] = None
                     sites[f"{path}::{hit['symbol']}@{line}"] = None
                     continue
@@ -65,11 +117,40 @@ def retrieve(db, cases, strategies):
                 "task": case["task"],
                 "ranked_files": list(files),
                 "ranked_functions": list(functions),
-                "ranked_function_sites": list(sites),
+                # Alternate sites still consume their original result slots.
+                "ranked_function_sites": [case.get("aliases", {}).get(site, site) for site in sites],
                 **{k: case[k] for k in ("gold_files", "gold_functions", "gold_function_sites") if k in case},
-                "latency_ms": (perf_counter() - started_at) * 1000,
+                "latency_ms": elapsed,
+                "bytes": len(json.dumps(answer).encode()),
+                "case_id": case.get("id"),
+                "retried": answer.get("plan", {}).get("retried", False),
                 "truncated": answer["truncated"],
             }
+
+
+def per_case(rows, k):
+    """Keep paired diagnostics free of raw questions, source and predicted paths."""
+    for row in rows:
+        record = {
+            "id": row["case_id"],
+            "strategy": row["system"],
+            "bytes": row["bytes"],
+            "ms": round(row["latency_ms"], 3),
+            "truncated": row["truncated"],
+            "retried": row["retried"],
+        }
+        for kind in ("files", "function_sites"):
+            if "gold_" + kind not in row:
+                continue
+            gold = set(row["gold_" + kind])
+            predictions = row["ranked_" + kind][:k]
+            ranks = [i for i, x in enumerate(predictions, 1) if x in gold]
+            record[kind] = {
+                "targets": len(gold),
+                "found": len(gold.intersection(predictions)),
+                "first": min(ranks, default=None),
+            }
+        yield record
 
 
 def evaluate(cases, k=5):
@@ -87,6 +168,16 @@ def evaluate(cases, k=5):
                     for r in positives
                 )
                 result[kind + "@" + str(k)] = {"hits": hits, "total": len(positives)}
+                feasible = [r for r in positives if len(set(r["gold_" + kind])) <= k]
+                result[kind + "_feasible@" + str(k)] = {"hits": hits, "total": len(feasible)}
+                result[kind + "_mrr@" + str(k)] = sum(
+                    next(
+                        (1 / i for i, v in enumerate(r["ranked_" + kind][:k], 1) if v in r["gold_" + kind]), 0
+                    )
+                    if r.get("completed", True)
+                    else 0
+                    for r in positives
+                ) / len(positives)
                 result[kind + "_recall@" + str(k)] = sum(
                     len(set(r["gold_" + kind]) & set(r["ranked_" + kind][:k])) / len(set(r["gold_" + kind]))
                     if r.get("completed", True)
@@ -118,10 +209,14 @@ def evaluate(cases, k=5):
                     for r in controls
                 )
                 result[kind + "_abstentions"] = {"hits": abstained, "total": len(controls)}
-        for key in ("success", "tokens", "latency_ms", "cost"):
+        for key in ("success", "tokens", "latency_ms", "cost", "bytes"):
             values = [r[key] for r in rows if key in r]
             if values:
                 result[key] = sum(values) / len(values)
+        if all("latency_ms" in row for row in rows):
+            result["p95_ms"] = sorted(row["latency_ms"] for row in rows)[(95 * len(rows) - 1) // 100]
+        if any("retried" in row for row in rows):
+            result["retries"] = sum(bool(row.get("retried")) for row in rows)
         if any("truncated" in row for row in rows):
             result["truncated_queries"] = sum(bool(row.get("truncated")) for row in rows)
         reviewed = [r for r in rows if "comments" in r]
@@ -150,6 +245,8 @@ if __name__ == "__main__":
     parser.add_argument("cases", type=Path)
     parser.add_argument("--k", type=int, default=5)
     parser.add_argument("--db", type=Path)
+    parser.add_argument("--frozen-sha256", help="Verify private method cases and include paired diagnostics")
+    parser.add_argument("--allow", action="append", help="Limit retrieval to a visible folder")
     parser.add_argument(
         "--strategy",
         action="append",
@@ -158,6 +255,7 @@ if __name__ == "__main__":
             "auto",
             "auto-functions",
             "context",
+            "planned",
             "literal",
             "bm25",
             "semantic",
@@ -172,10 +270,26 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.k < 1:
         parser.error("k must be positive")
-    cases = json.loads(args.cases.read_bytes())
+    if (args.frozen_sha256 or args.allow) and not args.db:
+        parser.error("Frozen evaluation and grants require --db")
+    data = args.cases.read_bytes()
+    cases = json.loads(data, object_pairs_hook=unique) if not args.frozen_sha256 else []
+    unavailable = []
     if args.db:
         with closing(reader(args.db)) as db:
+            if args.allow:
+                graph.restrict(db, args.allow)
+            if args.frozen_sha256:
+                cases, unavailable = frozen_cases(db, data, args.frozen_sha256)
             cases = list(retrieve(db, cases, args.strategy or ["literal", "bm25", "native"]))
     elif args.strategy:
         parser.error("--strategy requires --db")
-    print(json.dumps(evaluate(cases, args.k), indent=2))
+    summary = evaluate(cases, args.k)
+    if args.frozen_sha256:
+        summary = {
+            "sha256": args.frozen_sha256,
+            "unavailable": unavailable,
+            "metrics": summary,
+            "cases": list(per_case(cases, args.k)),
+        }
+    print(json.dumps(summary, indent=2))

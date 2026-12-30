@@ -1008,8 +1008,10 @@ def query(db, intent, depth=4):
     return graph.run(db, "analyze_impact", intent=intent, depth=depth)
 
 
-def dispatch(db, request, *, compact=False, review_tools=False):
+def dispatch(db, request, *, compact=False, review_tools=False, granted_tools=None):
     allowed = graph.REVIEW_TOOLS if review_tools else graph.COMPACT if compact else graph.FUNCTIONS
+    if granted_tools is not None:
+        allowed = set(allowed).intersection(granted_tools)
     if (
         not isinstance(request, dict)
         or request.get("jsonrpc") != "2.0"
@@ -1061,6 +1063,8 @@ def dispatch(db, request, *, compact=False, review_tools=False):
                 # Only the local focused profile has no file_at. Never infer
                 # source access from an excerpt grant on the gateway.
                 output = graph.run_tool(db, params["name"], arguments, retained=review_tools)
+                if params["name"] == "locate_code" and output.get("next_tool") not in allowed:
+                    output.pop("next_tool", None)
                 reply["result"] = {"content": [{"type": "text", "text": json.dumps(output)}]}
             except sqlite3.Error:
                 reply["result"] = {

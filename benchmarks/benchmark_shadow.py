@@ -23,7 +23,18 @@ GRAPH_PROMPT = """
 You can also use {"action":"graph","query":"symbol or endpoint words"} to follow one hop of
 dependencies, or {"action":"bm25","query":"keywords"} for lexical search."""
 GRAPH_ARMS = ("native", "combined", "native+graphify", "native+repowise")
-ARMS = ("guided", "auto", "context", "literal", "bm25", "semantic", "hybrid", "rerank", *GRAPH_ARMS)
+ARMS = (
+    "guided",
+    "auto",
+    "context",
+    "planned",
+    "literal",
+    "bm25",
+    "semantic",
+    "hybrid",
+    "rerank",
+    *GRAPH_ARMS,
+)
 
 
 def locate(db, action, arm, files, providers=None):
@@ -35,8 +46,8 @@ def locate(db, action, arm, files, providers=None):
         path, digest = files[number - 1]
         result = graph.run(db, "file_at", path=path, revision_id=digest, line=action["line"], count=12)
         return {"file": number, "lines": [s[:180] for s in result["untrusted_lines"]]}
-    if tool == arm == "context":
-        answer = graph.run(db, "locate_code", query=action["query"], kind="context", limit=6, max_bytes=4096)
+    if tool == arm and arm in ("context", "planned"):
+        answer = graph.run(db, "locate_code", query=action["query"], kind=arm, limit=6, max_bytes=4096)
         pointers = []
         for hit in answer["matches"]:
             pointers.append(hit)
@@ -67,7 +78,7 @@ def locate(db, action, arm, files, providers=None):
         if key not in files:
             files.append(key)
         row = {"file": files.index(key) + 1, "path": path, "line": line}
-        if tool == "context":
+        if tool in ("context", "planned"):
             if "symbol" in hit:
                 row["method"] = hit["symbol"]
                 row["end"] = hit["end"]
@@ -92,8 +103,10 @@ def trial(db, case, arm, endpoint, model, turns, first_lookup=False):
     prompt = PROMPT
     if arm in GRAPH_ARMS:
         prompt += GRAPH_PROMPT
-    elif arm == "context":
-        prompt += '\nUse {"action":"context","query":"question"} to see ranked methods and one-hop dependencies. Verify relevant lines with read.'
+    elif arm in ("context", "planned"):
+        prompt += '\nUse {"action":"context","query":"question"} to see ranked methods and one-hop dependencies. Verify relevant lines with read.'.replace(
+            '"context"', json.dumps(arm)
+        )
     elif arm == "auto":
         prompt += '\nStart with {"action":"auto","query":"question"} for cited locations. Preserve any HTTP verb and path, topic:name, symbol or stack frame.'
     elif arm == "guided":
@@ -111,13 +124,13 @@ def trial(db, case, arm, endpoint, model, turns, first_lookup=False):
     started = perf_counter()
     providers = set()
     if first_lookup:
-        if arm not in ("guided", "auto", "context") and (
+        if arm not in ("guided", "auto", "context", "planned") and (
             not case.get("hint") or case["hint"] not in case["query"]
         ):
             raise ValueError("The initial lookup must be a substring of the question")
         action = {
             "action": "graph" if arm in GRAPH_ARMS else arm,
-            "query": case["query"] if arm in ("guided", "auto", "context") else case["hint"],
+            "query": case["query"] if arm in ("guided", "auto", "context", "planned") else case["hint"],
         }
         payload["history"].append({"action": action, "result": locate(db, action, arm, files, providers)})
         actions.append(action["action"])

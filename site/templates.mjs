@@ -38,7 +38,7 @@ export function home({ esc }, latest) {
   <section class="wrap quick" id="setup" aria-labelledby="setup-title">
     <div>
       <h2 id="setup-title">Set up DepVoyage</h2>
-      <p>Run <code>depvoyage init</code> and choose Teams to review your local checkouts. Paste this prompt in a trusted repository. For <a href="context.html#retrieve-method-context">method context</a>, choose compact or full MCP.</p>
+      <p>Run <code>depvoyage init</code> and choose Teams to review your local checkouts. Paste this prompt in a trusted repository. For <a href="context.html#retrieve-method-context">method context</a>, choose compact or full MCP. <a href="context.html#plan-a-multi-part-lookup">Try a multi-part question</a>.</p>
       <div class="setup-links">
         <a href="setup.html">Read the setup prompt ${arrow}</a>
         <a href="docs.html#install-it-yourself">Install it yourself ${arrow}</a>

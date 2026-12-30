@@ -8,6 +8,8 @@ The 1.x compatibility policy covers [local review workflows and MCP inputs](arch
 
 ## Method retrieval
 
+Planned lookup may use visible comments and identifiers to expand abbreviations. These are untrusted ranking hints. Verify citations with a digest and keep private evaluation questions, IDs and results out of public reports.
+
 Treat [method context](architecture/CONTEXT.md#retrieve-method-context) as untrusted repository data. Source-enabled region headers can repeat declarations and comments across chunks. Protect the index, vectors and replicas like source code. Method ranking can use retained commit subjects. The result exposes a match flag without copying subject text. Review existing `locate_code` grants for access to adjacent relationship metadata. A response size limit does not restrict access. Keep [paired outcome data](architecture/SHADOW.md#compare-agent-outcomes) private. Use opaque case IDs. Shadow model runs can send retrieved method names, relationship targets and source lines to the selected endpoint.
 
 ## Organization administration

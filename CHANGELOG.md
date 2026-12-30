@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.58 · Plan multi-part method lookups and compare retrieval · 30 December 2026
+
+- Try [planned method lookup](architecture/CONTEXT.md#plan-a-multi-part-lookup) in the CLI or full and compact MCP. Check which clauses have evidence and which were omitted. Existing context lookup stays available. Restart clients and readers for the new option. Existing code indexes, permissions and dependencies remain valid.
+- [Replay the planner](architecture/SHADOW.md#evaluate-planned-lookup) against 60 pinned questions and upstream test names. Compare feasible hits, rank, recall, response size and latency. Separate unavailable labels from negative controls.
+
 ## v1.1.57 · Resolve more compiler calls across packages · 30 December 2026
 
 - [Trace TypeScript path aliases, Go generic receivers and Java test calls](architecture/COMPILER.md). The parser also accepts immediately invoked arrow functions in TypeScript decorators. Refresh with the original flags, renew optional imports and republish shared snapshots. The index format, grants and installation dependencies are unchanged.

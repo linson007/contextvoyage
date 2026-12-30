@@ -14,6 +14,8 @@ After changing [service mappings](architecture/ENTERPRISE.md#name-your-services)
 
 ## Method context permissions
 
+When a client selects [planned lookup](architecture/CONTEXT.md#plan-a-multi-part-lookup), the extra lexical search runs under the same grants and snapshot. The retry reuses a request-local scoped FTS index when it fits. Larger scopes may scan visible matches twice. MCP omits a `locate_code` next step outside the effective tool list.
+
 A grant for `locate_code` also permits [method context](architecture/CONTEXT.md#retrieve-method-context). Review that grant before upgrading. It can return visible method identifiers, neighboring relationships and citation metadata, and use retained Git subjects for ranking. Source reads still require `file_at`. Restart gateway readers and reconnect clients. Test a denied caller as well as an allowed method after refreshing region-aligned indexes. For a configured topic, verify that the setting citation disappears when its folder is excluded. A visible listener alone cannot establish the effective deployment value.
 
 ## Keep a review on one snapshot

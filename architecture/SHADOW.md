@@ -36,6 +36,63 @@ We repeated the command above with route and helper hints enabled. The first sam
 
 Six earlier changes required more than five files, and one required more than five method sites. The earlier sample shows no advantage over ordinary method search. Both samples use the same project. Test with independent questions and accepted fixes before drawing conclusions about agent performance.
 
+## Evaluate planned lookup
+
+The [opt-in planner](CONTEXT.md#plan-a-multi-part-lookup) shares its exact lookup path with method context. To compare prose ranking, use the same pinned database for every strategy. Score sites by path, symbol and declaration start, including decorators. The full success measure requires every target in five slots. The feasible subset excludes cases with more than five distinct targets. Mean recall gives partial credit and reciprocal rank records how early the first correct site appears.
+
+### Frozen three-project pilot
+
+The 60 cases in `benchmarks/planner_cases.json` cover Requests, Flask and Click. Each case pairs a business question written for this experiment with an upstream test name and a manually selected source location or set of locations. The second replay removes the test prefix and replaces underscores with spaces. It uses the same labels, so the two runs are correlated. The labels are source-checked development proxies. Independent reviewers have not verified them.
+
+Use a disposable folder and a Python environment with the [optional local model](DISCOVERY.md) for the second command. The benchmark indexes Git objects without running the projects. It excludes tests, examples and docs and restricts each reader to the corresponding source package. The runner verifies the case checksum and pinned declaration sites before scoring. Seed 42 varies strategy order within each case.
+
+```sh
+work=$(mktemp -d)
+git clone --depth 1 --branch v2.32.5 https://github.com/psf/requests.git "$work/requests"
+git clone --depth 1 --branch 3.1.2 https://github.com/pallets/flask.git "$work/flask"
+git clone --depth 1 --branch 8.2.1 https://github.com/pallets/click.git "$work/click"
+python3 -m benchmarks.benchmark_planner "$work" --ablate > "$work/lexical.json"
+python3 -m benchmarks.benchmark_planner "$work" --semantic --ablate > "$work/semantic.json"
+```
+
+Each report contains per-case measurements, the fixture and optional model checksums, grants, parse errors, p95 tool latency, average response bytes, retries and truncation. `--ablate` removes one fusion weight at a time for the business questions. It keeps candidate selection and the base ranker intact. A zero-weight channel can still affect the shortlist. Latency excludes scoring and network transport. The default 8,192-byte response cap applies to context and planned methods.
+
+| Questions | Index | Automatic | Functions | Context | Planned |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Business | Lexical | 43.3% | 50.8% | 53.3% | 59.2% |
+| Business | With vectors | 48.3% | 54.2% | 54.2% | 54.2% |
+| Test names | Lexical | 71.7% | 77.5% | 80.0% | 78.3% |
+| Test names | With vectors | 73.3% | 80.8% | 81.7% | 80.0% |
+
+Values are project-averaged method-site recall at five. For business questions the lexical difference versus the strongest baseline was +5.8 percentage points. The paired bootstrap interval ranged from −1.7 to +13.3 points. With vectors it was zero with an interval from −10 to +10 points. These descriptive intervals use 2,000 resamples within projects and hold the baseline fixed. Three projects cannot establish generalization. Keep planned lookup opt-in pending independent gains, latency checks and agent outcomes.
+
+The [aggregate results](../benchmarks/planner_results.json) include per-project timing and experiments that remove one vote at a time. On business questions, p95 latency with vectors was 76, 104 and 131 ms for planned lookup on Requests, Flask and Click. Context took 74, 102 and 120 ms respectively. These measurements came from one machine with concurrent work. The same scoped search index is used for both passes within one call, then closed.
+
+On the pinned 30-change PetClinic replay, planned lookup recovered all files in 8/30 changes and all method sites in 6/22, compared with 8/30 and 7/22 for context. Of the 15 cases with at most five target method sites, the corresponding counts were 6/15 and 7/15. This regression is another reason to preserve the existing default. The Train Ticket run in the aggregate report used an earlier planner build before clause-specific alias handling and final response metadata. Treat it as a development baseline and rerun on your target build.
+
+### Private cases and negative controls
+
+Freeze an independently reviewed JSON array outside the checkout. Use opaque IDs and pin **all** visible Git revisions. Each required site can be a single string or a nonempty array of acceptable alternatives. An empty outer list explicitly asks for abstention. Replace the illustrative pin and site with your own.
+
+```json
+[
+  {"id":"a1","task":"coding","query":"Where do we retry payment calls?","revisions":{"":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"gold_function_sites":[["src/pay.py::retry@4","src/pay.py::backoff@11"]]},
+  {"id":"a2","task":"coding","query":"symbol:absent_method","revisions":{"":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"gold_function_sites":[]}
+]
+```
+
+Record the SHA-256 of the approved file before tuning. Use the original digest as `$FROZEN_SHA`. Repeat `--allow` for additional visible folders.
+
+```sh
+python3 -m benchmarks.benchmark_context "$CASES" --db "$DB" --allow src \
+  --frozen-sha256 "$FROZEN_SHA" --strategy auto --strategy auto-functions \
+  --strategy context --strategy planned --k 5
+```
+
+The runner rejects changed files and revision mismatches. It lists cases with unavailable required sites separately, including missing parsers and restricted targets. Those cases cannot earn abstention credit. A completed, untruncated empty lookup earns credit on a negative control. Keep reports private. Only the query and task go to retrieval. Use disjoint repositories and later revisions for a prospective comparison and retire any holdout used for tuning.
+
+For historical Java changes add `--method-context --details` to both [parent replay commands](#historical-changes). Per-commit rows contain counts, first relevant rank, bytes and latency without queries or paths. For model-driven localization, `benchmark_shadow` accepts `--arm planned` with or without `--first-lookup`. Measure accepted fixes separately with the paired outcome workflow below.
+
 ## Compare agent outcomes
 
 Use this offline scorer to compare an agent with ordinary search (`grep`) against the same agent with search and DepVoyage (`grep+context`). Run both on the same pinned checkouts with the same model and token budget. Randomize order and reset the agent between attempts. Freeze labels independently before running the agents. Keep private trials and their labels outside the checkout.

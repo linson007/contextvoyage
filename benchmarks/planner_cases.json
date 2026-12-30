@@ -1,0 +1,442 @@
+{
+  "requests": {
+    "revision": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+    "cases": [
+      {
+        "id": "should_strip_auth_host_change",
+        "query": "Where are credentials dropped when the destination host changes?",
+        "gold_function_sites": [
+          "src/requests/sessions.py::should_strip_auth@127"
+        ]
+      },
+      {
+        "id": "fragment_update_on_redirect",
+        "query": "How do we carry a fragment across redirects?",
+        "gold_function_sites": [
+          "src/requests/sessions.py::resolve_redirects@159"
+        ]
+      },
+      {
+        "id": "header_and_body_removal_on_redirect",
+        "query": "Where are entity headers and body cleared on redirect?",
+        "gold_function_sites": [
+          "src/requests/sessions.py::resolve_redirects@159"
+        ]
+      },
+      {
+        "id": "digestauth_401_count_reset_on_redirect",
+        "query": "Where do we reset the digest retry counter?",
+        "gold_function_sites": [
+          "src/requests/auth.py::handle_redirect@236"
+        ]
+      },
+      {
+        "id": "digestauth_only_on_4xx",
+        "query": "Which error responses trigger digest authentication retries?",
+        "gold_function_sites": [
+          "src/requests/auth.py::handle_401@241"
+        ]
+      },
+      {
+        "id": "json_decode_compatibility_for_alt_utf_encodings",
+        "query": "Detect the response byte encoding and decode JSON",
+        "gold_function_sites": [
+          "src/requests/models.py::json@947",
+          "src/requests/utils.py::guess_json_utf@947"
+        ]
+      },
+      {
+        "id": "prepare_request_with_bytestring_url",
+        "query": "Where is a byte URL converted before sending?",
+        "gold_function_sites": [
+          "src/requests/models.py::prepare_url@409"
+        ]
+      },
+      {
+        "id": "cookie_duplicate_names_raises_cookie_conflict_error",
+        "query": "Where do duplicate cookie names cause a conflict?",
+        "gold_function_sites": [
+          "src/requests/cookies.py::_find_no_duplicates@386"
+        ]
+      },
+      {
+        "id": "iter_content_wraps_exceptions",
+        "query": "Where are streaming errors translated for callers?",
+        "gold_function_sites": [
+          "src/requests/models.py::iter_content@799"
+        ]
+      },
+      {
+        "id": "header_validation",
+        "query": "Where are request header values validated?",
+        "gold_function_sites": [
+          "src/requests/utils.py::check_header_validity@1024"
+        ]
+      },
+      {
+        "id": "rewind_partially_read_body",
+        "query": "How do we rewind a partially uploaded body?",
+        "gold_function_sites": [
+          "src/requests/utils.py::rewind_body@1071"
+        ]
+      },
+      {
+        "id": "basic_auth_str_is_always_native",
+        "query": "Which code builds the basic authorization string?",
+        "gold_function_sites": [
+          "src/requests/auth.py::_basic_auth_str@25"
+        ]
+      },
+      {
+        "id": "cookie_policy_copy",
+        "query": "Where is the cookie policy preserved during copying?",
+        "gold_function_sites": [
+          "src/requests/cookies.py::copy@428"
+        ]
+      },
+      {
+        "id": "prepared_copy",
+        "query": "Where is a prepared request duplicated?",
+        "gold_function_sites": [
+          "src/requests/models.py::copy@382"
+        ]
+      },
+      {
+        "id": "session_close_proxy_clear",
+        "query": "Where are adapter proxy pools closed?",
+        "gold_function_sites": [
+          "src/requests/adapters.py::close@513"
+        ]
+      },
+      {
+        "id": "parse_header_links",
+        "query": "How are pagination links extracted from headers?",
+        "gold_function_sites": [
+          "src/requests/utils.py::parse_header_links@904"
+        ]
+      },
+      {
+        "id": "should_bypass_proxies_pass_only_hostname",
+        "query": "Which hostname is checked for proxy bypass?",
+        "gold_function_sites": [
+          "src/requests/utils.py::should_bypass_proxies@755"
+        ]
+      },
+      {
+        "id": "response_reason_unicode_fallback",
+        "query": "Where do we decode the reason when raising an HTTP error?",
+        "gold_function_sites": [
+          "src/requests/models.py::raise_for_status@999"
+        ]
+      },
+      {
+        "id": "request_cookie_overrides_session_cookie",
+        "query": "Where do request cookies override session defaults?",
+        "gold_function_sites": [
+          "src/requests/sessions.py::prepare_request@457"
+        ]
+      },
+      {
+        "id": "response_decode_unicode",
+        "query": "Stream content and decode it incrementally as Unicode",
+        "gold_function_sites": [
+          "src/requests/models.py::iter_content@799",
+          "src/requests/utils.py::stream_decode_response_unicode@554"
+        ]
+      }
+    ]
+  },
+  "flask": {
+    "revision": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "cases": [
+      {
+        "id": "config_from_pyfile",
+        "query": "How do we load settings from Python files?",
+        "gold_function_sites": [
+          "src/flask/config.py::from_pyfile@187"
+        ]
+      },
+      {
+        "id": "config_from_object",
+        "query": "Which attributes get imported from a configuration object?",
+        "gold_function_sites": [
+          "src/flask/config.py::from_object@218"
+        ]
+      },
+      {
+        "id": "config_from_file_toml",
+        "query": "Where do we call a custom loader for TOML settings?",
+        "gold_function_sites": [
+          "src/flask/config.py::from_file@256"
+        ]
+      },
+      {
+        "id": "config_from_mapping",
+        "query": "Where are lowercase configuration keys ignored in mappings?",
+        "gold_function_sites": [
+          "src/flask/config.py::from_mapping@304"
+        ]
+      },
+      {
+        "id": "config_from_envvar_missing",
+        "query": "What happens when a configuration environment variable is missing?",
+        "gold_function_sites": [
+          "src/flask/config.py::from_envvar@102"
+        ]
+      },
+      {
+        "id": "flash_signal",
+        "query": "Where is a signal emitted for a new notification?",
+        "gold_function_sites": [
+          "src/flask/helpers.py::flash@318"
+        ]
+      },
+      {
+        "id": "extended_flashing",
+        "query": "Where are flash messages filtered by category?",
+        "gold_function_sites": [
+          "src/flask/helpers.py::get_flashed_messages@352"
+        ]
+      },
+      {
+        "id": "flashes",
+        "query": "Store a flash message and retrieve it on the next request",
+        "gold_function_sites": [
+          "src/flask/helpers.py::flash@318",
+          "src/flask/helpers.py::get_flashed_messages@352"
+        ]
+      },
+      {
+        "id": "request_dispatching",
+        "query": "Where is the matched view function invoked?",
+        "gold_function_sites": [
+          "src/flask/app.py::dispatch_request@879"
+        ]
+      },
+      {
+        "id": "request_preprocessing_early_return",
+        "query": "What can interrupt processing before a request reaches the view?",
+        "gold_function_sites": [
+          "src/flask/app.py::preprocess_request@1271"
+        ]
+      },
+      {
+        "id": "after_request_processing",
+        "query": "Which code applies after request handlers to the response?",
+        "gold_function_sites": [
+          "src/flask/app.py::process_response@1298"
+        ]
+      },
+      {
+        "id": "teardown_request_handler_error",
+        "query": "Where do teardown callbacks receive the request error?",
+        "gold_function_sites": [
+          "src/flask/app.py::do_teardown_request@1326"
+        ]
+      },
+      {
+        "id": "session_expiration",
+        "query": "How is the expiry of a permanent session calculated?",
+        "gold_function_sites": [
+          "src/flask/sessions.py::get_expiration_time@237"
+        ]
+      },
+      {
+        "id": "session_cookie_setting",
+        "query": "When should a session cookie be refreshed?",
+        "gold_function_sites": [
+          "src/flask/sessions.py::should_set_cookie@247"
+        ]
+      },
+      {
+        "id": "json_decimal",
+        "query": "Where are decimal values converted for JSON?",
+        "gold_function_sites": [
+          "src/flask/json/provider.py::_default@108"
+        ]
+      },
+      {
+        "id": "json_key_sorting",
+        "query": "Where is JSON object key ordering configured?",
+        "gold_function_sites": [
+          "src/flask/json/provider.py::dumps@166"
+        ]
+      },
+      {
+        "id": "streaming_with_context",
+        "query": "How can a streaming response keep its request context?",
+        "gold_function_sites": [
+          "src/flask/helpers.py::stream_with_context@63"
+        ]
+      },
+      {
+        "id": "template_loader_debugging",
+        "query": "Where is template lookup explained during debugging?",
+        "gold_function_sites": [
+          "src/flask/templating.py::_get_source_explained@67"
+        ]
+      },
+      {
+        "id": "static_files",
+        "query": "How are application static assets served?",
+        "gold_function_sites": [
+          "src/flask/app.py::send_static_file@308"
+        ]
+      },
+      {
+        "id": "open_resource_with_encoding",
+        "query": "How do we open a resource with a chosen encoding?",
+        "gold_function_sites": [
+          "src/flask/app.py::open_resource@330"
+        ]
+      }
+    ]
+  },
+  "click": {
+    "revision": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "cases": [
+      {
+        "id": "progressbar_format_eta",
+        "query": "Where is the remaining time formatted for the progress display?",
+        "gold_function_sites": [
+          "src/click/_termui_impl.py::format_eta@167"
+        ]
+      },
+      {
+        "id": "progressbar_format_pos",
+        "query": "Which code formats completed steps against total length?",
+        "gold_function_sites": [
+          "src/click/_termui_impl.py::format_pos@182"
+        ]
+      },
+      {
+        "id": "progressbar_format_bar",
+        "query": "How is the filled part of the progress bar drawn?",
+        "gold_function_sites": [
+          "src/click/_termui_impl.py::format_bar@191"
+        ]
+      },
+      {
+        "id": "progressbar_format_progress_line",
+        "query": "Where are progress indicators combined into one line?",
+        "gold_function_sites": [
+          "src/click/_termui_impl.py::format_progress_line@210"
+        ]
+      },
+      {
+        "id": "progress_bar_update_min_steps",
+        "query": "When does the progress bar redraw after advancing?",
+        "gold_function_sites": [
+          "src/click/_termui_impl.py::update@305"
+        ]
+      },
+      {
+        "id": "progressbar_no_tty",
+        "query": "Where is repeated progress output suppressed in noninteractive terminals?",
+        "gold_function_sites": [
+          "src/click/_termui_impl.py::render_progress@237"
+        ]
+      },
+      {
+        "id": "secho",
+        "query": "Apply terminal styles and print a message",
+        "gold_function_sites": [
+          "src/click/termui.py::secho@653",
+          "src/click/termui.py::style@512"
+        ]
+      },
+      {
+        "id": "echo_no_streams",
+        "query": "Where is output skipped when a stream is missing?",
+        "gold_function_sites": [
+          "src/click/utils.py::echo@222"
+        ]
+      },
+      {
+        "id": "echo_writing_to_standard_error",
+        "query": "Which code chooses standard error for output?",
+        "gold_function_sites": [
+          "src/click/utils.py::echo@222"
+        ]
+      },
+      {
+        "id": "unstyle_other_ansi",
+        "query": "How do we strip ANSI escape sequences?",
+        "gold_function_sites": [
+          "src/click/termui.py::unstyle@641"
+        ]
+      },
+      {
+        "id": "confirm_repeat",
+        "query": "How does a yes or no question repeat after bad input?",
+        "gold_function_sites": [
+          "src/click/termui.py::confirm@194"
+        ]
+      },
+      {
+        "id": "prompts_abort",
+        "query": "Where do keyboard interrupts abort an interactive prompt?",
+        "gold_function_sites": [
+          "src/click/termui.py::prompt@83"
+        ]
+      },
+      {
+        "id": "echo_via_pager",
+        "query": "How is long output forwarded to a pager?",
+        "gold_function_sites": [
+          "src/click/termui.py::echo_via_pager@255"
+        ]
+      },
+      {
+        "id": "edit",
+        "query": "Launch an editor and read back modified text",
+        "gold_function_sites": [
+          "src/click/termui.py::edit@718",
+          "src/click/_termui_impl.py::edit@615"
+        ]
+      },
+      {
+        "id": "getchar_windows_exceptions",
+        "query": "Where are single key presses handled under Windows?",
+        "gold_function_sites": [
+          "src/click/_termui_impl.py::getchar@754"
+        ]
+      },
+      {
+        "id": "empty_envvar",
+        "query": "How are empty environment values ignored for parameters?",
+        "gold_function_sites": [
+          "src/click/core.py::resolve_envvar_value@2359"
+        ]
+      },
+      {
+        "id": "show_envvar_auto_prefix",
+        "query": "How does the help output display automatically prefixed variables?",
+        "gold_function_sites": [
+          "src/click/core.py::get_help_extra@2822"
+        ]
+      },
+      {
+        "id": "auto_shorthelp",
+        "query": "How do we shorten a long command description?",
+        "gold_function_sites": [
+          "src/click/core.py::get_short_help_str@1067"
+        ]
+      },
+      {
+        "id": "hidden_command",
+        "query": "Where are hidden subcommands omitted from the command list?",
+        "gold_function_sites": [
+          "src/click/core.py::format_commands@1754"
+        ]
+      },
+      {
+        "id": "option_normalization",
+        "query": "Where are option names normalized before parsing?",
+        "gold_function_sites": [
+          "src/click/parser.py::_normalize_opt@121"
+        ]
+      }
+    ]
+  }
+}

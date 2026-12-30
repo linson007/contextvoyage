@@ -232,7 +232,7 @@ def helper_mentions(db, handler):
                         yield (handler["path"], name), line
 
 
-def retrieve(db, query, mode, limit, task):
+def retrieve(db, query, mode, limit, task, *, session=None):
     if mode != "native":
         raise ValueError("Method context requires native mode")
     if task in ("coding", "auto", "discovery"):
@@ -245,7 +245,7 @@ def retrieve(db, query, mode, limit, task):
         "all",
         "auto" if task in ("auto", "coding", "discovery") else task,
         keep_lines=True,
-        intent=True,
+        intent=session or True,
     )
     words = set(concepts(query))
     routes = operation_routes(db, anchors, words)
@@ -320,6 +320,11 @@ def retrieve(db, query, mode, limit, task):
             hit["mention_line"] = next(iter(sites.values()))
             ranked[index] = (score + (0.085 if len(sites) > 1 else 0.035), hit)
     ranked.sort(key=lambda pair: -pair[0])
+    if session is not None and session.prose:
+        from depvoyage.query_plan import fuse
+
+        result["matches"] = [hit for _, hit in ranked]
+        return fuse(db, query, result, session, limit)
     result["matches"] = [hit for _, hit in ranked[:limit]]
     result["truncated"] |= len(ranked) > limit
     return result
@@ -329,6 +334,11 @@ def fit(result, budget):
     """Cap the serialized tool result after the snapshot and coverage metadata are attached."""
 
     def fits():
+        if "plan" in result:
+            plan = result["plan"]
+            shown = {i for h in result["matches"] for i in h.get("clause_ids", ())}
+            plan["omitted"] = sorted(set(range(1, plan["clauses"] + 1)) - shown - set(plan["unmatched"]))
+            result["next_tool"] = "file_at" if result["matches"] else "search_code"
         return len(json.dumps(result)) <= budget
 
     if fits():

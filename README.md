@@ -62,6 +62,8 @@ The first match is `release_inventory`. Its evidence cites the cancellation subs
 
 Ask `Who consumes order.cancelled?` with `--kind context` to find both subscribers. For Java listeners using a Spring property, check `resolved_target` and `configuration`. [Compare agent outcomes](architecture/SHADOW.md#compare-agent-outcomes) using paired coding, review and incident cases.
 
+For a question with several parts, try [planned lookup](architecture/CONTEXT.md#plan-a-multi-part-lookup) with `--kind planned`. It can retry weak matches once and identifies unanswered parts. [Compare the measured tradeoffs](architecture/SHADOW.md#evaluate-planned-lookup) before changing your agent defaults.
+
 ## Connect a coding agent
 
 Run `depvoyage connect` in the workspace to configure Claude Code, Codex or Cursor. Reload the client, approve the MCP server if prompted and try asking it this question.

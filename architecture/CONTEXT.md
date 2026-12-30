@@ -197,7 +197,31 @@ For an indexed API, ask `depvoyage --db "$db" locate_code 'Where are invoices up
 - `route_hint=validation` suggests a write handler where input might be checked. Look for validation in the source before attributing behavior. The search inspects up to 64 handler records per candidate file.
 - `mention_line` points to a possible helper reference in the same file. The search checks up to eight retained chunks per matching handler and the first 4096 characters of each. It favors names mentioned in multiple handlers and skips duplicate declarations. Strings, comments and dynamic resolution can mislead this text search. Use the file digest to read the line and check compiler evidence before reporting a call.
 
-The default `max_bytes` is 8192 (range 2048–65536) for the JSON result before transport wrapping. It applies only to `kind=context`. Under pressure, the server trims snapshot revisions, lower-ranked methods and then links from the top match. Check `budget_limited` and `truncated` even on an empty result. Increase the budget or narrow the question. These flags describe result limits, not confidence.
+The default `max_bytes` is 8192 (range 2048–65536) for the JSON result before transport wrapping. It applies to `kind=context` and `kind=planned`. Under pressure, the server trims snapshot revisions, lower-ranked methods and then links from the top match. Check `budget_limited` and `truncated` even on an empty result. Increase the budget or narrow the question. These flags describe result limits, not confidence.
+
+### Plan a multi-part lookup
+
+On the Commerce index above, run the following query.
+
+```sh
+depvoyage --db "$db" locate_code 'Cancel order and release inventory' --kind planned --limit 3 --max_bytes 4096
+```
+
+For full or compact MCP use `locate_code` with these arguments.
+
+```json
+{"query":"Cancel order and release inventory","kind":"planned","limit":3,"max_bytes":4096}
+```
+
+Look for `cancel_order` and `release_inventory`. Check the cited subscription and publisher before inferring a connection. `clause_ids` are one-based positions in the retained clauses. `plan.unmatched` lists parts with no supporting term or alias. `plan.omitted` lists selected answers that did not fit the limit or byte budget. Narrow those questions and verify the digest with `file_at`. With no candidates, the planner suggests `search_code` if granted. An empty answer cannot establish absence.
+
+- Native coding, auto and discovery requests keep exact routes, identifiers, frames and topics on their existing lookup paths. Exact misses stay empty. Review and incident requests retain their specialized routing. A result without `plan` followed an existing path.
+- Prose uses retained source. The planner searches the original question once, with vectors if present, then splits on conjunctions and punctuation into at most three parts. It considers up to 25 initial method candidates, including one-hop graph locations.
+- A clause is weak when none of the first five methods matches two of its concepts, or one for a single-term clause. The planner can issue one shared lexical retry for missing terms with up to eight alternatives from vocabulary groups and visible acronym definitions. It considers up to 50 matching chunks, ten files and ten additional methods. `plan.retried` records the attempt.
+- `signals` lists ranking inputs. Weighted reciprocal rank fusion adds weight divided by 12 plus zero-based position. The method ranking weighs 3, lexical and semantic ranks 1 each, graph support 0.8, recent file history 0.4 and the retry 1.2. Identical declaration ranges, symbols, paths and digests merge. Separate clauses may share one method. The planner reserves supported results before filling remaining slots.
+- A conjunction can split one concept and a synonym can change its meaning. Inspect the evidence. [Evaluation](SHADOW.md#evaluate-planned-lookup) shows mixed results. The feature remains opt-in. Use `kind=context` to return to the previous ranking.
+
+No index migration is needed. Restart clients and readers to refresh their tool definitions. The dashboard and focused review profile keep their existing workflows.
 
 ### Indexing and upgrades
 

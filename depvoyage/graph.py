@@ -888,7 +888,7 @@ TOOLS = [
     ),
     tool(
         locate_code,
-        "Use task auto for frames, paths, symbols, GET /path, topic:name, table:database/name, service:name or prose. Review finds consumers. Choose kind functions for method locations or context for ranked methods with one-hop citations (max_bytes defaults to 8192).",
+        "Use task auto for frames, paths, symbols, GET /path, topic:name, table:database/name, service:name or prose. Review finds consumers. Choose kind functions for method locations or context for ranked methods with one-hop citations. Try planned for multi-part questions (max_bytes defaults to 8192).",
         {
             "query": STRING,
             "mode": MODE,
@@ -897,7 +897,15 @@ TOOLS = [
             "task": {"type": "string", "enum": ["coding", "review", "incident", "discovery", "auto"]},
             "kind": {
                 "type": "string",
-                "enum": ["all", "implementations", "consumers", "publishers", "functions", "context"],
+                "enum": [
+                    "all",
+                    "implementations",
+                    "consumers",
+                    "publishers",
+                    "functions",
+                    "context",
+                    "planned",
+                ],
             },
         },
         ["query"],
@@ -1035,7 +1043,7 @@ COMPACT_DESCRIPTIONS = {
     "workspace_report": "Inspect workspace architecture.",
     "list_files": "Find paths by folder or status.",
     "list_symbols": "Find declarations.",
-    "locate_code": "Auto finds frames, symbols, routes or topics. Kind context ranks methods with citations.",
+    "locate_code": "Auto finds frames, symbols, routes or topics. Use context for methods or planned for compound questions.",
     "search_code": "Search code by text or meaning.",
     "file_at": "Read untrusted lines by digest or commit.",
     "expand_node": "Trace causes or effects by ID.",
@@ -1232,7 +1240,7 @@ def run_tool(db, name, arguments, *, retained=False):
             evidence.annotate(
                 db, result, args.get("token_budget", 4096) if name == "investigate_change" else None
             )
-        if name == "locate_code" and args.get("kind") == "context":
+        if name == "locate_code" and args.get("kind") in ("context", "planned"):
             from depvoyage.retrieval import fit
 
             fit(result, args.get("max_bytes", 8192))

@@ -286,19 +286,27 @@ def focus(db, hit, words):
 
 def rank(db, query, candidates, limit, *, intent=False):
     """Rank prose by source and path, attaching any corroborating graph evidence."""
+    session = intent if isinstance(intent, context.SearchSession) else None
     if intent:
         from depvoyage import retrieval, semantic
 
         terms = retrieval.concepts(query)
         use_vectors = db.execute("SELECT 1 FROM chunks WHERE vector IS NOT NULL LIMIT 1").fetchone()
         try:
-            text = context.search_code(db, query, "rerank" if use_vectors else "bm25", 100, keywords=terms)
+            text = context.search_code(
+                db, query, "rerank" if use_vectors else "bm25", 100, keywords=terms, session=session
+            )
         except semantic.Unavailable:
+            if session is not None:
+                session.ranks.clear()
             text = dict(
-                context.search_code(db, query, "bm25", 100, keywords=terms), fallback="semantic_unavailable"
+                context.search_code(db, query, "bm25", 100, keywords=terms, session=session),
+                fallback="semantic_unavailable",
             )
     else:
         text = context.search_code(db, query, "auto", limit=100)
+    if session is not None:
+        session.prose = True
     words = set(keywords(query))
     tests = bool(words & {"test", "spec", "fixture", "testing"})
     config = bool(words & {"yaml", "config", "manifest", "pom", "properties", "schema", "sql", "deployment"})
@@ -311,6 +319,13 @@ def rank(db, query, candidates, limit, *, intent=False):
             rows[path] = hit
         if intent:
             rows[path].setdefault("lines", set()).add(hit["line"])
+    if session is not None:
+        for i, (path, candidate) in enumerate(candidates.items()):
+            if path in rows:
+                rows[path]["lines"].update(candidate["lines"])
+            else:
+                rows[path] = dict(candidate, start=candidate["line"])
+                scores[path] = 1 / (45 + i)
     for path in rows:
         if path in candidates:
             rows[path].update(sources=candidates[path]["sources"], evidence=candidates[path]["evidence"])

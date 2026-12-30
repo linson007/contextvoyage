@@ -1,4 +1,4 @@
-"""Replay commit subjects against the parent revision. Report aggregate retrieval only."""
+"""Replay commit subjects against the parent revision. Optionally include per-commit scores without source text."""
 
 import argparse
 import json
@@ -98,12 +98,12 @@ def methods(db, repo, parent, sha, files):
     return sorted(found)
 
 
-def measure(repo, revision, count=10, after=0, semantic=False, k=5, method_context=False):
+def measure(repo, revision, count=10, after=0, semantic=False, k=5, method_context=False, details=False):
     if k < 1 or k > 25:
         raise ValueError("k must be between 1 and 25")
     strategies = ["bm25", "guided", "auto", "auto-functions"]
     if method_context:
-        strategies.append("context")
+        strategies.extend(("context", "planned"))
     if semantic:
         strategies.extend(("semantic", "hybrid", "rerank"))
     rows = []
@@ -117,7 +117,7 @@ def measure(repo, revision, count=10, after=0, semantic=False, k=5, method_conte
                 db, repo, True, code=True, pins=[parent], embeddings=semantic, region_chunks=method_context
             )
             errors += int(bool(result["errors"]))
-            case = dict(task="commit_subject", revisions={"": parent}, query=query)
+            case = dict(id=sha, task="commit_subject", revisions={"": parent}, query=query)
             with db:
                 predictions = list(benchmark_context.retrieve(db, [case], strategies))
             sites = methods(db, repo, parent, sha, files)
@@ -152,6 +152,7 @@ def measure(repo, revision, count=10, after=0, semantic=False, k=5, method_conte
         "more_gold_function_sites_than_k": too_many_sites,
         "review_candidates": dict(flags),
         "retrieval": benchmark_context.evaluate(rows, k),
+        **({"cases": list(benchmark_context.per_case(rows, k))} if details else {}),
         "scope": "First-parent commit subjects and modified production Java files. Changed pre-existing methods are proxies. No independent labels or agent outcomes.",
     }
 
@@ -162,6 +163,9 @@ if __name__ == "__main__":
     parser.add_argument("--revision", required=True)
     parser.add_argument("--count", type=int, default=10)
     parser.add_argument("--after", type=int, default=0)
+    parser.add_argument(
+        "--details", action="store_true", help="Include per-commit scores without source text"
+    )
     parser.add_argument("--semantic", action="store_true")
     parser.add_argument(
         "--method-context",
@@ -173,7 +177,14 @@ if __name__ == "__main__":
     print(
         json.dumps(
             measure(
-                args.repo, args.revision, args.count, args.after, args.semantic, args.k, args.method_context
+                args.repo,
+                args.revision,
+                args.count,
+                args.after,
+                args.semantic,
+                args.k,
+                args.method_context,
+                args.details,
             ),
             indent=2,
         )

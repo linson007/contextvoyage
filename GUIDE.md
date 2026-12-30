@@ -834,7 +834,7 @@ The equivalent CLI subcommands use the same names except `analyze_impact`, which
 
 ## Retrieve context for a particular change
 
-For a business question, use `locate_code` with `kind=context` on a full or compact client. It ranks individual methods and attaches up to four links per method. Review `matched_terms` and the evidence lines before choosing a result. Use `kind=functions` for locations alone. The eight-tool review profile and the dashboard have their own workflows. See [method retrieval and index upgrades](architecture/CONTEXT.md#retrieve-method-context).
+For a business question, use `locate_code` with `kind=context` on a full or compact client. It ranks individual methods and attaches up to four links per method. Review `matched_terms` and the evidence lines before choosing a result. For multiple actions try [`kind=planned`](architecture/CONTEXT.md#plan-a-multi-part-lookup) and inspect `plan.unmatched` and `plan.omitted`. Use `kind=functions` for locations alone. The eight-tool review profile and the dashboard have their own workflows. See [method retrieval and index upgrades](architecture/CONTEXT.md#retrieve-method-context).
 
 **Upgrading an index** Refresh existing workspaces with the same source, compiler, profile and retention flags. The Spring profile and topic changes trigger a one-time refresh. A partial placeholder such as `${topic}-suffix` can remove a previously inferred link. Recheck the active configuration. Reimport matching optional artifacts, regenerate replicas and republish shared facts. The SQLite format remains 35. Restart clients after upgrading.
 
@@ -845,6 +845,7 @@ work=$(mktemp -d)
 python3 -m depvoyage --db "$work/code.sqlite" index example --code --region-chunks
 python3 -m depvoyage --db "$work/code.sqlite" locate_code "Where do we release inventory?" --kind context --max_bytes 4096
 python3 -m depvoyage --db "$work/code.sqlite" locate_code "Who consumes order.cancelled?" --kind context
+python3 -m depvoyage --db "$work/code.sqlite" locate_code "Cancel order and release inventory" --kind planned --limit 3
 python3 -m depvoyage --db "$work/code.sqlite" locate_code "who consumes topic:order.cancelled" --task auto --kind functions
 python3 -m depvoyage --db "$work/code.sqlite" locate_code "symbol:release_inventory" --task auto
 python3 -m depvoyage --db "$work/code.sqlite" search_code cancel_order

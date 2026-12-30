@@ -5,7 +5,7 @@ import heapq
 import re
 import sqlite3
 from datetime import datetime, timezone
-from contextlib import closing
+from contextlib import ExitStack, closing
 from urllib.parse import urlsplit
 
 from depvoyage import semantic
@@ -200,28 +200,53 @@ def file_at(db, path, revision_id, line=1, count=16):
     }
 
 
-def scoped_rank(db, match, terms):
-    """Recompute FTS statistics only on authorized text. Bound private index size."""
-    with closing(sqlite3.connect(":memory:")) as local:
+class SearchSession(ExitStack):
+    """Own at most one private FTS index per lookup, including its lexical retry."""
+
+    def __init__(self, db):
+        super().__init__()
+        self.db = db
+        self.ranks = {}
+        self.prose = False
+        self.local = None
+
+    def visible_index(self):
+        if self.local is not None:
+            return self.local
+        local = self.enter_context(closing(sqlite3.connect(":memory:")))
         local.execute("PRAGMA temp_store=MEMORY")
         local.execute(
             "CREATE VIRTUAL TABLE visible USING fts5(header,body,path UNINDEXED,start UNINDEXED,digest UNINDEXED)"
         )
         size = 0
-        for row in db.execute("""SELECT header,body,path,start,digest FROM chunks
+        for row in self.db.execute("""SELECT header,body,path,start,digest FROM chunks
             JOIN code_search ON id=code_search.rowid JOIN files USING(path)"""):
             size += len(row[0]) + len(row[1]) + len(row[2]) + 128
             if size > 8000000:
-                break
+                local.close()
+                self.local = False
+                return False
             local.execute("INSERT INTO visible VALUES(?,?,?,?,?)", row)
-        else:
-            return list(
-                local.execute(
-                    """SELECT path,start,digest,body FROM visible
+        self.local = local
+        return local
+
+
+def scoped_rank(db, match, terms, session=None):
+    """Recompute FTS statistics only on authorized text. Bound private index size."""
+    if session is None:
+        with SearchSession(db) as current:
+            return scoped_rank(db, match, terms, current)
+    if session.db is not db:
+        raise ValueError("Mismatched search scope")
+    local = session.visible_index()
+    if local:
+        return list(
+            local.execute(
+                """SELECT path,start,digest,body FROM visible
             WHERE visible MATCH ? ORDER BY rank,path,start LIMIT 501""",
-                    (match,),
-                )
-            ), "scoped_bm25"
+                (match,),
+            )
+        ), "scoped_bm25"
     rows = db.execute(
         """SELECT path,start,digest,body FROM code_search
             JOIN chunks ON code_search.rowid=id JOIN files USING(path)
@@ -233,7 +258,8 @@ def scoped_rank(db, match, terms):
     ), "scoped_overlap"
 
 
-def search_code(db, query, strategy="bm25", limit=5, *, keywords=None):
+def search_code(db, query, strategy="bm25", limit=5, *, keywords=None, session=None):
+    ranks = session.ranks if session is not None else None
     if not active(db):
         raise ValueError("Source search disabled. Index with --code first.")
     if strategy == "auto":
@@ -260,7 +286,7 @@ def search_code(db, query, strategy="bm25", limit=5, *, keywords=None):
         # Global BM25 statistics can reveal denied documents. Rank restricted hits locally.
         scoped = db.execute("SELECT 1 FROM sqlite_temp_master WHERE name='permitted'").fetchone()
         if scoped:
-            rows, scoped_strategy = scoped_rank(db, match, terms)
+            rows, scoped_strategy = scoped_rank(db, match, terms, session)
         else:
             rows = list(
                 db.execute(
@@ -277,6 +303,8 @@ def search_code(db, query, strategy="bm25", limit=5, *, keywords=None):
                 (i for i, s in enumerate(body.split("\n"), start) if any(t in s.lower() for t in terms)),
                 start,
             )
+            if ranks is not None:
+                ranks.setdefault("lexical", {}).setdefault(path, []).append((line, rank))
             hits[path, start, digest] = (1 / (60 + rank), line)
     if strategy in ("literal", "regex"):
 
@@ -320,6 +348,8 @@ def search_code(db, query, strategy="bm25", limit=5, *, keywords=None):
         truncated |= len(best) > 500
         for rank, (score, key) in enumerate(best[:500]):
             if score >= 0.25:
+                if ranks is not None:
+                    ranks.setdefault("semantic", {}).setdefault(key[0], []).append((key[1], rank))
                 weight, line = hits.get(key, (0, key[1]))
                 hits[key] = (weight + 1 / (60 + rank), line)
     ranked = sorted(hits, key=lambda k: (-hits[k][0], k))
@@ -796,12 +826,15 @@ def review_neighbors(db, item):
 
 def locate_code(db, query, mode="native", limit=8, kind="all", task="coding", max_bytes=None):
     """Find structured references before considering ranked text."""
-    if kind == "context":
+    if kind in ("context", "planned"):
         from depvoyage.retrieval import retrieve
 
+        if kind == "planned":
+            with SearchSession(db) as session:
+                return retrieve(db, query, mode, limit, task, session=session)
         return retrieve(db, query, mode, limit, task)
     if max_bytes is not None:
-        raise ValueError("max_bytes requires kind context")
+        raise ValueError("max_bytes requires kind context or planned")
     if kind == "functions":
         from depvoyage import locations
 

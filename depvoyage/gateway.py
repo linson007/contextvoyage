@@ -220,9 +220,7 @@ def authorized(
                 graph.restrict(db, allowed)
                 if organization:
                     directory.bind(db, records)
-                response = engine.dispatch(db, request)
-                if request.get("method") == "tools/list" and response and "result" in response:
-                    response["result"]["tools"] = [t for t in graph.TOOLS if t["name"] in tools]
+                response = engine.dispatch(db, request, granted_tools=tools)
             outcome = (
                 "error"
                 if response and ("error" in response or response.get("result", {}).get("isError"))

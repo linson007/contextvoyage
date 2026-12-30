@@ -54,6 +54,18 @@ class AccessTests(unittest.TestCase):
         )
         return json.loads(output)
 
+    def test_planned_next_step_requires_grant(self):
+        with sqlite3.connect(self.db) as db:
+            engine.index(db, Path(__file__).resolve().parents[1] / "example", code=True, region_chunks=True)
+        db.close()
+        for tools in (["locate_code"], ["locate_code", "file_at"]):
+            self.grant({"folders": ["fulfilment"], "tools": tools})
+            result = self.invoke("locate_code", query="release inventory and cancel shipment", kind="planned")
+            answer = json.loads(result["result"]["content"][0]["text"])
+            self.assertTrue(answer["matches"])
+            self.assertTrue(all(h["path"].startswith("fulfilment/") for h in answer["matches"]))
+            self.assertEqual(answer.get("next_tool"), "file_at" if "file_at" in tools else None)
+
     def test_live_grants_and_audit(self):
         result = self.invoke(intent="cancel privatequery")
         details = json.loads(result["result"]["content"][0]["text"])
