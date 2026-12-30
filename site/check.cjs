@@ -15,11 +15,19 @@ const { chromium } = require("playwright-core"),
       if (r.status() >= 400) problems.push([r.status(), r.url()]);
     });
     const pages = fs.readdirSync(__dirname + "/dist").filter((x) => x.endsWith(".html"));
+    const unlisted = "sourcegraphcomparision.html";
+    assert.ok(pages.includes(unlisted));
+    assert.ok(!fs.readFileSync(__dirname + "/dist/search.js", "utf8").includes(unlisted));
     let diagrams = 0;
     for (let file of pages) {
       await page.setViewportSize({ width: 1350, height: 875 });
       await page.goto(base + file);
       await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.locator(`a[href*="${unlisted}"]`).count(), 0, file);
+      if (file === unlisted) {
+        assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
+        assert.equal(await page.innerText("h1"), "DepVoyage vs Sourcegraph");
+      }
       if (file.startsWith("commerce")) {
         assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
         const policy = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
@@ -79,6 +87,7 @@ const { chromium } = require("playwright-core"),
       assert.ok((await sitemap.text()).includes("/" + guide + ".html</loc>"));
     }
     assert.doesNotMatch(await sitemap.text(), /commerce[-.]|\/teams\.html/);
+    assert.ok(!(await sitemap.text()).includes(unlisted));
     assert.ok(!pages.includes("teams.html"));
     const robots = await page.request.get(base + "robots.txt");
     assert.match(await robots.text(), /^Sitemap: https:\/\/linson007\.github\.io\/depvoyage\/sitemap\.xml$/m);
@@ -97,7 +106,7 @@ const { chromium } = require("playwright-core"),
       }
       await page.setViewportSize(previous);
     }
-    assert.equal(await page.innerText(".hero h1"), "Who still depends on the event you’re removing?");
+    assert.equal(await page.innerText(".hero h1"), "Know what breaks before you change code.");
     await page.click('[data-phase="after"]');
     assert.match(await page.innerText(".caption"), /2 previous consumers · 0 current consumers/);
     await page.click(".wms");

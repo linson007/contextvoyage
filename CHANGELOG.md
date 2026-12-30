@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.66 · Explore change impact across repositories · 30 December 2026
+
+- The homepage introduces local change reviews for developers and coding agents. Try removing an event publisher to see which teams still need to check their consumers. A separate comparison covers DepVoyage and Sourcegraph workflows. No index refresh or configuration changes are needed.
+
 ## v1.1.65 · Trace Spring Batch jobs and file exchanges · 30 December 2026
 
 - [Browse a warehouse export](https://linson007.github.io/depvoyage/dashboard.html?view=batches) or [run the XML and Java example](architecture/BATCHES.md). Follow launchers, schedules, steps, readers and writers. Use `list_batches` from the CLI or Full MCP and `dependency_map --kind artifact` to locate importers. Supplied run records remain separate from static evidence.

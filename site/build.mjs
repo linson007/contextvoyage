@@ -4,6 +4,7 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { posix as path } from "node:path";
 import { Marked } from "marked";
 import GithubSlugger from "github-slugger";
+import { sourcegraph } from "./sourcegraph.mjs";
 import { home, layout } from "./templates.mjs";
 
 process.chdir(import.meta.dirname);
@@ -522,6 +523,7 @@ output.set(
     home(common, pages.get("CHANGELOG.md").headings.find(({label}) => /^v\d/.test(label))),
   ),
 );
+output.set(sourcegraph.url, layout(common, sourcegraph, sourcegraph.content));
 const suggested = [
   ["Install DepVoyage", "Quick start", "docs.html#install-it-yourself"],
   ["Connect a coding agent", "Quick start", "docs.html#connect-a-coding-agent"],
@@ -531,7 +533,7 @@ const suggested = [
 ];
 writeFileSync("dist/search.js", "window.siteSearch=" + JSON.stringify({ entries: search, suggested }) + ";");
 const publicUrls = [...output.keys()]
-  .filter(url => !url.startsWith("commerce"))
+  .filter(url => !url.startsWith("commerce") && url !== sourcegraph.url)
   .map(url => `  <url><loc>${siteUrl}${url === "index.html" ? "" : url}</loc></url>`);
 writeFileSync("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

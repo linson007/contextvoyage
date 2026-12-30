@@ -32,16 +32,16 @@ export function home({ esc }, latest) {
   return `<main id="main">
   <div class="hero wrap">
     <div class="pitch">
-      <h1>Who still depends on the <em>event you’re removing?</em></h1>
-      <p>DepVoyage compares your Git changes across indexed repositories. Find the callers and subscribers affected by an API or event change, open the source lines and see which teams to ask.</p>
-      <div class="actions"><a class="cta" href="dashboard.html?view=review">See the two affected teams ${arrow}</a><a class="secondary" href="docs.html#review-two-repositories">Run the sample locally ${arrow}</a></div>
+      <h1>Know what breaks <em>before you change code.</em></h1>
+      <p>DepVoyage maps how services use APIs, events and databases across repositories. You and your coding agent can trace a proposed change to the teams it affects, check the source lines and find tests to run.</p>
+      <div class="actions"><a class="cta" href="dashboard.html?view=review">See who relies on this event ${arrow}</a><a class="secondary" href="docs.html#review-two-repositories">Run the sample locally ${arrow}</a></div>
     </div>
     ${network}
   </div>
   <section class="wrap quick" id="setup" aria-labelledby="setup-title">
     <div>
       <h2 id="setup-title">Set up DepVoyage</h2>
-      <p>Local reviews are MIT-licensed and need no LLM. DepVoyage stores searchable source in a private SQLite index. A connected local agent can read the whole selection.</p>
+      <p>DepVoyage is open source under the MIT license. Run reviews locally without an LLM. DepVoyage stores searchable source in a private SQLite index. A connected local agent can read the whole selection.</p>
       <p>Install with uv and run <code>depvoyage init</code> to choose Teams, or paste the prompt into your agent in a trusted repository.</p>
       <p>For <a href="context.html#retrieve-method-context">method context</a>, choose compact or full MCP. <a href="context.html#plan-a-multi-part-lookup">Try a multi-part question</a>.</p>
       <div class="setup-links">
@@ -154,7 +154,7 @@ export function layout({ catalog, repo, rev, sourceRef, esc, groups, siteUrl }, 
     '<a class="brand" href="index.html"><img src="mark.svg" width="33" height="33" alt="">DepVoyage</a>';
   const title = esc(page
     ? page.title === "DepVoyage" ? page.title : page.title + " · DepVoyage"
-    : "DepVoyage · Find the teams affected by an API or event change");
+    : "DepVoyage · Know what breaks before you change code");
   const nav = groups
     .map(
       (name) =>
@@ -170,12 +170,13 @@ export function layout({ catalog, repo, rev, sourceRef, esc, groups, siteUrl }, 
     : ""}`);
   const description = esc(page
     ? page.description ?? page.label + " · DepVoyage documentation for developers and coding agents."
-    : "Find the teams affected by an API or event change. Review current and former consumers with source citations in the local dashboard or through MCP.");
+    : "Trace API, event and database dependencies across repositories. Find affected teams, source lines and suggested tests locally or through MCP.");
   const canonical = siteUrl + (page?.url ?? "");
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title><meta name="description" content="${description}">
+${page?.unlisted ? '<meta name="robots" content="noindex">' : ""}
 <link rel="canonical" href="${canonical}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="DepVoyage">
 <meta property="og:url" content="${canonical}"><meta property="og:title" content="${title}">
