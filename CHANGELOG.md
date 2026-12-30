@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.63 · Review an event removal and choose an MCP profile · 30 December 2026
+
+- [Try the Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review) or [run it locally](GUIDE.md#review-two-repositories). Compare former subscribers with current links, then follow the release through publication and owner review.
+- [Filter the MCP reference](https://linson007.github.io/depvoyage/tools.html) by profile. Find setup commands, privacy guidance and CI checks in site search. [Check compiler scope before upgrades](architecture/READINESS.md#upgrade-and-rollback). This documentation and sample update requires no index refresh, permissions change or new dependencies.
+
 ## v1.1.62 · Resolve ordered Spring profiles and replay Java changes · 30 December 2026
 
 - [Rounds 21–40](architecture/SHADOW.md#rounds-21-through-40) add Java member hints, approved optional Spring imports, batched incident scans, review verification, Java release checks and full-index recovery. Empty scoped semantic searches now avoid model work.

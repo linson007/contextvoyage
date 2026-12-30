@@ -1,5 +1,7 @@
 # DepVoyage at a large e-commerce company
 
+**Archive ·** Check [current pilot and recovery requirements](READINESS.md) before using a historical finding as a deployment constraint.
+
 **Historical snapshot · 25 December 2026.** This review covers [v0.10.0 at commit cbf5829](https://github.com/linson007/depvoyage/tree/cbf5829). See the [Enterprise operator guide](ENTERPRISE.md) for the current deployment workflow.
 
 **Decision — use DepVoyage for advisory change review in a bounded pilot. Keep release approval and production incident decisions with service owners.** The most consequential failure is a plausible answer from an incomplete graph. Adding replicas will serve that answer more often without improving its coverage.

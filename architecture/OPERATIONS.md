@@ -1,5 +1,12 @@
 # Operating change and incident reviews
 
+| Symptom | First check | Verify recovery |
+| --- | --- | --- |
+| Workspace busy | [Find the active writer](#troubleshoot-a-busy-local-workspace) | One refresh completes and the timestamp advances. |
+| Unexpected branch | [Compare the branch head](#reconcile-a-branch-head) | The intended commit matches the indexed revision. |
+| Refresh failed | [Inspect indexing jobs](#check-organization-indexing) | The failed repository has a fresh successful job. |
+| Deployment mismatch | [Check the release window](#investigate-a-deployment) | The observed revision agrees with the release plan. |
+
 The following commands are for a pilot on trusted machines. Refresh older indexes before querying. For a reproducible example, run the [warehouse replay](INVESTIGATION.md#try-the-warehouse-example) first and keep the same shell.
 
 For release-specific investigations, [pin each checkout to the deployed commit](CONTEXT.md#choose-the-right-revision). For a proposed change, [compare independent base and head indexes](CONTEXT.md#review-a-change) before checking compatibility.

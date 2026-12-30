@@ -1,4 +1,11 @@
-# From one repository to a team of five to ten
+# Review a change across local repositories
+
+Use Teams for a single checkout or several local repositories. The number of people is up to you.
+
+| Question | Command from the workspace root | When to refresh |
+| --- | --- | --- |
+| Who depends on the saved file? | `depvoyage team-review --workspace "$PWD" orders/api.py` | Refresh first if the saved snapshot is stale. |
+| Who depended on the code I just removed? | `depvoyage review --explain` | Review the Git edit before refreshing. Other files use the saved index. |
 
 **DepVoyage Teams** runs locally and is free under the [MIT license](../LICENSE). [Start with one checkout](#check-one-real-checkout) or [reuse a team configuration](#share-a-portable-workspace). For shared release decisions, [compare Teams and Enterprise](PRODUCTS.md).
 

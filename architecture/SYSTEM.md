@@ -1,26 +1,6 @@
 # From source snapshots to agent answers
 
-## Method retrieval for agents
-
-A full or compact MCP client can ask [`locate_code` for method context](CONTEXT.md#retrieve-method-context). The CLI uses the same registry. The query runs on one SQLite read snapshot. Visible source chunks supply lexical and optional local vector matches. Named regions map hits to declarations, then the native graph supplies neighboring sites. The ranker reads recent visible Git subjects when retained. It returns pointers so the agent can request only the lines it needs. Generation stays with the client.
-
-```mermaid
-flowchart LR
-  Q[Question] --> R{Input}
-  R -->|Frame or identifier| A[Exact lookup]
-  R -->|Prose| B[Lexical and optional vector search]
-  A --> M[Visible methods]
-  B --> M
-  M --> E[One-hop evidence]
-  E --> P[Rank and fit citations]
-  P --> V[Verify with file_at]
-```
-
-## Team and organization boundaries
-
-[Teams](SMALL_TEAM.md) groups selected checkouts into one local graph. [Enterprise](ORGANIZATION.md) stores an independent organization directory with a many-to-many relationship between teams and repositories. One primary assignment, contributor lists and more specific file ownership allow shared repositories to be indexed once. The operator can use either a private Git coordinator or signed publishers and a synchronized graph.
-
-The query layer applies folder grants and any explicit membership restrictions, then loads visible ownership overrides into temporary tables on the graph connection. It joins consumers to providers using visible contracts and code references. A dependency map follows service paths before projecting links onto repositories or teams. The visible ownership digest participates in pagination. Changing assignments does not rewrite source facts.
+Follow a removal from Git to the review. The index records the Orders publication and the Shipping subscription. A Git comparison reads the selected edit and checks the saved relationships. Open the previous subscriber at `shipping/listener.py:1` and verify the revision before contacting its owner.
 
 ## The two paths through DepVoyage
 
@@ -57,6 +37,28 @@ flowchart TB
 ```
 
 Use local working files for unfinished edits. Use Git mode for reproducible committed snapshots. The optional poller reads local Git revisions and telemetry exports. It can select revisions from [Kubernetes deployment metadata](CONTEXT.md#choose-the-right-revision). For shared access, configure the [HTTP resource server](../GATEWAY.md#streamable-http) or Unix gateway. Only separate operator commands can request [model grading](CONTEXT.md#filter-review-suggestions-in-shadow-mode).
+
+## Method retrieval for agents
+
+A full or compact MCP client can ask [`locate_code` for method context](CONTEXT.md#retrieve-method-context). The CLI uses the same registry. The query runs on one SQLite read snapshot. Visible source chunks supply lexical and optional local vector matches. Named regions map hits to declarations, then the native graph supplies neighboring sites. The ranker reads recent visible Git subjects when retained. It returns pointers so the agent can request only the lines it needs. Generation stays with the client.
+
+```mermaid
+flowchart LR
+  Q[Question] --> R{Input}
+  R -->|Frame or identifier| A[Exact lookup]
+  R -->|Prose| B[Lexical and optional vector search]
+  A --> M[Visible methods]
+  B --> M
+  M --> E[One-hop evidence]
+  E --> P[Rank and fit citations]
+  P --> V[Verify with file_at]
+```
+
+## Team and organization boundaries
+
+[Teams](SMALL_TEAM.md) groups selected checkouts into one local graph. [Enterprise](ORGANIZATION.md) stores an independent organization directory with a many-to-many relationship between teams and repositories. One primary assignment, contributor lists and more specific file ownership allow shared repositories to be indexed once. The operator can use either a private Git coordinator or signed publishers and a synchronized graph.
+
+The query layer applies folder grants and any explicit membership restrictions, then loads visible ownership overrides into temporary tables on the graph connection. It joins consumers to providers using visible contracts and code references. A dependency map follows service paths before projecting links onto repositories or teams. The visible ownership digest participates in pagination. Changing assignments does not rewrite source facts.
 
 ## Spring injection evidence
 

@@ -1,5 +1,7 @@
 # Contributing to DepVoyage
 
+[Run local tests](#run-locally) · [Check parser changes](#submit-a-change) · [Build the site](#publish-documentation) · [Prepare a commit](#before-each-commit) · [Verify a release](#check-a-release)
+
 Use synthetic repositories and redacted examples. Report sensitive issues through the [private reporting process](SECURITY.md).
 
 ## Find the code
@@ -71,7 +73,7 @@ Keep the fixture list in MANIFEST.in current when adding sample files. Review th
 
 ## Publish documentation
 
-The [project site](https://linson007.github.io/depvoyage/) is built from this checkout. Edit the [user guide](GUIDE.md), gateway, security or contributing guide, or any top-level Markdown file in [architecture](architecture). Stage new architecture guides and screenshots before building. The site discovers them with `git ls-files`. Add an entry to `groups` in [the site builder](site/build.mjs) for a specific navigation section. The guide outline uses level-two headings. Each guide’s **View source** link points to the commit used to build the site.
+The [project site](https://linson007.github.io/depvoyage/) is built from this checkout. Edit the [user guide](GUIDE.md), gateway, security or contributing guide, or any top-level Markdown file in [architecture](architecture). Stage new architecture guides, screenshots and reviewed benchmark reports before building. The builder rejects untracked local link targets and pins evidence to the build commit. Verify report links again in a clean checkout. The site discovers them with `git ls-files`. Add an entry to `groups` in [the site builder](site/build.mjs) for a specific navigation section. The outline includes level-two headings and quick-start shortcuts. Each guide’s **View source** link points to the commit used to build the site.
 
 The MCP reference uses the full registry, focused and compact profiles and argument schemas from [graph.py](depvoyage/graph.py). Include every input name in the user guide table. The documentation check compares its Inputs column with the registry. Site search indexes guide headings, selected demo tasks, MCP arguments and flags from fenced shell examples. Search for a flag such as `--gate-on` or combine a tool name with a field, such as `impact_summary --expected_generation`. Keep the notes on argument combinations in `site/build.mjs` aligned with runtime validation.
 
@@ -81,7 +83,7 @@ The [Enterprise dashboard](https://linson007.github.io/depvoyage/enterprise-dash
 
 The [public dashboard](https://linson007.github.io/depvoyage/dashboard.html) reuses the local dashboard HTML, CSS and JavaScript. [The build script](scripts/dashboard_demo.py) creates a disposable Commerce workspace and exports sample query results. Keep the [browser adapter](site/preview.js) and [site checks](site/check.cjs) aligned with changes to the dashboard. Never substitute a developer workspace for the public sample.
 
-For every major feature, operational change or migration, add a dated section at the top of [project updates](CHANGELOG.md). Link to the affected guides and include any required upgrade steps. The newest heading appears on the homepage. Use a single H1 per guide and relative Markdown links. Put public screenshots under `architecture/` and reference them from a guide.
+For every major feature, operational change or migration, add a dated section at the top of [project updates](CHANGELOG.md). Link to the affected guides and include any required upgrade steps. The newest versioned heading appears on the homepage. Use a single H1 per guide and relative Markdown links. Put public screenshots under `architecture/` and reference them from a guide.
 
 With Node 24 or newer, npm and Python 3.13, run these commands from the repository root.
 

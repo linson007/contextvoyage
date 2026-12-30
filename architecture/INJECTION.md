@@ -1,5 +1,9 @@
 # Framework dependency resolution
 
+[FastAPI](#fastapi-dependencies) · [NestJS](#nestjs-providers) · [.NET](#net-service-registration) · [ASP.NET routes](#aspnet-core-routes)
+
+A handler with one explicit provider gives you a registration to inspect. If several providers could satisfy the same dependency, check the runtime configuration before choosing one.
+
 When you change a provider, which handlers or classes should you review? Start at a consumer and follow the source that selects its dependency. For example, the [eShopOnWeb catalog page](https://github.com/dotnet-architecture/eShopOnWeb/blob/4da8212117e87d808d4bbc7da6286fd2147ce606/src/Web/Pages/Index.cshtml.cs#L11) asks for `ICatalogViewModelService`. Two classes implement the interface. The [registration](https://github.com/dotnet-architecture/eShopOnWeb/blob/4da8212117e87d808d4bbc7da6286fd2147ce606/src/Web/Configuration/ConfigureWebServices.cs#L17) selects the caching decorator. That decorator takes the underlying catalog service in its own constructor.
 
 ```mermaid

@@ -1,6 +1,6 @@
 # Teams vs Enterprise
 
-**Both deployments are free and open source.** Run `depvoyage init` to choose Teams or Enterprise in your browser. Use `depvoyage init --terminal` for a text menu. You can use both deployments together.
+**Both deployments are free and open source.** Choose Teams for one developer or team. Pilot Enterprise when multiple teams need to coordinate a release. Run `depvoyage init` to choose Teams or Enterprise in your browser. Use `depvoyage init --terminal` for a text menu. You can use both deployments together.
 
 - **DepVoyage Teams**
 

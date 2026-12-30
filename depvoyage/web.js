@@ -227,7 +227,7 @@ function coverageBar() {
     !teamPages.has(page) ? "Organization-wide" : selectedTeam() ? "Team results" : "All teams";
   const problems = [
     s.parse_errors+" parse errors", s.unresolved_targets+" unresolved targets",
-    (s.stale_repositories.length ? s.stale_repositories.length+(s.stale_repositories.length===25?"+":"")+" flagged stale" : info.repos[key] ? "Local snapshot · edits unchecked" : !Object.keys(s.revisions).length ? "Revision unavailable" : "No stale revisions flagged"),
+    (s.stale_repositories.length ? s.stale_repositories.length+(s.stale_repositories.length===25?"+":"")+" flagged stale" : info.repos[key] ? "Local snapshot · edits unchecked" : !Object.keys(s.revisions).length ? (preview ? "Static sample without a Git revision" : "Revision unavailable") : "No stale revisions flagged"),
     c.deferred ? "Detailed coverage on Overview" : Object.keys(c.conflicts).length+" ambiguous names", s.truncated && "Status samples limited",
     s.skipped?.unsupported_files && s.skipped.unsupported_files+" unsupported",
     !s.source_search && "Source search off",
@@ -1577,6 +1577,8 @@ function operatorReview(data) {
     const state = publication?.status || "missing";
     return `<div class="list" data-pending="${pending.has(r.name)}">
       <div class="row"><b>${esc(r.name)}</b>${badge(state.replaceAll("_"," "),publication && !publicationIssue(publication)?"good":"warn")}</div>
+      ${preview && state==="pending" ? `<p>Expected <code>${esc(publication.expected.slice(0,12))}</code> · Indexed <code>${esc(publication.actual.slice(0,12))}</code></p>
+        <p>The index is behind the release plan. Check the owner’s migration decision separately.</p>${jump("freshness","Check publication")}` : ""}
       ${state==="matched" && publicationIssue(publication) ? DirectoryUI.healthDetails(publication.analysis) : ""}
       <small>${esc(r.domain)} · ${esc(r.owner)} · Last stage · ${esc(r.stage)}${r.at ? " · "+localTime(r.at) : ""}</small>
       ${pending.has(r.name) ? badge("Verification required","warn") : badge("Evidence recorded","good")}</div>`;

@@ -327,7 +327,7 @@ const reviewExamples = {
 function scenarioReview() {
   return `<details class="sample-walkthrough panel" open>
     <summary>Who depends on <code>order.cancelled</code>?</summary>
-    <p>Switch between precomputed Commerce examples. Your repositories and indexes stay unchanged.</p>
+    <p>Counts cover only the selected repositories. A missing link can mean a repository is outside the selection. Switching examples leaves your workspace unchanged.</p>
     <div class="sample-steps" role="group" aria-label="Commerce review example">
       ${Object.entries(reviewExamples).map(([id,[name]])=>`<button type="button" data-example="${id}" aria-pressed="false">${name}</button>`).join("")}
     </div>

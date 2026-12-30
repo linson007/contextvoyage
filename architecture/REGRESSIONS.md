@@ -1,5 +1,7 @@
 # Engineering appendix
 
+[HTTP and compiler calls](#qualified-http-regressions) · [Workspace review](#workspace-and-review-regression-cases) · [Framework injection](#framework-injection-controls) · [Python values](#python-local-value-regression-cases) · [Gateway workload](#gateway-grant-revocation-and-audit-workload)
+
 The compiler regressions cover scoped call resolution, data flow, evidence and parity between incremental refresh and a clean rebuild. This appendix also includes fixture results from the [public benchmarks](PUBLIC_BENCHMARK.md) and reproduction commands for the [gateway load runs](TEAM.md). Use the [contributor commands](../CONTRIBUTING.md#run-locally) to verify the current checkout.
 
 ## Qualified HTTP regressions

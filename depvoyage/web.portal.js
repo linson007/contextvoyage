@@ -159,6 +159,13 @@ function list(rows, build, placeholder, timeline = false) {
     const label = node("label","Incident time in UTC · optional");
     label.append(at);
     $("#screen").append(label);
+    if (sample) {
+      $("#screen").append(button("Use sample incident · 21 Sep 2026, 14:13 UTC", () => {
+        at.value = "2026-09-21T14:13";
+        filter.value = "";
+        render();
+      }), node("p","These windows come from the sample release plan. Verify them against telemetry before drawing conclusions."));
+    }
   }
   $("#screen").append(results);
   render();

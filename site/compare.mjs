@@ -45,6 +45,7 @@ function accuracy({repo, sourceRef}, {root, checkout}, original, previous) {
     <p>We checked <strong>${count(pooled[0].tp + pooled[0].fn)} targets on ${count(pooled[0].scored_lines)} lines</strong> in seven Java, TypeScript and Go projects against frozen SCIP compiler exports. DepVoyage used its optional compilers. Repowise 0.65.0 used fast mode. Graphify was outside this test.</p>
     <div class="finding">
       <h3>When can the compiler follow calls across folders?</h3>
+      <p>On lines with mapped internal calls, pooled F1 was <b>${pct(pooled[1].f1)} repository-wide</b> and <b>${pct(pooled[0].f1)} folder-isolated</b>.</p>
       <p>With <b>repository-wide analysis</b>, DepVoyage leads on F1 in ${wins(1)} of ${keys.length} projects. It missed ${count(pooled[1].fn)} targets, all in hawkBit. With <b>folder-isolated analysis</b>, DepVoyage leads in ${wins(0)} of ${keys.length}. Repowise has higher pooled recall and F1 in that comparison.</p>
       <p>Repository-wide analysis matched <strong>${count(pooled[1].tp - pooled[2].tp)} more targets</strong> than Repowise with <strong>${count(pooled[2].fp - pooled[1].fp)} fewer extra predictions</strong> on the scored lines.</p>
       <p>On a fresh Git checkout, the optional compilers can follow a call from <code>client/</code> into <code>lib/</code> automatically. For separate folder permissions, use <code>--compiler-scope restricted</code>. In a workspace, each checkout stays separate. <a href="compiler.html#choose-a-compiler-scope">Check your setup →</a></p>
@@ -120,14 +121,13 @@ export function compare({ repo, sourceRef }, { exports, modes }, plans, latest, 
     <p class="intro">Start with DepVoyage for cross-service change reviews, Graphify for exploring a system and Repowise for code history. See where the tools overlap and how they performed on the same code.</p>
     <nav class="compare-jumps" aria-label="On this page">
       <a href="#scenarios">Choose by task</a>
-      <a href="#accuracy">Call accuracy</a>
       <a href="#demo">Try the comparison</a>
       <a href="#standalone">Export checks</a>
       <a href="#benchmarks">Combine tools</a>
+      <a href="#accuracy">Call accuracy</a>
       <a href="#other-studies">More studies</a>
     </nav>
     ${guide()}
-    ${accuracy({repo, sourceRef}, latest, original, previous)}
     <section id="demo">
       <h2>Can a customer cancel one item after payment?</h2>
       <p><strong>No, under this sample’s warehouse policy.</strong> Even before dispatch, the warehouse blocks partial releases. The carrier’s policy is still unknown.</p>
@@ -175,6 +175,7 @@ export function compare({ repo, sourceRef }, { exports, modes }, plans, latest, 
       <p>For method localization, <a href="shadow.html#evaluate-planned-lookup">compare planned lookup with existing search</a>.</p>
       <p><a href="providers.html#reproduce-the-five-repository-lab">Run the lab →</a> · <a href="providers.html#check-the-compiler-baseline">Compiler replay</a> · <a href="${repo}/blob/${sourceRef}/benchmarks/comparison.py">Export checks</a> · <a href="providers.html#comparison">Raw results and limitations</a></p>
     </section>
+    ${accuracy({repo, sourceRef}, latest, original, previous)}
     <section id="other-studies">
       <h2>Where Repowise leads or ties</h2>
       <p>These smaller studies use separate samples and scoring rules. The results below include development replays after fixes.</p>

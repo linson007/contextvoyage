@@ -1,5 +1,7 @@
 # Onboard teams and map repository dependencies
 
+[Try the disposable Commerce pilot](#try-the-commerce-pilot) before registering real repositories. Choose [local Git indexing](#start-with-existing-git-checkouts) when the operator controls the checkouts or [CI publication](ENTERPRISE.md#publish-from-each-repository) when teams publish their own snapshots. Review [source retention and access](#search-code-in-locally-managed-repositories) before enabling code search.
+
 Use [Teams](SMALL_TEAM.md) for one local team working across many checkouts. Use Enterprise to create an organization, onboard several teams, assign repositories and maintain a shared view of dependencies. Each installation has one directory. Shared repositories enter the graph once, even when several teams maintain them.
 
 [Explore the read-only Commerce directory](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory) or [trace the cancellation event](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=map). The public demos have no live providers, credentials or editing controls.

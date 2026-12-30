@@ -1,5 +1,44 @@
 # How DepVoyage works
 
+## Follow a customer request
+
+A customer buys three units and wants to cancel just one. A developer proposes sending an item quantity with the cancellation event. Where does that decision matter?
+
+In the [smaller Python review](https://linson007.github.io/depvoyage/dashboard.html?view=review), start at `orders/api.py:3` and open the subscriber at `shipping/listener.py:1`. The multi-language example below adds a warehouse rule to the decision.
+
+```mermaid
+flowchart LR
+    A["Void purchase"] -->|business alias| B["Cancel order"]
+    B --> C["Spring endpoint"]
+    C --> D["orders.topic"]
+    D -->|configuration| E["order.cancelled"]
+    E --> F["Python warehouse handler"]
+    E --> G["TypeScript shipping listener"]
+    F --> H["WMS release API"]
+    H -->|partner guide| I["Whole reservations only"]
+    G --> J["Carrier API"]
+    J -.->|sample observation| K["Go tracking service"]
+```
+
+This example uses [fictional integrations](../demo). A line in the diagram means a relationship can be investigated. It does not guarantee every request takes that path.
+
+Run these commands from the project root after [installing the optional language parsers](../GUIDE.md#follow-a-change-across-four-languages).
+
+```sh
+.venv/bin/python -m depvoyage --db demo.sqlite index demo
+.venv/bin/python -m depvoyage --db demo.sqlite query "void purchase" --depth 12
+.venv/bin/python -m depvoyage --db demo.sqlite find_path "alias:void purchase" "url:https://wms.example/release" --direction forward
+.venv/bin/python -m depvoyage --db demo.sqlite simulate_change "field:Order.quantity" string
+```
+
+Read the answer in three parts.
+
+1. **Where to look.** The [Spring endpoint](../demo/orders/OrderController.java) publishes through a [configuration key](../demo/orders/application.properties). Both [warehouse](../demo/warehouse/release.py) and [shipping](../demo/shipping/listener.ts) consume the resulting topic.
+2. **What the change must respect.** The [warehouse guide](../demo/partners/guide.md) restricts release to whole reservations. The [field mapping](../demo/partners/contracts.depvoyage.jsonl) says the warehouse expects an integer. Changing the quantity to a string would conflict with that declaration. Keeping it an integer still leaves the whole-reservation restriction.
+3. **What remains unknown.** The sample carrier observation describes a call in staging. It cannot tell us whether the carrier supports partial cancellations. Ask for that capability before designing the shipment update.
+
+A useful plan now includes an item-level contract, a decision about splitting reservations, and confirmation of the carrier's behavior. That is the product outcome to measure.
+
 To run commands locally, [install DepVoyage](../GUIDE.md#install-it-yourself) and [choose what to index](../GUIDE.md#choose-what-to-index). You can also explore the [Commerce demos](https://linson007.github.io/depvoyage/dashboard.html) in your browser.
 
 Already using Graphify or Repowise and still piecing together changes or failures across services? [Reuse either export or both](PROVIDERS.md) to follow a planned change from an API to a partner rule. For a production issue, [work backward from a failed request](PROVIDERS.md#trace-a-failure-back-to-the-order-api) to find upstream callers worth checking.
@@ -46,43 +85,6 @@ Already using Graphify or Repowise and still piecing together changes or failure
 ## Which example should I run?
 
 The [eight-file walkthrough](#replay-the-cancellation-investigation) explains how a call reaches a partner. The [five-repository lab](PROVIDERS.md#reproduce-the-five-repository-lab) adds a separate policy file in the curated run and compares optional providers. A carrier status check in the first example comes from a staging observation. The extra carrier check in the second comes from resolving a TypeScript import. These are different paths.
-
-## Follow a customer request
-
-A customer buys three units and wants to cancel just one. A developer proposes sending an item quantity with the cancellation event. Where does that decision matter?
-
-```mermaid
-flowchart LR
-    A["Void purchase"] -->|business alias| B["Cancel order"]
-    B --> C["Spring endpoint"]
-    C --> D["orders.topic"]
-    D -->|configuration| E["order.cancelled"]
-    E --> F["Python warehouse handler"]
-    E --> G["TypeScript shipping listener"]
-    F --> H["WMS release API"]
-    H -->|partner guide| I["Whole reservations only"]
-    G --> J["Carrier API"]
-    J -.->|sample observation| K["Go tracking service"]
-```
-
-This example uses [fictional integrations](../demo). A line in the diagram means a relationship can be investigated. It does not guarantee every request takes that path.
-
-Run these commands from the project root after [installing the optional language parsers](../GUIDE.md#follow-a-change-across-four-languages).
-
-```sh
-.venv/bin/python -m depvoyage --db demo.sqlite index demo
-.venv/bin/python -m depvoyage --db demo.sqlite query "void purchase" --depth 12
-.venv/bin/python -m depvoyage --db demo.sqlite find_path "alias:void purchase" "url:https://wms.example/release" --direction forward
-.venv/bin/python -m depvoyage --db demo.sqlite simulate_change "field:Order.quantity" string
-```
-
-Read the answer in three parts.
-
-1. **Where to look.** The [Spring endpoint](../demo/orders/OrderController.java) publishes through a [configuration key](../demo/orders/application.properties). Both [warehouse](../demo/warehouse/release.py) and [shipping](../demo/shipping/listener.ts) consume the resulting topic.
-2. **What the change must respect.** The [warehouse guide](../demo/partners/guide.md) restricts release to whole reservations. The [field mapping](../demo/partners/contracts.depvoyage.jsonl) says the warehouse expects an integer. Changing the quantity to a string would conflict with that declaration. Keeping it an integer still leaves the whole-reservation restriction.
-3. **What remains unknown.** The sample carrier observation describes a call in staging. It cannot tell us whether the carrier supports partial cancellations. Ask for that capability before designing the shipment update.
-
-A useful plan now includes an item-level contract, a decision about splitting reservations, and confirmation of the carrier's behavior. That is the product outcome to measure.
 
 ## Replay the cancellation investigation
 

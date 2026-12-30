@@ -353,10 +353,7 @@ em {
   height: 6px;
   vertical-align: 2px;
 }
-.blocked {
-  color: #ffce8c;
-}
-.unknown {
+.network .state {
   color: #98deec;
 }
 .caption {
@@ -849,7 +846,7 @@ dialog button {
     min-height: 99px;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 1050px) {
   :root {
     --header-height: 61px;
   }
@@ -1540,3 +1537,62 @@ body:has(.demo-page) {
   color: var(--brand);
   font-weight: 700;
 }
+
+/* Compare the same subscribers across revisions. */
+.panelbar { gap: 6px; flex-wrap: wrap; }
+.panelbar button {
+  color: inherit;
+  font: inherit;
+  padding: 7px 10px;
+  border-radius: 7px;
+}
+.panelbar button[aria-pressed=true] { background: #e7e3ff; color: #231b46; }
+.removed .routes path { stroke-dasharray: 5 5; animation: none; }
+.removed .route-flow { display: none; }
+.removed .event { text-decoration: line-through; }
+.sample-task {
+  background: #efedff;
+  color: #39355d;
+  font-size: 13px;
+  padding: 6px 3%;
+}
+.sample-task a { color: #3927ae; font-weight: 700; text-decoration: underline; }
+.profile-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px;
+  background: #efedff;
+  border-radius: 10px;
+}
+.profile-picker select { font: inherit; padding: 5px; }
+.tool-entry small { display: block; color: var(--brand); font-weight: 700; }
+:is(.compact-toc,.toc) a[hidden] { display: none; }
+article :is(td, th) { overflow-wrap: anywhere; white-space: normal; }
+article .table, .comparison-page .table, article pre {
+  background-image: linear-gradient(to left, white, transparent), linear-gradient(to left, #5842d633, transparent);
+  background-position: right center;
+  background-repeat: no-repeat;
+  background-size: 36px 100%, 12px 100%;
+  background-attachment: local, scroll;
+}
+article pre { background-image: linear-gradient(to left, #211f38, transparent), linear-gradient(to left, #b9adff88, transparent); }
+@media (max-width: 700px) {
+  article :is(td,th) { padding: 9px; }
+  .table:not(.deployments .table) tr > :first-child {
+    position: sticky;
+    left: 0;
+    background-color: #f5f4fb;
+    max-width: 32vw;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .panelbar { padding: 8px 12px; font-size: 13px; }
+  .sample-task { font-size: 12px; }
+}
+article details.chapter { padding: 0; margin: 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; }
+.chapter > summary { padding: 17px 4px; color: var(--brand); }
+.chapter > summary h2 { display: inline; border: 0; padding: 0; font: 750 18px/1.5 Manrope, sans-serif; letter-spacing: -.35px; }
+.chapter[open] > summary { margin-bottom: 8px; }
+.chapter[open] > summary h2 { color: var(--ink); }

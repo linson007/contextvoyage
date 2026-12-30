@@ -1,5 +1,9 @@
 # Measuring agent context
 
+In the [PetClinic replay](#replay-method-retrieval-on-spring-petclinic), both strategies found every changed method site in the top five for **4 of 22 eligible subjects**. Seven cases needed more than five sites. All 30 context responses reported truncation. Commit subjects and edited methods are proxies for developer questions and answers.
+
+[Find changed Java methods](#2125-finding-the-changed-java-methods) · [Compare repair and tool choice](#3032-repair-and-tool-choice) · [Verify recovery and permissions](#3640-snapshot-recovery-and-permissions) · [Replay incidents](#incident-replay) · [Measure agent outcomes](#compare-agent-outcomes)
+
 ## Compare method retrieval
 
 From the repository root, run this small check with Python and SQLite FTS5. The gold site includes the decorator line. Both strategies read the same index. Set `--k` to the number of suggestions an agent can inspect.

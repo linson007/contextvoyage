@@ -1,6 +1,6 @@
-# Evaluating a shared index for 500 or more developers
+# Unix gateway load test with 550 simulated users
 
-A team of 550 developers can have a few active requests or hundreds arriving together. Test both. The current design serves local OS accounts through a Unix socket on one Linux or macOS host. It has a single SQLite writer. Remote developers need an existing managed workspace or a relay on that host. The [operations guide](OPERATIONS.md) covers remote access over SSH, startup failover and publishing independently built indexes. There is no distributed writer.
+A team of 550 developers can have a few active requests or hundreds arriving together. Test both. The current design serves local OS accounts through a Unix socket on one Linux or macOS host. It has a single SQLite writer. Remote MCP clients can also use the [optional HTTP gateway](../GATEWAY.md#streamable-http). These timings cover only the Unix gateway. Users are signed subjects. Clients control concurrency. Expected denials count as requests and are verified separately. The [operations guide](OPERATIONS.md) covers remote access over SSH, startup failover and publishing independently built indexes. There is no distributed writer.
 
 ## Preparing a pilot
 

@@ -1,6 +1,8 @@
 # DepVoyage
 
-**Find out who depends on an API or event before you change it.** DepVoyage indexes local Git checkouts and shows callers, owners and suggested tests across repositories. Follow file and line citations in the CLI, dashboard or your coding agent.
+**Remove a publisher and you can still find its former subscribers.** In the [Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review), Shipping and Warehouse both need a migration check even though the new revision has zero linked consumers.
+
+DepVoyage indexes local Git checkouts and shows callers, owners and suggested tests across repositories. Follow file and line citations in the CLI, dashboard or your coding agent.
 
 [Try the Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=review) · [User guide](https://linson007.github.io/depvoyage/docs.html) · [MCP reference](https://linson007.github.io/depvoyage/tools.html)
 

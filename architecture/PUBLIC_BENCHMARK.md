@@ -1,5 +1,9 @@
 # Public project benchmark
 
+**Study guide · 30 December 2026**
+
+[Compare current compiler results](ACCURACY.md#public-scip-replay) · [Inspect the original baseline](#original-seven-project-baseline) · [Follow a live payment request](#live-payment-test) · [Check independent Python cases](#independent-python-checks)
+
 For compiler agreement, [replay 42,963 SCIP targets across seven projects](ACCURACY.md#public-scip-replay). The study includes per-project precision, recall and F1 for DepVoyage and RepoWise.
 
 Start with the [six-project call benchmark](#reproduce-the-latest-call-results) for a reproducible compiler check. The service, deployment and incident experiments isolate different behaviors and report their limitations alongside the results.
@@ -148,6 +152,8 @@ python -m unittest tests.test_public_benchmark -v
 To retry the whole Kafka Java analysis, run `python -m benchmarks.benchmark_public --fetch --compiled --project kafka`. A compiler timeout exits nonzero. Add `--strict` to also fail on file errors or missed probes. For offline runs, replace `--fetch` with `--root /path/to/snapshots` and arrange repositories as `<root>/<project key>/<repository name>` at the exact pinned commits. For example, the socks directory contains orders, payment and shipping.
 
 ## Next engineering priorities
+
+See the [engineering roadmap](ROADMAP.md) for the current implementation and the next acceptance tests.
 
 1. Expand gRPC coverage to additional client languages and check generated code against contract revisions.
 2. Test service-name collisions, middleware and dynamic host selection on independently labeled workloads.

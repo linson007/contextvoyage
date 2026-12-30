@@ -62,7 +62,7 @@ const groups = {
     TEAM: "Team load tests",
   },
   Project: { ROADMAP: "Roadmap", "CONTRIBUTING.md": "Contributing" },
-  "Engineering appendix": { REGRESSIONS: "Compiler regressions" },
+  "Engineering appendix": { REGRESSIONS: "Engineering appendix" },
 };
 const pages = new Map();
 function register(group, key, label) {
@@ -83,6 +83,38 @@ pages.get("architecture/ORGANIZATION.md").description = "Onboard teams, assign r
 pages.get("architecture/INJECTION.md").description = "Trace FastAPI, NestJS and .NET providers, follow ASP.NET Core routes and compare Spring predictions with running Boot applications.";
 pages.get("architecture/SPRING.md").description = "Follow an injected Java call to a Spring bean or factory, compare profiles and verify qualifier and primary selection with source citations.";
 pages.get("GUIDE.md").description = "Install or upgrade DepVoyage, connect a coding agent, and review changes with the local dashboard, CLI and MCP tools.";
+const descriptions = {
+  walkthrough: "Follow a partial cancellation from the Orders API to its subscribers, warehouse policy and unanswered carrier questions.",
+  "small-team": "Review a local Git change across repositories, check former subscribers and draft a reviewer list from cited source lines.",
+  vscode: "Run DepVoyage on a saved file or staged changes from a local VS Code extension development host.",
+  setup: "Configure a coding agent in a trusted repository, select folders and verify local MCP access with a known caller.",
+  context: "Choose a revision, find a method from a question and verify callers and dependencies with a coding agent.",
+  tools: "Compare Review, Compact and Full MCP tools, check input limits and copy example arguments.",
+  changelog: "Find versioned changes to DepVoyage and check whether your installation needs a refresh, restart or migration.",
+  system: "Trace Git files through extraction, SQLite indexing, graph traversal and cited answers for coding agents.",
+  compiler: "Choose compiler scope and trace TypeScript, Java and Go calls across files with optional compiler helpers.",
+  slices: "Follow the values and decisions that lead to a warehouse request with forward and backward code slices.",
+  discovery: "Find candidate entry points from a customer phrase using a local semantic model and verify the source.",
+  providers: "Import Graphify and Repowise exports and compare the evidence they add to a cross-service change review.",
+  investigation: "Investigate a warehouse timeout and distinguish observed trace failures from paths inferred from code.",
+  gateway: "Choose Unix or HTTP access, configure repository grants and verify shared MCP requests against a private index.",
+  enterprise: "Pilot shared publication, check pull requests and collect owner decisions for a multi-team release.",
+  identity: "Connect a federated issuer and verify how signed subject grants intersect with local gateway permissions.",
+  operations: "Troubleshoot a busy workspace, failed refresh, stale branch or deployment mismatch on a shared index.",
+  readiness: "Check compiler scope, back up local state and rehearse upgrades, rollback and shared deployment pilots.",
+  security: "Report a vulnerability privately and review source retention, client permissions and outbound operations.",
+  "user-workflows": "Read the December 2026 historical assessment of small-team review workflows and its proposed usability pilot.",
+  "enterprise-review": "Review the historical Enterprise pilot findings for v0.10.0 and find current deployment readiness checks.",
+  accuracy: "Compare call targets, framework registrations and runtime observations with pinned datasets and inspect known misses.",
+  shadow: "Measure method retrieval, coding repairs, review quality and incident diagnosis with reproducible agent evaluations.",
+  "public-benchmark": "Reproduce public service resolution and compiler benchmarks and inspect coverage limits by workload.",
+  evaluation: "Follow an Angular request to a Java handler and reproduce the pinned PetClinic cross-repository study.",
+  team: "Inspect Unix gateway latency and expected denials with 550 simulated users and concurrent refreshes.",
+  roadmap: "Check implemented review workflows and upcoming validation for local indexes, agents and shared deployments.",
+  contributing: "Run tests, build the documentation, verify Commerce demos and prepare a DepVoyage release.",
+  regressions: "Look up regression fixtures for compiler calls, workspace review, framework injection and gateway workloads.",
+};
+for (const page of pages.values()) page.description ??= descriptions[page.base];
 for (const file of files) {
   if (/^architecture\/[^/]+\.md$/.test(file) && !pages.has(file))
     register("Understand the system", file, read(file).split("\n")[0].replace(/^# /, ""));
@@ -133,6 +165,37 @@ function describeField(spec) {
   return details.join(" · ");
 }
 
+// Keep the original heading IDs for bookmarks, search results and guide links.
+function organizeSections(page, html) {
+  const sections = html.split(/(?=<h2 id=")/);
+  if (page.base === "changelog") {
+    const recent = sections.splice(0, 6);
+    const archive = new Map();
+    const headings = page.headings.splice(5);
+    for (const [i, section] of sections.entries()) {
+      const { label, id } = headings[i];
+      const period = label.match(/[A-Z][a-z]+ 20\d\d/)?.[0] ?? "Earlier releases";
+      if (id === "release-compatibility") {
+        page.headings.push(headings[i]);
+        continue;
+      }
+      if (!archive.has(period)) {
+        const anchor = "archive-" + period.toLowerCase().replaceAll(" ", "-");
+        page.headings.push({id:anchor, label:period});
+        archive.set(period, [`<details class="chapter"><summary id="${anchor}">${period}</summary>`]);
+      }
+      archive.get(period).push(section);
+    }
+    return recent.join("") + [...archive.values()].map(parts => parts.join("") + "</details>").join("")
+      + sections.filter(s => s.startsWith('<h2 id="release-compatibility"')).join("");
+  }
+  if (!["docs", "accuracy", "context", "shadow", "enterprise", "organization"].includes(page.base)) return html;
+  return sections.map((section, i) => {
+    if (!i || (page.base === "docs" && i === 1)) return section;
+    return '<details class="chapter"><summary>' + section.replace("</h2>", "</h2></summary>") + "</details>";
+  }).join("");
+}
+
 function render(page) {
   const slugger = new GithubSlugger();
   let section;
@@ -155,7 +218,9 @@ function render(page) {
       }
       if (!href) {
         const kind = files.has(name) ? "blob" : "tree";
-        href = repo + "/" + kind + "/main/" + name;
+        if (kind === "tree" && ![...files].some(file => file.startsWith(name.replace(/\/$/, "") + "/")))
+          throw new Error(page.file + " references an untracked file or directory " + name);
+        href = repo + "/" + kind + "/" + sourceRef + "/" + name;
       }
       token.href = href + (hash ? "#" + hash : "");
     },
@@ -165,13 +230,24 @@ function render(page) {
           .replaceAll(/[`*_]/g, (m) => (m === "_" ? "_" : ""))
           .replaceAll(/\[([^\]]+)\]\([^)]+\)/g, "$1");
         const id = slugger.slug(label);
+        const title = ({
+          "context.html#review-a-change": "Compare two index snapshots",
+          "shadow.html#five-follow-up-evaluations": "Planner transfer, tool selection and incident timing",
+          "shadow.html#additional-validation-rounds": "Java filenames, alert confidence and cache limits",
+          "shadow.html#rounds-11-through-20": "Java parsing, repairs and source recovery",
+          "shadow.html#rounds-21-through-40": "Method lookup, deployment windows and permissions",
+        })[page.url + "#" + id] ?? label;
         if (depth === 1) page.title = label;
-        if (depth === 2) page.headings.push({ id, label });
-        section = [label, page.label, page.url + "#" + id, ""];
+        if (depth === 2 || (page.base === "docs" && ["install-it-yourself","review-two-repositories","run-a-first-review"].includes(id))) page.headings.push({ id, label:title });
+        section = [title, page.label, page.url + "#" + id, ""];
         search.push(section);
         return (
-          "<h" + depth + ' id="' + esc(id) + '">' + this.parser.parseInline(tokens) + "</h" + depth + ">\n"
+          "<h" + depth + ' id="' + esc(id) + '">' + (title === label ? this.parser.parseInline(tokens) : esc(title)) + "</h" + depth + ">\n"
         );
+      },
+      codespan({ text }) {
+        if (section) section[3] += " " + (text.match(/--[a-z][\w-]*/g) ?? []).join(" ");
+        return false;
       },
       code({ text, lang }) {
         if (lang === "mermaid") {
@@ -197,6 +273,12 @@ function render(page) {
     page.headings.push({ id: "compact-mode", label: "Compact mode" });
     search.push(["Compact mode", page.title, "tools.html#compact-mode"]);
     const compactLinks = compact.map((name) => `<a href="#${name}"><code>${name}</code></a>`);
+    const examples = {
+      index_status: {}, review_change: {paths:["orders/api.py"]},
+      locate_code: {query:"order.cancelled", task:"auto"},
+      impact_summary: {path:"orders/api.py"},
+      search_code: {query:"order.cancelled"},
+    };
     const rows = [...tools].sort((a, b) => a.name.localeCompare(b.name)).map((tool) => {
       const { name, description, inputSchema: schema } = tool;
       page.headings.push({ id: name, label: name });
@@ -213,13 +295,17 @@ function render(page) {
         )
         .join("");
       const detail = esc([description, argumentNotes[name]].filter(Boolean).join(" "));
-      return `<h2 id="${name}" class="tool-name"><code>${name}</code></h2><p>${detail}</p>${
+      const profiles = ["Full", ...(reviewTools.includes(name) ? ["Review"] : []), ...(compact.includes(name) ? ["Compact"] : [])];
+      const example = examples[name];
+      if (example && (schema.required.some(k => !(k in example)) || Object.keys(example).some(k => !(k in schema.properties))))
+        throw new Error("Outdated MCP example for " + name);
+      return `<section class="tool-entry" data-profiles="${profiles.join(" ")}"><h2 id="${name}" class="tool-name"><code>${name}</code></h2><p><small>${profiles.join(" · ")}</small>${detail}</p>${
         fields ? `<ul>${fields}</ul>` : "<p>No arguments required.</p>"
-      }`;
+      }${example ? `<p>Example arguments</p><pre><code>${esc(JSON.stringify(example))}</code></pre>` : ""}</section>`;
     });
     return (
       `<h1>MCP tool reference</h1><p>Find arguments and limits for all ${tools.length} read-only tools. Use Search to find a tool or an argument such as <code>expected_generation</code>. <a href="docs.html#connect-a-coding-agent">Connect a coding agent</a> to get started.</p>
-      <p>For a first local API or event review, start with the <a href="#review-tools">focused review profile</a>. The <a href="#compact-mode">compact profile</a> adds file listing and other discovery tools. Omit both profile flags for the full registry.</p>` +
+      <p>For a first local API or event review, start with the <a href="#review-tools">focused review profile</a>. Choose the <a href="#compact-mode">compact profile</a> to find methods and read files. Switching from Review to Compact removes ${reviewTools.filter(name => !compact.includes(name)).map(name => `<code>${name}</code>`).join(", ")}. Omit both flags for Full. Profiles change the available tools, leaving workspace access unchanged.</p>` +
       `<p>For tools with <code>offset</code> or <code>after</code>, pass the first response’s
       <code>snapshot_info.generation</code> as <code>expected_generation</code> on later pages.
       Restart from the first page if the snapshot changes.</p>` +
@@ -239,10 +325,12 @@ function render(page) {
       <p>${compactLinks.join(" · ")}</p>
       <p><a href="context.html#review-changed-files-with-an-agent">Review changed files with an agent</a>
       or check the <a href="context.html#proposal-limits">limits of proposal simulations</a>.</p>` +
-      rows.join("")
+      `<label class="profile-picker">Show tools for <select id="tool-profile">
+        <option>Full</option><option>Review</option><option>Compact</option>
+      </select> <output id="tool-count">${tools.length} tools</output></label>` + rows.join("")
     );
   }
-  const html = md.parse(read(page.file));
+  const html = organizeSections(page, md.parse(read(page.file)));
   if (!page.title) throw new Error("Missing title for " + page.file);
   return html.replaceAll("<table>", '<div class="table"><table>').replaceAll("</table>", "</table></div>");
 }
@@ -305,6 +393,11 @@ for (const [url, label, title, frame, guide] of demos) {
         <p>Read-only sample</p>
         <a href="${guide}">Setup guide →</a>
       </div>
+      <div class="sample-task">${{
+        "dashboard.html": '<a href="dashboard.html?view=review">Review the event removal</a> · Check both former subscribers in the selected repositories.',
+        "enterprise-dashboard.html": 'Which Warehouse revision is holding up staging? <a href="enterprise-dashboard.html?view=freshness">Publication details</a> · <a href="review-portal.html">Owner decision</a>',
+        "review-portal.html": 'Filter the registry by <b>blocked</b> and open Migration history. <a href="review-portal.html?view=timeline">Inspect the incident timeline</a>',
+      }[url]}</div>
       <noscript><p>The interactive sample requires JavaScript. <a href="${guide}">Read the setup guide</a>.</p></noscript>
       <iframe width="100%" height="720" src="${frame}?v=${rev}" title="${title}"></iframe>
     </main>`));
@@ -318,7 +411,17 @@ const comparison = {
 };
 // Enrich the generated headings so searches for annotations and flags
 // reach the guide without duplicating a result for the same section.
-for (const [anchor, terms] of [
+for (const [anchor, terms, preferred] of [
+  ["tools.html#review-tools", "--review-tools MCP profiles", "--review-tools"],
+  ["enterprise.html#choose-pr-gate-checks", "CI", "ci"],
+  ["tools.html#compact-mode", "--compact", "--compact"],
+  ["docs.html#quick-start", "quickstart"],
+  ["docs.html#connect-a-coding-agent", "Codex Claude Cursor"],
+  ["docs.html#run-a-first-review", "who calls blast radius"],
+  ["security.html#security-policy", "privacy retention"],
+  ["products.html#teams-vs-enterprise", "pricing cost free"],
+  ["operations.html#troubleshoot-a-busy-local-workspace", "troubleshooting"],
+  ["docs.html#manage-repositories-and-delete-a-workspace", "uninstall"],
   ["injection.html#fastapi-dependencies", "FastAPI Depends Annotated dependency injection"],
   ["injection.html#nestjs-providers", "NestJS @Inject @Module useClass constructor"],
   ["injection.html#typed-httpclient-and-aspire", "Aspire C# AddHttpClient AddDotnetProject HttpRequestMessage Service Discovery"],
@@ -347,7 +450,8 @@ for (const [anchor, terms] of [
 ]) {
   const entry = search.find(item => item[2] === anchor);
   if (!entry) throw new Error("Missing search destination " + anchor);
-  entry[3] += " " + terms;
+  entry[3] = (entry[3] ?? "") + " " + terms;
+  if (preferred) entry[4] = preferred;
 }
 search.push(
   ["Review a partial cancellation", "Impact analysis · Commerce demo", "dashboard.html?view=impact"],
@@ -378,7 +482,7 @@ search.push(
   ["Change Planner", "Ticket analysis and topic rename · Commerce demo", "dashboard.html?view=planner"],
   ["Try Team review", "Change review · Commerce demo", "dashboard.html?view=review"],
   ["Review a payload key change", "Nested fields, literal types and subscriber reads · Commerce demo", "dashboard.html?view=review"],
-  ["Review an event removal", "Former consumers, reviewers and parse errors · Commerce demo", "dashboard.html?view=review"],
+  ["Review an event removal", "Former consumers, reviewers and parse errors · Commerce demo", "dashboard.html?view=review", "order.cancelled"],
   ["Set up two repositories", "First review · Commerce sample", "docs.html#review-two-repositories"],
   ["Check incomplete PR evidence", "CI gate · Visible repositories and unresolved events", "enterprise.html#choose-pr-gate-checks"],
   ["Compare service connections", "Callers, providers and teams · Commerce demo", "dashboard.html?view=connections"],
@@ -398,7 +502,7 @@ output.set(
   layout(
     common,
     null,
-    home(common, pages.get("CHANGELOG.md").headings[0]),
+    home(common, pages.get("CHANGELOG.md").headings.find(({label}) => /^v\d/.test(label))),
   ),
 );
 const suggested = [

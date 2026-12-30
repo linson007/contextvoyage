@@ -1,5 +1,7 @@
 # DepVoyage for Visual Studio Code
 
+**Install from source · Local folders only.** Dashboard links can open an editor without this extension. Use the development host below for review commands.
+
 Run a private CLI review from a trusted local VS Code workspace. This development extension requires VS Code 1.85 or later, Git and an installed DepVoyage CLI.
 
 ## Run a review in VS Code

@@ -1,5 +1,7 @@
 # Investigating changes and failures
 
+A warehouse timeout recorded in a trace establishes an observed failure. A path from Orders to Warehouse in the index only shows where a request could travel. If the trace cannot distinguish competing failures, leave the primary cause open and ask for the missing spans.
+
 Use `investigate_change` to plan a change against the current index. Use `inspect_flow` to check local decisions in Python, Java, TypeScript and Go. After a failure, `diagnose_incident` follows visible span ancestry and looks for static callers of the observed URLs. All three are read-only MCP tools and CLI commands. Reindex once after upgrading to create the new tables.
 
 Already using Graphify or Repowise? After identifying a failed URL, [follow it back to upstream callers](PROVIDERS.md#trace-a-failure-back-to-the-order-api) using your imported exports. The incident diagnosis and dependency search are separate queries.
@@ -102,7 +104,15 @@ Choose **Inspect trace**. Start with the diagnosis and **What to check next**, t
 
 The query selects up to 200 records with matching trace and environment. Candidate failures have explicit error status and no visible failed descendant. Multiple branches can yield multiple candidates. The query rejects duplicate span IDs and cycles. Check `missing_parents` and `truncated` first. Missing telemetry, restricted access, sampling and uninstrumented partners can all change the result.
 
-Trace-free signals must match the service and environment. Their time must be between the service's earliest and latest visible span starts, extended on both sides by `window` seconds (default 60, maximum 3,600). The query includes up to 20 such signals per service and 250 total records. URL reconciliation returns up to ten visible call sites per emitting service, URL and HTTP method. A visible registry or Spring mapping restricts results to the named service and adds a `service_site` citation. Recognized test callers and callers mapped to other services are excluded. When the span service has no visible mapping, unassigned call sites can appear with `caller_identity` set to `unverified`. A visible mapping still needs a deployment check. It prefers exact matches. With a verb it can also match a single whole-segment template on the same host and explicit port. It checks literal URLs and supported Spring client paths separately. Multiple matching patterns return `ambiguous_template` without callers. More than 100 candidate rows in a literal or template lookup produce `incomplete` and a truncation warning. Unknown methods allow exact URL lookup only. Verify configuration, conditional defaults and deployment revisions before attributing a request. An endpoint match alone does not identify the sending service. A runtime-only URL may reflect a dynamic target, access restrictions or missing source. The automated analysis below uses these same scoped results.
+Trace-free signals must match the service and environment. Their time must be between the service's earliest and latest visible span starts, extended on both sides by `window` seconds (default 60, maximum 3,600). The query includes up to 20 such signals per service and 250 total records.
+
+URL reconciliation returns up to ten visible call sites per emitting service, URL and HTTP method. A visible registry or Spring mapping restricts results to the named service and adds a `service_site` citation. Recognized test callers and callers mapped to other services are excluded.
+
+When the span service has no visible mapping, unassigned call sites can appear with `caller_identity` set to `unverified`. A visible mapping still needs a deployment check. It prefers exact matches. With a verb it can also match a single whole-segment template on the same host and explicit port. It checks literal URLs and supported Spring client paths separately.
+
+Multiple matching patterns return `ambiguous_template` without callers. More than 100 candidate rows in a literal or template lookup produce `incomplete` and a truncation warning. Unknown methods allow exact URL lookup only.
+
+Verify configuration, conditional defaults and deployment revisions before attributing a request. An endpoint match alone does not identify the sending service. A runtime-only URL may reflect a dynamic target, access restrictions or missing source. The automated analysis below uses these same scoped results.
 
 ## Automated root-cause analysis
 

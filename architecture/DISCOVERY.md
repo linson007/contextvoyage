@@ -1,8 +1,10 @@
 # Find a capability before you know its name
 
-If you know a topic or function, start with the MCP tool `analyze_impact` or the CLI alias `depvoyage query`. If it only has a customer request, try `discover`. The second tool compares the meaning of short labels using a local model. It returns candidate entry points for the existing graph.
+If you know a topic or function, start with the MCP tool `analyze_impact` or the CLI alias `depvoyage query`. If you only know the customer’s wording, try `discover`. The second tool compares the meaning of short labels using a local model. It returns candidate entry points for the existing graph.
 
 ## Choose a search method
+
+Known identifiers and method context work with the native index. Semantic discovery needs a local model. Provider evidence requires an imported export.
 
 | Starting point | Use | What to check |
 | --- | --- | --- |

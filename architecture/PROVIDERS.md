@@ -282,9 +282,12 @@ The separate [FastAPI call comparison](ACCURACY.md#fastapi-call-comparison) chec
 
 On the included five fictional repositories, six selected direct relationships and two negative controls were checked with [the benchmark](../benchmarks/benchmark_providers.py). The raw run omitted the native manifests. The curated run added the alias, capability mapping, business rules and staging observation. Both used identical sources across adapters within each run. Times are local medians of 15 warm forward queries from the route, excluding provider startup, transport and indexing.
 
+Only the explicitly labeled compiler row uses the optional TypeScript helper in this table. See the [compiler replay](#check-the-compiler-baseline) for the combined run.
+
 | View | Positive links found in either run | Raw endpoints | Curated endpoints | Curated median ms |
 | --- | ---: | ---: | ---: | ---: |
-| Native | 5/6 | 2 | 3 | 0.256 |
+| Native parsers | 5/6 | 2 | 3 | 0.256 |
+| Native with TypeScript compiler | 6/6 | 3 | 4 | 0.300 |
 | Graphify projection | 2/6 | 0 | 0 | 0.092 |
 | Repowise projection | 3/6 | 0 | 0 | 0.080 |
 | Native + Graphify | 6/6 | 3 | 4 | 0.451 |

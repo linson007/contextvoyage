@@ -71,6 +71,24 @@ class WorkspaceCoverage(unittest.TestCase):
         self.assertIn("shipping/listener.py", text)
         self.assertNotIn("warehouse/release.py", text)
 
+    def test_commerce_quick_start_counts_before_and_after_removal(self):
+        directory = self.root / "commerce"
+        onboarding.create_sample(directory)
+        selection = ("init", str(directory), "--yes", "--client", "none", "--only", "orders", "--only", "shipping")
+        self.cli(*selection)
+        scope = ("--workspace", str(directory))
+        draft = self.cli("team-review", *scope, "orders/api.py")
+        self.assertIn("Previous consumers unavailable · 1 current consumer · visible index only", draft)
+        self.assertIn("shipping/listener.py:1", draft)
+        self.cli(*selection, "--only", "warehouse")
+        before = self.cli("review", *scope, "--file", "orders/api.py", "--mode", "before")
+        self.assertIn("Previous consumers unavailable · 2 current consumers · visible index only", before)
+        self.assertIn("warehouse/release.py:1", before)
+        publisher = directory / "orders/api.py"
+        publisher.write_text(re.sub(r"await broker.publish.*", "pass", publisher.read_text()))
+        after = self.cli("review", *scope, "--explain")
+        self.assertIn("2 previous consumers · 0 current consumers · visible index only", after)
+
     def test_h2_report_scope_from_zero_to_two_linked_services(self):
         web.sample(self.root)
         for repo in self.root.iterdir():

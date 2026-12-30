@@ -1,5 +1,9 @@
 # Accuracy and limitations
 
+[Can the compiler follow this call?](#public-scip-replay) · [Which Spring bean runs?](#spring-runtime-validation) · [How do framework registrations compare with running apps?](#application-container-validation)
+
+For each study, check the scored population and first-run misses before using a replay result. A fix informed by a project needs validation on independent code.
+
 Use these results to decide which evidence needs inspection. Each row measures a different task.
 
 | Evaluation | What was measured | Limits |

@@ -1,5 +1,7 @@
 # Small-team usability review
 
+**Archive ·** For current instructions, [review an edit with Teams](SMALL_TEAM.md#review-git-edits). The findings below describe the earlier revision.
+
 **Historical snapshot · 25 December 2026.** [DepVoyage review source and evidence at commit 27516b2](https://github.com/linson007/depvoyage/blob/27516b2/architecture/USER_WORKFLOWS.md).
 
 This review covers a developer working in one checkout and a team of five to ten sharing a few repositories. The DepVoyage evidence comes from the local working tree, including unreleased changes. The comparison uses the [Repowise local dashboard guide](https://github.com/repowise-dev/repowise/blob/main/docs/start/DASHBOARD.md) and [agent documentation](https://github.com/repowise-dev/repowise#readme). Repowise was not installed or timed. Hosted-only functionality is outside this comparison.

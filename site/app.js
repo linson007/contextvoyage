@@ -22,10 +22,23 @@ for (const toggle of all("button[aria-controls]:not([data-metric])")) {
     }
   });
 }
+for (const phase of all("[data-phase]")) {
+  phase.onclick = () => {
+    const removed = phase.dataset.phase === "after";
+    one(".network").classList.toggle("removed", removed);
+    for (const item of all("[data-phase]")) item.setAttribute("aria-pressed", String(item === phase));
+    for (const item of all(".stepnode")) item.setAttribute("aria-pressed", "false");
+    for (const item of all(".network .state")) item.textContent = removed ? "Previous" : "Subscriber";
+    one(".caption").textContent = removed
+      ? "2 previous consumers · 0 current consumers. Verify the migration with Shipping and Warehouse. Only selected repositories are visible."
+      : "Orders publishes order.cancelled at orders/api.py:3. Shipping and Warehouse both subscribe.";
+  };
+}
 for (const node of all(".stepnode")) {
   node.onclick = () => {
     for (const item of all(".stepnode")) item.setAttribute("aria-pressed", String(item === node));
-    one(".caption").textContent = node.dataset.caption;
+    one(".caption").textContent = one(".network").classList.contains("removed")
+      ? node.dataset.after : node.dataset.caption;
   };
 }
 for (const block of all("pre:has(> code)")) {
@@ -70,15 +83,24 @@ function matches(rawQuery) {
     const category = searchable(group);
     const includesWords = text => words.every(word => text.includes(word));
     if (!includesWords(`${name} ${category} ${searchable(fields)}`)) continue;
-    const rank = !query ? 0
+    const preferred = entry[4] === rawQuery.toLowerCase();
+    if (query === "ci" && !/(^|\W)ci(\W|$)/i.test([title, group, fields].join(" "))) continue;
+    const rank = preferred ? 5 : !query ? 0
       : name === query ? 4
       : name.includes(query) ? 3
       : includesWords(name) ? 2
       : includesWords(category) ? 1 : 0;
     const exactFlags = flags.filter(flag => keys.includes(flag)).length;
-    ranked.push({ entry, rank, exactFlags });
+    ranked.push({ entry, rank: rank - Number(entry[2].startsWith("changelog.html")), exactFlags });
   }
-  return ranked.sort((a, b) => b.rank - a.rank || b.exactFlags - a.exactFlags).map(result => result.entry);
+  const seen = new Set();
+  return ranked.sort((a, b) => b.rank - a.rank || b.exactFlags - a.exactFlags)
+    .map(result => result.entry)
+    .filter(([, , url]) => {
+      if (seen.has(url)) return false;
+      seen.add(url);
+      return true;
+    });
 }
 function filter() {
   const query = input.value.trim();
@@ -139,6 +161,20 @@ dialog.onclick = (event) => {
 one(".compact-toc")?.addEventListener("click", (event) => {
   if (event.target.closest("a")) event.currentTarget.open = false;
 });
+const profile = one("#tool-profile");
+function filterTools() {
+  let count = 0;
+  for (const tool of all(".tool-entry")) {
+    tool.hidden = !tool.dataset.profiles.split(" ").includes(profile.value);
+    if (!tool.hidden) count++;
+    for (const link of all(`a[href="#${tool.querySelector("h2").id}"]`)) {
+      if (link.closest(".toc, .compact-toc")) link.hidden = tool.hidden;
+    }
+  }
+  one("#tool-count").textContent = count + " tools";
+}
+if (profile) profile.onchange = filterTools;
+
 function reveal() {
   let id;
   try {
@@ -147,11 +183,25 @@ function reveal() {
     return;
   }
   const heading = document.getElementById(id);
-  const container = heading?.closest("details:not([open])");
-  if (!container) return;
-  container.open = true;
-  heading.scrollIntoView();
+  if (!heading) return;
+  let changed = false;
+  if (heading.closest(".tool-entry[hidden]")) {
+    profile.value = "Full";
+    filterTools();
+    changed = true;
+  }
+  for (let parent = heading.parentElement; parent; parent = parent.parentElement) {
+    if (parent.matches("details:not([open])")) {
+      parent.open = true;
+      changed = true;
+    }
+  }
+  if (changed) heading.scrollIntoView();
 }
+// A link to the current fragment does not fire hashchange.
+document.addEventListener("click", event => {
+  if (location.hash && event.target.closest("a")?.href === location.href) reveal();
+});
 window.addEventListener("hashchange", reveal);
 reveal();
 const toc = [...all('.toc a[href^="#"]')].map(link => ({

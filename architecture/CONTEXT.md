@@ -1,5 +1,11 @@
 # Agent context for coding, review and incident analysis
 
+| Goal | Start here | Evidence to verify |
+| --- | --- | --- |
+| Review managed files | [Review profile](#focused-review-profile) | Saved generation and source digest |
+| Find an implementation | [Compact or Full](#retrieve-method-context) | Method line and caller on the selected revision |
+| Compare two index snapshots | [CLI comparison](#review-a-change) | Base and head digests, extractor settings and retained source |
+
 Start with the native SQLite index. All examples work without Graphify or Repowise unless they explicitly select an export. Use separate private databases for independent source roots and deployment environments. Format 35 requires reindexing and rebuilding old replicas.
 
 For a visual starting point, open [API & events](../GUIDE.md#browse-apis-and-events) in the private dashboard. Repository filters scope the source evidence, so filtering a topic to one checkout can hide publishers or consumers elsewhere. Use the full workspace and verify the indexed broker and environment when tracing a topic across services.
@@ -395,6 +401,8 @@ Inspect citations for HTTP verbs, topic identity and time range. HTTP grouping u
 SCIP lookup returns `scip:<global symbol>` nodes. File references point from `scip-file:<path>` to the symbol. Definition and implementation edges point back to files. With retained source and a matching grammar, the importer joins exact declaration and invocation coordinates for Java methods, TypeScript and TSX functions, methods and variable-bound arrows, and Go functions and methods. It skips ambiguous coordinates, non-ASCII prefixes and anonymous callbacks. A call identifies the referenced symbol, which can be a function variable. It does not identify the implementation selected at runtime. Derived edges expire with occurrences. Version-independent Maven matches remain candidates. Access checks apply to each cited file.
 
 ## Review a change
+
+**Compare two index snapshots.** For a working-tree edit, [start with a local Git review](../GUIDE.md#run-a-first-review). The commands below take separate base and head indexes.
 
 Use `--guards` when both snapshots retain source. The `changed_guard` category flags an operator change between two otherwise matching simple, unique single-line comparisons at parsed control-flow starts. Check both `base_line` and `line`. Compound expressions, moved files and changes to operands can be missed. A finding does not independently fail the compatibility gate.
 

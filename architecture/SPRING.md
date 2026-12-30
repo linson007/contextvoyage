@@ -1,5 +1,13 @@
 # Spring dependency injection
 
+| What you know | Model to use | What to verify |
+| --- | --- | --- |
+| Only source and selected settings | [Default](#select-runtime-conditions) | Unresolved conditions and missing providers |
+| All relevant beans and switches are present | [Closed world](#spring-closed-world) | Completeness of the compilation unit |
+| You have a registration snapshot | [Factory inventory](#spring-factory-inventory) | Matching revision and runtime settings |
+
+[Ordered profiles](#ordered-profiles) require v1.1.62 or later. Changing their order can change the selected configuration.
+
 When a service calls `payment.pay()`, javac can identify the `Payment.pay` declaration. To find the code that may actually run, check how the application obtains `payment`. DepVoyage uses the visible Spring declarations and any configuration you supply to suggest a bean. You can inspect the injection point and the provider before following a proposed implementation.
 
 ## Try a payment service

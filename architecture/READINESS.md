@@ -12,6 +12,12 @@ The [MCP input baseline](../tests/mcp-v1.json) records the tool names, required 
 
 ## Upgrade and rollback
 
+**Moving to 1.1.60 or later?** Record `compiler_scope` from `index_status` before changing a compiler index. Older indexes without a scope retain folder isolation. Fresh standalone Git checkouts can compile across folders. Managed refreshes and folder selections stay restricted.
+
+Upgrade readers before writers. For grants inside a checkout, use `--compiler-scope restricted` on the index and scheduled sync commands. Repository-wide indexes reject folder grants. For independent access below a top-level folder, use separate indexes. Follow the [scope table](COMPILER.md#choose-a-compiler-scope) before changing grouping. Verify one allowed path and one excluded path on the candidate snapshot before republishing. Repeat both checks on the replica.
+
+**For every upgrade**
+
 1. Record `depvoyage --version`, `depvoyage workspaces list`, optional dependencies, enabled compilers, dashboard home and project MCP settings. Choose a known file and save its current review privately.
 2. Stop watch jobs, dashboards, stdio servers and writers. Copy the complete private state directory, including SQLite sidecars, and project configuration into protected backup storage. Use a separate test home for a rehearsal. Avoid copying live databases.
 3. Upgrade with the original installer. For a pinned uv tool, set `VERSION` to the approved release and use `uv tool install --force "depvoyage==${VERSION:?}"` for core or `uv tool install --force "depvoyage[languages]==${VERSION:?}"` for the language extra. Preserve any other installed extras. Run `depvoyage doctor --workspace shop` and `depvoyage refresh --workspace shop`, replacing `shop` with a saved name. Run `depvoyage team-review --workspace shop orders/api.py --json` with your known path. Verify owners, callers, coverage and digest changes against the actual checkout. Restart the clients and repeat the check through MCP.
