@@ -92,6 +92,8 @@ In a [shared deployment](ENTERPRISE.md), CI publishes signed repository facts to
 
 Imagine 500 checkouts and 100 agent questions. A full search for each question repeatedly reads unrelated files. DepVoyage pays the parsing cost during refresh. A query reads SQLite terms, relationships and short evidence lines. Git mode checks each checkout's current commit and reads changed blobs. Directory discovery and Git invocations still cost time, even when no files change.
 
+The [database view](DATABASE.md) reads application schema facts from the same scoped graph. The SQL and mapper parsers emit local declarations and references. Refresh qualifies table and column identities, then resolves unique MyBatis interface links and bare fields in joins against indexed DDL. Each query host rebuilds these links after merging publications. Source files supply the evidence. DepVoyage never opens an application database to discover its schema.
+
 These tables illustrate how the index answers common questions.
 
 | Table | Role | Example |

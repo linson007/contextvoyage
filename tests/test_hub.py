@@ -332,6 +332,83 @@ class Hub(Workspace):
         with self.assertRaisesRegex(ValueError, "observation"):
             self.hub.load(gzip.compress(b"\n".join(rows) + b"\n"))
 
+    def test_column_facts_survive_source_free_publication_and_grants(self):
+        for repo, path, body in (
+            (
+                "orders",
+                "schema.sql",
+                "CREATE TABLE sales.orders (id int, amount decimal(10,2) DEFAULT 81234);",
+            ),
+            (
+                "cart",
+                "Mapper.xml",
+                '<mapper namespace="Cart"><select id="read">SELECT amount FROM sales.orders</select></mapper>',
+            ),
+        ):
+            payload = self.bundle(
+                repo,
+                {
+                    "depvoyage.services.json": {
+                        "services": [{"path": ".", "name": repo, "database": "shared"}]
+                    },
+                    path: body,
+                },
+            )
+            self.assertNotIn(b"81234", gzip.decompress(payload))
+            self.publish(payload)
+        self.hub.sync(self.store, self.graph)
+        args = dict(table="table:shared/sales.orders", column="amount")
+        facts = self.query("database_schema", **args)
+        self.assertEqual(facts["counts"], {"defines_column": 1, "reads_column": 1})
+        scoped = self.query("database_schema", ["cart"], **args)
+        self.assertEqual(scoped["counts"], {"reads_column": 1})
+        self.assertNotIn("schema.sql", str(scoped))
+        self.assertIn("column_definition_missing", scoped["gaps"])
+        result = self.query(
+            "simulate_proposal",
+            ["orders"],
+            operation="remove_column",
+            node=args["table"],
+            replacement="amount",
+        )
+        self.assertEqual(result["impact"]["totals"]["services"], 0)
+        self.assertNotIn("Mapper.xml", str(result))
+
+    def test_schema_links_rebuilt_with_shared_definitions(self):
+        def publish(repo, path, body):
+            self.publish(
+                self.bundle(
+                    repo,
+                    {
+                        "depvoyage.services.json": {
+                            "services": [{"path": ".", "name": repo, "database": "shared"}]
+                        },
+                        path: body,
+                    },
+                )
+            )
+
+        args = dict(table="table:shared/orders", column="amount")
+        publish("cart", "read.sql", "SELECT amount FROM orders o JOIN account a ON o.customer_id=a.id")
+        self.hub.sync(self.store, self.graph)
+        self.assertEqual(self.query("database_schema", **args)["status"], "unknown")
+        publish(
+            "orders",
+            "schema.sql",
+            "CREATE TABLE orders(amount decimal, customer_id int); CREATE TABLE account(id int);",
+        )
+        self.hub.sync(self.store, self.graph)
+        both = self.query("database_schema", ["cart", "orders"], **args)
+        self.assertEqual(both["counts"]["schema_read"], 1)
+        self.assertEqual(self.query("database_schema", ["cart"], **args)["status"], "unknown")
+        publish(
+            "orders",
+            "schema.sql",
+            "CREATE TABLE orders(amount decimal,customer_id int); CREATE TABLE account(id int, amount int);",
+        )
+        self.hub.sync(self.store, self.graph)
+        self.assertNotIn("schema_read", self.query("database_schema", **args)["counts"])
+
     def test_shared_database_evidence_retains_both_grants(self):
         target = "table:shared/orders"
         record = dict(source="service:orders", target=target)

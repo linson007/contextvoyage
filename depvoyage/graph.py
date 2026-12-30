@@ -9,6 +9,7 @@ from itertools import chain
 from depvoyage import change_evidence, evidence, investigation, py_links, regions
 from depvoyage.change_review import review_change
 from depvoyage.context import file_at, find_symbol, locate_code, reconcile, references, search_code
+from depvoyage.database import database_schema
 from depvoyage.dependency_map import KINDS, dependency_map
 from depvoyage.flow import inspect_flow
 from depvoyage.impact import (
@@ -958,6 +959,12 @@ TOOLS = [
         ["node"],
     ),
     tool(
+        database_schema,
+        "List visible database tables. Pass an exact table: ID for columns, then column for impact sites. Search lists with query. Possible uses are separate from direct evidence.",
+        {"table": STRING, "column": STRING, "query": STRING, "offset": OFFSET, "limit": PAGE},
+        [],
+    ),
+    tool(
         reconcile,
         "Compare HTTP, topic and table dependencies by operation. Supply environment and max_age_seconds together for freshness. Optional as_of requires a time zone. All visible environments are included.",
         {
@@ -1069,6 +1076,7 @@ FUNCTIONS = {
         file_at,
         find_symbol,
         references,
+        database_schema,
         reconcile,
         inspect_flow,
         *INCIDENT_TOOLS.values(),
@@ -1141,6 +1149,12 @@ def restrict(db, prefixes):
 
                 if nested:
                     predicate += " AND rel NOT IN ('injects','cs_calls','queues_event')"
+                predicate += """ AND (rel!='maps_statement' OR EXISTS (
+                    SELECT 1 FROM main.bindings m JOIN files f ON f.path=m.path
+                    WHERE m.node=main.edges.dst AND m.role='mapper_statement'))"""
+                predicate += """ AND (rel NOT GLOB 'schema_*' OR NOT EXISTS (
+                    SELECT 1 FROM main.bindings s WHERE s.role='sql_support' AND s.path=main.edges.path
+                    AND NOT EXISTS (SELECT 1 FROM files f WHERE f.path=s.symbol)))"""
                 predicate += spring_links.guard_legacy_routes(db)
                 # A mounted URL can reveal a prefix from another checkout.
                 # Require the controller/client and every source of its inferred name.
@@ -1154,6 +1168,7 @@ def restrict(db, prefixes):
                     OR EXISTS (SELECT 1 FROM edges e WHERE e.path=main.{table}.path
                        AND e.rel='handles' AND e.dst=main.{table}.node))"""
             elif table == "bindings":
+                predicate += " AND role!='sql_support'"
                 if nested:
                     # A caller supplying an argument or declaring an array may lie outside a nested grant.
                     predicate += """ AND role NOT GLOB 'java_receiver_*' AND role NOT GLOB 'java_spring_*' AND role NOT GLOB 'di_*' AND (role!='java_dispatch' OR node='<limit>' OR EXISTS (

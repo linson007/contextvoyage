@@ -19,7 +19,7 @@ module.exports = async function checkEnterpriseFilters(view, demo, browserPage=v
   await service.selectOption("orders");
   await view.locator("#files .primary").click();
   await view.locator('.file-row[data-file="orders/api.py"]').waitFor();
-  assert.equal(await view.locator(".file-row").count(),3);
+  assert.equal(await view.locator(".file-row").count(),demo ? 6 : 3);
   await team.selectOption("team:shop/shipping");
   const paths = () => view.locator(".file-row").evaluateAll(rows=>rows.map(r=>r.dataset.file));
   await view.locator('.file-row[data-file="shipping/listener.py"]').waitFor();
@@ -30,6 +30,17 @@ module.exports = async function checkEnterpriseFilters(view, demo, browserPage=v
   await view.locator("#files .primary").click();
   await view.locator("#files").waitFor();
   assert.deepEqual(await paths(),shipping);
+  if (demo) {
+    await route("database");
+    await view.getByText("No matches",{exact:true}).waitFor();
+    await team.selectOption("team:shop/orders");
+    await view.locator(".db-entries").getByText("sales.orders",{exact:true}).click();
+    await view.locator(".db-entries").getByText("total_amount",{exact:true}).click();
+    await view.locator('[data-db-role="writes_column"]').waitFor();
+    await team.selectOption("team:shop/shipping");
+    await view.getByText("No matches",{exact:true}).waitFor();
+    assert.equal(await view.locator("[data-db-role]").count(),0);
+  }
   await card("Sync issues");
   await view.locator("#fresh-filter").waitFor();
   assert.equal(await team.inputValue(),"");

@@ -78,6 +78,7 @@ export function home({ esc }, latest) {
       <a href="dashboard.html?view=map">${branch}<span>Trace repository dependencies<small>Follow an event from Orders to its consumers</small></span>${arrow}</a>
       <a href="dashboard.html?view=files">${cube}<span>Review a file<small>Find callers and tests for orders/api.py</small></span>${arrow}</a>
       <a href="dashboard.html?view=api">${branch}<span>Browse APIs and events<small>Find handlers, outbound calls and topic subscribers</small></span>${arrow}</a>
+      <a href="dashboard.html?view=database">${cube}<span>Check a database column<small>Trace total_amount through SQL, MyBatis and ORM mappings</small></span>${arrow}</a>
       <a href="dashboard.html?view=connections">${branch}<span>Compare service connections<small>Expand the API call and event between Orders and Shipping</small></span>${arrow}</a>
     </div>
   </section>

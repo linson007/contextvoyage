@@ -10,6 +10,8 @@ The 1.x compatibility policy covers [local review workflows and MCP inputs](arch
 
 Local setup stores searchable source in a private SQLite index. Protect its backups and sidecar files too. [Review index selection](GUIDE.md#choose-what-to-index) and [remove a saved workspace](GUIDE.md#manage-repositories-and-delete-a-workspace) when appropriate.
 
+[Database facts](architecture/DATABASE.md) include SQL identifiers and types, property and parameter names, mapper methods, source paths and owners. These can disclose internal design even in signed bundles without source. The mapper reader rejects entity declarations and does not evaluate expressions or load external DTDs. SQL, mapper XML and Prisma metadata excerpts omit the original lines. With source retention, SQL and XML can still contain sensitive values. Exclude sensitive files before indexing and check folder grants before publishing. The database view requires no connection strings or access to a deployed database.
+
 ## Who can read source?
 
 A local MCP client can access the selected index. Tool profiles control the tool list. For shared readers, configure [gateway grants](GATEWAY.md) and verify an excluded path before rollout.

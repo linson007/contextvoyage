@@ -31,6 +31,7 @@ class ReleaseReview(unittest.TestCase):
         graph.restrict(self.db, ["orders"])
         cases = {
             "workspace_report": {},
+            "database_schema": {},
             "dependency_map": {},
             "list_symbols": {},
             "impact_summary": {"paths": ["orders/api.py"]},

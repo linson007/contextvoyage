@@ -4,9 +4,42 @@ PUBLISHERS = {"publishes", "declared_publish", "observed_publish"}
 SUBSCRIBERS = {"consumes", "declared_consume", "observed_consume"}
 TABLE_READS = {"reads_table", "declared_read", "observed_read"}
 TABLE_WRITES = {"writes_table", "declared_write", "observed_write"}
+SCHEMA_LINKS = {"schema_read", "schema_filter", "schema_join", "schema_property"}
+COLUMN_USES = {
+    "reads_column",
+    "filters_column",
+    "joins_column",
+    "writes_column",
+    "maps_column",
+    "inferred_column",
+    "binds_column",
+    "references_column",
+    "indexes_column",
+    *SCHEMA_LINKS,
+}
+COLUMN_SCHEMA = {
+    "defines_column",
+    "model_type",
+    "primary_key",
+    "foreign_key",
+    "unique_key",
+    "not_null",
+    "alters_column",
+    "drops_column",
+    "renames_column",
+    "renamed_column",
+}
+COLUMN_GAPS = {"reads_all_columns", "positional_insert", "uncertain_columns"}
+COLUMN_RELATIONS = COLUMN_USES | COLUMN_SCHEMA | COLUMN_GAPS
 OBSERVATIONS = {"observed_call", "observed_publish", "observed_consume", "observed_read", "observed_write"}
 REVERSE = SUBSCRIBERS | {"handles", "mentions", "java_overrides"}
 PROVENANCE = {
+    **{
+        key: "declared"
+        for key in COLUMN_SCHEMA | {"maps_column", "maps_table", "indexes_column", "references_column"}
+    },
+    **{key: "inferred" for key in COLUMN_GAPS | SCHEMA_LINKS | {"inferred_column", "binds_column"}},
+    "maps_statement": "inferred",
     "scip_calls": "compiler",
     "scip_references": "compiler",
     "scip_defined_in": "compiler",
@@ -88,6 +121,9 @@ PROVENANCE = {
 }
 # For each relation, record which side depends on the other.
 SOURCE_DEPENDS = {
+    *COLUMN_USES,
+    "maps_table",
+    "maps_statement",
     "injects",
     "cs_calls",
     "calls",
@@ -129,6 +165,10 @@ SOURCE_DEPENDS = {
     "resolves_to",
 }
 TARGET_DEPENDS = {
+    "defines_column",
+    "drops_column",
+    "renames_column",
+    "alters_column",
     "handles",
     *PUBLISHERS,
     "queues_event",
@@ -180,6 +220,9 @@ REMOVED = {
     "declares_avro": "removed_avro_record",
 }
 ADDED = {
+    "drops_column": "drop_column_statement",
+    "renames_column": "rename_column_statement",
+    "alters_column": "alter_column_statement",
     "context_path": "added_context_path",
     "cloud_context": "added_context_path",
     "cloud_profile_context": "added_context_path",
@@ -203,6 +246,8 @@ def families(roles, relations) -> set[str]:
     """Invalidate joins on both removal and insertion of their input facts."""
     result = set()
     for role in roles:
+        if role in ("mapper_statement", "mapper_method", "sql_candidate"):
+            result.add("topics")
         if role.startswith("di_") or role == "definition":
             result.add("injection")
         if role.startswith("rpc_"):
@@ -233,6 +278,8 @@ def families(roles, relations) -> set[str]:
         if role.startswith("svc_") or role == "deploy_selector":
             result.update(("http", "topics"))
     for rel in relations:
+        if rel in COLUMN_RELATIONS or rel == "maps_table":
+            result.add("topics")
         if rel in ("java_calls", "java_overrides") or rel.startswith("calls_"):
             result.add("java")
         if rel in ("http_client", "publishes", "consumes", "reads_table", "writes_table"):

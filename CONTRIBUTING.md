@@ -111,6 +111,7 @@ MAP_PREVIEW=architecture/architecture-map.png \
 CHANGE_PREVIEW=architecture/change-review.png \
 CONSUMER_PREVIEW=architecture/consumer-review.png \
 API_PREVIEW=architecture/api-events.png \
+DATABASE_PREVIEW=architecture/database.png \
 DEPENDENCY_PREVIEW=architecture/dependency-map.png \
 CONNECTIONS_PREVIEW=architecture/connections.png \
 SETUP_PREVIEW=architecture/browser-setup.png \
@@ -128,6 +129,8 @@ cp /tmp/depvoyage-payload-1350.png architecture/event-payload.png
 The [enterprise replay](architecture/ACCURACY.md#enterprise-dashboard-study) runs the private dashboard on pinned public repositories. Keep source checkouts, dashboard state and browser URLs out of the public demo. Freeze the manifest before scoring and record any later label corrections. Use fresh projects for independent follow-ups.
 
 Run `python3 -m benchmarks.benchmark_schema_history --fetch --strict` for the [historical schema comparisons](architecture/ACCURACY.md#historical-schema-changes). Keep the pinned parent, child and expected differences together. Do not commit upstream source files.
+
+Run `python3 -m unittest tests.test_database` for SQL and ORM extraction, MyBatis, grants and refresh. Use the [pinned MyBatis replay](architecture/DATABASE.md#mybatis-sample-study) for a second check on a public checkout with the language extra.
 
 See the [event benchmarks](architecture/ACCURACY.md#public-event-benchmark) to replay the pinned Kafka samples. To reproduce the additional call-site sample, install `h11==0.16.0` and `packaging==26.4` in a disposable environment and run `python -m benchmarks.benchmark_fresh_sites`. The first run found 9 of 10 manually labeled calls and 0 of 10 named distractors. The existing function-call scorer missed the SpecifierSet constructor at packaging/requirements.py line 153. These are selected sites in installed distributions outside the earlier benchmark set. They do not establish repository-wide precision or recall.
 

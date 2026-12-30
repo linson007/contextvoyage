@@ -23,6 +23,7 @@ from depvoyage import (
     dashboard_catalog,
     dashboard_search,
     dashboard_views,
+    database,
     engine,
     evidence,
     folders,
@@ -71,6 +72,42 @@ def cancel_shipment(event):
         "partners/timeout.incident.jsonl": (HERE / "sample.incident.jsonl").read_text(),
     }
     if dashboard:
+        files["orders/schema.sql"] = """CREATE TABLE sales.customers (
+    id BIGINT PRIMARY KEY,
+    email VARCHAR(120) UNIQUE
+);
+
+CREATE TABLE sales.orders (
+    id BIGINT PRIMARY KEY,
+    customer_id BIGINT NOT NULL REFERENCES sales.customers(id),
+    total_amount DECIMAL(12, 2) NOT NULL,
+    status VARCHAR(24) NOT NULL
+);
+CREATE INDEX orders_by_customer ON sales.orders (customer_id);
+"""
+        files["orders/OrderMapper.xml"] = """<mapper namespace="shop.OrderMapper">
+  <resultMap id="summary" type="OrderSummary">
+    <id column="order_id" property="orderId"/>
+    <result column="amount" property="totalAmount"/>
+    <result column="status" property="status"/>
+  </resultMap>
+  <sql id="fields">id AS order_id, total_amount AS amount, status</sql>
+  <select id="find" resultMap="summary">
+    SELECT <include refid="fields"/> FROM sales.orders WHERE id = #{id}
+  </select>
+  <update id="adjust">
+    UPDATE sales.orders SET total_amount = #{totalAmount} WHERE id = #{id}
+  </update>
+  <select id="export">
+    SELECT * FROM sales.orders WHERE status = #{status}
+  </select>
+</mapper>
+"""
+        files["orders/model.py"] = """class Order(Base):
+    __tablename__ = "orders"
+    __table_args__ = {"schema": "sales"}
+    total = mapped_column("total_amount", Numeric(12, 2))
+"""
         files["shipping/listener.py"] += """
 def request_cancellation(order_id):
     requests.post("http://orders/v1/orders/cancel", json={"order_id": order_id})
@@ -888,6 +925,8 @@ class Workspace:
                         for k in result["repos"]
                     }
                 return result
+            if action == "database":
+                return database.database_schema(db, **args)
             if action == "api":
                 return dashboard_catalog.browse(db, **args)
             if action == "links":

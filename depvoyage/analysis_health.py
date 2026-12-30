@@ -22,6 +22,10 @@ CONTRACTS = frozenset(
         "supports",
         "blocks",
         "defines_table",
+        "defines_column",
+        "maps_table",
+        "reads_table",
+        "writes_table",
     }
 )
 

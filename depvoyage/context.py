@@ -828,6 +828,10 @@ def review_neighbors(db, item):
         ]
         limited = len(rows) > 50
         scope = "Method and route candidates. Host and service identity need verification."
+    elif item["target"].startswith("column:"):
+        from depvoyage.database import review_sites
+
+        return review_sites(db, item["target"])
     elif category in ("removed_publisher", "removed_subscription") and item["target"].startswith("topic:"):
         candidates = db.execute(
             """SELECT path,line,src,rel,dst,digest FROM edges JOIN files USING(path)
@@ -880,7 +884,9 @@ def locate_files(db, query, mode, limit, kind, task, *, keep_lines=False, intent
 
     endpoint = re.search(r"\b(GET|POST|PUT|DELETE|PATCH)\s+(/[^\s,;?`)]+|/)", query, re.IGNORECASE)
     topic = re.search(r"\btopic:[\w.-]+(?:/[\w.-]+)?(?![\w./-])", query)
-    exact = query.startswith(("scip:", "scip-file:", "service:", "route:", "service-http:", "url:", "table:"))
+    exact = query.startswith(
+        ("scip:", "scip-file:", "service:", "route:", "service-http:", "url:", "table:", "column:")
+    )
     if task == "auto" and kind == "all" and topic:
         consumer = re.search(
             r"\b(?:consumer[s]?|consumes?|subscribers?|subscribes?)\b", query[: topic.start()], re.I

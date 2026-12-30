@@ -129,6 +129,8 @@ Impact responses summarize visible parse errors and compiler gaps separately fro
 
 ## Limit tools and check service health
 
+The full profile adds [`database_schema`](architecture/DATABASE.md). Grant it explicitly in tool allowlists when readers may inspect table and column names, mappings and citations. Compact and Review profiles are unchanged. Existing `simulate_proposal` grants can return column details and other graph tools can expose the new identifiers. A permitted query can name a table whose declaration is hidden. Interface links require visible mapper evidence. Schema-based inference is suppressed when a supporting schema file is outside the grant. Test both granted and excluded paths after upgrading, republishing and restarting readers.
+
 The operator can enable [closed-world Spring analysis](architecture/SPRING.md#spring-closed-world) during standalone indexing or sync. Readers can see `closed_world` on eligible Spring evidence. Keep replicas for different modes separate. Rebuild and republish after an upgrade. No new gateway input is required. Nested folder grants omit `cs_calls` and `queues_event` because their evidence depends on other files. A visible `may_publish` alternative can still name an event type.
 
 The [Spring factory inventory](architecture/SPRING.md#spring-factory-inventory) is an operator input to standalone indexing and sync. The gateway exposes no upload action for it. Keep indexes for distinct contexts separate. Assisted Java evidence can disclose which factory was active. Nested grants omit Spring selections. [C# contracts](architecture/INJECTION.md#typed-events-and-table-mappings) can reveal event names and table mappings through existing graph queries.

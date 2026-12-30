@@ -23,7 +23,8 @@ def prior_evidence(db, path, row, facts, remaining):
     # This cache compares published contracts. Avoid walking a workspace per
     # ordinary source edit, especially for a large dependency update.
     if not any(
-        rel in ("handles", "publishes", "defines_operation", "declares_rpc", "declares_field")
+        rel
+        in ("handles", "publishes", "defines_operation", "declares_rpc", "declares_field", "defines_column")
         for _, rel, _ in facts
     ):
         return (empty if route_changes.modules(db, [path]) else None), 0
@@ -308,7 +309,15 @@ def payload_markdown(items, code):
             previous = item.get("before_type", item.get("before_value"))
             current = item.get("after_type", item.get("after_value"))
             types = f" · {code(previous)} → {code(current)}" if previous is not None else ""
+            if item.get("migration_action"):
+                types = " · " + code(item["migration_action"])
             yield f"- {code(item['field'])}{types} · {code(item['path'] + ':' + str(item['line']))} · {item['schema_note']}"
+            sites = item.get("column_sites", {})
+            for key, label in (("locations", "Named reference"), ("possible_locations", "Possible use")):
+                for hit in sites.get(key, ()):
+                    yield f"  - {label} · {code(hit['relation'])} · {code(hit['path'] + ':' + str(hit['line']))}"
+            if sites.get("truncated"):
+                yield "  - Additional column sites omitted. Check database_schema."
         if item["category"] != "changed_event_payload":
             continue
         yield f"Event payload changed · {code(item['target'])} · {code(item['path'] + ':' + str(item['line']))}"
@@ -409,10 +418,12 @@ def capture(db, stage, metadata, reset):
 
 
 def differences(db, path, before, after, base_digest, head_digest):
-    from depvoyage import review
+    from depvoyage import database, review
 
     yield from review.payload_changes(db, path, before, after, head_digest)
-    for category, (src, rel, dst), side, line in review.candidates(before, after):
+    for category, (src, rel, dst), side, line, details in review.detailed_candidates(before, after):
+        if dst.startswith("column:") and details.get("schema_note"):
+            details["column_sites"] = database.review_sites(db, dst)
         yield dict(
             category=category,
             path=path,
@@ -423,7 +434,7 @@ def differences(db, path, before, after, base_digest, head_digest):
             relation=rel,
             target=dst,
             quality=evidence.quality(rel, dst),
-            **review.schema_details(before, after, category, src, dst),
+            **details,
         )
     # Include additions to removal-only contracts without changing the PR gate.
     for src, rel, dst in sorted(after.keys() - before.keys()):
@@ -629,14 +640,19 @@ def simulate_proposal(
         result = removal.preview(db, node, 8, [])
         result["gaps"].remove("outside_requirement_evidence")
         return result
+    selected = node
+    column_review = None
+    if operation == "remove_column":
+        column_review = graph.run(db, "database_schema", table=node, column=replacement)
+        selected = column_review["node"]
     result = graph.run(
-        db, "impact_summary", **({"service": name} if operation == "split_service" else {"node": node})
+        db, "impact_summary", **({"service": name} if operation == "split_service" else {"node": selected})
     )
     missing = {
         "rename_event": "delivery_and_payload_compatibility",
         "upgrade_library": "version_and_binary_compatibility",
         "change_return": "caller_type_compatibility",
-        "remove_column": "column_level_usage",
+        "remove_column": "static_column_coverage",
         "split_service": "new_service_boundaries_and_traffic",
     }
     gaps = [*result["analysis"]["warnings"], missing[operation]]
@@ -663,7 +679,11 @@ def simulate_proposal(
             gaps.append("more_declarations")
     if operation == "change_return":
         details["type_checks"] = graph.run(db, "simulate_change", node=node, new_type=replacement)
-    if operation == "remove_column":
+    if column_review is not None:
+        details["column_impact"] = column_review
+        gaps.extend(column_review["gaps"])
+        if column_review["next_offset"] is not None:
+            gaps.append("more_column_evidence")
         details["table_references"] = graph.run(db, "references", node=node)
     if operation == "split_service":
         details["boundary_evidence"] = graph.run(db, "references", node=node)

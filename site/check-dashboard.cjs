@@ -603,6 +603,14 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth), "file impact fits on mobile");
     if (process.env.IMPACT_PREVIEW) await page.screenshot({path: process.env.IMPACT_PREVIEW + "-files-mobile.png", fullPage: true});
     await page.setViewportSize({width:1350,height:890});
+    await route("database");
+    await require("./check-database.cjs")(page, async()=>{
+      await captureDashboard(process.env.DATABASE_PREVIEW,1380);
+      await page.setViewportSize({width:390,height:840});
+      assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+      if (process.env.DATABASE_MOBILE_PREVIEW) await page.screenshot({path:process.env.DATABASE_MOBILE_PREVIEW});
+      await page.setViewportSize({width:1350,height:890});
+    });
     await route("api");
     await page.locator("#catalog-title").getByText("Exposed APIs").waitFor();
     await click('.catalog-operation[data-method="POST"] summary');
@@ -681,6 +689,9 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await click("#close");
     await route("links");
     await click('#view [data-page="links"]');
+    // The sample includes more edges than the graph's 20-link canvas.
+    await page.fill("#filter input","order.cancelled");
+    await click("#filter button");
     await click('[data-node="topic:order.cancelled"]');
     await click('[data-endpoint="node"]');
     await page.fill("#filter input", "wms.example");
@@ -989,10 +1000,18 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     const ordersApi = path.join(store,"orders/api.py");
     const schemaFile = path.join(store,"orders/cart.proto");
     const schemaText = "message Cart { string id = 1; }\nservice Store { rpc Read(Cart) returns (Cart); }\n";
+    const ddlFile = path.join(store,"orders/schema.sql");
+    const ddlText = "CREATE TABLE sales.orders (id bigint, total_amount decimal(12,2));\n";
+    fs.writeFileSync(ddlFile,ddlText);
+    fs.writeFileSync(path.join(store,"orders/OrderMapper.xml"), `<mapper namespace="OrderMapper">
+      <select id="read">SELECT total_amount FROM sales.orders</select>
+      <select id="export">SELECT * FROM sales.orders</select>
+    </mapper>`);
     fs.writeFileSync(schemaFile, schemaText);
-    execFileSync("git",["-C",path.join(store,"orders"),"add","cart.proto"]);
+    const contracts = ["cart.proto","schema.sql","OrderMapper.xml"];
+    execFileSync("git",["-C",path.join(store,"orders"),"add",...contracts]);
     fs.writeFileSync(ordersApi,fs.readFileSync(ordersApi,"utf8").replace('{"order_id": order_id}', '{"order_id": order_id, "parcel": {"zone": "west", "weight": 1}}'));
-    execFileSync("git",["-C",path.join(store,"orders"),"-c","user.name=Example","-c","user.email=demo@example.org","-c","commit.gpgsign=false","commit","-qm","Include parcel details","--","api.py","cart.proto"]);
+    execFileSync("git",["-C",path.join(store,"orders"),"-c","user.name=Example","-c","user.email=demo@example.org","-c","commit.gpgsign=false","commit","-qm","Include parcel details and database mappings","--","api.py",...contracts]);
     await route("repos");
     await page.fill("#add input", store);
     await click("#add button");
@@ -1056,6 +1075,16 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert.match(await page.innerText("#team-review-output"),/stream Cart -> Cart/);
     assert.match(await page.inputValue("#markdown"), /both Protobuf field numbers/);
     fs.writeFileSync(schemaFile,schemaText);
+    fs.writeFileSync(ddlFile,ddlText.replace("decimal(12,2)","bigint"));
+    await page.fill("#review-paths","orders/schema.sql");
+    await buildDraft();
+    const migration = page.locator("#team-review-output .notice").filter({hasText:"total_amount"});
+    await migration.getByText(/decimal\(12,2\) → bigint/).first().waitFor();
+    assert.match(await migration.first().innerText(),/Named reference · reads column/);
+    assert.match(await migration.first().innerText(),/Possible use · reads all columns/);
+    assert.match(await page.inputValue("#markdown"),/orders\/OrderMapper.xml:2/);
+    assert.match(await page.inputValue("#markdown"),/orders\/OrderMapper.xml:3/);
+    fs.writeFileSync(ddlFile,ddlText);
     await page.fill("#review-paths","");
     await click("#review-extra-paths summary");
     fs.writeFileSync(publisher, originalPublisher.replace('topic="order.cancelled"','topic=get_topic()'));

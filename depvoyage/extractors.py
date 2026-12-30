@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from depvoyage import deployment, event_contracts, flow
-from depvoyage import schemas, services, values
+from depvoyage import orm, schemas, services, values
 from depvoyage.contracts import openapi
 from depvoyage.java_context import maven
 from depvoyage.packages import MANIFESTS, dependencies
@@ -766,6 +766,8 @@ def python(path, source, regions=None, ports=None, flows=None):
         regions.extend(python_regions(tree))
     visitor = PythonGraph(path, tree, versions, unreachable, loops, nested_locals, ports)
     visitor.visit(tree)
+    if "__tablename__" in source or "db_table" in source:
+        visitor.edges.extend(orm.python_models(path, tree))
     if ports is not None:
         constants(path, visitor.values.exported(path), ports)
     return list(dict.fromkeys(visitor.edges))
@@ -1164,6 +1166,7 @@ REGISTRY = {
     ".graphqls": schemas.graphql,
     ".gql": schemas.graphql,
     ".sql": schemas.sql,
+    ".prisma": orm.prisma,
     ".xml": schemas.mybatis,
     ".kt": kotlin,
     ".proto": proto,
@@ -1262,7 +1265,7 @@ def extract(path, source, regions=None, ports=None, flows=None, *, profile=None,
         module(path, source, ports)
     if fn is compiled:
         return list(fn(path, source, regions, flows, ports, route_hints))
-    if fn in (javascript, kotlin, avro_schema, proto):
+    if fn in (javascript, kotlin, avro_schema, proto, schemas.mybatis, schemas.sql):
         return list(fn(path, source, ports))
     if fn in (services.declarations, services.codeowners, services.backstage, schemas.helm):
         return fn(path, source, ports if ports is not None else [])

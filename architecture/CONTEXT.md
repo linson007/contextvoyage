@@ -94,7 +94,7 @@ depvoyage simulate_proposal rename_event topic:order.cancelled --replacement top
 depvoyage simulate_proposal remove topic:order.cancelled --workspace shop
 ```
 
-Use exact visible graph identifiers. The full registry inspects old and new topics, declared type requirements for `change_return`, manifest ranges for `upgrade_library`, table references for `remove_column` and current component boundaries for `split_service`. Supply the proposed topic, type, version, column or destination in `replacement`. Inspect `gaps`. These are current dependency leads. Payload delivery, executable return compatibility, package resolution, column-level use and the topology after a split remain unverified.
+Use exact visible graph identifiers. The full registry inspects old and new topics, declared type requirements for `change_return`, manifest ranges for `upgrade_library`, [column impact](DATABASE.md) for `remove_column` and current component boundaries for `split_service`. Supply the proposed topic, type, version, current column or destination in `replacement`. Inspect `gaps`. Payload delivery, executable return compatibility, package resolution, runtime SQL and the topology after a split remain unverified.
 
 ### Compact MCP workflow
 
@@ -351,6 +351,8 @@ For [OpenTelemetry Kafka spans](https://opentelemetry.io/docs/specs/semconv/mess
 Compare `operation`, `signals`, `missing` and `last_seen` on each pair. A publish flows from service to topic and a consume from topic to service. The same process can perform both. A single visible topic setting can supply a `resolved_target` and a `configuration` citation. Cluster-qualified and unqualified names stay distinct. These signals describe interfaces. They cannot prove a particular message reached a particular consumer.
 
 ### Reconcile database access
+
+Use [`database_schema`](DATABASE.md) to inspect declarations and named column uses first. Telemetry remains table-level. A read on a table cannot establish which fields the statement selected.
 
 Associate each service with a database using `depvoyage.services.json`. The following entry covers the directory containing the registry and its descendants, subject to more specific entries.
 

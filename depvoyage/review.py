@@ -33,7 +33,7 @@ def facts(db, path):
         for a, r, b, line in db.execute(
             "SELECT src,rel,dst,line FROM edges WHERE path=? ORDER BY line", (path,)
         )
-        if r in REMOVED or r in ADDED or r == "declares_type"
+        if r in REMOVED or r in ADDED or r in ("declares_type", "defines_column")
     }
 
     if path.endswith((".py", ".ts", ".tsx", ".js", ".mjs", ".cjs", ".jsx", ".java")) and any(
@@ -153,8 +153,38 @@ def avro_numeric_directions(src, before, after):
     )
 
 
-def schema_details(before, after, category, src, dst):
+def detailed_candidates(before, after):
+    """Share schema evidence between workspace drafts and two-index reports."""
+    old_columns = {}
+    for category, key, side, line in candidates(before, after):
+        src, _, dst = key
+        if category == "changed_column_type" and not old_columns:
+            # A migration can change many types at once. Index the prior
+            # definitions once for this file rather than scanning per field.
+            old_columns = {t: s for s, r, t in before if r == "defines_column"}
+        details = schema_details(before, after, category, src, dst, old_columns)
+        yield category, key, side, line, details
+
+
+def schema_details(before, after, category, src, dst, old_columns):
     """Describe evidence at this field only. Keep registry and oasdiff verdicts separate."""
+    if category in (
+        "removed_column",
+        "changed_column_type",
+        "drop_column_statement",
+        "rename_column_statement",
+        "alter_column_statement",
+    ):
+        note = "Check queries, mappings and foreign keys against the deployed migration order."
+        details = dict(field=dst, compatibility="unverified", schema_note=note)
+        if category in ("alter_column_statement", "rename_column_statement") and src.startswith("ddl:"):
+            details["migration_action"] = src.rpartition("#")[2].partition(" ")[2]
+        if category == "changed_column_type":
+            details.update(
+                before_type=old_columns[dst].rpartition("#")[2].partition(" ")[2],
+                after_type=src.rpartition("#")[2].partition(" ")[2],
+            )
+        return details
     for role, (change, note) in PROTO_CHANGES.items():
         if category == change:
             prior = next(value for field, rel, value in before if field == src and rel == role)
@@ -217,6 +247,23 @@ def schema_details(before, after, category, src, dst):
 
 
 def candidates(before, after):
+    # A type edit is a change to one column. Do not infer renames from two
+    # unrelated fields or assume a migration was applied to a live schema.
+    declarations = []
+    for facts_here in (before, after):
+        columns = defaultdict(list)
+        for key in facts_here:
+            if key[1] == "defines_column":
+                columns[key[2]].append(key)
+        declarations.append(columns)
+    old_columns, new_columns = declarations
+    for column in sorted(old_columns):
+        old = old_columns[column]
+        new = new_columns.get(column, [])
+        if not new:
+            yield "removed_column", old[0], "base", before[old[0]]
+        elif len(old) == len(new) == 1 and old != new:
+            yield "changed_column_type", new[0], "head", after[new[0]]
     additions = defaultdict(list)
     for change in sorted(after.keys() - before.keys()):
         additions[change[:2]].append(change)
@@ -321,7 +368,7 @@ def compare(base, head, report=None, checks=(), *, live=None, guards=False):
                 )
         for item in payload_changes(head, path, before, after, new.get(path)):
             findings.append(dict(item, base_digest=old.get(path), head_digest=new.get(path)))
-        for category, (src, rel, dst), side, line in candidates(before, after):
+        for category, (src, rel, dst), side, line, details in detailed_candidates(before, after):
             digest = (old if side == "base" else new)[path]
             findings.append(
                 {
@@ -335,7 +382,7 @@ def compare(base, head, report=None, checks=(), *, live=None, guards=False):
                     "source": src,
                     "relation": rel,
                     "target": dst,
-                    **schema_details(before, after, category, src, dst),
+                    **details,
                 }
             )
     routes = (

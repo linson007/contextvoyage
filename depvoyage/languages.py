@@ -679,6 +679,18 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
             if kind:
                 name = text(field(node, "name"))
                 regions.append((line, node.end_point.row + 1, kind, name))
+        if language == "java" and node.type == "interface_declaration" and ports is not None:
+            from depvoyage.mybatis import interface
+
+            interface(path, node, ports)
+        if node.type in ("class_declaration", "interface_declaration") and "@" in source:
+            from depvoyage import orm
+
+            if language == "java":
+                yield from orm.java_model(path, node)
+                yield from orm.java_mapper(path, node, ports)
+            elif language in ("typescript", "tsx") and node.type == "class_declaration":
+                yield from orm.typescript_model(path, node)
         if node.type in (
             "class_declaration",
             "method_declaration",
@@ -706,9 +718,6 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
                 for name, value, n in items:
                     if name == "RequestMapping" and node.type == "class_declaration":
                         base = value
-                    if name == "Table" and node.type == "class_declaration" and value:
-                        if re.fullmatch(r"\w+", value):
-                            yield scope, "writes_table", "table:" + value.lower(), n
                     if name == "Override" and node.type == "method_declaration":
                         enclosing = node.parent.parent
                         if enclosing and enclosing.type == "class_declaration":

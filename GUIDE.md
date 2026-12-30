@@ -122,6 +122,8 @@ depvoyage --version
 
 Before upgrading from 0.x, [back up the workspace and record its configuration](architecture/READINESS.md#upgrade-and-rollback). Restart running dashboard, watch and MCP processes after upgrading. Run `depvoyage refresh` from your project to refresh the index with the saved folder selection.
 
+For [database mapping and column impact](architecture/DATABASE.md), refresh all selected repositories together with the original flags. The extractor change triggers a rebuild on index format 35. Renew compiler imports and republish shared snapshots. Upgrade publishers, the hub and readers together, then synchronize and restart them. Review the new identifiers and tool grants before sharing results.
+
 ### Choose what to index
 
 Run `depvoyage init ~/projects` and choose **Teams** in your browser. For a new parent workspace with immediate Git checkouts, **Choose repositories** starts with nothing selected. Check the repositories to include and confirm the selection. For an existing workspace, review the saved scope or [change the selection](architecture/SMALL_TEAM.md#change-a-saved-workspace).
@@ -514,6 +516,12 @@ Filter by **Repository** in a Git workspace, or **Source folder** in the Commerc
 
 In the Commerce sample select **Message topics** and filter for **Observed publisher**. Open the `commerce/shipment.dispatched` citation to verify its staging environment. Clear the filter to compare the declaration and observed consumer. Restart `depvoyage web` after upgrading and refresh your workspace.
 
+### Inspect a database column
+
+In **Explore → Database** or the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=database), search for `OrderSummary.totalAmount`, open `sales.orders`, then choose `total_amount`. Follow the SQL definition, MyBatis statements and mapped properties to their source lines. Check **Possible uses** for statements such as `SELECT *`. Open `customer_id` to follow its foreign key to `sales.customers.id`.
+
+Run `depvoyage database_schema --workspace shop` for a saved workspace named `shop`. Copy an exact table ID from the result. The [database guide](architecture/DATABASE.md) covers the CLI and MCP drilldown, schema comparisons, supported ORMs, dynamic SQL and declaring a shared database. The indexer reads files offline. Confirm the deployed schema and unindexed consumers before changing a column.
+
 ### Find text in indexed files
 
 In **Code search**, choose **Text** to find a phrase as written, ignoring case by default. Use **Match case** or **Whole words** to narrow results. Press Enter to search and Shift+Enter to add a line. Use **Directory** for a workspace-relative folder such as `orders`, including its subfolders. **File masks** accepts comma-separated patterns, for example `*.py,*.java,!test_*.py`. Use `*` for any number of characters and `?` for one. A mask without a slash checks the basename. A mask with a slash checks the workspace-relative path. Masks are case-sensitive. Enter 1 to 2,000 characters per query and up to 1,000 characters each for **Directory** and **File masks**. Supply up to 32 masks. An exclusion needs a pattern after `!`, such as `!test_*.py`.
@@ -550,7 +558,7 @@ Find in files searches the retained snapshot. Refresh the workspace after editin
 
 **Combined result** The agent sees 19 relationships supported by 26 citations. The warehouse rule blocks a partial release. Three carrier endpoints still need confirmation. These are results for the [fictional five-repository lab](architecture/PROVIDERS.md#what-changes-with-each-input).
 
-DepVoyage also runs independently. The native engine indexes local sources in SQLite and exposes 42 read-only MCP tools. No LLM or hosted database is required. For many teams and repositories, see the [shared service graph](architecture/ENTERPRISE.md).
+DepVoyage also runs independently. The native engine indexes local sources in SQLite and exposes 43 read-only MCP tools. No LLM or hosted database is required. For many teams and repositories, see the [shared service graph](architecture/ENTERPRISE.md).
 
 **Status** Stable local review workflow in 1.x. Shared deployments remain a pilot. DepVoyage finds candidate relationships. Review the cited evidence before treating a dependency as real.
 
@@ -815,6 +823,7 @@ Filter the [generated MCP reference](https://linson007.github.io/depvoyage/tools
 | `find_symbol` | symbol, optional limit | Exact region names, `Class#method` and candidate graph IDs |
 | `symbol_occurrences` | symbol, optional limit and versions | SCIP definitions, implementations and references from binary or JSON exports |
 | `references` | node, optional kind and mode | One-hop callers, implementations, consumers or all adjacent edges |
+| `database_schema` | optional table, column, query, offset, limit, expected_generation | [Tables, columns, property mappings and cited impact](architecture/DATABASE.md). A column requires its exact table ID |
 | `reconcile` | node, optional mode, environment with max_age_seconds and optional as_of | Static, declared and observed evidence with [observation freshness](architecture/CONTEXT.md#check-observation-freshness) |
 | `investigate_change` | requirement, optional conditions, capability, mode and token_budget | Prioritized decisions, citations and omitted item count |
 | `inspect_flow` | Python, Java, TypeScript or Go path and line | Statement graph, local definitions, control dependencies and nested regions |
@@ -838,7 +847,7 @@ Filter the [generated MCP reference](https://linson007.github.io/depvoyage/tools
 | `explain_dependency` | node, end, optional depth | Trace one bounded chain of dependency evidence |
 | `suggest_tests` | paths | Find candidate tests and declared test commands without executing them |
 | `check_policy` | requirement, optional conditions and capability | Evaluate visible native declarations and inspect missing conditions |
-| `simulate_proposal` | operation, node, replacement unless removing a node | Inspect [current exposure and simulation limits](architecture/CONTEXT.md#proposal-limits) |
+| `simulate_proposal` | operation, node, replacement unless removing a node | Inspect [current exposure and simulation limits](architecture/CONTEXT.md#proposal-limits). For `remove_column` supply the table ID and the current column name as `replacement` |
 | `review_change` | paths or requirement, optional analysis_mode, capability, conditions and remove (the last three require a requirement) | One indexed review with [owners, callers, suggested tests and policy checks](architecture/CONTEXT.md#review-changed-files-with-an-agent) |
 | `dependency_map` | optional level, section, focus, direction, depth, kind, offset, limit, expected_generation | [Trace repository, team or service dependencies](architecture/ORGANIZATION.md#trace-dependencies) with contract citations, visible nodes and unresolved targets. [Compiled HTTP callers](architecture/COMPILER.md#trace-a-qualified-api-call) cite the specification and an optional inferred handler |
 | `impact_summary` | node, nodes, path, paths or service, optional depth, group_by, offset, limit, expected_generation and detail (files for nodes grouped by service) | [Total affected services and teams](architecture/ENTERPRISE.md#ask-who-is-affected) by service depth, with evidence, paging and visible client target names absent from the index |

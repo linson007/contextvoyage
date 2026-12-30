@@ -7,7 +7,7 @@ from depvoyage.injection import record
 
 
 def parse(path, source, regions, ports):
-    from depvoyage import aspnet, aspnet_conventions, dotnet_calls, dotnet_contracts, dotnet_http
+    from depvoyage import aspnet, aspnet_conventions, dotnet_calls, dotnet_contracts, dotnet_http, orm
     from depvoyage.grpc_links import nodes
     from depvoyage.languages import check_syntax, field, parser, text
 
@@ -152,6 +152,7 @@ def parse(path, source, regions, ports):
                     for c in members.named_children
                     if c.type == "constructor_declaration" and "public" in modifiers(c)
                 ]
+                edges.extend(orm.csharp_model(path, item))
                 edges.extend(dotnet_contracts.contracts(path, owner, item, methods, primary))
                 if primary:
                     constructors.append(primary)

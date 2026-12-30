@@ -112,3 +112,4 @@ body[data-enterprise] .publication-list code { overflow-wrap: anywhere; }
   #planner .actions { grid-row:2; grid-column:3; margin:0; }
   #planner-status { grid-column:1/-1; }
 }
+.db-entry, .db-site { padding-block:10px; }

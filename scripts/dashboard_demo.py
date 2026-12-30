@@ -14,6 +14,7 @@ from depvoyage import (
     dashboard_catalog,
     dashboard_search,
     dashboard_views,
+    database,
     graph,
     insights,
     onboarding,
@@ -285,6 +286,22 @@ def proposals(read):
     return plans
 
 
+def database_pages(db, team=""):
+    pages = []
+
+    def read(**args):
+        result = database.database_schema(db, team=team, **args)
+        if result["next_offset"] is not None:
+            raise ValueError("Commerce schema exceeds one page")
+        pages.append(result)
+        return result["items"]
+
+    for table in read():
+        for column in read(table=table["table"]):
+            read(table=table["table"], column=column["column"])
+    return pages
+
+
 def snapshot(home):
     workspace = Workspace(home)
     with closing(sqlite3.connect(home / "demo.sqlite")) as db, db:
@@ -312,6 +329,7 @@ def snapshot(home):
 
     with closing(sqlite3.connect((home / "demo.sqlite").as_uri() + "?mode=ro", uri=True)) as db:
         catalog = dashboard_catalog.demo_snapshot(db)
+        schema = database_pages(db)
         # Only the bundled fictional declarations and telemetry are public.
         manifest_excerpts = {
             "partners/rules.depvoyage.jsonl": dict(
@@ -353,6 +371,7 @@ def snapshot(home):
         ),
         "browse": browse,
         "api": catalog,
+        "database": schema,
         "manifest_excerpts": manifest_excerpts,
         "files": files,
         "reviews": reviews,
@@ -434,6 +453,7 @@ def snapshot(home):
                     views[section] = dashboard_browse.browse(db, LINKS, "health", section=section, team=team)
                 data["team_views"][team] = dict(
                     browse=views,
+                    database=database_pages(db, team),
                     services=dashboard_views.services(db, team=team)["items"],
                     reports={
                         section: insights.architecture(db, section, "", 0, 20, expanded=True, team=team)

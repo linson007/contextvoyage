@@ -22,6 +22,8 @@ def check(directory):
             "scripts/organization_demo.py",
             "architecture/ORGANIZATION.md",
             "architecture/dependency-map.png",
+            "architecture/DATABASE.md",
+            "architecture/database.png",
             "architecture/consumer-review.png",
             "architecture/workspace-management.png",
             "architecture/browser-setup.png",
@@ -29,6 +31,7 @@ def check(directory):
             "tests/support.py",
             "tests/mcp-v1.json",
             "benchmarks/benchmark_review_labels.py",
+            "benchmarks/benchmark_database.py",
             "benchmarks/incidents.json",
             "example/partners/guide.md",
             "demo/warehouse/release.py",
@@ -103,6 +106,26 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
         setup_help = run("depvoyage", "init", "--help")
         assert "--web" in setup_help and "--terminal" in setup_help
         run("python", "-I", "-m", "depvoyage.providers", "--help")
+        schema = root / "schema"
+        schema.mkdir()
+        (schema / "tables.sql").write_text("CREATE TABLE orders (amount decimal(12,2));")
+        (schema / "Mapper.xml").write_text(
+            '<mapper namespace="OrderMapper"><select id="load">SELECT amount FROM orders</select></mapper>'
+        )
+        db = ("depvoyage", "--db", "schema.sqlite")
+        run(*db, "index", "schema")
+        table = json.loads(run(*db, "database_schema"))["items"][0]["table"]
+        args = {"table": table, "column": "amount"}
+        request = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {"name": "database_schema", "arguments": args},
+        }
+        reply = json.loads(run(*db, "serve", data=json.dumps(request) + "\n"))
+        sites = json.loads(reply["result"]["content"][0]["text"])
+        assert sites["counts"] == {"defines_column": 1, "reads_column": 1}
+        assert sites["items"][1]["detail"] == "OrderMapper.load"
         run("depvoyage", "sample", "commerce")
         run(
             "depvoyage",

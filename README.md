@@ -50,6 +50,10 @@ Look for the `order.cancelled` subscriber at `shipping/listener.py:1` and its ow
 
 Open **Change Planner** in your Teams dashboard or [try the Commerce scenario](https://linson007.github.io/depvoyage/dashboard.html?view=planner). [Analyze a ticket in the CLI](GUIDE.md#plan-a-change-from-a-ticket) with `depvoyage ticket --workspace "$PWD" "Cancel an order"`. Confirm suggested files with `--path` and save a private Markdown, HTML or JSON report. With retained source, `--rules` flags simple Python comparisons followed by a raise or a call. Verify these candidates by hand. Dynamic conditions and indirect effects can be missed.
 
+## Check a database change
+
+Open **Explore → Database** or [try Commerce](https://linson007.github.io/depvoyage/dashboard.html?view=database). Choose `sales.orders` and then `total_amount` to see its declaration, ORM properties, MyBatis reads and writes, and a wildcard query to check manually. [Run the same review from the CLI or MCP](architecture/DATABASE.md) using source files alone.
+
 ## Find methods from a question
 
 DepVoyage provides local code intelligence and context retrieval for AI agents. Ask a question through the CLI or MCP and follow the method citations into the indexed source. From this repository, try the [method context walkthrough](architecture/CONTEXT.md#retrieve-method-context).

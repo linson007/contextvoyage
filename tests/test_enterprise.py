@@ -331,7 +331,7 @@ WITH recent AS (SELECT * FROM orders) SELECT 'from secrets' FROM recent JOIN ite
 INSERT INTO audit SELECT * FROM generate_series(1, 2);
 """
         self.assertEqual(
-            {(e[1], e[2]) for e in extract("a/x.sql", source)},
+            {(e[1], e[2]) for e in extract("a/x.sql", source) if e[2].startswith("table:")},
             {
                 ("defines_table", "table:shop.orders"),
                 ("writes_table", "table:audit"),

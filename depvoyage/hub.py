@@ -31,7 +31,7 @@ from depvoyage import branch_heads, change_evidence, context, engine, java_conte
 from depvoyage.gateway import check_file
 from depvoyage.impact import SOURCE_DEPENDS, TARGET_DEPENDS, adjacent
 from depvoyage.json_util import unique
-from depvoyage.relations import OBSERVATIONS
+from depvoyage.relations import COLUMN_RELATIONS, OBSERVATIONS, SCHEMA_LINKS
 
 FORMAT = "depvoyage-facts-v1"
 DEPLOYMENT = "depvoyage-deployment-v1"
@@ -44,6 +44,8 @@ REPOSITORY = re.compile(r"[A-Za-z0-9_][\w.-]{0,99}")
 REVISION = re.compile(r"[a-f0-9]{40}(?:[a-f0-9]{24})?")
 # Links recomputed after a merge. Exporting them would preserve a stale peer.
 DERIVED = {
+    *SCHEMA_LINKS,
+    "maps_statement",
     "injects",
     "queues_event",
     "http_client",
@@ -71,6 +73,7 @@ SYMBOLS = {"uses_symbol", "defined_in"}
 RELATIONS = (
     SOURCE_DEPENDS
     | TARGET_DEPENDS
+    | COLUMN_RELATIONS
     | {
         "implemented_by",
         "application_name",
@@ -94,7 +97,9 @@ RELATIONS = (
     }
     | {"calls_" + verb for verb in ("get", "post", "put", "delete", "patch", "http")}
 ) - (DERIVED | CODE | SYMBOLS)
-ROLES = re.compile(r"(?:svc|rpc|kit|deploy)_\w+|http_route|java_choice|java_forwarded|java_default")
+ROLES = re.compile(
+    r"(?:svc|rpc|kit|deploy)_\w+|http_route|java_choice|java_forwarded|java_default|mapper_method|mapper_statement|sql_candidate"
+)
 
 
 def text(value, limit=2048, empty=False):
@@ -175,10 +180,20 @@ def export(db, root, repository, *, excerpts=False, source=False):
         rows.append(["edges", path, src, rel, dst, line])
         if excerpts or path.endswith(".depvoyage.jsonl"):
             lines.add((path, line))
+    # An interface ending in Mapper or Dao can be unrelated to SQL. Publish
+    # matching method names only, including duplicates needed to detect ambiguity.
+    mapper_symbols = {
+        row[0]
+        for row in db.execute(
+            "SELECT symbol FROM bindings WHERE role='mapper_statement' AND path>=? AND path<?", scope
+        )
+    }
     for path, symbol, role, node, line in db.execute(
         "SELECT DISTINCT path,symbol,role,node,line FROM bindings WHERE path>=? AND path<? ORDER BY 1,5,3,2,4",
         scope,
     ):
+        if role == "mapper_method" and symbol not in mapper_symbols:
+            continue
         if ROLES.fullmatch(role) and role != "svc_derived":
             rows.append(["bindings", path, symbol, role, node, line])
     rows.extend(internal_calls(db, scope))
@@ -355,6 +370,10 @@ def load(payload):
                 raise ValueError("Expected matching observation and citation")
     # Structured symbols feed the resolvers, so reject malformed JSON here.
     for _, symbol, role, _, _ in rows["bindings"]:
+        if role == "sql_candidate":
+            from depvoyage.sql_columns import decode_candidate
+
+            decode_candidate(symbol)
         size = {
             "svc_cs_client": 3,
             "svc_cs_request": 3,

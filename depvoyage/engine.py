@@ -43,6 +43,7 @@ from depvoyage import (
 )
 from depvoyage.extractors import PROFILE_FILE, cloud_context, extract, handler, supported
 from depvoyage.packages import MANIFESTS
+from depvoyage.relations import COLUMN_RELATIONS
 from depvoyage.test_selection import CANDIDATE_SQL
 
 INDEX_FORMAT = "35"
@@ -167,6 +168,9 @@ def initialize_schema(db: sqlite3.Connection) -> None:
         CREATE INDEX IF NOT EXISTS java_test_targets ON bindings(path) WHERE role='java_test_target';
         CREATE INDEX IF NOT EXISTS binding_symbol ON bindings(symbol,role);
         CREATE INDEX IF NOT EXISTS binding_node ON bindings(node,role);
+        CREATE INDEX IF NOT EXISTS mapper_facts ON bindings(role) WHERE role IN ('mapper_method','mapper_statement');
+        CREATE INDEX IF NOT EXISTS sql_candidates ON bindings(role) WHERE role='sql_candidate';
+        CREATE INDEX IF NOT EXISTS sql_support ON bindings(path,symbol) WHERE role='sql_support';
         CREATE TABLE IF NOT EXISTS concepts(path TEXT,node TEXT,label TEXT,line INTEGER,vector BLOB,
                                            PRIMARY KEY(path,node));
         CREATE INDEX IF NOT EXISTS pending ON concepts(label) WHERE vector IS NULL;
@@ -213,6 +217,8 @@ def initialize_schema(db: sqlite3.Connection) -> None:
         CREATE INDEX IF NOT EXISTS http_links ON edges(rel) WHERE rel GLOB 'calls_*';
         CREATE INDEX IF NOT EXISTS http_joins ON edges(rel) WHERE rel IN ('http_client','http_handler','context_path');
         CREATE INDEX IF NOT EXISTS http_handlers ON edges(rel) WHERE rel='handles';
+        CREATE INDEX IF NOT EXISTS mapper_links ON edges(rel) WHERE rel='maps_statement';
+        CREATE INDEX IF NOT EXISTS schema_links ON edges(rel) WHERE rel GLOB 'schema_*';
         CREATE INDEX IF NOT EXISTS outgoing ON edges(src);
         CREATE INDEX IF NOT EXISTS incoming ON edges(dst);
         CREATE INDEX IF NOT EXISTS origin ON edges(path);
@@ -367,7 +373,7 @@ def index(
             ):
                 raise ValueError("Expected distinct comma-separated Spring profile names")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud6:ts-client1:ts-endpoints3:java-bridge1:grammar-retry6:xml-encoding2:js-web3:http-routes7:event-contracts6:schema-fields3:injection3"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud6:ts-client1:ts-endpoints3:java-bridge1:grammar-retry6:xml-encoding2:js-web3:http-routes7:event-contracts6:schema-fields3:injection3:columns1"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -1023,7 +1029,7 @@ def store_parsed(db, path, digest, parsed, gaps=None):
     lines = source.split("\n") if edges or ports or gaps else []
     if (ports or edges) and (
         deployment.manifest(path)
-        or path.endswith((".avsc", "-application.properties", ".xml"))
+        or path.endswith((".avsc", "-application.properties", ".xml", ".sql", ".prisma"))
         or Path(path).name in MANIFESTS | {"go.mod"}
         or Path(path).name
         in ("pom.xml", "application.yml", "application.yaml", "bootstrap.yml", "bootstrap.yaml")
@@ -1031,6 +1037,17 @@ def store_parsed(db, path, digest, parsed, gaps=None):
     ):
         # Configuration and schema lines may contain unrelated private values.
         lines = ["[deployment metadata omitted]"] * len(lines)
+    elif edges:
+        # Model defaults and SQL annotations often share the declaration
+        # line with other literals. Keep the citation without copying the line.
+        for _, rel, _, line in edges:
+            if rel in COLUMN_RELATIONS or rel in (
+                "maps_table",
+                "reads_table",
+                "writes_table",
+                "defines_table",
+            ):
+                lines[line - 1] = "[database metadata omitted]"
     if gaps:
         for sample in gaps["samples"]:
             line = sample["line"]
@@ -1040,7 +1057,7 @@ def store_parsed(db, path, digest, parsed, gaps=None):
         db.execute("INSERT INTO call_gaps VALUES(?,?,?)", (path, gaps["count"], json.dumps(gaps["samples"])))
     for symbol, role, node, line in ports:
         db.execute("INSERT INTO bindings VALUES(?,?,?,?,?)", (path, symbol, role, node, line))
-        if role in ("java_test", "java_test_target"):
+        if role in ("java_test", "java_test_target", "mapper_method", "mapper_statement", "sql_candidate"):
             continue
         db.execute("INSERT OR IGNORE INTO excerpts VALUES(?,?,?)", (path, line, lines[line - 1][:400]))
         if role in (

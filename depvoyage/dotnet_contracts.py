@@ -6,6 +6,7 @@ from depvoyage.aspnet_conventions import compact
 from depvoyage.dotnet_http import LEAVES, args, direct, unit
 from depvoyage.grpc_links import nodes
 from depvoyage.languages import field, string, text
+from depvoyage.orm import mapping, table_name
 
 IDENT = r"[A-Za-z_]\w*"
 EVENT = re.compile(r"[A-Za-z_]\w*IntegrationEvent")
@@ -159,7 +160,7 @@ def alternatives(expr, call):
     return pairs if len(pairs) == 2 and pairs[0] != pairs[1] else []
 
 
-def sql_commands(owner, body, connections, sources):
+def sql_commands(path, owner, body, connections, sources):
     """A single constant CommandText on an executed local command. No substitution or DB access."""
     from depvoyage.schemas import sql
 
@@ -225,8 +226,10 @@ def sql_commands(owner, body, connections, sources):
                 name = text(field(fn, "expression"))
                 if name in assignments and name not in unsafe:
                     query, offset = assignments.pop(name)
-                    for _, relation, table, line in sql("", query):
-                        yield owner, relation, table, offset + line
+                    for source, relation, table, line in sql(path, query):
+                        if source.startswith(("file:", "sql:")):
+                            source = owner
+                        yield source, relation, table, offset + line
 
 
 def contracts(path, owner, item, methods, primary):
@@ -258,7 +261,7 @@ def contracts(path, owner, item, methods, primary):
                 if t in ("DbConnection", "SqlConnection", "NpgsqlConnection", "SqliteConnection")
             }
             sources = {n for n, t in types.items() if t in ("DbDataSource", "NpgsqlDataSource")}
-            yield from sql_commands(owner, body, connections, sources)
+            yield from sql_commands(path, owner, body, connections, sources)
         if not params and not buses and b"AddSubscription" not in body.text:
             continue
         builders = {k for k, t in params.items() if t == "IEventBusBuilder"}
@@ -266,6 +269,7 @@ def contracts(path, owner, item, methods, primary):
         senders = buses | {k for k, t in params.items() if t == "IEventBus"}
         configure = text(field(method, "name")) == "Configure" and len(entities) == 1
         tables = []
+        properties = []
         if not senders and not configure:
             continue
         for call in nodes(body, "invocation_expression", skip=LEAVES):
@@ -288,9 +292,32 @@ def contracts(path, owner, item, methods, primary):
                 and params.get(receiver) == "EntityTypeBuilder<" + next(iter(entities)) + ">"
             ):
                 values = args(call)
-                table = string(values[0]) if len(values) == 1 and direct(call) else None
-                tables.append((table, line))
+                table = None
+                if len(values) in (1, 2) and direct(call):
+                    table = table_name(string(values[0]), string(values[1]) if len(values) == 2 else "")
+                tables.append((table, line, receiver))
+            elif configure and text(name) == "HasColumnName" and direct(call):
+                values = args(call)
+                access = field(member, "expression")
+                if len(values) != 1 or not string(values[0]) or access.type != "invocation_expression":
+                    continue
+                fn = field(access, "function")
+                selector = args(access)
+                if (
+                    fn.type != "member_access_expression"
+                    or text(field(fn, "name")) != "Property"
+                    or len(selector) != 1
+                ):
+                    continue
+                prop = re.fullmatch(r"(" + IDENT + r")=>\1\.(" + IDENT + r")", compact(selector[0]))
+                if prop:
+                    properties.append((text(field(fn, "expression")), prop[2], string(values[0]), line))
         if len(tables) == 1:
-            table, line = tables[0]
-            if table and re.fullmatch(IDENT, table):
-                yield owner, "defines_table", "table:" + table.lower(), line
+            table, line, builder = tables[0]
+            if table:
+                # Preserve the established single-name EF declaration.
+                relation = "maps_table" if "." in table else "defines_table"
+                yield owner, relation, "table:" + table, line
+                for receiver, prop, col, n in properties:
+                    if builder == receiver:
+                        yield from mapping(path, next(iter(entities)), table, prop, col, n)

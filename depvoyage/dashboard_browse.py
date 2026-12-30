@@ -28,6 +28,7 @@ LANGUAGES = {
     ".ts": "TypeScript",
     ".tsx": "TypeScript",
     ".sql": "SQL",
+    ".prisma": "Prisma",
     ".graphql": "GraphQL",
     ".gql": "GraphQL",
     ".proto": "Protobuf",
@@ -41,7 +42,7 @@ def role(path, test, support):
         return "Test" if test else "Test support" if support else "Code"
     if PurePosixPath(path).name in MANIFESTS:
         return "Manifest"
-    if path.endswith((".proto", ".graphql", ".gql", ".avsc", ".sql")):
+    if path.endswith((".proto", ".graphql", ".gql", ".avsc", ".sql", ".prisma")):
         return "Schema"
     if path.endswith((".md", ".txt", ".rst")):
         return "Docs"

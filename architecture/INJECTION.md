@@ -162,7 +162,7 @@ The [C# extractor](../depvoyage/dotnet_contracts.py) follows a typed `IEventBus`
 
 The identity `topic:dotnet:<top-level folder>:<event type>` groups candidate contracts by simple type name within one checkout. Systems using different brokers or namespaces can share that name. No cross-checkout join, queue binding, delivery guarantee or payload compatibility follows. Literal Kafka topics use separate identities.
 
-For EF Core, a matching `IEntityTypeConfiguration<Order>` with `Configure(EntityTypeBuilder<Order> builder)` and `builder.ToTable("Orders")` produces a `defines_table` mapping. Inspect the same table in other services by declaring a shared `database` in `depvoyage.services.json`. Otherwise the table stays scoped to its service root. Dynamic names, multiple mappings and schema arguments are skipped. A mapping alone gives no evidence of reads or writes.
+For EF Core, a matching `IEntityTypeConfiguration<Order>` with `Configure(EntityTypeBuilder<Order> builder)` and `builder.ToTable("Orders")` keeps the existing `defines_table` mapping. A literal second schema argument produces a qualified `maps_table` link. A direct `builder.Property(x => x.Total).HasColumnName("total_amount")` on that same builder adds a property mapping. The [database view](DATABASE.md) also shows literal table and column attributes. Dynamic names and competing builders can prevent a match. A mapping alone gives no evidence of reads or writes.
 
 ## Transaction saves and SQL
 

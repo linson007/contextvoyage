@@ -146,76 +146,16 @@ def asyncapi(path, source):
                 yield owner, relation, target, node.start_mark.line + 1
 
 
-TABLE = (
-    r"((?:[\w$]+|\"[^\"\n]+\"|`[^`\n]+`|\[[^\]\n]+\])(?:\.(?:[\w$]+|\"[^\"\n]+\"|`[^`\n]+`|\[[^\]\n]+\]))*)"
-)
-STATEMENTS = (
-    ("defines_table", r"create\s+(?:global\s+|local\s+)?(?:temporary\s+)?table\s+(?:if\s+not\s+exists\s+)?"),
-    (
-        "writes_table",
-        r"(?:alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?|insert\s+into\s+|update\s+|delete\s+from\s+|merge\s+into\s+|truncate\s+(?:table\s+)?|drop\s+table\s+(?:if\s+exists\s+)?)",
-    ),
-    ("reads_table", r"(?:from|join|references)\s+"),
-)
-NOT_TABLES = {
-    "select",
-    "set",
-    "where",
-    "lateral",
-    "unnest",
-    "values",
-    "only",
-    "on",
-    "table",
-    "if",
-    "of",
-    "now",
-    "current_timestamp",
-}
+def sql(path, source, ports=None):
+    from depvoyage.sql_columns import analyze, tokenize
+
+    yield from analyze(path, tokenize(source), ports=ports)
 
 
-def sql(path, source):
-    """Find table names in statements. Never retain values or comments."""
+def mybatis(path, source, ports=None):
+    from depvoyage.mybatis import mapper
 
-    def blank(match):
-        return re.sub(r"[^\n]", " ", match[0])
-
-    text = re.sub(r"--[^\n]*|/\*[\s\S]*?\*/|'(?:''|[^'])*'", blank, source)
-    local = {m[1].lower() for m in re.finditer(r"(?:with|,)\s+(\w+)\s+as\s*\(", text, re.I)}
-    owner = "file:" + path
-    seen = set()
-    for relation, prefix in STATEMENTS:
-        for match in re.finditer(r"\b" + prefix + TABLE, text, re.I):
-            before = text[: match.start()].rstrip().lower()
-            if relation == "reads_table" and before.endswith("delete"):
-                continue
-            if (
-                relation == "writes_table"
-                and match[0].lower().startswith("update")
-                and before.endswith(("do", "for", "on"))
-            ):
-                continue
-            name = re.sub(r"[\"`\[\]]", "", match[1]).lower()
-            leaf = name.rpartition(".")[2]
-            if leaf in NOT_TABLES or name in local or not re.fullmatch(r"[\w.$]+", name):
-                continue
-            if text[match.end() :].lstrip().startswith("(") and relation == "reads_table":
-                if "references" not in match[0].lower():
-                    continue  # A table function
-            if (relation, name) not in seen:
-                seen.add((relation, name))
-                yield owner, relation, "table:" + name, source.count("\n", 0, match.start(1)) + 1
-
-
-def mybatis(path, source):
-    """Read table access from MyBatis mapper XML. Other XML files yield nothing."""
-    # Keep statement text and line numbers. Blank comments, CDATA markers and tags.
-    text = re.sub(r"<!--[\s\S]*?-->", lambda m: re.sub(r"[^\n]", " ", m[0]), source)
-    if not re.search(r"<mapper\b[^>]*\bnamespace\s*=", text[:4000]):
-        return
-    text = re.sub(r"<!\[CDATA\[|\]\]>", lambda m: " " * len(m[0]), text)
-    text = re.sub(r"<[^<>]*>", lambda m: re.sub(r"[^\n]", " ", m[0]), text)
-    yield from sql(path, text)
+    yield from mapper(path, source, ports)
 
 
 def helm(path, source, ports):

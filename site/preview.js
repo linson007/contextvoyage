@@ -2,7 +2,7 @@
 window.commercePreview = (() => {
   const data = window.commerceData;
   const pages = ["home", "directory", "map", "health", "symbols", "architecture", "files", "services", "connections",
-    "links", "review", "planner", "impact", "api", "traces", "runtime", "search"];
+    "links", "review", "planner", "impact", "api", "database", "traces", "runtime", "search"];
   const enterprise = document.body.hasAttribute("data-enterprise");
   if (enterprise) pages.push("freshness");
   const narrow = matchMedia("(max-width: 600px)");
@@ -165,6 +165,20 @@ window.commercePreview = (() => {
         if (f.sort) items.sort((a,b)=>String(a[f.sort==="owner"?"owners":f.sort]||"").localeCompare(String(b[f.sort==="owner"?"owners":f.sort]||"")) || a.path.localeCompare(b.path));
         if (args.view==="symbols" && f.query) items.sort((a,b)=>Number(normalize(b.name).startsWith(normalize(f.query)))-Number(normalize(a.name).startsWith(normalize(f.query))));
         return {...report,items,total:items.length};
+      }
+      case "database": {
+        const pages = data.team_views[args.team]?.database || data.database;
+        const page = pages.find(p=>p.table===(args.table||null) && p.column===(args.column||null));
+        if (!page) throw Error("Choose an indexed Commerce table or column.");
+        if (!args.query) return page;
+        const words = args.query.toLowerCase().split(/\s+/).filter(Boolean);
+        const items = page.items.filter(row=>{
+          const table = row.table || page.table;
+          const details = pages.filter(p=>p.table===table && p.column && (!row.column || p.column===row.column));
+          return details.some(p=>p.items.some(e=>words.every(w=>includes(
+            [table,p.column,e.path,e.source,e.target,e.service].join(" "),w))));
+        });
+        return {...page, items, total:items.length};
       }
       case "api": {
         const {kind = "exposed", method = "", scope = null, tests = false, offset = 0} = args;

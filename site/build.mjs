@@ -34,6 +34,7 @@ const groups = {
   },
   "Understand the system": {
     SYSTEM: "System design",
+    DATABASE: "Database schema and impact",
     COMPILER: "Compiler analysis",
     INJECTION: "Framework dependency resolution",
     SPRING: "Spring dependency injection",
@@ -84,6 +85,7 @@ pages.get("architecture/INJECTION.md").description = "Trace FastAPI, NestJS and 
 pages.get("architecture/SPRING.md").description = "Follow an injected Java call to a Spring bean or factory, compare profiles and verify qualifier and primary selection with source citations.";
 pages.get("GUIDE.md").description = "Install or upgrade DepVoyage, connect a coding agent, and review changes with the local dashboard, CLI and MCP tools.";
 const descriptions = {
+  database: "Check SQL declarations, foreign keys, MyBatis queries and ORM properties before changing a database column.",
   walkthrough: "Follow a partial cancellation from the Orders API to its subscribers, warehouse policy and unanswered carrier questions.",
   "small-team": "Review a local Git change across repositories, check former subscribers and draft a reviewer list from cited source lines.",
   vscode: "Run DepVoyage on a saved file or staged changes from a local VS Code extension development host.",
@@ -141,6 +143,8 @@ const catalog = [...pages.values()];
 const search = [];
 // These combinations are checked by the handlers after schema validation.
 const argumentNotes = {
+  database_schema: "Start with no arguments or filter using query. Use a returned table ID to list columns. Give that table and an unqualified column name for evidence. Query applies only to lists. Check possible uses and inferred mappings separately.",
+  simulate_proposal: "For remove_column, set node to an exact table ID and replacement to the current column name. Check details.column_impact and the broader table references separately.",
   index_status: "When available, spring_injections counts visible Java call sites by bean selection status. framework_injections counts inferred FastAPI, NestJS and .NET links.",
   expand_node: "For injects links, check injection.provider and the optional injection.registration. For Spring calls, check spring_injection for the injection point, provider citation and selection reason. A dynamic factory can return different implementations. Check closed_world for complete-input assumptions and outbox_save for a second queues_event citation.",
   find_path: "Follow injects links from consumers to providers. Inspect spring_injection on individual Java links. Bean suggestions do not alter the shortest path.",
@@ -277,6 +281,7 @@ function render(page) {
       index_status: {}, review_change: {paths:["orders/api.py"]},
       locate_code: {query:"order.cancelled", task:"auto"},
       impact_summary: {path:"orders/api.py"},
+      database_schema: {table:"table:~orders/sales.orders",column:"total_amount"},
       search_code: {query:"order.cancelled"},
     };
     const rows = [...tools].sort((a, b) => a.name.localeCompare(b.name)).map((tool) => {
@@ -385,6 +390,8 @@ for (const [url, label, title, frame, guide] of demos) {
     `<a href="${path}"${path === url ? ' aria-current="page"' : ""}>${name}</a>`).join("");
   search.push([title, "Interactive dashboard · Commerce demo", url]);
   if (url !== "review-portal.html")
+    search.push(["Database", "SQL tables, MyBatis mappings and column impact · " + title, url + "?view=database"]);
+  if (url !== "review-portal.html")
     search.push(["API & events", "Exposed APIs, outbound calls and message topics · " + title, url + "?view=api"]);
   output.set(url, layout(common, {url, title, description: `Explore the ${title} with synthetic data from the read-only Commerce sample.`}, `
     <main id="main" class="demo-page">
@@ -418,7 +425,10 @@ for (const [anchor, terms, preferred] of [
   ["docs.html#quick-start", "quickstart"],
   ["docs.html#connect-a-coding-agent", "Codex Claude Cursor"],
   ["docs.html#run-a-first-review", "who calls blast radius"],
-  ["security.html#security-policy", "privacy retention"],
+  ["security.html#security-policy", "privacy retention","privacy"],
+  ["database.html#mybatis-coverage", "MyBatis MyBatis-Plus mapper XML resultMap resultType @TableField @Select","mybatis"],
+  ["database.html#orm-coverage", "JPA Hibernate SQLAlchemy Django Prisma TypeORM EF Core"],
+  ["database.html#sql-coverage", "DDL SQL ALTER TABLE foreign key impact remove_column"],
   ["products.html#teams-vs-enterprise", "pricing cost free"],
   ["operations.html#troubleshoot-a-busy-local-workspace", "troubleshooting"],
   ["docs.html#manage-repositories-and-delete-a-workspace", "uninstall"],

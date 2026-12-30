@@ -266,9 +266,15 @@ function reviewDetails(changes, comparison, source=revisionCitation) {
   for (const item of changes || []) {
     if (item.schema_note) {
       const previous = item.before_type ?? item.before_value;
-      const types = previous ? " · "+esc(previous)+" → "+esc(item.after_type ?? item.after_value) : "";
+      const types = previous ? " · "+esc(previous)+" → "+esc(item.after_type ?? item.after_value) :
+        item.migration_action ? " · "+esc(item.migration_action) : "";
+      const sites = item.column_sites;
+      const uses = (items,title) => (items||[]).map(hit=>
+        `<div>${title} · ${esc(pretty(hit.relation))} ${source(hit)}</div>`).join("");
       details.push(`<div class="notice warn"><strong>Schema change · <code>${esc(item.field)}</code>${types}</strong>
-        ${source(item)}<p>${esc(item.schema_note)}</p></div>`);
+        ${source(item)}<p>${esc(item.schema_note)}</p>
+        ${uses(sites?.locations,"Named reference")}${uses(sites?.possible_locations,"Possible use")}
+        ${sites?.truncated ? "<p>Additional sites omitted. Check Database for the full list.</p>" : ""}</div>`);
     }
     if (item.category !== "changed_event_payload") continue;
     const keys = (label, values) => values.length ? `<p>${label} · <code>${esc(values.join(", "))}</code></p>` : "";

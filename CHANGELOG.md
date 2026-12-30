@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.64 · Review database columns and MyBatis mappings · 30 December 2026
+
+- [Inspect a table or column](architecture/DATABASE.md) in the dashboard, CLI or full MCP profile. Follow keys, SQL operations, MyBatis statements and ORM properties to source. [Try the Commerce example](https://linson007.github.io/depvoyage/dashboard.html?view=database).
+- Review column removals, type changes and explicit migration operations. `simulate_proposal remove_column` focuses on the chosen column. Table references and possible uses remain separate. Java table annotations now describe mappings without implying a write.
+- Refresh the complete index with the same flags on format 35, renew compiler imports, republish and sync with matching binaries. Review [gateway permissions](GATEWAY.md#limit-tools-and-check-service-health) and restart readers. SQL, mapper XML, Python and Prisma require no additional packages. Java, TypeScript and C# reuse the language extra.
+
 ## v1.1.63 · Review an event removal and choose an MCP profile · 30 December 2026
 
 - [Try the Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review) or [run it locally](GUIDE.md#review-two-repositories). Compare former subscribers with current links, then follow the release through publication and owner review.

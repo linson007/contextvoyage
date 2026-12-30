@@ -38,6 +38,7 @@ def contract_kind(contract):
     return {
         "topic": "event",
         "table": "database",
+        "column": "database",
         "grpc": "grpc",
         "http": "api",
         "service-http": "api",

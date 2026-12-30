@@ -172,7 +172,7 @@ const { chromium } = require("playwright-core"),
     await checkEnterprise(page, base);
     await page.goto(base);
     assert.equal(await page.locator(".hero .secondary").getAttribute("href"), "docs.html#review-two-repositories");
-    for (const [view, title] of [["review","Team review"], ["planner","Change Planner"], ["map", "Dependency map"], ["files", "Files"], ["api", "API & events"], ["connections", "Connections"]]) {
+    for (const [view, title] of [["review","Team review"], ["planner","Change Planner"], ["map", "Dependency map"], ["files", "Files"], ["api", "API & events"], ["database", "Database"], ["connections", "Connections"]]) {
       await page.goto(base);
       await page.click(`#review a[href="dashboard.html?view=${view}"]`);
       await page.waitForURL(`**/dashboard.html?view=${view}`);
@@ -267,7 +267,7 @@ const { chromium } = require("playwright-core"),
     assert.match(source, /\/blob\/[0-9a-f]{40}\/depvoyage\/graph\.py$/);
     assert.equal(source.split("/").at(-3), build.split("/").at(-1));
     assert.equal(await page.locator("#review-tools + p + p a").count(),8);
-    for (const [name, size] of [["Review",8], ["Compact",12], ["Full",42]]) {
+    for (const [name, size] of [["Review",8], ["Compact",12], ["Full",43]]) {
       await page.selectOption("#tool-profile", name);
       assert.equal(await page.locator(".tool-entry:visible").count(), size);
       assert.equal(await page.locator("#get_evidence").isVisible(), name !== "Compact");
@@ -392,6 +392,7 @@ const { chromium } = require("playwright-core"),
       ["quickstart","docs.html#quick-start"], ["Codex","docs.html#connect-a-coding-agent"],
       ["--review-tools","tools.html#review-tools"], ["--compact","tools.html#compact-mode"],
       ["MCP profiles","tools.html#review-tools"], ["privacy","security.html#security-policy"],
+      ["MyBatis","database.html#mybatis-coverage"], ["SQLAlchemy","database.html#orm-coverage"],
       ["pricing","products.html#teams-vs-enterprise"], ["who calls","docs.html#run-a-first-review"],
       ["blast radius","docs.html#run-a-first-review"], ["order.cancelled","dashboard.html?view=review"],
       ["CI","enterprise.html#choose-pr-gate-checks"], ["troubleshooting","operations.html#troubleshoot-a-busy-local-workspace"],
@@ -643,6 +644,10 @@ async function checkDemo(page) {
     await demo.locator(".legend").getByText(/Showing 2 of 2/).waitFor();
     assert.equal(await demo.locator("[data-pick], [data-export-page], [data-refresh]").count(),0);
     await click('[data-zoom="0.75"]');
+    await route("database");
+    await require("./check-database.cjs")(demo,async()=>{
+      if (process.env.DEMO_SHOTS) await page.screenshot({path:`/tmp/dv-database-${width}.png`});
+    });
     await route("api");
     await demo.locator("#catalog-title").getByText("Exposed APIs").waitFor();
     await click('.catalog-operation[data-method="POST"] summary');

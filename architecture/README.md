@@ -57,6 +57,7 @@ Already using Graphify or Repowise and still piecing together changes or failure
 | Understand the product in five minutes | [Follow a customer request](#follow-a-customer-request) |
 | Plan a change with optional Graphify and Repowise exports | [Provider adapters, policy registry and dashboard](PROVIDERS.md) |
 | Find a caller or review a pinned change | [Agent context and contract checks](CONTEXT.md) |
+| Check a database change | [Schema extraction, ORM and MyBatis mappings, and column impact](DATABASE.md) |
 | Compare native and enriched retrieval on Spring services | [Agent evaluation and incident replay](SHADOW.md) |
 | Understand what gets indexed and when | [System design](SYSTEM.md) |
 | Trace an injected service across FastAPI, NestJS or .NET | [Framework dependency resolution](INJECTION.md) · [Source checks](ACCURACY.md#framework-source-checks) |

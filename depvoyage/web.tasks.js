@@ -4,7 +4,7 @@
 const activities = [
   ["", ["home","directory","map"]],
   ["Review changes", ["review","planner","impact","compare"]],
-  ["Explore", ["architecture","files","symbols","api","links","services","connections","packages","search"]],
+  ["Explore", ["architecture","files","symbols","api","database","links","services","connections","packages","search"]],
   ["Investigate", ["traces","runtime"]],
   ["Manage", ["health","repos","freshness","tools"]],
 ];
@@ -24,7 +24,7 @@ const projectLinks = {
   Microservices:["services","Inspect service ownership"],
   "Shared library":["packages","Review package consumers"],
   Frontend:["api","Check API contracts"],
-  "Data pipeline":["links","Inspect data dependencies"],
+  "Data pipeline":["database","Inspect tables and columns"],
   "Event-driven":["api","Review publishers and consumers"],
   "Enterprise integration":["runtime","Compare observed dependencies"],
 };

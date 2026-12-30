@@ -1,0 +1,56 @@
+const assert = require("node:assert/strict");
+
+// Main dashboard and the network-free Commerce adapter share this workflow.
+module.exports = async function checkDatabase(view, capture) {
+  const tables = view.locator(".db-entries");
+  const search = view.getByRole("searchbox", {name:"Search database"});
+  const find = async query => {
+    await search.fill(query);
+    await search.press("Enter");
+  };
+  await tables.getByText("sales.orders",{exact:true}).waitFor();
+  await find("OrderSummary.totalAmount");
+  await view.locator("#database-search").getByText("Clear search").waitFor();
+  assert.equal(await tables.locator("li").count(),1);
+  await view.getByText("Clear search",{exact:true}).click();
+  await tables.getByText("sales.customers",{exact:true}).waitFor();
+  await tables.getByText("sales.orders",{exact:true}).click();
+  await tables.getByText("decimal(12,2)",{exact:true}).waitFor();
+  await view.locator(".db-tables summary").click();
+  await view.locator('.db-tables [data-file="orders/schema.sql"]').first().click();
+  await view.locator(".file-review mark").getByText(/CREATE TABLE sales.orders/).waitFor();
+  await view.locator("#close").click();
+  assert.match(await tables.innerText(), /Primary key/);
+  assert.match(await tables.innerText(), /Foreign key/);
+  await tables.locator('[data-db-column="id"][data-db-table$="/sales.customers"]').click();
+  await view.locator('[data-db-role="references_column"]').waitFor();
+  await view.locator(".db-path").getByText("All tables").click();
+  await tables.getByText("sales.orders",{exact:true}).click();
+  await find("total_amount");
+  await view.locator("#database-search").getByText("Clear search").waitFor();
+  assert.equal(await tables.locator("li").count(),1);
+  await tables.getByText("total_amount",{exact:true}).click();
+  await view.getByRole("heading",{name:"Column impact"}).waitFor();
+  const sites = view.locator(".db-sites");
+  assert.equal(await sites.locator('[data-db-role="maps_column"]').count(),2);
+  assert.match((await sites.allTextContents()).join(" "), /OrderSummary.totalAmount/);
+  await sites.locator('[data-db-role="model_type"]').getByText(/Order.total Numeric/).waitFor();
+  await view.getByRole("heading",{name:"Possible uses"}).waitFor();
+  await view.locator('[data-db-role="reads_all_columns"]').waitFor();
+  assert(await view.locator("body").evaluate(b=>b.scrollWidth<=b.clientWidth+1));
+  if (capture) await capture();
+  await view.getByRole("button",{name:"Affected services",exact:true}).click();
+  await view.locator("dialog h2").getByText(/Impact .*total_amount/).waitFor();
+  await view.locator("dialog").getByText(/Named column dependencies/).waitFor();
+  await view.locator("#close").click();
+  await view.getByRole("button",{name:"View graph links",exact:true}).click();
+  await view.locator("dialog").getByText("Callers & incoming links").waitFor();
+  await view.locator("#close").click();
+  await view.locator('[data-db-role="writes_column"] [data-file="orders/OrderMapper.xml"]').click();
+  await view.locator(".file-review mark").getByText(/SET total_amount/).waitFor();
+  await view.locator("#close").click();
+  await view.locator(".db-path").getByText(/sales.orders/).click();
+  await find("no_such_column");
+  await view.getByText("No matches",{exact:true}).waitFor();
+  await view.locator(".db-path").getByText("All tables").click();
+};

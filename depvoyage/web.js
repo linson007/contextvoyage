@@ -41,6 +41,7 @@ const pages = {
   compare: ["Compare branches", "M6 3v18m12-18v9q0 5-12 5M2 7l4-4 4 4m4 0 4-4 4 4"],
   planner: ["Change Planner", "M4 4h16v16H4zM8 9h8M8 13h4M8 17h6"],
   impact: ["Impact analysis", "M13 2 4 14h7l-1 8 10-13h-8z"],
+  database: ["Database", "M4 6a8 3 0 1 0 16 0a8 3 0 1 0-16 0M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"],
   api: ["API & events", "m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"],
   runtime: ["Runtime evidence","M3 12h5l3-8 4 16 3-8h4"],
   traces: ["Incidents", "M2 12h5l3-9 4 18 3-9h5"],
@@ -166,7 +167,7 @@ function facets(r,f,role=true) {
     choices("language","All languages",r.languages,f) + choices("service","All services",r.services,f) +
     choices("owner","All owners",r.owners.map(o=>[o,o.replace(/^team:/,"")]),f);
 }
-const teamPages = new Set(["files","symbols","health","architecture","services","packages","links","api","search","freshness"]);
+const teamPages = new Set(["files","symbols","health","architecture","services","packages","links","api","database","search","freshness"]);
 const teamSelections = new Map();
 function changeTeam(value) {
   if (value === (teamSelections.get(key) || "")) return;
@@ -1674,6 +1675,102 @@ function freshnessPage(data) {
       badge(data.repositories.length + (data.repositories.length===1 ? " repository" : " repositories")) + (!data.repositories.length ? "" : gaps ? badge(gaps+" need attention","bad") : badge(hub?"No flagged revisions":"Snapshot only")));
 }
 
+const dbRoles = {
+  defines_column:"Definition", model_type:"Model type", primary_key:"Primary key", foreign_key:"Foreign key",
+  unique_key:"Unique key", not_null:"Not null", indexes_column:"Index",
+  references_column:"Foreign key link", maps_column:"Property", inferred_column:"Inferred property",
+  schema_read:"Inferred read", schema_filter:"Inferred filter", schema_join:"Inferred join", schema_property:"Inferred property",
+  binds_column:"Parameter", reads_column:"Read", writes_column:"Write", filters_column:"Filter",
+  joins_column:"Join", reads_all_columns:"Wildcard read", positional_insert:"Positional insert",
+  uncertain_columns:"Unresolved SQL", drops_column:"Drop", alters_column:"Alter",
+  renames_column:"Rename from", renamed_column:"Rename to",
+};
+
+function databasePage(data, query) {
+  const {table,column,items,total,offset,next_offset:next} = data;
+  const tableButton = (id, label) =>
+    `<button class="link" data-db-table="${esc(id)}">${esc(label)}</button>`;
+  const columnButton = (id,name,label) =>
+    `<button class="link" data-db-table="${esc(id)}" data-db-column="${esc(name)}">${esc(label)}</button>`;
+  const crumbs = table ? `<div class="db-path">${tableButton("","All tables")} <span>/</span>
+    ${column ? tableButton(table,table.slice(6))+" / <strong>"+esc(column)+"</strong>" : esc(table.slice(6))}</div>` : "";
+  const range = next != null || offset ? `${offset+1}–${offset+items.length} of ${total}` : total;
+  const scope = (data.parse_errors ? note(counted(data.parse_errors,"file")+" with errors in this index. Check Repository health for missing evidence.","warn") : "") +
+    `<p class="db-scope">${esc(data.scope)}</p>`;
+  if (column) {
+    const messages = {
+      column_level_usage:"No exact column evidence was found. Verify the identifier and source coverage.",
+      column_definition_missing:"No definition in this scope. Check migrations and database settings.",
+      multiple_column_definitions:"Several definitions were found. Check the deployed migration order.",
+      verify_naming_conventions:"Check inferred property names against the configured naming strategy.",
+      check_inferred_table:"An unqualified field matched one joined table in the indexed definitions. Verify the deployed schema.",
+      verify_migration_order:"Check the deployed order of these migrations."
+    };
+    const sites = possible => items.filter(row=>row.possible===possible).map(row=>
+      `<li class="db-site" data-db-role="${esc(row.relation)}">
+        <div>${badge(dbRoles[row.relation] || pretty(row.relation), possible?"warn":row.relation==="writes_column"?"good":"")}</div>
+        <div><code>${esc(row.detail)}</code> ${citation(row)}
+          ${row.mapper_method ? "<br>Mapper interface · "+citation(row.mapper_method) : ""}</div>
+        <small>${esc(row.service)} · ${owners(row)}</small></li>`).join("");
+    const exact = sites(false), possible = sites(true);
+    return crumbs + panel("Column impact",
+      `<div class="row db-actions"><code class="db-id">${esc(data.node).replaceAll(".",".<wbr>")}</code>
+       ${data.exact ? `<button data-node-impact="${esc(data.node)}">Affected services</button>
+          <button data-node="${esc(data.node)}">View graph links</button>` : ""}</div>
+       <p>${counted(data.exact,"named fact")} · ${counted(data.possible,"possible use")} · ${range} shown</p>` +
+      data.gaps.filter(g=>messages[g]).map(g=>note(messages[g],"warn")).join("") +
+      (exact ? `<ul class="db-sites">${exact}</ul>` : "") +
+      (possible ? `<h3>Possible uses</h3><p>Check these statements manually. They do not identify this column explicitly.</p>
+       <ul class="db-sites">${possible}</ul>` : "") + pager(offset,next,25) + scope);
+  }
+  const title = table ? "Columns" : "Database tables";
+  const search = `<form id="database-search" class="row"><input name="query" type="search" maxlength="250"
+    aria-label="Search database" placeholder="Table, column, property or file" value="${esc(query)}">
+    <button class="primary">Search</button>${query ? tableButton(table||"","Clear search") : ""}</form>`;
+  const serviceNames = row => esc(row.services.join(", ")) +
+    (row.service_count>row.services.length ? " and "+(row.service_count-row.services.length)+" more" : "");
+  const badges = (c,keys) => keys.filter(k=>c[k]).map(k=>badge(dbRoles[k])).join(" ");
+  const rows = items.map(row=>{
+    const c = row.counts;
+    if (!table) {
+      const local=row.database.startsWith("~");
+      return `<li class="db-entry"><div>${tableButton(row.table,row.name)}
+        <small>${local ? "Service scope · "+esc(row.database.slice(1)||"root") : "Database · "+esc(row.database)}</small></div>
+        <div><strong>${row.columns}</strong> ${row.columns===1?"column":"columns"} <small>${serviceNames(row)}</small></div>
+        <div>${c.defines_table ? badge("Declared") : badge("Referenced")}
+        ${c.maps_table ? badge("Mapped") : ""} ${c.reads_table ? badge("Read") : ""} ${c.writes_table ? badge("Write","good") : ""}</div></li>`;
+    }
+    const related = (ids,verb) => ids.map(id=>{
+      const dot=id.lastIndexOf(".");
+      return `<small>${verb} ${columnButton("table:"+id.slice(7,dot),id.slice(dot+1),id.slice(7))}</small>`;
+    }).join("");
+    const reads=(c.reads_column||0)+(c.filters_column||0)+(c.joins_column||0)+(c.schema_read||0)+(c.schema_filter||0)+(c.schema_join||0);
+    const metrics = [[reads,"read"],[c.writes_column,"write"],[(c.maps_column||0)+(c.inferred_column||0)+(c.schema_property||0),"mapping"]]
+      .filter(([n])=>n).map(([n,s])=>n+" "+s+(n===1?"":"s")).join(" · ");
+    return `<li class="db-entry"><div>${columnButton(table,row.column,row.column)}
+      <small>${esc(row.types.join(" / ") || (row.model_types?.length ? "Model · "+row.model_types.join(" / ") : "Type unknown"))}</small></div>
+      <div>${badges(c,["primary_key","foreign_key","unique_key","not_null","indexes_column","drops_column","alters_column","renames_column","renamed_column"])}
+      ${related(row.references,"References")}${related(row.referenced_by,"Referenced by")}
+      <small>${esc(row.properties.join(", "))}${row.sampled?" · Sample":""}</small></div>
+      <div>${esc(metrics || "Inspect evidence")}<small>${serviceNames(row)}</small></div></li>`;
+  }).join("");
+  const citations = data.table_evidence?.length ? `<details class="db-tables">
+    <summary>Table evidence · ${data.table_evidence.length} shown</summary>
+    ${data.table_evidence.map(e=>`<div class="list">${badge(dbRoles[e.relation] || pretty(e.relation))} ${citation(e)} · ${esc(e.service)}</div>`).join("")}
+    ${data.table_evidence_omitted ? `<p>${data.table_evidence_omitted} more facts. Filter the dependency graph by table ID.</p>` : ""}
+    </details>` : "";
+  const hint = table ? "Select a column to check its impact. Read counts include filters and joins." :
+    "Choose a table to inspect keys, properties and column usage. Tables stay local to a service unless a shared database is configured.";
+  return crumbs + panel(title,`<p>${hint}</p>` + citations + search +
+    (data.possible ? note(counted(data.possible,"statement")+" may use other columns. Check possible uses in Column impact.","warn") : "") +
+    `<p role="status">${total ? range+" "+(table?"column":"table")+(total===1?"":"s") : "No matches"}</p>` +
+    (rows ? `<ul class="db-entries">${rows}</ul>` :
+      note(query ? "Clear the search or try a different name." :
+        table ? "Only table-level evidence is available. Check SQL and mapper coverage." :
+        "Refresh the index with SQL migrations, mapper XML or supported ORM models in scope.")) +
+    pager(offset,next,25) + scope);
+}
+
 const catalogSections = {
   exposed: ["Exposed APIs", "Browse route handlers, OpenAPI operations and GraphQL fields."],
   outbound: ["Outbound calls", "Browse destinations called by indexed code, including other services in this workspace."],
@@ -2050,6 +2147,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     home: info.enterprise ? "Check repository publications and owner verification before release." : "Explore your services, dependencies and index health.",
     links:
       "Drag to pan, zoom with + and −, or select a node to inspect its connections.",
+    database: "Follow SQL and ORM mappings from a table to the files that use each column.",
     api: "Explore interfaces and integrations found in the indexed source.",
     search: "Find text across the retained source in this workspace.",
     planner: "Trace a ticket through the saved index, simulate a contract change and review the evidence.",
@@ -2069,6 +2167,11 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     body = apiCatalogPage(data, filters, offset);
   }
   const f = typeof filter==="string" ? {query:filter} : filter;
+  if (id==="database") {
+    const schema = await api("database",{...f,...teamArgs,offset,limit:25});
+    if (serial!==token) return;
+    body = databasePage(schema,f.query||"");
+  }
   if (id==="runtime") body=runtimeForm();
   if (id==="home" && info.enterprise) body = await organization(token);
   if (id==="home" && !info.enterprise) {
@@ -2500,6 +2603,10 @@ document.onclick = async (e) => {
       else form.requestSubmit();
       return;
     }
+    if ("dbTable" in d) {
+      await render("database",{table:d.dbTable||undefined,column:d.dbColumn});
+      return;
+    }
     if (d.catalogSection) {
       const filters = catalogFilters($("#catalog-filter"));
       if (filters.kind !== d.catalogSection) {
@@ -2670,7 +2777,9 @@ document.onclick = async (e) => {
       const result = await api("impact_summary",{node:d.nodeImpact,limit:10,offset});
       if (token !== serial) return;
       const step = (pos,title)=>`<button data-node-impact="${esc(d.nodeImpact)}" data-start="${pos}">${title}</button>`;
-      showDetail("<h2>Impact · "+esc(nodeLabel(d.nodeImpact))+"</h2>"+impactBody(result)+
+      const scope = d.nodeImpact.startsWith("column:") ?
+        "<p>Named column dependencies across the workspace. Check possible uses separately in Database.</p>" : "";
+      showDetail("<h2>Impact · "+esc(nodeLabel(d.nodeImpact))+"</h2>"+scope+impactBody(result)+
         (offset ? step(offset-10,"Previous") : "")+(result.next_offset!=null ? step(result.next_offset,"Next") : "")+more(result));
     }
     if (d.node) {
@@ -2829,6 +2938,10 @@ Keep the previous JSON to restore it.`)) return;
     }
     if (id==="finder") await findAnything(a.query);
     if (id === "files") await render("files", Object.fromEntries(Object.entries(a).filter(([,v]) => v.trim())));
+    if (id === "database-search") {
+      await render("database",{table:currentFilter.table,query:a.query.trim()});
+      $("#database-search input")?.focus({preventScroll:true});
+    }
     if (id === "catalog-filter") {
       const focused = document.activeElement?.name;
       await render("api", catalogFilters(f));

@@ -12,6 +12,7 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
 from depvoyage.json_util import unique
+from depvoyage.relations import COLUMN_RELATIONS
 
 FILE = "depvoyage.services.json"
 CATALOG = {"catalog-info.yaml", "catalog-info.yml"}
@@ -649,13 +650,10 @@ def resolve_topics(db):
                 (path, json.dumps([relation, target]), "svc_derived", scope, line),
             )
     # A table name means nothing outside its database. Share one only by declaration.
-    for path, src, rel, dst, line in db.execute(
-        "SELECT path,src,rel,dst,line FROM edges WHERE dst GLOB 'table:*' "
-        "AND rel IN ('defines_table','reads_table','writes_table')"
-    ).fetchall():
-        database = catalog.setting(path, "database") or "~" + catalog.root(path)
-        raw = dst.removeprefix("table:").rpartition("/")[2]
-        replace_target(db, path, src, rel, line, dst, f"table:{database.rstrip('/')}/{raw}")
+    from depvoyage import mybatis
+
+    qualify_database(db, catalog)
+    mybatis.resolve(db, catalog)
     if not (scoped or clusters):
         return
     for path, src, rel, dst, line in db.execute(
@@ -666,3 +664,49 @@ def resolve_topics(db):
             continue
         raw = dst.removeprefix("topic:").rpartition("/")[2]
         replace_target(db, path, src, rel, line, dst, qualify(path, raw))
+
+
+def qualify_database(db, catalog):
+    """Re-scope both endpoints of foreign keys, including after registry-only edits."""
+    from depvoyage.graph import terms
+    from depvoyage.sql_columns import resolve_candidates
+    from depvoyage.relations import SCHEMA_LINKS
+
+    @lru_cache(maxsize=4096)
+    def scope(path):
+        database = catalog.setting(path, "database") or "~" + catalog.root(path)
+        return database.rstrip("/")
+
+    def qualify(node, database):
+        kind, _, name = node.partition(":")
+        return f"{kind}:{database}/{name.rpartition('/')[2]}"
+
+    changes = []
+    replacements = {}
+    for rowid, path, src, rel, dst in db.execute(
+        "SELECT rowid,path,src,rel,dst FROM edges WHERE dst GLOB 'column:*' OR "
+        "(dst GLOB 'table:*' AND rel IN ('defines_table','reads_table','writes_table','maps_table'))"
+    ):
+        if dst.startswith("column:") and (rel not in COLUMN_RELATIONS or rel in SCHEMA_LINKS):
+            continue
+        new_src = qualify(src, scope(path)) if rel == "references_column" else src
+        new_dst = qualify(dst, scope(path))
+        if src != new_src:
+            replacements[path, src] = new_src
+        if dst != new_dst:
+            replacements[path, dst] = new_dst
+        if (src, dst) != (new_src, new_dst):
+            changes.append((new_src, new_dst, rowid))
+    # The same database identity applies to every static use in a file. Move
+    # graph endpoints together, then replace ordinary word keys once per node.
+    # Use complete primary keys so a large migration does not rescan each file.
+    db.executemany("UPDATE edges SET src=?,dst=? WHERE rowid=?", changes)
+    db.executemany(
+        "DELETE FROM words WHERE path=? AND term=? AND node=?",
+        ((path, term, old) for path, old in replacements for term in terms(old)),
+    )
+    db.executemany(
+        "INSERT OR IGNORE INTO words VALUES(?,?,?)",
+        ((path, term, new) for (path, _), new in replacements.items() for term in terms(new)),
+    )
+    resolve_candidates(db, scope)
