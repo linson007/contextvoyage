@@ -4,6 +4,8 @@ Start with one question. `depvoyage_explore` returns visible declarations, calle
 
 ## Try the Commerce example
 
+[See the caller and its MCP request](https://linson007.github.io/depvoyage/how-it-works.html#ask-an-agent) in the browser. The walkthrough shows the indexed line. The last command below uses `--source none` to return the citation without the excerpt.
+
 [Install DepVoyage](../GUIDE.md#install-it-yourself) on macOS or Linux. Choose a trusted directory with no `commerce` child. This sample needs Git 2.28+ and the core CLI. It creates local checkouts. No model, server account or compiler is needed.
 
 ```sh

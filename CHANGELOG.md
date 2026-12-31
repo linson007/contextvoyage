@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.73 · Try Explore from the homepage · 31 December 2026
+
+- Copy the Explore setup prompt from the [homepage](https://linson007.github.io/depvoyage/) and follow the [Commerce caller example](https://linson007.github.io/depvoyage/how-it-works.html#ask-an-agent) from a question to a test and its cited line. The video and text use the same checked MCP answer.
+- [Architecture](architecture/SYSTEM.md#how-agents-use-context) explains when to ask `depvoyage_explore` and when to use a change review. This update changes the guides and site only. Existing client profiles, permissions and indexes stay the same.
+
 ## v1.1.72 · Documentation and agent setup · 31 December 2026
 
 - [Get started](GUIDE.md) with the Commerce sample, your own repositories or a coding agent. Find daily workflows in the sidebar and [choose a setup prompt](https://linson007.github.io/depvoyage/setup.html) for Explore, Review, Compact or Full. Existing client settings and indexes need no changes.

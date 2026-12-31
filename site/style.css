@@ -291,6 +291,8 @@ em {
   margin: 12px 0 16px;
   max-width: 48ch;
 }
+.quick p a { display: inline; }
+.quick p a code { color: inherit; font-weight: 700; }
 .setup-links {
   display: flex;
   flex-wrap: wrap;
@@ -369,6 +371,17 @@ pre {
 .terminal .copy:hover {
   border-color: var(--brand);
 }
+.terminal .sample-answer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid #e0daf8;
+  font-size: 14px;
+}
+.sample-answer svg { flex: none; }
+.profile-flag { white-space: nowrap; }
 .section-heading {
   display: flex;
   align-items: baseline;
@@ -1462,6 +1475,18 @@ article details.chapter { padding: 0; margin: 0; border: 0; border-top: 1px soli
 #steps small { display: block; margin-top: 16px; }
 #steps pre { margin: 16px 0; }
 #steps details summary { margin: 0; }
+#steps details pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.caller-example {
+  margin: 18px 0;
+  padding: 18px;
+  background: #20203a;
+  color: white;
+  border-radius: 12px;
+}
+.caller-example figcaption { font-weight: 750; margin-bottom: 12px; }
+.caller-example > code { display: block; background: none; padding: 0; color: #e4dffb; }
+.caller-example code a { color: inherit; }
+.caller-example > code:last-child { color: #9ceec5; }
 #steps :is(section, p) + h2 { margin-top: 44px; }
 #steps section > a { display: inline-block; margin-top: 12px; }
 #steps ul { padding-left: 20px; margin-top: 16px; }

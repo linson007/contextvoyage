@@ -53,6 +53,8 @@ function matches(rawQuery) {
   const flags = (rawQuery.match(flagPattern) ?? []).map(searchable);
   const query = searchable(rawQuery.replace(flagPattern, " "));
   if (!query && !flags.length) return [];
+  // Keep an explicitly named MCP tool ahead of CLI examples when a field is added.
+  const literalWords = new Set(rawQuery.toLowerCase().split(/\s+/));
   const words = query ? query.split(" ") : [];
   const ranked = [];
   for (const entry of window.siteSearch.entries) {
@@ -64,7 +66,8 @@ function matches(rawQuery) {
     const category = searchable(group);
     const includesWords = text => words.every(word => text.includes(word));
     if (!includesWords(`${name} ${category} ${searchable(fields)}`)) continue;
-    const preferred = entry[4]?.includes(rawQuery.toLowerCase());
+    const namedTool = entry[2] === "tools.html#" + title && literalWords.has(title);
+    const preferred = namedTool || entry[4]?.includes(rawQuery.toLowerCase());
     if (query === "ci" && !/(^|\W)ci(\W|$)/i.test([title, group, fields].join(" "))) continue;
     const rank = preferred ? 5 : !query ? 0
       : name === query ? 4

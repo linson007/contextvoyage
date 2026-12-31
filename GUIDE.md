@@ -19,7 +19,7 @@ Run locally on macOS or Linux without an API key, hosted database or LLM. A loca
 
 ### Set it up in one line
 
-[Choose a setup prompt](https://linson007.github.io/depvoyage/setup.html) for your task. For a new review client, paste this line into Claude Code, Codex, Cursor or another MCP agent in a trusted repository.
+For caller and path questions, [start with Explore](architecture/AGENT_CONTEXT.md). For a new review client, paste this line into Claude Code, Codex, Cursor or another MCP agent in a trusted repository. You can also [choose a setup prompt](https://linson007.github.io/depvoyage/setup.html) for another task.
 
 ```text
 Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this repository.
@@ -311,6 +311,8 @@ Keep the private dashboard directory on a local disk. Managed indexes use SQLite
 ## Find code
 
 **Where does an order cancellation start?** In the [local dashboard](#open-the-local-dashboard), open **Code search** and choose **Text**. Search for `cancel_order` in the `orders` directory. Open the match in `orders/api.py` and follow the handler to the line that publishes `order.cancelled`.
+
+**Which test calls that handler?** In Explore or Full, ask `depvoyage_explore` “Who calls `cancel_order`?” In the [Commerce example](https://linson007.github.io/depvoyage/how-it-works.html#ask-an-agent), follow the `py_calls` citation to `orders/tests/test_cancel.py:4`. Run the suggested test after editing.
 
 If you only know the behavior, try **Ranked keywords** with `cancel order`. Check the source before following a match. [Try the Commerce search demo](https://linson007.github.io/depvoyage/dashboard.html?view=search), [refine a text search](#find-text-in-indexed-files) or [find a method with a coding agent](architecture/CONTEXT.md#retrieve-method-context).
 

@@ -33,7 +33,9 @@ depvoyage explore handleUpload --to checkQuota --workspace "$PWD"
 depvoyage connect --explore --print
 ```
 
-[Explore](architecture/AGENT_CONTEXT.md) gives an agent one MCP tool for callers, source, suggested tests and gaps. [Compare first answers with CodeGraph](architecture/CODEGRAPH.md) or [try a two-repository example](#review-two-repositories). Existing MCP entries keep their profile.
+[Explore](architecture/AGENT_CONTEXT.md) gives an agent one MCP tool, `depvoyage_explore`. [See the Commerce answer](https://linson007.github.io/depvoyage/how-it-works.html#ask-an-agent) to “Who calls `cancel_order`?” and check the suggested test at `orders/tests/test_cancel.py:4`. Existing MCP entries keep their profile.
+
+[Compare first answers with CodeGraph](architecture/CODEGRAPH.md) or [try a two-repository example](#review-two-repositories).
 
 ## Run a first review
 
@@ -93,10 +95,10 @@ Run `depvoyage connect` in the workspace to configure Claude Code, Codex or Curs
 
 > Use DepVoyage index_status to check coverage. What could break if I change the function at my cursor? Cite files and lines and flag anything you cannot verify.
 
-For agent-led installation, open a trusted project and paste this prompt.
+For agent-led installation, open a trusted project and paste this prompt for Explore or [choose another profile](https://linson007.github.io/depvoyage/setup.html#choose-a-profile).
 
 ```text
-Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this repository.
+Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this repository with the Explore profile. For a new entry, use --explore. Preserve existing entries and report any mismatch.
 ```
 
 ## Learn more

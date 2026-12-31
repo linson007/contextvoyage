@@ -232,18 +232,23 @@ function guideSections(page, sections) {
     '</section><h2>More guides</h2>' + reference;
 }
 
+const profiles = {
+  Explore: {count: exploreTools.length, task: "Find callers, paths and owners", flag: "use --explore", verify: "depvoyage_explore"},
+  Review: {count: reviewTools.length, task: "Review changes and check citations", flag: "use --review-tools", verify: "review_change and get_evidence"},
+  Compact: {count: compact.length, task: "Find methods and read source", flag: "use --compact", verify: "locate_code and file_at"},
+  Full: {count: tools.length, task: "Explore dependencies, databases and batches", flag: "omit all profile flags", verify: "find_symbol and references"},
+};
+function setupPromptHTML(name) {
+  const text = `Read ${siteUrl}setup.md and set up DepVoyage in this repository with the ${name} profile. For a new entry, ${profiles[name].flag}. Preserve existing entries and report any mismatch.`;
+  // Give narrow displays a natural URL break without altering copied text.
+  return esc(text).replace("/depvoyage/", "/<wbr>depvoyage/").replace(/--[\w-]+/g, '<span class="profile-flag">$&</span>');
+}
 function profileChoices() {
-  const profiles = [
-    ["Explore", exploreTools.length, "Find callers, paths and owners", "use --explore", "depvoyage_explore"],
-    ["Review", reviewTools.length, "Review changes and check citations", "use --review-tools", "review_change and get_evidence"],
-    ["Compact", compact.length, "Find methods and read source", "use --compact", "locate_code and file_at"],
-    ["Full", tools.length, "Explore dependencies, databases and batches", "omit all profile flags", "find_symbol and references"],
-  ];
   return `<div class="agent-choices"><h2 id="choose-a-profile">Choose a profile</h2>
     <p>Open a task and copy its prompt into your coding agent in a trusted repository. The agent can read the entire selected index. <a href="security.html#what-stays-on-disk">Check what gets saved</a>.</p>
-    ${profiles.map(([name, count, task, flag, verify]) => `<details class="chapter" name="agent-profile">
+    ${Object.entries(profiles).map(([name, {count, task, verify}]) => `<details class="chapter" name="agent-profile">
       <summary>${task}<span>${name} · ${count} ${count === 1 ? "tool" : "tools"}</span></summary>
-      <pre><code>Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this repository with the ${name} profile. For a new entry, ${flag}. Preserve existing entries and report any mismatch.</code></pre>
+      <pre><code>${setupPromptHTML(name)}</code></pre>
       <p>Reload the client. ${name === "Explore"
         ? `Ask <code>${verify}</code> about a known caller and <a href="agent-context.html#ask-and-verify">check the cited line</a>.`
         : `Call <code>index_status</code> and check the client’s tool list for ${verify}.${name === "Compact" ? " Reading lines requires retained source." : ""}`}</p>
@@ -449,12 +454,14 @@ const common = { workflows, catalog, repo, rev, sourceRef, esc, groups: Object.k
 const output = new Map();
 const tour = {
   url: "how-it-works.html", title: "How DepVoyage works",
-  description: "Explore DepVoyage in 48 seconds. Find code, trace dependencies, review changes, investigate a timeout and connect a coding agent through MCP.",
+  description: "Trace an order cancellation, review a change and investigate a timeout in 48 seconds. See how a coding agent finds the caller with depvoyage_explore.",
 };
 const sample = JSON.parse(execFileSync("python3", ["-m", "scripts.site_tour"], { cwd: ".." }));
 output.set(tour.url, layout(common, tour, tourPage(common, read, sample)));
 search.push(["How DepVoyage works", "Video · Code search, dependencies, reviews, incidents and MCP", tour.url,
   "how it works how indexing works indexer internals SQLite tools/call review_change walkthrough tutorial product tour"]);
+search.push([sample.explore.params.arguments.query, "Commerce example · Explore with MCP",
+  tour.url + "#ask-an-agent", "depvoyage_explore caller suggested test"]);
 for (const page of catalog) {
   const deploymentsPage = page.base === "products"
     ? `<main id="main" class="deployments wrap"><article id="depvoyage-team-or-enterprise">${page.html}</article></main>`
@@ -536,8 +543,11 @@ for (const [anchor, terms, preferred] of [
   ["developer.html#sqlite-tables", "SQLite table inventory index schema bindings edges files"],
   ["developer.html#code-map", "source code map implementation files"],
   ["system.html#four-index-layers-served-to-agents-as-tools", "context engine context graph local-first code intelligence"],
-  ["tools.html#review-tools", "--review-tools MCP profiles", "--review-tools"],
+  ["tools.html#review-tools", "--review-tools", "--review-tools"],
+  ["setup.html#choose-a-profile", "MCP profiles Explore Review Compact Full", "mcp profiles"],
   ["tools.html#explore-mode", "--explore one tool", "--explore"],
+  ["agent-context.html#explore-for-coding-agents", "one coding tool", "explore"],
+  ["agent-context.html#try-the-commerce-example", "depvoyage explore CLI coding example", "depvoyage explore"],
   ["codegraph.html#depvoyage-and-codegraph", "compare CodeGraph first answers", "codegraph"],
   ["agent-context.html#refresh-during-an-edit","--watch-interval local edits","--watch-interval"],
   ["enterprise.html#choose-pr-gate-checks", "CI", "ci"],
@@ -661,7 +671,8 @@ output.set(
   layout(
     common,
     null,
-    home(common, pages.get("CHANGELOG.md").headings.find(({label}) => /^v\d/.test(label))),
+    home({ ...common, explorePrompt: setupPromptHTML("Explore"), question: sample.explore.params.arguments.query },
+      pages.get("CHANGELOG.md").headings.find(({label}) => /^v\d/.test(label))),
   ),
 );
 output.set(sourcegraph.url, layout(common, sourcegraph, sourcegraph.content));
@@ -669,6 +680,7 @@ const suggested = [
   ["How DepVoyage works", "48-second video", tour.url],
   ["Install DepVoyage", "Quick start", "docs.html#install-it-yourself"],
   ["Connect a coding agent", "Quick start", "docs.html#connect-a-coding-agent"],
+  ["Explore for coding agents", "Caller and path examples", "agent-context.html"],
   ["Review an event removal", "Commerce demo", "dashboard.html?view=review"],
   ["Focused MCP review tools", "Reference", "tools.html#review-tools"],
   ["Set up two repositories", "First review · Commerce sample", "docs.html#review-two-repositories"],

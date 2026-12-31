@@ -85,7 +85,11 @@ In retrieval-augmented generation (RAG), DepVoyage handles retrieval. The agent 
 
 ## How agents use context
 
-A [coding agent](../GUIDE.md#connect-a-coding-agent) calls read-only tools through the Model Context Protocol (MCP). The diagram shows examples from the full profile. Focused profiles expose fewer tools.
+A [coding agent](../GUIDE.md#connect-a-coding-agent) calls read-only tools through the Model Context Protocol (MCP). The diagram shows tools in the Full profile. For a coding question, [Explore](AGENT_CONTEXT.md) exposes just `depvoyage_explore`.
+
+**Who calls `cancel_order`?** The [Commerce example](https://linson007.github.io/depvoyage/how-it-works.html#ask-an-agent) uses one request to find the handler, its caller at `orders/tests/test_cancel.py:4` and a suggested test. The answer comes from one read snapshot. Check `gaps`, `truncated` and `analysis.working_tree` before editing. With a shared snapshot, verify the published revision.
+
+**What could break if the handler changes?** Use Review or Full for a file review.
 
 1. Call `index_status` to check coverage and freshness.
 2. Call `review_change` with `{"paths":["orders/api.py"]}` to see affected services, owners and suggested tests in the saved index.
@@ -104,7 +108,7 @@ To see what disappeared, [compare the change with its base](SMALL_TEAM.md#review
 ## Security and deployment
 
 - **Local workspace.** The CLI, dashboard and local agent use the selected repositories. A connected agent can read everything in that selection. Protect the SQLite file like the source it contains.
-- **Shared access.** The [gateway](../GATEWAY.md) checks permissions on each request. A smaller tool profile does not restrict repository access. Use separate indexes when even a reference to another service would disclose sensitive information.
+- **Shared access.** The [gateway](../GATEWAY.md#limit-tools-and-check-service-health) checks permissions on each request. A smaller tool profile does not restrict repository access. Grant `depvoyage_explore` for visible citations. Excerpts also require `file_at`, which allows direct file reads. Use separate indexes when even a reference to another service would disclose sensitive information.
 - **Enterprise.** Teams can share ownership of a repository. In a [distributed deployment](ENTERPRISE.md), CI publishes signed repository facts and query hosts combine them into a local graph. Direct database access bypasses gateway checks.
 
 ## Specialized analysis

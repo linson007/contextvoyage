@@ -41,6 +41,7 @@ The [database view](DATABASE.md) reads application schema facts from the same sc
 | Select and read sources | [Folder selection](../depvoyage/folders.py), [Git worktrees](../depvoyage/worktrees.py), [Git snapshots](../depvoyage/git_sources.py), [workspace onboarding](../depvoyage/onboarding.py) |
 | Extract and import facts | [Native extractors](../depvoyage/extractors.py), [language adapters](../depvoyage/languages.py), [provider adapters](../depvoyage/providers/) |
 | Query and explore | [Graph and tool registry](../depvoyage/graph.py), [impact queries](../depvoyage/impact.py), [service declarations](../depvoyage/services.py), [architecture insights](../depvoyage/insights.py), [flow slices](../depvoyage/flow.py) |
+| Answer a coding question | [Explore lookup, callers and paths](../depvoyage/agent_context.py), [profile selection](../depvoyage/onboarding.py), [checked Commerce requests](../scripts/site_tour.py) |
 | Plan and review changes | [Evidence and policy planning](../depvoyage/planning.py), [test selection](../depvoyage/test_selection.py), [reviews](../depvoyage/review.py), [change reports](../depvoyage/change_report.py), [pinned views](../depvoyage/views.py), [interface comparison](../depvoyage/compatibility.py) |
 | Review files and requirements | [Git and indexed reviews](../depvoyage/change_review.py), [baseline and simulations](../depvoyage/review_service.py), [policy and test guidance](../depvoyage/review_guidance.py), [VS Code commands](../editors/vscode/extension.js) |
 | Report in CI | [PR comparison](../depvoyage/pr_report.py), [gate checks and summaries](../depvoyage/ci_report.py), [optional delivery](../depvoyage/ci_publish.py) |
@@ -93,6 +94,8 @@ The [local dashboard](../depvoyage/web.py) and project commands use a private ca
 In a [shared deployment](ENTERPRISE.md), CI publishes signed repository facts to the hub. Query hosts synchronize a local SQLite graph. The private dashboard can open the full graph read-only with `depvoyage web --graph PATH`. Use the gateway to enforce reader grants.
 
 ## Method retrieval for agents
+
+For [Explore](AGENT_CONTEXT.md), the CLI command `depvoyage explore` and the MCP tool `depvoyage_explore` use the same [implementation](../depvoyage/agent_context.py). The answer combines visible evidence, suggested tests, ownership and permitted excerpts within a byte budget. The one-tool profile exposes only this call. Full also exposes the individual lookup tools.
 
 A full or compact MCP client can ask [`locate_code` for method context](CONTEXT.md#retrieve-method-context). The CLI uses the same registry. The query runs on one SQLite read snapshot. Visible source chunks supply lexical and optional local vector matches. Named regions map hits to declarations, then the native graph supplies neighboring sites. The ranker reads recent visible Git subjects when retained. It returns pointers so the agent can request only the lines it needs. Generation stays with the client.
 

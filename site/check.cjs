@@ -131,6 +131,7 @@ const { chromium } = require("playwright-core"),
     await page.getByText("Install DepVoyage from PyPI", {exact:false}).first().waitFor();
     await page.getByRole("link", {name:"Connect my agent", exact:true}).click();
     await page.waitForURL("**/setup.html#choose-a-profile");
+    let explorePrompt;
     for (const [name, flag, tool] of [["Explore","use --explore","depvoyage_explore"],
       ["Review","use --review-tools","get_evidence"],
       ["Compact","use --compact","locate_code"], ["Full","omit all profile flags","references"]]) {
@@ -139,6 +140,8 @@ const { chromium } = require("playwright-core"),
       assert.ok((await card.locator("pre code").innerText()).includes(flag));
       assert.ok((await card.locator("p").innerText()).includes(tool));
       if (name === "Explore") {
+        explorePrompt = await card.locator("pre code").textContent();
+        assert.match(explorePrompt, /Preserve existing entries/);
         assert.match(await card.locator("summary").innerText(), /Explore · 1 tool$/);
         assert.doesNotMatch(await card.innerText(), /index_status/);
       }
@@ -158,11 +161,24 @@ const { chromium } = require("playwright-core"),
     assert.equal(await page.innerText(".hero h1"), "A context engine for your codebase.");
     assert.match(await page.innerText(".pitch p"), /coding agent/);
     assert.deepEqual(await page.locator(".workflows a").evaluateAll(links => links.map(a => a.getAttribute("href"))),
-      ["context.html#retrieve-method-context", "dashboard.html?view=map", "dashboard.html?view=review",
+      ["how-it-works.html#ask-an-agent", "dashboard.html?view=map", "dashboard.html?view=review",
         "investigation.html#automated-root-cause-analysis"]);
+    assert.equal(await page.locator("#setup pre code").textContent(), explorePrompt);
+    assert.ok(explorePrompt.includes("https://linson007.github.io/depvoyage/setup.md"));
+    assert.ok(fs.readFileSync(__dirname + "/../README.md", "utf8").includes(explorePrompt));
+    assert.equal(await page.locator("#setup .terminalbar").textContent(), "Agent setup · Explore");
+    const exploreLink = page.locator('#setup a[href="agent-context.html"]');
+    assert.ok(await exploreLink.isVisible());
+    assert.equal(await exploreLink.textContent(), "depvoyage_explore");
+    await exploreLink.click();
+    await page.waitForURL("**/agent-context.html");
+    await page.goto(base);
     await page.locator(".engine-link").click();
     await page.waitForURL("**/system.html");
     await page.locator(".context-stack").waitFor();
+    assert.match(await page.innerText(".stack-agents"), /depvoyage_explore/);
+    await page.locator('article a[href="agent-context.html"]').first().click();
+    await page.waitForURL("**/agent-context.html");
     await page.goto(base);
     assert.equal(await page.locator(".hero .network, .hero [data-phase]").count(), 0);
     await page.locator(".hero .cta").click();
@@ -170,7 +186,7 @@ const { chromium } = require("playwright-core"),
     const video = page.locator(".tour video");
     assert.ok((await sitemap.text()).includes("/how-it-works.html</loc>"));
     const tourLinks = ["system.html", "context.html#retrieve-method-context", "dashboard.html?view=connections",
-      "dashboard.html?view=review", "dashboard.html?view=traces", "docs.html#connect-a-coding-agent"];
+      "dashboard.html?view=review", "dashboard.html?view=traces", "agent-context.html#connect-a-client"];
     assert.deepEqual(await page.locator("#steps section > a").evaluateAll(links => links.map(a => a.getAttribute("href"))), tourLinks);
     assert.equal(await page.locator(".chapters button").count(), tourLinks.length);
     assert.match(await page.innerText("#steps"), /HTTP 504/);
@@ -185,14 +201,29 @@ const { chromium } = require("playwright-core"),
     assert.match(await page.innerText(".scope-demo"), /warehouse\/release.py:1/);
     const commit = (await page.locator("footer .rev").getAttribute("href")).split("/").at(-1);
     const sources = await page.locator("#steps small a").evaluateAll(links => links.map(a => a.href));
-    assert.equal(sources.length, 7);
+    assert.equal(sources.length, 8);
+    assert.ok(sources.some(href => href.includes("/depvoyage/agent_context.py#L")));
     for (const href of sources) {
       assert.ok(href.includes("/blob/" + commit + "/depvoyage/"));
       assert.match(href, /\.py#L[1-9]\d*$/);
     }
-    await page.locator("#steps summary").click();
-    const request = JSON.parse(await page.locator("#steps details code").textContent());
-    assert.deepEqual(request.params, {name: "review_change", arguments: {paths: ["orders/api.py"]}});
+    for (const [id, name, args] of [
+      ["review-request", "review_change", {paths:["orders/api.py"]}],
+      ["explore-request", "depvoyage_explore", {query:"Who calls cancel_order?"}],
+    ]) {
+      await page.locator("#" + id + " summary").click();
+      const request = JSON.parse(await page.locator("#" + id + " pre code").textContent());
+      assert.equal(request.method, "tools/call");
+      assert.deepEqual(request.params, {name, arguments:args});
+    }
+    assert.equal(await page.locator(".caller-example figcaption").textContent(), "Who calls cancel_order?");
+    assert.deepEqual(await page.locator(".caller-example code").allTextContents(),
+      ["orders/tests/test_cancel.py:4", 'await cancel_order("123")']);
+    const citedLine = new URL(await page.locator(".caller-example a").getAttribute("href"));
+    assert.equal(citedLine.pathname, `/linson007/depvoyage/blob/${commit}/depvoyage/web.py`);
+    const sampleLines = fs.readFileSync(__dirname + "/../depvoyage/web.py", "utf8").split("\n");
+    assert.equal(sampleLines[Number(citedLine.hash.slice(2)) - 1].trim(), 'await cancel_order("123")');
+    assert.match(await page.innerText("#run-locally ~ pre"), /depvoyage explore 'Who calls cancel_order\?' --workspace "\$PWD"/);
     for (const width of [1350, 390, 320]) {
       await page.setViewportSize({ width, height: 850 });
       await page.evaluate(() => scrollTo(0, 0));
@@ -210,7 +241,13 @@ const { chromium } = require("playwright-core"),
       assert.equal(await video.evaluate(el => el.duration), 48);
       await page.goto(base);
       if (process.env.TOUR_SHOTS) await page.screenshot({path: `/tmp/depvoyage-start-${width}.png`, fullPage:true});
-      await page.locator(".hero .cta").click();
+      assert.ok(await exploreLink.isVisible());
+      await page.locator(width === 390 ? ".workflows a:first-child" : ".sample-answer").click();
+      await page.waitForURL("**/how-it-works.html#ask-an-agent");
+      await page.locator("#ask-an-agent .caller-example").waitFor();
+      assert.ok(await page.locator("#ask-an-agent .caller-example").evaluate(el =>
+        el.getBoundingClientRect().top >= document.querySelector("header").getBoundingClientRect().bottom &&
+        el.getBoundingClientRect().bottom < innerHeight));
     }
     await page.goto(base);
     await page.locator(".hero .secondary").click();
@@ -316,7 +353,7 @@ const { chromium } = require("playwright-core"),
     assert.equal(await page.locator("details:has(> summary > #open-the-local-dashboard) > pre code").first().textContent().then((text) => text.trim()), "depvoyage web");
     assert.equal(await page.locator('article img[src="dashboard.png"]').count(), 1);
     await page.goto(base);
-    assert.equal(await page.locator("#setup p code").innerText(), "depvoyage init");
+    assert.deepEqual(await page.locator("#setup p code").allTextContents(), ["depvoyage init", "depvoyage_explore"]);
     assert.match(await page.locator("#setup pre code").textContent(), /depvoyage\/setup\.md/);
     const guide = await page.request.get(base + "setup.md");
     assert.equal(guide.status(), 200);
@@ -520,7 +557,8 @@ const { chromium } = require("playwright-core"),
     await page.waitForFunction(() => Boolean(document.querySelector(".search").onclick));
     await page.keyboard.press("/");
     assert.equal(await page.locator(".search-status").textContent(), "Popular destinations");
-    assert.equal(await page.locator(".results a").count(), 6);
+    assert.equal(await page.locator(".results a").count(), 7);
+    assert.equal(await page.locator('.results a[href="agent-context.html"]').count(), 1);
     for (const [query, href] of [
       ["find code","docs.html#find-code"], ["find a method","context.html#retrieve-method-context"],
       ["get started","docs.html#quick-start"], ["connect an agent","docs.html#connect-a-coding-agent"],
@@ -538,8 +576,13 @@ const { chromium } = require("playwright-core"),
       ["quickstart","docs.html#quick-start"], ["Codex","docs.html#connect-a-coding-agent"],
       ["--review-tools","tools.html#review-tools"], ["--compact","tools.html#compact-mode"],
       ["--explore","tools.html#explore-mode"], ["CodeGraph","codegraph.html#depvoyage-and-codegraph"],
+      ["depvoyage_explore","tools.html#depvoyage_explore"],
+      ["depvoyage_explore source","tools.html#depvoyage_explore"],
+      ["Explore","agent-context.html#explore-for-coding-agents"],
+      ["depvoyage explore","agent-context.html#try-the-commerce-example"],
+      ["Who calls cancel_order?", "how-it-works.html#ask-an-agent"],
       ["--watch-interval","agent-context.html#refresh-during-an-edit"],
-      ["MCP profiles","tools.html#review-tools"], ["privacy","security.html#security-policy"],
+      ["MCP profiles","setup.html#choose-a-profile"], ["privacy","security.html#security-policy"],
       ["MyBatis","database.html#mybatis-coverage"], ["SQLAlchemy","database.html#orm-coverage"],
       ["pricing","products.html#teams-vs-enterprise"], ["who calls","agent-context.html#ask-and-verify"],
       ["blast radius","docs.html#run-a-first-review"], ["order.cancelled","dashboard.html?view=review"],

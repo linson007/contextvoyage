@@ -1,13 +1,16 @@
 """Use disposable repositories to check CI behavior without publishing."""
 
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
-from scripts import release
+from depvoyage import engine, web
+from scripts import release, site_tour
 from scripts.check_changes import check
 from scripts.check_docs import check_tool_inputs
 
@@ -15,12 +18,34 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class AutomationTests(unittest.TestCase):
+    def test_tour_publishes_only_a_verified_caller(self):
+        with tempfile.TemporaryDirectory() as tmp, closing(sqlite3.connect(":memory:")) as db:
+            root = Path(tmp)
+            web.sample(root)
+            engine.index(db, root, exclude=("partners",), code=True)
+            request = site_tour.request("depvoyage_explore", query="Who calls cancel_order?")
+            answer = site_tour.dispatch(db, request, explore=True, root=root)
+            caller = site_tour.caller_example(answer)
+            self.assertEqual(
+                caller,
+                {"path": "orders/tests/test_cancel.py", "line": 4, "code": 'await cancel_order("123")'},
+            )
+            answer["suggested_tests"][0]["digest"] = "another version"
+            with self.assertRaisesRegex(ValueError, "no longer suggested"):
+                site_tour.caller_example(answer)
+            (root / caller["path"]).write_text("# changed after indexing\n")
+            stale = site_tour.dispatch(db, request, explore=True, root=root)
+            with self.assertRaisesRegex(ValueError, "verified caller"):
+                site_tour.caller_example(stale)
+
     def test_documented_tool_inputs(self):
         tools = [{"name": "lookup", "inputSchema": {"properties": {"path": {}, "offset": {}}}}]
         row = "| `lookup` | path, optional offset | Results |"
         self.assertEqual(list(check_tool_inputs(row, tools)), [])
         stale = "| `lookup` | paths, optional offset | Result path |"
-        self.assertEqual(list(check_tool_inputs(stale, tools)), ["GUIDE.md inputs missing for lookup: ['path']"])
+        self.assertEqual(
+            list(check_tool_inputs(stale, tools)), ["GUIDE.md inputs missing for lookup: ['path']"]
+        )
         self.assertEqual(list(check_tool_inputs("", tools)), ["GUIDE.md tool differences: ['lookup']"])
 
     def test_new_series_starts_at_zero(self):

@@ -7,7 +7,7 @@ const branch = icon(
   '<circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2q0 3 3 3h6q3 0 3-3V7m-6 5v5"/>',
 );
 const cube = icon('<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>');
-export function home({ esc }, latest) {
+export function home({ esc, explorePrompt, question }, latest) {
   return `<main id="main">
   <div class="hero wrap">
     <div class="pitch">
@@ -19,7 +19,7 @@ export function home({ esc }, latest) {
     </div>
   </div>
   <nav class="wrap workflows" aria-label="Explore code context by task">
-    <a href="context.html#retrieve-method-context"><strong>Find code ${arrow}</strong>Where does the API handle an order cancellation?</a>
+    <a href="how-it-works.html#ask-an-agent"><strong>Find code ${arrow}</strong>Which test calls the order cancellation handler?</a>
     <a href="dashboard.html?view=map"><strong>Trace dependencies ${arrow}</strong>Which services listen for the cancellation event?</a>
     <a href="dashboard.html?view=review"><strong>Review changes ${arrow}</strong>Who needs to review the change, and which tests should run?</a>
     <a href="investigation.html#automated-root-cause-analysis"><strong>Investigate incidents ${arrow}</strong>Which service failed in the imported trace?</a>
@@ -27,20 +27,24 @@ export function home({ esc }, latest) {
   <section class="wrap quick" id="setup" aria-labelledby="setup-title">
     <div>
       <h2 id="setup-title">Try it locally</h2>
-      <p>Install with uv and run <code>depvoyage init</code> to explore the graph without an LLM. For MCP, <a href="setup.html#choose-a-profile">choose an agent profile</a> or use the Review prompt here.</p>
-      <p>Choose folders carefully. DepVoyage saves searchable source in a local SQLite index. A connected agent can read everything you select.</p>
+      <p>Run <code>depvoyage init</code> to save searchable code in a local SQLite index. No LLM is required. A connected agent can read every folder you select.</p>
+      <p>Paste the Explore prompt into your coding agent to get one MCP tool, <a href="agent-context.html"><code>depvoyage_explore</code></a>. For reviews or direct file reads, <a href="setup.html#choose-a-profile">compare profiles</a>.</p>
       <div class="setup-links">
         <a href="docs.html#connect-a-coding-agent">Connect an agent ${arrow}</a>
         <a href="docs.html#install-it-yourself">Install with uv ${arrow}</a>
         <a href="docs.html#review-two-repositories">Run the sample ${arrow}</a>
       </div>
     </div>
-    <div class="terminal"><div class="terminalbar">Agent setup · Review</div><pre><code>Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this repository.</code></pre></div>
+    <div class="terminal">
+      <div class="terminalbar">Agent setup · Explore</div>
+      <pre><code>${explorePrompt}</code></pre>
+      <a class="sample-answer" href="how-it-works.html#ask-an-agent">See the answer to “${esc(question)}” ${arrow}</a>
+    </div>
     <details class="setup-options">
       <summary>More setup options</summary>
       <div class="setup-links">
         <a href="setup.html">Read the setup prompt ${arrow}</a>
-        <a href="agent-context.html">Try one coding tool ${arrow}</a>
+        <a href="context.html#focused-review-profile">Set up the Review profile ${arrow}</a>
         <a href="context.html#retrieve-method-context">Find method context ${arrow}</a>
         <a href="context.html#plan-a-multi-part-lookup">Try a multi-part question ${arrow}</a>
         <a href="organization.html#interactive-enterprise-setup">Set up the Enterprise pilot ${arrow}</a>
@@ -221,7 +225,7 @@ export const indexLayers = `<figure class="context-stack" aria-label="Agents que
   <div class="stack-agents">
     <div><b>Review agent</b><small>review_change</small></div>
     <div><b>Incident agent</b><small>diagnose_incident</small></div>
-    <div><b>Coding agent</b><small>locate_code</small></div>
+    <div><b>Coding agent</b><small>depvoyage_explore</small></div>
   </div>
   <div class="stack-tools"><b>Read-only tools over MCP</b><span>Local workspace or shared gateway with folder permissions</span></div>
   <div class="stack-layers">

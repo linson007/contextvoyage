@@ -1,11 +1,12 @@
 // Optional maintainer command. Pages serves the checked-in movie and poster.
 import { chromium } from "playwright-core";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { readFileSync, writeFileSync } from "node:fs";
-import { chapters, seconds } from "./tour.mjs";
+import { tourChapters, seconds } from "./tour.mjs";
 
 process.chdir(import.meta.dirname);
+const chapters = tourChapters(JSON.parse(execFileSync("python3", ["-m", "scripts.site_tour"], { cwd: ".." })));
 const font = name => readFileSync(`node_modules/@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`).toString("base64");
 const browser = await chromium.launch({ channel: "chrome" });
 const fps = 20;
