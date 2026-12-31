@@ -311,14 +311,16 @@ window.commercePreview = (() => {
       review.textContent = "Review orders/api.py";
       title.querySelector("h1").after(review);
     }
-    if (id === "directory" && !enterprise) {
+    if (id === "directory") {
       const hint = document.querySelector("#view > p");
       hint.textContent = "This sample is read-only. ";
       const guide = document.createElement("a");
       guide.id = "workspace-guide";
-      guide.href = "small-team.html#change-a-saved-workspace";
+      guide.href = enterprise ? "organization.html#remove-ownership-or-delete-a-registration" :
+        "small-team.html#change-a-saved-workspace";
       guide.target = "_top";
-      guide.textContent = "How to add or remove repositories and delete a workspace";
+      guide.textContent = enterprise ? "How to delete a team or repository registration" :
+        "How to add or remove repositories and delete a workspace";
       hint.append(guide);
     }
     if (id==="runtime") for (const input of document.querySelectorAll("#runtime-check input")) input.readOnly=true;

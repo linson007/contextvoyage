@@ -117,6 +117,7 @@ API_PREVIEW=architecture/api-events.png \
 DATABASE_PREVIEW=architecture/database.png \
 DEPENDENCY_PREVIEW=architecture/dependency-map.png \
 CONNECTIONS_PREVIEW=architecture/connections.png \
+DIRECTORY_PREVIEW=architecture \
 SETUP_PREVIEW=architecture/browser-setup.png \
 WORKSPACE_PREVIEW=architecture/workspace-management.png \
 node site/check-dashboard.cjs

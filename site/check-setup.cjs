@@ -253,6 +253,17 @@ async function check(browser) {
       assert.equal(await page.isChecked("#local-worker"),false);
       await page.getByRole("button",{name:"Manage Enterprise"}).click();
       await page.locator(".dir-heading").getByText("Commerce").waitFor();
+      if (process.env.DIRECTORY_PREVIEW) {
+        const capture=async (action,file)=>{
+          const row=page.locator(".list").filter({has:page.locator(action)});
+          await row.screenshot({path:path.join(process.env.DIRECTORY_PREVIEW,file)});
+        };
+        await page.click('[data-do=tab][data-value=teams]');
+        await capture('[data-do=remove-team][data-value=fulfillment]',"delete-team.png");
+        await page.click('[data-do=team-filter][data-value=fulfillment]');
+        await capture('[data-do=remove-repository][data-value=shipping]',"delete-registration.png");
+        await page.click('[data-do=tab][data-value=overview]');
+      }
       // Orders is published but no longer registered. The two registered
       // repositories have no applied revision, even though the graph has one.
       for (const [filter,count] of [["registered",2],["indexed",0],["unregistered",1],["missing",2]]) {

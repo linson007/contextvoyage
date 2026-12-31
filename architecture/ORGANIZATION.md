@@ -90,9 +90,17 @@ The worker reads committed Git revisions. For [provider discovery](#configure-gi
 
 ### Remove ownership or delete a registration
 
-**Remove from team** clears one primary or contributor assignment. It retains the job, other teams, path rules and access list. To remove a team, first clear every reference, including [path assignments](#create-an-organization-from-the-cli) and [access lists](#control-access-and-delegated-administration). Keep at least one team while repositories remain.
+The [Commerce demo](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory) is read-only. The screenshots below show the same sample in the private operator dashboard under **Teams & repositories**.
 
-In the private operator dashboard, **Delete registration** on the repository row or in **Edit repository** removes the directory record, its assignments, access list and job for all teams. The equivalent terminal action is **Delete registration for all teams**. Wait for any running job to finish and type the exact repository name to confirm. Git checkouts, cached data, existing graph facts, audit history, gateway grants and signed publications remain. A retained publication can appear as unregistered. Review [withdrawal](ENTERPRISE.md#withdraw-a-repository), grants and release plans separately. To register the same repository again, use its original name and source, then restore assignments and access explicitly.
+**Delete a team.** In **Teams**, select **Delete team** and confirm the team ID shown. Administrators must first clear every reference, including [path assignments](#create-an-organization-from-the-cli) and [access lists](#control-access-and-delegated-administration). Keep at least one team while repositories remain registered.
+
+![Fulfillment team row with Delete team beside Edit team](delete-team.png)
+
+**Remove one assignment.** Choose **View repositories** for the team, then **Remove from team** on the repository row. This clears one primary or contributor assignment and retains the job, other teams, path rules and access list.
+
+![Shipping repository with separate Remove from team and Delete registration buttons](delete-registration.png)
+
+**Delete a registration for all teams.** In **Repositories**, the local operator can select **Delete registration** on the row or in **Edit repository**. This removes the directory record, its assignments, access list and job for all teams. The equivalent terminal action is **Delete registration for all teams**. Wait for any running job to finish and type the exact repository name to confirm. Git checkouts, cached data, existing graph facts, audit history, gateway grants and signed publications remain. A retained publication can appear as unregistered. Review [withdrawal](ENTERPRISE.md#withdraw-a-repository), grants and release plans separately. To register the same repository again, use its original name and source, then restore assignments and access explicitly.
 
 ### Unattended setup
 

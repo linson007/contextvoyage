@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.70 · Directory screenshots in the Commerce guide · 31 December 2026
+
+- The [read-only Enterprise demo](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory) now links to [screenshots of the private dashboard](architecture/ORGANIZATION.md#remove-ownership-or-delete-a-registration). See how to remove one assignment, delete a team or retire a repository registration. No migration is required.
+
 ## v1.1.69 · Directory deletion controls · 31 December 2026
 
 - Administrators can choose **Delete team** on a team row. The local operator can choose **Delete registration** on a registered repository row. [Review what deletion retains](architecture/ORGANIZATION.md#remove-ownership-or-delete-a-registration). Restart the dashboard and reload the page after upgrading. Permissions and saved indexes are unchanged.

@@ -371,6 +371,13 @@ const { chromium } = require("playwright-core"),
         await page.goto(base + "organization.html#try-the-commerce-pilot");
         await page.locator('article img[src*="dependency-map.png"]').scrollIntoViewIfNeeded();
         await page.waitForFunction(() => document.querySelector('article img[src*="dependency-map.png"]')?.naturalWidth > 0);
+        await page.goto(base + "organization.html#remove-ownership-or-delete-a-registration");
+        for (const name of ["delete-team","delete-registration"]) {
+          const image=page.locator(`article img[src*="${name}.png"]`);
+          await image.scrollIntoViewIfNeeded();
+          await image.evaluate(img=>img.decode());
+          assert(await image.evaluate(img=>img.naturalWidth>0 && img.getBoundingClientRect().right<=innerWidth+1));
+        }
         await page.goto(base + "organization.html#resume-queued-indexing");
         await page.locator("#resume-queued-indexing").waitFor();
         assert.equal(await page.locator("#resume-queued-indexing").innerText(), "Resume queued indexing");
@@ -1062,6 +1069,9 @@ async function checkEnterprise(page, base) {
     await frame.locator('[data-service="orders/"]').waitFor();
     await page.goto(base + "enterprise-dashboard.html?view=directory");
     await frame.getByText("Index health",{exact:true}).first().waitFor();
+    const guide=frame.locator("#workspace-guide");
+    assert.equal(await guide.getAttribute("href"),"organization.html#remove-ownership-or-delete-a-registration");
+    assert.equal(await guide.getAttribute("target"),"_top");
     await click('[data-do=tab][data-value=teams]');
     assert.equal(await frame.locator("[data-deployment], [data-do=remove-repository], [data-do=detach], [data-do=remove-team]").count(),0);
     await click('[data-do=tab][data-value=repositories]');

@@ -29,6 +29,8 @@ def check(directory):
             "architecture/consumer-review.png",
             "architecture/workspace-management.png",
             "architecture/browser-setup.png",
+            "architecture/delete-team.png",
+            "architecture/delete-registration.png",
             "tests/__init__.py",
             "tests/support.py",
             "tests/mcp-v1.json",
