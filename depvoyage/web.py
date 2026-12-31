@@ -237,6 +237,8 @@ class Workspace:
         self.shared = shared
         self.review_state = review_state
         self.progress = progress
+        # Set only by the local CLI. Request bodies cannot opt into external helpers.
+        self.compiler_options = {}
         self.home = home.resolve()
         self.home.mkdir(mode=0o700, parents=True, exist_ok=True)
         if self.home.stat().st_mode & 0o077 or self.home.stat().st_uid != os.geteuid():
@@ -282,6 +284,7 @@ class Workspace:
             selection = (self.selection(key) or {}) if path.exists() else {}
         # A saved choice applies to later refreshes until a command line option changes it.
         selection = dict(selection)
+        selection.update(self.compiler_options)
         if job is not None and job.java_modules is not None:
             selection["java_modules"] = job.java_modules
             if not job.java_modules:
@@ -304,6 +307,8 @@ class Workspace:
                 progress=self.progress,
                 folder_selection=selection,
                 job=job,
+                typescript=selection.get("typescript", False),
+                go=selection.get("go", False),
                 java_modules=bool(selection.get("java_modules")),
                 java_groups=selection.get("java_groups", ()),
                 java_classpath=manifest,
@@ -914,6 +919,7 @@ class Workspace:
                 if args.get("tools") and key in self.repos:
                     from depvoyage.providers.store import installed
 
+                    result["explore_mcp"] = onboarding.server(path, explore=True)
                     if installed(db):
                         result["artifacts"] = rows(
                             db,

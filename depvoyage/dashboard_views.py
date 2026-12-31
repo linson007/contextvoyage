@@ -139,7 +139,7 @@ def local_changes(db, root, offset=0, *, collect=None, query=""):
     }
 
 
-def review_snapshot(db, root, paths):
+def review_snapshot(db, root, paths, *, max_bytes=None):
     """Compare only indexed regular files. Reject symlinks at every path component."""
     from contextlib import ExitStack
 
@@ -165,11 +165,19 @@ def review_snapshot(db, root, paths):
                     if stat.S_ISREG(os.stat(parts[-1], dir_fd=parent, follow_symlinks=False).st_mode):
                         fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
                         with os.fdopen(fd, "rb") as stream:
-                            if stat.S_ISREG(os.fstat(fd).st_mode):
+                            info = os.fstat(fd)
+                            if stat.S_ISREG(info.st_mode) and (
+                                max_bytes is None or info.st_size <= max_bytes
+                            ):
                                 digest = hashlib.sha256()
+                                read = 0
                                 for chunk in iter(lambda: stream.read(65536), b""):
+                                    read += len(chunk)
+                                    if max_bytes is not None and read > max_bytes:
+                                        break
                                     digest.update(chunk)
-                                state = "unchanged" if digest.hexdigest() == record[0] else "modified"
+                                else:
+                                    state = "unchanged" if digest.hexdigest() == record[0] else "modified"
             except FileNotFoundError:
                 state = "missing"
             except OSError:

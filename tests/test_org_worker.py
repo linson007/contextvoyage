@@ -206,7 +206,7 @@ class Worker(unittest.TestCase):
     def test_checkout_with_only_ownership_metadata(self):
         self.cycle()
         repo = self.root / "shipping"
-        (repo / "listener.py").rename(repo / "listener.rs")
+        (repo / "listener.py").rename(repo / "listener.swift")
         commit(repo, 1700000100)
         self.queue("shipping")
         (job,) = self.cycle()
@@ -221,7 +221,7 @@ class Worker(unittest.TestCase):
                 result["repository_coverage"]["issues"][0]["analysis"]["coverage"], "metadata_only"
             )
             self.assertTrue(result["consumer_comparison"]["partial"])
-        (repo / "listener.rs").rename(repo / "listener.py")
+        (repo / "listener.swift").rename(repo / "listener.py")
         commit(repo, 1700000200)
         self.queue("shipping")
         self.cycle()

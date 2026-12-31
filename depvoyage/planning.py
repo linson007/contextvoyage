@@ -124,6 +124,7 @@ def explore(db, seeds, mode, depth, direction, workflow=False, *, check_boundary
                 "cs_calls",
                 "ts_calls",
                 "go_calls",
+                "rust_calls",
                 "java_calls",
                 "py_calls",
                 "py_receiver",

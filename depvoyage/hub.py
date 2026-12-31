@@ -67,6 +67,7 @@ CODE = {
     "java_calls",
     "java_external_calls",
     "go_calls",
+    "rust_calls",
     "java_overrides",
 }
 # Rebuilt from published SCIP occurrences on the query host.

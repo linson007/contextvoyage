@@ -1014,10 +1014,16 @@ def compiled(path, source, regions=None, flows=None, ports=None, route_hints=Non
     return parse(path, source, regions, flows, ports, route_hints)
 
 
-def kotlin(path, source, ports=None):
+def rust(path, source, regions, ports):
+    from depvoyage.rust_links import parse
+
+    return parse(path, source, regions, ports)
+
+
+def kotlin(path, source, ports=None, regions=None):
     from depvoyage.languages import kotlin as parse
 
-    return parse(path, source, ports)
+    return parse(path, source, ports, regions)
 
 
 JAVASCRIPT = (
@@ -1044,12 +1050,18 @@ EXPRESS = re.compile(
 )
 
 
-def javascript(path, source, ports=None):
+def javascript(path, source, ports=None, regions=None):
     from depvoyage.grpc_links import javascript as registrations
 
     yield from registrations(path, source)
     if any(name in source for name in JAVASCRIPT) or EXPRESS.search(source):
-        yield from compiled(path, source, ports=ports)
+        yield from compiled(path, source, regions=regions, ports=ports)
+    elif regions is not None:
+        # Keep the dependency-free JavaScript registration path available.
+        try:
+            yield from compiled(path, source, regions=regions, ports=ports)
+        except ImportError:
+            return
 
 
 def proto(path, source, ports=None):
@@ -1215,6 +1227,7 @@ REGISTRY = {
     ".java": compiled,
     ".ts": compiled,
     ".go": compiled,
+    ".rs": rust,
     ".depvoyage.jsonl": manifest,
     ".incident.jsonl": lambda path, source: (),  # Indexed separately from static edges.
     "application.properties": properties,
@@ -1296,8 +1309,8 @@ def extract(path, source, regions=None, ports=None, flows=None, *, profile=None,
         return list(fn(path, source, profile))
     if fn is deployment.read:
         return fn(path, source, ports if ports is not None else [])
-    if fn is csharp:
-        return csharp(path, source, regions, ports)
+    if fn in (csharp, rust):
+        return fn(path, source, regions, ports)
     if fn is python:
         return python(path, source, regions, ports, flows)
     if fn is go_module and ports is not None:
@@ -1306,7 +1319,9 @@ def extract(path, source, regions=None, ports=None, flows=None, *, profile=None,
         module(path, source, ports)
     if fn is compiled:
         return list(fn(path, source, regions, flows, ports, route_hints))
-    if fn in (javascript, kotlin, avro_schema, proto, schemas.sql):
+    if fn in (javascript, kotlin):
+        return list(fn(path, source, ports, regions))
+    if fn in (avro_schema, proto, schemas.sql):
         return list(fn(path, source, ports))
     if fn in (services.declarations, services.codeowners, services.backstage, schemas.helm):
         return fn(path, source, ports if ports is not None else [])

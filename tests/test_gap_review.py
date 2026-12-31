@@ -68,7 +68,7 @@ class GapReview(unittest.TestCase):
         self.write("other/api.py", "from shop.pkg.core import buy\ndef run(): buy()")
         self.write("other/bad.py", "def (")
         self.write("other/build/skip.py", "pass")
-        self.write("other/input.rs", "")
+        self.write("other/input.swift", "")
         engine.index(self.db, self.root)
         result = graph.python_impact(self.db, path, "buy")
         self.assertEqual(result["referencing_files"], ["other/api.py", "shop/src/app.py"])
@@ -77,7 +77,11 @@ class GapReview(unittest.TestCase):
         self.assertEqual(graph.python_impact(self.db, "wrong.py", "buy")["status"], "unknown_path")
         self.assertEqual(
             graph.run(self.db, "analyze_impact", intent="missing")["skipped"],
-            {"folders": {"build": 1}, "unsupported_files": 1, "unsupported_files_by_extension": {".rs": 1}},
+            {
+                "folders": {"build": 1},
+                "unsupported_files": 1,
+                "unsupported_files_by_extension": {".swift": 1},
+            },
         )
         graph.restrict(self.db, ["shop"])
         self.assertEqual(graph.python_impact(self.db, path, "buy")["parse_errors"], 0)

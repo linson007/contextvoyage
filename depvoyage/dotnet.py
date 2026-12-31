@@ -134,6 +134,7 @@ def parse(path, source, regions, ports):
                     [namespace, *imports],
                     ports,
                     aliases,
+                    regions=regions,
                     relative=relative,
                     type_parameters=generics,
                 )

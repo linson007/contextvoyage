@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from depvoyage import engine, onboarding, web
+from tests.support import INSTALLED
 
 
 class SetupTests(unittest.TestCase):
@@ -86,6 +87,60 @@ class SetupTests(unittest.TestCase):
             self.assertNotIn((caller, method), links())
             self.assertIn((method, method + ".data"), links())
 
+    @unittest.skipUnless(INSTALLED, "TypeScript helper and grammar")
+    def test_managed_typescript_reexports_refresh_and_disable(self):
+        shop = self.root / "shop"
+        shop.mkdir()
+        (shop / "quota.ts").write_text("export function checkQuota(n: number) {return n < 50}")
+        barrel = shop / "index.ts"
+        barrel.write_text('export {checkQuota as allowed} from "./quota"')
+        (shop / "submit.ts").write_text(
+            'import {allowed} from "./index"\nexport function submit(n: number) {return allowed(n)}'
+        )
+        (self.root / "other").mkdir()
+        (self.root / "other/api.ts").write_text(
+            'import {checkQuota} from "../shop/quota"\nexport function outside() {return checkQuota(2)}'
+        )
+        self.cli("init", "--typescript", "--yes", "--client", "none")
+
+        def lookup():
+            return json.loads(self.managed("explore", "Who calls checkQuota?", "--workspace", str(self.root)))
+
+        self.assertEqual([e["path"] for e in lookup()["evidence"]], ["shop/submit.ts"])
+        with patch("depvoyage.ts_analysis.compile_files", side_effect=AssertionError):
+            self.cli("refresh")
+        barrel.unlink()
+        self.cli("refresh")
+        self.assertFalse(lookup()["evidence"])
+        barrel.write_text('export {checkQuota as allowed} from "./quota"')
+        self.cli("refresh")
+        self.assertEqual(lookup()["evidence"][0]["relation"], "ts_calls")
+        self.cli("init", "--only", "shop", "--yes", "--client", "none")
+        self.assertEqual(lookup()["analysis"]["compilers"], [".ts"])
+        self.assertEqual([e["path"] for e in lookup()["evidence"]], ["shop/submit.ts"])
+        self.cli("refresh", "--no-typescript")
+        self.assertEqual(lookup()["analysis"]["compilers"], [])
+        self.assertFalse(lookup()["evidence"])
+
+    @unittest.skipUnless(shutil.which("go") and importlib.util.find_spec("tree_sitter_go"), "Go")
+    def test_managed_go_refresh_and_disable(self):
+        (self.root / "go.mod").write_text("module example.org/shop\n")
+        (self.root / "fees.go").write_text("package shop\nfunc Fee() int { return 3 }\n")
+        source = self.root / "orders.go"
+        source.write_text("package shop\nfunc Checkout() int {return Fee()}\n")
+        self.cli("init", "--yes", "--go", "--client", "none")
+
+        def lookup():
+            return json.loads(self.managed("explore", "Who calls Fee?", "--workspace", str(self.root)))
+
+        self.assertEqual(lookup()["evidence"][0]["path"], "orders.go")
+        source.unlink()
+        self.cli("refresh")
+        self.assertFalse(lookup()["evidence"])
+        self.assertEqual(lookup()["analysis"]["compilers"], [".go"])
+        self.cli("refresh", "--no-go")
+        self.assertFalse(lookup()["analysis"]["compilers"])
+
     def test_java_groups_require_one_folder_and_enabled_compiler(self):
         for args in (
             ["--java-group", "a/src/main/java,b/src/main/java"],
@@ -93,6 +148,54 @@ class SetupTests(unittest.TestCase):
         ):
             with self.subTest(args=args), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 self.cli("init", "--yes", *args)
+
+    def test_watch_during_init(self):
+        with patch.object(onboarding, "sleep", side_effect=[None, KeyboardInterrupt]):
+            output = self.cli("init", "--yes", "--watch", "--client", "none", "--watch-interval", "2")
+            self.assertIn("Refreshed ", output)
+        with patch.object(onboarding, "sleep", side_effect=KeyboardInterrupt):
+            self.assertIn("every 60 seconds", self.cli("init", "--yes", "--watch", "--client", "none"))
+
+    def test_early_watch_skips_idle_and_excluded_edits(self):
+        hidden = self.root / "private"
+        hidden.mkdir()
+        self.cli("init", "--yes", "--exclude", "private", "--client", "none")
+
+        def lookup():
+            return json.loads(self.managed("explore", "symbol:pay", "--workspace", str(self.root)))
+
+        def tick(delay):
+            self.assertEqual(delay, 2)
+            action = next(actions)
+            if action == "hidden":
+                (hidden / "secret.py").write_text("def pay(): pass")
+            elif action == "replace":
+                self.source.write_text("def pay(): pass\n")
+            elif action == "delete":
+                self.assertEqual(lookup()["matches"][0]["path"], "routes.py")
+                self.source.unlink()
+            elif action == "restore":
+                self.assertFalse(lookup()["matches"])
+                self.source.write_text("def pay(): return 17\n")
+            elif action == "stop":
+                raise KeyboardInterrupt
+
+        actions = iter(["idle", "hidden", "replace", "delete", "restore", "stop"])
+        with patch.object(onboarding, "sleep", side_effect=tick):
+            output = self.cli("refresh", "--watch", "--watch-interval", "2")
+        self.assertEqual(output.count("Refreshed "), 3)
+        self.assertIn("return 17", str(lookup()["snippets"]))
+        self.assertEqual(self.indexed_paths(), {"routes.py"})
+
+    def test_watch_interval_requires_explicit_watch_and_valid_range(self):
+        self.cli("init", "--yes", "--client", "none")
+        for args in (
+            ["--watch-interval", "2"],
+            ["--watch", "--watch-interval", "0"],
+            ["--watch", "--watch-interval", "61"],
+        ):
+            with self.subTest(args=args), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.cli("refresh", *args)
 
     def test_workspace_selection_isolates_refresh_watch_and_reads(self):
         other = self.root.parent / "other"
@@ -109,6 +212,18 @@ class SetupTests(unittest.TestCase):
         with patch.object(onboarding, "sleep", side_effect=[None, KeyboardInterrupt]):
             output = self.managed("refresh", "--workspace", "other", "--repo", "api", "--watch")
         self.assertIn(f"Refreshing {other} (api)", output)
+
+        def outside_scope(_):
+            (other / "loose.py").write_text("def hidden(): pass\n")
+
+        with patch.object(onboarding, "sleep", side_effect=[None, KeyboardInterrupt]):
+            before = onboarding.watch_stamp(catalog, key, other, ["api"])
+            outside_scope(None)
+            self.assertEqual(onboarding.watch_stamp(catalog, key, other, ["api"]), before)
+            output = self.managed(
+                "refresh", "--workspace", "other", "--repo", "api", "--watch", "--watch-interval", "1"
+            )
+            self.assertNotIn("Refreshed ", output)
         self.assertEqual(json.loads(self.managed("index_status", "--workspace", key))["files"], 2)
         self.assertEqual(json.loads(self.managed("index_status", "--workspace", str(self.root)))["files"], 2)
         self.assertIn("Files 3", self.managed("refresh", "--workspace", key))

@@ -12,7 +12,21 @@ from depvoyage import semantic, vector_cache
 from depvoyage.relations import OBSERVATIONS, PUBLISHERS, SUBSCRIBERS, TABLE_READS, TABLE_WRITES
 
 SIZE = 16
-SUFFIXES = (".py", ".java", ".go", ".ts", ".js", ".mjs", ".tsx", ".kt", ".cs", ".proto", ".jsx", ".cjs")
+SUFFIXES = (
+    ".py",
+    ".java",
+    ".go",
+    ".ts",
+    ".js",
+    ".rs",
+    ".mjs",
+    ".tsx",
+    ".kt",
+    ".cs",
+    ".proto",
+    ".jsx",
+    ".cjs",
+)
 CONFIGURATION = (".yml", ".yaml", ".properties", ".toml", ".json", ".xml", ".gradle", ".kts", ".txt", ".mod")
 SEARCHABLE = SUFFIXES + CONFIGURATION + (".sql", ".graphql", ".graphqls", ".gql", ".avsc")
 REDACTED = "[redacted]"
@@ -220,11 +234,13 @@ def file_at(db, path, revision_id, line=1, count=16):
 class SearchSession(ExitStack):
     """Own at most one private FTS index per lookup, including its lexical retry."""
 
-    def __init__(self, db):
+    def __init__(self, db, *, excerpts=False):
         super().__init__()
         self.db = db
         self.ranks = {}
         self.prose = False
+        self.excerpts = excerpts
+        self.guard_sites = None
         self.local = None
 
     def visible_index(self):
@@ -315,6 +331,10 @@ def search_code(db, query, strategy="bm25", limit=5, *, keywords=None, session=N
             )
         truncated = len(rows) > 500
         rows = rows[:500]
+        if session is not None and session.excerpts and session.guard_sites is None:
+            from depvoyage.retrieval import guard_sites
+
+            session.guard_sites = guard_sites(rows, query)
         for rank, (path, start, digest, body) in enumerate(rows):
             line = next(
                 (i for i, s in enumerate(body.split("\n"), start) if any(t in s.lower() for t in terms)),
@@ -411,15 +431,96 @@ def search_code(db, query, strategy="bm25", limit=5, *, keywords=None, session=N
     }
 
 
+def compiler_leaf(db, path, start, end, symbol):
+    """Match a declaration used only as a visible call target or registered handler."""
+    from depvoyage import ts_analysis
+
+    if path.endswith(ts_analysis.SUFFIXES):
+        language, relation = "typescript", "ts_calls"
+    elif path.endswith(".go"):
+        language, relation = "go", "go_calls"
+        # Two receiver types can declare the same method in one file. Require
+        # the receiver recorded at this line and one declaration of that ID.
+        members = db.execute(
+            """SELECT node FROM bindings WHERE path=? AND role='compiler_member'
+               AND line=? AND substr(node,-length(?))=? LIMIT 2""",
+            (path, start, "." + symbol, "." + symbol),
+        ).fetchall()
+        if members:
+            member = members[0][0]
+            if (
+                len(members) == 1
+                and db.execute(
+                    """SELECT 1 FROM edges WHERE dst=? AND rel IN ('go_calls','go_http_handler','grpc_go_handler')
+                   AND (SELECT count(*) FROM bindings WHERE path=? AND role='compiler_member' AND node=?)=1
+                   LIMIT 1""",
+                    (member, path, member),
+                ).fetchone()
+            ):
+                return member
+            return None
+    elif path.endswith(".java"):
+        language, relation = "java", "java_calls"
+    else:
+        return None
+    declarations = db.execute(
+        """SELECT start,end,kind FROM regions WHERE path=? AND name=?
+           AND kind IN ('function','method') LIMIT 2""",
+        (path, symbol),
+    ).fetchall()
+    if len(declarations) != 1 or declarations[0][:2] != (start, end):
+        return None
+    if declarations[0][2] == "method" and language == "go":
+        return None
+    if declarations[0][2] == "method" and language == "typescript":
+        members = db.execute(
+            """SELECT node FROM bindings WHERE path=? AND role='compiler_member'
+               AND line=? AND substr(node,-length(?))=? LIMIT 2""",
+            (path, start, "." + symbol, "." + symbol),
+        ).fetchall()
+        if members:
+            if (
+                len(members) == 1
+                and db.execute(
+                    "SELECT 1 FROM edges WHERE dst=? AND rel=? LIMIT 1", (members[0][0], relation)
+                ).fetchone()
+            ):
+                return members[0][0]
+            return None
+    owners = db.execute(
+        """SELECT name FROM regions WHERE path=? AND start<=? AND end>=?
+           AND kind IN ('class','method','function') AND NOT (name=? AND kind!='class')
+           ORDER BY start,end DESC LIMIT 17""",
+        (path, start, end, symbol),
+    ).fetchall()
+    if len(owners) > 16 or any(not name for (name,) in owners):
+        return None
+    # Never fall back to a short name, or strip an overload signature.
+    target = ".".join([f"{language}:{path}", *(name for (name,) in owners), symbol])
+    if db.execute("SELECT 1 FROM edges WHERE dst=? AND rel=? LIMIT 1", (target, relation)).fetchone():
+        return target
+    if language == "typescript" and not owners:
+        registration = f"javascript:{path}.{symbol}"
+        if db.execute(
+            "SELECT 1 FROM edges WHERE path=? AND dst=? AND rel='grpc_handler' LIMIT 1",
+            (path, registration),
+        ).fetchone():
+            return registration
+    return None
+
+
 def symbol_nodes(db, path, start, end, symbol):
     nodes = db.execute(
         """SELECT DISTINCT node FROM (
            SELECT src AS node FROM edges WHERE path=? AND line BETWEEN ? AND ?
-           UNION SELECT node FROM bindings WHERE path=? AND line BETWEEN ? AND ? AND role='definition'
+           UNION SELECT node FROM bindings WHERE path=? AND line BETWEEN ? AND ? AND role IN ('definition','rust_definition','cs_definition')
         ) WHERE substr(node,-length(?))=? AND instr(node,?)>0 ORDER BY node LIMIT 6""",
         (path, start, end, path, start, end, "." + symbol, "." + symbol, path + "."),
     )
-    return [n for (n,) in nodes]
+    candidates = [n for (n,) in nodes]
+    if not candidates and (leaf := compiler_leaf(db, path, start, end, symbol)):
+        candidates.append(leaf)
+    return candidates
 
 
 def find_symbol(db, symbol, limit=10):
@@ -427,12 +528,14 @@ def find_symbol(db, symbol, limit=10):
         owner, symbol = member.groups()
         rows = db.execute(
             """SELECT DISTINCT path,start,end,kind,digest FROM regions r JOIN files USING(path)
-            WHERE name=? AND kind IN ('function','method') AND ?=(
+            WHERE name=? AND kind IN ('function','method') AND (?=(
                 SELECT CASE WHEN count(DISTINCT c.name)=1 THEN min(c.name) END
                 FROM regions c WHERE c.path=r.path AND c.kind='class' AND c.start<=r.start AND c.end>=r.end
-                GROUP BY c.start,c.end ORDER BY c.start DESC,c.end LIMIT 1)
+                GROUP BY c.start,c.end ORDER BY c.start DESC,c.end LIMIT 1) OR EXISTS (
+                    SELECT 1 FROM bindings b WHERE b.path=r.path AND b.role='compiler_member'
+                    AND b.line=r.start AND b.symbol=? AND substr(b.node,-length(r.name)-1)='.'||r.name))
             ORDER BY path,start,end LIMIT ?""",
-            (symbol, owner, limit + 1),
+            (symbol, owner, owner, limit + 1),
         ).fetchall()
     else:
         rows = db.execute(
@@ -491,6 +594,7 @@ def references(db, node, kind="all", mode="native"):
                     "cs_calls",
                     "ts_calls",
                     "go_calls",
+                    "rust_calls",
                     "py_calls",
                 }
             )
@@ -894,7 +998,17 @@ def locate_files(db, query, mode, limit, kind, task, *, keep_lines=False, intent
     endpoint = re.search(r"\b(GET|POST|PUT|DELETE|PATCH)\s+(/[^\s,;?`)]+|/)", query, re.IGNORECASE)
     topic = re.search(r"\btopic:[\w.-]+(?:/[\w.-]+)?(?![\w./-])", query)
     exact = query.startswith(
-        ("scip:", "scip-file:", "service:", "route:", "service-http:", "url:", "table:", "column:")
+        (
+            "scip:",
+            "scip-file:",
+            "service:",
+            "route:",
+            "service-http:",
+            "url:",
+            "table:",
+            "column:",
+            "artifact:",
+        )
     )
     if task == "auto" and kind == "all" and topic:
         consumer = re.search(

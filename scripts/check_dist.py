@@ -21,6 +21,8 @@ def check(directory):
             "setup.md",
             "scripts/organization_demo.py",
             "architecture/ORGANIZATION.md",
+            "architecture/AGENT_CONTEXT.md",
+            "architecture/CODEGRAPH.md",
             "architecture/BATCHES.md",
             "architecture/batch-exports.png",
             "architecture/dependency-map.png",
@@ -35,6 +37,10 @@ def check(directory):
             "tests/support.py",
             "tests/mcp-v1.json",
             "benchmarks/benchmark_review_labels.py",
+            "benchmarks/benchmark_explore.py",
+            "benchmarks/benchmark_agent_review.py",
+            "benchmarks/benchmark_agent_watch.py",
+            "benchmarks/explore_results.json",
             "benchmarks/benchmark_database.py",
             "benchmarks/incidents.json",
             "example/partners/guide.md",
@@ -179,6 +185,35 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
         )
         assert draft["consumer_comparison"]["current_count"] == 1
         assert draft["workspace_coverage"]["repositories"] == ["orders", "shipping"]
+        answer = json.loads(
+            run(
+                "depvoyage",
+                "explore",
+                "Who consumes order.cancelled?",
+                "--workspace",
+                "commerce",
+                "--home",
+                "team",
+            )
+        )
+        assert [hit["path"] for hit in answer["matches"]] == ["shipping/listener.py"]
+        assert answer["ownership"][0]["owners"] == ["team:shop/shipping"]
+        assert answer["analysis"]["working_tree"] == "cited_files_checked"
+        assert answer["snippets"]
+        listing = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+        reply = json.loads(
+            run(
+                "depvoyage",
+                "serve",
+                "--explore",
+                "--workspace",
+                "commerce",
+                "--home",
+                "team",
+                data=json.dumps(listing) + "\n",
+            )
+        )
+        assert [tool["name"] for tool in reply["result"]["tools"]] == ["depvoyage_explore"]
         org = ["depvoyage", "org", "--state", "directory.sqlite"]
         run(*org, "init", "Commerce")
         run(*org, "team", "shop", "Shop")

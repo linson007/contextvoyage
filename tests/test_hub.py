@@ -752,6 +752,37 @@ class Hub(Workspace):
         status = self.query("index_status")
         self.assertEqual((status["unresolved_targets"], status["skipped"]), (1, None))
 
+    def test_explore_warns_about_summarized_calls_with_and_without_source(self):
+        self.publish(self.bundle("orders", {"api.py": ORDERS}, code=True, source=True))
+        self.publish(self.bundle("cart", {"run.py": CART}))
+        self.hub.sync(self.store, self.graph)
+
+        def ask(repo):
+            return self.query("depvoyage_explore", [repo], query="Who calls helper?")
+
+        facts = ask("orders")
+        self.assertIn("published_call_summary", facts["gaps"])
+        self.assertIn("published_call_summary", facts["snapshot_info"]["limitations"])
+        self.assertIn("authorized full index", facts["next_step"])
+        self.assertFalse(facts["snippets"])
+        self.assertNotIn("cart/", str(facts))
+        other = self.home / "source.sqlite"
+        self.hub.sync(self.store, other, None, True)
+        self.graph = other
+        source = ask("orders")
+        self.assertEqual(source["analysis"]["call_graph"], "published_summary")
+        self.assertIn("published_call_summary", source["gaps"])
+        self.assertEqual(source["matches"][0]["path"], "orders/api.py")
+        self.assertTrue(source["snippets"])
+        self.assertFalse(source["evidence"])
+        self.assertEqual(set(source["snapshot_info"]["revisions"]), {"orders/"})
+        self.assertIn("authorized full index", source["next_step"])
+        hidden = ask("cart")
+        self.assertFalse(hidden["matches"])
+        self.assertNotIn("orders/api.py", str(hidden))
+        self.assertFalse(hidden["snippets"])
+        self.assertFalse(hidden["snapshot_info"]["revisions"])
+
     def test_source_needs_both_sides(self):
         files = {
             "api.py": ORDERS,

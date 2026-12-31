@@ -35,32 +35,24 @@ def region_header(lines, start, end, kind, name):
     return 1, f"{name[:64]} {words[:80]} {declaration[:160]} {' '.join(reversed(comments))[:100]}"
 
 
-def neighbors(db, hit, words):
-    from depvoyage import graph
-
+def attach_symbol(db, hit):
+    """Resolve a declaration without paying for its neighborhood."""
     path, start, end = hit["path"], hit["line"], hit["end"]
     nodes = context.symbol_nodes(db, path, start, end, hit["symbol"])
-    if not nodes and path.endswith(".java"):
-        # Leaf methods may only occur as javac targets. Require the complete
-        # enclosing type chain and an exact visible compiler edge. A signature
-        # suffix on an overloaded target deliberately prevents this match.
-        owners = db.execute(
-            """SELECT name FROM regions WHERE path=? AND kind='class' AND start<=? AND end>=?
-               ORDER BY start,end DESC LIMIT 17""",
-            (path, start, end),
-        ).fetchall()
-        if 0 < len(owners) <= 16:
-            owner = ".".join(name for (name,) in owners)
-            target = f"java:{path}.{owner}.{hit['symbol']}"
-            if db.execute(
-                "SELECT 1 FROM edges WHERE dst=? AND rel='java_calls' LIMIT 1", (target,)
-            ).fetchone():
-                nodes.append(target)
     if len(nodes) != 1:
         hit["graph_status"] = "ambiguous" if nodes else "unresolved"
-        return False
+        return
     node = nodes[0]
     hit["node"] = node
+    if (
+        node.startswith(f"csharp:{path}.")
+        and db.execute(
+            """SELECT 1 FROM bindings WHERE path=? AND node=? AND role='cs_definition' LIMIT 1 OFFSET 1""",
+            (path, node),
+        ).fetchone()
+    ):
+        hit["graph_status"] = "overload_candidates"
+        return
     # Some parsers use the same node for several overloads. In that case,
     # calls into the node cannot be attributed to this specific declaration.
     shared = db.execute(
@@ -68,8 +60,33 @@ def neighbors(db, hit, words):
                             AND (start!=? OR end!=?) LIMIT 1""",
         (path, hit["symbol"], start, end),
     ).fetchone()
+    # A file can contain several classes or Rust modules with identically
+    # named members. Require one definition of this full node at this line.
+    if shared and (
+        node.startswith(f"rust:{path}.")
+        or node.startswith(f"csharp:{path}.")
+        or node.startswith(f"go:{path}.")
+        or (node.startswith(f"python:{path}.") and "." in node.partition(path + ".")[2])
+    ):
+        lines = db.execute(
+            """SELECT DISTINCT line FROM bindings WHERE path=? AND node=?
+               AND role IN ('definition','rust_definition','cs_definition','compiler_member') LIMIT 2""",
+            (path, node),
+        ).fetchall()
+        if lines == [(start,)]:
+            return
     if shared:
         hit["graph_status"] = "overload_candidates"
+
+
+def neighbors(db, hit, words):
+    from depvoyage import graph
+
+    path, start, end = hit["path"], hit["line"], hit["end"]
+    attach_symbol(db, hit)
+    if not (node := hit.get("node")):
+        return False
+    shared = hit.get("graph_status") == "overload_candidates"
     rows = db.execute(
         """SELECT src,rel,dst,path,line,digest FROM edges JOIN files USING(path)
                          WHERE src=? OR dst=? ORDER BY path,line,src,rel,dst LIMIT 33""",
@@ -113,7 +130,7 @@ def topic_query(query):
     if ":" in query or "/" in query:
         return query
     match = re.fullmatch(
-        r"(?:(?:who|what|which (?:methods?|services?|functions?))\s+)?"
+        r"(?:(?:who|what|which (?:methods?|services?|functions?|teams?))\s+)?"
         r"(consumes?|subscribes? to|publishes|publish|sends? to)\s+(?:the\s+)?(?:topic\s+)?"
         r"`?([\w-]+(?:\.[\w-]+)+)`?[?.!]?",
         query.strip(),
@@ -160,6 +177,197 @@ def behavior_score(db, hit, words):
     if end - line <= 2 and re.match(r"^(?:get|set|is)(?:[A-Z]|_)", hit["symbol"]):
         return -0.04
     return 0
+
+
+BEHAVIOR = re.compile(r"(?:where|when|how|why|what)\b", re.I)
+GUARD = re.compile(r"^[ \t]*(?:}[ \t]*else[ \t]+)?(?:if|elif|except|case|match)\b[^\n]{0,320}", re.M)
+
+
+def guard_sites(rows, query):
+    """Recover guards hidden by repeated configuration declarations in lexical results."""
+    if not BEHAVIOR.match(query.strip()):
+        return []
+    terms = set(concepts(query))
+    selected = []
+    # Reuse the first visible, bounded search. Retain coordinates only. A
+    # camelCase condition often ranks below every getter for the same option.
+    for rank, (path, start, _, body) in enumerate(rows):
+        for guard in GUARD.finditer(body[:4096]):
+            overlap = terms.intersection(locations.keywords(guard[0]))
+            if len(overlap) >= 2:
+                line = start + body.count("\n", 0, guard.start())
+                selected.append((-len(overlap), rank, path, line))
+    return [(path, line) for _, _, path, line in sorted(selected)[:8]]
+
+
+def enclosing_candidates(db, hits, ranks, guards=()):
+    """Keep strong text hits and consumers discarded by file-level ranking in play."""
+    # Read at most eight lexical anchors, eight guards and eight graph citations already
+    # authorized by the original lookup. Never use global FTS ranks on a grant.
+    anchors = sorted(
+        (rank, path, line)
+        for path, items in ranks.get("lexical", {}).items()
+        for line, rank in items
+        if rank < 8
+    )
+    sites = [(path, line) for _, path, line in anchors]
+    sites.extend(guards)
+    incoming = dict.fromkeys(
+        (e["path"], e["line"]) for h in hits for e in h.get("evidence", ()) if e["target"] == h.get("node")
+    )
+    sites.extend(list(incoming)[:8])
+    seen = {(h["path"], h["line"], h["end"]) for h in hits}
+    for path, line in dict.fromkeys(sites):
+        row = db.execute(
+            """SELECT start,end,name,kind,digest FROM regions JOIN files USING(path)
+               WHERE path=? AND kind IN ('function','method') AND name!=''
+               AND ? BETWEEN start AND end ORDER BY end-start,start,name LIMIT 1""",
+            (path, line),
+        ).fetchone()
+        if row:
+            start, end, name, kind, digest = row
+            key = path, start, end
+            if key not in seen:
+                seen.add(key)
+                yield dict(
+                    path=path, line=start, end=end, symbol=name, kind=kind, digest=digest, matched_line=line
+                )
+
+
+def focus_windows(db, query, hits, ranks, guard_anchors=()):
+    """Find a short, relevant excerpt of each candidate method.
+
+    Favor co-occurring query terms and literal identifiers over scattered
+    matches. Keep tied checks from the same method in a bounded excerpt.
+    """
+    names = re.findall(r"\b[\w$]+(?:-[\w$]+)*\b", query)
+    literals = {
+        w.lower()
+        for w in names
+        if len(w) >= 2
+        and (w.isupper() or w.isnumeric() or "_" in w or "-" in w or re.search("[a-z][A-Z]", w))
+    }
+    behavior = BEHAVIOR.match(query.strip())
+    if not (literals or behavior) or not context.active(db):
+        return
+    terms = literals | (
+        set(concepts(query)) - {"will", "could", "would", "should", "without", "even", "instead", "does"}
+    )
+    ranked = []
+    additional = list(enclosing_candidates(db, hits, ranks, guard_anchors))
+    for hit in chain(hits, additional):
+        start, end = hit["line"], hit["end"]
+        name_terms = terms.intersection(concepts(hit["symbol"]))
+        file_terms = terms.intersection(concepts(hit["path"].rsplit("/", 1)[-1].rsplit(".", 1)[0]))
+        chunks = db.execute(
+            """SELECT start,substr(body,1,4096) FROM chunks JOIN code_search ON id=code_search.rowid
+               WHERE path=? AND start BETWEEN ? AND ? ORDER BY start LIMIT 16""",
+            (hit["path"], start - context.SIZE + 1, end),
+        )
+        lines = {}
+        branches = set()
+        guards = set()
+        operations = set()
+        for first, body in chunks:
+            for line, text in enumerate(body.split("\n"), first):
+                if not start <= line <= end:
+                    continue
+                if re.match(
+                    r"\s*(?:return\s+)?(?:if|elif|except|throw|case|raise|else|match)\b|^\s*}\s*else\b", text
+                ):
+                    branches.add(line)
+                    if re.match(r"\s*(?:if|elif|except|case|match)\b", text):
+                        guards.add(line)
+                if re.match(r"\s*(?:return|throw|raise)\b", text) or "=>" in text:
+                    operations.add(line)
+                keys = set(re.findall(r"[\w$]+(?:-[\w$]+)*", text.lower())) | set(locations.keywords(text))
+                if relevant := terms & keys:
+                    lines[line] = (relevant, text.strip())
+        choices = []
+        for line, (words, source) in lines.items():
+            nearby = set().union(*(lines[n][0] for n in range(line - 3, line + 4) if n in lines))
+            exact = nearby & literals
+            if source.startswith(("#", "//", "/*", "* ", '"""', "'''")):
+                # A descriptive comment next to an action can locate the
+                # relevant branch. Do not promote a comment on its own.
+                following = next((n for n in range(line + 1, line + 5) if n in operations), None)
+                if behavior and following and len(nearby) >= 4:
+                    choices.append((len(nearby) + len(exact), following, True))
+                continue
+            # A method named in the question is useful context even when
+            # only one other word occurs at a distant check or exit.
+            named_action = bool(
+                name_terms and words - name_terms and (line in branches or line in operations)
+            )
+            if not exact and (not behavior or (len(nearby) < 2 and not named_action) or line == start):
+                continue
+            decision = bool(re.match(r"(?:if|elif|return|except|throw|case|raise|else|match)\b", source))
+            if not exact and not decision and (len(words) < 2 or not re.search(r"[=;()[\]]", source)):
+                continue
+            # A guard next to the operation is more useful than an error
+            # description containing the same words.
+            guarded = any(n in branches for n in range(line - 4, line + 1))
+            operation = bool(re.search(r"\w\(|(?<![=!<>])=(?!=|>)", source))
+            score = (
+                len(nearby | name_terms)
+                + 3 * len(exact)
+                + 0.25 * len(words)
+                + 0.5 * decision
+                + guarded
+                + 0.25 * operation
+            )
+            specific_guard = bool(behavior) and line in guards and len(words) >= 2
+            if specific_guard:
+                # Count new context once. A generic check must not outrank
+                # an operation that matches the requested identifiers.
+                score += len(file_terms - nearby - name_terms)
+            choices.append((score, line, bool(exact) or len(nearby) >= 3 or named_action or specific_guard))
+        if choices:
+            best, center, promote = max(choices, key=lambda choice: choice[0])
+            hit["focus_line"] = center
+            if promote:
+                ranked.append((best, hit))
+            # When several branches answer the question, show the alternatives
+            # together. Include the guard even when only the action names a term.
+            related = [n for score, n, _ in choices if score >= best - 1 and abs(center - n) <= 18]
+            if behavior and center in operations and center in lines:
+                # The same named exit can occur under more than one condition.
+                related.extend(
+                    n
+                    for n in operations
+                    if abs(center - n) <= 18 and n in lines and lines[n][1] == lines[center][1]
+                )
+            # Keep earlier guards in preference to a later fallback, always
+            # including the strongest site even in a long method.
+            first = min(related)
+            last = max(n for n in related if n - first <= 18)
+            if behavior and (center in operations or center in guards):
+                # A nearby branch can set the state tested at a later exit.
+                # Show its context without implying a proven data dependency.
+                first = min([first] + [n for n in guards if max(center - 10, last - 18) <= n < first])
+            if behavior and last in guards:
+                # Include what happens when the test succeeds, even if the exit
+                # does not repeat any of the query terms.
+                last = min((n for n in operations if last < n <= min(last + 6, first + 23)), default=last)
+            if behavior and end - first <= 25:
+                # Keep the final action of a short method in the window when it fits.
+                last = max([last] + [n for n in operations if end - 2 <= n <= first + 23])
+            hit["focus_range"] = (first, last)
+    # Preserve the original order for ties. Keep clause-specific selections
+    # behind the best literal so a single dense file cannot take all slots.
+    limited = False
+    if ranked:
+        ranked.sort(key=lambda pair: -pair[0])
+        # Keep both candidates if two branches score almost equally.
+        for score, first in reversed(ranked[:2]):
+            if score < ranked[0][0] - 0.75:
+                continue
+            if first in additional:
+                limited |= neighbors(db, first, terms)
+            else:
+                hits.remove(first)
+            hits.insert(0, first)
+    return limited
 
 
 OPERATIONS = {
@@ -324,7 +532,13 @@ def retrieve(db, query, mode, limit, task, *, session=None):
         from depvoyage.query_plan import fuse
 
         result["matches"] = [hit for _, hit in ranked]
-        return fuse(db, query, result, session, limit)
+        ranks = session.ranks
+        result = fuse(db, query, result, session, limit)
+        if session.excerpts and result["matches"]:
+            result["truncated"] |= bool(
+                focus_windows(db, query, result["matches"], ranks, session.guard_sites or ())
+            )
+        return result
     result["matches"] = [hit for _, hit in ranked[:limit]]
     result["truncated"] |= len(ranked) > limit
     return result

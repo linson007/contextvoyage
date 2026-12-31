@@ -16,10 +16,10 @@ const git = (...args) => execFileSync("git", args, { cwd: "..", encoding: "utf8"
 const rev = git("rev-parse", "--short", "HEAD");
 const sourceRef = git("rev-parse", "HEAD");
 const files = new Set(git("ls-files").split("\n"));
-const [tools, compact, reviewTools] = JSON.parse(
+const [tools, compact, reviewTools, exploreTools] = JSON.parse(
   execFileSync(
     "python3",
-    ["-c", "import json; from depvoyage.graph import TOOLS, COMPACT, REVIEW_TOOLS; print(json.dumps([TOOLS, sorted(COMPACT),sorted(REVIEW_TOOLS)]))"],
+    ["-c", "import json; from depvoyage.graph import TOOLS, COMPACT, REVIEW_TOOLS, EXPLORE_TOOLS; print(json.dumps([TOOLS, sorted(COMPACT), sorted(REVIEW_TOOLS), sorted(EXPLORE_TOOLS)]))"],
     { cwd: ".." },
   ),
 );
@@ -30,6 +30,7 @@ const groups = {
     SMALL_TEAM: "DepVoyage Teams",
     "editors/vscode/README.md": "VS Code extension",
     "setup.md": "Agent setup prompt",
+    AGENT_CONTEXT: "Explore for coding",
     CONTEXT: "Agent context",
     tools: "MCP reference",
     "CHANGELOG.md": "Project updates",
@@ -57,6 +58,7 @@ const groups = {
     "SECURITY.md": "Security",
   },
   Evaluate: {
+    CODEGRAPH: "CodeGraph comparison",
     USER_WORKFLOWS: "Usability review (historical)",
     ENTERPRISE_REVIEW: "Enterprise review (historical)",
     ACCURACY: "Accuracy & limits",
@@ -95,7 +97,9 @@ const descriptions = {
   vscode: "Run DepVoyage on a saved file or staged changes from a local VS Code extension development host.",
   setup: "Configure a coding agent in a trusted repository, select folders and verify local MCP access with a known caller.",
   context: "Choose a revision, find a method from a question and verify callers and dependencies with a coding agent.",
-  tools: "Compare Review, Compact and Full MCP tools, check input limits and copy example arguments.",
+  "agent-context": "Ask a coding question, follow cited callers and verify a managed workspace or a scoped snapshot.",
+  codegraph: "Compare DepVoyage and CodeGraph on source retrieval, contract changes and shared access for coding agents.",
+  tools: "Compare Explore, Review, Compact and Full MCP tools, check input limits and copy example arguments.",
   changelog: "Find versioned changes to DepVoyage and check whether your installation needs a refresh, restart or migration.",
   system: "Trace Git files through extraction, SQLite indexing, graph traversal and cited answers for coding agents.",
   compiler: "Choose compiler scope and trace TypeScript, Java and Go calls across files with optional compiler helpers.",
@@ -277,12 +281,15 @@ function render(page) {
   if (page.file === "tools") {
     page.title = "MCP tool reference";
     search.push([page.title, "Tools", page.url]);
+    page.headings.push({id:"explore-mode", label:"Explore mode"});
+    search.push(["Explore mode",page.title,"tools.html#explore-mode"]);
     page.headings.push({id:"review-tools", label:"Review tools"});
     search.push(["Review tools",page.title,"tools.html#review-tools"]);
     page.headings.push({ id: "compact-mode", label: "Compact mode" });
     search.push(["Compact mode", page.title, "tools.html#compact-mode"]);
     const compactLinks = compact.map((name) => `<a href="#${name}"><code>${name}</code></a>`);
     const examples = {
+      depvoyage_explore: {query:"Who consumes order.cancelled?"},
       index_status: {}, review_change: {paths:["orders/api.py"]},
       locate_code: {query:"order.cancelled", task:"auto"},
       impact_summary: {path:"orders/api.py"},
@@ -305,7 +312,7 @@ function render(page) {
         )
         .join("");
       const detail = esc([description, argumentNotes[name]].filter(Boolean).join(" "));
-      const profiles = ["Full", ...(reviewTools.includes(name) ? ["Review"] : []), ...(compact.includes(name) ? ["Compact"] : [])];
+      const profiles = ["Full", ...(reviewTools.includes(name) ? ["Review"] : []), ...(compact.includes(name) ? ["Compact"] : []), ...(exploreTools.includes(name) ? ["Explore"] : [])];
       const example = examples[name];
       if (example && (schema.required.some(k => !(k in example)) || Object.keys(example).some(k => !(k in schema.properties))))
         throw new Error("Outdated MCP example for " + name);
@@ -315,11 +322,16 @@ function render(page) {
     });
     return (
       `<h1>MCP tool reference</h1><p>Find arguments and limits for all ${tools.length} read-only tools. Use Search to find a tool or an argument such as <code>expected_generation</code>. <a href="docs.html#connect-a-coding-agent">Connect a coding agent</a> to get started.</p>
-      <p>For a first local API or event review, start with the <a href="#review-tools">focused review profile</a>. Choose the <a href="#compact-mode">compact profile</a> to find methods and read files. Switching from Review to Compact removes ${reviewTools.filter(name => !compact.includes(name)).map(name => `<code>${name}</code>`).join(", ")}. Omit both flags for Full. Profiles change the available tools, leaving workspace access unchanged.</p>` +
+      <p>For coding, try <a href="#explore-mode">Explore</a>. For a first local API or event review, start with the <a href="#review-tools">focused review profile</a>. Choose the <a href="#compact-mode">compact profile</a> to find methods and read files. Switching from Review to Compact removes ${reviewTools.filter(name => !compact.includes(name)).map(name => `<code>${name}</code>`).join(", ")}. Omit all profile flags for Full. Profiles change the available tools, leaving workspace access unchanged.</p>` +
       `<p>For tools with <code>offset</code> or <code>after</code>, pass the first response’s
       <code>snapshot_info.generation</code> as <code>expected_generation</code> on later pages.
       Restart from the first page if the snapshot changes.</p>` +
-      `<h2 id="review-tools">Review tools</h2>
+      `<h2 id="explore-mode">Explore mode</h2>
+      <p>Preview the single-tool profile with <code>depvoyage connect --workspace shop --explore --print</code>.
+      Ask <a href="#depvoyage_explore"><code>depvoyage_explore</code></a> for a caller, a path or a contract reader.
+      Check cited source, visible owners, tests and gaps. Read the <a href="agent-context.html">coding guide</a>
+      for freshness checks and <a href="gateway.html#limit-tools-and-check-service-health">gateway permissions</a>.</p>
+      <h2 id="review-tools">Review tools</h2>
       <p>Preview the ${reviewTools.length}-tool local profile with <code>depvoyage connect --workspace shop --review-tools --print</code>.
       Start with <code>index_status</code> and supply paths or a mapped requirement to <code>review_change</code>.
       Only this profile lets <code>get_evidence</code> read a retained search hit when no fact excerpt exists.
@@ -336,7 +348,7 @@ function render(page) {
       <p><a href="context.html#review-changed-files-with-an-agent">Review changed files with an agent</a>
       or check the <a href="context.html#proposal-limits">limits of proposal simulations</a>.</p>` +
       `<label class="profile-picker">Show tools for <select id="tool-profile">
-        <option>Full</option><option>Review</option><option>Compact</option>
+        <option>Full</option><option>Explore</option><option>Review</option><option>Compact</option>
       </select> <output id="tool-count">${tools.length} tools</output></label>` + rows.join("")
     );
   }
@@ -434,11 +446,15 @@ const comparison = {
 // reach the guide without duplicating a result for the same section.
 for (const [anchor, terms, preferred] of [
   ["tools.html#review-tools", "--review-tools MCP profiles", "--review-tools"],
+  ["tools.html#explore-mode", "--explore one tool", "--explore"],
+  ["codegraph.html#depvoyage-and-codegraph", "compare CodeGraph first answers", "codegraph"],
+  ["agent-context.html#refresh-during-an-edit","--watch-interval local edits","--watch-interval"],
   ["enterprise.html#choose-pr-gate-checks", "CI", "ci"],
   ["tools.html#compact-mode", "--compact", "--compact"],
   ["docs.html#quick-start", "quickstart"],
   ["docs.html#connect-a-coding-agent", "Codex Claude Cursor"],
-  ["docs.html#run-a-first-review", "who calls blast radius"],
+  ["agent-context.html#ask-and-verify", "who calls caller path symbols depvoyage explore", "who calls"],
+  ["docs.html#run-a-first-review", "blast radius", "blast radius"],
   ["security.html#security-policy", "privacy retention","privacy"],
   ["database.html#mybatis-coverage", "MyBatis MyBatis-Plus mapper XML resultMap resultType @TableField @Select","mybatis"],
   ["database.html#orm-coverage", "JPA Hibernate SQLAlchemy Django Prisma TypeORM EF Core"],

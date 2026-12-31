@@ -16,14 +16,23 @@ from tempfile import TemporaryDirectory
 from depvoyage import engine, gateway
 
 
-def credentials(root, users, teams, duration):
+def subject(team, index, explore):
+    if not explore:
+        return [team]
+    tools = ["depvoyage_explore"]
+    if index % 2:
+        tools.append("file_at")
+    return dict(folders=[team], tools=tools)
+
+
+def credentials(root, users, teams, duration, *, explore=False):
     import jwt
     from cryptography.hazmat.primitives.asymmetric import rsa
 
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     public = jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key(), as_dict=True)
     public["kid"] = "local"
-    subjects = {f"user{i}": [teams[i % len(teams)]] for i in range(users)}
+    subjects = {f"user{i}": subject(teams[i % len(teams)], i, explore) for i in range(users)}
     issuer = root / "issuer"
     issuer.write_text(
         json.dumps(
@@ -52,19 +61,21 @@ def credentials(root, users, teams, duration):
     return issuer, tokens
 
 
-def rotate(issuer, names, users, round_number):
+def rotate(issuer, names, users, round_number, *, explore=False):
     policy = json.loads(issuer.read_text())
     teams = [
         names[(i + round_number) % len(names)] if (i + round_number) % 10 else None for i in range(users)
     ]
-    policy["subjects"] = {f"user{i}": [team] for i, team in enumerate(teams) if team}
+    policy["subjects"] = {
+        f"user{i}": subject(team, i + round_number, explore) for i, team in enumerate(teams) if team
+    }
     pending = issuer.with_suffix(".next")
     pending.write_text(json.dumps(policy))
     pending.replace(issuer)
     return teams
 
 
-def read(address, token, team, i, gate, mixed):
+def read(address, token, team, i, gate, mixed, explore=False, source=False):
     if gate and i < gate.parties:
         gate.wait(timeout=20)
     start = time.monotonic()
@@ -74,7 +85,10 @@ def read(address, token, team, i, gate, mixed):
         "method": "tools/call",
         "params": {"name": "expand_node", "arguments": {"node": "topic:order.cancelled", "depth": 2}},
     }
-    if mixed and team:
+    if explore:
+        question = "Who consumes order.cancelled?" if i % 3 else "Where do we release the event?"
+        request["params"] = {"name": "depvoyage_explore", "arguments": {"query": question}}
+    elif mixed and team:
         name, arguments = [
             ("expand_node", {"node": "topic:order.cancelled", "depth": 2}),
             ("inspect_flow", {"path": team + "/run.py", "line": 3}),
@@ -93,6 +107,28 @@ def read(address, token, team, i, gate, mixed):
     if reply.get("id") != i or reply.get("result", {}).get("isError") or "error" in reply:
         raise RuntimeError("Gateway request failed")
     result = json.loads(reply["result"]["content"][0]["text"])
+    if explore:
+        if (
+            not result["matches"]
+            or not result["ownership"]
+            or result["analysis"]["working_tree"] != "unchecked"
+            or bool(result["snippets"]) != source
+        ):
+            raise RuntimeError("Wrong Explore result or source grant")
+        if {owner for row in result["ownership"] for owner in row["owners"]} != {"team:shop/" + team}:
+            raise RuntimeError("Unexpected Explore reviewer")
+        paths = [
+            row["path"]
+            for group in ("matches", "ownership", "suggested_tests", "snippets")
+            for row in result[group]
+        ]
+        paths.extend(site["path"] for row in result["ownership"] for site in row["citations"])
+        if any(not path.startswith(team + "/") for path in paths):
+            raise RuntimeError("Out-of-scope Explore path")
+        if source and not any(
+            team + ".example" in line for s in result["snippets"] for line in s["untrusted_lines"]
+        ):
+            raise RuntimeError("Requested team source was missing")
     if "items" in result:
         facts = [p for item in result["items"] for p in item.get("proofs", [])]
         facts.extend(item["proof"] for item in result["items"] if "proof" in item)
@@ -124,6 +160,7 @@ def benchmark(
     interval=60,
     workers=16,
     mixed=False,
+    explore=False,
     extra=0,
     rotate_grants=False,
     synchronize=False,
@@ -136,11 +173,13 @@ def benchmark(
         db.touch(mode=0o600)
         names = [f"team{i}" for i in range(teams)]
         policy.write_text(json.dumps({"users": {str(os.getuid()): names}}))
-        issuer, tokens = credentials(root, users, names, duration)
+        issuer, tokens = credentials(root, users, names, duration, explore=explore)
         src = root / "src"
         for name in names:
             folder = src / name
             folder.mkdir(parents=True)
+            if explore:
+                (folder / "CODEOWNERS").write_text(f"* @shop/{name}\n")
             (folder / "run.py").write_text(
                 '@broker.subscriber("order.cancelled")\ndef release(event):\n'
                 f'    requests.post("https://{name}.example/release", json=event)\n'
@@ -174,7 +213,7 @@ def benchmark(
                 )
         with closing(sqlite3.connect(db)) as writer:
             writer.execute("PRAGMA journal_mode=WAL")
-            engine.index(writer, src)
+            engine.index(writer, src, code=explore, region_chunks=explore)
             with gateway.Gateway(address, db, policy, log, issuer, workers=workers) as server:
                 thread = threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True)
                 thread.start()
@@ -185,16 +224,28 @@ def benchmark(
                     with ThreadPoolExecutor(max_workers=clients) as pool:
                         while True:
                             if rotate_grants:
-                                assignments = rotate(issuer, names, users, rounds)
+                                assignments = rotate(issuer, names, users, rounds, explore=explore)
                                 denied += assignments.count(None)
                             start = time.monotonic()
-                            gate = threading.Barrier(min(users, clients)) if synchronize or rounds == 0 else None
+                            gate = (
+                                threading.Barrier(min(users, clients)) if synchronize or rounds == 0 else None
+                            )
                             futures = [
-                                pool.submit(read, address, token, assignments[i], i, gate, mixed)
+                                pool.submit(
+                                    read,
+                                    address,
+                                    token,
+                                    assignments[i],
+                                    i,
+                                    gate,
+                                    mixed,
+                                    explore,
+                                    bool((i + (rounds if rotate_grants else 0)) % 2),
+                                )
                                 for i, token in enumerate(tokens)
                             ]
                             (src / names[0] / "version.py").write_text(f"version = {rounds}\n")
-                            engine.index(writer, src)
+                            engine.index(writer, src, code=explore, region_chunks=explore)
                             times = sorted(f.result() for f in futures)
                             rounds += 1
                             print(
@@ -206,6 +257,7 @@ def benchmark(
                                         teams=teams,
                                         workers=workers,
                                         mixed=mixed,
+                                        explore=explore,
                                         synchronized=gate is not None,
                                         extra=extra,
                                         denied=assignments.count(None),
@@ -234,7 +286,13 @@ def benchmark(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mixed", action="store_true")
+    workload = parser.add_mutually_exclusive_group()
+    workload.add_argument("--mixed", action="store_true")
+    workload.add_argument(
+        "--explore",
+        action="store_true",
+        help="Check scoped coding answers, owners and alternating source access",
+    )
     parser.add_argument(
         "--synchronize", action="store_true", help="Release the first client wave together in every round"
     )

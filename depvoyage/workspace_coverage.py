@@ -11,6 +11,7 @@ LANGUAGES = {
     ".kt": "Kotlin",
     ".cs": "C#",
     ".go": "Go",
+    ".rs": "Rust",
     ".js": "JavaScript",
     ".mjs": "JavaScript",
     ".jsx": "JavaScript",

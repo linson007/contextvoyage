@@ -49,13 +49,15 @@ class DashboardBrowse(unittest.TestCase):
                 "job/Main.java": "class Main {}",
                 "job/main.go": "package main",
                 "job/README.md": "Notes",
-                "job/extra.rs": "fn run() {}",
+                "job/extra.swift": "func run() {}",
             }
         )
         coverage = dashboard_browse.coverage(self.db)
         self.assertEqual((coverage["code"], coverage["unowned"]), (4, 3))
         self.assertEqual(coverage["languages"]["Java"], 1)
-        self.assertGreater(graph.index_status(self.db)["skipped"]["unsupported_files_by_extension"][".rs"], 0)
+        self.assertGreater(
+            graph.index_status(self.db)["skipped"]["unsupported_files_by_extension"][".swift"], 0
+        )
         self.db.execute("INSERT INTO call_gaps VALUES('web/client.ts',30,'[]')")
         for view in ("files", "health"):
             result = self.browse(view, status="unresolved", language="TypeScript")

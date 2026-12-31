@@ -89,6 +89,52 @@ class ServiceLinks(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT count(*) FROM edges").fetchone()[0], 1)
 
     @unittest.skipUnless(installed("tree_sitter", "tree_sitter_go"), "Requires Go grammar")
+    def test_explore_qualified_rpc_handler_and_proof(self):
+        self.fixture()
+        engine.index(self.db, self.root, code=True)
+
+        def ask(end):
+            return graph.run(self.db, "depvoyage_explore", query="Buy", to=end)
+
+        answer = ask("Server#Charge")
+        self.assertEqual(answer["status"], "found")
+        self.assertEqual([e["relation"] for e in answer["evidence"]], ["grpc_calls", "grpc_go_handler"])
+        self.assertEqual(
+            [(site["path"], site["line"]) for site in answer["evidence"][1]["configuration"]],
+            [("shop/api.go", 9), ("shop/gen/test_grpc.pb.go", 2), ("shop/go.mod", 1)],
+        )
+        self.assertTrue(all(e["quality"] == "Inferred" for e in answer["evidence"]))
+        self.assertEqual(ask("Charge")["status"], "ambiguous")
+        self.assertEqual(ask("Fake#Charge")["evidence"], [])
+        self.write("shop/api.go", GO.replace("RegisterBillingServer", "RegisterOtherServer"))
+        engine.index(self.db, self.root, code=True)
+        self.assertFalse(ask("Server#Charge")["evidence"])
+        self.assertFalse(
+            self.db.execute(
+                "SELECT 1 FROM bindings WHERE role='grpc_proof' AND symbol='shop/api.go'"
+            ).fetchone()
+        )
+
+    @unittest.skipUnless(installed("tree_sitter", "tree_sitter_go"), "Requires Go grammar")
+    def test_shared_wire_name_requires_visible_module_and_stub(self):
+        self.write("client/api.go", GO)
+        self.write("client/service.go", METHOD)
+        self.write("shared/go.mod", "module shop\n")
+        self.write("shared/gen/test_grpc.pb.go", GENERATED)
+        engine.index(self.db, self.root, code=True)
+        ask = dict(query="How does Buy reach Server#Charge?")
+        self.assertEqual(graph.run(self.db, "depvoyage_explore", **ask)["status"], "found")
+        # The registration and both methods remain visible. The generated
+        # package lives in another grant and supplies the full wire name.
+        graph.restrict(self.db, ["client"])
+        result = graph.run(self.db, "depvoyage_explore", **ask)
+        self.assertNotEqual(result["status"], "found")
+        self.assertNotIn("acme", json.dumps(result))
+        self.assertNotIn("shared/", json.dumps(result))
+        self.assertFalse(self.db.execute("SELECT 1 FROM bindings WHERE role='grpc_proof'").fetchone())
+        self.assertFalse(self.db.execute("SELECT 1 FROM edges WHERE rel GLOB 'grpc_*'").fetchone())
+
+    @unittest.skipUnless(installed("tree_sitter", "tree_sitter_go"), "Requires Go grammar")
     def test_registration_and_wire_identity(self):
         self.fixture()
         self.refresh()
@@ -117,7 +163,11 @@ class ServiceLinks(unittest.TestCase):
         self.fixture()
         self.write("payment/index.js", JS)
         self.write("other/index.js", JS.replace("acme", "unrelated"))
-        self.refresh()
+        engine.index(self.db, self.root, code=True)
+        self.assertEqual(graph.run(self.db, "depvoyage_explore", query="Buy -> pay")["status"], "ambiguous")
+        answer = graph.run(self.db, "depvoyage_explore", query="Buy -> payment/index.js:3")
+        self.assertEqual(answer["status"], "found")
+        self.assertEqual([e["relation"] for e in answer["evidence"]], ["grpc_calls", "grpc_handler"])
         request = dict(
             jsonrpc="2.0",
             id=1,

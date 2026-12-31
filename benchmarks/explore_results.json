@@ -1,0 +1,3375 @@
+{
+  "study": "DepVoyage and CodeGraph, 31 December 2026",
+  "guide": "architecture/CODEGRAPH.md",
+  "depvoyage_base": "c0c6efc0fa08f84e62b74ef152a2ff8fcdef8d17",
+  "codegraph_package": "@colbymchenry/codegraph@1.6.7",
+  "codegraph_source_review": "f3623e3f74d42693e84e160f1243ee3416dd948f",
+  "host": {
+    "os": "macOS",
+    "architecture": "arm64",
+    "python": "3.13.7",
+    "go": "1.27.5",
+    "node": "26.4.0",
+    "jdk": "21.0.7",
+    "tiktoken": "0.12.0"
+  },
+  "notes": [
+    "Each bit is one required source line in CASES order. A one means the exact stripped text was displayed at that file and line.",
+    "For main_* only, the bits include up to four additional file reads. The summary separates initial results and follow-ups.",
+    "The first three runs are successive first uses of different questions. After each run there were implementation changes.",
+    "The 58-question regression reuses the same sets. It must not be counted as independent evaluation.",
+    "See the guide for curated questions, source selection, token measurement, limitations and commands.",
+    "The 1.1.69 version identifier in early runs was a local, unshipped development stamp based on 1.1.68. The public release with that number contains different changes.",
+    "The separate 18-question cross-file set used the later 1.1.70 base and the feature worktree. It is excluded from the regression totals.",
+    "regression_cross_18 reuses cross_file_18 after branch ranking, source window and Rust fixes. Never add their counts.",
+    "The final 58-question regression uses the 1.1.68 baseline and 1.1.71 worktree. Its previous development replay recovered 54 questions and 152 lines with applicable compilers.",
+    "The optional repeat in regression_cross_18 reuses the live session once per question. It does not contribute to first-answer credit. CodeGraph with opt-in deduplication is measured separately."
+  ],
+  "runs": {
+    "first_9": {
+      "profiles": {
+        "main_compact": {
+          "version": "1.1.68",
+          "tools": 12,
+          "bytes": 5921,
+          "tokens": 1451
+        },
+        "main_full": {
+          "version": "1.1.68",
+          "tools": 44,
+          "bytes": 21675,
+          "tokens": 5015
+        },
+        "syntax": {
+          "version": "1.1.69",
+          "tools": 1,
+          "bytes": 746,
+          "tokens": 191
+        },
+        "explore": {
+          "version": "1.1.69",
+          "tools": 1,
+          "bytes": 746,
+          "tokens": 191
+        },
+        "codegraph": {
+          "version": "1.6.7",
+          "tools": 1,
+          "bytes": 2137,
+          "tokens": 502
+        }
+      },
+      "tokenizer": "o200k_base",
+      "projects": {
+        "petclinic": "3be767b4d6ebde5e331302c546d31a3e6884737c",
+        "ripgrep": "496a9db8afade4e21334133af92fabff15f7cf4e",
+        "flask": "49943b5a94413a530761350f04e896f76e8d620e"
+      },
+      "labels_sha256": "1b77bc931cfa52f00957f39e2b162902b0b7627f92e03a06593d066d1c25f988",
+      "groups": {
+        "check": {
+          "questions": 9,
+          "lines": 23,
+          "main_compact": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 6,
+            "missing_files": 10,
+            "median_bytes": 7380,
+            "median_tokens": 2327,
+            "reads": 24,
+            "complete_after_reads": 3,
+            "shown_after_reads": 8,
+            "median_tokens_with_reads": 3885
+          },
+          "main_full": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 6,
+            "missing_files": 10,
+            "median_bytes": 7380,
+            "median_tokens": 2327,
+            "reads": 24,
+            "complete_after_reads": 3,
+            "shown_after_reads": 8,
+            "median_tokens_with_reads": 3885
+          },
+          "syntax": {
+            "complete": 2,
+            "shown": 9,
+            "cited_only": 1,
+            "missing_files": 7,
+            "median_bytes": 2860,
+            "median_tokens": 876,
+            "truncated": 4,
+            "status": {
+              "no_path": 1,
+              "no_visible_callers": 1,
+              "matched": 6,
+              "unresolved": 1
+            }
+          },
+          "explore": {
+            "complete": 3,
+            "shown": 10,
+            "cited_only": 1,
+            "missing_files": 6,
+            "median_bytes": 2860,
+            "median_tokens": 875,
+            "truncated": 4,
+            "status": {
+              "no_path": 1,
+              "no_visible_callers": 1,
+              "matched": 7
+            }
+          },
+          "codegraph": {
+            "complete": 4,
+            "shown": 14,
+            "cited_only": 0,
+            "missing_files": 6,
+            "median_bytes": 15349,
+            "median_tokens": 3843
+          }
+        }
+      },
+      "lines_by_task": [
+        {
+          "project": "flask",
+          "question": "How does wsgi_app reach process_response?",
+          "hits": {
+            "main_compact": "0001",
+            "main_full": "0001",
+            "syntax": "0001",
+            "explore": "0001",
+            "codegraph": "1111"
+          },
+          "explore_status": "no_path"
+        },
+        {
+          "project": "flask",
+          "question": "Who calls get_expiration_time?",
+          "hits": {
+            "main_compact": "10",
+            "main_full": "10",
+            "syntax": "10",
+            "explore": "10",
+            "codegraph": "11"
+          },
+          "explore_status": "no_visible_callers"
+        },
+        {
+          "project": "flask",
+          "question": "When will a permanent session refresh a cookie even without modifications?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "syntax": "00",
+            "explore": "00",
+            "codegraph": "00"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "petclinic",
+          "question": "Who calls findPaginatedForOwnersLastName?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "syntax": "01",
+            "explore": "11",
+            "codegraph": "01"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "petclinic",
+          "question": "Where is a duplicate pet name rejected when a pet is created?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "petclinic",
+          "question": "When does an owner search redirect directly to the owner page?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "syntax": "00",
+            "explore": "00",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "ripgrep",
+          "question": "Who calls new_regex?",
+          "hits": {
+            "main_compact": "0000",
+            "main_full": "0000",
+            "syntax": "1001",
+            "explore": "1001",
+            "codegraph": "1100"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "ripgrep",
+          "question": "Who calls new_regex_set?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "10"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "ripgrep",
+          "question": "Where can an unclosed character class be treated as a literal instead of an error?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "syntax": "000",
+            "explore": "000",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        }
+      ]
+    },
+    "first_12": {
+      "profiles": {
+        "main_compact": {
+          "version": "1.1.68",
+          "tools": 12,
+          "bytes": 5921,
+          "tokens": 1451
+        },
+        "main_full": {
+          "version": "1.1.68",
+          "tools": 44,
+          "bytes": 21675,
+          "tokens": 5015
+        },
+        "syntax": {
+          "version": "1.1.69",
+          "tools": 1,
+          "bytes": 746,
+          "tokens": 191
+        },
+        "explore": {
+          "version": "1.1.69",
+          "tools": 1,
+          "bytes": 746,
+          "tokens": 191
+        },
+        "codegraph": {
+          "version": "1.6.7",
+          "tools": 1,
+          "bytes": 2137,
+          "tokens": 502
+        }
+      },
+      "tokenizer": "o200k_base",
+      "projects": {
+        "httpx": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+        "chi": "7a71d40988a63728d8a700c0667325ed29fd3933",
+        "axios": "e9c14fc86c19d0ae803f6b4f0cb318e6c94b1787",
+        "bstr": "cb7e1d40741ce6415233d1cd4e211c0cae179165"
+      },
+      "labels_sha256": "9d2d474ec67156fce5180cae651d8180bb006d5f34b0d28f6d68b3e93b2697ec",
+      "groups": {
+        "final": {
+          "questions": 12,
+          "lines": 35,
+          "main_compact": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 10,
+            "missing_files": 17,
+            "median_bytes": 3647.5,
+            "median_tokens": 1248.0,
+            "reads": 24,
+            "complete_after_reads": 2,
+            "shown_after_reads": 10,
+            "median_tokens_with_reads": 1893.0
+          },
+          "main_full": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 10,
+            "missing_files": 17,
+            "median_bytes": 3647.5,
+            "median_tokens": 1248.0,
+            "reads": 24,
+            "complete_after_reads": 2,
+            "shown_after_reads": 10,
+            "median_tokens_with_reads": 1893.0
+          },
+          "syntax": {
+            "complete": 4,
+            "shown": 19,
+            "cited_only": 0,
+            "missing_files": 8,
+            "median_bytes": 3197.0,
+            "median_tokens": 1130.0,
+            "truncated": 4,
+            "status": {
+              "matched": 6,
+              "found": 1,
+              "unresolved": 4,
+              "ambiguous": 1
+            }
+          },
+          "explore": {
+            "complete": 8,
+            "shown": 26,
+            "cited_only": 1,
+            "missing_files": 4,
+            "median_bytes": 3426.0,
+            "median_tokens": 1172.0,
+            "truncated": 4,
+            "status": {
+              "matched": 8,
+              "found": 3,
+              "ambiguous": 1
+            }
+          },
+          "codegraph": {
+            "complete": 5,
+            "shown": 22,
+            "cited_only": 1,
+            "missing_files": 8,
+            "median_bytes": 13728.5,
+            "median_tokens": 3956.0
+          }
+        }
+      },
+      "lines_by_task": [
+        {
+          "project": "httpx",
+          "question": "Who calls peek_filelike_length?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "001"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "httpx",
+          "question": "How does _build_redirect_request reach _is_https_redirect?",
+          "hits": {
+            "main_compact": "101",
+            "main_full": "101",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "httpx",
+          "question": "When does a redirect strip Content-Length and Transfer-Encoding?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "syntax": "000",
+            "explore": "000",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "chi",
+          "question": "Who calls updateRouteHandler?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "syntax": "001",
+            "explore": "111",
+            "codegraph": "011"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "chi",
+          "question": "How does Match reach FindRoute?",
+          "hits": {
+            "main_compact": "011",
+            "main_full": "011",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "chi",
+          "question": "Where does the router choose method not allowed over not found?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "syntax": "000",
+            "explore": "000",
+            "codegraph": "111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "axios",
+          "question": "Who calls throwIfCancellationRequested?",
+          "hits": {
+            "main_compact": "0000",
+            "main_full": "0000",
+            "syntax": "1000",
+            "explore": "1111",
+            "codegraph": "1111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "axios",
+          "question": "How does getUri reach combineURLs?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "101"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "axios",
+          "question": "When does a response resolve without a validateStatus function?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "00"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "bstr",
+          "question": "Who calls char_to_hexdigit?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "100"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "bstr",
+          "question": "How does decode_last_lossy reach decode?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "syntax": "101",
+            "explore": "101",
+            "codegraph": "111"
+          },
+          "explore_status": "ambiguous"
+        },
+        {
+          "project": "bstr",
+          "question": "Where do valid non-ASCII characters pass through without escaping?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "syntax": "00",
+            "explore": "00",
+            "codegraph": "00"
+          },
+          "explore_status": "matched"
+        }
+      ]
+    },
+    "first_18": {
+      "profiles": {
+        "main_compact": {
+          "version": "1.1.68",
+          "tools": 12,
+          "bytes": 5921,
+          "tokens": 1451
+        },
+        "main_full": {
+          "version": "1.1.68",
+          "tools": 44,
+          "bytes": 21675,
+          "tokens": 5015
+        },
+        "main_planned": {
+          "version": "1.1.68",
+          "tools": 12,
+          "bytes": 5921,
+          "tokens": 1451
+        },
+        "syntax": {
+          "version": "1.1.69",
+          "tools": 1,
+          "bytes": 781,
+          "tokens": 197
+        },
+        "explore": {
+          "version": "1.1.69",
+          "tools": 1,
+          "bytes": 781,
+          "tokens": 197
+        },
+        "codegraph": {
+          "version": "1.6.7",
+          "tools": 1,
+          "bytes": 2138,
+          "tokens": 502
+        }
+      },
+      "tokenizer": "o200k_base",
+      "projects": {
+        "click": "fb0a8e1a6283e5267478120a6cc0a01909fff3b0",
+        "cobra": "7e347144575b042e329f09a3d14110197f6d293a",
+        "immer": "06364d1444eb72619418154391762dc589c65890",
+        "humanizer": "087e1b924ae9e71368d20634a1c05d19d9862414",
+        "commons-io": "3b7d3babba6a946fff1deb9187233f41de822a5f",
+        "itoa": "9339ca99a43c550b5ee36e2afe524d1c90413461"
+      },
+      "index_errors": {
+        "immer": {
+          "main": 1,
+          "syntax": 1,
+          "explore": 1
+        }
+      },
+      "labels_sha256": "933c4a6428fea6b68664d779a7c55c6e8749b1f638316a5657eb61c762bbce7d",
+      "groups": {
+        "frozen": {
+          "questions": 18,
+          "lines": 60,
+          "main_compact": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 25,
+            "missing_files": 22,
+            "median_bytes": 7487.0,
+            "median_tokens": 2395.5,
+            "reads": 48,
+            "complete_after_reads": 6,
+            "shown_after_reads": 30,
+            "median_tokens_with_reads": 3850.5
+          },
+          "main_full": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 25,
+            "missing_files": 22,
+            "median_bytes": 7487.0,
+            "median_tokens": 2395.5,
+            "reads": 48,
+            "complete_after_reads": 6,
+            "shown_after_reads": 30,
+            "median_tokens_with_reads": 3850.5
+          },
+          "main_planned": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 25,
+            "missing_files": 22,
+            "median_bytes": 7289.0,
+            "median_tokens": 2415.0,
+            "reads": 48,
+            "complete_after_reads": 6,
+            "shown_after_reads": 30,
+            "median_tokens_with_reads": 3785.0
+          },
+          "syntax": {
+            "complete": 5,
+            "shown": 32,
+            "cited_only": 0,
+            "missing_files": 13,
+            "median_bytes": 3217.5,
+            "median_tokens": 1168.0,
+            "truncated": 6,
+            "status": {
+              "matched": 8,
+              "found": 2,
+              "unresolved": 6,
+              "no_visible_matches": 2
+            }
+          },
+          "explore": {
+            "complete": 11,
+            "shown": 42,
+            "cited_only": 1,
+            "missing_files": 7,
+            "median_bytes": 3555.5,
+            "median_tokens": 1196.5,
+            "truncated": 6,
+            "status": {
+              "matched": 11,
+              "found": 5,
+              "no_visible_matches": 2
+            }
+          },
+          "codegraph": {
+            "complete": 10,
+            "shown": 43,
+            "cited_only": 0,
+            "missing_files": 8,
+            "median_bytes": 14642.5,
+            "median_tokens": 3808.0
+          }
+        }
+      },
+      "lines_by_task": [
+        {
+          "project": "click",
+          "question": "Who calls _build_prompt?",
+          "hits": {
+            "main_compact": "1110",
+            "main_full": "1110",
+            "main_planned": "1110",
+            "syntax": "1111",
+            "explore": "1111",
+            "codegraph": "1110"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "click",
+          "question": "How does confirm reach _format_default?",
+          "hits": {
+            "main_compact": "001",
+            "main_full": "001",
+            "main_planned": "001",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "101"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "click",
+          "question": "When does confirm abort after a negative answer?",
+          "hits": {
+            "main_compact": "0011",
+            "main_full": "0011",
+            "main_planned": "0011",
+            "syntax": "0000",
+            "explore": "0000",
+            "codegraph": "1111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "cobra",
+          "question": "Who calls findSuggestions?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "100",
+            "explore": "111",
+            "codegraph": "100"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "cobra",
+          "question": "How does Traverse reach hasNameOrAliasPrefix?",
+          "hits": {
+            "main_compact": "011",
+            "main_full": "011",
+            "main_planned": "011",
+            "syntax": "001",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "cobra",
+          "question": "When is a command prefix accepted only for a single match?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "000",
+            "explore": "000",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "immer",
+          "question": "Who calls processResult?",
+          "hits": {
+            "main_compact": "101",
+            "main_full": "101",
+            "main_planned": "101",
+            "syntax": "100",
+            "explore": "111",
+            "codegraph": "100"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "immer",
+          "question": "How does finishDraft reach freezeDraftCopies?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "immer",
+          "question": "When does a replacement result conflict with a modified draft?",
+          "hits": {
+            "main_compact": "11111",
+            "main_full": "11111",
+            "main_planned": "11111",
+            "syntax": "11111",
+            "explore": "11111",
+            "codegraph": "11111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "humanizer",
+          "question": "Who calls IsUncountable?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "00",
+            "explore": "00",
+            "codegraph": "11"
+          },
+          "explore_status": "no_visible_matches"
+        },
+        {
+          "project": "humanizer",
+          "question": "How does FromPascalCase reach CapitalizeFirstLetter?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "000",
+            "explore": "000",
+            "codegraph": "111"
+          },
+          "explore_status": "no_visible_matches"
+        },
+        {
+          "project": "humanizer",
+          "question": "When does the vocabulary leave an uncountable word unchanged?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "000",
+            "explore": "000",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "commons-io",
+          "question": "Who calls doGetPath?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "100",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "commons-io",
+          "question": "How does getPathNoEndSeparator reach indexOfLastSeparator?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "commons-io",
+          "question": "When does concat ignore the base path for a prefixed filename?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "011",
+            "explore": "011",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "itoa",
+          "question": "Who calls divmod100?",
+          "hits": {
+            "main_compact": "0000000",
+            "main_full": "0000000",
+            "main_planned": "0000000",
+            "syntax": "1001111",
+            "explore": "1001111",
+            "codegraph": "1001111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "itoa",
+          "question": "How does div_rem_1e16 reach mulhi?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "itoa",
+          "question": "When does div_rem_1e16 return a zero quotient without multiplication?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "matched"
+        }
+      ]
+    },
+    "regression_58": {
+      "profiles": {
+        "main_compact": {
+          "version": "1.1.68",
+          "tools": 12,
+          "bytes": 5921,
+          "tokens": 1451
+        },
+        "main_full": {
+          "version": "1.1.68",
+          "tools": 44,
+          "bytes": 21675,
+          "tokens": 5015
+        },
+        "main_planned": {
+          "version": "1.1.68",
+          "tools": 12,
+          "bytes": 5921,
+          "tokens": 1451
+        },
+        "syntax": {
+          "version": "1.1.71",
+          "tools": 1,
+          "bytes": 781,
+          "tokens": 197
+        },
+        "explore": {
+          "version": "1.1.71",
+          "tools": 1,
+          "bytes": 781,
+          "tokens": 197
+        },
+        "codegraph": {
+          "version": "1.6.7",
+          "tools": 1,
+          "bytes": 2137,
+          "tokens": 502
+        }
+      },
+      "tokenizer": "o200k_base",
+      "projects": {
+        "requests": "c184a0aa7339f34552864ca8adcd1b9b5191e9ea",
+        "ky": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+        "gin": "151065a00ee345545a7017968d1eedcf3c4cd8dc",
+        "express": "2b40687138943154feb41dbf378b3c795db54c72",
+        "petclinic": "3be767b4d6ebde5e331302c546d31a3e6884737c",
+        "ripgrep": "496a9db8afade4e21334133af92fabff15f7cf4e",
+        "flask": "49943b5a94413a530761350f04e896f76e8d620e",
+        "httpx": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+        "chi": "7a71d40988a63728d8a700c0667325ed29fd3933",
+        "axios": "e9c14fc86c19d0ae803f6b4f0cb318e6c94b1787",
+        "bstr": "cb7e1d40741ce6415233d1cd4e211c0cae179165",
+        "click": "fb0a8e1a6283e5267478120a6cc0a01909fff3b0",
+        "cobra": "7e347144575b042e329f09a3d14110197f6d293a",
+        "immer": "06364d1444eb72619418154391762dc589c65890",
+        "humanizer": "087e1b924ae9e71368d20634a1c05d19d9862414",
+        "commons-io": "3b7d3babba6a946fff1deb9187233f41de822a5f",
+        "itoa": "9339ca99a43c550b5ee36e2afe524d1c90413461"
+      },
+      "index_errors": {
+        "immer": {
+          "main": 1,
+          "syntax": 1,
+          "explore": 1
+        }
+      },
+      "labels_sha256": "c83518af7530fccd073e6367977749c35a02df6577cbec055ea21fcaf98ac57a",
+      "groups": {
+        "synthetic": {
+          "questions": 7,
+          "lines": 15,
+          "main_compact": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 10,
+            "missing_files": 15,
+            "median_bytes": 1468,
+            "median_tokens": 506,
+            "reads": 12,
+            "complete_after_reads": 4,
+            "shown_after_reads": 10,
+            "median_tokens_with_reads": 923
+          },
+          "main_full": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 10,
+            "missing_files": 15,
+            "median_bytes": 1468,
+            "median_tokens": 506,
+            "reads": 12,
+            "complete_after_reads": 4,
+            "shown_after_reads": 10,
+            "median_tokens_with_reads": 923
+          },
+          "main_planned": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 11,
+            "missing_files": 15,
+            "median_bytes": 1872,
+            "median_tokens": 680,
+            "reads": 13,
+            "complete_after_reads": 5,
+            "shown_after_reads": 11,
+            "median_tokens_with_reads": 1110
+          },
+          "syntax": {
+            "complete": 3,
+            "shown": 11,
+            "cited_only": 0,
+            "missing_files": 4,
+            "median_bytes": 1606,
+            "median_tokens": 592,
+            "truncated": 0,
+            "status": {
+              "ambiguous": 1,
+              "unresolved": 4,
+              "matched": 2
+            }
+          },
+          "explore": {
+            "complete": 7,
+            "shown": 15,
+            "cited_only": 0,
+            "missing_files": 0,
+            "median_bytes": 1667,
+            "median_tokens": 608,
+            "truncated": 0,
+            "status": {
+              "ambiguous": 1,
+              "found": 1,
+              "matched": 5
+            }
+          },
+          "codegraph": {
+            "complete": 5,
+            "shown": 12,
+            "cited_only": 1,
+            "missing_files": 3,
+            "median_bytes": 822,
+            "median_tokens": 214
+          }
+        },
+        "public": {
+          "questions": 8,
+          "lines": 18,
+          "main_compact": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 10,
+            "missing_files": 13,
+            "median_bytes": 7226.0,
+            "median_tokens": 2654.5,
+            "reads": 24,
+            "complete_after_reads": 3,
+            "shown_after_reads": 9,
+            "median_tokens_with_reads": 4113.5
+          },
+          "main_full": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 10,
+            "missing_files": 13,
+            "median_bytes": 7226.0,
+            "median_tokens": 2654.5,
+            "reads": 24,
+            "complete_after_reads": 3,
+            "shown_after_reads": 9,
+            "median_tokens_with_reads": 4113.5
+          },
+          "main_planned": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 10,
+            "missing_files": 13,
+            "median_bytes": 7213.0,
+            "median_tokens": 2540.5,
+            "reads": 24,
+            "complete_after_reads": 3,
+            "shown_after_reads": 9,
+            "median_tokens_with_reads": 4085.0
+          },
+          "syntax": {
+            "complete": 4,
+            "shown": 14,
+            "cited_only": 0,
+            "missing_files": 4,
+            "median_bytes": 2266.0,
+            "median_tokens": 755.0,
+            "truncated": 0,
+            "status": {
+              "matched": 1,
+              "found": 1,
+              "unresolved": 6
+            }
+          },
+          "explore": {
+            "complete": 8,
+            "shown": 18,
+            "cited_only": 0,
+            "missing_files": 0,
+            "median_bytes": 2524.0,
+            "median_tokens": 838.0,
+            "truncated": 0,
+            "status": {
+              "matched": 4,
+              "found": 4
+            }
+          },
+          "codegraph": {
+            "complete": 3,
+            "shown": 13,
+            "cited_only": 1,
+            "missing_files": 5,
+            "median_bytes": 14171.5,
+            "median_tokens": 3522.0
+          }
+        },
+        "behavior": {
+          "questions": 4,
+          "lines": 8,
+          "main_compact": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 0,
+            "missing_files": 4,
+            "median_bytes": 7340.5,
+            "median_tokens": 2598.5,
+            "reads": 12,
+            "complete_after_reads": 2,
+            "shown_after_reads": 3,
+            "median_tokens_with_reads": 4047.0
+          },
+          "main_full": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 0,
+            "missing_files": 4,
+            "median_bytes": 7340.5,
+            "median_tokens": 2598.5,
+            "reads": 12,
+            "complete_after_reads": 2,
+            "shown_after_reads": 3,
+            "median_tokens_with_reads": 4047.0
+          },
+          "main_planned": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 0,
+            "missing_files": 4,
+            "median_bytes": 6711.0,
+            "median_tokens": 2313.5,
+            "reads": 12,
+            "complete_after_reads": 2,
+            "shown_after_reads": 3,
+            "median_tokens_with_reads": 3901.0
+          },
+          "syntax": {
+            "complete": 4,
+            "shown": 8,
+            "cited_only": 0,
+            "missing_files": 0,
+            "median_bytes": 6539.0,
+            "median_tokens": 2160.5,
+            "truncated": 4,
+            "status": {
+              "matched": 4
+            }
+          },
+          "explore": {
+            "complete": 4,
+            "shown": 8,
+            "cited_only": 0,
+            "missing_files": 0,
+            "median_bytes": 8056.0,
+            "median_tokens": 2658.5,
+            "truncated": 4,
+            "status": {
+              "matched": 4
+            }
+          },
+          "codegraph": {
+            "complete": 1,
+            "shown": 2,
+            "cited_only": 0,
+            "missing_files": 3,
+            "median_bytes": 14733.5,
+            "median_tokens": 3975.5
+          }
+        },
+        "check": {
+          "questions": 9,
+          "lines": 23,
+          "main_compact": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 6,
+            "missing_files": 10,
+            "median_bytes": 7380,
+            "median_tokens": 2326,
+            "reads": 24,
+            "complete_after_reads": 3,
+            "shown_after_reads": 8,
+            "median_tokens_with_reads": 3880
+          },
+          "main_full": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 6,
+            "missing_files": 10,
+            "median_bytes": 7380,
+            "median_tokens": 2326,
+            "reads": 24,
+            "complete_after_reads": 3,
+            "shown_after_reads": 8,
+            "median_tokens_with_reads": 3880
+          },
+          "main_planned": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 6,
+            "missing_files": 10,
+            "median_bytes": 7133,
+            "median_tokens": 2277,
+            "reads": 24,
+            "complete_after_reads": 3,
+            "shown_after_reads": 8,
+            "median_tokens_with_reads": 3836
+          },
+          "syntax": {
+            "complete": 8,
+            "shown": 22,
+            "cited_only": 0,
+            "missing_files": 1,
+            "median_bytes": 5134,
+            "median_tokens": 1679,
+            "truncated": 4,
+            "status": {
+              "found": 1,
+              "matched": 7,
+              "unresolved": 1
+            }
+          },
+          "explore": {
+            "complete": 9,
+            "shown": 23,
+            "cited_only": 0,
+            "missing_files": 0,
+            "median_bytes": 5134,
+            "median_tokens": 1679,
+            "truncated": 4,
+            "status": {
+              "found": 1,
+              "matched": 8
+            }
+          },
+          "codegraph": {
+            "complete": 4,
+            "shown": 14,
+            "cited_only": 0,
+            "missing_files": 6,
+            "median_bytes": 15349,
+            "median_tokens": 3843
+          }
+        },
+        "final": {
+          "questions": 12,
+          "lines": 35,
+          "main_compact": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 10,
+            "missing_files": 17,
+            "median_bytes": 3647.5,
+            "median_tokens": 1248.0,
+            "reads": 24,
+            "complete_after_reads": 2,
+            "shown_after_reads": 10,
+            "median_tokens_with_reads": 1893.0
+          },
+          "main_full": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 10,
+            "missing_files": 17,
+            "median_bytes": 3647.5,
+            "median_tokens": 1248.0,
+            "reads": 24,
+            "complete_after_reads": 2,
+            "shown_after_reads": 10,
+            "median_tokens_with_reads": 1893.0
+          },
+          "main_planned": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 10,
+            "missing_files": 17,
+            "median_bytes": 3796.5,
+            "median_tokens": 1301.0,
+            "reads": 24,
+            "complete_after_reads": 2,
+            "shown_after_reads": 10,
+            "median_tokens_with_reads": 1946.0
+          },
+          "syntax": {
+            "complete": 6,
+            "shown": 24,
+            "cited_only": 0,
+            "missing_files": 6,
+            "median_bytes": 3177.5,
+            "median_tokens": 1125.0,
+            "truncated": 4,
+            "status": {
+              "matched": 6,
+              "found": 1,
+              "unresolved": 4,
+              "ambiguous": 1
+            }
+          },
+          "explore": {
+            "complete": 11,
+            "shown": 34,
+            "cited_only": 0,
+            "missing_files": 1,
+            "median_bytes": 3426.0,
+            "median_tokens": 1170.0,
+            "truncated": 4,
+            "status": {
+              "matched": 8,
+              "found": 3,
+              "ambiguous": 1
+            }
+          },
+          "codegraph": {
+            "complete": 5,
+            "shown": 22,
+            "cited_only": 1,
+            "missing_files": 8,
+            "median_bytes": 13728.5,
+            "median_tokens": 3956.0
+          }
+        },
+        "frozen": {
+          "questions": 18,
+          "lines": 60,
+          "main_compact": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 25,
+            "missing_files": 22,
+            "median_bytes": 7487.0,
+            "median_tokens": 2397.5,
+            "reads": 48,
+            "complete_after_reads": 6,
+            "shown_after_reads": 30,
+            "median_tokens_with_reads": 3860.5
+          },
+          "main_full": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 25,
+            "missing_files": 22,
+            "median_bytes": 7487.0,
+            "median_tokens": 2397.5,
+            "reads": 48,
+            "complete_after_reads": 6,
+            "shown_after_reads": 30,
+            "median_tokens_with_reads": 3860.5
+          },
+          "main_planned": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 25,
+            "missing_files": 22,
+            "median_bytes": 7289.0,
+            "median_tokens": 2418.0,
+            "reads": 48,
+            "complete_after_reads": 6,
+            "shown_after_reads": 30,
+            "median_tokens_with_reads": 3800.0
+          },
+          "syntax": {
+            "complete": 10,
+            "shown": 45,
+            "cited_only": 0,
+            "missing_files": 8,
+            "median_bytes": 3358.0,
+            "median_tokens": 1170.0,
+            "truncated": 6,
+            "status": {
+              "matched": 9,
+              "found": 3,
+              "unresolved": 6
+            }
+          },
+          "explore": {
+            "complete": 16,
+            "shown": 55,
+            "cited_only": 0,
+            "missing_files": 2,
+            "median_bytes": 3643.5,
+            "median_tokens": 1197.0,
+            "truncated": 6,
+            "status": {
+              "matched": 12,
+              "found": 6
+            }
+          },
+          "codegraph": {
+            "complete": 10,
+            "shown": 43,
+            "cited_only": 0,
+            "missing_files": 8,
+            "median_bytes": 14642.5,
+            "median_tokens": 3808.0
+          }
+        },
+        "all": {
+          "questions": 58,
+          "lines": 159,
+          "main_compact": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 61,
+            "missing_files": 81,
+            "median_bytes": 7094.5,
+            "median_tokens": 2324.0,
+            "reads": 144,
+            "complete_after_reads": 20,
+            "shown_after_reads": 70,
+            "median_tokens_with_reads": 3813.5
+          },
+          "main_full": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 61,
+            "missing_files": 81,
+            "median_bytes": 7094.5,
+            "median_tokens": 2324.0,
+            "reads": 144,
+            "complete_after_reads": 20,
+            "shown_after_reads": 70,
+            "median_tokens_with_reads": 3813.5
+          },
+          "main_planned": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 62,
+            "missing_files": 81,
+            "median_bytes": 6619.0,
+            "median_tokens": 2291.0,
+            "reads": 145,
+            "complete_after_reads": 21,
+            "shown_after_reads": 71,
+            "median_tokens_with_reads": 3664.0
+          },
+          "syntax": {
+            "complete": 35,
+            "shown": 124,
+            "cited_only": 0,
+            "missing_files": 23,
+            "median_bytes": 3161.5,
+            "median_tokens": 1081.0,
+            "truncated": 18,
+            "status": {
+              "ambiguous": 2,
+              "unresolved": 21,
+              "matched": 29,
+              "found": 6
+            }
+          },
+          "explore": {
+            "complete": 55,
+            "shown": 153,
+            "cited_only": 0,
+            "missing_files": 3,
+            "median_bytes": 3490.5,
+            "median_tokens": 1171.5,
+            "truncated": 18,
+            "status": {
+              "ambiguous": 2,
+              "found": 15,
+              "matched": 41
+            }
+          },
+          "codegraph": {
+            "complete": 28,
+            "shown": 106,
+            "cited_only": 3,
+            "missing_files": 33,
+            "median_bytes": 14188.0,
+            "median_tokens": 3779.0
+          }
+        }
+      },
+      "lines_by_task": [
+        {
+          "project": "python",
+          "question": "Who calls compute_fee?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "ambiguous"
+        },
+        {
+          "project": "barrel",
+          "question": "How does handleUpload reach checkQuota?",
+          "hits": {
+            "main_compact": "101",
+            "main_full": "101",
+            "main_planned": "111",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "101"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "rust",
+          "question": "Who calls fee?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "jsx",
+          "question": "Who calls fee?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "10",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "go",
+          "question": "Who calls Charge?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "10",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "java",
+          "question": "Who calls tax?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "10",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "events",
+          "question": "Who consumes order.cancelled?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "00"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "requests",
+          "question": "Who calls rewind_body?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "10"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "requests",
+          "question": "How does rebuild_proxies reach should_bypass_proxies?",
+          "hits": {
+            "main_compact": "001",
+            "main_full": "001",
+            "main_planned": "001",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "101"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "requests",
+          "question": "Where does a 301 redirect change a POST request to GET?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "00"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "ky",
+          "question": "Who calls hasSearchParameters?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "10",
+            "explore": "11",
+            "codegraph": "10"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "ky",
+          "question": "How does mergeHooks reach newHookValue?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "ky",
+          "question": "Where is the Retry-After delay capped by maxRetryAfter?",
+          "hits": {
+            "main_compact": "1",
+            "main_full": "1",
+            "main_planned": "1",
+            "syntax": "1",
+            "explore": "1",
+            "codegraph": "0"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "gin",
+          "question": "Who calls resolveAddress?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "10",
+            "explore": "11",
+            "codegraph": "01"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "gin",
+          "question": "How does IndentedJSON reach bodyAllowedForStatus?",
+          "hits": {
+            "main_compact": "101",
+            "main_full": "101",
+            "main_planned": "101",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "gin",
+          "question": "Where is a temporary redirect chosen for a non-GET request?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "express",
+          "question": "Who calls setCharset?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "10",
+            "explore": "11",
+            "codegraph": "10"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "express",
+          "question": "How does normalizeType reach acceptParams?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "express",
+          "question": "Where are Content-Type and Content-Length removed for 304 responses?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "flask",
+          "question": "How does wsgi_app reach process_response?",
+          "hits": {
+            "main_compact": "0001",
+            "main_full": "0001",
+            "main_planned": "0001",
+            "syntax": "1111",
+            "explore": "1111",
+            "codegraph": "1111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "flask",
+          "question": "Who calls get_expiration_time?",
+          "hits": {
+            "main_compact": "10",
+            "main_full": "10",
+            "main_planned": "10",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "flask",
+          "question": "When will a permanent session refresh a cookie even without modifications?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "00"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "petclinic",
+          "question": "Who calls findPaginatedForOwnersLastName?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "01",
+            "explore": "11",
+            "codegraph": "01"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "petclinic",
+          "question": "Where is a duplicate pet name rejected when a pet is created?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "petclinic",
+          "question": "When does an owner search redirect directly to the owner page?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "ripgrep",
+          "question": "Who calls new_regex?",
+          "hits": {
+            "main_compact": "0000",
+            "main_full": "0000",
+            "main_planned": "0000",
+            "syntax": "1111",
+            "explore": "1111",
+            "codegraph": "1100"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "ripgrep",
+          "question": "Who calls new_regex_set?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "10"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "ripgrep",
+          "question": "Where can an unclosed character class be treated as a literal instead of an error?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "httpx",
+          "question": "Who calls peek_filelike_length?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "001"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "httpx",
+          "question": "How does _build_redirect_request reach _is_https_redirect?",
+          "hits": {
+            "main_compact": "101",
+            "main_full": "101",
+            "main_planned": "101",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "httpx",
+          "question": "When does a redirect strip Content-Length and Transfer-Encoding?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "chi",
+          "question": "Who calls updateRouteHandler?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "001",
+            "explore": "111",
+            "codegraph": "011"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "chi",
+          "question": "How does Match reach FindRoute?",
+          "hits": {
+            "main_compact": "011",
+            "main_full": "011",
+            "main_planned": "011",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "chi",
+          "question": "Where does the router choose method not allowed over not found?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "000",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "axios",
+          "question": "Who calls throwIfCancellationRequested?",
+          "hits": {
+            "main_compact": "0000",
+            "main_full": "0000",
+            "main_planned": "0000",
+            "syntax": "1000",
+            "explore": "1111",
+            "codegraph": "1111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "axios",
+          "question": "How does getUri reach combineURLs?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "101"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "axios",
+          "question": "When does a response resolve without a validateStatus function?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "00"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "bstr",
+          "question": "Who calls char_to_hexdigit?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "100"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "bstr",
+          "question": "How does decode_last_lossy reach decode?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "101",
+            "explore": "101",
+            "codegraph": "111"
+          },
+          "explore_status": "ambiguous"
+        },
+        {
+          "project": "bstr",
+          "question": "Where do valid non-ASCII characters pass through without escaping?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "00"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "click",
+          "question": "Who calls _build_prompt?",
+          "hits": {
+            "main_compact": "1110",
+            "main_full": "1110",
+            "main_planned": "1110",
+            "syntax": "1111",
+            "explore": "1111",
+            "codegraph": "1110"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "click",
+          "question": "How does confirm reach _format_default?",
+          "hits": {
+            "main_compact": "001",
+            "main_full": "001",
+            "main_planned": "001",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "101"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "click",
+          "question": "When does confirm abort after a negative answer?",
+          "hits": {
+            "main_compact": "0011",
+            "main_full": "0011",
+            "main_planned": "0011",
+            "syntax": "1111",
+            "explore": "1111",
+            "codegraph": "1111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "cobra",
+          "question": "Who calls findSuggestions?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "100",
+            "explore": "111",
+            "codegraph": "100"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "cobra",
+          "question": "How does Traverse reach hasNameOrAliasPrefix?",
+          "hits": {
+            "main_compact": "011",
+            "main_full": "011",
+            "main_planned": "011",
+            "syntax": "001",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "cobra",
+          "question": "When is a command prefix accepted only for a single match?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "000",
+            "explore": "000",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "immer",
+          "question": "Who calls processResult?",
+          "hits": {
+            "main_compact": "101",
+            "main_full": "101",
+            "main_planned": "101",
+            "syntax": "100",
+            "explore": "111",
+            "codegraph": "100"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "immer",
+          "question": "How does finishDraft reach freezeDraftCopies?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "immer",
+          "question": "When does a replacement result conflict with a modified draft?",
+          "hits": {
+            "main_compact": "11111",
+            "main_full": "11111",
+            "main_planned": "11111",
+            "syntax": "11111",
+            "explore": "11111",
+            "codegraph": "11111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "humanizer",
+          "question": "Who calls IsUncountable?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "humanizer",
+          "question": "How does FromPascalCase reach CapitalizeFirstLetter?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "humanizer",
+          "question": "When does the vocabulary leave an uncountable word unchanged?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "commons-io",
+          "question": "Who calls doGetPath?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "100",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "commons-io",
+          "question": "How does getPathNoEndSeparator reach indexOfLastSeparator?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "commons-io",
+          "question": "When does concat ignore the base path for a prefixed filename?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "itoa",
+          "question": "Who calls divmod100?",
+          "hits": {
+            "main_compact": "0000000",
+            "main_full": "0000000",
+            "main_planned": "0000000",
+            "syntax": "1001111",
+            "explore": "1001111",
+            "codegraph": "1001111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "itoa",
+          "question": "How does div_rem_1e16 reach mulhi?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "itoa",
+          "question": "When does div_rem_1e16 return a zero quotient without multiplication?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "matched"
+        }
+      ]
+    },
+    "cross_file_18": {
+      "depvoyage_base": "d97c779353255fad83e0bcffd2179dedecc3104d",
+      "profiles": {
+        "main_compact": {
+          "version": "1.1.70",
+          "tools": 12,
+          "bytes": 5921,
+          "tokens": 1451
+        },
+        "main_full": {
+          "version": "1.1.70",
+          "tools": 44,
+          "bytes": 21675,
+          "tokens": 5015
+        },
+        "main_planned": {
+          "version": "1.1.70",
+          "tools": 12,
+          "bytes": 5921,
+          "tokens": 1451
+        },
+        "syntax": {
+          "version": "1.1.71",
+          "tools": 1,
+          "bytes": 781,
+          "tokens": 197
+        },
+        "explore": {
+          "version": "1.1.71",
+          "tools": 1,
+          "bytes": 781,
+          "tokens": 197
+        },
+        "codegraph": {
+          "version": "1.6.7",
+          "tools": 1,
+          "bytes": 2138,
+          "tokens": 502
+        }
+      },
+      "tokenizer": "o200k_base",
+      "projects": {
+        "werkzeug": "8c997aa1b7b7ebdf837be46896f26e1ac5d57ef9",
+        "yup": "ff31eee8a2b10c938bb3a22544d9e33957a8cf01",
+        "mux": "db9d1d0073d27a0a2d9a8c1bc52aa0af4374d265",
+        "commons-csv": "8541db44cf5453f0d990b9dccb52e7a57f738911",
+        "json-net": "aa5337a19beb99e513d36c7a8c0b17fff4f4ad26",
+        "serde-json": "718f0a6065a20e3fc9a8a20de02e09c74cd27ac4"
+      },
+      "labels_sha256": "2b66a1dc26b8745c06f2e74fe6b15fdabdddcd88b1d1d7669edfd5bec7ecd8a2",
+      "groups": {
+        "cross_file": {
+          "questions": 18,
+          "lines": 51,
+          "main_compact": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 20,
+            "missing_files": 31,
+            "median_bytes": 7015.0,
+            "median_tokens": 2441.5,
+            "reads": 48,
+            "complete_after_reads": 5,
+            "shown_after_reads": 21,
+            "median_tokens_with_reads": 3780.0
+          },
+          "main_full": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 20,
+            "missing_files": 31,
+            "median_bytes": 7015.0,
+            "median_tokens": 2441.5,
+            "reads": 48,
+            "complete_after_reads": 5,
+            "shown_after_reads": 21,
+            "median_tokens_with_reads": 3780.0
+          },
+          "main_planned": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 20,
+            "missing_files": 31,
+            "median_bytes": 7281.5,
+            "median_tokens": 2568.5,
+            "reads": 48,
+            "complete_after_reads": 5,
+            "shown_after_reads": 21,
+            "median_tokens_with_reads": 3889.5
+          },
+          "syntax": {
+            "complete": 4,
+            "shown": 27,
+            "cited_only": 0,
+            "missing_files": 16,
+            "median_bytes": 3072.0,
+            "median_tokens": 926.5,
+            "truncated": 6,
+            "status": {
+              "matched": 8,
+              "no_path": 1,
+              "unresolved": 6,
+              "found": 1,
+              "no_visible_callers": 1,
+              "ambiguous": 1
+            }
+          },
+          "explore": {
+            "complete": 10,
+            "shown": 34,
+            "cited_only": 0,
+            "missing_files": 9,
+            "median_bytes": 3593.0,
+            "median_tokens": 1153.0,
+            "truncated": 6,
+            "status": {
+              "matched": 11,
+              "no_path": 1,
+              "found": 4,
+              "no_visible_callers": 1,
+              "ambiguous": 1
+            }
+          },
+          "codegraph": {
+            "complete": 9,
+            "shown": 30,
+            "cited_only": 1,
+            "missing_files": 10,
+            "median_bytes": 13995.5,
+            "median_tokens": 3699.5
+          }
+        }
+      },
+      "lines_by_task": [
+        {
+          "project": "werkzeug",
+          "question": "Who calls iri_to_uri?",
+          "hits": {
+            "main_compact": "100000",
+            "main_full": "100000",
+            "main_planned": "100000",
+            "syntax": "111111",
+            "explore": "111111",
+            "codegraph": "100000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "werkzeug",
+          "question": "How does send_from_directory reach wrap_file?",
+          "hits": {
+            "main_compact": "100",
+            "main_full": "100",
+            "main_planned": "100",
+            "syntax": "001",
+            "explore": "001",
+            "codegraph": "111"
+          },
+          "explore_status": "no_path"
+        },
+        {
+          "project": "werkzeug",
+          "question": "When does send_from_directory raise NotFound for a missing file?",
+          "hits": {
+            "main_compact": "01",
+            "main_full": "01",
+            "main_planned": "01",
+            "syntax": "00",
+            "explore": "00",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "yup",
+          "question": "Who calls sortFields?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "10",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "yup",
+          "question": "How does partial reach sortFields?",
+          "hits": {
+            "main_compact": "011",
+            "main_full": "011",
+            "main_planned": "011",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "yup",
+          "question": "Where are excluded dependency edges skipped before the topological sort?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "110",
+            "explore": "110",
+            "codegraph": "111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "mux",
+          "question": "Who calls newRouteRegexp?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "10",
+            "explore": "11",
+            "codegraph": "10"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "mux",
+          "question": "How does Route#Path reach newRouteRegexp?",
+          "hits": {
+            "main_compact": "011",
+            "main_full": "011",
+            "main_planned": "011",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "001"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "mux",
+          "question": "When does a cleaned request path cause a permanent redirect?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "commons-csv",
+          "question": "Who calls nextToken?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "10",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "commons-csv",
+          "question": "How does nextRecord reach parseEncapsulatedToken?",
+          "hits": {
+            "main_compact": "011",
+            "main_full": "011",
+            "main_planned": "011",
+            "syntax": "001",
+            "explore": "111",
+            "codegraph": "101"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "commons-csv",
+          "question": "When is trailing data after a closing quote appended or rejected?",
+          "hits": {
+            "main_compact": "0000",
+            "main_full": "0000",
+            "main_planned": "0000",
+            "syntax": "0000",
+            "explore": "0000",
+            "codegraph": "0000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "json-net",
+          "question": "Who calls ToCamelCase?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "10"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "json-net",
+          "question": "How does SnakeCaseNamingStrategy#ResolvePropertyName reach ToSeparatedCase?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "json-net",
+          "question": "When does the naming strategy leave dictionary keys unchanged?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "00",
+            "explore": "00",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "serde-json",
+          "question": "Who calls to_writer?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "100",
+            "explore": "100",
+            "codegraph": "101"
+          },
+          "explore_status": "no_visible_callers"
+        },
+        {
+          "project": "serde-json",
+          "question": "How does src/value/mod.rs:222 reach to_writer_pretty?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "01",
+            "explore": "01",
+            "codegraph": "11"
+          },
+          "explore_status": "ambiguous"
+        },
+        {
+          "project": "serde-json",
+          "question": "Where does serializing a non-finite f64 write null?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "000",
+            "explore": "000",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        }
+      ]
+    },
+    "regression_cross_18": {
+      "depvoyage_base": "d97c779353255fad83e0bcffd2179dedecc3104d",
+      "profiles": {
+        "main_compact": {
+          "version": "1.1.70",
+          "tools": 12,
+          "bytes": 5921,
+          "tokens": 1451
+        },
+        "main_full": {
+          "version": "1.1.70",
+          "tools": 44,
+          "bytes": 21675,
+          "tokens": 5015
+        },
+        "main_planned": {
+          "version": "1.1.70",
+          "tools": 12,
+          "bytes": 5921,
+          "tokens": 1451
+        },
+        "syntax": {
+          "version": "1.1.71",
+          "tools": 1,
+          "bytes": 781,
+          "tokens": 197
+        },
+        "explore": {
+          "version": "1.1.71",
+          "tools": 1,
+          "bytes": 781,
+          "tokens": 197
+        },
+        "codegraph": {
+          "version": "1.6.7",
+          "tools": 1,
+          "bytes": 2138,
+          "tokens": 502
+        }
+      },
+      "tokenizer": "o200k_base",
+      "projects": {
+        "werkzeug": "8c997aa1b7b7ebdf837be46896f26e1ac5d57ef9",
+        "yup": "ff31eee8a2b10c938bb3a22544d9e33957a8cf01",
+        "mux": "db9d1d0073d27a0a2d9a8c1bc52aa0af4374d265",
+        "commons-csv": "8541db44cf5453f0d990b9dccb52e7a57f738911",
+        "json-net": "aa5337a19beb99e513d36c7a8c0b17fff4f4ad26",
+        "serde-json": "718f0a6065a20e3fc9a8a20de02e09c74cd27ac4"
+      },
+      "labels_sha256": "2b66a1dc26b8745c06f2e74fe6b15fdabdddcd88b1d1d7669edfd5bec7ecd8a2",
+      "groups": {
+        "cross_file": {
+          "questions": 18,
+          "lines": 51,
+          "main_compact": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 20,
+            "missing_files": 31,
+            "median_bytes": 7015.0,
+            "median_tokens": 2439.5,
+            "reads": 48,
+            "complete_after_reads": 5,
+            "shown_after_reads": 21,
+            "median_tokens_with_reads": 3770.0
+          },
+          "main_full": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 20,
+            "missing_files": 31,
+            "median_bytes": 7015.0,
+            "median_tokens": 2439.5,
+            "reads": 48,
+            "complete_after_reads": 5,
+            "shown_after_reads": 21,
+            "median_tokens_with_reads": 3770.0
+          },
+          "main_planned": {
+            "complete": 0,
+            "shown": 0,
+            "cited_only": 20,
+            "missing_files": 31,
+            "median_bytes": 7281.5,
+            "median_tokens": 2566.5,
+            "reads": 48,
+            "complete_after_reads": 5,
+            "shown_after_reads": 21,
+            "median_tokens_with_reads": 3879.5
+          },
+          "syntax": {
+            "complete": 9,
+            "shown": 39,
+            "cited_only": 0,
+            "missing_files": 11,
+            "median_bytes": 3072.0,
+            "median_tokens": 926.5,
+            "repeat": {
+              "first_bytes": 68439,
+              "second_bytes": 68439,
+              "shorter": 0,
+              "second_shown": 39,
+              "first_lines": 412,
+              "second_lines": 412,
+              "reused_lines": 412,
+              "first_tokens": 22276,
+              "second_tokens": 22276,
+              "second_median_tokens": 926.5
+            },
+            "truncated": 6,
+            "status": {
+              "matched": 8,
+              "no_path": 1,
+              "unresolved": 6,
+              "found": 1,
+              "no_visible_callers": 1,
+              "ambiguous": 1
+            }
+          },
+          "explore": {
+            "complete": 15,
+            "shown": 46,
+            "cited_only": 0,
+            "missing_files": 4,
+            "median_bytes": 3593.0,
+            "median_tokens": 1151.5,
+            "repeat": {
+              "first_bytes": 83336,
+              "second_bytes": 83336,
+              "shorter": 0,
+              "second_shown": 46,
+              "first_lines": 392,
+              "second_lines": 392,
+              "reused_lines": 392,
+              "first_tokens": 27591,
+              "second_tokens": 27591,
+              "second_median_tokens": 1151.5
+            },
+            "truncated": 6,
+            "status": {
+              "matched": 11,
+              "no_path": 1,
+              "found": 4,
+              "no_visible_callers": 1,
+              "ambiguous": 1
+            }
+          },
+          "codegraph": {
+            "complete": 9,
+            "shown": 30,
+            "cited_only": 1,
+            "missing_files": 10,
+            "median_bytes": 13995.5,
+            "median_tokens": 3699.5,
+            "repeat": {
+              "first_bytes": 268805,
+              "second_bytes": 268805,
+              "shorter": 0,
+              "second_shown": 30,
+              "first_lines": 5319,
+              "second_lines": 5319,
+              "reused_lines": 5319,
+              "first_tokens": 66601,
+              "second_tokens": 66601,
+              "second_median_tokens": 3699.5
+            }
+          }
+        }
+      },
+      "lines_by_task": [
+        {
+          "project": "werkzeug",
+          "question": "Who calls iri_to_uri?",
+          "hits": {
+            "main_compact": "100000",
+            "main_full": "100000",
+            "main_planned": "100000",
+            "syntax": "111111",
+            "explore": "111111",
+            "codegraph": "100000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "werkzeug",
+          "question": "How does send_from_directory reach wrap_file?",
+          "hits": {
+            "main_compact": "100",
+            "main_full": "100",
+            "main_planned": "100",
+            "syntax": "001",
+            "explore": "001",
+            "codegraph": "111"
+          },
+          "explore_status": "no_path"
+        },
+        {
+          "project": "werkzeug",
+          "question": "When does send_from_directory raise NotFound for a missing file?",
+          "hits": {
+            "main_compact": "01",
+            "main_full": "01",
+            "main_planned": "01",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "yup",
+          "question": "Who calls sortFields?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "10",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "yup",
+          "question": "How does partial reach sortFields?",
+          "hits": {
+            "main_compact": "011",
+            "main_full": "011",
+            "main_planned": "011",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "yup",
+          "question": "Where are excluded dependency edges skipped before the topological sort?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "mux",
+          "question": "Who calls newRouteRegexp?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "10",
+            "explore": "11",
+            "codegraph": "10"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "mux",
+          "question": "How does Route#Path reach newRouteRegexp?",
+          "hits": {
+            "main_compact": "011",
+            "main_full": "011",
+            "main_planned": "011",
+            "syntax": "101",
+            "explore": "111",
+            "codegraph": "001"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "mux",
+          "question": "When does a cleaned request path cause a permanent redirect?",
+          "hits": {
+            "main_compact": "111",
+            "main_full": "111",
+            "main_planned": "111",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "commons-csv",
+          "question": "Who calls nextToken?",
+          "hits": {
+            "main_compact": "11",
+            "main_full": "11",
+            "main_planned": "11",
+            "syntax": "10",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "commons-csv",
+          "question": "How does nextRecord reach parseEncapsulatedToken?",
+          "hits": {
+            "main_compact": "011",
+            "main_full": "011",
+            "main_planned": "011",
+            "syntax": "001",
+            "explore": "111",
+            "codegraph": "101"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "commons-csv",
+          "question": "When is trailing data after a closing quote appended or rejected?",
+          "hits": {
+            "main_compact": "0000",
+            "main_full": "0000",
+            "main_planned": "0000",
+            "syntax": "1111",
+            "explore": "1111",
+            "codegraph": "0000"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "json-net",
+          "question": "Who calls ToCamelCase?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "10"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "json-net",
+          "question": "How does SnakeCaseNamingStrategy#ResolvePropertyName reach ToSeparatedCase?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "111"
+          },
+          "explore_status": "found"
+        },
+        {
+          "project": "json-net",
+          "question": "When does the naming strategy leave dictionary keys unchanged?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "11",
+            "explore": "11",
+            "codegraph": "11"
+          },
+          "explore_status": "matched"
+        },
+        {
+          "project": "serde-json",
+          "question": "Who calls to_writer?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "100",
+            "explore": "100",
+            "codegraph": "101"
+          },
+          "explore_status": "no_visible_callers"
+        },
+        {
+          "project": "serde-json",
+          "question": "How does src/value/mod.rs:222 reach to_writer_pretty?",
+          "hits": {
+            "main_compact": "00",
+            "main_full": "00",
+            "main_planned": "00",
+            "syntax": "01",
+            "explore": "01",
+            "codegraph": "11"
+          },
+          "explore_status": "ambiguous"
+        },
+        {
+          "project": "serde-json",
+          "question": "Where does serializing a non-finite f64 write null?",
+          "hits": {
+            "main_compact": "000",
+            "main_full": "000",
+            "main_planned": "000",
+            "syntax": "111",
+            "explore": "111",
+            "codegraph": "000"
+          },
+          "explore_status": "matched"
+        }
+      ]
+    }
+  },
+  "contract_review": {
+    "contracts": {
+      "column:shop/orders.amount": {
+        "previous": [
+          "billing/total.sql:1"
+        ],
+        "current": [],
+        "owners": [
+          "team:shop/billing"
+        ]
+      },
+      "artifact:s3://reports/orders.csv": {
+        "previous": [
+          "finance/import.xml:9"
+        ],
+        "current": [],
+        "owners": [
+          "team:shop/finance"
+        ]
+      },
+      "topic:order.cancelled": {
+        "previous": [
+          "shipping/listener.py:1",
+          "warehouse/release.py:1"
+        ],
+        "current": [],
+        "owners": [
+          "team:shop/shipping",
+          "team:shop/warehouse"
+        ]
+      }
+    },
+    "affected_teams": [
+      "team:shop/billing",
+      "team:shop/finance",
+      "team:shop/shipping",
+      "team:shop/warehouse"
+    ],
+    "suggested_tests": [
+      "orders/tests/test_cancel.py"
+    ],
+    "all_changed_paths": {
+      "previous": 4,
+      "current": 1
+    },
+    "incomplete": [
+      "unknown_start"
+    ],
+    "remaining_references": {
+      "topic:order.cancelled": [
+        "shipping/listener.py:1",
+        "warehouse/release.py:1"
+      ],
+      "column:shop/orders.amount": [
+        "billing/total.sql:1"
+      ],
+      "artifact:s3://reports/orders.csv": [
+        "finance/import.xml:9"
+      ]
+    },
+    "first_answers": {
+      "before": {
+        "topic:order.cancelled": {
+          "explore": {
+            "shown": [
+              "shipping/listener.py:1",
+              "warehouse/release.py:1"
+            ],
+            "decoy_line_shown": false
+          },
+          "codegraph": {
+            "shown": [],
+            "decoy_line_shown": false
+          }
+        },
+        "column:shop/orders.amount": {
+          "explore": {
+            "shown": [
+              "billing/total.sql:1"
+            ],
+            "decoy_line_shown": false
+          },
+          "codegraph": {
+            "shown": [],
+            "decoy_line_shown": false
+          }
+        },
+        "artifact:s3://reports/orders.csv": {
+          "explore": {
+            "shown": [
+              "finance/import.xml:9"
+            ],
+            "decoy_line_shown": false
+          },
+          "codegraph": {
+            "shown": [],
+            "decoy_line_shown": false
+          }
+        }
+      },
+      "after": {
+        "topic:order.cancelled": {
+          "explore": {
+            "shown": [
+              "shipping/listener.py:1",
+              "warehouse/release.py:1"
+            ],
+            "decoy_line_shown": false
+          },
+          "codegraph": {
+            "shown": [],
+            "decoy_line_shown": false
+          }
+        },
+        "column:shop/orders.amount": {
+          "explore": {
+            "shown": [
+              "billing/total.sql:1"
+            ],
+            "decoy_line_shown": false
+          },
+          "codegraph": {
+            "shown": [],
+            "decoy_line_shown": false
+          }
+        },
+        "artifact:s3://reports/orders.csv": {
+          "explore": {
+            "shown": [
+              "finance/import.xml:9"
+            ],
+            "decoy_line_shown": false
+          },
+          "codegraph": {
+            "shown": [],
+            "decoy_line_shown": false
+          }
+        }
+      }
+    }
+  },
+  "watch": [
+    {
+      "system": "Darwin",
+      "architecture": "arm64",
+      "python": "3.13.7",
+      "initial_files": 500,
+      "watch_interval": 1,
+      "idle_seconds": 5.0,
+      "idle_cpu_seconds": 0.13,
+      "idle_rss_kib": [
+        39424,
+        39456
+      ],
+      "all_answers_equal_to_rebuild": true,
+      "changes": [
+        {
+          "change": "edit",
+          "seconds": 0.475,
+          "state": "matched",
+          "callers": 1,
+          "gaps": []
+        },
+        {
+          "change": "add",
+          "seconds": 0.727,
+          "state": "matched",
+          "callers": 2,
+          "gaps": []
+        },
+        {
+          "change": "delete",
+          "seconds": 0.745,
+          "state": "matched",
+          "callers": 1,
+          "gaps": []
+        },
+        {
+          "change": "invalid",
+          "seconds": 0.757,
+          "state": "no_visible_matches",
+          "callers": 0,
+          "gaps": [
+            "parse_errors"
+          ]
+        },
+        {
+          "change": "repair",
+          "seconds": 0.781,
+          "state": "matched",
+          "callers": 1,
+          "gaps": []
+        }
+      ]
+    },
+    {
+      "system": "Darwin",
+      "architecture": "arm64",
+      "python": "3.13.7",
+      "initial_files": 5000,
+      "watch_interval": 1,
+      "idle_seconds": 5.01,
+      "idle_cpu_seconds": 0.66,
+      "idle_rss_kib": [
+        43024,
+        43168
+      ],
+      "all_answers_equal_to_rebuild": true,
+      "changes": [
+        {
+          "change": "edit",
+          "seconds": 1.828,
+          "state": "matched",
+          "callers": 1,
+          "gaps": []
+        },
+        {
+          "change": "add",
+          "seconds": 1.864,
+          "state": "matched",
+          "callers": 2,
+          "gaps": []
+        },
+        {
+          "change": "delete",
+          "seconds": 1.825,
+          "state": "matched",
+          "callers": 1,
+          "gaps": []
+        },
+        {
+          "change": "invalid",
+          "seconds": 1.918,
+          "state": "no_visible_matches",
+          "callers": 0,
+          "gaps": [
+            "parse_errors"
+          ]
+        },
+        {
+          "change": "repair",
+          "seconds": 1.832,
+          "state": "matched",
+          "callers": 1,
+          "gaps": []
+        }
+      ]
+    }
+  ],
+  "gateway": {
+    "burst": [
+      {
+        "round": 1,
+        "users": 550,
+        "clients": 16,
+        "teams": 55,
+        "workers": 16,
+        "mixed": false,
+        "explore": true,
+        "synchronized": true,
+        "extra": 10,
+        "denied": 0,
+        "seconds": 13.887,
+        "p50_ms": 363.51,
+        "p95_ms": 611.16,
+        "p99_ms": 639.5,
+        "p100_ms": 674.23
+      },
+      {
+        "verified_requests": 550,
+        "denied": 0
+      }
+    ],
+    "rotation": [
+      {
+        "round": 1,
+        "users": 60,
+        "clients": 8,
+        "teams": 6,
+        "workers": 16,
+        "mixed": false,
+        "explore": true,
+        "synchronized": true,
+        "extra": 10,
+        "denied": 6,
+        "seconds": 1.686,
+        "p50_ms": 227.87,
+        "p95_ms": 323.71,
+        "p99_ms": 329.44,
+        "p100_ms": 329.44
+      },
+      {
+        "round": 2,
+        "users": 60,
+        "clients": 8,
+        "teams": 6,
+        "workers": 16,
+        "mixed": false,
+        "explore": true,
+        "synchronized": false,
+        "extra": 10,
+        "denied": 6,
+        "seconds": 1.706,
+        "p50_ms": 226.08,
+        "p95_ms": 326.58,
+        "p99_ms": 333.23,
+        "p100_ms": 333.23
+      },
+      {
+        "round": 3,
+        "users": 60,
+        "clients": 8,
+        "teams": 6,
+        "workers": 16,
+        "mixed": false,
+        "explore": true,
+        "synchronized": false,
+        "extra": 10,
+        "denied": 6,
+        "seconds": 1.733,
+        "p50_ms": 223.71,
+        "p95_ms": 321.92,
+        "p99_ms": 333.41,
+        "p100_ms": 333.41
+      },
+      {
+        "round": 4,
+        "users": 60,
+        "clients": 8,
+        "teams": 6,
+        "workers": 16,
+        "mixed": false,
+        "explore": true,
+        "synchronized": false,
+        "extra": 10,
+        "denied": 6,
+        "seconds": 1.692,
+        "p50_ms": 224.18,
+        "p95_ms": 321.61,
+        "p99_ms": 330.27,
+        "p100_ms": 330.27
+      },
+      {
+        "verified_requests": 240,
+        "denied": 24
+      }
+    ]
+  },
+  "codegraph_dedup": {
+    "CODEGRAPH_EXPLORE_DEDUP": "1",
+    "labels_sha256": "2b66a1dc26b8745c06f2e74fe6b15fdabdddcd88b1d1d7669edfd5bec7ecd8a2",
+    "questions": 18,
+    "complete": 9,
+    "shown": 30,
+    "cited_only": 1,
+    "missing_files": 10,
+    "median_bytes": 13995.5,
+    "median_tokens": 3699.5,
+    "repeat": {
+      "first_bytes": 268805,
+      "second_bytes": 248550,
+      "shorter": 8,
+      "second_shown": 12,
+      "first_lines": 5319,
+      "second_lines": 4236,
+      "reused_lines": 102,
+      "first_tokens": 66601,
+      "second_tokens": 60536,
+      "second_median_tokens": 3689.0
+    }
+  }
+}

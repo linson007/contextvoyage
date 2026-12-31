@@ -43,6 +43,7 @@ OBSERVATIONS = {
 }
 REVERSE = SUBSCRIBERS | {"handles", "mentions", "java_overrides", *FILES_IN}
 PROVENANCE = {
+    "rust_calls": "inferred",
     **{rel: "configuration" for rel in DECLARATIONS},
     **{rel: "inferred" for rel in LINKS},
     "declared_import": "declared",
@@ -150,6 +151,7 @@ SOURCE_DEPENDS = {
     "java_calls",
     "java_external_calls",
     "go_calls",
+    "rust_calls",
     "uses_symbol",
     "defined_in",
     "internally_calls",
@@ -287,6 +289,8 @@ def families(roles, relations) -> set[str]:
     """Invalidate joins on both removal and insertion of their input facts."""
     result = set()
     for role in roles:
+        if role in ("rust_definition", "rust_call_site", "rust_crate_site", "rust_module"):
+            result.add("rust")
         if role in ("mapper_statement", "mapper_method", "sql_candidate"):
             result.add("topics")
         if role.startswith("batch_") or role in ("svc_module", "svc_declared", "java_test"):

@@ -15,6 +15,8 @@ const { chromium } = require("playwright-core"),
       if (r.status() >= 400) problems.push([r.status(), r.url()]);
     });
     const pages = fs.readdirSync(__dirname + "/dist").filter((x) => x.endsWith(".html"));
+    assert.doesNotMatch(fs.readFileSync(__dirname + "/dist/commerce.js", "utf8"), /"(?:mcp|explore_mcp)"\s*:/,
+      "The public sample must exclude local MCP launch settings");
     const unlisted = "sourcegraphcomparision.html";
     assert.ok(pages.includes(unlisted));
     assert.ok(!fs.readFileSync(__dirname + "/dist/search.js", "utf8").includes(unlisted));
@@ -170,6 +172,7 @@ const { chromium } = require("playwright-core"),
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator("#setup pre code").textContent());
     await page.goto(base);
     assert.equal(await page.locator('#setup a[href="context.html#retrieve-method-context"]').count(), 1);
+    assert.equal(await page.locator('#setup a[href="agent-context.html"]').count(), 1);
     const update = page.locator(".news a");
     assert.doesNotMatch(await update.innerText(), /Unreleased/);
     await update.click();
@@ -177,7 +180,7 @@ const { chromium } = require("playwright-core"),
     const headingId = new URL(page.url()).hash.slice(1);
     assert.equal(await page.locator('h2[id^="v"]').first().getAttribute("id"), headingId);
     await page.goBack();
-    for (const url of ["context.html", "docs.html#run-a-first-review", "shadow.html", "spring.html", "injection.html"]) {
+    for (const url of ["context.html", "agent-context.html", "codegraph.html", "docs.html#run-a-first-review", "shadow.html", "spring.html", "injection.html"]) {
       assert.equal(await page.locator(`.resource-list a[href="${url}"]`).count(), 1);
     }
     await page.getByText("Guides and comparisons", {exact:true}).click();
@@ -325,14 +328,18 @@ const { chromium } = require("playwright-core"),
     assert.match(source, /\/blob\/[0-9a-f]{40}\/depvoyage\/graph\.py$/);
     assert.equal(source.split("/").at(-3), build.split("/").at(-1));
     assert.equal(await page.locator("#review-tools + p + p a").count(),8);
-    for (const [name, size] of [["Review",8], ["Compact",12], ["Full",44]]) {
+    for (const [name, size] of [["Review",8], ["Compact",12], ["Explore",1], ["Full",45]]) {
       await page.selectOption("#tool-profile", name);
       assert.equal(await page.locator(".tool-entry:visible").count(), size);
       assert.equal(await page.locator("#list_batches").isVisible(),name==="Full");
       assert.equal(await page.locator("#database_schema").isVisible(),name==="Full");
-      assert.equal(await page.locator("#get_evidence").isVisible(), name !== "Compact");
-      assert.equal(await page.locator("#locate_code").isVisible(), name !== "Review");
+      assert.equal(await page.locator("#get_evidence").isVisible(), ["Review","Full"].includes(name));
+      assert.equal(await page.locator("#locate_code").isVisible(), ["Compact","Full"].includes(name));
+      assert.equal(await page.locator("#depvoyage_explore").isVisible(), ["Explore","Full"].includes(name));
+      assert.equal(await page.innerText("#tool-count"), size === 1 ? "1 tool" : size+" tools");
     }
+    assert.match(await page.innerText("#depvoyage_explore + p + ul"), /max_bytes · integer · 2,048–65,536/);
+    assert.match(await page.innerText("#depvoyage_explore + p + ul"), /source · string · auto, none/);
     const batchArgs = await page.locator("#list_batches + p + ul").innerText();
     assert.match(batchArgs, /section · string · jobs, schedules, steps, exports, imports, files, runs/);
     assert.match(batchArgs, /trigger · string · Scheduled, HTTP, Message, Startup, Launcher, Unknown/);
@@ -470,9 +477,11 @@ const { chromium } = require("playwright-core"),
       ["Batch & exports","dashboard.html?view=batches"],
       ["quickstart","docs.html#quick-start"], ["Codex","docs.html#connect-a-coding-agent"],
       ["--review-tools","tools.html#review-tools"], ["--compact","tools.html#compact-mode"],
+      ["--explore","tools.html#explore-mode"], ["CodeGraph","codegraph.html#depvoyage-and-codegraph"],
+      ["--watch-interval","agent-context.html#refresh-during-an-edit"],
       ["MCP profiles","tools.html#review-tools"], ["privacy","security.html#security-policy"],
       ["MyBatis","database.html#mybatis-coverage"], ["SQLAlchemy","database.html#orm-coverage"],
-      ["pricing","products.html#teams-vs-enterprise"], ["who calls","docs.html#run-a-first-review"],
+      ["pricing","products.html#teams-vs-enterprise"], ["who calls","agent-context.html#ask-and-verify"],
       ["blast radius","docs.html#run-a-first-review"], ["order.cancelled","dashboard.html?view=review"],
       ["CI","enterprise.html#choose-pr-gate-checks"], ["troubleshooting","operations.html#troubleshoot-a-busy-local-workspace"],
     ]) {
@@ -596,7 +605,7 @@ async function checkDemo(page) {
   assert.equal(await demo.locator("[data-deployment], [data-do=remove-repository], [data-do=detach]").count(), 0);
   const localOnly = {
     repos: "Lists the operator's active graph and saved workspaces, with private workspace and repository management links",
-    tools: "Local MCP configuration and provider imports",
+    tools: "MCP profiles, including Explore, copy local launch paths. Provider imports write to a private workspace.",
     compare: "Requires local Git branches",
     packages: "The Commerce sample has no package manifests",
   };

@@ -1,8 +1,8 @@
-"""Conservative C# static call families and transactional outbox evidence."""
+"""C# same-type calls, cross-file static families and transactional outbox evidence."""
 
 import json
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from depvoyage.aspnet_conventions import compact
 from depvoyage.dotnet_contracts import allocation, parameters, stable, topic
@@ -70,8 +70,104 @@ def outbox_sink(owner, method, params, fields, ports):
                 record(ports, "cs_save", owner, call.start_point.row + 1)
 
 
+def declaration_scope(owner, method, counts):
+    """Keep overloaded callers separate even if two bodies start on the same line."""
+    if counts[text(field(method, "name"))] > 1:
+        return f"{owner}@{method.start_point.row + 1}:{method.start_point.column + 1}"
+    return owner
+
+
+def method_definitions(owner, methods, regions, ports):
+    """Keep method coordinates even for declarations we cannot dispatch to."""
+    counts = Counter(text(field(m, "name")) for m in methods)
+    local = {}
+    for method in methods:
+        name = text(field(method, "name"))
+        line = method.start_point.row + 1
+        if regions is not None:
+            regions.append((line, method.end_point.row + 1, "method", name))
+        ports.append((name, "cs_definition", declaration_scope(owner, method, counts) + "." + name, line))
+        if (
+            counts[name] != 1
+            or not field(method, "body")
+            or modifiers(method) & {"abstract", "virtual", "override", "partial", "extern"}
+            or any(
+                n.type in ("type_parameter_list", "explicit_interface_specifier")
+                for n in method.named_children
+            )
+        ):
+            continue
+        signature = field(method, "parameters")
+        if not signature or any(p.type != "parameter" for p in signature.named_children):
+            continue
+        required = sum(not any(c.type == "=" for c in p.children) for p in signature.named_children)
+        local[name] = (required, len(signature.named_children), "static" in modifiers(method))
+    return counts, local
+
+
+def local_calls(method, caller, owner, qualified, local, shadowed, ports):
+    """Recognize direct calls including expression bodies. Do not guess receiver types."""
+    body = field(method, "body")
+    static = "static" in modifiers(method)
+    shadowed = set(shadowed)
+    for binding in nodes(
+        body,
+        "local_function_statement",
+        "parameter",
+        "variable_declarator",
+        "implicit_parameter",
+        "single_variable_designation",
+        "foreach_statement",
+        "catch_declaration",
+        "declaration_pattern",
+        "from_clause",
+        "let_clause",
+        "join_clause",
+    ):
+        if binding.type in ("from_clause", "let_clause", "join_clause"):
+            shadowed.update(text(n) for n in binding.named_children if n.type == "identifier")
+        else:
+            shadowed.add(text(field(binding, "name") or field(binding, "left") or binding).lstrip("@"))
+    for call in nodes(
+        body,
+        "invocation_expression",
+        skip=("local_function_statement", "lambda_expression", "anonymous_method_expression"),
+    ):
+        member = field(call, "function")
+        if not member:
+            continue
+        explicit = member.type == "member_access_expression" and text(field(member, "expression")) == "this"
+        name_node = field(member, "name") if explicit else member
+        if not name_node or name_node.type != "identifier":
+            continue
+        name = text(name_node)
+        if name not in local or (not explicit and name in shadowed):
+            continue
+        minimum, maximum, target_static = local[name]
+        if (static and not target_static) or (explicit and target_static):
+            continue
+        args = field(call, "arguments")
+        if not args or not minimum <= len(args.named_children) <= maximum:
+            continue
+        if any(arg.type != "argument" or field(arg, "name") for arg in args.named_children):
+            continue
+        record(ports, "cs_local", caller, name_node.start_point.row + 1, qualified, owner + "." + name)
+
+
 def collect(
-    path, item, owner, qualified, methods, primary, scope, ports, aliases, *, relative, type_parameters
+    path,
+    item,
+    owner,
+    qualified,
+    methods,
+    primary,
+    scope,
+    ports,
+    aliases,
+    *,
+    regions,
+    relative,
+    type_parameters,
 ):
     members = field(item, "body")
     # An open generic can call an ordinary helper. It cannot supply a
@@ -83,6 +179,7 @@ def collect(
         owner += "<" + ",".join(params) + ">"
         aliases = aliases.union(params)
     static = not type_parameters and "static" in modifiers(item)
+    counts, local = method_definitions(owner, methods, regions, ports)
     base = next((n for n in item.named_children if n.type == "base_list"), None)
     interfaces = []
     if not type_parameters and base and item.type == "class_declaration":
@@ -110,6 +207,8 @@ def collect(
         params = list(parameters(field(method, "parameters")))
         if not body:
             continue
+        scope_owner = declaration_scope(owner, method, counts)
+        caller = scope_owner + "." + name
         mods = modifiers(method)
         signature = field(method, "parameters")
         if (
@@ -128,7 +227,7 @@ def collect(
             record(
                 ports,
                 "cs_static",
-                owner,
+                scope_owner,
                 method.start_point.row + 1,
                 qualified,
                 name,
@@ -140,6 +239,14 @@ def collect(
             outbox_sink(owner, method, params, logs, ports)
         shadowed = {key for _, key in params} | aliases
         shadowed.update(text(field(n, "name")) for n in nodes(method, "type_parameter"))
+        if (
+            not type_parameters
+            and item.type == "class_declaration"
+            and method.type == "method_declaration"
+            and local
+        ):
+            blocked = shadowed | names | {arg for _, arg in parameters(primary)}
+            local_calls(method, caller, owner, qualified, local, {n.lstrip("@") for n in blocked}, ports)
         checked = {}
         for call in nodes(
             body, "invocation_expression", skip=("local_function_statement", "class_declaration")
@@ -177,7 +284,7 @@ def collect(
             record(
                 ports,
                 "cs_use",
-                owner + "." + name,
+                caller,
                 line,
                 typ,
                 text(method_name),
@@ -204,6 +311,11 @@ def resolve(db, facts, qualify):
     for path, owner, _, (typ, name, minimum, maximum, generic) in facts["cs_static"]:
         declarations[typ, name].append((path, owner + "." + name, minimum, maximum, generic))
     edges = set()
+    # Re-evaluate even unchanged callers when another part of a partial class
+    # appears or disappears elsewhere in this top-level folder.
+    for path, source, line, (qualified, target) in facts["cs_local"]:
+        if qualify(qualified, ()) == qualified:
+            edges.add((path, source, "cs_calls", target, line))
     for path, source, line, (typ, name, arity, generic, scope) in facts["cs_use"]:
         options = [
             (p, k)

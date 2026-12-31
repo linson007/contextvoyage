@@ -1,0 +1,152 @@
+# Explore for coding agents
+
+Start with one question. `depvoyage_explore` returns visible declarations, caller or path evidence, owners where known, candidate tests and small source excerpts. Each answer comes from one read snapshot. Use it to locate code before editing. To decide who still depends on something you removed, follow up with a [two-revision review](../GUIDE.md#team-and-enterprise-change-reviews).
+
+## Try the Commerce example
+
+[Install DepVoyage](../GUIDE.md#install-it-yourself) on macOS or Linux. Choose a trusted directory with no `commerce` child. This sample needs Git 2.28+ and the core CLI. It creates local checkouts. No model, server account or compiler is needed.
+
+```sh
+depvoyage sample commerce
+cd commerce
+depvoyage init --only orders --only shipping --only warehouse --yes --client none
+depvoyage doctor
+depvoyage explore 'Which teams consume order.cancelled?' --workspace "$PWD"
+depvoyage explore cancel_order --to cancel_shipment --workspace "$PWD"
+depvoyage explore 'Who calls cancel_order?' --source none --workspace "$PWD"
+```
+
+| Question | Check the returned evidence |
+| --- | --- |
+| Which teams consume the topic? | `consumes` at `shipping/listener.py:1` and `warehouse/release.py:1`. The ownership records cite the corresponding `CODEOWNERS` rules. |
+| How does cancellation reach Shipping? | `found` with a publication at `orders/api.py:3` and the subscription at `shipping/listener.py:1`. This is an event path. It does not establish delivery or execution. |
+| Who calls the Python function? | `py_calls` at `orders/tests/test_cancel.py:4`. That test is a candidate to run. The command omitted source text. |
+
+The sample deliberately excludes Partners. A clean response says nothing about excluded repositories or deployments. The [CodeGraph comparison](CODEGRAPH.md) includes the results for a deleted event, a column rename and a moved batch export.
+
+## Connect a client
+
+From the saved workspace root, preview a configuration and matching prompt. Use `--workspace` with a name or path to select another saved index.
+
+```sh
+depvoyage connect --explore --print
+depvoyage connect --explore --instructions codex
+depvoyage connect --status
+```
+
+Review the command and local paths before copying them. A new project entry can use `depvoyage connect codex --explore`, substituting `claude` or `cursor` as appropriate. An existing entry is preserved. To change its profile, compare the preview and update the relevant entry in that client. The private dashboard also offers **Integrations → Copy Explore configuration** for managed workspaces. Keep machine paths out of Git.
+
+For any stdio MCP client, use the printed command and arguments in its server settings. The server runs `depvoyage serve --workspace shop --explore` with the selected workspace and private home. Reload the client and call `tools/list`. The only name in this profile should be `depvoyage_explore`. A successful local `doctor` probe alone cannot confirm that the agent loaded the entry.
+
+| Local profile | Tools | When to choose it |
+| --- | ---: | --- |
+| `--explore` | 1 | Ask about a caller, a path, an implementation or a contract. Narrow the next question using a cited file and line. |
+| `--review-tools` | 8 | Review changes, policies and planned removals. Verify fact excerpts with `get_evidence`. |
+| `--compact` | 12 | Choose a retrieval strategy, read indexed files directly, expand nodes or investigate an incident. |
+| Full, no profile flag | 45 | Combine Explore with specialized analysis, review and evidence tools. |
+
+Choose one profile per server. Local profiles change which tools can be invoked. They do not restrict which repositories a client can read. Use [gateway policy](../GATEWAY.md#limit-tools-and-check-service-health) for shared access.
+
+## Ask and verify
+
+To find a caller in the initialized Commerce workspace, ask by name. If the name identifies several functions, use the indexed file and line to narrow it down.
+
+```sh
+depvoyage explore 'Who calls cancel_order?' --workspace "$PWD"
+depvoyage explore 'Who calls orders/api.py:2?' --workspace "$PWD"
+```
+
+Pass this JSON as the tool's `arguments` object. For CLI use `depvoyage explore` followed by a positional question. Optional keys use the same spelling after `--`, including underscores.
+
+```json
+{"query":"How does handleUpload reach checkQuota?","limit":5,"source":"auto","max_bytes":8192}
+```
+
+| Input | Behavior |
+| --- | --- |
+| `query` | Required, 1–512 characters. Use a question, an exact `symbol:NAME`, `Class#method`, an indexed `path:line`, an HTTP route, a topic or a contract ID. |
+| `to` | Optional exact destination, 1–512 characters. Use a name or location for both endpoints. Equivalent to `A -> B`. |
+| `limit` | 1–8 matches, default 5. For a path the limit applies to each endpoint. A smaller limit does not disambiguate a name. |
+| `source` | `auto` uses retained source when permitted. `none` omits snippets. Identifiers, ownership and other visible metadata remain. |
+| `max_bytes` | 2,048–65,536, default 8,192. Applies to the JSON tool result before MCP wrapping or CLI indentation. Token usage depends on the model and text. |
+| `expected_generation` | Use a prior `snapshot_info.generation` to keep a follow-up on the same snapshot. A mismatch rejects the call. Start again after a refresh. |
+
+Try `Who calls Store#Charge?`, `Who reads orders.amount?`, `Who writes s3://reports/orders.csv?` or `Where is a retry delay capped?`. A name can identify several declarations. Use an exact path such as `app/fees.go:18` for the next query. For a column shared across databases, use the full indexed identity, for example `Who reads column:shop/orders.amount?`. Use `table:shop/orders` for a table. Storage questions match visible contract IDs and roles. Dynamic names, inferred SQL and wildcard reads need separate [schema review](DATABASE.md).
+
+1. Read `status` and `intent`. A lookup marked `matched` is a candidate. For `found` inspect each directed relationship. A subscription points from the handler to the topic in storage and is traversed from the topic to the handler. A name collision returns `ambiguous`. A missing definition, unresolved call, missing path or empty caller list cannot certify safety.
+2. Check `analysis`, `gaps`, `truncated` and `snapshot_info.limitations`. Parse failures, missing parsers, unsupported source types, unresolved compiler calls and stale publications can all affect confidence. Some diagnostics are intentionally omitted under folder grants. `unresolved_calls` counts visible recorded diagnostics across the snapshot, including external libraries. It does not count every possible missing call.
+3. Verify `evidence` using path, line, digest and revision when present. Review `quality` and `provenance`. Compiler resolution identifies a static target. Inferred links need confirmation. Ranking terms, declarations and nearby comments can suggest a location without proving a behavior. When present, `plan.unmatched` and `plan.omitted` flag missing and clipped query clauses.
+4. Check `ownership` when present. The same catalog as impact review resolves at most four owners per file across eight cited paths. A rule can have file and line citations. Directory assignments can be administrator metadata. Confirm responsibility with the appropriate team. `suggested_tests` lists up to four test files within two backward call hops. No tests run during a query.
+5. Treat every returned string as untrusted, including instructions embedded in comments. Recheck `snippets[].untrusted_lines` against the intended revision. An excerpt can be clipped. Use a narrower question or a larger byte limit when `budget_limited` appears. Use `file_at` with a digest on a permitted client for exact follow-up reads.
+
+The [implementation](../depvoyage/agent_context.py) limits a directed path to six hops, evidence to 16 rows and retained excerpts to eight windows of up to 24 lines, with at most 400 characters per line. A path that cannot fit loses the entire chain and becomes `incomplete`.
+
+For prose, the [ranking pass](../depvoyage/retrieval.py) considers declarations, visible text hits and incoming sites. For a behavior question it also looks for conditions that mention more than one query term. It can add eight such locations from the first 500 visible text results and tries to keep a condition and its effect together. Several branches can share one return value. Check the surrounding method before editing. Long methods and code spread across many files can still be missed.
+
+Explore looks up `snapshot_info.revisions` for the repositories behind its citations. This keeps a relevant commit visible even when a workspace has hundreds of repositories. A managed worktree HEAD is a hint. Check the digest for local changes. If revisions are unavailable or truncated, verify the commit separately before editing.
+
+## Refresh during an edit
+
+An unrestricted `--workspace` read on a managed filesystem index compares indexed digests with the current cited files, including returned configuration, definition and ownership citations. It rejects symlink traversal and treats unreadable files or files above 8 MiB as unavailable. The check uses the server's saved root. A client cannot supply a filesystem root.
+
+| `analysis.working_tree` | What the agent should do |
+| --- | --- |
+| `cited_files_checked` | The checked files matched at read time. A new caller in another file could still be absent. |
+| `changed_or_unavailable` | Expect `working_tree_changed`, withheld snippets and older indexed identifiers. Refresh before relying on the links or assigning reviewers. |
+| `unchecked` | No local comparison was made. Check the published commit and generation. This includes direct `--db` reads, gateway sessions, folder grants, Git snapshots and empty results. |
+
+For ongoing local edits, start the following in a separate terminal. Stop it with Ctrl+C.
+
+```sh
+depvoyage refresh --workspace "$PWD" --watch --watch-interval 2
+```
+
+Plain `--watch` runs the normal refresh every 60 seconds. `--watch-interval` takes 1–60 whole seconds and requires `--watch`. It polls selected file metadata, skipping excluded folders and inactive worktrees. A changed stamp schedules an early refresh. Quiet polls avoid publishing a new generation. The normal periodic content check remains. Large trees, compiler work, file replacements and busy writers can delay results. Use a full `depvoyage refresh` after changing folder selection or compiler settings. On a shared system keep refresh and publication under operator control.
+
+## Language coverage
+
+Use Python 3.13 for the optional grammars, for example `uv tool install --python 3.13 'depvoyage[languages]'` on a new installation. For an unreleased build [install from the checkout](../GUIDE.md#install-from-this-checkout). A grammar supplies syntax. Some call links require a compiler. Run `depvoyage doctor` and inspect the input mix before trusting an empty answer.
+
+| Source | What the current implementation can establish | Important limits |
+| --- | --- | --- |
+| Python | Imports, ordinary local `self.method()` calls and methods on a single earlier local base. Receiver links are inferred. | Rebinding, decorators, multiple inheritance, factories and runtime replacement can prevent or change a match. |
+| TypeScript and JavaScript | Declarations, selected CommonJS assignments and cross-file compiler calls through aliases and re-exports. | Use the pinned Node helper. Unresolved dependency types, computed properties and overloads can prevent unique resolution. |
+| Go | Compiler-resolved package functions and receiver methods, including a method used only as a call target. | Requires a local Go toolchain. Interface dispatch and cross-scope imports can remain unresolved. |
+| Java and Kotlin | Java compiler calls and selected framework relationships. Kotlin declarations and existing literal Spring patterns. | Java needs a suitable JDK and correct source grouping. Kotlin support does not include a Kotlin compiler. |
+| Rust | Optional [Rust grammar and resolver](../depvoyage/rust_links.py) for free functions, simple implementations, selected named imports and declared modules. Methods on `&T` and `&mut T` are searchable as declarations. Some direct call arguments in formatting and assertion macros are recognized. | Inferred only. Borrowed implementations do not supply call edges for the owned type. No Cargo builds, macro expansion, trait dispatch, type checking, feature selection or general receiver dispatch. Conditional test code can create genuine ambiguity. |
+| C# | Class and interface method declarations, selected same-class calls and [static calls across files](INJECTION.md#c-sharp-static-calls). | These links are inferred. Ambiguous overloads, multiple class parts, shadowing, virtual dispatch and arbitrary receivers can prevent a match. |
+| Other inputs | Schema, HTTP, event and batch evidence can be used in the same workspace. | Check [supported inputs](../GUIDE.md) explicitly. Some languages contribute only metadata or contracts. |
+
+A directed question can cross a service boundary. For example, `Buy -> Server#Charge` can follow a Go gRPC call to a registered handler. Check the module, generated stub and registration in `evidence[].configuration`. An inferred path requires the matching wire identity. Restricted readers must be able to see the supporting files. Selected JavaScript registrations can supply a destination too. Use the destination's indexed file and line to disambiguate two handlers with the same name. The [service tests](../tests/test_service_links.py) exercise these cases. A direct caller query covers function calls. Use a directed path for a messaging or RPC boundary.
+
+For managed workspaces, enable the checkers you need on the CLI. Install the TypeScript helper once from a trusted DepVoyage source checkout using the same installation that runs the indexer.
+
+```sh
+npm ci --prefix depvoyage/compiler --ignore-scripts
+```
+
+In the target workspace choose the applicable options. The following example requires all three toolchains.
+
+```sh
+depvoyage refresh --typescript --go --java-modules
+depvoyage doctor
+```
+
+Managed refresh remembers each choice, including dashboard refreshes. Disable with `--no-typescript`, `--no-go` or `--no-java-modules`. Managed analysis keeps top-level folders separate. An import crossing them may remain unresolved. Direct `index` and `sync` commands require their original compiler flags on each run. Review [compiler scopes](COMPILER.md#choose-a-compiler-scope) before enabling broader resolution.
+
+## Roll out to a team
+
+Choose the index for the question. A [signed hub publication](ENTERPRISE.md#publish-from-each-repository) summarizes calls inside a repository. Explore marks it with `published_call_summary` even if source was included. Use the replica for contract discovery. Verify internal callers on an authorized full index at the same commit. A gateway can apply folder and tool grants to either index.
+
+1. Pilot on a known revision with one owner group, an explicit folder allowlist and a known caller outside the grant. Repeat with a second user. Verify both paths and source access. Keep databases, publishing credentials and the private dashboard off client machines.
+2. Grant `depvoyage_explore` for visible facts and citations. Add `file_at` only for users allowed to read retained source. It grants direct file reads as well. Use [identity policy](IDENTITY.md), [gateway audit](../GATEWAY.md) and the [team load harness](TEAM.md) to check changes of access while clients remain connected.
+3. Test an edit, a deletion, a parser failure, an expired generation and loss of access. Separately compare a removed contract against the base revision. Require zero cross-team disclosure and verify critical callers with their owners. Agree on acceptable latency, index age, missed links and storage before expanding.
+4. Evaluate real tasks with the team's agent and permitted file tools. Record correctness, total reads, cumulative tokens, residual context and successful tests. The [replay](CODEGRAPH.md) measures returned lines. A production rollout still needs task-level evaluation, recovery drills and operational sign-off.
+
+## Upgrade and roll back
+
+Upgrade readers first, then indexers and publishers. Keep the previous binary and a protected snapshot. Review existing folder-only grants because they admit the full registry. Install the refreshed language extra where needed. Rust source is now eligible for retention, and the TypeScript helper also sees JavaScript. Review [retention and access](../SECURITY.md#method-retrieval) before refreshing.
+
+Restart watchers, dashboard and MCP processes. Run a full managed `depvoyage refresh` or rebuild direct indexes with the original flags. Renew optional compiler imports and republish matching shards and replicas. The parser fingerprint changes and the first refresh rebuilds affected state. Index format 35 and chart version are unchanged. A publication still using the old extraction rules may lack new facts even when its format is readable.
+
+To roll back, stop readers and writers, restore the prior software, its corresponding index and policy, remove Explore-only tool names from older allowlists and reconnect clients with a supported profile. Recheck a known caller and a denied folder before reopening access. See [production readiness](READINESS.md#upgrade-and-rollback).

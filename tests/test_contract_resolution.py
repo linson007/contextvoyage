@@ -57,6 +57,127 @@ class Dotnet(Workspace):
     def rows(self, db, role):
         return db.execute("SELECT src,dst,path,line FROM edges WHERE rel=? ORDER BY dst", (role,)).fetchall()
 
+    def test_explore_same_class_and_split_class_refresh(self):
+        path = "shop/calc/Basket.cs"
+        self.write(
+            path,
+            """namespace Store;
+partial class Basket {
+    int Total(int items) => this.Adjust(items);
+    int Adjust(int items) { return ApplyDiscount(items); }
+    static int ApplyDiscount(int count, int percent = 5) => count * (100 - percent);
+}
+class Other {
+    int ApplyDiscount(int amount) => 0;
+}
+""",
+        )
+        db = self.index()
+
+        def ask(question):
+            return graph.run(db, "depvoyage_explore", query=question)
+
+        dest = "Basket#ApplyDiscount"
+        route = ask("How does Total reach " + dest + "?")
+        self.assertEqual(route["status"], "found")
+        self.assertEqual(
+            [(e["line"], e["relation"], e["provenance"]) for e in route["evidence"]],
+            [(3, "cs_calls", "inferred"), (4, "cs_calls", "inferred")],
+        )
+        self.assertEqual(ask("Who calls ApplyDiscount?")["status"], "ambiguous")
+        self.assertEqual(ask("Who calls Other#ApplyDiscount?")["status"], "no_visible_callers")
+        self.assertEqual(ask("Who calls " + dest + "?")["evidence"][0]["line"], 4)
+        peer = self.write("shop/parts/Peer.cs", "namespace Store; partial class Basket { }")
+        engine.index(db, self.root, code=True)
+        self.assertEqual(self.rows(db, "cs_calls"), [])
+        peer.unlink()
+        engine.index(db, self.root, code=True)
+        self.assertEqual(self.rows(db, "cs_calls"), self.rows(self.index(), "cs_calls"))
+        self.assertEqual(ask("How does Total reach " + dest + "?")["status"], "found")
+
+    def test_ordinary_calls_exclude_shadowing_ambiguous_shapes_and_other_receivers(self):
+        self.write(
+            "shop/lib/Format.cs",
+            """class Labels {
+    int Label(int count) => count;
+    int Run(System.Func<int, int> Label) => Label(1);
+    int Escape(System.Func<int, int> @Label) => Label(1);
+    int Local() { int Label(int arg) => 1; return Label(2); }
+    int Ref(Labels other) => other.Label(3);
+    int Shadow() { System.Func<int,int> Label = x => 3; return Label(1); }
+    System.Func<int> Later() => () => Label(4);
+    int Pick(int n) => n;
+    int Pick(string n) => 3;
+    int Choose() => Pick(4);
+    public virtual int Score() => 1;
+    int Dynamic() => Score();
+    int Missing() => Label();
+    int Extra() => Label(1,2);
+    static int Static() => Label(1);
+    int Direct(System.Func<int, int> Label) => this.Label(6);
+}
+""",
+        )
+        db = self.index()
+        [(src, dst, _, line)] = self.rows(db, "cs_calls")
+        self.assertEqual((src.split(".")[-1], dst.split(".")[-1], line), ("Direct", "Label", 17))
+        self.assertEqual(graph.run(db, "depvoyage_explore", query="Who calls Pick?")["status"], "ambiguous")
+
+    def test_overloaded_callers_do_not_join_different_bodies(self):
+        self.write(
+            "shop/Fees.cs",
+            """namespace Store;
+public static class Fees {
+    public static int Cost(int count) => Charge(count);
+    public static int Cost(int count, int factor) => count * factor;
+    static int Charge(int count) => count + 1;
+}
+""",
+        )
+        self.write(
+            "shop/Cart.cs",
+            """namespace Store;
+class Cart {
+    int Checkout() => Fees.Cost(10);
+    int Estimate() => Fees.Cost(10, 4);
+}
+""",
+        )
+        db = self.index()
+
+        def ask(q):
+            return graph.run(db, "depvoyage_explore", query=q)
+
+        [(site)] = ask("Who calls Charge?")["evidence"]
+        self.assertEqual((site["path"], site["line"]), ("shop/Fees.cs", 3))
+        self.assertEqual(ask("Cost -> Charge")["status"], "ambiguous")
+        self.assertEqual(ask("Fees.cs:3 -> Charge")["status"], "found")
+        self.assertEqual(ask("Fees.cs:4 -> Charge")["status"], "no_path")
+        self.assertEqual(ask("Checkout -> Charge")["status"], "found")
+        self.assertEqual(ask("Estimate -> Charge")["status"], "no_path")
+
+    def test_local_csharp_does_not_admit_cross_folder_call(self):
+        self.write("shop/private/Format.cs", HELPER)
+        self.write(
+            "shop/local/Reporter.cs",
+            SEND.replace("void Report()", "void Send() => Report();\n  void Report()"),
+        )
+        db = self.index()
+        self.assertEqual(len(self.rows(db, "cs_calls")), 2)
+        self.assertEqual(
+            graph.run(db, "depvoyage_explore", query="How does Send reach Render?")["status"], "found"
+        )
+        graph.restrict(db, ["shop/local"])
+        [(src, dst, path, _)] = self.rows(db, "cs_calls")
+        self.assertTrue(src.endswith(".Send") and dst.endswith(".Report"))
+        self.assertEqual(path, "shop/local/Reporter.cs")
+        self.assertEqual(
+            graph.run(db, "depvoyage_explore", query="How does Send reach Report?")["status"], "found"
+        )
+        hidden = graph.run(db, "depvoyage_explore", query="Who calls Render?")
+        self.assertNotIn("private", json.dumps(hidden))
+        self.assertEqual(hidden["status"], "no_visible_matches")
+
     def test_calls_require_unique_name_and_shape(self):
         helper = self.write("shop/lib/Format.cs", HELPER)
         caller = self.write("shop/app/Reporter.cs", SEND)

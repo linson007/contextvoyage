@@ -151,7 +151,7 @@ async function api(action, args = {}, value = "", repo = key) {
 }
 const pretty = text => text.replaceAll("_"," ");
 const nodeLabel = id => id.replace(/^([^:]+):/, (_,kind) => pretty(kind)+" · ");
-const relation = name => ({py_calls:"Python call",py_receiver:"Python receiver",cs_calls:"C# static call", queues_event:"Transactional outbox", may_publish:"Possible publication", ts_calls:"TypeScript call",
+const relation = name => ({py_calls:"Python call",py_receiver:"Python receiver",cs_calls:"C# call",rust_calls:"Rust call", queues_event:"Transactional outbox", may_publish:"Possible publication", ts_calls:"TypeScript call",
   go_calls:"Go call",java_calls:"Java call",provided_by:"provided by"})[name] || pretty(name);
 const owners = f => esc(f.owners.map(o=>o.replace(/^team:/,"")).join(", ") || (f.code === false ? "Metadata" : "No owner recorded")) +
   (f.owner_source ? " · "+esc(f.owner_source.replace("codeowners","CODEOWNERS")) : "");
@@ -680,7 +680,9 @@ function tools() {
         '<button id="copy">Copy configuration</button>' +
         `<p>Compact mode offers ${info.compact.length} common tools with the same index access. Use a gateway for folder grants.</p>
         <details><summary>Compact tools</summary><p>${esc(info.compact.join(", "))}</p></details>
-        <button data-copy="${esc(JSON.stringify({mcpServers:{depvoyage:{...info.mcp,args:[...info.mcp.args,"--compact"]}}}, null, 2))}">Copy compact configuration</button>`,
+        <button data-copy="${esc(JSON.stringify({mcpServers:{depvoyage:{...info.mcp,args:[...info.mcp.args,"--compact"]}}}, null, 2))}">Copy compact configuration</button>` +
+        (info.explore_mcp ? `<p>Explore mode offers one coding tool, <code>depvoyage_explore</code>. It checks cited files in this workspace before returning indexed source. Try “Who calls checkout?” after connecting.</p>
+        <button data-copy="${esc(JSON.stringify({mcpServers:{depvoyage:info.explore_mcp}}, null, 2))}">Copy Explore configuration</button>` : ""),
     )
   );
 }

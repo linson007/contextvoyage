@@ -209,6 +209,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert.match(await page.locator("[data-copy]").first().getAttribute("data-copy"), /--compact/);
     assert.match(await page.locator("#view").textContent(), /Compact mode offers 12 common tools/);
     assert.match(await page.locator("#view details").filter({hasText:"Compact tools"}).textContent(), /locate_code/);
+    assert.equal(await page.locator('[data-copy*="--explore"]').count(), 0);
     await route("files");
     assert.equal(await page.inputValue("#files [name=folder]"), "shipping/");
     await click('#view [data-page="files"]');
@@ -825,6 +826,15 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await click("[data-refresh]");
     await page.waitForSelector("[data-refresh]:enabled");
     await page.waitForSelector(".canvas");
+    await route("tools");
+    const explore = page.getByRole("button", {name:"Copy Explore configuration"});
+    const config = JSON.parse(await explore.getAttribute("data-copy")).mcpServers.depvoyage;
+    assert.equal(config.args.at(-1), "--explore");
+    assert(config.args.includes("--workspace") && config.args.includes("--home"));
+    assert(!config.args.includes("--db"));
+    await page.setViewportSize({width:390,height:840});
+    assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+    await page.setViewportSize({width:1350,height:890});
     await route("traces");
     await page.getByRole("button", {name: new RegExp(observed.trace)}).click();
     await page.getByRole("heading", {name: "No failure recorded"}).waitFor();

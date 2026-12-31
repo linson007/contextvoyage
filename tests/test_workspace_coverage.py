@@ -41,14 +41,14 @@ class WorkspaceCoverage(unittest.TestCase):
         return out.getvalue() + err.getvalue()
 
     def test_h2_readable_without_supported_code(self):
-        (self.root / "README.md").write_text("# My Rust project\n")
-        (self.root / "main.rs").write_text("fn main() {}\n")
+        (self.root / "README.md").write_text("# My Swift project\n")
+        (self.root / "main.swift").write_text("func main() {}\n")
         text = self.cli("init", "--yes")
         self.assertNotIn("DepVoyage is ready", text)
         text = self.cli("doctor", exit_code=1)
         self.assertIn("MCP index_status OK", text)
         self.assertIn("No supported source files", text)
-        self.assertIn(".rs", text)
+        self.assertIn(".swift", text)
         self.assertIn("Last refresh", text)
         self.assertIn("Compilers", text)
         self.assertIn("depvoyage init", text)
@@ -113,7 +113,7 @@ class WorkspaceCoverage(unittest.TestCase):
     def test_metadata_only_checkout_in_a_mixed_workspace(self):
         web.sample(self.root)
         shipping = self.root / "shipping"
-        (shipping / "listener.py").rename(shipping / "listener.rs")
+        (shipping / "listener.py").rename(shipping / "listener.swift")
         for repo in self.root.iterdir():
             commit(repo, 1700000000)
         self.cli("init", "--only", "orders", "--only", "shipping", "--only", "partners", "--yes")
@@ -126,7 +126,7 @@ class WorkspaceCoverage(unittest.TestCase):
         self.assertEqual(coverage["contract_only"], ["partners"])
         self.assertIn("metadata_only_repositories", result["gaps"])
         self.assertIsNone(result["summary"]["current_consumers"])
-        (shipping / "listener.rs").rename(shipping / "listener.py")
+        (shipping / "listener.swift").rename(shipping / "listener.py")
         self.cli("refresh", "--repo", "shipping")
         self.assertNotIn("Metadata only", self.cli("doctor"))
 

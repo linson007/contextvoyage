@@ -28,6 +28,19 @@ Each round submits one request per identity while a writer refreshes the index. 
 
 A historical manual run of the separate Git benchmark used 100 synthetic repositories and 10,000 files. Cold indexing took 3.42 s. An unchanged refresh took 145 ms and read zero source blobs. A one-file edit took 156 ms and read one blob. The 500 in-process queries recovered the expected endpoints. Those timings exclude gateway overhead.
 
+## Exercise Explore under load
+
+Run the [coding profile](AGENT_CONTEXT.md) through the same Unix gateway. The first command uses 550 signed subjects in 55 teams, with 16 active client threads. The second changes grants between rounds. Run the commands independently with the identity dependencies above.
+
+```sh
+.venv/bin/python -m benchmarks.benchmark_team --explore --users 550 --clients 16 --teams 55 --extra 10
+.venv/bin/python -m benchmarks.benchmark_team --explore --users 60 --clients 8 --teams 6 --extra 10 --rotate-grants --duration 6 --interval 1
+```
+
+Every team has a synthetic subscriber to the same topic, a different destination, a different `CODEOWNERS` rule and ten extra files. Two thirds of the questions ask for an event consumer and one third use prose. Subjects alternate between `depvoyage_explore` alone and the same grant with `file_at`. The harness checks visible paths and evidence, owners, authorized excerpts, revoked requests and audit totals. It also refreshes the WAL database. The rotation run can finish a different number of rounds depending on host load.
+
+On one Apple Silicon host the first run verified 550 requests in 13.89 seconds, with 364 ms median and 611 ms p95. Four rotating rounds verified 240 requests including all 24 expected denials. These short runs cover a small synthetic repository on local storage. They do not size a production deployment or exercise a remote identity provider. See the [comparison and measurements](CODEGRAPH.md) for the setup. Test the intended repository sizes, request mix, gateway transport and peak concurrency before expanding access.
+
 ## Measured results
 
 Four overlapping manual workloads on one host on 23 December 2026 exercised 342,400 requests. The operator checked results and reconciled gateway audit counts. There were 333,270 successful calls, 9,130 expected denials and no unexpected failures in these runs. The first workload began during development, before the relay retry change. The other workloads used admission retries. An earlier synchronized burst without retries hit connection refusals and is excluded from these totals.

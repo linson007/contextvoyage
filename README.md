@@ -17,9 +17,21 @@ uv tool install depvoyage
 depvoyage init
 ```
 
-Choose **Set up Teams**, review the folders and confirm. For Java, Kotlin, C#, Go, JavaScript, TypeScript or YAML, install with `uv tool install --python 3.13 'depvoyage[languages]'` instead of the first command.
+Choose **Set up Teams**, review the folders and confirm. For Java, Kotlin, C#, Go, Rust, JavaScript, TypeScript or YAML, install with `uv tool install --python 3.13 'depvoyage[languages]'` instead of the first command.
 
 DepVoyage stores searchable source in a local SQLite index. Keep the dashboard link private. Each connected agent can read every selected repository.
+
+## Ask a coding agent
+
+From an indexed workspace, use a symbol, a path or a question. Replace the example names with ones in your project.
+
+```sh
+depvoyage explore 'Who calls checkout?' --workspace "$PWD"
+depvoyage explore handleUpload --to checkQuota --workspace "$PWD"
+depvoyage connect --explore --print
+```
+
+[Explore](architecture/AGENT_CONTEXT.md) gives an agent one MCP tool for callers, source, suggested tests and gaps. [Compare first answers with CodeGraph](architecture/CODEGRAPH.md) or [try a two-repository example](#review-two-repositories). Existing MCP entries keep their profile.
 
 ## Run a first review
 
@@ -43,6 +55,7 @@ depvoyage sample commerce
 cd commerce
 depvoyage init --only orders --only shipping --yes --client none
 depvoyage doctor
+depvoyage explore "Who consumes order.cancelled?" --workspace "$PWD"
 depvoyage team-review --workspace "$PWD" orders/api.py
 ```
 

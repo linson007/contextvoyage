@@ -14,7 +14,7 @@ TEST_NAME = re.compile(
     r"(^|/)(tests?|__tests__|spec|specs)/|(^|/)(test_|spec_)[^/]+\.py$"
     r"|(?:[._](?:test|spec)|Tests?|Spec)\.(?:go|py|[jt]sx?|mjs|cjs|java|kt|cs)$"
 )
-CODE = (".py", ".java", ".kt", ".cs", ".go", ".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs")
+CODE = (".py", ".java", ".kt", ".cs", ".go", ".js", ".ts", ".tsx", ".jsx", ".rs", ".mjs", ".cjs")
 
 
 JAVA_TEST_METHODS = {"Test", "ParameterizedTest", "RepeatedTest", "TestFactory", "TestTemplate"}
@@ -147,7 +147,8 @@ def recommendations(db, catalog, paths, rows, limit=20):
         if is_test(path, annotated):
             link = (
                 "Calls the changed code"
-                if rel in {"java_calls", "py_calls", "calls", "cs_calls", "ts_calls", "go_calls"}
+                if rel
+                in {"java_calls", "py_calls", "calls", "cs_calls", "ts_calls", "go_calls", "rust_calls"}
                 and hops == 1
                 else "Linked to the change"
             )

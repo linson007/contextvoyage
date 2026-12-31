@@ -39,6 +39,8 @@ def make_parser(language):
 
     if language == "java":
         from tree_sitter_java import language as grammar
+    elif language == "rust":
+        from tree_sitter_rust import language as grammar
     elif language == "csharp":
         from tree_sitter_c_sharp import language as grammar
     elif language == "kotlin":
@@ -688,8 +690,37 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
 
     def visit(node, scope, base="", resource=False):
         line = node.start_point.row + 1
+        member = None
+        if (
+            node.type in ("function_expression", "arrow_function")
+            and node.parent.type == "assignment_expression"
+        ):
+            target = text(field(node.parent, "left"))
+            if re.fullmatch(r"(?:module\.exports|[A-Za-z_$][\w$]*)\.[A-Za-z_$][\w$]*", target):
+                scope += "." + target
+                owner, _, member = target.rpartition(".")
+                if ports is not None:
+                    ports.append((owner, "compiler_member", scope, line))
+        if language == "go" and node.type == "method_declaration" and ports is not None:
+            receiver = field(node, "receiver")
+            if receiver and len(receiver.named_children) == 1:
+                typ = text(field(receiver.named_children[0], "type"))
+                if match := re.fullmatch(r"\*?(\w+)(?:\[[\w,\s]+\])?", typ):
+                    name = text(field(node, "name"))
+                    ports.append((match[1], "compiler_member", f"go:{path}.{match[1]}.{name}", line))
         if regions is not None:
             kind = REGION_TYPES.get(node.type)
+            if member:
+                regions.append((line, node.end_point.row + 1, "method", member))
+                kind = None
+            elif (
+                node.type in ("arrow_function", "function_expression")
+                and node.parent.type == "variable_declarator"
+            ):
+                name = field(node.parent, "name")
+                if name and name.type == "identifier":
+                    regions.append((line, node.end_point.row + 1, "function", text(name)))
+                    kind = None
             if kind:
                 name = text(field(node, "name"))
                 regions.append((line, node.end_point.row + 1, kind, name))
@@ -860,10 +891,11 @@ def parse(path, source, regions=None, flows=None, ports=None, route_hints=None):
         for child in node.named_children:
             yield from visit(child, scope, base, resource)
 
-    yield from visit(tree.root_node, language + ":" + path)
+    prefix = "typescript" if language == "tsx" else language
+    yield from visit(tree.root_node, prefix + ":" + path)
 
 
-def kotlin(path, source, ports=None):
+def kotlin(path, source, ports=None, regions=None):
     """Literal Spring annotations and common client calls in Kotlin source."""
     grammar = parser("kotlin")
     data = source.encode()
@@ -899,6 +931,15 @@ def kotlin(path, source, ports=None):
 
     def visit(node, owner, prefix):
         if node.type in ("class_declaration", "function_declaration"):
+            if regions is not None:
+                regions.append(
+                    (
+                        node.start_point.row + 1,
+                        node.end_point.row + 1,
+                        REGION_TYPES[node.type],
+                        text(field(node, "name")),
+                    )
+                )
             owner += "." + text(field(node, "name"))
             for modifiers in node.named_children:
                 if modifiers.type != "modifiers":

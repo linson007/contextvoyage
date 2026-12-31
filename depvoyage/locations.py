@@ -236,6 +236,7 @@ def functions(db, query, anchors, limit):
     return dict(
         strategy="functions",
         retrieval_strategy=anchors["strategy"],
+        **({"ambiguous": True} if anchors.get("ambiguous") else {}),
         mode=anchors["mode"],
         matches=[row for _, row in ranked[:limit]],
         truncated=truncated or len(ranked) > limit,
@@ -291,6 +292,10 @@ def rank(db, query, candidates, limit, *, intent=False):
         from depvoyage import retrieval, semantic
 
         terms = retrieval.concepts(query)
+        if session and session.excerpts:
+            # Short literal status and error codes distinguish otherwise
+            # identical method names before the excerpt shortlist is cut.
+            terms = list(dict.fromkeys(re.findall(r"\b[0-9]{2,6}\b", query)[:4] + terms))[:24]
         use_vectors = db.execute("SELECT 1 FROM chunks WHERE vector IS NOT NULL LIMIT 1").fetchone()
         try:
             text = context.search_code(

@@ -20,7 +20,7 @@ from depvoyage.test_selection import (
     test_info,
 )
 
-LANGUAGES = ("csharp", "java", "kotlin", "typescript", "javascript", "go", "python")
+LANGUAGES = ("csharp", "java", "kotlin", "typescript", "javascript", "go", "rust", "python")
 EDGE_LIMIT = 100000
 CHAIN_LIMIT = 40
 SEEDS = 20000

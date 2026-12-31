@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Iterable
 from datetime import datetime, timezone
+from itertools import chain
 from typing import Any, TypedDict
 
 from depvoyage import change_evidence
@@ -83,16 +85,33 @@ def verify(db: sqlite3.Connection, expected: str) -> None:
         raise ValueError("Index snapshot changed or unavailable. Restart from the first page.")
 
 
-def snapshot(db: sqlite3.Connection, result: dict[str, Any]) -> Snapshot:
+def snapshot(
+    db: sqlite3.Connection, result: dict[str, Any], *, cited_paths: Iterable[str] | None = None
+) -> Snapshot:
     metadata = dict(db.execute("SELECT key,value FROM metadata WHERE key IN ('refreshed_at','worktrees')"))
-    revisions = {}
+    revisions: dict[str, str] = {}
+    paths = set(cited_paths) if cited_paths is not None else None
     # Managed filesystem checkouts carry a HEAD hint, never a proof of file contents.
     if not change_evidence.restricted(db):
         for tree in json.loads(metadata.get("worktrees", "{}")).values():
             active = tree.get("active")
             if active and (commit := tree["members"][active].get("commit")):
-                revisions["" if active == "." else active + "/"] = commit
-    for prefix, head in db.execute("SELECT prefix,head FROM revisions ORDER BY prefix"):
+                prefix = "" if active == "." else active + "/"
+                if paths is None or any(path.startswith(prefix) for path in paths):
+                    revisions[prefix] = commit
+    # A coding answer needs its cited repositories even if they sort past the
+    # first 100. Use the same root and top-level keys as context.revision.
+    rows: Iterable[tuple[str, str]]
+    if paths is None:
+        rows = db.execute("SELECT prefix,head FROM revisions ORDER BY prefix")
+    else:
+        prefixes = {p.partition("/")[0] + "/" for p in paths if "/" in p}
+        if paths:
+            prefixes.add("")
+        rows = chain.from_iterable(
+            db.execute("SELECT prefix,head FROM revisions WHERE prefix=?", (key,)) for key in sorted(prefixes)
+        )
+    for prefix, head in rows:
         if db.execute(
             "SELECT 1 FROM files WHERE path>=? AND path<? AND path NOT GLOB '@*' LIMIT 1",
             (prefix, prefix[:-1] + "0" if prefix else chr(0x10FFFF)),
@@ -132,7 +151,13 @@ def snapshot(db: sqlite3.Connection, result: dict[str, Any]) -> Snapshot:
     )
 
 
-def annotate(db: sqlite3.Connection, result: dict[str, Any], budget: int | None = None) -> None:
+def annotate(
+    db: sqlite3.Connection,
+    result: dict[str, Any],
+    budget: int | None = None,
+    *,
+    cited_paths: Iterable[str] | None = None,
+) -> None:
     for key in ("evidence", "relationships", "potential_conflicts"):
         for row in result.get(key) or ():
             if isinstance(row, dict) and "relation" in row and isinstance(row.get("target"), str):
@@ -141,7 +166,7 @@ def annotate(db: sqlite3.Connection, result: dict[str, Any], budget: int | None 
                     if row.get("provenance") == "inferred"
                     else quality(row["relation"], row["target"])
                 )
-    info = snapshot(db, result)
+    info = snapshot(db, result, cited_paths=cited_paths)
     result["snapshot_info"] = info
     if budget is not None:
         # Keep the 1.x byte ceiling, retaining decision counts even in a tiny response.

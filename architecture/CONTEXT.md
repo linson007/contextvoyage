@@ -2,6 +2,7 @@
 
 | Goal | Start here | Evidence to verify |
 | --- | --- | --- |
+| Trace code in one request | [Explore](AGENT_CONTEXT.md) | Caller lines, directed path, retained source, snapshot and gaps |
 | Review managed files | [Review profile](#focused-review-profile) | Saved generation and source digest |
 | Find an implementation | [Compact or Full](#retrieve-method-context) | Method line and caller on the selected revision |
 | Compare two index snapshots | [CLI comparison](#review-a-change) | Base and head digests, extractor settings and retained source |

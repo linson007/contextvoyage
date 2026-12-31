@@ -641,7 +641,7 @@ def resolved_loops(tree, literals):
     }
 
 
-def class_bindings(path, tree, unit, parts):
+def class_bindings(path, tree, unit, parts, local_methods):
     """Avoid confusing an imported module function with an instance method."""
 
     def bindings_in(body):
@@ -662,11 +662,39 @@ def class_bindings(path, tree, unit, parts):
     if not any(isinstance(item, ast.ClassDef) for item in tree.body):
         return
     counts = bindings_in(tree.body)
+    known = {}
     for cls in tree.body:
         if not isinstance(cls, ast.ClassDef) or counts[cls.name] != 1 or cls.decorator_list:
             continue
         methods = [item for item in cls.body if isinstance(item, FUNCTION)]
         unique = bindings_in(cls.body)
+        # Use only ordinary methods or a single earlier local base. Any
+        # rebinding, decorated override or instance field hides the base slot.
+        slots = {}
+        if len(cls.bases) == 1 and isinstance(cls.bases[0], ast.Name) and not cls.keywords:
+            slots.update(known.get(cls.bases[0].id, {}))
+        for name in unique:
+            slots.pop(name, None)
+        for method in methods:
+            args = method.args.posonlyargs + method.args.args
+            if (
+                unique[method.name] == 1
+                and not method.decorator_list
+                and args
+                and args[0].arg == "self"
+                and not cls.keywords
+            ):
+                slots[method.name] = (f"{path}.{cls.name}.{method.name}", method.lineno)
+                local_methods[method] = slots
+        for child in ast.walk(cls):
+            if (
+                isinstance(child, ast.Attribute)
+                and isinstance(child.ctx, (ast.Store, ast.Del))
+                and isinstance(child.value, ast.Name)
+                and child.value.id == "self"
+            ):
+                slots.pop(child.attr, None)
+        known[cls.name] = slots
         modes = ["instance"]
         for method in methods:
             if unique[method.name] != 1 or method.decorator_list:
@@ -740,7 +768,7 @@ def constructor_fields(cls, resolve):
     return fields
 
 
-def receiver_calls(fn, resolve, nested_locals, fields):
+def receiver_calls(fn, resolve, nested_locals, fields, methods):
     """Only single-bound local receivers with a lexical source of type evidence."""
     writes = Counter()
     for node in ast.walk(fn):
@@ -792,7 +820,15 @@ def receiver_calls(fn, resolve, nested_locals, fields):
                 if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Attribute):
                     continue
                 obj = call.func.value
-                if isinstance(obj, ast.Name) and obj not in nested_locals and obj.id in env:
+                if (
+                    isinstance(obj, ast.Name)
+                    and obj.id == "self"
+                    and obj not in nested_locals
+                    and writes["self"] == 1
+                    and call.func.attr in methods
+                ):
+                    sites[call] = "self", methods[call.func.attr]
+                elif isinstance(obj, ast.Name) and obj not in nested_locals and obj.id in env:
                     mode, name = env[obj.id]
                     sites[call] = mode, name + "." + call.func.attr
                 elif (
@@ -830,7 +866,9 @@ def bindings(path, tree, versions, unreachable=(), loops=None, *, module, nested
         for name, target in imports(tree.body, package, unit).items():
             if target:
                 yield unit + "/" + ".".join(target), "reexport", unit + "/" + ".".join([*parts, name]), 1
-    yield from class_bindings(path, tree, unit, parts)
+    local_methods = {}
+    local_definitions = set()
+    yield from class_bindings(path, tree, unit, parts, local_methods)
     for fn in tree.body:
         if not isinstance(fn, (*FUNCTION, ast.ClassDef)):
             continue
@@ -872,7 +910,7 @@ def bindings(path, tree, versions, unreachable=(), loops=None, *, module, nested
         )
     }
     aliases = imports(tree.body, package, unit)
-    if not aliases:
+    if not aliases and not local_methods:
         return
     tables = {(t.get_name(), t.get_lineno()): t for t in module.get_children()}
     # Register results before visiting calls, regardless of statement order.
@@ -944,6 +982,7 @@ def bindings(path, tree, versions, unreachable=(), loops=None, *, module, nested
                 ),
                 nested_locals,
                 fields,
+                local_methods.get(stmt, {}),
             )
             caller += "." + stmt.name
             pending = [(n, None) for n in stmt.body]
@@ -1001,6 +1040,13 @@ def bindings(path, tree, versions, unreachable=(), loops=None, *, module, nested
                         yield unit + "/" + check, "type_check", caller, node.lineno
             if node in receivers:
                 mode, target = receivers[node]
+                if mode == "self":
+                    # File-qualified keys isolate parallel module layouts with
+                    # the same dotted name (for example, src/pkg and pkg).
+                    target, definition = target
+                    if target not in local_definitions:
+                        local_definitions.add(target)
+                        yield unit + "/@self:" + target, "definition", "python:" + target, definition
                 yield unit + "/@" + mode + ":" + target, "py_receiver", caller, node.lineno
                 continue
             name = imported_name(node.func, aliases, module, local, nested_locals, target_only)

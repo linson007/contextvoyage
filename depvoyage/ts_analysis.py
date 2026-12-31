@@ -9,6 +9,7 @@ from pathlib import Path
 from depvoyage.json_util import unique
 
 SCRIPT = Path(__file__).with_name("compiler") / "analyze.cjs"
+SUFFIXES = (".ts", ".tsx", ".js", ".mjs", ".cjs", ".jsx")
 
 
 def package_paths(files):
@@ -52,7 +53,7 @@ def compile_files(files, *, diagnostics=None, repository=False):
                 config = [path, data.decode("utf-8-sig")]
             except UnicodeError:
                 pass
-        if not path.endswith(".ts"):
+        if not path.endswith(SUFFIXES):
             continue
         try:
             sources[path] = data.decode().replace("\r\n", "\n").replace("\r", "\n")

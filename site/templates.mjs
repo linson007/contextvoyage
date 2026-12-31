@@ -53,6 +53,7 @@ export function home({ esc }, latest) {
       <summary>More setup options</summary>
       <div class="setup-links">
         <a href="setup.html">Read the setup prompt ${arrow}</a>
+        <a href="agent-context.html">Try one coding tool ${arrow}</a>
         <a href="context.html#retrieve-method-context">Find method context ${arrow}</a>
         <a href="context.html#plan-a-multi-part-lookup">Try a multi-part question ${arrow}</a>
         <a href="organization.html#interactive-enterprise-setup">Set up the Enterprise pilot ${arrow}</a>
@@ -127,11 +128,13 @@ export function home({ esc }, latest) {
       <a href="walkthrough.html">Read the product walkthrough ${arrow}</a>
     </div>
     ${[[
+      ["Explore for coding", "Ask one question for callers, owners, source and suggested tests.", "agent-context.html"],
       ["Agent context", "Find methods from a question and verify callers and dependencies.", "context.html"],
       ["Change review", "Check Git changes and API or event contracts before merging.", "docs.html#run-a-first-review"],
       ["Incident investigation", "Correlate imported traces with indexed evidence.", "investigation.html#automated-root-cause-analysis"],
       ["Compare tools", "Choose a tool by task, compare seven public projects and try the Commerce example.", "compare.html"],
-      ["MCP tool reference", "Start with the focused review profile or browse the full registry.", "tools.html"],
+      ["CodeGraph comparison", "Compare the source lines returned for the same coding questions.", "codegraph.html"],
+      ["MCP tool reference", "Choose Explore, Review, Compact or the full registry.", "tools.html"],
     ], [
       ["Framework dependency resolution", "Trace FastAPI, NestJS and .NET providers, ASP.NET Core routes and outbox saves.", "injection.html"],
       ["Runtime validation", "Check five applications and compare default, closed-world and factory-assisted Spring results.", "accuracy.html#application-container-validation"],

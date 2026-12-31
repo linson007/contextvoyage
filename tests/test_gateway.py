@@ -66,6 +66,25 @@ class AccessTests(unittest.TestCase):
             self.assertTrue(all(h["path"].startswith("fulfilment/") for h in answer["matches"]))
             self.assertEqual(answer.get("next_tool"), "file_at" if "file_at" in tools else None)
 
+    def test_explore_rechecks_source_and_folder_grants(self):
+        with sqlite3.connect(self.db) as db:
+            engine.index(db, Path(__file__).resolve().parents[1] / "example", code=True)
+        db.close()
+        tool = "depvoyage_explore"
+        query = "Who consumes order.cancelled?"
+        for tools in ([tool], [tool, "file_at"], [tool, "get_evidence"]):
+            self.grant({"folders": ["shipping"], "tools": tools})
+            reply = self.invoke(tool, query=query, source="auto")
+            result = json.loads(reply["result"]["content"][0]["text"])
+            self.assertEqual(result["analysis"]["working_tree"], "unchecked")
+            self.assertEqual([m["symbol"] for m in result["matches"]], ["cancel_shipment"])
+            self.assertNotIn("fulfilment", str(result))
+            self.assertEqual(bool(result["snippets"]), "file_at" in tools)
+            self.assertEqual("carrier.example" in str(result.get("snippets")), "file_at" in tools)
+        self.grant({"folders": ["shipping"], "tools": ["file_at"]})
+        self.assertIn("Access denied", str(self.invoke(tool, query=query)))
+        self.assertNotIn(query, self.log.read_text())
+
     def test_live_grants_and_audit(self):
         result = self.invoke(intent="cancel privatequery")
         details = json.loads(result["result"]["content"][0]["text"])

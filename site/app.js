@@ -171,7 +171,7 @@ function filterTools() {
       if (link.closest(".toc, .compact-toc")) link.hidden = tool.hidden;
     }
   }
-  one("#tool-count").textContent = count + " tools";
+  one("#tool-count").textContent = count + (count === 1 ? " tool" : " tools");
 }
 if (profile) profile.onchange = filterTools;
 

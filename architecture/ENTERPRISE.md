@@ -111,6 +111,8 @@ For batch deployments, upgrade publishers and readers, refresh each index and re
 
 ## Publish from each repository
 
+Hub bundles summarize internal calls and preserve selected contract facts. [Explore](AGENT_CONTEXT.md#roll-out-to-a-team) reports `analysis.call_graph` as `published_summary` and sets `published_call_summary` in `gaps` on a hub replica. Including source enables permitted excerpts but does not restore all internal edges. Keep an authorized full repository index at the published revision for coding tasks that need caller or path verification.
+
 Create one key per repository and give the public half to the hub administrator.
 
 Use Python 3.12 for the hub extra, matching the container image and CI examples. Run these commands from a private directory outside the source checkout.
@@ -500,7 +502,7 @@ Publishers send complete fact bundles for their repositories. On sync, each quer
 ## What is not covered
 
 - C# support includes [ASP.NET Core routes](INJECTION.md#aspnet-core-routes), [selected typed HTTP clients](INJECTION.md#typed-httpclient-and-aspire), [service registration and constructor injection](INJECTION.md#net-service-registration), class and interface regions, source search and related impact traversal. General C# call analysis is unavailable. Refresh with the updated language extra and review retention before publishing private replicas.
-- Ruby, PHP, Scala, Rust, Swift and Terraform are not analyzed. Repositories in those languages appear only through formats such as OpenAPI, GraphQL and SQL.
+- Rust supports [syntax-based calls](AGENT_CONTEXT.md#language-coverage). Ruby, PHP, Scala, Swift and Terraform are not analyzed. Repositories in those languages appear only through formats such as OpenAPI, GraphQL and SQL.
 - Calls whose address is known only at run time stay unresolved. Add [trace evidence](../GUIDE.md#add-partner-and-runtime-evidence) for those.
 - Spring Cloud Config prefixes require a unique matching application and supported shared configuration. Independent hub publishers cannot mount controllers in other repositories. A URL variable that is assigned more than once also stays unresolved.
 - Render and lint the Helm chart, then validate the image, chart, PostgreSQL and your identity provider together in staging.

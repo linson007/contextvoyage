@@ -12,6 +12,8 @@ The [MCP input baseline](../tests/mcp-v1.json) records the tool names, required 
 
 ## Upgrade and rollback
 
+**Enabling [Explore](AGENT_CONTEXT.md#upgrade-and-roll-back)?** Review folder-only grants and retained source before refreshing. Verify a known caller, an excluded path and the loss of excerpt access when `file_at` is removed from a tool allowlist. On a hub replica expect `published_call_summary`. Confirm internal callers against an authorized full index at the same revision.
+
 **Enabling [Batch & exports](BATCHES.md)?** Refresh existing indexes with the original flags and republish affected bundles. Verify a known job, one file reader and a restricted view before rollout. Review the new `unresolved_batch` coverage warning on a representative change. Keep the previous package and snapshots for rollback.
 
 **Moving to 1.1.60 or later?** Record `compiler_scope` from `index_status` before changing a compiler index. Older indexes without a scope retain folder isolation. Fresh standalone Git checkouts can compile across folders. Managed refreshes and folder selections stay restricted.

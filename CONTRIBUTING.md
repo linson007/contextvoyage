@@ -213,6 +213,8 @@ python3 -m benchmarks.benchmark_aspire --root "$root" --fetch --dashboard --stri
 
 ## Replay source comparisons
 
+Use `python3 -m unittest tests.test_agent_explore tests.test_agent_review tests.test_rust_links` for [coding agent context](architecture/AGENT_CONTEXT.md). The [CodeGraph study](architecture/CODEGRAPH.md) gives the pinned replay commands, task labels, access checks and measurement limits. Run comparisons in a disposable directory. Commit only reviewed aggregates and public question labels. Keep raw tool output, token caches, local indexes and private repositories outside the checkout.
+
 With the [language parsers](requirements/languages.txt), Python 3.14, Chrome and the site browser dependencies installed, run these commands from the DepVoyage checkout. Use a disposable environment for third-party tools. Repowise writes its own index and setup files, so give it a separate copy. Keep the original Git checkouts clean.
 
 ```sh

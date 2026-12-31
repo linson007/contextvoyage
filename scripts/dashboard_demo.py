@@ -320,6 +320,7 @@ def snapshot(home):
     summary = read("summary", search=True, impact=True, traces=True)
     summary["search"]["regex"] = False
     del summary["mcp"]
+    summary.pop("explore_mcp", None)
     files = read("list_files", limit=25)["files"]
     reviews = {}
     for file in files:

@@ -50,6 +50,7 @@ def use_teams(args):
         or args.client
         or args.worktree
         or args.review_tools
+        or args.explore
         or args.compact
         or args.all_folders
         or args.team_config
@@ -61,6 +62,8 @@ def use_teams(args):
         or args.reconfigure
         or args.parsers is not None
         or args.java_modules is not None
+        or args.typescript is not None
+        or args.go is not None
         or args.java_group
         or args.parallel is not None
         or args.watch

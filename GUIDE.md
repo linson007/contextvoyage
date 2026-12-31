@@ -39,7 +39,7 @@ If the page stays on **Preparing your workspace…** on macOS, reopen the privat
 
 Over SSH or if the browser cannot launch, interactive setup falls back to the terminal. Use `depvoyage init --web` to request the browser session explicitly, even with redirected input. With `--yes`, noninteractive input or workspace options such as `--client` and `--only`, plain initialization continues directly with Teams. Use `--teams` for the terminal folder and assistant pickers or `--enterprise` for the terminal organization menu.
 
-If the command is missing, run `uv tool update-shell` and open a new shell. For a local build, [install from this checkout](#install-from-this-checkout). Python 3.9+ with SQLite FTS5 works for the core CLI. For Java, Kotlin, C#, Go, JavaScript, TypeScript or YAML, replace the first command with `uv tool install --python 3.13 'depvoyage[languages]'` to include the parsers.
+If the command is missing, run `uv tool update-shell` and open a new shell. For a local build, [install from this checkout](#install-from-this-checkout). Python 3.9+ with SQLite FTS5 works for the core CLI. For Java, Kotlin, C#, Go, Rust, JavaScript, TypeScript or YAML, replace the first command with `uv tool install --python 3.13 'depvoyage[languages]'` to include the parsers.
 
 ### Review two repositories
 
@@ -95,6 +95,10 @@ Replace `shop` with a name or ID from `depvoyage workspaces list` and use your o
 
 ### Ask your first question
 
+For coding, [start with Explore](architecture/AGENT_CONTEXT.md) on a managed workspace. Run `depvoyage explore "Who consumes order.cancelled?" --workspace "$PWD"` in the Commerce example. To inspect a one-tool client configuration, run `depvoyage connect --explore --print` or choose **Integrations → Copy Explore configuration** on the private dashboard. Check `analysis.working_tree` and `gaps` in the answer. Verify cited lines before editing.
+
+For clients with review tools, try the following prompt.
+
 > Use DepVoyage index_status to check coverage. What could break if I change the function at my cursor? Cite files and lines and flag anything you cannot verify.
 
 Try a route, topic or field suggested by `init`. Open the dashboard to explore its connections.
@@ -102,8 +106,8 @@ Try a route, topic or field suggested by `init`. Open the dashboard to explore i
 For a small team, [verify one checkout before adding its callers](architecture/SMALL_TEAM.md). The walkthrough includes a repeatable test with three repositories and ten concurrent readers.
 
 - **Multiple repositories** — Run `depvoyage init ~/projects` in an interactive terminal to [choose repositories](#choose-what-to-index) from a trusted parent directory. Run subsequent project commands from that directory or pass the same path. Without a path, project commands use the nearest Git root or current folder. A saved workspace inside that Git root takes precedence when you are inside it.
-- **Health** — `depvoyage doctor` checks the local MCP server, reports skipped inputs and exits unsuccessfully on parse errors, an empty index, metadata-only checkouts or an unverifiable project configuration. Check each named checkout for unsupported languages. Contract-only checkouts are listed separately. Confirm the client connection separately by calling `index_status` in the agent.
-- **Refresh** — Run `depvoyage refresh` from the [workspace root](#select-a-workspace) after edits or upgrades. Append `--watch` to `init` or `refresh` to recheck the working tree every minute until Ctrl+C. This reads supported files on each pass.
+- **Health** — `depvoyage doctor` checks the local MCP server, reports skipped inputs and exits unsuccessfully on parse errors, an empty index, metadata-only checkouts or an unverifiable project configuration. Check each named checkout for unsupported languages. Contract-only checkouts are listed separately. Confirm the connection in the agent with `index_status` or, in Explore mode, `depvoyage_explore`.
+- **Refresh** — Run `depvoyage refresh` from the [workspace root](#select-a-workspace) after edits or upgrades. Append `--watch` to `init` or `refresh` to recheck the working tree every minute until Ctrl+C. This reads supported files on each pass. For an earlier refresh on edits, use `--watch --watch-interval 2`. The [optional poll](architecture/AGENT_CONTEXT.md#refresh-during-an-edit) checks file metadata between full passes.
 - **Optional parsers** — Terminal Teams setup offers parser installation when needed. Use `depvoyage init --yes --parsers install --client codex` in an isolated tool environment for unattended installation. `--yes` alone skips optional downloads and client prompts.
 - **Storage** — Project commands share the dashboard catalog in `~/.depvoyage/dashboard`. Pass `--home PATH` after each command to use another private directory. For standalone queries use the explicit database path shown by `depvoyage connect --print` with `depvoyage --db PATH query "…"`. The low-level `index` command keeps its own database.
 
@@ -121,6 +125,8 @@ depvoyage --version
 `depvoyage update` is an alias for `depvoyage upgrade`. Both use uv to upgrade the current tool installation. For pipx installations, use `pipx upgrade depvoyage`.
 
 Before upgrading from 0.x, [back up the workspace and record its configuration](architecture/READINESS.md#upgrade-and-rollback). Restart running dashboard, watch and MCP processes after upgrading. Run `depvoyage refresh` from your project to refresh the index with the saved folder selection.
+
+When upgrading to 1.1.71, update readers and writers, review [tool grants](GATEWAY.md#limit-tools-and-check-service-health), install the updated languages extra if needed and perform one full refresh before selective refreshes. [Explore setup](architecture/AGENT_CONTEXT.md#upgrade-and-roll-back) covers new Rust source retention, mixed JavaScript and TypeScript compilation, and shared snapshots.
 
 For [database mapping and column impact](architecture/DATABASE.md), refresh all selected repositories together with the original flags. The extractor change triggers a rebuild on index format 35. Renew compiler imports and republish shared snapshots. Upgrade publishers, the hub and readers together, then synchronize and restart them. Review the new identifiers and tool grants before sharing results.
 
@@ -451,7 +457,7 @@ The `serve` command starts a local MCP stdio server. For eight review tools, pre
 
 Print matching project instructions with `depvoyage connect --workspace shop --review-tools --instructions codex`. With source retention enabled, this local profile can use `get_evidence` to verify a `search_code` match by path, line and digest.
 
-For a new compact client, run `depvoyage init --yes --client codex --compact` from the intended workspace, or inspect `depvoyage connect --workspace shop --compact --print`. Existing client entries are preserved. Repeat initialization lists each matched client's saved profile. `depvoyage connect --instructions codex` uses that profile when it finds a matching project entry. Omit both profile flags for the full registry. Use **Integrations → Copy compact configuration** for the same 12-tool interface in a local agent. Compact mode limits tool discovery and calls. It preserves full access to the selected local index. Use the [gateway](GATEWAY.md) for scoped team access.
+For a new compact client, run `depvoyage init --yes --client codex --compact` from the intended workspace, or inspect `depvoyage connect --workspace shop --compact --print`. Existing client entries are preserved. Repeat initialization lists each matched client's saved profile. `depvoyage connect --instructions codex` uses that profile when it finds a matching project entry. Omit all profile flags for the full registry. Use **Integrations → Copy compact configuration** for the same 12-tool interface in a local agent. Compact mode limits tool discovery and calls. It preserves full access to the selected local index. Use the [gateway](GATEWAY.md) for scoped team access.
 
 ## Explore services and packages
 
@@ -490,7 +496,7 @@ The browser opens a private loopback link. If the dashboard has a saved Enterpri
 1. In **Commerce demo**, select **Try impact analysis**. Leave **Describe a change** selected and choose **Analyze proposal**. In **External systems**, open the warehouse policy citation and check the carrier call that still needs confirmation. Try the `paid` condition alone to see which policies apply. If you already know the files you plan to edit, choose **Check changed files** and run the file analysis instead.
 2. Open **Incidents** and choose **Inspect trace** on the staging sample. Read the likely warehouse timeout, then find the HTTP 504 and the linked timeout log under **Recorded evidence**. Under **Possible callers in source**, check the HTTP verb and **Caller unverified** status. Open `warehouse/release.py` to verify the call. The page investigates [imported request telemetry](architecture/INVESTIGATION.md#investigate-a-trace-in-the-dashboard).
 3. Choose **Add workspace** and enter a full local path. For a parent directory with unrelated files, select **Git checkouts only** or use [the CLI picker](#choose-what-to-index) for a fixed list. The default uses saved selections or all supported files with standard skips. Each added root has a separate index. Under **Manage → Workspaces**, expand a workspace’s Git repository list to see file counts and errors from the last refresh. Reindex older workspaces once to populate the list. Check **Index health** and **Skipped inputs** before trusting empty results. After a full workspace refresh, **Skipped inputs** shows the total unsupported file count and groups files by their last extension, ignoring case. Files inside skipped folders are excluded from this total.
-4. For Java, Kotlin, C#, Go, JavaScript, TypeScript and YAML, include the [optional language parsers](#install-it-yourself). Restart the dashboard after installing parsers and refresh the repository to update coverage.
+4. For Java, Kotlin, C#, Go, Rust, JavaScript, TypeScript and YAML, include the [optional language parsers](#install-it-yourself). Restart the dashboard after installing parsers and refresh the repository to update coverage.
 5. **Integrations** provides the MCP configuration and [previews Graphify or Repowise imports](architecture/PROVIDERS.md#how-the-plan-is-built). Verify the export was built from the exact same files before attesting it. Repeat after changes.
 6. Open **Packages** in an indexed workspace to see each dependency’s declared versions and ranges. **Unspecified** means at least one manifest has no readable version for that dependency. Select a package to see which services request each version and open the declaring manifest. Returning to the inventory keeps your filter and page. Filter by ecosystem, consumer, range or **Multiple ranges**. Different ranges may overlap. Use **Add to review** on declaring manifests to investigate an upgrade. Expand **Internal packages** for provider files.
 
@@ -575,7 +581,7 @@ Find in files searches the retained snapshot. Refresh the workspace after editin
 
 **Combined result** The agent sees 19 relationships supported by 26 citations. The warehouse rule blocks a partial release. Three carrier endpoints still need confirmation. These are results for the [fictional five-repository lab](architecture/PROVIDERS.md#what-changes-with-each-input).
 
-DepVoyage also runs independently. The native engine indexes local sources in SQLite and exposes 44 read-only MCP tools. No LLM or hosted database is required. For many teams and repositories, see the [shared service graph](architecture/ENTERPRISE.md).
+DepVoyage also runs independently. The native engine indexes local sources in SQLite and exposes 45 read-only MCP tools. No LLM or hosted database is required. For many teams and repositories, see the [shared service graph](architecture/ENTERPRISE.md).
 
 **Status** Stable local review workflow in 1.x. Shared deployments remain a pilot. DepVoyage finds candidate relationships. Review the cited evidence before treating a dependency as real.
 
@@ -584,6 +590,8 @@ DepVoyage also runs independently. The native engine indexes local sources in SQ
 [Product walkthrough](architecture/README.md) · [System diagrams](architecture/SYSTEM.md) · [Roadmap](architecture/ROADMAP.md)
 
 [Plan a business change with Graphify and Repowise](architecture/PROVIDERS.md) · [See the offline report screenshot](architecture/change-review.png)
+
+For a coding agent choosing between local MCP tools, see the [CodeGraph comparison](architecture/CODEGRAPH.md). It measures which source lines appear in the first answer and shows what happens to a review when a contract disappears.
 
 ## DepVoyage vs. Repowise vs. Graphify
 
@@ -833,6 +841,7 @@ Filter the [generated MCP reference](https://linson007.github.io/depvoyage/tools
 
 | MCP tool | Inputs | Result |
 |---|---|---|
+| `depvoyage_explore` | query, optional to, limit, source, max_bytes, expected_generation | [One coding answer](architecture/AGENT_CONTEXT.md) with matches, caller or path evidence, suggested tests, indexed snippets when permitted, coverage and freshness |
 | `locate_code` | query, optional task, kind, mode, limit and max_bytes | Use [method context](architecture/CONTEXT.md#retrieve-method-context) for ranked methods with caller and dependency citations. Locate code by route, topic or identifier. Use `task=auto` for stack frames, file locations and prose. `kind=functions` ranks individual methods |
 | `search_code` | query, optional strategy and limit | Ranked source pointers in an opt-in code index |
 | `file_history` | path, optional limit | Recent commits and optional cross-repository issue matches for a file. Subjects require `--code` |
@@ -883,6 +892,8 @@ The equivalent CLI subcommands use the same names except `analyze_impact`, which
 </details>
 
 ## Retrieve context for a particular change
+
+In Full or Explore, start with `depvoyage_explore`. For example, send `{"query":"Who calls checkout?","source":"none"}` for citations. Resolve ambiguity by supplying an exact indexed path and line. An absent link covers only the visible snapshot.
 
 For a business question, use `locate_code` with `kind=context` on a full or compact client. It ranks individual methods and attaches up to four links per method. Review `matched_terms` and the evidence lines before choosing a result. For multiple actions try [`kind=planned`](architecture/CONTEXT.md#plan-a-multi-part-lookup) and inspect `plan.unmatched` and `plan.omitted`. Use `kind=functions` for locations alone. The eight-tool review profile and the dashboard have their own workflows. See [method retrieval and index upgrades](architecture/CONTEXT.md#retrieve-method-context).
 
@@ -982,6 +993,7 @@ Direct dependency edges cover literal requirements, PEP 621 project dependencies
 **Index upgrade** Run your usual index command once after upgrading to format 35. It rebuilds earlier indexes. Rebuild and republish replicas from matching shards. Install [language dependencies](CONTRIBUTING.md#run-locally) for Go, Java, JavaScript registration parsing and YAML.
 
 - **Python** follows recognized routes, HTTP calls, topic publishers and subscribers, [imported functions](architecture/COMPILER.md#python-imports-and-argument-flow) and [local values and branch guards](architecture/SLICES.md#python-local-values).
+- **Rust** uses the optional grammar for declarations and [inferred calls](architecture/AGENT_CONTEXT.md#language-coverage). Cargo, procedural macros and dynamic dispatch are outside this analysis.
 - **Java** recognizes common Spring mapping annotations, KafkaListener, kafkaTemplate.send and selected restTemplate methods. **TypeScript** recognizes consumer.subscribe and producer.send with literal topic objects, fetch and axios verbs. **Go** recognizes http.Get, Post and PostForm. These syntax patterns do not resolve receiver types or overloads.
 - **Additional syntax patterns** include Python requests sessions and request methods, self.client, literal APIRouter prefixes, Flask blueprint routes, KafkaProducer and AIOKafkaConsumer. Python joins cover checkout/src layouts, explicit checkout.module.function imports and one level of function re-exports through __init__.py. Dynamic receivers, wildcard exports, mount prefixes and shadowed variables can produce missing or spurious matches.
 - **Messaging and clients** include RabbitListener, StreamBridge, named KafkaTemplate variables, restTemplate.exchange, axios objects in JS, MJS, TS and TSX, Go HandleFunc, NewRequest and selected kafka-go literals. Kotlin supports selected literal Spring annotations, client calls and publishers. These are syntax candidates. No Kotlin build or compiler runs.

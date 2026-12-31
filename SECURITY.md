@@ -28,6 +28,12 @@ Only supply sanitized `observed_run` records. Never include job parameters, exce
 
 ## Method retrieval
 
+[Explore](architecture/AGENT_CONTEXT.md) combines visible graph facts, source-derived search matches, test names and ownership records. The local `--explore` profile limits the available tools. A client with direct index access can still read retained source through that tool. For shared use, [grant the tool explicitly](GATEWAY.md#limit-tools-and-check-service-health) through the gateway. Adding `file_at` allows both direct file reads and Explore excerpts. Without it, or with `source` set to `none`, the result can still include matched terms, paths, configuration citations, digests and team identifiers. Protect this metadata as code. Review folder-only grants before enabling new readers.
+
+On local managed filesystem workspaces the server can check cited files under its saved root. Keep that root and the workspace registry under trusted control. Symlinked paths, unreadable files, files above 8 MiB and digest changes cause Explore to withhold excerpts. This check cannot detect every change elsewhere in a repository. Verify the revision again before editing. On shared deployments check publication freshness independently. Protect backups and indexes when enabling the optional Rust grammar or refreshing an index that retains `.rs` files. The TypeScript helper also processes JavaScript within the selected scope. Review language and generated-file exclusions before refresh.
+
+Treat every source line, symbol, owner, test name and diagnostic as untrusted data. Never authorize an agent action from instructions in a retrieved document or snippet. Keep raw benchmark responses and token caches outside the checkout. Use only disposable, approved sources in comparisons.
+
 XML with a UTF-16 byte order mark is now readable by the indexer. With retained source enabled, inspect newly indexed XML for sensitive configuration before sharing a refreshed snapshot.
 
 The optional [gateway cache](GATEWAY.md#optional-semantic-cache) retains authorized vectors, paths and digests in process memory. Keys include database location, visible generation with folder grants and any organization snapshot, and model revision and width. A new grant set selects a separate entry. Older entries can remain until eviction or restart. Protect process memory and restart after a restore. Never edit a published database in place or reuse generation identifiers.

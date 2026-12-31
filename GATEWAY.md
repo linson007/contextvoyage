@@ -133,6 +133,18 @@ Impact responses summarize visible parse errors and compiler gaps separately fro
 
 ## Limit tools and check service health
 
+For a coding agent that needs locations, callers, test suggestions and owner citations, allow [Explore](architecture/AGENT_CONTEXT.md) only in its approved folders. For example, this policy gives the local account access to two folders and one tool.
+
+```json
+{"users":{"1001":{"folders":["orders","shipping"],"tools":["depvoyage_explore"]}}}
+```
+
+This grant permits searches against indexed text and returns metadata including matched terms, paths, graph facts and owner identifiers. It omits source windows. To enable excerpts, grant `["depvoyage_explore","file_at"]` to the same principal at every applicable policy layer. That also grants direct reads of retained files. `get_evidence` alone does not enable these windows. `source=none` is a per-call preference. Authorization comes from server-side grants. Folder arrays with no tool restrictions include new registry entries, so review them before upgrading.
+
+Use a gateway relay for shared accounts. `serve --explore` is a local profile with direct index access. Check `tools/list` and exercise a visible caller, an excluded caller, a request for excerpts and a revoked grant before rolling out. For follow-ups pin the visible `expected_generation`. Shared sessions rely on published revisions. A client cannot request a server-side comparison with a local checkout. See [team verification](architecture/TEAM.md#exercise-explore-under-load).
+
+Restricted Go gRPC paths require the supporting generated stub, module and applicable registration to be visible. Older indexes without those citations omit these links under grants until refreshed. Keep a separate checkout of generated stubs in scope only for authorized readers. Nested grants can expose same-file C# calls when both methods are visible. Recheck these examples with the intended identities after republication.
+
 The full profile adds [`database_schema`](architecture/DATABASE.md). Grant it explicitly in tool allowlists when readers may inspect table and column names, mappings and citations. Compact and Review profiles are unchanged. Existing `simulate_proposal` grants can return column details and other graph tools can expose the new identifiers. A permitted query can name a table whose declaration is hidden. Interface links require visible mapper evidence. Schema-based inference is suppressed when a supporting schema file is outside the grant. Test both granted and excluded paths after upgrading, republishing and restarting readers.
 
 The operator can enable [closed-world Spring analysis](architecture/SPRING.md#spring-closed-world) during standalone indexing or sync. Readers can see `closed_world` on eligible Spring evidence. Keep replicas for different modes separate. Rebuild and republish after an upgrade. No new gateway input is required. Nested folder grants omit `cs_calls` and `queues_event` because their evidence depends on other files. A visible `may_publish` alternative can still name an event type.

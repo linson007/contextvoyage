@@ -245,11 +245,15 @@ def go(path, tree, ports):
 def resolve(db):
     """Refresh inferred edges from compact bindings, without reopening source files."""
     db.execute("DELETE FROM edges WHERE rel IN ('grpc_calls','grpc_go_handler')")
+    # Derived proofs belong to the query host. Bundles carry rpc_* inputs only.
+    db.execute("DELETE FROM bindings WHERE role='grpc_proof'")
     rows = db.execute(
         "SELECT path,symbol,role,node,line FROM bindings WHERE role GLOB 'rpc_*' ORDER BY path,line"
     ).fetchall()
     modules = {
-        PurePosixPath(path).parent: symbol for path, symbol, role, _, _ in rows if role == "rpc_module"
+        PurePosixPath(path).parent: (symbol, path, line)
+        for path, symbol, role, _, line in rows
+        if role == "rpc_module"
     }
 
     def scope(file):
@@ -257,7 +261,7 @@ def resolve(db):
         return "" if base == PurePosixPath(".") else file.parts[0]
 
     methods = defaultdict(list)
-    wires = defaultdict(lambda: defaultdict(set))
+    wires = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
     for path, symbol, role, node, line in rows:
         file = PurePosixPath(path)
         if role == "rpc_method":
@@ -266,15 +270,24 @@ def resolve(db):
             base = next((p for p in file.parents if p in modules), None)
             if base is None:
                 continue
-            package = str(PurePosixPath(modules[base]) / file.parent.relative_to(base))
+            module, manifest, at = modules[base]
+            package = str(PurePosixPath(module) / file.parent.relative_to(base))
             service, method = symbol.split("/")
-            wires[scope(file), package, service.split(".")[-1]][method].add("grpc:" + symbol)
+            targets = wires[scope(file), package, service.split(".")[-1]][method]
+            targets["grpc:" + symbol].update(((manifest, at), (path, line)))
     # Teams often publish generated stubs from a separate checkout. Its full Go
     # package path identifies the contract when only one checkout declares it.
     shared = defaultdict(list)
     for (owner, package, service), found in wires.items():
         shared[package, service].append(found)
     edges = set()
+    proofs = set()
+
+    def link(path, source, relation, target, line, sites):
+        edges.add((path, source, relation, target, line))
+        wire = target if relation == "grpc_calls" else source
+        proofs.update((path, site, "grpc_proof", relation + ":" + wire, at) for site, at in sites)
+
     for path, symbol, role, node, line in rows:
         if role not in ("rpc_client", "rpc_register"):
             continue
@@ -290,10 +303,11 @@ def resolve(db):
             rpc = next(iter(targets))
             if role == "rpc_client":
                 if requested == [method]:
-                    edges.add((path, node, "grpc_calls", rpc, line))
+                    link(path, node, "grpc_calls", rpc, line, targets[rpc])
             else:
                 matches = methods[file.parent, node + "." + method]
                 if len(matches) == 1:
                     target_path, handler, n = matches[0]
-                    edges.add((target_path, rpc, "grpc_go_handler", handler, n))
+                    link(target_path, rpc, "grpc_go_handler", handler, n, targets[rpc] | {(path, line)})
     db.executemany("INSERT INTO edges VALUES(?,?,?,?,?)", sorted(edges))
+    db.executemany("INSERT INTO bindings VALUES(?,?,?,?,?)", sorted(proofs))

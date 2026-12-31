@@ -66,7 +66,7 @@ With `--typescript`, place `tsconfig.json` at the root of the compiler scope. Fo
 
 Exact aliases and trailing `/*` mappings with local targets can override inferred package paths. Absolute paths and parent traversal are ignored. The helper accepts comments and trailing commas. It skips project references, inherited configurations, nested overrides and plugins. Configuration edits invalidate the unit. The code search index omits the configuration text. Calls through overloads require one implementation on the same symbol in the same container. A tagged template can link to its tag function.
 
-The backend is opt-in and supports local .ts files. It omits external project library declarations, dynamic dispatch, precise object aliasing and complete control-flow analysis. Scope size affects both peak memory and refresh time. The backend does not claim that the project type-checks or that any path was executed.
+The opt-in backend accepts local `.ts`, `.tsx`, `.js`, `.jsx`, `.cjs` and `.mjs` files together. It can link a named export such as `exports.round = function …` to a destructured CommonJS import. An exact incoming compiler call can identify a leaf declaration even when its body calls nothing. Ambiguous declarations and unsupported assignments can remain unresolved. It omits external project library declarations, dynamic dispatch, precise object aliasing and complete control-flow analysis. Scope size affects both peak memory and refresh time. The backend does not claim that the project type-checks or that any path was executed.
 
 Run `.venv/bin/python -m unittest tests.test_compiler -v` to exercise renamed imports, re-exports, unchanged checkouts, rollback, deletion and isolation between folders.
 
@@ -89,7 +89,7 @@ An exact operation takes priority. Otherwise a literal GET to `https://warehouse
 
 In **Connections**, expand a pair to check the caller, specification and optional handler. Compare the service and file owner on each side. TypeScript compiler diagnostics, declared contracts and inferred handlers have different evidence quality. A method pair in the [Petclinic evaluation](EVALUATION.md) and a grouped API contract count different things.
 
-The `--code` option retains searchable source so the dashboard can open all three citations. Protect both databases. Publish the replica again after each update. A standard managed refresh does not enable TypeScript compiler analysis. Keep using `--typescript` on this separate index. Source-free readers can trace only published facts. Check compiler coverage with the publisher and inspect cited lines at the indexed revision when source is unavailable. Update hub readers before republishing new Java handler facts.
+The `--code` option retains searchable source so the dashboard can open all three citations. Protect both databases. Publish the replica again after each update. For [managed workspaces](AGENT_CONTEXT.md#language-coverage), `init` and `refresh` remember `--typescript` and `--go` for subsequent refreshes. Both are off by default. Keep using `--typescript` on every run of the separate index command. Source-free readers can trace only published facts. Check compiler coverage with the publisher and inspect cited lines at the indexed revision when source is unavailable. Update hub readers before republishing new Java handler facts.
 
 ## Unresolved TypeScript calls
 
@@ -108,6 +108,8 @@ These are resolution gaps. They can include valid library calls because the snap
 With the optional grammars, `import express from 'express'` followed by `const router = express.Router()` and `router.search('/items', list)` supplies a `SEARCH /items` handler. This covers registration, without inferring client calls from unrelated `search` methods. A single literal `app.use('/v1', router)` prefix qualifies a local router or a supported relative module. Computed prefixes, conflicting mounts and unresolved route interpolation produce explicit uncertainty. Check runtime middleware, chains of nested routers and configuration separately.
 
 ## Python imports and argument flow
+
+For a normal `self.method()` inside a class, DepVoyage can also infer a receiver link to a unique method on that class or one earlier, locally declared base. This works in a file with no imports. The resolver checks for receiver rebinding and avoids guessing across duplicate declarations or several bases. Runtime overrides, decorators, descriptors and monkey patching can change dispatch. Confirm these inferred sites before editing. See the [coding agent guide](AGENT_CONTEXT.md#language-coverage).
 
 Python uses the standard library's AST and compiler symbol tables. For a module-level import such as `from .money import convert as normalize`, the caller and definition each contribute a row to the indexed bindings table. A lookup joins them on a scoped module name and function name. Positional arguments use numeric slots and keyword arguments use named slots. The lookup excludes an imported name shadowed by a local parameter.
 

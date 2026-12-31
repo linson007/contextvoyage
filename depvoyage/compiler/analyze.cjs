@@ -35,6 +35,7 @@ for (const lib of ["es5", "es2015.collection", "es2015.iterable", "es2015.symbol
 }
 const options = {
   target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext,
+  allowJs: true, jsx: ts.JsxEmit.Preserve,
   noEmit: true, noLib: true, types: [], strict: true,
   moduleResolution: ts.ModuleResolutionKind.Bundler, paths, pathsBasePath: "/"
 };
@@ -112,10 +113,24 @@ function workflowTarget(call) {
   if (workflowFactory(decl) === (nested ? "createWorkflow" : "createStep")) return decl;
 }
 
+// Match only a literal property assignment. Keep the owner so that two
+// exports with the same property on different objects have distinct IDs.
+function assignedMember(node) {
+  if (!ts.isFunctionExpression(node) && !ts.isArrowFunction(node)) return;
+  const parent = node.parent;
+  if (!ts.isBinaryExpression(parent) || parent.right !== node ||
+      parent.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
+      !ts.isPropertyAccessExpression(parent.left)) return;
+  const name = parent.left.getText();
+  if (/^(?:module\.exports|[A-Za-z_$][\w$]*)\.[A-Za-z_$][\w$]*$/.test(name)) return name;
+}
+
 function scope(node) {
   const names = [];
   for (let cur = node; cur && !ts.isSourceFile(cur); cur = cur.parent) {
-    if (ts.isClassDeclaration(cur) || ts.isFunctionDeclaration(cur) ||
+    const member = assignedMember(cur);
+    if (member) names.unshift(member);
+    else if (ts.isClassDeclaration(cur) || ts.isFunctionDeclaration(cur) ||
         ts.isMethodDeclaration(cur) || (ts.isVariableDeclaration(cur) && cur.initializer &&
         (ts.isArrowFunction(cur.initializer) || ts.isFunctionExpression(cur.initializer) || workflowFactory(cur)))) {
       if (cur.name) names.unshift(cur.name.getText());
@@ -140,7 +155,7 @@ function callee(call) {
     if (bodies?.length === 1) decl = bodies[0];
   }
   if (!decl || !decl.body || !files.has(decl.getSourceFile().fileName)) return;
-  if (ts.isFunctionDeclaration(decl) || ts.isMethodDeclaration(decl) ||
+  if (ts.isFunctionDeclaration(decl) || ts.isMethodDeclaration(decl) || assignedMember(decl) ||
       ((ts.isFunctionExpression(decl) || ts.isArrowFunction(decl)) && ts.isVariableDeclaration(decl.parent))) {
     return decl;
   }

@@ -138,10 +138,10 @@ async function check(browser) {
     await page.waitForFunction(()=>document.querySelectorAll(".dir-repo").length===1);
     await fits();
     await tab("jobs");
-    const unsupported = path.join(work,"shipping","listener.rs");
+    const unsupported = path.join(work,"shipping","listener.swift");
     const rename = (from,to)=>execFileSync("git",["-C",path.dirname(listener),"mv",from,to]);
     rename(listener,unsupported);
-    await publishShipping("fn subscribe() {}\n","Keep only ownership metadata",unsupported);
+    await publishShipping("func subscribe() {}\n","Keep only ownership metadata",unsupported);
     await page.locator(".dir-repo").getByText(/Analysis unknown .* Metadata only/).waitFor();
     await fits();
     rename(unsupported,listener);

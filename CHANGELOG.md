@@ -1,5 +1,12 @@
 # Project updates
 
+## v1.1.71 · Explore coding questions in one call · 31 December 2026
+
+- Ask [Explore](architecture/AGENT_CONTEXT.md) about a caller, a path, a behavior or a contract. Check line citations, owners, suggested tests, source windows, analysis gaps and the snapshot generation. Use `depvoyage explore`, `serve --explore` or Full MCP. Existing Compact and Review profiles keep their tool sets.
+- Follow previously missed compiler targets, mixed TypeScript and JavaScript imports, selected Python and C# methods and inferred Rust links. Inspect the module, generated stub and registration behind Go gRPC links. See the [CodeGraph comparison](architecture/CODEGRAPH.md) for measured results and outstanding gaps.
+- Save TypeScript and Go compiler choices during local setup and [refresh on edits](architecture/AGENT_CONTEXT.md#refresh-during-an-edit) with `--watch --watch-interval 2`. Managed local answers withhold excerpts if cited files have changed or cannot be verified.
+- [Upgrade readers first](architecture/AGENT_CONTEXT.md#upgrade-and-roll-back). Review [gateway grants](GATEWAY.md#limit-tools-and-check-service-health) and [source retention](SECURITY.md#method-retrieval). Folder-only grants include the new tool. Excerpts require `file_at` on the gateway. Install the updated language extra for Rust, refresh with the intended flags, renew imports and republish snapshots. Restricted reads omit older gRPC links without supporting citations. Index format 35 and the chart version are unchanged.
+
 ## v1.1.70 · Directory screenshots in the Commerce guide · 31 December 2026
 
 - The [read-only Enterprise demo](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory) now links to [screenshots of the private dashboard](architecture/ORGANIZATION.md#remove-ownership-or-delete-a-registration). See how to remove one assignment, delete a team or retire a repository registration. No migration is required.

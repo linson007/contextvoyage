@@ -58,6 +58,60 @@ class CompilerTests(unittest.TestCase):
     def path(self, start, end):
         return graph.run(self.db, "find_path", node=start, end=end, direction="forward")
 
+    def test_leaf_declaration_reexport_and_visibility(self):
+        api = self.shop / "api"
+        api.mkdir()
+        (api / "index.ts").write_text('export {scale as allowed} from "../units"')
+        (api / "submit.ts").write_text(
+            'import {allowed} from "./index"\nexport function submit(n: number) { return allowed(n) }'
+        )
+        (api / "leaf.ts").write_text("export function hiddenCallerTarget() { return 7 }")
+        (self.shop / "private.ts").write_text(
+            'import {hiddenCallerTarget} from "./api/leaf"\n'
+            "function privateCaller() {return hiddenCallerTarget()}"
+        )
+        engine.index(self.db, self.root, typescript=True, code=True, region_chunks=True)
+
+        def leaves():
+            result = graph.run(self.db, "locate_code", query="symbol:scale", kind="context")
+            return {hit["path"]: hit for hit in result["matches"]}
+
+        found = leaves()
+        self.assertEqual(found["shop/units.ts"]["node"], CALLEE)
+        self.assertEqual(
+            {(e["path"], e["line"]) for e in found["shop/units.ts"]["evidence"]},
+            {("shop/send.ts", 3), ("shop/api/submit.ts", 2)},
+        )
+        self.assertNotIn("node", found["shop/other.ts"])
+        match = graph.run(self.db, "find_symbol", symbol="scale")["matches"]
+        self.assertEqual([m["candidates"] for m in match], [[], [CALLEE]])
+
+        def target():
+            return graph.run(self.db, "locate_code", query="symbol:hiddenCallerTarget", kind="context")[
+                "matches"
+            ][0]
+
+        self.assertEqual(target()["evidence"][0]["path"], "shop/private.ts")
+        graph.restrict(self.db, ["shop/api"])
+        self.assertEqual(leaves(), {})
+        self.assertNotIn("node", target())
+        answer = graph.run(self.db, "depvoyage_explore", query="symbol:submit", source="none")
+        self.assertNotIn("shop/units.ts", str(answer))
+        self.assertFalse(self.db.execute("SELECT 1 FROM words WHERE node LIKE '%shop/units.ts%'").fetchone())
+
+    def test_same_name_leaf_does_not_acquire_incoming_calls(self):
+        self.units.write_text(
+            "export function scale(n: number) { return n }\n"
+            "export class Metric { scale() {return 0} }\n"
+            "export class Order { create() {return 0} }\n"
+            "export function submit(o: Order) { return o.create() }"
+        )
+        engine.index(self.db, self.root, typescript=True, code=True)
+        for hit in graph.run(self.db, "locate_code", query="symbol:scale", kind="context")["matches"]:
+            self.assertFalse(hit.get("evidence"))
+        leaf = graph.run(self.db, "locate_code", query="Order#create", kind="context")["matches"][0]
+        self.assertEqual(leaf["evidence"][0]["target"], "typescript:shop/units.ts.Order.create")
+
     def test_import_argument_result_and_scope(self):
         self.assertEqual(self.refresh()["errors"], [])
         fact = self.path(SOURCE, CALLEE)["evidence"][0]
@@ -80,7 +134,7 @@ class CompilerTests(unittest.TestCase):
         source = "// x\rmissing();\r\n  other();\n// unrelated"
         output = subprocess.check_output(
             ["node", str(ts_analysis.SCRIPT)],
-            input=json.dumps({"sources": {"sample.ts": source}, "paths": {}}).encode()
+            input=json.dumps({"sources": {"sample.ts": source}, "paths": {}}).encode(),
         )
         [(path, gaps)] = json.loads(output)["unresolved"]
         self.assertEqual(path, "sample.ts")

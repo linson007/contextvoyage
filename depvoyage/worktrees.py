@@ -70,7 +70,7 @@ def inventory(root, skip, only, check=None):
         if ".git" in dirs or ".git" in files:
             identity, info = describe(path)
             groups.setdefault(identity, {})[str(path.relative_to(root))] = info
-        if "pom.xml" in files and "target" in dirs:
+        if ("pom.xml" in files or "Cargo.toml" in files) and "target" in dirs:
             dirs.remove("target")
         dirs[:] = sorted(set(dirs) - skip)
         if path == root and only is not None:
