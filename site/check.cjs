@@ -458,6 +458,8 @@ const { chromium } = require("playwright-core"),
     for (const [query, href] of [
       ["how indexing works", "how-it-works.html"], ["MCP internals", "how-it-works.html"],
       ["Spring Batch","batches.html#batch-jobs-and-file-exchanges"], ["list_batches","tools.html#list_batches"],
+      ["stock.job-name","batches.html#check-a-configured-job-name"], ["XML parent bean","batches.html#coverage-and-limits"],
+      ["search_path","database.html#sql-coverage"],
       ["Batch & exports","dashboard.html?view=batches"],
       ["quickstart","docs.html#quick-start"], ["Codex","docs.html#connect-a-coding-agent"],
       ["--review-tools","tools.html#review-tools"], ["--compact","tools.html#compact-mode"],

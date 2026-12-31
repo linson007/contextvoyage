@@ -378,7 +378,7 @@ def index(
             ):
                 raise ValueError("Expected distinct comma-separated Spring profile names")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud6:ts-client1:ts-endpoints3:java-bridge1:grammar-retry6:xml-encoding2:js-web3:http-routes7:event-contracts6:schema-fields3:injection3:columns1:batch1"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud6:ts-client1:ts-endpoints3:java-bridge1:grammar-retry6:xml-encoding2:js-web3:http-routes7:event-contracts6:schema-fields3:injection3:columns2:batch2"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -1054,7 +1054,7 @@ def store_parsed(db, path, digest, parsed, gaps=None):
             ):
                 lines[line - 1] = "[database metadata omitted]"
             elif path.endswith((".properties", ".java")) and (
-                rel in ("batch_setting", "batch_selector", "batch_enabled")
+                rel in ("batch_setting", "batch_selector", "batch_enabled", "batch_job_name")
                 or rel in ("writes_artifact", "reads_artifact", "scheduled_at", "resource_location")
                 and destination.startswith("unresolved:")
             ):

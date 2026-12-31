@@ -125,6 +125,74 @@ class Database(Workspace):
             ],
         )
 
+    def test_search_path_qualifies_ddl_and_references_in_one_file(self):
+        migration = "db/migration.sql"
+        sql = """SET search_path TO "Sales";
+CREATE TABLE customers (id bigint PRIMARY KEY);
+CREATE TABLE orders (customer_id bigint REFERENCES customers(id));
+CREATE INDEX by_customer ON orders(customer_id);
+ALTER TABLE orders ADD COLUMN carrier_id bigint REFERENCES shipping.carriers(id);
+SET search_path = archive;
+CREATE TABLE orders (id bigint);
+ALTER TABLE sales.orders ADD COLUMN archived_id bigint REFERENCES orders(id);
+DROP TABLE obsolete;
+SELECT id FROM orders;"""
+        self.index(
+            {
+                "depvoyage.services.json": registry(),
+                migration: sql,
+                "db/other.sql": "CREATE TABLE orders (local_id int);",
+            }
+        )
+        rows = {r["column"]: r for r in self.schema(table=TABLE)["items"]}
+        self.assertEqual(rows["customer_id"]["counts"]["indexes_column"], 1)
+        self.assertEqual(rows["customer_id"]["references"], ["column:shop/sales.customers.id"])
+        self.assertEqual(rows["carrier_id"]["references"], ["column:shop/shipping.carriers.id"])
+        self.assertEqual(rows["archived_id"]["references"], ["column:shop/archive.orders.id"])
+        self.assertEqual(
+            {dst for _, _, dst in self.edges("reads_table")},
+            {
+                "table:shop/sales.customers",
+                "table:shop/shipping.carriers",
+                "table:shop/archive.orders",
+                "table:shop/orders",
+            },
+        )
+        self.assertIn(
+            ("file:" + migration, "writes_table", "table:shop/archive.obsolete"), self.edges("writes_table")
+        )
+        self.assertIn(
+            ("file:db/other.sql", "defines_table", "table:shop/orders"), self.edges("defines_table")
+        )
+        self.assertEqual(self.schema(table=TABLE, column="carrier_id")["items"][0]["line"], 5)
+
+        self.index({migration: sql.replace('"Sales"', "warehouse")})
+        with closing(sqlite3.connect(":memory:")) as fresh:
+            engine.index(fresh, self.root)
+            for table in ("edges", "words", "bindings"):
+                query = f"SELECT * FROM {table}"
+                self.assertCountEqual(list(self.db.execute(query)), list(fresh.execute(query)))
+
+    def test_search_path_reset_or_unsupported_value_clears_the_schema(self):
+        for change in (
+            "RESET search_path",
+            "RESET ALL",
+            "SET search_path TO DEFAULT",
+            "SET search_path = ${tenant}",
+            "SET search_path TO sales, public",
+            "SET search_path TO 'sales'",
+            "SET LOCAL search_path TO other",
+        ):
+            with self.subTest(change=change):
+                sql = f"""SET search_path = original;
+                {change};
+                -- SET search_path TO ignored;
+                CREATE TABLE orders (id int);"""
+                self.assertEqual(
+                    columns("change.sql", sql),
+                    [("ddl:change.sql#orders.id int", "defines_column", "column:orders.id", 4)],
+                )
+
     def test_explicit_alterations_are_cited_without_replaying_history(self):
         migration = "db/next.sql"
         self.index(

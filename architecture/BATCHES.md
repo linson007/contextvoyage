@@ -93,6 +93,29 @@ Step exportStock(JobRepository repository, PlatformTransactionManager tx,
 }
 ```
 
+## Check a configured job name
+
+When a Java builder gets its name from a method call, the job's graph ID can end in `/?`. The catalog can display a name from a property such as `stock.job-name` or `stock.jobName`. Try this with the Java parser installed. The fixture needs no Spring runtime.
+
+```sh
+trial=$(mktemp -d)
+mkdir -p "$trial/src/warehouse/src/main/java" "$trial/src/warehouse/src/main/resources"
+cat > "$trial/src/warehouse/src/main/java/Jobs.java" <<'JAVA'
+class Jobs {
+    @Bean Job exportJob() {
+        return new JobBuilder(stock.getJobName(), repository).build();
+    }
+}
+JAVA
+echo 'stock.job-name=nightlyStock' > "$trial/src/warehouse/src/main/resources/application.properties"
+depvoyage --db "$trial/jobs.sqlite" index "$trial/src" --code
+depvoyage --db "$trial/jobs.sqlite" list_batches --section jobs --query nightlyStock
+```
+
+Expect **nightlyStock** with an **Unknown** trigger. Check **Configured job name** for the property file and line. Use the returned `node` for impact queries. The label is an inference from visible configuration. It cannot establish which property the method reads, select a job for startup or prove a run.
+
+The catalog needs one unnamed job and one distinct literal value in the same module and source set. It considers single-prefix keys in application properties or YAML, applies the selected [Spring profiles](SPRING.md#ordered-profiles) and keeps test settings separate. A missing setting, conflicting values, a placeholder or several unnamed jobs leave `?`. Use `--status unresolved` to find them. A literal builder name takes precedence.
+
 ## Read the evidence
 
 | Open | Check |
@@ -130,7 +153,7 @@ The accepted statuses are `STARTING`, `STARTED`, `STOPPING`, `STOPPED`, `COMPLET
 - **Configuration.** The XML reader recognizes Spring beans, batch and task namespaces with arbitrary prefixes. It handles nested steps, aliases, parent references, inline beans, selected legacy job and step factories, and literal properties. Anonymous [split flows](https://docs.spring.io/spring-batch/reference/step/controlling-flow.html) get local names such as `branch[1]` in XML order. These labels distinguish parallel branches in the catalog and can change when branches move. It rejects DTDs and malformed XML and loads no external entities or imports. Selected files are read independently. It cannot prove which contexts are loaded together.
 - **Java.** The syntax parser recognizes [job builders](https://docs.spring.io/spring-batch/reference/job/configuring-job.html), [chunk steps](https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/configuring.html), legacy builder factories, bean aliases, common qualifiers, direct launcher and operator calls, and selected file and storage APIs. It follows explicit `JobExecutionDecider` beans and job or step execution listeners. A branch records a possible transition. A listener can write an output even after a failed step. The optional Java compiler can add ordinary call evidence. Dynamic builders, reflective registration, custom adapters and indirect launch chains can be absent.
 - **Shared resources.** A writer can use `<property name="resource" ref="dailyFile"/>` in XML, or a qualified Java `Resource` parameter. Check both the reference and the resource declaration. The resolver follows a uniquely named resource across indexed XML and Java configurations. Profile-dependent alternatives, missing resource factories and duplicate bean names can prevent a join.
-- **Resolution.** Candidate beans must be unique within the indexed module, source set and top-level folder. An unqualified typed job or step can use a unique candidate when the default name does not match. Named qualifiers never use that fallback. This analysis is separate from [compiler-assisted Spring injection](SPRING.md). Verify profiles, bean conditions, overrides, parameters and runtime routing with the application.
+- **Resolution.** Bean lookup starts in the same module and source set. For an explicit XML `parent="base"`, a missing local bean can resolve to one unique `base` in another module under the same top-level folder and source set. Duplicate candidates stay unresolved. Check the parent definition and application imports before relying on inheritance. Ordinary reader and writer references stay local. An unqualified typed job or step can use a unique local candidate when the default name does not match. Named qualifiers never use that fallback. This analysis is separate from [compiler-assisted Spring injection](SPRING.md).
 - **Schedules.** Literal [Spring schedule settings](https://docs.spring.io/spring-framework/reference/integration/scheduling.html) and simple references such as `${stock.cron}` can be cited from selected application YAML and properties files. Scheduling infrastructure, defaults, environment substitutions and daylight saving behavior need runtime verification. A Kubernetes CronJob alone cannot identify an application job.
 - **Data.** Literal Spring resources, Java file operations, selected S3 calls and explicit declarations can identify a file. An ordinary Java file write may be an internal temporary file. SFTP, FTP and Azure Blob calls without a complete endpoint can still provide local evidence. Supply a declaration for a verified remote destination. Exact supported remote forms include `s3://`, `gs://`, `sftp://`, `ftp://`, `az://` and Azure Blob HTTPS locations. Local and classpath paths are scoped to a source module or folder. Matching basenames, globs, placeholders, relative path traversal or a transfer without a host cannot establish a cross-service exchange. Compare mounts, accounts, environments, encoding and actual contents separately.
 - **Reviews.** Review changes to declared jobs, steps, literal timings, schedule settings, resource locations, imports, exports and indexed ordered field names. Missing components or dynamic destinations can set `unresolved_batch` and hold the [coverage check](ENTERPRISE.md#choose-pr-gate-checks). Check former readers after removal with a managed refresh or a base comparison. Switching between a literal and a bean reference to the same file keeps the exchange intact. A removed resource declaration can leave its writer unresolved. Check `unresolved_batch` before treating the file itself as removed. Column names come from supported extractor settings. Confirm delimiters, data types, compatibility, restart behavior and replay safety with independent tests.

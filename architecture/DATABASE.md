@@ -22,7 +22,8 @@ cat > "$trial/src/depvoyage.services.json" <<'JSON'
 {"services": [], "defaults": {"database": "shop"}}
 JSON
 cat > "$trial/src/db/schema.sql" <<'SQL'
-CREATE TABLE sales.orders (
+SET search_path TO sales;
+CREATE TABLE orders (
     id BIGINT PRIMARY KEY,
     total_amount DECIMAL(12,2) NOT NULL,
     status VARCHAR(24)
@@ -52,12 +53,12 @@ python3 -m depvoyage --db "$db" simulate_proposal remove_column table:shop/sales
 python3 -m depvoyage --db "$db" impact_summary --node column:shop/sales.orders.total_amount
 ```
 
-Check `db/schema.sql:3` for the type. In `orders/OrderMapper.xml`, line 3 maps the result, line 5 supplies the projection and line 10 writes the value. Line 12 is a possible use. The status-only statement on line 13 belongs to the table review and contributes no named use of `total_amount`. The XML alone works with the core install. Omit `--code` to avoid retaining searchable source.
+The first line of `db/schema.sql` puts the declaration in `sales`, so the bare `orders` table matches the mapper's `sales.orders`. Check line 4 for the type. In `orders/OrderMapper.xml`, line 3 maps the result, line 5 supplies the projection and line 10 writes the value. Line 12 is a possible use. The status-only statement on line 13 belongs to the table review and contributes no named use of `total_amount`. The XML alone works with the core install. Omit `--code` to avoid retaining searchable source.
 
 ## Choose the right scope
 
 - **Database** defaults to the service root. For example, `table:~orders/sales.orders` belongs to the Orders folder in the Commerce workspace. Two services with the same table name stay separate until you declare the same `database` in their [service registry](ENTERPRISE.md). Prefer per-service values when a workspace spans databases. A registry default applies throughout its folder unless overridden.
-- **Table** retains a literal schema prefix. `sales.orders`, `archive.orders` and bare `orders` are three distinct names. The index lowercases simple identifiers, including quoted names, backticks and brackets. Verify case-sensitive names separately. The extractor does not apply a server search path or resolve synonyms.
+- **Table** retains an explicit schema prefix. A [file-local search path](#sql-coverage) can qualify bare table names in DDL. Otherwise `sales.orders`, `archive.orders` and `orders` remain distinct. The index lowercases simple identifiers, including quoted names, backticks and brackets. Verify case-sensitive names separately.
 - **Column** uses the table identity plus the field name. Start with a returned table ID and use an unqualified column name in the detail request. Use the returned `column:` identifier with `impact_summary`, `references` or `find_path`. A column search can start at a property, file, statement, service or SQL identifier.
 
 ## Read CLI and MCP evidence
@@ -78,6 +79,10 @@ Use `query` on lists only. Each page accepts `limit` from 1 to 200. Pass `next_o
 [SQL column definitions and constraints](https://www.postgresql.org/docs/current/sql-createtable.html) can name several fields together. DepVoyage records membership in primary, unique and foreign keys, explicit `NOT NULL`, common types and precision, simple indexes, and paired foreign key columns when both sides have equal length. Membership in a composite unique key does not imply that each member is unique by itself.
 
 The SQL reader recognizes literal `CREATE TABLE`, common [`ALTER TABLE` actions](https://www.postgresql.org/docs/current/sql-altertable.html), simple `CREATE INDEX`, and reads from view queries. It records both sides of a column rename. The `types` list can include the original type and types from `ALTER COLUMN … TYPE`, `MODIFY` or `CHANGE`. Use the source lines to establish migration order. A change to a default records the action without copying the value into the graph.
+
+`SET search_path TO sales` or `SET search_path = sales` supplies one schema for later bare table names in the same file. This covers `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`, index targets and foreign key references. Explicit prefixes always win. For example, after that setting, `ALTER TABLE orders ADD customer_id bigint REFERENCES crm.customers(id)` links `sales.orders.customer_id` to `crm.customers.id`.
+
+Another simple setting replaces the schema. `RESET search_path`, `RESET ALL`, `DEFAULT`, schema lists, string values, placeholders and transaction-local settings clear the hint. Queries keep the table names written in their own SQL. The reader does not consult server settings, follow synonyms or replay transactions.
 
 Queries can supply projections, filter and join predicates, two-table `JOIN ... USING`, grouping and ordering, explicit insert lists, simple `RETURNING` projections, updates and deletes. An update can both read and write the same field. A row delete can filter on a field without specifically updating it. `COUNT(*)` does not select every column.
 

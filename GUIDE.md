@@ -524,6 +524,8 @@ Open [Batch & exports](https://linson007.github.io/depvoyage/dashboard.html?view
 
 The [Spring Batch walkthrough](architecture/BATCHES.md) covers XML, Java builders, legacy factories, schedules, standalone file operations and mixed configurations. Static paths can depend on profiles, bean conditions or runtime parameters. **Observed runs** contains only supplied records. Install the language parsers for Java and YAML, refresh with your original index flags and restart readers after upgrading.
 
+For a [configured job name](architecture/BATCHES.md#check-a-configured-job-name), check the cited property before inferring which job runs. Use the returned node even when its ID ends in `/?`. An XML parent can come from a sibling module when the local definition is missing. Verify that the application loads the cited template.
+
 ```sh
 depvoyage list_batches --workspace shop --section jobs --trigger Scheduled
 depvoyage list_batches --workspace shop --section exports --status unresolved
@@ -535,7 +537,7 @@ depvoyage dependency_map --workspace shop --kind artifact
 
 In **Explore → Database** or the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=database), search for `OrderSummary.totalAmount`, open `sales.orders`, then choose `total_amount`. Follow the SQL definition, MyBatis statements and mapped properties to their source lines. Check **Possible uses** for statements such as `SELECT *`. Open `customer_id` to follow its foreign key to `sales.customers.id`.
 
-Run `depvoyage database_schema --workspace shop` for a saved workspace named `shop`. Copy an exact table ID from the result. The [database guide](architecture/DATABASE.md) covers the CLI and MCP drilldown, schema comparisons, supported ORMs, dynamic SQL and declaring a shared database. The indexer reads files offline. Confirm the deployed schema and unindexed consumers before changing a column.
+Run `depvoyage database_schema --workspace shop` for a saved workspace named `shop`. Copy an exact table ID from the result. A migration's [literal search path](architecture/DATABASE.md#sql-coverage) can qualify a bare table declaration. Queries retain their written table names. The [database guide](architecture/DATABASE.md) covers the CLI and MCP drilldown, schema comparisons, supported ORMs, dynamic SQL and declaring a shared database. Confirm the deployed schema and unindexed consumers before changing a column.
 
 ### Find text in indexed files
 

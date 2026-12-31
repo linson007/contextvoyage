@@ -22,7 +22,7 @@ A connected agent can send retrieved text to its provider. Review [outbound oper
 
 ## Batch and export evidence
 
-[Batch indexing](architecture/BATCHES.md) can reveal schedules, storage locations, object keys, table names and job identities in graph facts. Review these before signing or sharing bundles. The XML parser rejects DTDs and loads no external resources. Indexed source and excerpts can still contain unrelated credentials. Keep protected configuration outside the selected inputs and keep dashboard exports private.
+[Batch indexing](architecture/BATCHES.md) can reveal schedules, storage locations, object keys, table names and job identities in graph facts. A literal value under a key such as `stock.job-name` or `stock.jobName` can appear in a source-free bundle even when the property line is omitted from excerpts. Review these identifiers before signing or sharing bundles. The XML parser rejects DTDs and loads no external resources. Indexed source and excerpts can still contain unrelated credentials. Keep protected configuration outside the selected inputs and keep dashboard exports private.
 
 Only supply sanitized `observed_run` records. Never include job parameters, exception text, signed URLs, credentials or row contents. Manifests can be retained with source-free publications. DepVoyage reads these declarations locally and does not start jobs or connect to the referenced destinations.
 

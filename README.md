@@ -6,7 +6,7 @@ DepVoyage indexes local Git checkouts and shows callers, owners and suggested te
 
 [Watch how indexing works in 48 seconds](https://linson007.github.io/depvoyage/how-it-works.html) · [Try the Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=review) · [User guide](https://linson007.github.io/depvoyage/docs.html) · [MCP reference](https://linson007.github.io/depvoyage/tools.html)
 
-For Spring Boot and Spring Batch, [trace a batch export](https://linson007.github.io/depvoyage/dashboard.html?view=batches) from its XML or Java definition to a file reader. [Run the local example](architecture/BATCHES.md) to check launchers, steps and cross-repository impact.
+For Spring Boot and Spring Batch, [trace a batch export](https://linson007.github.io/depvoyage/dashboard.html?view=batches) from its XML or Java definition to a file reader. [Run the local example](architecture/BATCHES.md) to check launchers, steps and cross-repository impact, or [find a job by its configured name](architecture/BATCHES.md#check-a-configured-job-name).
 
 ## Quick start
 
@@ -54,7 +54,7 @@ Open **Change Planner** in your Teams dashboard or [try the Commerce scenario](h
 
 ## Check a database change
 
-Open **Explore → Database** or [try Commerce](https://linson007.github.io/depvoyage/dashboard.html?view=database). Choose `sales.orders` and then `total_amount` to see its declaration, ORM properties, MyBatis reads and writes, and a wildcard query to check manually. [Run the same review from the CLI or MCP](architecture/DATABASE.md) using source files alone.
+Open **Explore → Database** or [try Commerce](https://linson007.github.io/depvoyage/dashboard.html?view=database). Choose `sales.orders` and then `total_amount` to see its declaration, ORM properties, MyBatis reads and writes, and a wildcard query to check manually. [Run the review from the CLI or MCP](architecture/DATABASE.md#reproduce-a-review-locally) with a migration that sets `search_path` and a mapper that names the schema explicitly.
 
 ## Find methods from a question
 

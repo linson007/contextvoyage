@@ -210,6 +210,48 @@ class BatchXML(Workspace):
                     sorted(self.db.execute("SELECT * FROM " + table)),
                 )
 
+    def test_xml_parent_fallback_is_unique_scoped_and_local_first(self):
+        child = "shop/jobs/src/main/resources/jobs.xml"
+        parent = "shop/common/src/main/resources/template.xml"
+        duplicate = "shop/legacy/src/main/resources/template.xml"
+        local = "shop/jobs/src/main/resources/template.xml"
+        template = f"""<beans {NS}>
+          <b:step id="base" abstract="true"><b:tasklet><b:chunk commit-interval="20"/></b:tasklet></b:step>
+          <bean id="sink" class="example.StockItemWriter"/>
+        </beans>"""
+        self.index(
+            {
+                child: f"""<beans {NS}><b:job id="daily">
+                  <b:step id="send" parent="base"><b:tasklet><b:chunk writer="sink"/></b:tasklet></b:step>
+                </b:job></beans>""",
+                parent: template,
+                "other/common/src/main/resources/template.xml": template,
+                "shop/common/src/test/resources/template.xml": template,
+                "shop/common/src/testFixtures/resources/template.xml": template,
+            }
+        )
+
+        def target(relation):
+            [(src, _, dst)] = self.edges(relation)
+            self.assertEqual(src, "step:" + child + "#daily/send")
+            return dst
+
+        self.assertEqual(target("uses_parent"), "step:" + parent + "#base")
+        self.assertTrue(target("uses_writer").startswith("unresolved:"))
+        trail = graph.run(self.db, "list_batches")["items"][0]["evidence"][0]["trail"]
+        self.assertIn(("20", parent, 2), [(r["symbol"], r["path"], r["line"]) for r in trail])
+        self.index({duplicate: template})
+        self.assertTrue(target("uses_parent").startswith("unresolved:"))
+        self.index({local: template})
+        self.assertEqual(target("uses_parent"), "step:" + local + "#base")
+        for path in (duplicate, local):
+            (self.root / path).unlink()
+        self.index()
+        self.assertEqual(target("uses_parent"), "step:" + parent + "#base")
+        graph.restrict(self.db, ["shop/jobs"])
+        self.assertFalse(self.edges("uses_parent"))
+        self.assertNotIn(parent, str(graph.run(self.db, "list_batches")))
+
     def test_legacy_beans_and_aliases(self):
         self.index(
             {
@@ -755,6 +797,116 @@ class ManagedBatch(Workspace):
 
 
 class SpringSettings(Workspace):
+    def test_job_name_only_retains_bounded_literals_and_masks_excerpts(self):
+        path = "orders/application.properties"
+        self.index(
+            {
+                path: "stock.job-name=nightlyStock\nother.jobName=${private_value}\n"
+                "nested.stock.job-name=ignore\ntoo.job-name=" + "x" * 121
+            }
+        )
+        destinations = {dst for _, _, dst in self.edges("batch_job_name")}
+        self.assertEqual(
+            destinations,
+            {
+                f"batch:{path}#nightlyStock",
+                f"unresolved:{path}:2#other.jobName",
+                f"unresolved:{path}:4#too.job-name",
+            },
+        )
+        for table in ("edges", "excerpts", "words", "bindings"):
+            self.assertNotIn("private_value", str(list(self.db.execute("SELECT * FROM " + table))))
+        self.assertEqual(
+            self.db.execute("SELECT body FROM excerpts WHERE path=? AND line=1", (path,)).fetchone(),
+            ("[batch configuration omitted]",),
+        )
+
+    @unittest.skipUnless(JAVA_PARSER, "Java grammar")
+    def test_configured_job_name_is_a_cited_label_only(self):
+        properties = "orders/src/main/resources/application.properties"
+        override = "orders/src/main/resources/application-night.properties"
+        job = """class Jobs {
+            @Bean Job exportJob() { return new JobBuilder(props.getJobName(), repo).build(); }
+            @Bean Job auditJob() { return new JobBuilder("audit", repo).build(); }
+        }"""
+        self.index(
+            {
+                JAVA_PATH: job,
+                properties: "stock.job-name=stockExport",
+                override: "stock.job-name=nightlyStock",
+                "orders/src/test/resources/application.properties": "stock.job-name=fixture",
+                "orders/src/integrationTest/resources/application.properties": "stock.job-name=fixture",
+                "orders/src/test/java/Fixture.java": job,
+                "other/application.properties": "stock.job-name=unrelated",
+            }
+        )
+        jobs = graph.run(self.db, "list_batches")["items"]
+        self.assertEqual([item["name"] for item in jobs], ["audit", "stockExport"])
+        self.assertTrue(jobs[1]["node"].endswith("/?"))
+        self.assertEqual(jobs[1]["evidence"][0]["role"], "Unknown")
+        self.assertFalse(self.edges("launches_job"))
+        self.assertEqual(graph.run(self.db, "list_batches", query="stockExport", tests="include")["total"], 1)
+        engine.index(self.db, self.root, profile="night")
+        item = batch_catalog.browse(self.db, query="nightlyStock")["items"][0]
+        self.assertEqual(item["node"], jobs[1]["node"])
+        citation = next(r for r in item["evidence"][0]["trail"] if r["relation"] == "batch_job_name")
+        self.assertEqual(
+            (citation["path"], citation["line"], citation["symbol"]), (override, 1, "nightlyStock")
+        )
+        self.assertEqual(citation["quality"], "Inferred")
+        graph.restrict(self.db, ["orders/src/main/java"])
+        restricted = graph.run(self.db, "list_batches", status="unresolved")
+        self.assertEqual([item["name"] for item in restricted["items"]], ["?"])
+        self.assertNotIn("nightlyStock", str(restricted))
+
+    @unittest.skipUnless(JAVA_PARSER, "Java grammar")
+    def test_ambiguous_job_names_and_refresh(self):
+        properties = "orders/src/main/resources/application.properties"
+        job = (
+            "class Export { @Bean Job send() { return new JobBuilder(config.getJobName(), repo).build(); } }"
+        )
+        self.index({JAVA_PATH: job, properties: "stock.jobName=exportStock"})
+        self.assertEqual(graph.run(self.db, "list_batches")["items"][0]["name"], "exportStock")
+        for extra in ("other.job-name=exportOther", "other.job-name=${unknown}"):
+            self.index({properties: "stock.jobName=exportStock\n" + extra})
+            self.assertEqual(graph.run(self.db, "list_batches", status="unresolved")["total"], 1)
+        self.index(
+            {
+                properties: "stock.jobName=exportStock",
+                "orders/src/main/java/Other.java": job.replace("class Export", "class Other"),
+            }
+        )
+        self.assertEqual(graph.run(self.db, "list_batches", status="unresolved")["total"], 2)
+        (self.root / properties).unlink()
+        self.index()
+        with closing(sqlite3.connect(":memory:")) as fresh:
+            engine.index(fresh, self.root)
+            self.assertEqual(
+                graph.run(self.db, "list_batches")["items"], graph.run(fresh, "list_batches")["items"]
+            )
+
+    @unittest.skipUnless(JAVA_PARSER and importlib.util.find_spec("yaml"), "Java grammar and PyYAML")
+    def test_yaml_label_and_citation_follow_profile_selection(self):
+        path = "orders/src/main/resources/application.yml"
+        self.write(
+            {
+                JAVA_PATH: "class Jobs { @Bean Job send() { return new JobBuilder(stock.getJobName(), repo).build(); } }",
+                path: """stock:
+  job-name: daily
+---
+spring.config.activate.on-profile: weekend
+stock:
+  job-name: weekly
+""",
+            }
+        )
+        for profile, expected, line in ((None, "daily", 2), ("weekend", "weekly", 6)):
+            engine.index(self.db, self.root, profile=profile)
+            item = graph.run(self.db, "list_batches")["items"][0]
+            self.assertEqual(item["name"], expected)
+            citation = item["evidence"][0]["trail"][0]
+            self.assertEqual((citation["path"], citation["line"]), (path, line))
+
     def test_boot_startup_and_property_profiles(self):
         properties = "shop/src/main/resources/application.properties"
         override = "shop/src/main/resources/application-night.properties"

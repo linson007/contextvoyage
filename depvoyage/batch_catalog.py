@@ -7,7 +7,7 @@ from pathlib import PurePosixPath
 
 from depvoyage import batch, evidence
 from depvoyage.services import Catalog
-from depvoyage.test_selection import is_support, is_test, java_tests
+from depvoyage.test_selection import java_tests
 
 SECTIONS = ("jobs", "schedules", "steps", "exports", "imports", "files", "runs")
 EXPORTS = batch.FILES_OUT
@@ -74,6 +74,7 @@ LABELS = {
     "writes_table": "Writes table",
     "batch_setting": "Configured value",
     "batch_selector": "Startup selection",
+    "batch_job_name": "Configured job name",
     "batch_enabled": "Startup enabled",
     "uses_timing": "Timing property",
     "batch_zone": "Time zone",
@@ -123,10 +124,17 @@ class Index:
         self.incoming = defaultdict(list)
         self.roots = defaultdict(list)
         self.extra = set()
+        configured = defaultdict(dict)
+        unnamed = defaultdict(list)
         for row in db.execute(f"""SELECT e.src,e.rel,e.dst,e.path,e.line,f.digest
                 FROM edges e JOIN files f ON f.path=e.path WHERE rel IN ({batch.CATALOG_SQL})
                 ORDER BY e.path,e.line,e.rel,e.src,e.dst"""):
-            src, rel, dst, *_ = row
+            src, rel, dst, path, *_ = row
+            if rel == "batch_job_name":
+                value = label(dst) if dst.startswith("batch:") else ""
+                configured[self.catalog.module(path), self.test(path)].setdefault(value, row)
+            elif rel == "declares_job" and label(src) == "?":
+                unnamed[self.catalog.module(path), self.test(path)].append(src)
             self.out[src].append(row)
             if rel in UPSTREAM and not dst.startswith("batch:"):
                 self.incoming[dst].append(row)
@@ -139,9 +147,20 @@ class Index:
             if rel in ("uses_writer", "uses_reader") and dst.startswith("unresolved:"):
                 self.roots["exports" if rel == "uses_writer" else "imports"].append(row)
 
+        # Attach a visible setting as display evidence only. Never rename the
+        # graph node or turn a configured label into a startup selection.
+        self.job_names = {}
+        for group, jobs in unnamed.items():
+            values = configured.get(group, {})
+            if len(jobs) == len(values) == 1 and "" not in values:
+                name, setting = next(iter(values.items()))
+                self.job_names[jobs[0]] = name
+                self.out[jobs[0]].append(setting)
+
         for rows in self.out.values():
             rows.sort(
                 key=lambda r: (
+                    r[1] != "batch_job_name",
                     r[4],
                     {"starts_step": 0, "includes_step": 1, "batch_transition": 2}.get(r[1], 0),
                 )
@@ -230,7 +249,7 @@ class Index:
                         digest=digest,
                         depth=depth,
                         unresolved=target.startswith("unresolved:"),
-                        quality=evidence.quality(role, target),
+                        quality="Inferred" if role == "batch_job_name" else evidence.quality(role, target),
                     )
                 )
                 if direction == "up":
@@ -295,7 +314,7 @@ class Index:
         return result
 
     def test(self, path):
-        return is_test(path, self.tests) or is_support(path) or "/src/test/" in "/" + path
+        return batch.test_source(path, self.tests)
 
     def rows(self, section, scopes=None):
         @lru_cache(maxsize=4096)
@@ -320,7 +339,7 @@ class Index:
                 role = " · ".join(self.triggers(src))
             if rel == "schedules" and src.startswith("schedule:"):
                 role = "CronJob" if path.endswith((".yml", ".yaml")) else "Scheduled task"
-            name = label(node)
+            name = self.job_names.get(node, label(node))
             symbol = label(src if node == dst else dst)
             if rel.startswith("declared_") or rel == "observed_run":
                 info = dict(info, service=label(src))

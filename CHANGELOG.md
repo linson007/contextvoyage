@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.68 · Trace configured batch jobs and schema-qualified migrations · 31 December 2026
+
+- [Check a Spring Batch job name](architecture/BATCHES.md#check-a-configured-job-name) against its property citation in the dashboard, CLI or Full MCP. A unique setting can label an unnamed job without changing its graph ID or trigger. Explicit XML parents can resolve to a unique sibling module under the same top-level folder and source set.
+- [Review SQL migrations](architecture/DATABASE.md#sql-coverage) that set a single literal `search_path`. Later table declarations, alterations, indexes and foreign keys in that file use the schema for unqualified table names.
+- Upgrade readers and publishers, refresh indexes with the original flags, renew optional imports, republish shared snapshots and restart readers. Check [folder grants](GATEWAY.md) and [retained job names](SECURITY.md#batch-and-export-evidence) before sharing. Index format 35, tool permissions and optional dependencies are unchanged.
+
 ## v1.1.67 · Follow a Python call from source to an MCP review · 31 December 2026
 
 - [Watch how DepVoyage works](https://linson007.github.io/depvoyage/how-it-works.html) in 48 seconds or read the six steps. Follow a cancellation event from source code to an MCP review. The homepage groups additional demos, deployments and guides under Explore DepVoyage. No index refresh or setup changes are needed.

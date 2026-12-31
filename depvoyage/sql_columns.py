@@ -1,4 +1,4 @@
-"""Literal SQL declarations and column uses. No SQL execution or schema search path."""
+"""Literal SQL declarations and column uses, without executing SQL."""
 
 import json
 import re
@@ -210,7 +210,31 @@ def type_name(tokens):
     return kind
 
 
-def definition(owner, table, part):
+def qualified(schema, name):
+    return f"{schema}.{name}" if schema and "." not in name else name
+
+
+def ddl_schema(tokens, previous):
+    """Trust only one literal search_path identifier. Never replay a database session."""
+    keys = [t.key for t in tokens[:3]]
+    if keys[:2] in (["reset", "search_path"], ["reset", "all"], ["discard", "all"]):
+        return ""
+    if keys[0] != "set":
+        return previous
+    if keys[1:2] in (["local"], ["session"]):
+        return "" if keys[2:] in (["search_path"], ["schema"]) else previous
+    if keys[1:2] == ["schema"]:
+        return ""
+    if keys[1:2] != ["search_path"]:
+        return previous
+    if len(tokens) == 4 and keys[2] in ("to", "="):
+        value = tokens[3]
+        if value.key != "default" and re.fullmatch(IDENT, value.value):
+            return value.value
+    return ""
+
+
+def definition(owner, table, part, schema=""):
     """One CREATE or ALTER item. Keep types and key membership, never defaults."""
     if part[0].key == "constraint":
         part = part[2:]
@@ -253,15 +277,15 @@ def definition(owner, table, part):
     if "references" in keys:
         pos = keys.index("references") + 1
         if pos < len(part) and part[pos].name:
-            remote = part[pos]
-            yield owner, "reads_table", "table:" + remote.value, remote.line
+            remote = qualified(schema, part[pos].value)
+            yield owner, "reads_table", "table:" + remote, part[pos].line
             referenced = names(part[pos + 1 :])
             if len(local) == len(referenced):
                 for left, right in zip(local, referenced):
                     yield (
                         column(table, left.value),
                         "references_column",
-                        column(remote.value, right.value),
+                        column(remote, right.value),
                         right.line,
                     )
 
@@ -313,13 +337,13 @@ def alteration(owner, table, action, part):
     yield source, "alters_column", column(table, item.value), item.line
 
 
-def ddl(owner, tokens, ports):
+def ddl(owner, tokens, ports, schema=""):
     keys = [t.key for t in tokens]
     if keys[0] == "create" and "index" in keys[:3] and "on" in keys:
         i = keys.index("on")
         if i + 1 >= len(tokens) or not tokens[i + 1].name:
             return
-        table = tokens[i + 1]
+        table = qualified(schema, tokens[i + 1].value)
         index = tokens[i - 1].value if tokens[i - 1].name else ""
         fields = tokens[i + 2 :]
         if fields and fields[0].key == "using":
@@ -329,7 +353,7 @@ def ddl(owner, tokens, ports):
                 yield (
                     f"index:{owner[5:]}#{index}",
                     "indexes_column",
-                    column(table.value, part[0].value),
+                    column(table, part[0].value),
                     part[0].line,
                 )
         return
@@ -345,7 +369,7 @@ def ddl(owner, tokens, ports):
         i += 1
     if i >= len(keys) or not tokens[i].name:
         return
-    table = tokens[i].value
+    table = qualified(schema, tokens[i].value)
     creating = keys[0] == "create"
     yield owner, "defines_table" if creating else "writes_table", "table:" + table, tokens[i].line
     tail = tokens[i + 1 :]
@@ -353,7 +377,7 @@ def ddl(owner, tokens, ports):
         if tail and tail[0].value == "(" and not group(tail)[0] and keys[i + 2 : i + 3] != [")"]:
             raise ValueError("Missing SQL column list")
         for part in split(group(tail)[0]):
-            yield from definition(owner, table, part)
+            yield from definition(owner, table, part, schema)
     elif keys[0] == "alter":
         for clause in split(tail):
             action = clause[0].key
@@ -368,7 +392,7 @@ def ddl(owner, tokens, ports):
             if not part or not part[0].name:
                 continue
             if action == "add":
-                yield from definition(owner, table, part)
+                yield from definition(owner, table, part, schema)
             elif action in ("drop", "alter", "modify", "rename", "change") and part[0].key != "to":
                 yield from alteration(owner, table, action, part)
 
@@ -702,13 +726,19 @@ def analyze(path, tokens, *, statement=None, results=(), conditional=False, port
     owner = "file:" + path
     current = []
     seen = set()
+    # A literal `SET search_path TO schema` qualifies later bare DDL names in this file.
+    schema = ""
     for token in chain(tokens, (Token(";", 0),)):
         if token.value != ";":
             current.append(token)
             continue
         if current:
+            if current[0].key in ("set", "reset", "discard"):
+                schema = ddl_schema(current, schema)
+                current = []
+                continue
             if current[0].key in ("create", "alter", "drop"):
-                edges = ddl(owner, current, ports)
+                edges = ddl(owner, current, ports, schema)
             else:
                 edges = query(
                     owner,

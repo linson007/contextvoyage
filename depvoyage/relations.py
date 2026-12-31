@@ -323,7 +323,7 @@ def families(roles, relations) -> set[str]:
     for rel in relations:
         if rel in COLUMN_RELATIONS or rel == "maps_table":
             result.add("topics")
-        if rel in ("batch_setting", "batch_selector", "batch_enabled"):
+        if rel in ("batch_setting", "batch_selector", "batch_enabled", "batch_job_name"):
             result.add("batch")
         if rel in ("java_calls", "java_overrides") or rel.startswith("calls_"):
             result.add("java")

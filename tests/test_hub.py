@@ -287,6 +287,31 @@ class Hub(Workspace):
         self.assertEqual(self.query("dependency_map", kind="artifact")["total"], 0)
         self.assertEqual(self.query("list_batches", section="files")["total"], 2)
 
+    @unittest.skipUnless(
+        importlib.util.find_spec("tree_sitter_java") and importlib.util.find_spec("tree_sitter"),
+        "Java grammar",
+    )
+    def test_configured_batch_label_requires_visible_replica_setting(self):
+        self.publish(
+            self.bundle(
+                "orders",
+                {
+                    "src/main/resources/application.properties": "stock.job-name=dailyStock",
+                    "src/main/java/Export.java": """class Export {
+                        @Bean Job send() { return new JobBuilder(props.getJobName(), repo).build(); }
+                    }""",
+                },
+            )
+        )
+        self.hub.sync(self.store, self.graph)
+        item = self.query("list_batches", ["orders"])["items"][0]
+        self.assertEqual(item["name"], "dailyStock")
+        self.assertIn("orders/src/main/resources/application.properties", str(item["evidence"][0]["trail"]))
+        restricted = self.query("list_batches", ["orders/src/main/java"])["items"][0]
+        self.assertEqual(restricted["node"], item["node"])
+        self.assertEqual(restricted["name"], "?")
+        self.assertNotIn("dailyStock", str(restricted))
+
     def test_shared_batch_resource_and_observation(self):
         from tests.test_batches import XML, NS
 

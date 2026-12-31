@@ -1,11 +1,11 @@
-"""Static batch declarations, resource identities and module-local Spring bean joins."""
+"""Static batch declarations, resource identities and scoped Spring bean joins."""
 
 import re
 from collections import defaultdict
 from functools import lru_cache
 
 from depvoyage import schemas
-from depvoyage.test_selection import is_test, is_support, java_tests
+from depvoyage.test_selection import JAVA_TEST_DIR, is_test, java_tests
 
 NAME = re.compile(r"[\w][\w.:-]{0,159}")
 # Compute these links from source bindings and effective settings. Never publish
@@ -53,6 +53,7 @@ DECLARATIONS = {
     "batch_outcome",
     "batch_setting",
     "batch_selector",
+    "batch_job_name",
     "batch_enabled",
     "batch_zone",
     "resource_location",
@@ -148,6 +149,10 @@ def setting(path, key, value, line):
         jobs = [name(s.strip()) for s in value.split(",")]
         selected = ",".join(jobs) if len(value) <= 240 and all(jobs) else ""
         rel = "batch_selector"
+    elif re.fullmatch(r"[\w-]{1,120}\.(?:job-name|jobName)", key):
+        # A properties class can supply a job name built at runtime.
+        selected = value if name(value) and len(value) <= 120 else ""
+        rel = "batch_job_name"
     elif key == "spring.batch.job.enabled":
         selected = value.lower() if value.lower() in ("true", "false") else ""
         rel = "batch_enabled"
@@ -238,8 +243,13 @@ class Facts:
                     self.edge(owner, rel, table, line)
 
 
+def test_source(path, tests):
+    """Use the Java test directories for XML and application settings too."""
+    return is_test(path, tests) or ("/src/main/" not in "/" + path and bool(JAVA_TEST_DIR.search(path)))
+
+
 def resolve(db):
-    """Link a unique bean in one module, source set and top-level grant only."""
+    """Prefer module-local beans. Only explicit parents can use a sibling module."""
     db.execute(f"DELETE FROM edges WHERE rel IN ({CATALOG_SQL}) AND rel IN ({LINK_SQL})")
     if (
         not db.execute("SELECT 1 FROM bindings WHERE role='batch_ref' OR role='batch_def' LIMIT 1").fetchone()
@@ -258,17 +268,23 @@ def resolve(db):
         return (
             path.partition("/")[0] if "/" in path else "",
             catalog.module(path),
-            is_test(path, tests) or is_support(path) or "/src/test/" in "/" + path,
+            test_source(path, tests),
         )
 
     defs = defaultdict(set)
+    parents = defaultdict(set)
     for path, key, node, line in db.execute(
         "SELECT path,symbol,node,line FROM bindings WHERE role='batch_def'"
     ):
-        defs[scope(path), key].add((node, path, line))
+        group = scope(path)
+        definition = (node, path, line)
+        defs[group, key].add(definition)
+        if key.startswith("bean:"):
+            top, _, test = group
+            parents[top, test, key].add(definition)
 
         if key.startswith(("job:", "step:", "flow:")):
-            defs[scope(path), "candidate:" + key.partition(":")[0]].add((node, path, line))
+            defs[group, "candidate:" + key.partition(":")[0]].add(definition)
 
     resources = defaultdict(set)
     for src, dst in db.execute(
@@ -324,6 +340,9 @@ def resolve(db):
                 candidates = defs.get((scope(path), kind + ":" + bean), ())
                 if not candidates:
                     candidates = defs.get((scope(path), "candidate:" + kind), ())
+            if rel == "uses_parent" and not candidates and alias.startswith("bean:"):
+                top, _, test = scope(path)
+                candidates = parents.get((top, test, alias), ())
             if rel == "invokes_method" and alias.startswith("method:"):
                 bean, _, method = alias[7:].partition("/")
                 classes = bean_classes.get((scope(path), bean), ())
