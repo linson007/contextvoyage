@@ -1,3 +1,3 @@
 """ContextVoyage dependency analysis and read-only MCP tools."""
 
-__version__ = "1.1.76"
+__version__ = "1.1.77"
