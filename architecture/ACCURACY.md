@@ -120,11 +120,11 @@ The files column shows files with imported occurrences divided by language files
 
 - ContextVoyage matched 3,930 of 3,961 targets in Commons Lang and 305 of 307 in PetClinic. It missed 6,709 in hawkBit. A small Spring sample alone would substantially overstate recall here.
 - NestJS had two indexing errors. ContextVoyage missed 718 targets, including [a call to DiscoveryService.getProviders](https://github.com/nestjs/nest/blob/d0fb875e23e3e6baae8537efd41d54709acade0c/integration/discovery/src/webhooks.explorer.ts#L13) through an imported service. The project uses path aliases in its root tsconfig.
-- The original [Go helper](../depvoyage/compiler/analyze_go.go) skipped `_test.go` files. The overall score retains all 1,863 Gin and 2,951 client-go test targets. On non-test files, ContextVoyage recall was 89.49% for Gin and 54.04% for client-go. RepoWise reached 94.95% and 81.46% respectively. Of 4,614 non-test misses in client-go, 3,272 came from `kubernetes/typed/`. Another miss was [the nested call to internal.Parser](https://github.com/kubernetes/client-go/blob/02a19c375c491042890be396d94a26a69da89563/applyconfigurations/admissionregistration/v1/mutatingwebhookconfiguration.go#L72).
+- The original [Go helper](../contextvoyage/compiler/analyze_go.go) skipped `_test.go` files. The overall score retains all 1,863 Gin and 2,951 client-go test targets. On non-test files, ContextVoyage recall was 89.49% for Gin and 54.04% for client-go. RepoWise reached 94.95% and 81.46% respectively. Of 4,614 non-test misses in client-go, 3,272 came from `kubernetes/typed/`. Another miss was [the nested call to internal.Parser](https://github.com/kubernetes/client-go/blob/02a19c375c491042890be396d94a26a69da89563/applyconfigurations/admissionregistration/v1/mutatingwebhookconfiguration.go#L72).
 
 **What was compared**
 
-The [ContextVoyage analyzer at ee97e6d](https://github.com/linson007/depvoyage/commit/ee97e6dad4937088fccd34b153bda5e23a8e31f3) used its optional Java, TypeScript or Go compiler helper without project dependencies. The default syntax index does not emit those compiler relations. RepoWise used fast mode without prose. Both received the same Git revisions. A second ContextVoyage replay from fresh shallow checkouts reproduced all seven reports.
+The [ContextVoyage analyzer at ee97e6d](https://github.com/linson007/contextvoyage/commit/ee97e6dad4937088fccd34b153bda5e23a8e31f3) used its optional Java, TypeScript or Go compiler helper without project dependencies. The default syntax index does not emit those compiler relations. RepoWise used fast mode without prose. Both received the same Git revisions. A second ContextVoyage replay from fresh shallow checkouts reproduced all seven reports.
 
 Each reference was extracted from a separate compiler export before scoring. The importer uses ContextVoyage's own syntax checks to find named callers and declarations, so the set of eligible calls depends on that parser. Both tools are scored against identical source lines and qualified target families using the [SCIP scoring rules](#scip-call-accuracy). RepoWise call lines come from `graph_edges`. The adapter translates scope separators and removes overload ordinals and signatures. File paths, enclosing names and invocation line conventions can still differ. These are reproducible measurements of agreement under those choices. They do not rank whole products or establish overload-level accuracy.
 
@@ -134,7 +134,7 @@ From the ContextVoyage checkout, use Python 3.13 with the language dependencies,
 
 ```sh
 python3 -m pip install --require-hashes -r requirements/ci.lock
-npm ci --prefix depvoyage/compiler --ignore-scripts --no-audit --no-fund
+npm ci --prefix contextvoyage/compiler --ignore-scripts --no-audit --no-fund
 work=$(mktemp -d)
 python3 -m benchmarks.benchmark_scip_public "$work" --fetch --check
 python3 -m benchmarks.benchmark_scip_public "$work" --checkout-scope --check
@@ -170,7 +170,7 @@ With the artifacts in place, return to the ContextVoyage checkout. Generate the 
 ```sh
 for project in commons-lang spring-petclinic hawkbit nest zod gin client-go; do
   sha=$(git -C "$work/$project" rev-parse HEAD)
-  python3 -m depvoyage.scip_manifest --directory "$work" \
+  python3 -m contextvoyage.scip_manifest --directory "$work" \
     --checkout . "$sha" "$project.scip" > "$work/$project.exports.json"
 done
 python3 -m benchmarks.benchmark_scip_public "$work" --freeze "$work/new-labels"
@@ -181,12 +181,12 @@ python3 -m benchmarks.benchmark_scip_public "$work" --labels "$work/new-labels"
 
 Use a clean single Git checkout and an export produced from that exact commit. The benchmark runs the selected [native compiler helper](COMPILER.md) in a fresh in-memory index and saves its predictions **before** importing SCIP. It checks the manifest revision and artifact digest. The producer must attest which source it built. Keep build credentials and artifacts in trusted CI.
 
-From the ContextVoyage checkout, install `python3 -m pip install -e '.[languages,scip]'`. Java needs a JDK, TypeScript needs Node and `npm ci --prefix depvoyage/compiler --ignore-scripts`, and Go needs the Go toolchain. Set `repo` to the absolute path of the target checkout and `bundle` to a private directory outside it. With scip-java installed, run this Maven example in an isolated build job.
+From the ContextVoyage checkout, install `python3 -m pip install -e '.[languages,scip]'`. Java needs a JDK, TypeScript needs Node and `npm ci --prefix contextvoyage/compiler --ignore-scripts`, and Go needs the Go toolchain. Set `repo` to the absolute path of the target checkout and `bundle` to a private directory outside it. With scip-java installed, run this Maven example in an isolated build job.
 
 ```sh
 sha=$(git -C "$repo" rev-parse HEAD)
 (cd "$repo" && scip-java index --build-tool maven --output "$bundle/index.scip")
-python3 -m depvoyage.scip_manifest --directory "$bundle" \
+python3 -m contextvoyage.scip_manifest --directory "$bundle" \
   --checkout . "$sha" index.scip > "$bundle/exports.json"
 python3 -m benchmarks.benchmark_scip_accuracy "$repo" \
   --language java --scip-manifest "$bundle/exports.json"
@@ -420,9 +420,9 @@ The first run included an interface default alongside an inherited superclass bo
 The [runner](../benchmarks/benchmark_dispatch.py) checks both fixture hashes, removes imports and answer annotations while keeping line numbers and indexes each example separately without executing the application. It compares the source owner and method at each labeled line, using the suggested set if available, then the full set of visible bodies, then the resolved declaration. A missing required or explicitly forbidden result fails the run. Additional candidates reduce the exact score even when the authors left them unclassified.
 
 ```sh
-git clone https://github.com/opalj/JCG.git /tmp/depvoyage-jcg
-git -C /tmp/depvoyage-jcg checkout --detach 4737aac8c2652acded1c4505961b6af52d06ceeb
-python3 -m benchmarks.benchmark_dispatch /tmp/depvoyage-jcg
+git clone https://github.com/opalj/JCG.git /tmp/contextvoyage-jcg
+git -C /tmp/contextvoyage-jcg checkout --detach 4737aac8c2652acded1c4505961b6af52d06ceeb
+python3 -m benchmarks.benchmark_dispatch /tmp/contextvoyage-jcg
 ```
 
 ### Independent review of the library sample
@@ -467,7 +467,7 @@ The [development replay](../benchmarks/bytecode_inherited.json) kept the origina
 
 The compiler now keeps the qualifying type and the declaring member separately. For example, the bytecode owner can be `Cursor` while the declaration belongs to `java.io.Closeable`. MyBatis Spring's library edge count rose to 326 with 2,857 unresolved invocations. Other project totals were unchanged. Much of each project remains outside the supplied classpath.
 
-To replay this revision with the same prerequisites below, use the measured [commit b307b66](https://github.com/linson007/depvoyage/commit/b307b66e98fb0b76283f4fadd28c9fcc068aef18) and run `python3 -m benchmarks.benchmark_bytecode --fetch --dashboard --strict`. The `--frozen` analyzer check belongs to v1.1.33.
+To replay this revision with the same prerequisites below, use the measured [commit b307b66](https://github.com/linson007/contextvoyage/commit/b307b66e98fb0b76283f4fadd28c9fcc068aef18) and run `python3 -m benchmarks.benchmark_bytecode --fetch --dashboard --strict`. The `--frozen` analyzer check belongs to v1.1.33.
 
 ### Reproduce the release replay
 
@@ -564,7 +564,7 @@ python3 -m benchmarks.benchmark_enterprise --fetch --holdout --project killbill 
 
 ### Reliability replay in build 1.1.27
 
-The [measured commit](https://github.com/linson007/depvoyage/commit/4787a212ad6617cdc70fef26da4a6d9eb04e90e2) was the 1.1.27 build. These analysis changes shipped in v1.1.28 with an additional fix for simultaneous SQLite store creation.
+The [measured commit](https://github.com/linson007/contextvoyage/commit/4787a212ad6617cdc70fef26da4a6d9eb04e90e2) was the 1.1.27 build. These analysis changes shipped in v1.1.28 with an additional fix for simultaneous SQLite store creation.
 
 We retained the original manifests and reran all nine projects after improving same-package JAX-RS resolution and syntax handling. The [recorded replay](../benchmarks/reliability_results.json) includes project revisions, timings, source checks, browser widths and the optional JDK result. The seven development repositories matched 54/54 relationships. Kill Bill and pretix now each match 8/8. These two projects have since been used for development. All nine are regression cases at this release.
 
@@ -662,7 +662,7 @@ A topic can stay the same while a field disappears. On the base and proposed rev
 | Java | `Map.of` in a recognized Kafka template send | `@KafkaListener` with a single map parameter and a literal `get` or `getOrDefault` key |
 | JavaScript and TypeScript | KafkaJS `messages` with matching inline `JSON.stringify` objects, or simple inline objects on typed NestJS `ClientKafka` calls | `@EventPattern` and `@MessagePattern` with one parameter and a direct property or literal subscript read |
 
-Open **Payload key renamed** in the [Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review). Orders now sends `id`. Shipping still reads `order_id`. The parcel also changes from `zone` to `region` and the weight becomes a string.
+Open **Payload key renamed** in the [Commerce review](https://linson007.github.io/contextvoyage/dashboard.html?view=review). Orders now sends `id`. Shipping still reads `order_id`. The parcel also changes from `zone` to `region` and the weight becomes a string.
 
 ![The producer now sends id and the Shipping subscriber still reads order_id on line 3](event-payload.png)
 
@@ -676,7 +676,7 @@ printf '%s\n' '@broker.subscriber("cancelled")' 'def receive(event): return even
 python3 -m contextvoyage --db "$work/base.sqlite" index "$work/app"
 printf '%s\n' 'class Orders { void send() { kafkaTemplate.send("cancelled", Map.of("id", 7)); } }' > "$work/app/orders/Orders.java"
 python3 -m contextvoyage --db "$work/head.sqlite" index "$work/app"
-python3 -m depvoyage.review "$work/base.sqlite" "$work/head.sqlite"
+python3 -m contextvoyage.review "$work/base.sqlite" "$work/head.sqlite"
 ```
 
 Find `changed_event_payload` under `candidates`, or under `changes` in a managed comparison. Check `removed_keys` for `order_id` and `consumer_reads` for `shipping/listener.py:2`. Each possible read includes the head file digest, read line and subscription line. At most 20 reads appear per change. Inspect `consumer_reads_truncated` for additional results. A default value may make a read optional. Test the actual serialized event with each subscriber.
@@ -691,7 +691,7 @@ Only known literal categories on both sides can establish a type change. Numbers
 
 ## Schema compatibility
 
-Compare snapshots with `python3 -m depvoyage.review base.sqlite head.sqlite`. Look for `changed_type` with `field`, `before_type`, `after_type` and the proposed line. For OpenAPI 3, inline objects and array items can also report a newly required property. For example, a required SKU under an inline array can appear as `Order.lines[].sku`. Dots and open brackets in literal property names are escaped. Local references remain separate graph links. External references, arbitrary compositions and runtime validation need a separate check.
+Compare snapshots with `python3 -m contextvoyage.review base.sqlite head.sqlite`. Look for `changed_type` with `field`, `before_type`, `after_type` and the proposed line. For OpenAPI 3, inline objects and array items can also report a newly required property. For example, a required SKU under an inline array can appear as `Order.lines[].sku`. Dots and open brackets in literal property names are escaped. Local references remain separate graph links. External references, arbitrary compositions and runtime validation need a separate check.
 
 For Protobuf, `changed_field_number` flags a new decimal tag on the same named message field. `changed_rpc_signature` flags a change to the input, output or `stream` modifier of a named method. Inspect `field`, `before_value`, `after_value` and the head citation. The comparison needs a unique declaration on both sides. It does not resolve imports, equivalent type aliases, every map or oneof declaration, reserved numbers or field reuse across renames. Run the appropriate compatibility and generated-client checks.
 
@@ -780,7 +780,7 @@ git -C "$lab/netbox" fetch --depth=1 --no-tags https://github.com/netbox-communi
 git -C "$lab/netbox" checkout -q --detach FETCH_HEAD
 cp -R "$lab/netbox" "$lab/rw"
 cp -R "$lab/netbox" "$lab/gf"
-tools="$PWD/.depvoyage"
+tools="$PWD/.contextvoyage"
 (cd "$lab/rw" && env -i HOME="$lab/home" PATH="$tools/rw/bin:/usr/bin:/bin" LANG=en_US.UTF-8 repowise init --yes --mode fast --no-prose)
 (cd "$lab/gf" && env -i HOME="$lab/home" PATH="$tools/gf/bin:/usr/bin:/bin" LANG=en_US.UTF-8 graphify . --code-only)
 .venv/bin/python -m benchmarks.benchmark_call_comparison "$lab/netbox" "$lab/rw/.repowise/wiki.db" "$lab/gf/graphify-out/graph.json"

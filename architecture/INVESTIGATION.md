@@ -1,6 +1,6 @@
 # Investigating changes and failures
 
-[Plan a change](../GUIDE.md#plan-a-change-from-a-ticket) using the saved graph or [investigate a failed request](#try-the-warehouse-example) using a trace. [Open the read-only incident demo](https://linson007.github.io/depvoyage/dashboard.html?view=traces) to inspect a Warehouse timeout.
+[Plan a change](../GUIDE.md#plan-a-change-from-a-ticket) using the saved graph or [investigate a failed request](#try-the-warehouse-example) using a trace. [Open the read-only incident demo](https://linson007.github.io/contextvoyage/dashboard.html?view=traces) to inspect a Warehouse timeout.
 
 A warehouse timeout recorded in a trace establishes an observed failure. A path from Orders to Warehouse in the index only shows where a request could travel. If the trace cannot distinguish competing failures, leave the primary cause open and ask for the missing spans.
 
@@ -21,7 +21,7 @@ Use the [language parsers and TypeScript compiler](../GUIDE.md#resolve-typescrip
 ```sh
 lab=$(mktemp -d)
 cp -R demo "$lab/src"
-cp examples/partial.depvoyage.jsonl examples/cancellation.incident.jsonl "$lab/src/partners/"
+cp examples/partial.contextvoyage.jsonl examples/cancellation.incident.jsonl "$lab/src/partners/"
 .venv/bin/python -m contextvoyage --db "$lab/db" index "$lab/src" --typescript
 .venv/bin/python -m contextvoyage --db "$lab/db" investigate_change 'Allow partial order cancellation' \
   --conditions paid --conditions before_dispatch --token_budget 8192
@@ -64,7 +64,7 @@ The workflow runs without a model. A connected agent can choose further checks. 
 
 ## What the flow graph establishes
 
-The implementation borrows the idea of navigating services and code at different levels from [PRAXIS](https://arxiv.org/pdf/2512.22113). The existing [code slice](SLICES.md) groups evidence by syntax. The separate [flow analyzer](../depvoyage/flow.py) builds a statement graph and computes dominators, postdominators and reaching definitions to a fixed point. At each branch, it checks a candidate region against all incoming and outgoing edges. Every outside entry must target the header and every leaving edge must reach the same join. The join is excluded from the members. The nearest containing region supplies the parent. This covers a subset of hammock regions on the modeled graph.
+The implementation borrows the idea of navigating services and code at different levels from [PRAXIS](https://arxiv.org/pdf/2512.22113). The existing [code slice](SLICES.md) groups evidence by syntax. The separate [flow analyzer](../contextvoyage/flow.py) builds a statement graph and computes dominators, postdominators and reaching definitions to a fixed point. At each branch, it checks a candidate region against all incoming and outgoing edges. Every outside entry must target the header and every leaving edge must reach the same join. The join is excluded from the members. The nearest containing region supplies the parent. This covers a subset of hammock regions on the modeled graph.
 
 Python functions support assignments, expressions, if, while, simple for and async for targets, loop else, break, continue, return and explicit raise. The analyzer models possible paths without proving feasibility. It omits implicit exceptions, short-circuit paths within expressions, alias and heap effects, and interprocedural control. A nested function is analyzed independently. Unsupported statements such as try and with, comprehensions, or exceeding 128 statement nodes, 128 names or 128 KiB of compact graph JSON produce an explicit unsupported result. Other extractors continue to run.
 
@@ -75,11 +75,11 @@ With the optional grammars, Java methods, TypeScript block functions and Go func
 Keep exports in a private directory outside Git. Convert a selected source into one normalized file per batch. Each example below is independent. Use an empty staging directory and publish completed files by atomic rename.
 
 ```sh
-python3 -m depvoyage.incidents spans.json --environment production > spans.incident.jsonl
-python3 -m depvoyage.incidents logs.json --environment production > logs.incident.jsonl
-python3 -m depvoyage.incidents metrics.json --environment production --metric queue.depth --above 100 > gauge.incident.jsonl
-python3 -m depvoyage.incidents alerts.json --environment production > alerts.incident.jsonl
-python3 -m depvoyage.incidents events.json --environment production --service warehouse > events.incident.jsonl
+python3 -m contextvoyage.incidents spans.json --environment production > spans.incident.jsonl
+python3 -m contextvoyage.incidents logs.json --environment production > logs.incident.jsonl
+python3 -m contextvoyage.incidents metrics.json --environment production --metric queue.depth --above 100 > gauge.incident.jsonl
+python3 -m contextvoyage.incidents alerts.json --environment production > alerts.incident.jsonl
+python3 -m contextvoyage.incidents events.json --environment production --service warehouse > events.incident.jsonl
 ```
 
 - OTLP JSON spans require explicit environment, service, trace ID, span ID and start time. The importer retains parent IDs, explicit error status and selected HTTP client URLs. It strips query strings and fragments and ignores credential-bearing URLs. Review URL paths for sensitive data. Trace and span IDs are also sensitive.
@@ -90,7 +90,7 @@ python3 -m depvoyage.incidents events.json --environment production --service wa
 For Git-backed installations, supply the normalized batch directory separately. Use one environment per database. Grant `@incidents` explicitly to users who may see **all** records in this snapshot. The existing `@runtime` grant covers the separate latest-call import.
 
 ```sh
-python3 -m depvoyage.sync /srv/checkouts --db /srv/private/index.sqlite --wal \
+python3 -m contextvoyage.sync /srv/checkouts --db /srv/private/index.sqlite --wal \
   --incidents /srv/private/batches --environment production --max-age 86400 --once
 ```
 
@@ -98,7 +98,7 @@ Remove `--once` for polling. Expiry and deletion take effect on successful refre
 
 ## Investigate a trace in the dashboard
 
-Open **Incidents** in `contextvoyage web` or try the [public Commerce sample](https://linson007.github.io/depvoyage/dashboard.html?view=traces). The page lists up to 100 request traces from the selected index, newest first by the last recorded event. Healthy traces can appear alongside failed requests. For a local workspace, [import spans and logs](#bring-runtime-evidence-into-a-local-index) and refresh the index before opening the page.
+Open **Incidents** in `contextvoyage web` or try the [public Commerce sample](https://linson007.github.io/contextvoyage/dashboard.html?view=traces). The page lists up to 100 request traces from the selected index, newest first by the last recorded event. Healthy traces can appear alongside failed requests. For a local workspace, [import spans and logs](#bring-runtime-evidence-into-a-local-index) and refresh the index before opening the page.
 
 Choose **Inspect trace**. Start with the diagnosis and **What to check next**, then review **Recorded evidence** in timestamp order. In the Commerce sample, the warehouse operation records HTTP 504 and a linked log reports a timeout. The Kubernetes warning appears as nearby context. Under **Possible callers in source**, check the service, verb and caller status. In this example **Caller unverified** means that no service mapping connects this span to the code. Open `warehouse/release.py` to inspect the matching URL. Verify the deployed revision and trace before assigning the failure to that source line. Expand **Full analysis · JSON** to see the same response fields available through `diagnose_incident`.
 
@@ -118,7 +118,7 @@ Verify configuration, conditional defaults and deployment revisions before attri
 
 ## Automated root-cause analysis
 
-Every `diagnose_incident` call includes an `analysis` object alongside the existing candidates, evidence and reconciliation links. The [local rules](../depvoyage/root_cause.py) identify a likely failure mechanism from structured telemetry. This can explain how an error surfaced across services. Establishing the underlying code defect, deployment change or infrastructure fault may require further investigation.
+Every `diagnose_incident` call includes an `analysis` object alongside the existing candidates, evidence and reconciliation links. The [local rules](../contextvoyage/root_cause.py) identify a likely failure mechanism from structured telemetry. This can explain how an error surfaced across services. Establishing the underlying code defect, deployment change or infrastructure fault may require further investigation.
 
 For the cancellation example the result is `likely`. The primary site is evidence 1, the warehouse span. Two records support the timeout, the HTTP 504 on that span and the linked log at evidence 2. The ancestry list `[1, 0]` leads back to the failed orders span. The Kubernetes warning is nearby context. Check caller deadlines, retry behavior and downstream latency before attributing the timeout to a specific system.
 

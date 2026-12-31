@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depvoyage import engine, ts_analysis
+from contextvoyage import engine, ts_analysis
 from tests.support import INSTALLED
 
 

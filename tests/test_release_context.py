@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from benchmarks import benchmark_followup, benchmark_incidents, benchmark_regressions, benchmark_shadow
-from depvoyage import (
+from contextvoyage import (
     compatibility,
     connections,
     engine,
@@ -34,7 +34,7 @@ def deployment(sha, repo="orders", namespace="staging"):
         "spec": {
             "replicas": 2,
             "template": {
-                "metadata": {"annotations": {"depvoyage.io/checkout": repo, "depvoyage.io/revision": sha}}
+                "metadata": {"annotations": {"contextvoyage.io/checkout": repo, "contextvoyage.io/revision": sha}}
             },
         },
         "status": {
@@ -258,7 +258,7 @@ class Operations(unittest.TestCase):
         doc = {"kind": "List", "items": [deployment(self.first), deployment(self.second, namespace="other")]}
         self.assertEqual(releases.deployment_pins(doc, "staging"), ["orders=" + self.first])
         other = deployment(self.second)
-        other["spec"]["template"]["metadata"]["annotations"]["depvoyage.io/checkout"] = "other"
+        other["spec"]["template"]["metadata"]["annotations"]["contextvoyage.io/checkout"] = "other"
         other["status"]["readyReplicas"] = 0
         doc["items"].append(other)
         self.assertEqual(releases.deployment_pins(doc, "staging", ["orders"]), ["orders=" + self.first])
@@ -327,7 +327,7 @@ class Operations(unittest.TestCase):
         self.addCleanup(thread.join, 2)
         self.addCleanup(server.shutdown)
         url = "http://127.0.0.1:" + str(server.server_port)
-        with patch.dict(os.environ, {"DEPVOYAGE_REGISTRY_AUTHORIZATION": "Bearer fixture"}):
+        with patch.dict(os.environ, {"CONTEXTVOYAGE_REGISTRY_AUTHORIZATION": "Bearer fixture"}):
             self.assertFalse(compatibility.registry_check(url, "x/y", "test.avsc", b"{}")["compatible"])
             with self.assertRaises(ValueError):
                 compatibility.registry_check(url, "topic", "test.proto", b"message Item {}")

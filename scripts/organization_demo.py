@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-from depvoyage.onboarding import create_sample
+from contextvoyage.onboarding import create_sample
 
 
 def create(home):

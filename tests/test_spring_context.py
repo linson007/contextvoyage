@@ -6,7 +6,7 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import context, engine, graph, publish_index, review
+from contextvoyage import context, engine, graph, publish_index, review
 from tests.test_service_links import installed
 from tests.test_hub import commit
 

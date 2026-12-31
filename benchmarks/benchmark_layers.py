@@ -11,8 +11,8 @@ from time import perf_counter
 
 from benchmarks.benchmark_git_context import history
 from benchmarks.benchmark_open_java import build
-from depvoyage import graph
-from depvoyage.publish_index import reader
+from contextvoyage import graph
+from contextvoyage.publish_index import reader
 
 PINS = {
     "spring-hateoas": "1da55a60741c97c4391c10c0b68088c1561a24a4",
@@ -136,7 +136,7 @@ def vectors(path, names, clients=16, requests=96):
     # The fixture is immutable for the full run. Never share across grant changes.
     from contextlib import ExitStack
 
-    from depvoyage import semantic
+    from contextvoyage import semantic
 
     np, _, _ = semantic.model()
     matrices = []

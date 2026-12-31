@@ -8,7 +8,7 @@
       "tracked": 2828,
       "indexed": 2490,
       "errors": 1,
-      "depvoyage": {
+      "contextvoyage": {
         "matched": 11,
         "expected": 11,
         "controls": 4,
@@ -22,7 +22,7 @@
       "tracked": 3832,
       "indexed": 3733,
       "errors": 0,
-      "depvoyage": {
+      "contextvoyage": {
         "matched": 13,
         "expected": 13,
         "controls": 4,
@@ -36,7 +36,7 @@
       "tracked": 611,
       "indexed": 510,
       "errors": 0,
-      "depvoyage": {
+      "contextvoyage": {
         "matched": 0,
         "expected": 15,
         "controls": 4,

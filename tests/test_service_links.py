@@ -10,7 +10,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import engine, git_sources, graph
+from contextvoyage import engine, git_sources, graph
 
 GO = """package main
 import p "shop/gen"

@@ -9,9 +9,9 @@ from contextlib import closing
 from pathlib import Path
 from time import perf_counter
 
-from depvoyage import engine, graph
-from depvoyage.json_util import unique
-from depvoyage.publish_index import reader
+from contextvoyage import engine, graph
+from contextvoyage.json_util import unique
+from contextvoyage.publish_index import reader
 
 
 def frozen_cases(db, data, digest):

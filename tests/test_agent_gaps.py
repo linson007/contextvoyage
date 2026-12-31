@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from benchmarks import benchmark_followup, benchmark_outcomes, benchmark_praxis, benchmark_shadow
-from depvoyage import engine, grading, graph, spring_links
+from contextvoyage import engine, grading, graph, spring_links
 from tests.support import BASE, TRACE, WMS
 from tests.test_service_links import installed
 

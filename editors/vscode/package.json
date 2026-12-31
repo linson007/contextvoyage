@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "publisher": "contextvoyage",
   "license": "MIT",
-  "repository": {"type":"git","url":"https://github.com/linson007/depvoyage.git"},
+  "repository": {"type":"git","url":"https://github.com/linson007/contextvoyage.git"},
   "engines": {"vscode": "^1.85.0"},
   "main": "./extension.js",
   "categories": ["Other"],

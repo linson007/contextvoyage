@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from benchmarks.benchmark_pages import fixture
 from tests.support import comparable
-from depvoyage import graph, impact, pr_report
+from contextvoyage import graph, impact, pr_report
 
 
 class ImpactPages(unittest.TestCase):

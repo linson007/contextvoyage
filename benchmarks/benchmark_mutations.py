@@ -11,8 +11,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from benchmarks.benchmark_repairs import PIN, executable
-from depvoyage import engine
-from depvoyage.git_sources import git
+from contextvoyage import engine
+from contextvoyage.git_sources import git
 
 TASKS = {
     "find_in_sorted": "binary search sorted array",

@@ -24,7 +24,7 @@ Run from the project root using the Python 3.13 environment in the [setup guide]
 
 ```sh
 uv pip install -r requirements/semantic.txt
-.venv/bin/python -m depvoyage.semantic fetch
+.venv/bin/python -m contextvoyage.semantic fetch
 .venv/bin/python -m contextvoyage --db demo.sqlite index demo --semantic
 .venv/bin/python -m contextvoyage --db demo.sqlite discover "stop my shopping transaction"
 .venv/bin/python -m contextvoyage --db demo.sqlite expand_node "capability:order cancellation" --depth 6
@@ -34,7 +34,7 @@ The request and the capability name share no words. In the example, the model re
 
 ## Where the data goes
 
-The explicit fetch command downloads the tokenizer and a quantized ONNX model from a pinned [MiniLM revision](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41). The loader checks both files against pinned SHA-256 digests. The cache is `.depvoyage/minilm` in a source checkout and `~/.cache/depvoyage/minilm` for an installed package. Set `DEPVOYAGE_CACHE` to choose the parent of the `minilm` folder. Model files are not distributed with the repository. After setup the encoder runs locally. No code, database or query is sent to a model provider.
+The explicit fetch command downloads the tokenizer and a quantized ONNX model from a pinned [MiniLM revision](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41). The loader checks both files against pinned SHA-256 digests. The cache is `.contextvoyage/minilm` in a source checkout and `~/.cache/contextvoyage/minilm` for an installed package. Set `CONTEXTVOYAGE_CACHE` to choose the parent of the `minilm` folder. Model files are not distributed with the repository. After setup the encoder runs locally. No code, database or query is sent to a model provider.
 
 - The indexer collects labels from capability, alias, service, route and topic nodes and from handlers found in code. It splits identifier words, embeds the labels and keeps vectors with the source paths in SQLite. Label discovery embeds those labels. With `--code --semantic`, source search also embeds retained chunk headers and bodies.
 - Repeat `--semantic` during refresh and sync. Replacing or deleting a file invalidates its vectors. An index run without the flag clears vectors. A model revision change requires refreshing embeddings. The first refresh with per-file batching regenerates vectors automatically. Reuse the original indexing flags, including `--code --semantic` for retained source, and allow time for full inference. Republish shared snapshots and restart readers together. The quantized model can give slightly different answers for the same chunk in different batches. Source chunks now use at most 64 consecutive chunks from one file in line order. Capability labels keep their existing batching. See the [stability replay](SHADOW.md#five-follow-up-evaluations).

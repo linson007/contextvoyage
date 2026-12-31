@@ -33,7 +33,7 @@ class PublicSCIP(unittest.TestCase):
                 self.assertGreater(len(expected), 0)
                 for field, value in labels["coverage"].items():
                     self.assertEqual(row[field], value)
-                for name in ("depvoyage", "repowise"):
+                for name in ("contextvoyage", "repowise"):
                     counts = row[name]
                     self.assertEqual(counts["scored_lines"], len({e[:2] for e in expected}))
                     self.assertEqual(counts["tp"] + counts["fn"], len(expected))
@@ -41,7 +41,7 @@ class PublicSCIP(unittest.TestCase):
                         counts["tp"], counts["fp"], counts["fn"]
                     ).items():
                         self.assertEqual(counts[field], value)
-        for name in ("depvoyage", "repowise"):
+        for name in ("contextvoyage", "repowise"):
             self.assertEqual(data["micro"][name], study.aggregate([row[name] for row in projects.values()]))
 
     def test_replay(self):
@@ -55,15 +55,15 @@ class PublicSCIP(unittest.TestCase):
                 with self.subTest(layout=layout, key=key):
                     for field in ("labels_sha256", "revision", "expected"):
                         self.assertEqual(row[field], initial[key][field])
-                    score = row["depvoyage"]
+                    score = row["contextvoyage"]
                     self.assertEqual(score["tp"] + score["fn"], row["expected"])
-                    self.assertEqual(score["scored_lines"], initial[key]["depvoyage"]["scored_lines"])
+                    self.assertEqual(score["scored_lines"], initial[key]["contextvoyage"]["scored_lines"])
                     for field, value in study.accuracy.metrics(score["tp"], score["fp"], score["fn"]).items():
                         self.assertEqual(score[field], value)
                     if layout == "root":
                         self.assertFalse(study.regression(row, initial[key]))
             self.assertEqual(
-                report["micro"]["depvoyage"], study.aggregate([row["depvoyage"] for row in projects.values()])
+                report["micro"]["contextvoyage"], study.aggregate([row["contextvoyage"] for row in projects.values()])
             )
 
     def test_followup_preserves_reference_and_thresholds(self):
@@ -78,15 +78,15 @@ class PublicSCIP(unittest.TestCase):
                     base = previous[layout]["projects"][key]
                     for field in ("labels_sha256", "revision", "expected", "covered_files"):
                         self.assertEqual(row[field], base[field])
-                    score = row["depvoyage"]
+                    score = row["contextvoyage"]
                     self.assertEqual(score["tp"] + score["fn"], row["expected"])
-                    self.assertEqual(score["scored_lines"], base["depvoyage"]["scored_lines"])
+                    self.assertEqual(score["scored_lines"], base["contextvoyage"]["scored_lines"])
                     self.assertFalse(study.regression(row, base))
                     for field, value in study.accuracy.metrics(score["tp"], score["fp"], score["fn"]).items():
                         self.assertEqual(score[field], value)
             self.assertEqual(
-                report["micro"]["depvoyage"],
-                study.aggregate([row["depvoyage"] for row in report["projects"].values()]),
+                report["micro"]["contextvoyage"],
+                study.aggregate([row["contextvoyage"] for row in report["projects"].values()]),
             )
 
     def test_same_line_and_go_test_coverage(self):
@@ -98,13 +98,13 @@ class PublicSCIP(unittest.TestCase):
         self.assertEqual(result["scored_lines"], 2)
 
     def test_regression(self):
-        base = {"errors": 0, "indexed_files": 5, "depvoyage": {"tp": 9, "fp": 2}}
+        base = {"errors": 0, "indexed_files": 5, "contextvoyage": {"tp": 9, "fp": 2}}
         self.assertFalse(study.regression(base, base))
         for change in (
             {"errors": 1},
             {"indexed_files": 4},
-            {"depvoyage": {"tp": 8, "fp": 1}},
-            {"depvoyage": {"tp": 10, "fp": 3}},
+            {"contextvoyage": {"tp": 8, "fp": 1}},
+            {"contextvoyage": {"tp": 10, "fp": 3}},
         ):
             self.assertTrue(study.regression({**base, **change}, base))
 

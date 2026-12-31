@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from tests.support import comparable
-from depvoyage import gateway, web
+from contextvoyage import gateway, web
 
 API = 'from src.pricing import total\n@app.get("/orders")\ndef read(): return total()\n'
 CLIENT = 'import requests\ndef fetch(): return requests.get("http://orders/orders")\n'

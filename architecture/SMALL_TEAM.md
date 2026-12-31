@@ -73,7 +73,7 @@ The parent workspace has its own index. It does not inherit refreshes from the s
 
 ## Change a saved workspace
 
-Run `contextvoyage web --workspace shop` and open **Team workspace**. Choose **Manage workspaces** in the header or **Manage → Workspaces** to see all saved folders. The active workspace appears first. These controls require ContextVoyage v1.1.11 or later. If they are missing, run `contextvoyage --version`, upgrade using your original installer and restart the dashboard. The controls manage local indexes only. The [public demo](https://linson007.github.io/depvoyage/dashboard.html?view=connections) lets you explore the results.
+Run `contextvoyage web --workspace shop` and open **Team workspace**. Choose **Manage workspaces** in the header or **Manage → Workspaces** to see all saved folders. The active workspace appears first. These controls require ContextVoyage v1.1.11 or later. If they are missing, run `contextvoyage --version`, upgrade using your original installer and restart the dashboard. The controls manage local indexes only. The [public demo](https://linson007.github.io/contextvoyage/dashboard.html?view=connections) lets you explore the results.
 
 ![Managing a private Commerce workspace with controls for adding repositories, removing one checkout and deleting the workspace](workspace-management.png)
 
@@ -158,9 +158,9 @@ In a managed Git workspace choose **Before change** for HEAD, **Proposed change*
 
 When source is retained, review looks up the nearest indexed `package.json` and `pyproject.toml` for each selected file. It can suggest `npm test`, `npm run test:unit`, `npm run test:integration`, `python -m pytest` or `python -m tox`. Python configuration requires a TOML reader. Inspect the configuration and working directory before running anything. These are configuration hints. The tools never execute project scripts or verify runner availability.
 
-For each visible policy, verify the endpoint, conditions and expiry. Unmapped routes, events and operations can offer a draft `implements` declaration. Replace the placeholder with a confirmed capability in a project `.depvoyage.jsonl` file, review the change and refresh. Suggestions are limited to 20 visible contracts and never modify files. A missing mapping may exist outside the current grants.
+For each visible policy, verify the endpoint, conditions and expiry. Unmapped routes, events and operations can offer a draft `implements` declaration. Replace the placeholder with a confirmed capability in a project `.contextvoyage.jsonl` file, review the change and refresh. Suggestions are limited to 20 visible contracts and never modify files. A missing mapping may exist outside the current grants.
 
-[Open Team review](https://linson007.github.io/depvoyage/dashboard.html?view=review) to inspect the Commerce example. The demo switcher lets you [follow the release](PRODUCTS.md#follow-one-commerce-release) into the Enterprise dashboard and portal. Draft editing and downloads are available locally.
+[Open Team review](https://linson007.github.io/contextvoyage/dashboard.html?view=review) to inspect the Commerce example. The demo switcher lets you [follow the release](PRODUCTS.md#follow-one-commerce-release) into the Enterprise dashboard and portal. Draft editing and downloads are available locally.
 
 When `init` finds a suitable handler or publisher, it prints a first review command. For the three-repository example, refresh the workspace after editing files and run either format.
 
@@ -187,7 +187,7 @@ Check `workspace_coverage` at the last refresh. `source_repositories` identifies
 
 Traversal limits, additional unread result pages, omitted Git changes and known workspace coverage gaps can also leave consumer counts partial. Review the warning and narrow the selection or inspect further pages with `impact_summary` in a client that exposes it.
 
-An unresolved publication can leave the current count unavailable. An unresolved subscription may hide another consumer of the reviewed topic. Check `unresolved_events` on either side before acting. A [payload key](ACCURACY.md#cross-language-event-contracts) change can leave both counts unchanged. Inspect `changes` for `changed_event_payload`. In **Payload key renamed** in the [Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review), open `shipping/listener.py:3` to see a read of the removed key. Compare the removed `parcel.zone` with the new `parcel.region` and review the literal type change on `parcel.weight`. Check both the subscription and the read against the proposed revision. Run the subscriber tests even when all links are retained.
+An unresolved publication can leave the current count unavailable. An unresolved subscription may hide another consumer of the reviewed topic. Check `unresolved_events` on either side before acting. A [payload key](ACCURACY.md#cross-language-event-contracts) change can leave both counts unchanged. Inspect `changes` for `changed_event_payload`. In **Payload key renamed** in the [Commerce review](https://linson007.github.io/contextvoyage/dashboard.html?view=review), open `shipping/listener.py:3` to see a read of the removed key. Compare the removed `parcel.zone` with the new `parcel.region` and review the literal type change on `parcel.weight`. Check both the subscription and the read against the proposed revision. Run the subscriber tests even when all links are retained.
 
 Ordinary service citations show up to three examples. A path review with test suggestions can include up to 20 per service to cover distinct contracts, with up to 500 additional citations across the response. If the comparison is partial, check the other callers and omitted paths before classifying a consumer as new or removed.
 

@@ -8,8 +8,8 @@ from contextlib import closing
 from pathlib import Path
 
 from benchmarks import benchmark_events
-from depvoyage import ci_report, engine, event_contracts, graph, pr_report, review, web
-from depvoyage.extractors import extract
+from contextvoyage import ci_report, engine, event_contracts, graph, pr_report, review, web
+from contextvoyage.extractors import extract
 from tests.test_hub import commit
 from tests.test_service_links import installed
 
@@ -291,7 +291,7 @@ def receive(event):
 
     def test_topic_cluster_scope_and_refresh(self):
         self.write(
-            "depvoyage.services.json",
+            "contextvoyage.services.json",
             json.dumps(
                 {
                     "services": [

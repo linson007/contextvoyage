@@ -9,7 +9,7 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import engine, graph, onboarding, web
+from contextvoyage import engine, graph, onboarding, web
 from tests.test_team_workflow import request
 
 CAPABILITY = "capability:partial order cancellation"
@@ -30,7 +30,7 @@ class PolicyIntent(unittest.TestCase):
         self.workspace = web.Workspace(self.home, demo=False)
         self.key = self.workspace.add(self.root, {})["key"]
         self.path = self.home / (self.key + ".sqlite")
-        self.rules = self.root / "partners/rules.depvoyage.jsonl"
+        self.rules = self.root / "partners/rules.contextvoyage.jsonl"
 
     def plan(self, requirement=CANONICAL, conditions=CONDITIONS, **kw):
         with closing(sqlite3.connect(self.path)) as db:
@@ -58,7 +58,7 @@ class PolicyIntent(unittest.TestCase):
                 proof = decisions[WMS]["rules"][0]
                 self.assertEqual(proof["conditions"], CONDITIONS)
                 self.assertIn("policy 42", proof["reference"])
-                self.assertEqual((proof["path"], proof["line"]), ("partners/rules.depvoyage.jsonl", 2))
+                self.assertEqual((proof["path"], proof["line"]), ("partners/rules.contextvoyage.jsonl", 2))
                 self.assertIn("expires", proof)
                 self.assertEqual(proof["applicability"], "conditions_met")
                 self.assertEqual(proof["relation"], "blocks")
@@ -164,7 +164,7 @@ class PolicyIntent(unittest.TestCase):
                     "before_dispatch",
                     "carrier.example",
                     "Fictional warehouse policy 42",
-                    "partners/rules.depvoyage.jsonl:2",
+                    "partners/rules.contextvoyage.jsonl:2",
                 ):
                     self.assertIn(expected, text)
             with self.assertRaises(ValueError):

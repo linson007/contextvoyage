@@ -9,7 +9,7 @@ from statistics import median
 from time import perf_counter
 
 from benchmarks.benchmark_alerts import score
-from depvoyage.latency import batched_scan, corroborated, scan, stronger
+from contextvoyage.latency import batched_scan, corroborated, scan, stronger
 
 
 def replay(root, dataset):

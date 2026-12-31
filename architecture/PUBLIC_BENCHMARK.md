@@ -112,7 +112,7 @@ python -m unittest tests.test_priority tests.test_service_links -v
 
 ## Original seven-project baseline
 
-The [original benchmark](https://github.com/linson007/depvoyage/tree/b6a7771) measured nine pinned repositories across seven projects. All nine selected remote calls were unresolved at that revision.
+The [original benchmark](https://github.com/linson007/contextvoyage/tree/b6a7771) measured nine pinned repositories across seven projects. All nine selected remote calls were unresolved at that revision.
 
 See the [pinned inputs and labels](../benchmarks/benchmark_public.py) and [recorded results](../benchmarks/public_results.json) for every source line, intended destination, alternative direct targets and file error. Snapshots were read as Git objects. The applications were never built or started.
 
@@ -169,7 +169,7 @@ See the [engineering roadmap](ROADMAP.md) for the current implementation and the
 
 ## Independent Python checks
 
-The table below reports the original baseline from [validation_results.json](../benchmarks/validation_results.json). See the [updated receiver results](#reviewing-a-proposed-python-edit) for the later run. The [site labels](../benchmarks/holdout.json) were committed in [d814eb2](https://github.com/linson007/depvoyage/commit/d814eb2) before the first scoring run. Each row records file, line, expected implementation and one specific incorrect implementation. The three repositories were outside the original development set. These hand-selected examples now serve as regressions. Future accuracy claims need fresh samples.
+The table below reports the original baseline from [validation_results.json](../benchmarks/validation_results.json). See the [updated receiver results](#reviewing-a-proposed-python-edit) for the later run. The [site labels](../benchmarks/holdout.json) were committed in [d814eb2](https://github.com/linson007/contextvoyage/commit/d814eb2) before the first scoring run. Each row records file, line, expected implementation and one specific incorrect implementation. The three repositories were outside the original development set. These hand-selected examples now serve as regressions. Future accuracy claims need fresh samples.
 
 | Pinned project | Imported functions recovered | Object or proxy calls recovered | Incorrect targets selected |
 | --- | ---: | ---: | ---: |
@@ -195,7 +195,7 @@ All four seeds changed. The nine proposed neighbors stayed unchanged. All ten mi
 Run with a fresh directory and network access. The command downloads Git objects and reads source without executing the projects. Omit both flags for offline call scoring on the pinned snapshots. See the [recorded results](../benchmarks/validation_results.json) for individual misses and predictions.
 
 ```sh
-python -m benchmarks.benchmark_holdout .depvoyage/holdout --fetch --history
+python -m benchmarks.benchmark_holdout .contextvoyage/holdout --fetch --history
 ```
 
 ## Repository fan-out
@@ -244,12 +244,12 @@ This review needs a proposed edit and cannot predict the same information before
 
 ## Compiler holdout
 
-The [labels](../benchmarks/compiler_holdout.json) were fixed in [8898647](https://github.com/linson007/depvoyage/commit/8898647) before scoring. Each case checks the source path, line, compiler relation and exact target against one nominated alternative. [Recorded results](../benchmarks/symbol_results.json) show six hits each in [Gson](https://github.com/google/gson/tree/e44a74aa314719656369f5f6773fe0d358f8a8cd), [Gorilla Mux](https://github.com/gorilla/mux/tree/db9d1d0073d27a0a2d9a8c1bc52aa0af4374d265) and [Ky](https://github.com/sindresorhus/ky/tree/1feef4d0774c3704a5bf1e36f3c9f4e10367b72a). The 412 indexed files produced zero file errors and none of the 18 distractors appeared. These hand-picked library calls cover a narrow set of compiler edges. They do not measure arbitrary dispatch, production precision or cross-service accuracy.
+The [labels](../benchmarks/compiler_holdout.json) were fixed in [8898647](https://github.com/linson007/contextvoyage/commit/8898647) before scoring. Each case checks the source path, line, compiler relation and exact target against one nominated alternative. [Recorded results](../benchmarks/symbol_results.json) show six hits each in [Gson](https://github.com/google/gson/tree/e44a74aa314719656369f5f6773fe0d358f8a8cd), [Gorilla Mux](https://github.com/gorilla/mux/tree/db9d1d0073d27a0a2d9a8c1bc52aa0af4374d265) and [Ky](https://github.com/sindresorhus/ky/tree/1feef4d0774c3704a5bf1e36f3c9f4e10367b72a). The 412 indexed files produced zero file errors and none of the 18 distractors appeared. These hand-picked library calls cover a narrow set of compiler edges. They do not measure arbitrary dispatch, production precision or cross-service accuracy.
 
 Install the [compiler prerequisites](../CONTRIBUTING.md#run-locally) and use a fresh folder. The runner reads pinned Git objects without building or executing the projects. Omit `--fetch` for a repeat using those repositories.
 
 ```sh
-python -m benchmarks.benchmark_compiler_holdout .depvoyage/compilers --fetch
+python -m benchmarks.benchmark_compiler_holdout .contextvoyage/compilers --fetch
 ```
 
 ### Independent PR review
@@ -271,4 +271,4 @@ python -m benchmarks.benchmark_pr_review
 python -m benchmarks.benchmark_pr_review --validation
 ```
 
-The [six fresh PRs](../benchmarks/history_validation.json) were pinned in [61733a9](https://github.com/linson007/depvoyage/commit/61733a9) before scoring. Each seed changed. Four PRs changed only their seed within the production package. The [validation results](../benchmarks/pr_validation.json) show two other edits in total. The pre-edit rule found neither and suggested 13 unchanged files. The refined review matched `starlette/applications.py` in [Starlette #1897](https://github.com/Kludex/starlette/pull/1897), missed `fastapi/applications.py` in [FastAPI #14986](https://github.com/fastapi/fastapi/pull/14986) and suggested 15 unchanged files. Only one of its 16 suggestions was edited. This sample is small and comes from the same two projects. Use the evidence to guide manual review and avoid automatically scheduling edits from either rule.
+The [six fresh PRs](../benchmarks/history_validation.json) were pinned in [61733a9](https://github.com/linson007/contextvoyage/commit/61733a9) before scoring. Each seed changed. Four PRs changed only their seed within the production package. The [validation results](../benchmarks/pr_validation.json) show two other edits in total. The pre-edit rule found neither and suggested 13 unchanged files. The refined review matched `starlette/applications.py` in [Starlette #1897](https://github.com/Kludex/starlette/pull/1897), missed `fastapi/applications.py` in [FastAPI #14986](https://github.com/fastapi/fastapi/pull/14986) and suggested 15 unchanged files. Only one of its 16 suggestions was edited. This sample is small and comes from the same two projects. Use the evidence to guide manual review and avoid automatically scheduling edits from either rule.

@@ -12,7 +12,7 @@ from urllib.request import urlopen
 from benchmarks import benchmark_enterprise as enterprise
 from benchmarks import benchmark_injections
 from benchmarks.benchmark_spring_runtime import verify
-from depvoyage.git_sources import git
+from contextvoyage.git_sources import git
 
 HERE = Path(__file__).resolve().parent
 INPUTS = "90fdbda555e6a211a8e7eceb8713e19c1ae947eeb685baa4140c6d51e324d0e1"

@@ -9,8 +9,8 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import context, graph, hub, org_providers, org_worker, web
-from depvoyage import organization as org
+from contextvoyage import context, graph, hub, org_providers, org_worker, web
+from contextvoyage import organization as org
 from tests.test_hub import commit
 
 
@@ -148,7 +148,7 @@ class Worker(unittest.TestCase):
 
     def test_registry_relinks_idle_worker_and_rejects_symlinks(self):
         self.cycle()
-        registry = self.root / "depvoyage.services.json"
+        registry = self.root / "contextvoyage.services.json"
         registry.write_text(json.dumps({"services": [], "defaults": {"kafka_cluster": "shop"}}))
         self.assertEqual(self.cycle(), [])
         self.assertIn("topic:shop/order.cancelled", {r["contract"] for r in self.snapshot()["items"]})

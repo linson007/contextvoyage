@@ -1,0 +1,396 @@
+"""Local Maven coordinates and optional, revision-bound SCIP occurrences."""
+
+import argparse
+import json
+import re
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+from xml.parsers import expat
+
+from contextvoyage import scip
+
+
+def xml_text(data):
+    """Allow UTF-16 byte order marks and explicit Latin-1, never arbitrary codecs."""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = data.decode("utf-16")
+        if "\0" in text:
+            raise ValueError("Invalid UTF-16 XML")
+        return text
+    declaration = re.match(
+        rb"""<\?xml\s+version\s*=\s*(['"])1\.[01]\1\s+encoding\s*=\s*(['"])ISO-8859-1\2(?=\s|\?>)""",
+        data[:512],
+        re.I,
+    )
+    return data.decode("latin-1" if declaration else "utf-8")
+
+
+def pom(source):
+    """Read the project model without evaluating plugins, profiles or external entities."""
+    parser = expat.ParserCreate(namespace_separator=" ")
+    stack = []
+    dependencies, managed, modules = [], [], []
+    project, properties = {}, {}
+    direct = ["project", "dependencies", "dependency"]
+    management = ["project", "dependencyManagement", "dependencies", "dependency"]
+    fields = {"groupId", "artifactId", "version", "scope", "optional", "type", "classifier"}
+
+    def reject(*args):
+        raise ValueError("Unexpected DTD in pom")
+
+    def start(tag, attrs):
+        stack.append(tag.split()[-1])
+        if stack == ["project", "modules", "module"]:
+            modules.append("")
+        if stack == ["project", "parent", "relativePath"]:
+            project["parent.relativePath"] = ""
+        if stack == direct:
+            dependencies.append({})
+        elif stack == management:
+            managed.append({})
+        elif stack[-2:] == ["exclusions", "exclusion"] and stack[:-2] in (direct, management):
+            entries = dependencies if stack[:-2] == direct else managed
+            entries[-1].setdefault("exclusions", []).append({})
+
+    def data(value):
+        if not stack:
+            return
+        key = stack[-1]
+        if stack[:-1] == ["project", "properties"]:
+            properties[key] = properties.get(key, "") + value
+            return
+        if stack == ["project", "modules", "module"]:
+            modules[-1] += value
+            return
+        if stack == ["project", "parent", "relativePath"]:
+            project["parent.relativePath"] += value
+            return
+        if key not in fields:
+            return
+        if stack[-3:-1] == ["exclusions", "exclusion"] and stack[:-3] in (direct, management):
+            entries = dependencies if stack[:-3] == direct else managed
+            row = entries[-1]["exclusions"][-1]
+        elif stack[:-1] == direct:
+            row = dependencies[-1]
+        elif stack[:-1] == management:
+            row = managed[-1]
+        elif stack[:-1] in (["project"], ["project", "parent"]):
+            row = project
+            key = ".".join(stack[1:])
+        else:
+            return
+        row[key] = row.get(key, "") + value
+        row.setdefault("line", parser.CurrentLineNumber)
+
+    parser.StartDoctypeDeclHandler = reject
+    parser.StartElementHandler = start
+    parser.EndElementHandler = lambda _: stack.pop()
+    parser.CharacterDataHandler = data
+    try:
+        parser.Parse(source, True)
+    except expat.ExpatError as exc:
+        raise ValueError("Malformed Maven POM") from exc
+    for field in ("groupId", "version"):
+        project.setdefault(field, project.get("parent." + field, ""))
+    return dict(
+        project=project, properties=properties, managed=managed, dependencies=dependencies, modules=modules
+    )
+
+
+def interpolate(value, properties):
+    # Bound recursion and expansion, including repeated or cyclic references.
+    value = value.strip()
+    for _ in range(16):
+        if len(value) > 512:
+            return ""
+        match = re.search(r"\$\{([\w.-]+)\}", value)
+        if not match:
+            return value if re.fullmatch(r"[\w.-]+", value) else ""
+        replacement = properties.get(match[1], "").strip()
+        if not replacement or len(replacement) > 512:
+            return ""
+        value = value[: match.start()] + replacement + value[match.end() :]
+    return ""
+
+
+def maven(path, source):
+    """Resolve direct dependencies from this POM only, without Maven or a filesystem lookup."""
+    model = pom(source)
+    project, properties = model["project"], model["properties"]
+    managed, dependencies = model["managed"], model["dependencies"]
+    for field in (
+        "groupId",
+        "artifactId",
+        "version",
+        "parent.groupId",
+        "parent.artifactId",
+        "parent.version",
+    ):
+        properties["project." + field] = project.get(field, "")
+
+    def resolve(value):
+        return interpolate(value, properties)
+
+    def coordinate(row):
+        group, artifact = (resolve(row.get(k, "")) for k in ("groupId", "artifactId"))
+        if group and artifact:
+            return f"maven:{group}:{artifact}"
+
+    # A management entry supplies defaults, never a dependency by itself.
+    defaults = {}
+    for entry in managed:
+        package = coordinate(entry)
+        if package and resolve(entry.get("type", "jar")) == "jar" and "classifier" not in entry:
+            defaults[package] = entry if package not in defaults else None
+
+    owner = "file:" + path
+    for row in [project, *dependencies]:
+        package = coordinate(row)
+        if not package:
+            continue
+        version = row.get("version", "")
+        if row is project:
+            yield package, "provided_by", owner, row["line"]
+        else:
+            if resolve(row.get("type", "jar")) != "jar" or "classifier" in row:
+                continue
+            default = defaults.get(package, {})
+            if default is None:
+                continue
+            scope = resolve(row.get("scope", default.get("scope", "compile")))
+            optional = resolve(row.get("optional", default.get("optional", "false"))).lower()
+            if scope not in ("compile", "runtime") or optional not in ("true", "false"):
+                continue
+            if optional == "true":
+                yield owner, "optional_dependency", package, row["line"]
+                continue
+            yield owner, "depends_on", package, row["line"]
+            version = row.get("version", default.get("version", ""))
+        if resolved := resolve(version):
+            yield (
+                owner,
+                "provides_version" if row is project else "requests_version",
+                package + "@" + resolved,
+                row["line"],
+            )
+
+
+def call_table(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS scip_calls(
+        prefix TEXT, head TEXT, path TEXT, line INTEGER, caller TEXT, callee TEXT,
+        PRIMARY KEY(path,line,caller,callee))""")
+    db.execute("CREATE INDEX IF NOT EXISTS scip_in ON scip_calls(callee)")
+    db.execute("CREATE INDEX IF NOT EXISTS scip_out ON scip_calls(caller)")
+    db.execute("""CREATE TRIGGER IF NOT EXISTS discard_scip_calls AFTER DELETE ON occurrences
+                  BEGIN DELETE FROM scip_calls WHERE path=OLD.path; END""")
+
+
+def link_calls(db, prefix, commit, path):
+    from contextvoyage import scip_calls
+
+    if Path(path).suffix not in scip_calls.GRAMMARS:
+        return
+    call_table(db)
+    db.execute("DELETE FROM scip_calls WHERE path=?", (path,))
+    for caller, node, callee in scip_calls.sites(db, prefix, commit, path):
+        if callee:
+            line = scip_calls.callee_name(node).start_point[0] + 1
+            db.execute(
+                "INSERT OR IGNORE INTO scip_calls VALUES(?,?,?,?,?,?)",
+                (prefix, commit, path, line, caller, callee),
+            )
+
+
+def symbol_key(symbol):
+    """Drop the version, so a consumer on an older release still matches the provider."""
+    fields = symbol.split(" ", 4)
+    if len(fields) != 5 or "." in fields[1:3] or fields[2] in ("", "jdk") or not fields[4]:
+        return None
+    return f"symbol:{fields[1]} {fields[2]} {fields[4]}"
+
+
+def link_symbols(db, prefix):
+    """Join published symbols across repositories. Uses inside the defining repository stay local."""
+    db.execute("""CREATE TRIGGER IF NOT EXISTS discard_symbol_links AFTER DELETE ON occurrences
+                  BEGIN DELETE FROM edges WHERE path=OLD.path AND rel IN ('uses_symbol','defined_in'); END""")
+    defined, used = {}, {}
+    for path, line, symbol, role in db.execute(
+        "SELECT path,line,symbol,role FROM occurrences WHERE prefix=? ORDER BY path,line", (prefix,)
+    ):
+        key = symbol_key(symbol)
+        if key and role in ("definition", "reference"):
+            (defined if role == "definition" else used).setdefault((key, path), line)
+    db.execute(
+        """DELETE FROM edges WHERE rel IN ('uses_symbol','defined_in')
+           AND path IN (SELECT path FROM occurrences WHERE prefix=?)""",
+        (prefix,),
+    )
+    own = {key for key, _ in defined}
+    db.executemany(
+        "INSERT INTO edges VALUES(?,?,?,?,?)",
+        [
+            *((path, key, "defined_in", "file:" + path, line) for (key, path), line in defined.items()),
+            *(
+                (path, "file:" + path, "uses_symbol", key, line)
+                for (key, path), line in used.items()
+                if key not in own
+            ),
+        ],
+    )
+
+
+def ingest(db, document, prefix, commit, *, replace=False):
+    from contextvoyage import change_evidence
+    from contextvoyage.engine import require_current_index
+
+    require_current_index(db)
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        if db.execute("SELECT value FROM metadata WHERE key='mode'").fetchone() == ("hub",):
+            raise ValueError("Import compiler evidence before publishing")
+        count = install(db, document, prefix, commit, replace=replace)
+        # A manual merge no longer represents a complete cached artifact.
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='scip_imports'").fetchone():
+            db.execute("DELETE FROM scip_imports WHERE prefix=?", (prefix,))
+        db.execute("INSERT OR REPLACE INTO metadata VALUES('generation',?)", (change_evidence.generation(),))
+        return count
+
+
+def install(db, document, prefix, commit, *, replace=False):
+    """Import into the caller's index transaction. Never advance the revision separately."""
+    if not db.in_transaction:
+        raise ValueError("Expected an index transaction")
+    if not isinstance(document, dict) or "documents" not in document:
+        raise ValueError("Expected SCIP documents")
+    if prefix and not re.fullmatch(r"[^/]+/", prefix):
+        raise ValueError("Use a checkout prefix ending in /")
+    if db.execute("SELECT 1 FROM sqlite_temp_master WHERE name='permitted'").fetchone():
+        raise ValueError("Use an operator connection")
+    if db.execute("SELECT head FROM revisions WHERE prefix=?", (prefix,)).fetchone() != (commit,):
+        raise ValueError("SCIP export must match the indexed revision")
+    if db.execute("SELECT 1 FROM metadata WHERE key='replica'").fetchone():
+        raise ValueError("Use the original index")
+    matched = set()
+    count = 0
+    for doc in document["documents"]:
+        if not isinstance(doc, dict) or not isinstance(doc.get("relativePath"), str):
+            raise ValueError("Expected a SCIP relativePath")
+        path = prefix + doc["relativePath"]
+        if not db.execute("SELECT 1 FROM files WHERE path=?", (path,)).fetchone():
+            continue
+        for row in scip.occurrences(doc):
+            if replace and path not in matched:
+                db.execute("DELETE FROM occurrences WHERE prefix=? AND path=?", (prefix, path))
+            matched.add(path)
+            values = (prefix, commit, path, *row)
+            count += db.execute(
+                """INSERT INTO occurrences SELECT ?,?,?,?,?,?,?
+                WHERE NOT EXISTS (SELECT 1 FROM occurrences WHERE prefix=? AND head=?
+                AND path=? AND line=? AND col=? AND symbol=? AND role=?)""",
+                values + values,
+            ).rowcount
+    if not matched:
+        raise ValueError("No usable SCIP occurrences matched the indexed checkout")
+    for path in matched:
+        link_calls(db, prefix, commit, path)
+    link_symbols(db, prefix)
+    return count
+
+
+def symbol_occurrences(db, symbol, limit=20, versions="exact"):
+    where = "symbol=?"
+    values = (symbol,)
+    if versions == "all":
+        fields = symbol.split(" ", 4)
+        if len(fields) != 5 or fields[1] != "maven" or fields[2] == "." or not all(fields):
+            raise ValueError("Expected a versioned Maven SCIP symbol")
+        # Seek to this package in occurrence_ids. Skip exactly the version token.
+        prefix = " ".join(fields[:3])
+        where = """symbol>=? AND symbol<? AND
+            instr(substr(symbol,?), ' ')>1 AND
+            substr(symbol,?+instr(substr(symbol,?), ' '))=?"""
+        start = len(prefix) + 2
+        values = (prefix + " ", prefix + "!", start, start, start, fields[4])
+    rows = db.execute(
+        f"""SELECT path,line,col,role,head,digest,symbol FROM occurrences
+        JOIN revisions USING(prefix,head) JOIN files USING(path) WHERE {where}
+        ORDER BY role,path,line,col,symbol LIMIT ?""",
+        (*values, limit + 1),
+    ).fetchall()
+    return {
+        "matches": [
+            {
+                "path": p,
+                "line": l,
+                "column_zero_based": c,
+                "role": r,
+                "commit": h,
+                "digest": d,
+                "symbol": actual,
+                "node": "scip:" + actual,
+                "exact": actual == symbol,
+            }
+            for p, l, c, r, h, d, actual in rows[:limit]
+        ],
+        "truncated": len(rows) > limit,
+    }
+
+
+def neighbors(db, node):
+    """Traverse exact, visible compiler occurrences. A reference need not be a call."""
+    if node.startswith("scip-file:"):
+        where, key = "path", node[10:]
+    elif node.startswith("scip:"):
+        where, key = "symbol", node[5:]
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='scip_calls'").fetchone():
+            for a, b, path, line, digest in db.execute(
+                """SELECT caller,callee,path,line,digest FROM scip_calls
+                   JOIN revisions USING(prefix,head) JOIN files USING(path)
+                   WHERE caller=? OR callee=? ORDER BY path,line,caller,callee LIMIT 5001""",
+                (key, key),
+            ):
+                yield "scip:" + a, "scip_calls", "scip:" + b, path, line, digest
+    else:
+        return
+    for path, line, symbol, role, digest in db.execute(
+        f"""SELECT DISTINCT path,line,symbol,role,digest FROM occurrences
+            JOIN revisions USING(prefix,head) JOIN files USING(path) WHERE {where}=?
+            ORDER BY path,line,symbol,role LIMIT 5001""",
+        (key,),
+    ):
+        file, name = "scip-file:" + path, "scip:" + symbol
+        if role == "reference":
+            yield file, "scip_references", name, path, line, digest
+        else:
+            yield (
+                name,
+                "scip_implemented_by" if role == "implementation" else "scip_defined_in",
+                file,
+                path,
+                line,
+                digest,
+            )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db", required=True, type=Path)
+    parser.add_argument("--prefix", default="")
+    parser.add_argument("--commit", required=True)
+    parser.add_argument("--replace", action="store_true", help="Replace paths with usable occurrences")
+    parser.add_argument("artifact", type=Path)
+    args = parser.parse_args()
+    try:
+        with closing(sqlite3.connect(args.db.resolve(strict=True).as_uri() + "?mode=rw", uri=True)) as db:
+            print(
+                json.dumps(
+                    {
+                        "occurrences": ingest(
+                            db, scip.read(args.artifact), args.prefix, args.commit, replace=args.replace
+                        )
+                    }
+                )
+            )
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, sqlite3.Error, RecursionError) as exc:
+        parser.error(f"Cannot load SCIP artifact ({type(exc).__name__}). Check the export, paths and commit.")

@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 
 from benchmarks.benchmark_providers import QUESTION, WMS
-from depvoyage import graph
+from contextvoyage import graph
 
 
 def example(lab, *, typescript=False):

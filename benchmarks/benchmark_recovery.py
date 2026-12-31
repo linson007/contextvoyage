@@ -6,7 +6,7 @@ from contextlib import closing
 from time import perf_counter
 
 from benchmarks.benchmark_repairs import EDITS
-from depvoyage import context, engine
+from contextvoyage import context, engine
 
 
 def fingerprint(path):

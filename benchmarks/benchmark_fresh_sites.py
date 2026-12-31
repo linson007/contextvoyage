@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from benchmarks.benchmark_holdout import score
-from depvoyage import engine
+from contextvoyage import engine
 
 
 def run():

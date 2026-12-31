@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from depvoyage import __version__, engine, git_sources, graph, py_links, review, web
+from contextvoyage import __version__, engine, git_sources, graph, py_links, review, web
 
 LABELS = Path(__file__).with_name("enterprise_sites.json")
 

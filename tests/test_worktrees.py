@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from depvoyage import engine, web
+from contextvoyage import engine, web
 
 
 class Worktrees(unittest.TestCase):
@@ -122,7 +122,7 @@ class Worktrees(unittest.TestCase):
             self.workspace.add(self.root, scope)
         with (
             patch.object(sys.stdin, "isatty", return_value=True),
-            patch("depvoyage.folders.pick", return_value={"other"}),
+            patch("contextvoyage.folders.pick", return_value={"other"}),
         ):
             self.cli("init", str(self.root), "--only", self.link.name, "--only", "other", "--client", "none")
         key = next(iter(self.workspace.catalog_entries()))

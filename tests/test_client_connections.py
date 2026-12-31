@@ -7,8 +7,8 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import engine, graph
-from depvoyage.web import Workspace
+from contextvoyage import engine, graph
+from contextvoyage.web import Workspace
 from tests.test_service_links import installed
 
 
@@ -50,7 +50,7 @@ class ClientConnections(unittest.TestCase):
             )
 
         self.write(
-            "depvoyage.services.json",
+            "contextvoyage.services.json",
             json.dumps({"services": [dict(path="store", name="catalog", hosts=["inventory.example"])]}),
         )
         for name, value in {
@@ -98,7 +98,7 @@ class ClientConnections(unittest.TestCase):
         check("tsv")
 
     def test_provider_route_and_pair_counts_across_pages(self):
-        from depvoyage import dashboard_views
+        from contextvoyage import dashboard_views
 
         self.write(
             "cart/api.py",
@@ -120,7 +120,7 @@ class ClientConnections(unittest.TestCase):
 
     def test_folder_selection_keeps_root_registry(self):
         registry = self.write(
-            "depvoyage.services.json",
+            "contextvoyage.services.json",
             json.dumps(
                 {"services": [{"path": "shop", "name": "checkout"}, {"path": "unused", "name": "archive"}]}
             ),
@@ -132,7 +132,7 @@ class ClientConnections(unittest.TestCase):
         self.refresh(**options)
         self.assertEqual(
             self.db.execute("SELECT path FROM files ORDER BY path").fetchall(),
-            [("depvoyage.services.json",), ("shop/client.py",)],
+            [("contextvoyage.services.json",), ("shop/client.py",)],
         )
         self.assertIn("checkout", {s["service"] for s in graph.run(self.db, "list_services")["services"]})
         registry.unlink()
@@ -197,7 +197,7 @@ class ClientConnections(unittest.TestCase):
         )
         self.write("catalog/api.py", 'app = FastAPI()\n@app.get("/books/{id}")\ndef read(id): pass\n')
         self.write(
-            "depvoyage.services.json",
+            "contextvoyage.services.json",
             json.dumps({"services": [{"name": "catalog", "path": "catalog", "hosts": ["catalog.example"]}]}),
         )
 
@@ -250,7 +250,7 @@ class ClientConnections(unittest.TestCase):
         self.write("catalog/api.py", 'app = FastAPI()\n@app.get("/books/{id}")\ndef read(id): pass\n')
         self.write("alternatives/api.py", 'app = FastAPI()\n@app.get("/books/{id}")\ndef read(id): pass\n')
         registry = self.write(
-            "depvoyage.services.json",
+            "contextvoyage.services.json",
             json.dumps({"services": [{"name": "catalog", "path": "catalog"}]}),
         )
         self.refresh()
@@ -306,10 +306,10 @@ class ClientConnections(unittest.TestCase):
                 workspace.run("connections", args=bad)
 
     def test_dashboard_groups_both_directions_and_recognizes_declared_kafka(self):
-        from depvoyage import dashboard_views, web
+        from contextvoyage import dashboard_views, web
 
         web.sample(self.root, dashboard=True)
-        self.write("depvoyage.services.json", '{"services":[],"defaults":{"kafka_cluster":"commerce"}}')
+        self.write("contextvoyage.services.json", '{"services":[],"defaults":{"kafka_cluster":"commerce"}}')
         self.write("shipping/tracking.py", '@app.get("/status")\ndef status(): pass')
         self.write("orders/tracking.py", 'def track(): return requests.get("http://shipping/status")')
         self.refresh()
@@ -338,7 +338,7 @@ class ClientConnections(unittest.TestCase):
                 dashboard_views.connections(self.db, **invalid)
 
     def test_paged_connections_fall_back_to_services(self):
-        from depvoyage import dashboard_views
+        from contextvoyage import dashboard_views
 
         self.write(
             "store/main.py", "".join(f'@app.get("/route{i}")\ndef get{i}(): pass\n' for i in range(251))

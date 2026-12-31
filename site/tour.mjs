@@ -49,15 +49,15 @@ export const seconds = 8;
 
 export function tourPage({ repo, sourceRef, esc }, read, sample) {
   const chapters = tourChapters(sample);
-  const sourceURL = (file, line) => `${repo}/blob/${sourceRef}/depvoyage/${file}#L${line}`;
+  const sourceURL = (file, line) => `${repo}/blob/${sourceRef}/contextvoyage/${file}#L${line}`;
   // The first line of each sample file shares its line with the dictionary key.
-  const fixture = read("depvoyage/web.py").split("\n");
+  const fixture = read("contextvoyage/web.py").split("\n");
   const start = fixture.findIndex(line => line.includes(`"${sample.caller.path}": """`));
   const callerLine = start + sample.caller.line;
   if (start < 0 || fixture[callerLine - 1]?.trim() !== sample.caller.code)
     throw Error("The Commerce caller citation no longer matches the sample source");
   const source = (file, fn) => {
-    const line = read("depvoyage/" + file).split("\n").findIndex(s => s.trimStart().startsWith("def " + fn + "("));
+    const line = read("contextvoyage/" + file).split("\n").findIndex(s => s.trimStart().startsWith("def " + fn + "("));
     if (line < 0) throw Error("Missing tour source " + fn);
     return `<a href="${sourceURL(file, line + 1)}">${file} · ${fn}</a>`;
   };

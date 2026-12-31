@@ -1,6 +1,6 @@
 # Shared access on Linux and macOS
 
-For the ContextVoyage rename, use the MCP server name `contextvoyage` and update explicit Explore grants to `contextvoyage_explore`. Keep existing `depvoyage:` scope names.
+For the ContextVoyage rename, use the MCP server name `contextvoyage` and update explicit Explore grants to `contextvoyage_explore`. Configure the issuer and gateway together using the `contextvoyage:` scope names.
 
 | Client | Transport | Identity and requirements |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ After changing [service mappings](architecture/ENTERPRISE.md#name-your-services)
 
 ## Optional semantic cache
 
-Set `DEPVOYAGE_VECTOR_CACHE_MIB=128` in the gateway process environment and restart to try [cached exact search](architecture/SHADOW.md#concurrent-snapshots-and-search). The default is 0, with a maximum of 4096 per process. No extra dependencies beyond the semantic model are required. Keep it off for highly variable grants or tight memory budgets. The estimate covers retained vectors and identifiers. Cold builds, concurrent requests, sorting and the model need additional memory. Oversized entries fall back to streaming. The process remembers up to 256 oversized keys so repeat searches skip failed allocations. Changes to the visible generation or grants trigger a new size check. Adjacent chunks share path and digest strings within each authorized matrix. This reduces retained identifiers while keeping each grant separate. Cache hits can proceed while a different matrix is built. Concurrent cold builds remain serialized. Compare timings and access scopes before rollout.
+Set `CONTEXTVOYAGE_VECTOR_CACHE_MIB=128` in the gateway process environment and restart to try [cached exact search](architecture/SHADOW.md#concurrent-snapshots-and-search). The default is 0, with a maximum of 4096 per process. No extra dependencies beyond the semantic model are required. Keep it off for highly variable grants or tight memory budgets. The estimate covers retained vectors and identifiers. Cold builds, concurrent requests, sorting and the model need additional memory. Oversized entries fall back to streaming. The process remembers up to 256 oversized keys so repeat searches skip failed allocations. Changes to the visible generation or grants trigger a new size check. Adjacent chunks share path and digest strings within each authorized matrix. This reduces retained identifiers while keeping each grant separate. Cache hits can proceed while a different matrix is built. Concurrent cold builds remain serialized. Compare timings and access scopes before rollout.
 
 An authorized folder with no visible code chunks returns empty semantic matches without loading the encoder. Visible code without embeddings still requires a semantic index. See the [mixed-grant replay](architecture/SHADOW.md#rounds-21-through-40).
 
@@ -48,7 +48,7 @@ During a rolling upgrade use request affinity or a single query endpoint. Keep d
 
 For the [Enterprise directory](architecture/ORGANIZATION.md#control-access-and-delegated-administration), add `--organization /state/private/organization.sqlite` to the gateway command. The HTTPS gateway serves `/organization` and its same-origin API separately from `/review`. Forward both the page and its subpaths through the existing TLS proxy. Use a single authoritative directory. Keep the loopback operator dashboard private.
 
-For directory reads, grant `dependency_map`, `depvoyage:read` and at least one whole repository. Allow `file_at` and `impact_summary` separately for citation and impact controls. Partial grants still scope MCP reads to folders. Scoped maps only connect visible endpoints. Remote administrators also need `depvoyage:admin`, their registered caller ID and complete directory repository grants. Team owners with `depvoyage:manage` can queue or cancel managed jobs on their primary repositories. Neither role authorizes release decisions.
+For directory reads, grant `dependency_map`, `contextvoyage:read` and at least one whole repository. Allow `file_at` and `impact_summary` separately for citation and impact controls. Partial grants still scope MCP reads to folders. Scoped maps only connect visible endpoints. Remote administrators also need `contextvoyage:admin`, their registered caller ID and complete directory repository grants. Team owners with `contextvoyage:manage` can queue or cancel managed jobs on their primary repositories. Neither role authorizes release decisions.
 
 For [batch and file evidence](architecture/BATCHES.md), add `list_batches` to the caller's allowed tools when appropriate. Grant `expand_node`, `file_at`, `dependency_map` and `impact_summary` independently. Folder restrictions apply to cited files, bean links and counts. A nested grant omits method bridges that could reveal a hidden XML class binding. The catalog grants no scheduler or storage access.
 
@@ -75,12 +75,12 @@ Keep [live provider queries](architecture/PROVIDERS.md#live-lookups) and dashboa
 From the repository root, use a new private directory for this exercise.
 
 ```sh
-mkdir -m 700 .depvoyage
-python3 -m contextvoyage --db .depvoyage/example.sqlite index example
-printf '{"users":{"%s":["fulfilment"]}}\n' "$(id -u)" > .depvoyage/policy.json
-python3 -m depvoyage.gateway serve --socket .depvoyage/mcp.sock \
-  --db .depvoyage/example.sqlite --policy .depvoyage/policy.json \
-  --audit .depvoyage/requests.audit.jsonl
+mkdir -m 700 .contextvoyage
+python3 -m contextvoyage --db .contextvoyage/example.sqlite index example
+printf '{"users":{"%s":["fulfilment"]}}\n' "$(id -u)" > .contextvoyage/policy.json
+python3 -m contextvoyage.gateway serve --socket .contextvoyage/mcp.sock \
+  --db .contextvoyage/example.sqlite --policy .contextvoyage/policy.json \
+  --audit .contextvoyage/requests.audit.jsonl
 ```
 
 In another terminal, start the relay or configure your MCP client with absolute paths.
@@ -90,7 +90,7 @@ In another terminal, start the relay or configure your MCP client with absolute 
   "mcpServers": {
     "contextvoyage": {
       "command": "/path/to/.venv/bin/python",
-      "args": ["-m", "depvoyage.gateway", "relay", "--socket", "/path/to/.depvoyage/mcp.sock"]
+      "args": ["-m", "contextvoyage.gateway", "relay", "--socket", "/path/to/.contextvoyage/mcp.sock"]
     }
   }
 }
@@ -114,16 +114,16 @@ Ask for the impact of order cancellation. Only evidence originating under `fulfi
 
 ## Streamable HTTP
 
-Install the optional `http` extra. Configure the [issuer policy](architecture/IDENTITY.md) with audience `https://context.example/mcp`, trusted public keys, subject grants and issuer `https://id.example`. Grant the dedicated service UID only the folders the server may expose. Each request intersects that ceiling with the authenticated subject's folders and requires the `depvoyage:read` scope.
+Install the optional `http` extra. Configure the [issuer policy](architecture/IDENTITY.md) with audience `https://context.example/mcp`, trusted public keys, subject grants and issuer `https://id.example`. Grant the dedicated service UID only the folders the server may expose. Each request intersects that ceiling with the authenticated subject's folders and requires the `contextvoyage:read` scope.
 
 ```sh
-python3 -m depvoyage.http_gateway --db "$DB" --policy "$UID_POLICY" --audit "$AUDIT" \
+python3 -m contextvoyage.http_gateway --db "$DB" --policy "$UID_POLICY" --audit "$AUDIT" \
   --federation "$ISSUER_POLICY" --origin https://context.example --issuer https://id.example --port 8177
 ```
 
-The [Commerce portal demo](https://linson007.github.io/depvoyage/review-portal.html) is a static, read-only example. It accepts no access tokens.
+The [Commerce portal demo](https://linson007.github.io/contextvoyage/review-portal.html) is a static, read-only example. It accepts no access tokens.
 
-Add `--review-state reviews.sqlite` to enable the optional [shared Enterprise portal](architecture/ENTERPRISE.md#start-the-shared-portal). Register a plan first. Serve `/review` and its assets and API on the gateway origin. Only registered whole-repository grants participate. Updates require the additional `depvoyage:review` scope and the registered caller ID. Access to MCP stays read-only. The private `contextvoyage web` server and its Find in Files view are separate and must never be proxied.
+Add `--review-state reviews.sqlite` to enable the optional [shared Enterprise portal](architecture/ENTERPRISE.md#start-the-shared-portal). Register a plan first. Serve `/review` and its assets and API on the gateway origin. Only registered whole-repository grants participate. Updates require the additional `contextvoyage:review` scope and the registered caller ID. Access to MCP stays read-only. The private `contextvoyage web` server and its Find in Files view are separate and must never be proxied.
 
 When the issuer policy alone should decide access, replace `--policy` with `--token-grants-only`. Every request still needs a valid token.
 
@@ -173,7 +173,7 @@ When adding [file review](architecture/CONTEXT.md#review-changed-files-with-an-a
 
 The optional environment on `reconcile` is a freshness comparison. The reply can include all visible environments. Isolate sensitive telemetry using the same folder grants as other evidence. Grant `reconcile` separately for guided incident follow-up.
 
-The PR client uses `impact_summary` with `--hub-url` and a bearer token from `DEPVOYAGE_TOKEN`. Repository health and unresolved subscriber evidence reflect the caller’s grants. Upgrade both the gateway and the client to use the current [coverage checks](architecture/ENTERPRISE.md#choose-pr-gate-checks) in a required job.
+The PR client uses `impact_summary` with `--hub-url` and a bearer token from `CONTEXTVOYAGE_TOKEN`. Repository health and unresolved subscriber evidence reflect the caller’s grants. Upgrade both the gateway and the client to use the current [coverage checks](architecture/ENTERPRISE.md#choose-pr-gate-checks) in a required job.
 
 Review guidance shares the caller’s visible index. Policy conditions, mapping suggestions and test commands can reveal visible declarations. Keep review output private and verify missing dependencies with owners. No additional tool grants are required.
 

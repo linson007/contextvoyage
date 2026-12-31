@@ -5,8 +5,8 @@ import sqlite3
 import unittest
 from contextlib import closing
 
-from depvoyage import engine, graph, review, review_service, web
-from depvoyage.extractors import extract
+from contextvoyage import engine, graph, review, review_service, web
+from contextvoyage.extractors import extract
 from tests.test_enterprise import Workspace
 from tests.test_hub import commit
 from tests.test_service_links import installed
@@ -74,7 +74,7 @@ class Database(Workspace):
         return graph.run(self.db, "database_schema", **args)
 
     def test_definitions_keys_migrations_and_no_literals(self):
-        self.index({"depvoyage.services.json": registry(), "orders/create.sql": DDL})
+        self.index({"contextvoyage.services.json": registry(), "orders/create.sql": DDL})
         self.assertEqual([t["columns"] for t in self.schema()["items"]], [2, 5])
         rows = {r["column"]: r for r in self.schema(table=TABLE)["items"]}
         self.assertEqual(rows["id"]["counts"]["primary_key"], 1)
@@ -139,7 +139,7 @@ DROP TABLE obsolete;
 SELECT id FROM orders;"""
         self.index(
             {
-                "depvoyage.services.json": registry(),
+                "contextvoyage.services.json": registry(),
                 migration: sql,
                 "db/other.sql": "CREATE TABLE orders (local_id int);",
             }
@@ -197,7 +197,7 @@ SELECT id FROM orders;"""
         migration = "db/next.sql"
         self.index(
             {
-                "depvoyage.services.json": registry(),
+                "contextvoyage.services.json": registry(),
                 "db/base.sql": DDL,
                 migration: """ALTER TABLE sales.orders ALTER COLUMN total_amount SET DATA TYPE numeric(14, 3) USING total_amount::numeric;
             ALTER TABLE sales.orders ALTER COLUMN status SET DEFAULT 'private_text';
@@ -355,7 +355,7 @@ SELECT id FROM orders;"""
         </mapper>"""
         self.index(
             {
-                "depvoyage.services.json": registry(),
+                "contextvoyage.services.json": registry(),
                 "orders/m.xml": query,
                 "schema/a.sql": "CREATE TABLE sales.orders (id bigint, customer_id int, total_amount numeric)",
             }
@@ -502,7 +502,7 @@ SELECT id FROM orders;"""
         declaration = "package shop; public interface OrderMapper { String find(Long id); }"
         self.index(
             {
-                "depvoyage.services.json": registry(),
+                "contextvoyage.services.json": registry(),
                 java: declaration,
                 xml: MAPPER,
                 "another/OrderMapper.java": declaration,
@@ -610,7 +610,7 @@ SELECT id FROM orders;"""
     def test_impact_is_column_specific_and_restricted(self):
         self.index(
             {
-                "depvoyage.services.json": registry(),
+                "contextvoyage.services.json": registry(),
                 "db/ddl.sql": DDL,
                 "service/m.xml": MAPPER,
                 "billing/q.sql": "UPDATE sales.orders SET total_amount=0 WHERE id=:id",
@@ -643,7 +643,7 @@ SELECT id FROM orders;"""
         self.index({"db/s.sql": DDL, "read/m.xml": MAPPER})
         self.assertEqual(len(self.schema()["items"]), 4)
         for dbname in ("shop", "market"):
-            self.index({"depvoyage.services.json": registry(dbname)})
+            self.index({"contextvoyage.services.json": registry(dbname)})
             self.assertEqual(len(self.schema()["items"]), 2)
             for s, d in self.db.execute("SELECT src,dst FROM edges WHERE rel='references_column'"):
                 self.assertTrue(all(key.startswith("column:" + dbname + "/") for key in (s, d)))
@@ -659,7 +659,7 @@ SELECT id FROM orders;"""
     def test_compare_and_migration_statements(self):
         self.index(
             {
-                "depvoyage.services.json": registry(),
+                "contextvoyage.services.json": registry(),
                 "db/create.sql": DDL,
                 "read/m.xml": MAPPER,
                 "other/q.sql": "SELECT id FROM sales.orders",
@@ -721,7 +721,7 @@ SELECT id FROM orders;"""
         self.index(
             {
                 "db/schema.sql": "CREATE TABLE t (amount decimal);",
-                "depvoyage.services.json": registry(),
+                "contextvoyage.services.json": registry(),
                 **{f"shop/{i}.sql": "SELECT amount FROM t; SELECT * FROM t;" for i in range(12)},
             }
         )
@@ -738,7 +738,7 @@ SELECT id FROM orders;"""
         )
 
     def test_pages_and_validation(self):
-        self.index({"depvoyage.services.json": registry(), "db/ddl.sql": DDL, "orders/m.xml": MAPPER})
+        self.index({"contextvoyage.services.json": registry(), "db/ddl.sql": DDL, "orders/m.xml": MAPPER})
         for options in ({}, {"table": TABLE}, {"table": TABLE, "column": "ID"}):
             full = self.schema(**options)
             first = self.schema(**options, limit=1)
@@ -761,7 +761,7 @@ SELECT id FROM orders;"""
     def test_python_and_prisma_models(self):
         self.index(
             {
-                "depvoyage.services.json": registry(),
+                "contextvoyage.services.json": registry(),
                 "api/records.py": """class Order(Base):
     __tablename__ = "orders"
     __table_args__ = {"schema": "sales"}
@@ -807,7 +807,7 @@ model Sale {
     def test_model_only_foreign_keys_and_constraints(self):
         self.index(
             {
-                "depvoyage.services.json": registry(),
+                "contextvoyage.services.json": registry(),
                 "app/models.py": """class Order(Base):
     __tablename__ = "sales.orders"
     key = Column("id", Integer, primary_key=True)
@@ -864,7 +864,7 @@ model Customer {
     @Select("<script>SELECT ignored FROM sales.orders") Order broken();
     @Select("SELECT something FROM " + TABLE) Order computed();
 }'''
-        self.index({"depvoyage.services.json": registry(), "j/Orders.java": source})
+        self.index({"contextvoyage.services.json": registry(), "j/Orders.java": source})
         rows = {item["column"]: item for item in self.schema(table=TABLE)["items"]}
         self.assertEqual(set(rows), {"id", "total_amount", "status", "owner_id"})
         self.assertEqual(rows["status"]["properties"], ["Orders.load.status"])
@@ -903,7 +903,7 @@ class Order {
     void edit(BigDecimal value);
     @Select(DYNAMIC) Order no();
 }"""
-        self.index({"depvoyage.services.json": registry(), "j/Order.java": source})
+        self.index({"contextvoyage.services.json": registry(), "j/Order.java": source})
         rows = {item["column"]: item for item in self.schema(table=TABLE)["items"]}
         self.assertEqual(set(rows), {"id", "total_amount", "customer_id", "status"})
         self.assertEqual(
@@ -927,7 +927,7 @@ class Order {
     def test_entity_framework_and_typeorm(self):
         self.index(
             {
-                "depvoyage.services.json": registry(),
+                "contextvoyage.services.json": registry(),
                 "cs/Order.cs": """[Table("orders",Schema="sales")]
 public class Order { [Column("total_amount")] public decimal Gross {get;set;}
     [NotMapped,Column("ignored")] public long Other {get;set;} }

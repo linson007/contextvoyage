@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depvoyage import engine, graph
+from contextvoyage import engine, graph
 
 
 @unittest.skipUnless(importlib.util.find_spec("tree_sitter_rust"), "optional Rust grammar")

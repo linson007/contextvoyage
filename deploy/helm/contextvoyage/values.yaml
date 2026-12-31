@@ -1,0 +1,54 @@
+image:
+  repository: ""  # Your registry. Build it from deploy/Dockerfile.
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# An existing Secret with a PostgreSQL URL under the key "url".
+store:
+  secretName: contextvoyage-store
+
+ingest:
+  replicas: 2
+  # An existing Secret with policy.json and any webhook secret files it names.
+  # Name webhook files as /settings/<key> inside policy.json.
+  secretName: contextvoyage-publishers
+  resources:
+    requests: {cpu: 100m, memory: 512Mi}
+    limits: {memory: 2Gi}
+
+query:
+  # Use 1 or request affinity through upgrades. Check equivalent signed snapshots
+  # and identical grants before balancing traffic. Directory mode requires 1.
+  replicas: 2
+  # An existing Secret with issuer.json. See architecture/IDENTITY.md.
+  secretName: contextvoyage-issuer
+  # One persistent directory on one query replica. Provide an administrator
+  # gateway audit caller_id (64 lowercase hex characters) in the same
+  # Secret under "administrator" for first setup.
+  organization:
+    enabled: false
+    name: Organization
+  origin: ""  # https://context.example
+  issuer: ""  # https://id.example
+  jwksUrl: ""  # Leave empty to use only the keys inside issuer.json.
+  # Serve the commits deployed to each environment at /mcp/NAME, for example [staging, prod].
+  # Each one adds a graph and a sync container to every replica.
+  environments: []
+  # Keep published source searchable. Every caller can then read source in the folders they are granted.
+  source: false
+  concurrency: 32
+  syncSeconds: 15
+  keySeconds: 300
+  storage: 20Gi
+  storageClassName: ""  # Use local or block storage. SQLite needs working file locks.
+  auditToStdout: true
+  resources:
+    requests: {cpu: 500m, memory: 1Gi}
+    limits: {memory: 4Gi}
+
+networkPolicy:
+  enabled: true
+  # Peers allowed to reach the query and ingest ports, such as your ingress namespace.
+  ingressFrom: []
+  metricsFrom: []

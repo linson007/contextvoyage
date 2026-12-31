@@ -95,7 +95,7 @@ class Replays(unittest.TestCase):
         )
         self.assertEqual(result["dashboard_widths"], [1350, 390])
         rows = [[p, n, r, [v] if v else []] for p, cases in spec["files"].items() for n, r, v in cases]
-        for tool in ("depvoyage", "repowise"):
+        for tool in ("contextvoyage", "repowise"):
             self.assertEqual(result[tool], template.score(spec, rows))
         rows[-1][3].append("python:wrong.py.call")
         self.assertEqual(template.score(spec, rows)["false_positive_controls"], 1)

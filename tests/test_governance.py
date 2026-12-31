@@ -16,12 +16,12 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import engine, governance, http_gateway, web
+from contextvoyage import engine, governance, http_gateway, web
 
 ORIGIN = "https://graph.example"
 ISSUER = "https://id.example"
-READ = "depvoyage:read"
-WRITE = READ + " depvoyage:review"
+READ = "contextvoyage:read"
+WRITE = READ + " contextvoyage:review"
 
 
 def caller(name):
@@ -173,7 +173,7 @@ class Portal(unittest.TestCase):
             "",
             self.sign("partial"),
             self.sign("unknown"),
-            self.sign("orders", "depvoyage:review"),
+            self.sign("orders", "contextvoyage:review"),
         ):
             self.assertEqual(request(self.app, invalid)[0], 403)
         self.assertEqual(request(self.app, token, origin="https://other.example")[0], 403)
@@ -203,7 +203,7 @@ class Portal(unittest.TestCase):
             [
                 sys.executable,
                 "-m",
-                "depvoyage.governance",
+                "contextvoyage.governance",
                 "--state",
                 self.state,
                 "gate",
@@ -251,7 +251,7 @@ class Portal(unittest.TestCase):
 
     def test_operator_registration(self):
         plan = self.home / "release.json"
-        args = [sys.executable, "-m", "depvoyage.governance", "--state", self.state]
+        args = [sys.executable, "-m", "contextvoyage.governance", "--state", self.state]
         for change in (
             dict(version=1),
             dict(version=2, head="0" * 40),
@@ -282,7 +282,7 @@ class Portal(unittest.TestCase):
         for token in (self.sign("lead"), self.sign("orders", READ), self.sign("shipping")):
             self.assertEqual(request(self.app, token, "record", args)[0], 403)
         token = self.sign("orders")
-        with patch("depvoyage.gateway.audit", side_effect=OSError()):
+        with patch("contextvoyage.gateway.audit", side_effect=OSError()):
             self.assertEqual(request(self.app, token, "record", args)[0], 503)
         self.assertFalse(request(self.app, token)[1]["repositories"][0]["history"])
         self.assertEqual(request(self.app, token, "record", dict(args, evidence=""))[0], 400)

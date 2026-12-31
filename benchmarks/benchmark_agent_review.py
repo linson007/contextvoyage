@@ -10,7 +10,7 @@ from contextlib import closing
 from pathlib import Path
 
 from benchmarks import benchmark_explore as paired
-from depvoyage import engine, graph, pr_report, web
+from contextvoyage import engine, graph, pr_report, web
 
 
 def job(action, location):
@@ -30,7 +30,7 @@ def job(action, location):
 def sample(root):
     web.sample(root)
     for path, text in {
-        "depvoyage.services.json": json.dumps({"services": [], "defaults": {"database": "shop"}}),
+        "contextvoyage.services.json": json.dumps({"services": [], "defaults": {"database": "shop"}}),
         "orders/schema.sql": "CREATE TABLE orders (id INT, amount DECIMAL(12,2));\n",
         "orders/export.xml": job("Writer", "s3://reports/orders.csv"),
         "billing/CODEOWNERS": "* @shop/billing\n",

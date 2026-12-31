@@ -12,7 +12,7 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import engine, gateway
+from contextvoyage import engine, gateway
 
 INSTALLED = importlib.util.find_spec("jwt") and importlib.util.find_spec("cryptography")
 
@@ -66,7 +66,7 @@ class Federation(unittest.TestCase):
             json.dumps(
                 {
                     "issuer": "https://id.example",
-                    "audience": "depvoyage",
+                    "audience": "contextvoyage",
                     "subjects": {"alice": ["fulfilment", "shipping"], "bob": ["shipping"]},
                     "jwks": {"keys": keys},
                 }
@@ -80,11 +80,11 @@ class Federation(unittest.TestCase):
         now = int(time.time())
         payload = {
             "iss": "https://id.example",
-            "aud": "depvoyage",
+            "aud": "contextvoyage",
             "sub": "alice",
             "iat": now,
             "exp": now + 300,
-            "scope": "depvoyage:read",
+            "scope": "contextvoyage:read",
             "client_id": "test",
             "jti": "fixture",
         }
@@ -181,7 +181,7 @@ class Federation(unittest.TestCase):
                 [
                     sys.executable,
                     "-m",
-                    "depvoyage.gateway",
+                    "contextvoyage.gateway",
                     "relay",
                     "--socket",
                     str(self.address),
@@ -211,7 +211,7 @@ class Federation(unittest.TestCase):
     def test_stateless_http_resource(self):
         import asyncio
 
-        from depvoyage.http_gateway import DISCOVERY, Application
+        from contextvoyage.http_gateway import DISCOVERY, Application
 
         origin = "https://graph.example"
         resource = origin + "/mcp"

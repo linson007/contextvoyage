@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from benchmarks import benchmark_cluster, benchmark_holdout
-from depvoyage import engine, java_analysis
+from contextvoyage import engine, java_analysis
 
 
 class ValidationTests(unittest.TestCase):

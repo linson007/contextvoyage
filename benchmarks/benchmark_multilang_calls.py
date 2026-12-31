@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 from benchmarks import benchmark_enterprise as enterprise
 from benchmarks.benchmark_frozen import fingerprint
-from depvoyage import __version__, engine, web
+from contextvoyage import __version__, engine, web
 
 LABELS = Path(__file__).with_name("multilang_sites.json")
 DIGEST = "9c6d93ce6e1a013c2280665afb946becab121b9af00696c7e304e844cc468dc6"
@@ -124,7 +124,7 @@ def measure(base, key, spec, dashboard, external):
                 tracked=len(enterprise.git_sources.git(repo, "ls-files", "-z").split(b"\0")) - 1,
                 indexed=db.execute("SELECT count(*) FROM files").fetchone()[0],
                 errors=db.execute("SELECT count(*) FROM files WHERE error IS NOT NULL").fetchone()[0],
-                depvoyage=score(spec, native(db, key, spec)),
+                contextvoyage=score(spec, native(db, key, spec)),
             )
             for file, sites in spec["sites"].items():
                 for source in {file, *(row[1] for row in sites if row[1])}:
@@ -161,7 +161,7 @@ def main():
     for key, spec in labels(args.serilog, args.fluent).items():
         print(key, file=sys.stderr)
         results[key] = measure(args.root.resolve(), key, spec, args.dashboard, not args.native_only)
-        print(results[key]["depvoyage"]["matched"], file=sys.stderr)
+        print(results[key]["contextvoyage"]["matched"], file=sys.stderr)
     if start != fingerprint():
         raise ValueError("Analyzer changed during comparison")
     print(

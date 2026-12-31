@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from benchmarks import benchmark_aspire, benchmark_enterprise as enterprise
 from benchmarks.benchmark_dotnet_contracts import PREFIX, PAYMENT
 from benchmarks.benchmark_frozen import fingerprint
-from depvoyage import graph, web
+from contextvoyage import graph, web
 
 ROOT = "Ordering.API/Application/"
 SINK = ROOT + "IntegrationEvents/OrderingIntegrationEventService.cs"

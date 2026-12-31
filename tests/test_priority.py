@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import engine, git_sources, graph, java_analysis
+from contextvoyage import engine, git_sources, graph, java_analysis
 
 
 def has(*names):
@@ -85,7 +85,7 @@ class C:
     @unittest.skipUnless(
         has("tree_sitter", "tree_sitter_typescript")
         and shutil.which("node")
-        and (Path(__file__).resolve().parents[1] / "depvoyage/compiler/node_modules/typescript").exists(),
+        and (Path(__file__).resolve().parents[1] / "contextvoyage/compiler/node_modules/typescript").exists(),
         "Requires TS compiler",
     )
     def test_step_factory(self):

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import engine, graph, java_analysis
+from contextvoyage import engine, graph, java_analysis
 
 INSTALLED = shutil.which("java") and shutil.which("javac") and importlib.util.find_spec("tree_sitter_java")
 

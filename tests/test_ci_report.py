@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
-from depvoyage import ci_report, engine, pr_report
+from contextvoyage import ci_report, engine, pr_report
 
 
 class CIReport(unittest.TestCase):

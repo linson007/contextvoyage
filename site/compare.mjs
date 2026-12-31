@@ -21,12 +21,12 @@ function accuracy({repo, sourceRef}, {root, checkout}, original, previous) {
     const rows = [root, checkout, original].map(report => id ? report.projects[id] : report.micro);
     if (id && !rows.every(row => row.labels_sha256 === rows[0].labels_sha256 && row.revision === rows[0].revision))
       throw new Error("Mismatched comparison inputs for " + id);
-    return [rows[0].depvoyage, rows[1].depvoyage, rows[2].repowise];
+    return [rows[0].contextvoyage, rows[1].contextvoyage, rows[2].repowise];
   };
   const names = ["ContextVoyage · folder-isolated", "ContextVoyage · repository-wide", "Repowise · fast"];
   const pooled = scores();
   const metrics = {f1: "F1", precision: "Precision", recall: "Recall"};
-  const earlier = previous.checkout.micro.depvoyage;
+  const earlier = previous.checkout.micro.contextvoyage;
   const totals = pooled.map((row, i) => `<tr><th scope="row">${names[i]}</th>${["tp","fp","fn"].map(k =>
     `<td>${count(row[k])}</td>`).join("")}${Object.keys(metrics).map(k => `<td>${pct(row[k])}</td>`).join("")}</tr>`).join("");
   const panels = Object.entries(metrics).map(([metric, label]) => {

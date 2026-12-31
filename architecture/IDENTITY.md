@@ -43,7 +43,7 @@ Suppose the Unix account can read orders and fulfilment. Its federated subject c
 ```json
 {
   "issuer": "https://id.example",
-  "audience": "depvoyage",
+  "audience": "contextvoyage",
   "subjects": {"user-123": ["fulfilment", "shipping"]},
   "jwks": {
     "keys": [
@@ -58,13 +58,13 @@ Suppose the Unix account can read orders and fulfilment. Its federated subject c
 
 ## Token and key requirements
 
-The supported profile follows [RFC 9068](https://www.rfc-editor.org/rfc/rfc9068.html) with a fixed RS256 algorithm. The [PyJWT verifier](https://pyjwt.readthedocs.io/en/stable/api.html) checks signature, issuer, audience and temporal claims. The gateway requires an access-token type, a unique trusted key ID, an integer issue and expiry time, a subject, client ID, token ID and a scope claim containing `depvoyage:read`. The claim can be a space-delimited string or a list of strings. Use this dedicated scope for all read tools. ID tokens and opaque access tokens are unsupported.
+The supported profile follows [RFC 9068](https://www.rfc-editor.org/rfc/rfc9068.html) with a fixed RS256 algorithm. The [PyJWT verifier](https://pyjwt.readthedocs.io/en/stable/api.html) checks signature, issuer, audience and temporal claims. The gateway requires an access-token type, a unique trusted key ID, an integer issue and expiry time, a subject, client ID, token ID and a scope claim containing `contextvoyage:read`. The claim can be a space-delimited string or a list of strings. Use this dedicated scope for all read tools. ID tokens and opaque access tokens are unsupported.
 
 Only configured public keys are consulted. Obtain the JWKS through your trusted administrative process. Each call reloads the policy. There is no introspection or online revocation check. The default maximum lifetime is 3,600 seconds. Set `max_token_seconds` to a positive integer on the issuer policy to change it. Use `revoked_jti` with an array of token IDs for immediate offline denial. Remove expired IDs during regular policy maintenance. The verifier checks an optional integer `nbf` with no clock tolerance. Keep clocks synchronized. Subject grants accept the same [tool restrictions](../GATEWAY.md#limit-tools-and-check-service-health) as UID grants.
 
 ## Link callers to teams
 
-Use the verified pseudonymous `caller_id` from a trusted gateway audit to configure [directory roles](ORGANIZATION.md#control-access-and-delegated-administration). Keep issuer groups and directory assignments separate. `depvoyage:read` is required. The optional `depvoyage:manage` and `depvoyage:admin` scopes only activate explicitly assigned privileges. The `depvoyage:review` scope remains independent.
+Use the verified pseudonymous `caller_id` from a trusted gateway audit to configure [directory roles](ORGANIZATION.md#control-access-and-delegated-administration). Keep issuer groups and directory assignments separate. `contextvoyage:read` is required. The optional `contextvoyage:manage` and `contextvoyage:admin` scopes only activate explicitly assigned privileges. The `contextvoyage:review` scope remains independent.
 
 Before enabling `--enforce-access`, populate explicit access teams for every protected repository. Validate a positive read and a denial on each surface, including environment MCP endpoints. Grants can narrow again when membership changes. Keep a trusted operator recovery path.
 
@@ -91,7 +91,7 @@ Some providers use different claim names. Add a `token` object to accept them. F
 
 ## Signing key rotation
 
-To follow your provider automatically, run `python3 -m depvoyage.jwks --policy /protected/issuer.json --url https://id.example/keys --interval 300`. It replaces only the key set and keeps the previous keys if the response is unusable. Add `--source` to copy grants from a mounted administrator file at the same time. To rotate by hand, follow these steps.
+To follow your provider automatically, run `python3 -m contextvoyage.jwks --policy /protected/issuer.json --url https://id.example/keys --interval 300`. It replaces only the key set and keeps the previous keys if the response is unusable. Add `--source` to copy grants from a mounted administrator file at the same time. To rotate by hand, follow these steps.
 
 1. Assign the successor a distinct `kid`. Stage the complete policy in the same protected directory with both public RSA keys (at least 2048 bits each). Preserve ownership, permissions, issuer, audience and grants. If supplied, `key_ops` must be an array containing `"verify"`. Replace the policy by atomic rename.
 2. While both keys are trusted, check a scoped read with each token through the relay. Confirm the same expected folders for the same subject and UID. Switch issuance to the successor once both checks pass.

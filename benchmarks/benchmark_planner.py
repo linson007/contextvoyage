@@ -11,8 +11,8 @@ from statistics import mean
 from unittest.mock import patch
 
 from benchmarks import benchmark_context as scoring
-from depvoyage import engine, graph, query_plan, semantic
-from depvoyage.json_util import unique
+from contextvoyage import engine, graph, query_plan, semantic
+from contextvoyage.json_util import unique
 
 FIXTURE = Path(__file__).with_name("planner_cases.json")
 DIGEST = "4bdde44fbd8a950c40374a217c4a285cd81002f4aed9066b9ea4f6b8133f9791"

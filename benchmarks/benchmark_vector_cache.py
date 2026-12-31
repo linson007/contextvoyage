@@ -8,8 +8,8 @@ from pathlib import Path
 from time import perf_counter
 
 from benchmarks.benchmark_layers import PINS
-from depvoyage import graph, vector_cache
-from depvoyage.publish_index import reader
+from contextvoyage import graph, vector_cache
+from contextvoyage.publish_index import reader
 
 
 def compare(path, clients=16, requests=96, stress=False, empty_scope=False):

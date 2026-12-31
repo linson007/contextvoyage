@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 
 from tests.test_hub import commit
-from depvoyage import engine, graph, pr_report, publish_index, web
+from contextvoyage import engine, graph, pr_report, publish_index, web
 
 
 class ChangeEvidence(unittest.TestCase):

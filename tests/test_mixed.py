@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from depvoyage import engine, go_analysis, graph, java_analysis
+from contextvoyage import engine, go_analysis, graph, java_analysis
 from tests.support import INSTALLED
 
 JAVA_GO = (

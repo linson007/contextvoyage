@@ -7,7 +7,7 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import change_report, ci_report, engine, graph, pr_report, web
+from contextvoyage import change_report, ci_report, engine, graph, pr_report, web
 from tests.test_hub import commit
 from tests.test_team_workflow import request
 

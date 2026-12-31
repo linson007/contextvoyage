@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import (
+from contextvoyage import (
     analysis_health,
     dashboard_browse,
     dashboard_catalog,
@@ -21,8 +21,8 @@ from depvoyage import (
     onboarding,
     organization,
 )
-from depvoyage.change_report import markdown
-from depvoyage.web import LINKS, Workspace
+from contextvoyage.change_report import markdown
+from contextvoyage.web import LINKS, Workspace
 
 
 def release_sample(data):
@@ -337,9 +337,9 @@ def snapshot(home):
         manifest_excerpts = {
             path: dict(db.execute("SELECT line,body FROM excerpts WHERE path=? ORDER BY line", (path,)))
             for path in (
-                "partners/rules.depvoyage.jsonl",
-                "partners/stock.depvoyage.jsonl",
-                "warehouse/stock.depvoyage.jsonl",
+                "partners/rules.contextvoyage.jsonl",
+                "partners/stock.contextvoyage.jsonl",
+                "warehouse/stock.contextvoyage.jsonl",
             )
         }
         sources = {

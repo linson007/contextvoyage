@@ -7,7 +7,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from depvoyage.json_util import unique
+from contextvoyage.json_util import unique
 
 ARMS = ("grep", "grep+context")
 FIVE_ARMS = ("grep", "lexical", "graph", "hybrid", "planned")

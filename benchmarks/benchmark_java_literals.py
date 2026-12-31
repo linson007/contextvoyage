@@ -7,7 +7,7 @@ from contextlib import closing
 from pathlib import Path
 
 from benchmarks.benchmark_transfer import OWNER_TRIAL, PINS
-from depvoyage import engine
+from contextvoyage import engine
 
 
 def replay(root):

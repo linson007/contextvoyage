@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from depvoyage import dashboard_browse, jobs, web
+from contextvoyage import dashboard_browse, jobs, web
 
 
 class WorkspaceAdmin(unittest.TestCase):

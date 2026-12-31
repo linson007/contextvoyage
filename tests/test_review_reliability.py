@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from depvoyage import (
+from contextvoyage import (
     change_report,
     dashboard_browse,
     engine,
@@ -99,7 +99,7 @@ class Reliability(unittest.TestCase):
 
     def test_unavailable_and_unknown(self):
         db, root = self.build({"orders/pub.py": PUBLISH})
-        with patch("depvoyage.dashboard_views.os.open", side_effect=PermissionError):
+        with patch("contextvoyage.dashboard_views.os.open", side_effect=PermissionError):
             report = change_report.build(db, ["orders/pub.py"], root=root)
         self.assertEqual(report["snapshot"]["files"][0]["state"], "unavailable")
         self.assertIn("working_tree_changed", report["gaps"])

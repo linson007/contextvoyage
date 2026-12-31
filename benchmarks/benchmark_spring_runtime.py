@@ -14,7 +14,7 @@ from urllib.request import urlopen
 
 from benchmarks import benchmark_enterprise as enterprise
 from benchmarks.benchmark_frozen import fingerprint
-from depvoyage import __version__, graph, web
+from contextvoyage import __version__, graph, web
 
 PINS = "735f469bb02781bdce466eaf6f8a7a9f61db01b8376dbe99b38f0b77a17d4e49"
 

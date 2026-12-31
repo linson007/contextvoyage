@@ -4,7 +4,7 @@
 
 Use [Teams](SMALL_TEAM.md) for one local team working across many checkouts. Use Enterprise to create an organization, onboard several teams, assign repositories and maintain a shared view of dependencies. Each installation has one directory. Shared repositories enter the graph once, even when several teams maintain them.
 
-[Explore the read-only Commerce directory](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory) or [trace the cancellation event](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=map). The public demos have no live providers, credentials or editing controls.
+[Explore the read-only Commerce directory](https://linson007.github.io/contextvoyage/enterprise-dashboard.html?view=directory) or [trace the cancellation event](https://linson007.github.io/contextvoyage/enterprise-dashboard.html?view=map). The public demos have no live providers, credentials or editing controls.
 
 **Verify one team first.** Assign a known repository, [inspect indexing coverage](#inspect-coverage-and-queue-selected-jobs) and check a dependency under that team. Then verify an allowed and an excluded repository with a restricted reader. A team filter alone does not enforce access. [Review directory permissions](#control-access-and-delegated-administration) before importing more teams.
 
@@ -19,7 +19,7 @@ contextvoyage init ~/shop
 ![Browser setup with Teams and Enterprise choices and optional local Git indexing](browser-setup.png)
 
 1. Check the starting folder and organization path. For local checkouts, select **Enable Git discovery and indexing in the starting folder**. This option is off by default and requires a parent folder outside the checkouts. Leave it off to register repositories for signed CI publication.
-2. Choose **Set up Enterprise**, name the organization and click **Create organization**. On a later visit, choose **Manage Enterprise**. The directory is `~/.depvoyage/dashboard/organization.sqlite` or `organization.sqlite` under your custom `--home`.
+2. Choose **Set up Enterprise**, name the organization and click **Create organization**. On a later visit, choose **Manage Enterprise**. The directory is `~/.contextvoyage/dashboard/organization.sqlite` or `organization.sqlite` under your custom `--home`.
 3. In **Teams**, create each team with a stable ID such as `shop/orders` and a display name such as Orders. Use **Edit team** to update its details or **Delete team** on its row to delete an unassigned team.
 4. Choose **View repositories** for a team. Its ID is preselected as the primary team for new entries. Use **Discover repositories**, check the projects and choose **Import selected repositories** for local Git. For signed CI, register each repository by name. Configure publication separately.
 5. Use **Edit repository** to change the primary team or add contributors. Use **Remove from team** to drop that assignment. The local operator can select **Delete registration** on a repository row to remove it for everyone. Review the [deletion effects](#remove-ownership-or-delete-a-registration) first.
@@ -92,7 +92,7 @@ The worker reads committed Git revisions. For [provider discovery](#configure-gi
 
 ### Remove ownership or delete a registration
 
-The [Commerce demo](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory) is read-only. The screenshots below show the same sample in the private operator dashboard under **Teams & repositories**.
+The [Commerce demo](https://linson007.github.io/contextvoyage/enterprise-dashboard.html?view=directory) is read-only. The screenshots below show the same sample in the private operator dashboard under **Teams & repositories**.
 
 **Delete a team.** In **Teams**, select **Delete team** and confirm the team ID shown. Administrators must first clear every reference, including [path assignments](#create-an-organization-from-the-cli) and [access lists](#control-access-and-delegated-administration). Keep at least one team while repositories remain registered.
 
@@ -264,12 +264,12 @@ contextvoyage org --state org.sqlite --integrations providers.json worker --para
 To show team assignments from an existing, configured directory in one saved Teams workspace, run this from the workspace root. Replace the directory path with your own.
 
 ```sh
-contextvoyage web --workspace "$PWD" --organization "$HOME/.depvoyage/org.sqlite"
+contextvoyage web --workspace "$PWD" --organization "$HOME/.contextvoyage/org.sqlite"
 ```
 
 Repository names must match top-level folders. The dashboard reads labels for this workspace only. Switching workspaces drops those labels. This command leaves the directory and saved index unchanged. Run workers separately, without `--workspace`. Team labels grant no access.
 
-For a local Enterprise worker, place an optional [service registry](ENTERPRISE.md#name-your-services) named `depvoyage.services.json` beside the organization database. Use a dedicated private directory per organization. Paths start with the registered repository name. For example, this assigns two repositories to one Kafka cluster.
+For a local Enterprise worker, place an optional [service registry](ENTERPRISE.md#name-your-services) named `contextvoyage.services.json` beside the organization database. Use a dedicated private directory per organization. Paths start with the registered repository name. For example, this assigns two repositories to one Kafka cluster.
 
 ```json
 {"services":[],"defaults":[
@@ -369,7 +369,7 @@ Visible graph file facts take precedence. A worker records only its latest succe
 
 ## Trace dependencies
 
-In the private operator dashboard, choose **Teams & repositories → Teams** and select **Connections** beside an indexed team. Or [open Connections directly](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=connections). In **Team or service** and **Compare with**, type a name, team ID, or service path to narrow the list. Select a match or press **Enter** to use the first match. Expand a pair to inspect the evidence. The arrow points from consumer to provider. A topic subscriber depends on the publisher, so the dependency arrow runs opposite to message delivery.
+In the private operator dashboard, choose **Teams & repositories → Teams** and select **Connections** beside an indexed team. Or [open Connections directly](https://linson007.github.io/contextvoyage/enterprise-dashboard.html?view=connections). In **Team or service** and **Compare with**, type a name, team ID, or service path to narrow the list. Select a match or press **Enter** to use the first match. Expand a pair to inspect the evidence. The arrow points from consumer to provider. A topic subscriber depends on the publisher, so the dependency arrow runs opposite to message delivery.
 
 The Connections picker lists teams from Enterprise onboarding, including teams with no indexed files. Each endpoint uses its most specific path override, then the repository's primary and contributing teams. File owners from CODEOWNERS and other sources appear beside the citation. For an unassigned peer or a peer assigned only to the selected team, a different service appears under its own name. Without an organization directory, the picker uses indexed owner labels.
 
@@ -403,10 +403,10 @@ Keep the operator dashboard private. For shared use, configure the [HTTPS gatewa
 
 | Role | Required in addition to issuer and gateway grants |
 | --- | --- |
-| Reader | `depvoyage:read`, `dependency_map` and a whole-repository grant for at least one visible repository |
-| Team operator | Reader rights, `depvoyage:manage` and an owner ID on the primary team. Can queue or cancel its eligible managed jobs. |
-| Directory administrator | Reader rights, `depvoyage:admin`, a registered administrator ID and whole-repository grants for every registered repository |
-| Release reviewer | Separate release-plan registration, repository access and `depvoyage:review` for decisions |
+| Reader | `contextvoyage:read`, `dependency_map` and a whole-repository grant for at least one visible repository |
+| Team operator | Reader rights, `contextvoyage:manage` and an owner ID on the primary team. Can queue or cancel its eligible managed jobs. |
+| Directory administrator | Reader rights, `contextvoyage:admin`, a registered administrator ID and whole-repository grants for every registered repository |
+| Release reviewer | Separate release-plan registration, repository access and `contextvoyage:review` for decisions |
 
 Use verified gateway audit `caller_id` values, consisting of 64 lowercase hexadecimal characters. The following shell variables must contain actual authorized IDs. Repeating a role flag supplies the complete replacement list for that role. Test the grants on a pilot before enforcing access.
 

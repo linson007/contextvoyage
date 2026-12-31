@@ -10,7 +10,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import engine, evidence, graph, java_context, publish_index, scip, scip_manifest, sync
+from contextvoyage import engine, evidence, graph, java_context, publish_index, scip, scip_manifest, sync
 from tests.test_hub import SECURE, commit
 from tests.test_service_links import installed
 
@@ -75,12 +75,12 @@ class CompilerExports(unittest.TestCase):
         return graph.run(db, "references", node="scip:" + TARGET, kind="callers")["evidence"]
 
     def test_consumer_selection(self):
-        from depvoyage.java_compatibility import consumers
+        from contextvoyage.java_compatibility import consumers
 
         self.index()
         (self.root / "shop/Client.java").write_text("dirty")
         args = self.dbfile, self.root, TARGET, None, None
-        with patch("depvoyage.java_compatibility.check") as compiler:
+        with patch("contextvoyage.java_compatibility.check") as compiler:
             compiler.side_effect = lambda sources, *_: {"text": sources[0].read_text()}
             result = consumers(*args, allow=["shop", "orders"])
             self.assertEqual(result[0]["text"], CLIENT)
@@ -161,7 +161,7 @@ class CompilerExports(unittest.TestCase):
         self.assertFalse(self.db.execute("SELECT 1 FROM revisions").fetchone())
 
     def test_cli_and_sync(self):
-        command = [sys.executable, "-m", "depvoyage.scip_manifest", "--directory", str(self.output)]
+        command = [sys.executable, "-m", "contextvoyage.scip_manifest", "--directory", str(self.output)]
         for entry in self.exports:
             command.extend(("--checkout", *entry))
         self.assertEqual(json.loads(subprocess.check_output(command)), json.loads(self.manifest.read_bytes()))
@@ -174,7 +174,7 @@ class CompilerExports(unittest.TestCase):
         self.assertEqual(indexed["scip"]["imported"], 2)
         self.assertEqual(bool(indexed["errors"]), not installed("tree_sitter", "tree_sitter_java"))
         refreshed = subprocess.run(
-            [sys.executable, "-m", "depvoyage.sync", *flags, str(self.root), "--once", *common],
+            [sys.executable, "-m", "contextvoyage.sync", *flags, str(self.root), "--once", *common],
             capture_output=True,
         )
         self.assertEqual(refreshed.returncode, int(bool(indexed["errors"])), refreshed.stderr)
@@ -208,7 +208,7 @@ class CompilerExports(unittest.TestCase):
             graph.restrict(db, ["orders"])
             self.assertFalse(self.calls(db))
         if SECURE:
-            from depvoyage import hub
+            from contextvoyage import hub
 
             payload = hub.export(self.db, self.root, "shop", source=True)
             path = self.home / "hub.sqlite"

@@ -37,17 +37,17 @@ The [database view](DATABASE.md) reads application schema facts from the same sc
 
 | Workflow | Code |
 | --- | --- |
-| Index and refresh | [CLI and MCP dispatch](../depvoyage/engine.py), [background refresh jobs](../depvoyage/jobs.py), [staging and publication](../depvoyage/staging.py), [scheduled sync](../depvoyage/sync.py) |
-| Select and read sources | [Folder selection](../depvoyage/folders.py), [Git worktrees](../depvoyage/worktrees.py), [Git snapshots](../depvoyage/git_sources.py), [workspace onboarding](../depvoyage/onboarding.py) |
-| Extract and import facts | [Native extractors](../depvoyage/extractors.py), [language adapters](../depvoyage/languages.py), [provider adapters](../depvoyage/providers/) |
-| Query and explore | [Graph and tool registry](../depvoyage/graph.py), [impact queries](../depvoyage/impact.py), [service declarations](../depvoyage/services.py), [architecture insights](../depvoyage/insights.py), [flow slices](../depvoyage/flow.py) |
-| Answer a coding question | [Explore lookup, callers and paths](../depvoyage/agent_context.py), [profile selection](../depvoyage/onboarding.py), [checked Commerce requests](../scripts/site_tour.py) |
-| Plan and review changes | [Evidence and policy planning](../depvoyage/planning.py), [test selection](../depvoyage/test_selection.py), [reviews](../depvoyage/review.py), [change reports](../depvoyage/change_report.py), [pinned views](../depvoyage/views.py), [interface comparison](../depvoyage/compatibility.py) |
-| Review files and requirements | [Git and indexed reviews](../depvoyage/change_review.py), [baseline and simulations](../depvoyage/review_service.py), [policy and test guidance](../depvoyage/review_guidance.py), [VS Code commands](../editors/vscode/extension.js) |
-| Report in CI | [PR comparison](../depvoyage/pr_report.py), [gate checks and summaries](../depvoyage/ci_report.py), [optional delivery](../depvoyage/ci_publish.py) |
-| Investigate incidents | [Normalize incident evidence](../depvoyage/incidents.py), [correlate previous failures](../depvoyage/correlation.py) |
-| Serve dashboards | [Local dashboard server](../depvoyage/web.py), [dashboard queries](../depvoyage/dashboard_views.py), [inventory paging](../depvoyage/dashboard_browse.py), [draft editor](../depvoyage/web.review.js), [review history](../depvoyage/web.tasks.js), [offline report](../depvoyage/dashboard.py) |
-| Operate shared deployments | [Hub ingest and replication](../depvoyage/hub.py), [scoped gateway](../depvoyage/gateway.py), [release governance](../depvoyage/governance.py), [shared review portal](../depvoyage/portal.py) |
+| Index and refresh | [CLI and MCP dispatch](../contextvoyage/engine.py), [background refresh jobs](../contextvoyage/jobs.py), [staging and publication](../contextvoyage/staging.py), [scheduled sync](../contextvoyage/sync.py) |
+| Select and read sources | [Folder selection](../contextvoyage/folders.py), [Git worktrees](../contextvoyage/worktrees.py), [Git snapshots](../contextvoyage/git_sources.py), [workspace onboarding](../contextvoyage/onboarding.py) |
+| Extract and import facts | [Native extractors](../contextvoyage/extractors.py), [language adapters](../contextvoyage/languages.py), [provider adapters](../contextvoyage/providers/) |
+| Query and explore | [Graph and tool registry](../contextvoyage/graph.py), [impact queries](../contextvoyage/impact.py), [service declarations](../contextvoyage/services.py), [architecture insights](../contextvoyage/insights.py), [flow slices](../contextvoyage/flow.py) |
+| Answer a coding question | [Explore lookup, callers and paths](../contextvoyage/agent_context.py), [profile selection](../contextvoyage/onboarding.py), [checked Commerce requests](../scripts/site_tour.py) |
+| Plan and review changes | [Evidence and policy planning](../contextvoyage/planning.py), [test selection](../contextvoyage/test_selection.py), [reviews](../contextvoyage/review.py), [change reports](../contextvoyage/change_report.py), [pinned views](../contextvoyage/views.py), [interface comparison](../contextvoyage/compatibility.py) |
+| Review files and requirements | [Git and indexed reviews](../contextvoyage/change_review.py), [baseline and simulations](../contextvoyage/review_service.py), [policy and test guidance](../contextvoyage/review_guidance.py), [VS Code commands](../editors/vscode/extension.js) |
+| Report in CI | [PR comparison](../contextvoyage/pr_report.py), [gate checks and summaries](../contextvoyage/ci_report.py), [optional delivery](../contextvoyage/ci_publish.py) |
+| Investigate incidents | [Normalize incident evidence](../contextvoyage/incidents.py), [correlate previous failures](../contextvoyage/correlation.py) |
+| Serve dashboards | [Local dashboard server](../contextvoyage/web.py), [dashboard queries](../contextvoyage/dashboard_views.py), [inventory paging](../contextvoyage/dashboard_browse.py), [draft editor](../contextvoyage/web.review.js), [review history](../contextvoyage/web.tasks.js), [offline report](../contextvoyage/dashboard.py) |
+| Operate shared deployments | [Hub ingest and replication](../contextvoyage/hub.py), [scoped gateway](../contextvoyage/gateway.py), [release governance](../contextvoyage/governance.py), [shared review portal](../contextvoyage/portal.py) |
 
 ## The two paths through ContextVoyage
 
@@ -87,15 +87,15 @@ Use local working files for unfinished edits. Use Git mode for reproducible comm
 
 ## Managed workspaces and shared graphs
 
-The [local dashboard](../depvoyage/web.py) and project commands use a private catalog to select a workspace. [Refresh jobs](../depvoyage/jobs.py) stage files from its active worktrees and commit updates together. Readers can keep using the previous snapshot during parsing. A [selective refresh](../GUIDE.md#refresh-individual-repositories) retains the other checkouts, including their recorded history. The standalone `index` command writes to its own database.
+The [local dashboard](../contextvoyage/web.py) and project commands use a private catalog to select a workspace. [Refresh jobs](../contextvoyage/jobs.py) stage files from its active worktrees and commit updates together. Readers can keep using the previous snapshot during parsing. A [selective refresh](../GUIDE.md#refresh-individual-repositories) retains the other checkouts, including their recorded history. The standalone `index` command writes to its own database.
 
-[Repository reports](../depvoyage/insights.py) derive health, architecture and Git activity from visible facts. [File impact](../depvoyage/impact.py) groups dependents and adds [test suggestions](../depvoyage/test_selection.py). Branch comparison builds two temporary indexes for one repository and leaves the active workspace unchanged.
+[Repository reports](../contextvoyage/insights.py) derive health, architecture and Git activity from visible facts. [File impact](../contextvoyage/impact.py) groups dependents and adds [test suggestions](../contextvoyage/test_selection.py). Branch comparison builds two temporary indexes for one repository and leaves the active workspace unchanged.
 
 In a [shared deployment](ENTERPRISE.md), CI publishes signed repository facts to the hub. Query hosts synchronize a local SQLite graph. The private dashboard can open the full graph read-only with `contextvoyage web --graph PATH`. Use the gateway to enforce reader grants.
 
 ## Method retrieval for agents
 
-For [Explore](AGENT_CONTEXT.md), the CLI command `contextvoyage explore` and the MCP tool `contextvoyage_explore` use the same [implementation](../depvoyage/agent_context.py). The answer combines visible evidence, suggested tests, ownership and permitted excerpts within a byte budget. The one-tool profile exposes only this call. Full also exposes the individual lookup tools.
+For [Explore](AGENT_CONTEXT.md), the CLI command `contextvoyage explore` and the MCP tool `contextvoyage_explore` use the same [implementation](../contextvoyage/agent_context.py). The answer combines visible evidence, suggested tests, ownership and permitted excerpts within a byte budget. The one-tool profile exposes only this call. Full also exposes the individual lookup tools.
 
 A full or compact MCP client can ask [`locate_code` for method context](CONTEXT.md#retrieve-method-context). The CLI uses the same registry. The query runs on one SQLite read snapshot. Visible source chunks supply lexical and optional local vector matches. Named regions map hits to declarations, then the native graph supplies neighboring sites. The ranker reads recent visible Git subjects when retained. It returns pointers so the agent can request only the lines it needs. Generation stays with the client.
 
@@ -150,11 +150,11 @@ Native refresh and each provider import are separate transactions. During an upd
 
 ## Review evidence and dashboard reads
 
-[Relation policies](../depvoyage/relations.py) describe traversal direction, provenance, contract changes and which joins need rebuilding. [Typed review results](../depvoyage/assessment.py) keep traversal, visible evidence limits, index time and selected-file checks separate. [Snapshot metadata](../depvoyage/evidence.py) identifies the visible generation. Paged queries can reject a continuation when that generation changes. The [PR command](ENTERPRISE.md#choose-pr-gate-checks) and [release gate](ENTERPRISE.md#enforce-the-release-policy) apply different decision rules to the evidence.
+[Relation policies](../contextvoyage/relations.py) describe traversal direction, provenance, contract changes and which joins need rebuilding. [Typed review results](../contextvoyage/assessment.py) keep traversal, visible evidence limits, index time and selected-file checks separate. [Snapshot metadata](../contextvoyage/evidence.py) identifies the visible generation. Paged queries can reject a continuation when that generation changes. The [PR command](ENTERPRISE.md#choose-pr-gate-checks) and [release gate](ENTERPRISE.md#enforce-the-release-policy) apply different decision rules to the evidence.
 
 [Git review](SMALL_TEAM.md#review-git-edits) overlays selected Git or working files on a temporary copy of the workspace index. Indexed `review_change` reads the visible graph. Its compare mode uses a bounded [managed baseline](CONTEXT.md#focused-review-profile) in SQLite. The private dashboard keeps [saved drafts](SMALL_TEAM.md#compare-saved-reviews) separately in browser storage. Clearing those drafts leaves the managed baseline intact.
 
-The [local workspace editor](../depvoyage/web.workspaces.js) requests the saved scope and a fingerprint of the current checkout inventory. Preview and reindex validate the same selection. The saved top-level list and directory exclusions are independent. The dashboard takes the normal refresh lock before replacing a selection or [deleting a managed index](../depvoyage/workspace_admin.py). Deletion checks a second confirmation against the catalog, file identity, generation and job, closes the dashboard reader and checks SQLite access before removing managed files. Git operations and shared publications are outside this deletion path.
+The [local workspace editor](../contextvoyage/web.workspaces.js) requests the saved scope and a fingerprint of the current checkout inventory. Preview and reindex validate the same selection. The saved top-level list and directory exclusions are independent. The dashboard takes the normal refresh lock before replacing a selection or [deleting a managed index](../contextvoyage/workspace_admin.py). Deletion checks a second confirmation against the catalog, file identity, generation and job, closes the dashboard reader and checks SQLite access before removing managed files. Git operations and shared publications are outside this deletion path.
 
 The private browser uses one serialized read-only SQLite connection for summary and inventory requests. Each request takes a new read transaction. A database identity change or a change to SQLite’s data version invalidates derived data. Ordinary connections compare the actual visible inputs, including ownership rules, test annotations and activity. Live Git status and maintenance findings are computed separately. The cache saves repeated work at the expense of memory and first-read latency. Stop readers and checkpoint the WAL before replacing a database file. Normal refresh uses transactions.
 

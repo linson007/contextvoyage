@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import dashboard_catalog as catalog
-from depvoyage import engine
+from contextvoyage import dashboard_catalog as catalog
+from contextvoyage import engine
 
 
 class DashboardCatalogTests(unittest.TestCase):
@@ -25,7 +25,7 @@ class DashboardCatalogTests(unittest.TestCase):
         return [row["name"] for row in catalog.browse(self.db, kind, **args)["items"]]
 
     def test_topic_cluster_and_unresolved_filters(self):
-        self.write("depvoyage.services.json", json.dumps({"services": [
+        self.write("contextvoyage.services.json", json.dumps({"services": [
             dict(name=name, path=name, kafka_cluster="shared", environment=name, owner="team:ops")
             for name in ("shop", "billing")
         ]}))

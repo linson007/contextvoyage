@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from benchmarks import benchmark_agent
-from depvoyage import engine, gateway, graph
+from contextvoyage import engine, gateway, graph
 
 
 class InvestigationTests(unittest.TestCase):
@@ -54,7 +54,7 @@ class InvestigationTests(unittest.TestCase):
         self.assertEqual(benchmark_agent.benchmark(noise=1)["scripted"]["correct"], 8)
 
     def test_retry_only_pre_send(self):
-        with patch("depvoyage.gateway.socket.socket") as sockets:
+        with patch("contextvoyage.gateway.socket.socket") as sockets:
             first, second = sockets.return_value, unittest.mock.Mock()
             sockets.side_effect = [first, second]
             first.connect.side_effect = ConnectionRefusedError(errno.ECONNREFUSED, "busy")
@@ -62,7 +62,7 @@ class InvestigationTests(unittest.TestCase):
             first.close.assert_called_once()
             first.sendall.assert_not_called()
             second.connect.assert_called_once()
-        with patch("depvoyage.gateway.socket.socket") as sockets:
+        with patch("contextvoyage.gateway.socket.socket") as sockets:
             sockets.return_value.connect.side_effect = PermissionError(errno.EACCES, "denied")
             with self.assertRaises(PermissionError):
                 gateway.connect("local")

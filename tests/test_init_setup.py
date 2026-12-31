@@ -10,8 +10,8 @@ from contextlib import ExitStack, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from depvoyage import engine, folders, init_setup, org_api, org_providers, org_worker, web, web_setup
-from depvoyage import organization as org
+from contextvoyage import engine, folders, init_setup, org_api, org_providers, org_worker, web, web_setup
+from contextvoyage import organization as org
 from scripts import organization_demo
 
 

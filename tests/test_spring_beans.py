@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from benchmarks import benchmark_spring
-from depvoyage import engine, graph, java_analysis, sync
+from contextvoyage import engine, graph, java_analysis, sync
 from tests.test_enterprise_validation import Workspace
 from tests.test_java import INSTALLED
 

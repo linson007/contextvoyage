@@ -1,8 +1,8 @@
 import json
 import unittest
 
-from depvoyage.extractors import extract
-from depvoyage.import_traces import observations
+from contextvoyage.extractors import extract
+from contextvoyage.import_traces import observations
 
 
 class TraceImport(unittest.TestCase):
@@ -44,7 +44,7 @@ class TraceImport(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["observed_at"], "1970-01-01T00:00:02+00:00")
         self.assertEqual(
-            extract("trace.depvoyage.jsonl", json.dumps(rows[0])),
+            extract("trace.contextvoyage.jsonl", json.dumps(rows[0])),
             [("service:shipping", "observed_call", "url:https://api.example/test", 1)],
         )
 

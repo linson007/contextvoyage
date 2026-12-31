@@ -8,7 +8,7 @@
 | Investigate a failed request | [Diagnose an incident](INVESTIGATION.md#try-the-warehouse-example) | Trace, environment and deployed revision |
 | Compare two index snapshots | [CLI comparison](#review-a-change) | Base and head digests, extractor settings and retained source |
 
-In Explore, call `contextvoyage_explore` with a known question and check `analysis`, `gaps` and the cited lines. In Review, Compact or Full, start with `index_status` to check what the agent can see. For an indexed review, use `review_change` and `get_evidence`. Compact also supports reviews but uses `file_at` for retained source. [Choose a profile](https://linson007.github.io/depvoyage/setup.html) or [compare all MCP tools](https://linson007.github.io/depvoyage/tools.html).
+In Explore, call `contextvoyage_explore` with a known question and check `analysis`, `gaps` and the cited lines. In Review, Compact or Full, start with `index_status` to check what the agent can see. For an indexed review, use `review_change` and `get_evidence`. Compact also supports reviews but uses `file_at` for retained source. [Choose a profile](https://linson007.github.io/contextvoyage/setup.html) or [compare all MCP tools](https://linson007.github.io/contextvoyage/tools.html).
 
 **Try a coding question** in the [Commerce workspace](../GUIDE.md#review-two-repositories) with Compact or Full.
 
@@ -136,7 +136,7 @@ work=$(mktemp -d)
 python3 -m contextvoyage --db "$work/base.sqlite" index "$REPO" --git --revision "$BASE_SHA" --code
 python3 -m contextvoyage --db "$work/pr.sqlite" index "$REPO" --git --revision "$PR_SHA" --code --base "$work/base.sqlite"
 python3 -m contextvoyage --db "$work/pr.sqlite" index_status
-python3 -m depvoyage.review "$work/base.sqlite" "$work/pr.sqlite"
+python3 -m contextvoyage.review "$work/base.sqlite" "$work/pr.sqlite"
 ```
 
 The operator selects the database at server startup. `--base` seeds a consistent SQLite snapshot into a private directory, applies the normal incremental Git refresh and publishes a new file. Check `snapshot_method` for macOS `clonefile`, Linux `reflink` via GNU cp, or SQLite `backup`. Clones share unchanged filesystem blocks across independent files on a compatible volume. WAL databases use backup. Budget for a full second copy and subsequent page writes. Pass `--require-clone` to reject fallback. The base remains queryable. A failed transaction leaves no published PR copy. Check parse errors even after a successful command. Preserve compiler, profile, source and semantic flags across refreshes. Compiler units may reread unchanged files to repair incoming references. Changing extractor configuration can cause a full rebuild. Generated observations are cleared by plain Git indexing. A provider link with an outdated revision is excluded.
@@ -144,14 +144,14 @@ The operator selects the database at server startup. `--base` seeds a consistent
 For incident response, take the full deployed SHA of **every** checkout from the release manifest. For example, with a directory containing only `orders` and `shipping` checkouts, use the following command.
 
 ```sh
-python3 -m depvoyage.sync "$CHECKOUTS" --db "$work/deployed.sqlite" --once \
+python3 -m contextvoyage.sync "$CHECKOUTS" --db "$work/deployed.sqlite" --once \
   --revision "orders=$ORDERS_SHA" --revision "shipping=$SHIPPING_SHA" \
   --incidents "$INCIDENT_EXPORTS" --environment staging --code
 python3 -m contextvoyage --db "$work/deployed.sqlite" index_status
 python3 -m contextvoyage --db "$work/deployed.sqlite" diagnose_incident "$TRACE_ID" staging
 ```
 
-For Kubernetes, replace the revision arguments with `--kube-context production-readonly --namespace staging` or `--deployments deployments.json --namespace staging`. The latter takes a complete `kubectl get deployments -n staging -o json` export. Without `--once` sync checks again each interval. In each Deployment's pod template annotations set `depvoyage.io/checkout` to the checkout name (or `.` for one repository) and `depvoyage.io/revision` to the full Git SHA. A full SHA in the template label `app.kubernetes.io/version` is also accepted. Use a trusted kubeconfig with list-only access. Unannotated workloads are ignored. Conflicting pins, partial rollouts and missing local Git objects abort the refresh. Monitor the last successful refresh because the previous view can remain available.
+For Kubernetes, replace the revision arguments with `--kube-context production-readonly --namespace staging` or `--deployments deployments.json --namespace staging`. The latter takes a complete `kubectl get deployments -n staging -o json` export. Without `--once` sync checks again each interval. In each Deployment's pod template annotations set `contextvoyage.io/checkout` to the checkout name (or `.` for one repository) and `contextvoyage.io/revision` to the full Git SHA. A full SHA in the template label `app.kubernetes.io/version` is also accepted. Use a trusted kubeconfig with list-only access. Unannotated workloads are ignored. Conflicting pins, partial rollouts and missing local Git objects abort the refresh. Monitor the last successful refresh because the previous view can remain available.
 
 Missing or duplicate explicit pins fail. An unpinned refresh follows HEAD. The indexer reads Git objects locally without changing the working tree. Deployment discovery does not establish which revision actually ran. Check the release manifest, timestamps and environment. Use separate views for a rolling deployment with multiple active revisions. For local edits use a separate filesystem index without `--git`.
 
@@ -301,7 +301,7 @@ Search returns pointers. A line can indicate a chunk start when only the header 
 Use the optional [Java compiler](COMPILER.md) for local resolution and [pinned JAR signatures](COMPILER.md#java-library-calls) and the syntax extractors when a build is unavailable. Run [scip-java](https://scip-code.github.io/scip-java/docs/getting-started.html) in isolated trusted CI at the pinned revision, for example `scip-java index --build-tool maven --output index.scip`. This executes build logic. Keep credentials and untrusted PR builds isolated. Install the `scip` extra to import the binary file directly. CI can also supply decoded SCIP JSON with `documents[].relativePath`, `occurrences[].range`, `symbol` and `symbolRoles`. Run the import from a trusted job immediately after indexing. Each import merges distinct occurrences for the same revision, including overlapping files. Use `--replace` for a corrected export to replace paths with usable occurrences. An export without any matching usable occurrences fails without changing existing records.
 
 ```sh
-python3 -m depvoyage.java_context --db "$work/deployed.sqlite" --prefix orders/ --commit "$ORDERS_SHA" orders.scip
+python3 -m contextvoyage.java_context --db "$work/deployed.sqlite" --prefix orders/ --commit "$ORDERS_SHA" orders.scip
 python3 -m contextvoyage --db "$work/deployed.sqlite" symbol_occurrences "$GLOBAL_SYMBOL"
 ```
 
@@ -318,11 +318,11 @@ Prepare the indexes in trusted CI for exactly the revisions to serve. Copy `orde
 ```sh
 orders_sha=$(git -C "$root/orders" rev-parse HEAD)
 shop_sha=$(git -C "$root/shop" rev-parse HEAD)
-python3 -m depvoyage.scip_manifest --directory "$bundle" \
+python3 -m contextvoyage.scip_manifest --directory "$bundle" \
   --checkout orders "$orders_sha" orders.scip \
   --checkout shop "$shop_sha" shop.scip > "$bundle/exports.json"
 contextvoyage --db "$db" index "$root" --git --code --scip-manifest "$bundle/exports.json"
-python3 -m depvoyage.sync "$root" --db "$db" --once --code --scip-manifest "$bundle/exports.json"
+python3 -m contextvoyage.sync "$root" --db "$db" --once --code --scip-manifest "$bundle/exports.json"
 contextvoyage --db "$db" references "scip:$GLOBAL_SYMBOL" --kind callers
 ```
 
@@ -343,15 +343,15 @@ For Spring, use `--spring-profile qa` to select `application-qa.yml`, `applicati
 The default OTLP converter keeps HTTP clients. To include a batch from one known Kafka cluster use the same cluster name in each relevant service declaration and the converter. Use `--kafka` instead for unqualified topics. Do not combine clusters under an unqualified name.
 
 ```sh
-python3 -m depvoyage.import_traces "$export" --environment staging --kafka-cluster east \
-  > "$root/ops/kafka.depvoyage.jsonl"
+python3 -m contextvoyage.import_traces "$export" --environment staging --kafka-cluster east \
+  > "$root/ops/kafka.contextvoyage.jsonl"
 contextvoyage --db "$db" index "$root"
 contextvoyage --db "$db" reconcile topic:east/orders.created --environment staging --max_age_seconds 3600
 ```
 
-For the Git poller use a separate database and add `--traces "$batches" --environment staging --max-age 3600 --kafka-cluster east` to `python3 -m depvoyage.sync`. The poller requires an explicit matching environment tag and checks future spans again when their time arrives. Use a private manifest outside Git for the filesystem example. Keep the original exports outside indexed roots.
+For the Git poller use a separate database and add `--traces "$batches" --environment staging --max-age 3600 --kafka-cluster east` to `python3 -m contextvoyage.sync`. The poller requires an explicit matching environment tag and checks future spans again when their time arrives. Use a private manifest outside Git for the filesystem example. Keep the original exports outside indexed roots.
 
-Add one reviewed declaration per direction to a `.depvoyage.jsonl` file. The manifest always puts the service first.
+Add one reviewed declaration per direction to a `.contextvoyage.jsonl` file. The manifest always puts the service first.
 
 ```json
 {"source":"service:orders","relation":"declared_publish","target":"topic:east/orders.created"}
@@ -366,13 +366,13 @@ Compare `operation`, `signals`, `missing` and `last_seen` on each pair. A publis
 
 Use [`database_schema`](DATABASE.md) to inspect declarations and named column uses first. Telemetry remains table-level. A read on a table cannot establish which fields the statement selected.
 
-Associate each service with a database using `depvoyage.services.json`. The following entry covers the directory containing the registry and its descendants, subject to more specific entries.
+Associate each service with a database using `contextvoyage.services.json`. The following entry covers the directory containing the registry and its descendants, subject to more specific entries.
 
 ```json
 {"services":[{"name":"cart","path":".","database":"shop"}]}
 ```
 
-For this example a visible `SELECT * FROM sales.orders` in a SQL file supplies a static read. Add a reviewed declaration in a separate `.depvoyage.jsonl` file. Use one record per operation.
+For this example a visible `SELECT * FROM sales.orders` in a SQL file supplies a static read. Add a reviewed declaration in a separate `.contextvoyage.jsonl` file. Use one record per operation.
 
 ```json
 {"source":"service:cart","relation":"declared_read","target":"table:shop/sales.orders"}
@@ -382,14 +382,14 @@ For this example a visible `SELECT * FROM sales.orders` in a SQL file supplies a
 For a private filesystem index, create a new file under an operations folder and refresh the index. Keep the original OTLP export outside the worktree.
 
 ```sh
-python3 -m depvoyage.import_traces "$export" --environment staging --sql-database shop \
-  > "$root/ops/database.depvoyage.jsonl"
+python3 -m contextvoyage.import_traces "$export" --environment staging --sql-database shop \
+  > "$root/ops/database.contextvoyage.jsonl"
 contextvoyage --db "$db" index "$root"
 contextvoyage --db "$db" reconcile table:shop/sales.orders --environment staging --max_age_seconds 3600
 contextvoyage --db "$db" reconcile service:cart --environment staging --max_age_seconds 3600
 ```
 
-The same flag works with `depvoyage.sync --traces`. The converter accepts [OpenTelemetry SQL client spans](https://opentelemetry.io/docs/specs/semconv/db/sql/) for PostgreSQL, MySQL or MariaDB with an exact `db.namespace`, a simple lowercase `db.collection.name` and an explicit operation. It maps SELECT to `observed_read` and INSERT, UPDATE, DELETE or MERGE to `observed_write`. It ignores query text, values and unsupported operations. Isolate batches from servers that reuse a namespace. A connection to a database alone cannot identify a table.
+The same flag works with `contextvoyage.sync --traces`. The converter accepts [OpenTelemetry SQL client spans](https://opentelemetry.io/docs/specs/semconv/db/sql/) for PostgreSQL, MySQL or MariaDB with an exact `db.namespace`, a simple lowercase `db.collection.name` and an explicit operation. It maps SELECT to `observed_read` and INSERT, UPDATE, DELETE or MERGE to `observed_write`. It ignores query text, values and unsupported operations. Isolate batches from servers that reuse a namespace. A connection to a database alone cannot identify a table.
 
 Check `operation`, `signals` and `last_seen` independently for reads and writes. Names include any schema supplied by the instrumented client. A bare table and a schema-qualified table stay separate. Unmapped local tables retain their private service scope. Static SQL can include scripts and migrations, so verify that the application actually uses the cited file. Topic and table manifests accept only the three identity fields shown above and, for observations, `environment` and `observed_at`.
 
@@ -404,13 +404,13 @@ Supply both the environment and a maximum age of 1–31,536,000 seconds. The opt
 
 Inspect `window.counts` and each pair's `observation`. An age equal to the threshold is `current`. Older evidence is `stale`, timestamps after the reference are `future`, and an environment with no visible observation for that pair is `unseen`. Check `observed_only` for traffic lacking a matched static or declared link. The tool compares the latest visible timestamp with the reference. It cannot reconstruct a past deployment or select a previously overwritten observation. Check `truncated` and the citations. The environment selects the clock comparison only. Evidence from other visible environments stays in the result and existing folder grants still apply.
 
-For each directed interface, `reconcile` shows the available sources, signal kinds, missing categories and latest observation in each environment. Add a reviewed declaration to a `.depvoyage.jsonl` file using the same identifiers as the static and observed facts.
+For each directed interface, `reconcile` shows the available sources, signal kinds, missing categories and latest observation in each environment. Add a reviewed declaration to a `.contextvoyage.jsonl` file using the same identifiers as the static and observed facts.
 
 ```json
 {"source":"python:a/app.py.run","relation":"declared_call","method":"GET","target":"url:https://test.example/check"}
 ```
 
-Inspect citations for HTTP verbs, topic identity and time range. HTTP grouping uses caller, host including explicit port, normalized path and method. Scheme is omitted. Missing methods form a separate group. OTLP client spans can supply `http.request.method` or `http.method`. A concrete observation joins exactly one visible template with the same caller, verb, host and segment count. Only a complete placeholder segment matches a nonempty value. Exact pairs take priority. Ambiguous or truncated results stay separate. Check `route_match` and the original citations. For `service:NAME`, the nearest visible `depvoyage.services.json` mapping identifies a caller. Conflicting names for one root block the association. Without a declaration, one Spring application name under `src/main/resources` can associate Java clients under `src/main/java`. Multiple modules can share a name. Test sources remain available as references, but recognized tests do not supply a service’s static client signal. Inspect `service_site` for the registry or application setting, and the original path and symbol for each call. Inferred client evidence remains labeled. An unseen path can still be active. A declared-only path requires verification. `references` and `reconcile` default to native. Use `--mode combined` after [importing optional exports](PROVIDERS.md). Both work without either provider. Live provider lookups stay outside shared MCP and cannot establish policy.
+Inspect citations for HTTP verbs, topic identity and time range. HTTP grouping uses caller, host including explicit port, normalized path and method. Scheme is omitted. Missing methods form a separate group. OTLP client spans can supply `http.request.method` or `http.method`. A concrete observation joins exactly one visible template with the same caller, verb, host and segment count. Only a complete placeholder segment matches a nonempty value. Exact pairs take priority. Ambiguous or truncated results stay separate. Check `route_match` and the original citations. For `service:NAME`, the nearest visible `contextvoyage.services.json` mapping identifies a caller. Conflicting names for one root block the association. Without a declaration, one Spring application name under `src/main/resources` can associate Java clients under `src/main/java`. Multiple modules can share a name. Test sources remain available as references, but recognized tests do not supply a service’s static client signal. Inspect `service_site` for the registry or application setting, and the original path and symbol for each call. Inferred client evidence remains labeled. An unseen path can still be active. A declared-only path requires verification. `references` and `reconcile` default to native. Use `--mode combined` after [importing optional exports](PROVIDERS.md). Both work without either provider. Live provider lookups stay outside shared MCP and cannot establish policy.
 
 SCIP lookup returns `scip:<global symbol>` nodes. File references point from `scip-file:<path>` to the symbol. Definition and implementation edges point back to files. With retained source and a matching grammar, the importer joins exact declaration and invocation coordinates for Java methods, TypeScript and TSX functions, methods and variable-bound arrows, and Go functions and methods. It skips ambiguous coordinates, non-ASCII prefixes and anonymous callbacks. A call identifies the referenced symbol, which can be a function variable. It does not identify the implementation selected at runtime. Derived edges expire with occurrences. Version-independent Maven matches remain candidates. Access checks apply to each cited file.
 
@@ -423,7 +423,7 @@ Use `--guards` when both snapshots retain source. The `changed_guard` category f
 When using `--grader`, pass `--pr "$GITHUB_EVENT_PATH"` for a PR event or a local PR JSON export. Include expanded issue objects in a top-level `tickets` array. Title, body, description and textual `acceptance_criteria` replace the configured intent. Inputs over 16,000 characters are rejected. Accepted PR and ticket text goes to both configured model calls even if source sharing is off. Check disclosure permissions. No ticket URLs are fetched.
 
 
-`python3 -m depvoyage.review BASE.sqlite HEAD.sqlite` compares file digests and extracted facts using matching extractor settings. It reports removed handlers, operations, fields, subscriptions, publishers, RPCs and Avro records, new requirements and blocks, and changed field types. File moves can produce removal candidates. Parse failures are listed separately. A candidate can cite a deleted line in the base. For removed routes, operations and direct topics, `head_context` links the zero-based candidate position to possible callers or replacement definitions. Inspect host and broker before assuming impact. The output is for shadow review and never posts a comment.
+`python3 -m contextvoyage.review BASE.sqlite HEAD.sqlite` compares file digests and extracted facts using matching extractor settings. It reports removed handlers, operations, fields, subscriptions, publishers, RPCs and Avro records, new requirements and blocks, and changed field types. File moves can produce removal candidates. Parse failures are listed separately. A candidate can cite a deleted line in the base. For removed routes, operations and direct topics, `head_context` links the zero-based candidate position to possible callers or replacement definitions. Inspect host and broker before assuming impact. The output is for shadow review and never posts a comment.
 
 - Use `--repowise report.json` for the workspace breaking-change report. This shows reported downstream exposure for changed provider files. Verify the report came from this comparison since its path match alone cannot prove freshness.
 - Use `--checks checks.json` for an array of CI results. Each entry needs `tool` (`oasdiff` or `schema_registry`), `path`, `base_digest`, `head_digest` and boolean `compatible`. Use the SHA-256 digests of the indexed bytes and null for an absent side. Changed OpenAPI, Avro and proto files without the corresponding check appear under `missing_compatibility_checks`. CI must generate specifications and run the checks against its actual compatibility policy.
@@ -438,7 +438,7 @@ set -eu
 test "$(git rev-parse HEAD)" = "$COMMIT"
 mvn clean verify -DskipTests
 test -s target/openapi.json
-python3 -m depvoyage.springdoc --service orders --commit "$COMMIT" target/openapi.json > "$BUNDLE"
+python3 -m contextvoyage.springdoc --service orders --commit "$COMMIT" target/openapi.json > "$BUNDLE"
 ```
 
 Add `--springdoc "$BUNDLE"` to Git indexing or sync with language dependencies installed. For multiple repositories use `--prefix orders/` during packaging and concatenate the arrays into one JSON array. Each entry must have a unique service within its checkout and match the indexed revision. Each generated document is retained as normalized JSON at `[prefix]@springdoc/SERVICE/openapi.json`. It is available for extraction and digest-checked comparison. Omitting the bundle removes prior generated specs on the next index. Trust artifact provenance separately. Do not commit build output.
@@ -446,23 +446,23 @@ Add `--springdoc "$BUNDLE"` to Git indexing or sync with language dependencies i
 Use independently generated `--checks` for other CI workflows with indexed contracts. The following opt-in command uses pinned Git or generated bytes and checks their digests before running a trusted oasdiff executable or sending a schema to an approved endpoint.
 
 ```sh
-python3 -m depvoyage.review "$work/base.sqlite" "$work/pr.sqlite" --gate \
+python3 -m contextvoyage.review "$work/base.sqlite" "$work/pr.sqlite" --gate \
   --checkouts "$REPO" --oasdiff "$OASDIFF" --registry "$REGISTRY" --subjects "$SUBJECTS"
 ```
 
-Either live integration works alone. The subjects file maps exact indexed paths to allowed subjects, for example `{"events/order.avsc":"orders-value"}`. The [Schema Registry compatibility API](https://docs.confluent.io/platform/current/schema-registry/develop/api.html) receives only the proposed Avro or protobuf schema and subject. Set the full authorization value in `DEPVOYAGE_REGISTRY_AUTHORIZATION` when required. Check the actual registry policy and use self-contained schemas. There is no registration. Supply separate CI verdicts for external references or missing sides. Gate exit 1 indicates incompatible changes. Exit 2 indicates missing checks, operational errors or a new or changed file that failed to parse. Existing failures remain visible in `parse_errors`. A failed registry request leaves that path unchecked and appears in `check_errors`. Other checks continue. Native review includes relative and absent OpenAPI servers, package-free RPCs and simple Proto fields and bounded Avro unions, maps and arrays. A field name can survive even when its type cannot be summarized. Changes to defaults, logical types and nested record definitions still need compatibility checks. Inspect candidates separately. Passing the gate says nothing about unsupported contract formats.
+Either live integration works alone. The subjects file maps exact indexed paths to allowed subjects, for example `{"events/order.avsc":"orders-value"}`. The [Schema Registry compatibility API](https://docs.confluent.io/platform/current/schema-registry/develop/api.html) receives only the proposed Avro or protobuf schema and subject. Set the full authorization value in `CONTEXTVOYAGE_REGISTRY_AUTHORIZATION` when required. Check the actual registry policy and use self-contained schemas. There is no registration. Supply separate CI verdicts for external references or missing sides. Gate exit 1 indicates incompatible changes. Exit 2 indicates missing checks, operational errors or a new or changed file that failed to parse. Existing failures remain visible in `parse_errors`. A failed registry request leaves that path unchecked and appears in `check_errors`. Other checks continue. Native review includes relative and absent OpenAPI servers, package-free RPCs and simple Proto fields and bounded Avro unions, maps and arrays. A field name can survive even when its type cannot be summarized. Changes to defaults, logical types and nested record definitions still need compatibility checks. Inspect candidates separately. Passing the gate says nothing about unsupported contract formats.
 
 ### Filter review suggestions in shadow mode
 
 For Git snapshots, use the same checkout root that supplies both sets of commits. This command can run without any model.
 
 ```sh
-python3 -m depvoyage.review "$base" "$head" --checkouts "$root" --changed-lines-only
+python3 -m contextvoyage.review "$base" "$head" --checkouts "$root" --changed-lines-only
 ```
 
 `line_scope` partitions zero-based candidate indexes into `eligible`, `unchanged` and `unavailable`. The filter checks the cited side against zero-context Git hunks and indexed digests. A deletion can qualify on the base. Missing objects, generated artifacts and unverified digests cannot qualify. Only eligible candidates proceed to `--policy` or `--grader`. Indirect candidates remain available for impact review. Compatibility checks and gate behavior remain independent of draft filtering. Include the same flag on follow-up runs. A missing grade for a tracked candidate prevents a claim that the comment was addressed.
 
-Use `--grader grader.json` in place of `--policy`. Configure an approved OpenAI-compatible chat endpoint and optionally set `DEPVOYAGE_MODEL_TOKEN`. A minimal example follows.
+Use `--grader grader.json` in place of `--policy`. Configure an approved OpenAI-compatible chat endpoint and optionally set `CONTEXTVOYAGE_MODEL_TOKEN`. A minimal example follows.
 
 ```json
 {"endpoint":"http://127.0.0.1:8178/v1","draft_model":"writer","grader_model":"grader","intent":"Keep the legacy purchase API working","include_source":false,"rules":{"removed_route":{"minimum":0.9},"removed_route:.java":{"minimum":0.95}},"limit":10}

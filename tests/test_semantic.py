@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import engine, graph, semantic
+from contextvoyage import engine, graph, semantic
 from tests.support import AVAILABLE
 
 
@@ -17,7 +17,7 @@ class Semantics(unittest.TestCase):
         self.addCleanup(self.db.close)
         for folder, capability in [("sales", "order cancellation"), ("inventory", "warehouse stock count")]:
             (self.root / folder).mkdir()
-            (self.root / folder / "facts.depvoyage.jsonl").write_text(
+            (self.root / folder / "facts.contextvoyage.jsonl").write_text(
                 '{"source":"capability:'
                 + capability
                 + '","relation":"implements","target":"system:'
@@ -54,7 +54,7 @@ class Semantics(unittest.TestCase):
     @unittest.skipUnless(AVAILABLE, "Install semantic dependencies and weights")
     def test_deletions(self):
         engine.index(self.db, self.root, embeddings=True)
-        (self.root / "sales/facts.depvoyage.jsonl").unlink()
+        (self.root / "sales/facts.contextvoyage.jsonl").unlink()
         engine.index(self.db, self.root, embeddings=True)
         self.assertNotIn("sales", str(self.discover("order cancellation")))
         engine.index(self.db, self.root)

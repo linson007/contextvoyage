@@ -13,7 +13,7 @@ from importlib.util import find_spec
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import cucumber, engine, pr_report
+from contextvoyage import cucumber, engine, pr_report
 
 
 class Patterns(unittest.TestCase):

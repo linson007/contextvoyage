@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from benchmarks import benchmark_aspire
-from depvoyage import engine, graph
+from contextvoyage import engine, graph
 from tests.test_enterprise_validation import Workspace
 from tests.test_service_links import installed
 
@@ -193,7 +193,7 @@ class TypedClients(Workspace):
     @unittest.skipUnless(installed("yaml"), "Service manifest")
     def test_explicit_host_conflict_blocks_aspire_inference(self):
         self.write(
-            "depvoyage.services.json", json.dumps({"services": [{"name": "stock-api", "path": "another"}]})
+            "contextvoyage.services.json", json.dumps({"services": [{"name": "stock-api", "path": "another"}]})
         )
         self.write("another/Other.cs", API)
         self.assertFalse(self.links(self.fixture()))

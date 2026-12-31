@@ -1,0 +1,162 @@
+{{- $name := include "contextvoyage.name" . -}}
+{{- if and .Values.query.organization.enabled (ne (int .Values.query.replicas) 1) -}}
+{{- fail "Set query.replicas=1 for the persistent organization directory" -}}
+{{- end -}}
+{{- $source := ternary " --source" "" .Values.query.source -}}
+{{- $keys := "" -}}
+{{- if .Values.query.jwksUrl -}}{{- $keys = printf " --url '%s'" .Values.query.jwksUrl -}}{{- end -}}
+# Each replica owns its graph and audit log. Replicas share only the store.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name }}-query
+  labels: {{- include "contextvoyage.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ $name }}-query
+  replicas: {{ .Values.query.replicas }}
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels: {{- include "contextvoyage.labels" . | nindent 6 }}
+      app.kubernetes.io/component: query
+  template:
+    metadata:
+      labels: {{- include "contextvoyage.labels" . | nindent 8 }}
+        app.kubernetes.io/component: query
+    spec:
+      {{- include "contextvoyage.pod" . | nindent 6 }}
+      initContainers:
+        - name: settings
+          {{- include "contextvoyage.container" . | nindent 10 }}
+          command:
+            - sh
+            - -c
+            # A volume driver can widen modes when it applies the group. Narrow them again.
+            - umask 077; mkdir -p /state/private && chmod -R go-rwx /state/private
+              && python -m contextvoyage.jwks --source /secrets/issuer.json --policy /state/private/issuer.json{{ $keys }}
+              {{- if .Values.query.organization.enabled }}
+              && (test -e /state/private/organization.sqlite ||
+              python -m contextvoyage org --state /state/private/organization.sqlite
+              init "$ORGANIZATION_NAME" --administrator "$(cat /secrets/administrator)")
+              && python -m contextvoyage org --state /state/private/organization.sqlite show >/dev/null
+          env:
+            - name: ORGANIZATION_NAME
+              value: {{ required "Set query.organization.name" .Values.query.organization.name | quote }}
+              {{- end }}
+          volumeMounts: &settings
+            - {name: secrets, mountPath: /secrets, readOnly: true}
+            - {name: state, mountPath: /state}
+            - {name: tmp, mountPath: /tmp}
+        # Start from the previous graph if the store is unavailable.
+        - name: graph
+          {{- include "contextvoyage.container" . | nindent 10 }}
+          command:
+            - sh
+            - -c
+            - (python -m contextvoyage.hub sync --db /state/private/graph.sqlite{{ $source }} || test -s /state/private/graph.sqlite)
+              {{- range .Values.query.environments }}
+              && (python -m contextvoyage.hub sync --environment {{ . }} --db /state/private/graph-{{ . }}.sqlite{{ $source }} || test -s /state/private/graph-{{ . }}.sqlite)
+              {{- end }}
+          env: {{- include "contextvoyage.store" . | nindent 12 }}
+          volumeMounts: &state
+            - {name: state, mountPath: /state}
+            - {name: tmp, mountPath: /tmp}
+      containers:
+        - name: gateway
+          {{- include "contextvoyage.container" . | nindent 10 }}
+          args:
+            - contextvoyage.http_gateway
+            - --token-grants-only
+            - --db=/state/private/graph.sqlite
+            {{- if .Values.query.organization.enabled }}
+            - --organization=/state/private/organization.sqlite
+            {{- end }}
+            - --audit=/state/private/requests.audit.jsonl
+            - --federation=/state/private/issuer.json
+            - --origin={{ required "Set query.origin" .Values.query.origin }}
+            - --issuer={{ required "Set query.issuer" .Values.query.issuer }}
+            - --host=0.0.0.0
+            - --port=8177
+            - --concurrency={{ .Values.query.concurrency }}
+            - --metrics-host=0.0.0.0
+            - --metrics-port=9177
+            {{- range .Values.query.environments }}
+            - --environment={{ . }}=/state/private/graph-{{ . }}.sqlite
+            {{- end }}
+          ports:
+            - {name: http, containerPort: 8177}
+            - {name: metrics, containerPort: 9177}
+          readinessProbe:
+            tcpSocket: {port: http}
+          livenessProbe:
+            tcpSocket: {port: http}
+            periodSeconds: 30
+          resources: {{- toYaml .Values.query.resources | nindent 12 }}
+          volumeMounts: *state
+        - name: sync
+          {{- include "contextvoyage.container" . | nindent 10 }}
+          args: [contextvoyage.hub, sync, --db, /state/private/graph.sqlite, --interval, {{ .Values.query.syncSeconds | quote }}{{ if .Values.query.source }}, --source{{ end }}]
+          env: {{- include "contextvoyage.store" . | nindent 12 }}
+          resources: {{- toYaml .Values.query.resources | nindent 12 }}
+          volumeMounts: *state
+        {{- range .Values.query.environments }}
+        - name: sync-{{ . }}
+          {{- include "contextvoyage.container" $ | nindent 10 }}
+          args: [contextvoyage.hub, sync, --environment, {{ . }}, --db, /state/private/graph-{{ . }}.sqlite, --interval, {{ $.Values.query.syncSeconds | quote }}{{ if $.Values.query.source }}, --source{{ end }}]
+          env: {{- include "contextvoyage.store" $ | nindent 12 }}
+          resources: {{- toYaml $.Values.query.resources | nindent 12 }}
+          volumeMounts: *state
+        {{- end }}
+        # Applies changed grants and revocations, then refreshes signing keys.
+        - name: access
+          {{- include "contextvoyage.container" . | nindent 10 }}
+          args:
+            - contextvoyage.jwks
+            - --source=/secrets/issuer.json
+            - --policy=/state/private/issuer.json
+            - --interval={{ .Values.query.keySeconds }}
+            {{- with .Values.query.jwksUrl }}
+            - --url={{ . }}
+            {{- end }}
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts: *settings
+        {{- if .Values.query.auditToStdout }}
+        - name: audit
+          {{- include "contextvoyage.container" . | nindent 10 }}
+          args:
+            - contextvoyage.audit_export
+            - --audit=/state/private/requests.audit.jsonl
+            - --cursor=/state/private/audit.cursor
+            - --interval=5
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts: *state
+        {{- end }}
+      volumes:
+        - name: secrets
+          secret: {secretName: {{ .Values.query.secretName }}}
+        - name: tmp
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata: {name: state}
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.query.storageClassName }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests: {storage: {{ .Values.query.storage }}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-query
+  labels: {{- include "contextvoyage.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "contextvoyage.labels" . | nindent 4 }}
+    app.kubernetes.io/component: query
+  ports:
+    - {name: http, port: 80, targetPort: http}
+    - {name: metrics, port: 9177, targetPort: metrics}

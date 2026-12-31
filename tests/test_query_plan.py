@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from benchmarks import benchmark_context, benchmark_planner, benchmark_shadow
-from depvoyage import context, engine, graph, query_plan, semantic
+from contextvoyage import context, engine, graph, query_plan, semantic
 
 
 class Planner(unittest.TestCase):

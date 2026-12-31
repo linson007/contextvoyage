@@ -13,8 +13,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from depvoyage import engine, graph
-from depvoyage.publish_index import reader
+from contextvoyage import engine, graph
+from contextvoyage.publish_index import reader
 
 
 def commit(repo, value):

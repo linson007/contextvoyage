@@ -28,7 +28,7 @@ class DiscoveryBenchmark(unittest.TestCase):
         })
 
     def test_hidden_candidate_fails_run(self):
-        hit = dict(node="capability:salary advance", path="payroll/facts.depvoyage.jsonl", line=5)
+        hit = dict(node="capability:salary advance", path="payroll/facts.contextvoyage.jsonl", line=5)
         with patch.object(benchmark.graph, "restrict"), patch.object(
             benchmark.graph, "run", return_value={"matches": [hit]}
         ):

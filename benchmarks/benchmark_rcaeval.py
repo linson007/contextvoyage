@@ -32,7 +32,7 @@ def diagnose(db, path, boundary):
     from contextlib import closing
     from tempfile import TemporaryDirectory
 
-    from depvoyage import engine, graph
+    from contextvoyage import engine, graph
 
     spans = db.execute(
         """

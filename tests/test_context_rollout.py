@@ -4,7 +4,7 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import engine, extractors, spring_config, sync
+from contextvoyage import engine, extractors, spring_config, sync
 from tests.test_hub import commit
 
 
@@ -67,7 +67,7 @@ class Priorities(unittest.TestCase):
                     engine.index(db, root, True, profile="qa", spring_imports=[path])
 
     def test_policy(self):
-        from depvoyage.review_policy import propose
+        from contextvoyage.review_policy import propose
 
         rules = {"api:.java": {"minimum": 0.7}}
         votes = [{"id": str(i), "rule": "api:.java", "useful": False} for i in range(10)]

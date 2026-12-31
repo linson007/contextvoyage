@@ -43,7 +43,7 @@ if __name__ == "__main__":
             )
         directory(app.organization, plan)
         tokens = {name: sign(name) for name in ("orders", "shipping", "lead")}
-        tokens["admin"] = sign("lead", READ + " depvoyage:admin")
+        tokens["admin"] = sign("lead", READ + " contextvoyage:admin")
         print(json.dumps(tokens), flush=True)
         for line in sys.stdin:
             print(json.dumps(asyncio.run(exchange(app, json.loads(line)))), flush=True)

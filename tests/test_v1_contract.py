@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 from tests.support import comparable
-from depvoyage import engine, graph, web
+from contextvoyage import engine, graph, web
 from tests.test_hub import commit
 
 

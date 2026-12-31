@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from benchmarks import benchmark_enterprise as enterprise
 from benchmarks import container_runtime as runtime
 from benchmarks.benchmark_frozen import fingerprint
-from depvoyage import graph, web
+from contextvoyage import graph, web
 
 
 def compare(observed, declarations):

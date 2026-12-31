@@ -10,8 +10,8 @@ from unittest.mock import patch
 
 from benchmarks import benchmark_context, benchmark_git_context
 from benchmarks.benchmark_transfer import OWNER_TRIAL
-from depvoyage import context, query_plan
-from depvoyage.query_plan import identity, terms
+from contextvoyage import context, query_plan
+from contextvoyage.query_plan import identity, terms
 
 NEW = {
     "commons-collections": "6222b1249370c1d808dd2729cd6c50732d6f0b5c",
@@ -22,7 +22,7 @@ NEW = {
 
 def documented(db, query, signals):
     """Associate high-ranked chunks ending in Javadoc with the next method in the same file."""
-    from depvoyage.retrieval import neighbors
+    from contextvoyage.retrieval import neighbors
 
     words = terms(query)
     ranks = {}

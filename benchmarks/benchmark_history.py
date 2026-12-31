@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 
 from benchmarks.benchmark_petclinic import CLIENT, SERVER, prepare
-from depvoyage import engine, graph
+from contextvoyage import engine, graph
 
 BEFORE = {
     CLIENT: "328115dc1b11422fc9a3543a4755d7e2385ffd3c",

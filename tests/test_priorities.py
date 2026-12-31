@@ -15,7 +15,7 @@ from benchmarks import (
     benchmark_rank,
     benchmark_shadow,
 )
-from depvoyage import behavior, engine, graph, java_context, review, views
+from contextvoyage import behavior, engine, graph, java_context, review, views
 from tests.support import AVAILABLE, BASE, TRACE, WMS
 
 
@@ -79,7 +79,7 @@ class Priorities(unittest.TestCase):
         ]
 
         def pairs():
-            self.write("a/data.depvoyage.jsonl", "\n".join(map(json.dumps, rows)))
+            self.write("a/data.contextvoyage.jsonl", "\n".join(map(json.dumps, rows)))
             self.assertFalse(engine.index(self.db, self.root)["errors"])
             return graph.run(self.db, "reconcile", node="service:shop")["pairs"]
 

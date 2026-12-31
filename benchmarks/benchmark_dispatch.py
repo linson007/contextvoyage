@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from benchmarks.benchmark_frozen import fingerprint
-from depvoyage import __version__, engine, graph
+from contextvoyage import __version__, engine, graph
 
 REVISION = "4737aac8c2652acded1c4505961b6af52d06ceeb"
 SUITES = {

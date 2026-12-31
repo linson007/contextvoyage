@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import engine, graph, py_links
+from contextvoyage import engine, graph, py_links
 
 CLIENT = """from .money import convert as normalize
 

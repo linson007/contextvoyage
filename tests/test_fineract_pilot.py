@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from benchmarks import benchmark_fineract
-from depvoyage import ci_report, engine, extractors, git_sources, graph, pr_report, review
+from contextvoyage import ci_report, engine, extractors, git_sources, graph, pr_report, review
 from tests.test_team_workflow import request
 
 

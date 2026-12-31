@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depvoyage import dashboard, engine, graph, providers
+from contextvoyage import dashboard, engine, graph, providers
 
 CAP = "capability:partial order cancellation"
 WMS = "url:https://wms.example/release"
@@ -79,7 +79,7 @@ class ProviderTests(unittest.TestCase):
         )
         self.target = self.root / "warehouse/app.py"
         self.target.write_text('def release():\n    requests.post("https://wms.example/release")\n')
-        self.manifest = self.root / "orders/rules.depvoyage.jsonl"
+        self.manifest = self.root / "orders/rules.contextvoyage.jsonl"
         self.rule = {
             "source": WMS,
             "relation": "blocks",
@@ -95,7 +95,7 @@ class ProviderTests(unittest.TestCase):
     def rules(self, *policies):
         rows = [{"source": CAP, "relation": "implements", "target": CALLER}]
         self.manifest.write_text("".join(json.dumps(r) + "\n" for r in rows))
-        extra = self.root / "warehouse/policy.depvoyage.jsonl"
+        extra = self.root / "warehouse/policy.contextvoyage.jsonl"
         extra.write_text("".join(json.dumps(r) + "\n" for r in policies))
         return engine.index(self.db, self.root)
 
@@ -107,7 +107,7 @@ class ProviderTests(unittest.TestCase):
         return providers.ingest(self.db, provider, export, attest=attest)
 
     def test_preview_replace_and_remove_generation(self):
-        from depvoyage.providers.store import remove_export
+        from contextvoyage.providers.store import remove_export
 
         export = self.out / "export.json"
         export.write_text(json.dumps(graphify()))
@@ -330,7 +330,7 @@ class ProviderTests(unittest.TestCase):
         self.assertIn(WMS, results[3]["unknowns"])
 
     def test_catalog_alias_and_version(self):
-        from depvoyage.providers.catalog import convert
+        from contextvoyage.providers.catalog import convert
 
         folder = Path(__file__).resolve().parents[1] / "examples/catalog"
         mapping, tickets, pages, entities = [

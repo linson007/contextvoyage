@@ -8,23 +8,23 @@
 
   Connect one team’s local repositories. Trace callers across checkouts, check source lines and choose tests for a pull request.
 
-  [Set up Teams](#review-a-change-with-teams) [Try the demo](https://linson007.github.io/depvoyage/dashboard.html?view=review)
+  [Set up Teams](#review-a-change-with-teams) [Try the demo](https://linson007.github.io/contextvoyage/dashboard.html?view=review)
 
 - **ContextVoyage Enterprise**
 
   Onboard teams, assign repositories and map dependencies across the organization. Track indexing coverage, compare commits and collect owner evidence before a release.
 
-  [Set up Enterprise](#coordinate-a-release-with-enterprise) [Try the dashboard](https://linson007.github.io/depvoyage/enterprise-dashboard.html)
+  [Set up Enterprise](#coordinate-a-release-with-enterprise) [Try the dashboard](https://linson007.github.io/contextvoyage/enterprise-dashboard.html)
 
-Explore [the repository map](https://linson007.github.io/depvoyage/dashboard.html?view=map) or [the Enterprise team directory](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory). To edit assignments and run Git indexing yourself, [start the disposable pilot](ORGANIZATION.md#try-the-commerce-pilot).
+Explore [the repository map](https://linson007.github.io/contextvoyage/dashboard.html?view=map) or [the Enterprise team directory](https://linson007.github.io/contextvoyage/enterprise-dashboard.html?view=directory). To edit assignments and run Git indexing yourself, [start the disposable pilot](ORGANIZATION.md#try-the-commerce-pilot).
 
 ## Follow one Commerce release
 
 Use the demo switcher to see how the same change looks to three people. All data is synthetic. No login, uploads or live services are required.
 
-1. **Developer** — In the [Teams dashboard](https://linson007.github.io/depvoyage/dashboard.html?view=review), choose **Build review draft** for `orders/api.py`. Follow the cancellation event to Shipping and Warehouse under **Who to involve**, then use **Preview draft** to see the Markdown.
-2. **Release operator** — In the [Enterprise dashboard](https://linson007.github.io/depvoyage/enterprise-dashboard.html), check why the staging release is on hold. Open **Publication details** to see which Warehouse revision is pending. In **Enterprise review**, choose **Check coverage** and filter to repositories needing attention.
-3. **Service owner** — In the [review portal](https://linson007.github.io/depvoyage/review-portal.html), filter the registry by `blocked`. Expand **Migration history** to read the Warehouse decision. In **Incident timeline**, enter 21 September 2026 at 14:13 UTC to see the artifacts observed during the sample incident.
+1. **Developer** — In the [Teams dashboard](https://linson007.github.io/contextvoyage/dashboard.html?view=review), choose **Build review draft** for `orders/api.py`. Follow the cancellation event to Shipping and Warehouse under **Who to involve**, then use **Preview draft** to see the Markdown.
+2. **Release operator** — In the [Enterprise dashboard](https://linson007.github.io/contextvoyage/enterprise-dashboard.html), check why the staging release is on hold. Open **Publication details** to see which Warehouse revision is pending. In **Enterprise review**, choose **Check coverage** and filter to repositories needing attention.
+3. **Service owner** — In the [review portal](https://linson007.github.io/contextvoyage/review-portal.html), filter the registry by `blocked`. Expand **Migration history** to read the Warehouse decision. In **Incident timeline**, enter 21 September 2026 at 14:13 UTC to see the artifacts observed during the sample incident.
 
 The read-only sample replays synthetic results. Recording decisions is available to authorized reviewers in a [configured Enterprise portal](ENTERPRISE.md#start-the-shared-portal). In that portal, use the timeline to display and filter operator-supplied artifact windows from the release plan. Verify them separately against live telemetry.
 
@@ -99,7 +99,7 @@ For shared decisions, [register a release](ENTERPRISE.md#register-a-release) and
 ### Enterprise pilot limits
 
 - **Release and deployment scope.** One active release per portal and SQLite state file. The hub tracks one deployed revision per repository and environment, including monorepos. Service-level approvals, regions, clusters, canaries and append-only deployment history are outside the pilot.
-- **Administration and access.** [Directory administrators and team operators](ORGANIZATION.md#control-access-and-delegated-administration) use separate scopes. Operators register JSON plans and reviewer IDs through the CLI. The gate evaluates the newest decision for each repository and holds if that decision fails verification, evidence, reviewer or bundle checks. The portal accepts a pasted bearer token from one issuer and audience. Writes require repository access, reviewer registration and the `depvoyage:review` scope. Follow the [portal setup guide](ENTERPRISE.md#start-the-shared-portal) for access limits.
+- **Administration and access.** [Directory administrators and team operators](ORGANIZATION.md#control-access-and-delegated-administration) use separate scopes. Operators register JSON plans and reviewer IDs through the CLI. The gate evaluates the newest decision for each repository and holds if that decision fails verification, evidence, reviewer or bundle checks. The portal accepts a pasted bearer token from one issuer and audience. Writes require repository access, reviewer registration and the `contextvoyage:review` scope. Follow the [portal setup guide](ENTERPRISE.md#start-the-shared-portal) for access limits.
 - **Release gate.** Protected CI reads local graph and state files on a trusted query host. It checks declared paths and repositories and flags extra repositories in the graph. The result is unsigned and local. Independently verify the plan covers the full diff and all affected services.
 - **Operations.** Helm deploys the ingest hub and query hosts. In the documented deployment, the hub writes to PostgreSQL and each query host maintains its own synchronized SQLite graph. The optional organization directory requires one query replica. Configure the release portal separately and manage review-state backups, audit retention and source retention with the [operator guide](ENTERPRISE.md#operate-it). A highly available portal is outside the pilot.
 

@@ -53,7 +53,7 @@ Repository-wide compilation can reprocess more files after a change. For nested 
 Java, TypeScript and Go record recursive calls at their source lines. See the [public replay](ACCURACY.md#public-scip-replay) for measured accuracy by scope.
 
 1. The indexer assembles TypeScript files for each changed compiler scope from disk or committed Git blobs.
-2. [The Node helper](../depvoyage/compiler/analyze.cjs) creates an in-memory TypeScript program. It loads the pinned compiler from ContextVoyage. Project code, tsconfig plugins and dependencies from the indexed checkout are never executed. The compiler can read the supplied snapshot and its own bundled ES5, collection, iterator and symbol declarations. These preserve local receiver types through arrays and maps.
+2. [The Node helper](../contextvoyage/compiler/analyze.cjs) creates an in-memory TypeScript program. It loads the pinned compiler from ContextVoyage. Project code, tsconfig plugins and dependencies from the indexed checkout are never executed. The compiler can read the supplied snapshot and its own bundled ES5, collection, iterator and symbol declarations. These preserve local receiver types through arrays and maps.
 3. `ts_calls` links caller and resolved declaration. `ts_flows` links simple values to other values or formal parameters. `ts_returns` links a function result to a destination. `ts_controls` links a syntactic guard to a nested action. `ts_http` records a recognized HTTP call with a resolved URL. These facts carry compiler provenance. The separate `ts_workflow` relation infers links for supported workflow patterns. The checker resolves signatures and symbols. ContextVoyage derives control and value relationships from syntax.
 4. SQLite stores evidence at the original path and line. A changed signature, renamed export or removed file can invalidate a caller even if the caller has the same digest. Recompiling the affected scope removes obsolete facts inside the same transaction. The refresh count includes files reprocessed for that reason.
 
@@ -81,11 +81,11 @@ Run `.venv/bin/python -m unittest tests.test_compiler -v` to exercise renamed im
 Run this from a source checkout with the [optional language dependencies](../GUIDE.md#resolve-typescript-calls-across-files) and Node installed. The example expects sibling Git repositories `web` and `server` under a trusted parent. Use an empty private database outside the source tree.
 
 ```sh
-npm ci --prefix depvoyage/compiler --ignore-scripts
+npm ci --prefix contextvoyage/compiler --ignore-scripts
 .venv/bin/python -m contextvoyage --db /private/analysis.sqlite index /srv/shop --git --typescript --code
 .venv/bin/python -m contextvoyage --db /private/analysis.sqlite dependency_map --kind api --focus web
 .venv/bin/python -m contextvoyage --db /private/analysis.sqlite impact_summary --path server/openapi.yml
-.venv/bin/python -m depvoyage.publish_index --strict --output /private/replica.sqlite /private/analysis.sqlite
+.venv/bin/python -m contextvoyage.publish_index --strict --output /private/replica.sqlite /private/analysis.sqlite
 .venv/bin/python -m contextvoyage web --graph /private/replica.sqlite
 ```
 
@@ -174,7 +174,7 @@ After a syntax error, the pinned grammars can retry a marker annotation on a fin
 
 New SQLite databases store search terms directly under their composite key. Fresh compiler builds create the term lookup index once in the same transaction. Existing indexes retain their original table layout. To measure storage savings, build a separate fresh index with the same flags and revision.
 
-[The Java helper](../depvoyage/compiler/AnalyzeJava.java) calls javac's parse and analyze phases within one compiler scope at a time. Use `--java-modules` to compile conventional `src/<set>/java` trees separately, or repeat `--java-group` to compile selected source sets together. See the [source-set example](PUBLIC_BENCHMARK.md#java-source-sets). The project classpath is empty by default. The source path stays empty and annotation processing stays disabled even with explicit libraries. It does not execute the project's build or generate bytecode. A user with access to an indexed folder can see method names and source references within that folder.
+[The Java helper](../contextvoyage/compiler/AnalyzeJava.java) calls javac's parse and analyze phases within one compiler scope at a time. Use `--java-modules` to compile conventional `src/<set>/java` trees separately, or repeat `--java-group` to compile selected source sets together. See the [source-set example](PUBLIC_BENCHMARK.md#java-source-sets). The project classpath is empty by default. The source path stays empty and annotation processing stays disabled even with explicit libraries. It does not execute the project's build or generate bytecode. A user with access to an indexed folder can see method names and source references within that folder.
 
 Managed workspaces remember the compiler settings. For example, from the parent of a checkout named `shop`, run the following with the language parsers and JDK 17+ installed.
 
@@ -202,16 +202,16 @@ Missing third-party symbols, generated sources, incompatible language levels and
 For multi-module builds, index the parent of the checkout. This keeps its modules under one top-level permission boundary. The offline planner reads the current working tree. Start with a clean checkout at the revision you will analyze. For a checkout named `shop` in the current directory, inspect the dependency list first.
 
 ```sh
-python3 -m depvoyage.java_build . shop
+python3 -m contextvoyage.java_build . shop
 mkdir -p "$HOME/java-libs"
-python3 -m depvoyage.java_build . shop --output "$HOME/java-libs/source-plan.json"
+python3 -m contextvoyage.java_build . shop --output "$HOME/java-libs/source-plan.json"
 contextvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/source-plan.json"
 ```
 
 The source-only example requires at least one local module dependency. For a build with external dependencies, put approved `artifact-version.jar` files beside the output. Supply a separately verified private `inventory.json` mapping exact coordinates to lowercase SHA-256 values. For example, the [benchmark inventory](../benchmarks/bytecode_projects.json) records `commons-io:commons-io:2.20.0` under `csv.sha256`. Each value must be the full digest of the corresponding file.
 
 ```sh
-python3 -m depvoyage.java_build . shop --inventory "$HOME/java-libs/inventory.json" --output "$HOME/java-libs/manifest.json"
+python3 -m contextvoyage.java_build . shop --inventory "$HOME/java-libs/inventory.json" --output "$HOME/java-libs/manifest.json"
 contextvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/manifest.json"
 ```
 
@@ -227,8 +227,8 @@ Review `dependencies` and `unresolved` before use. By default the planner includ
 When `shop/app` uses `shop/core` and `core` exposes `shop/api`, inspect the path from `app` through `core` before adding `api` to its compiler inputs.
 
 ```sh
-python3 -m depvoyage.java_build . shop --transitive
-python3 -m depvoyage.java_build . shop --transitive --output "$HOME/java-libs/expanded.json"
+python3 -m contextvoyage.java_build . shop --transitive
+python3 -m contextvoyage.java_build . shop --transitive --output "$HOME/java-libs/expanded.json"
 contextvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/expanded.json"
 ```
 
@@ -241,7 +241,7 @@ The report keeps direct `dependencies` separate. Each `transitive` entry lists a
 To traverse an external artifact, independently approve its `artifact-version.pom` and record the SHA-256 of that file in `poms.json` under its exact `group:artifact:version`. Use the same JSON structure as the JAR inventory with separate digest values. Keep the lock beside the POMs outside the indexed workspace. Parent POMs also need pins. The planner checks coordinates, rejects DTDs, and accepts up to 256 descriptors of at most 1 MiB each and 32 MiB total. It never downloads missing files. A POM pin only authorizes metadata. Supply each approved JAR separately.
 
 ```sh
-python3 -m depvoyage.java_build . shop --transitive \
+python3 -m contextvoyage.java_build . shop --transitive \
   --poms "$HOME/java-libs/poms.json" --inventory "$HOME/java-libs/inventory.json" \
   --output "$HOME/java-libs/with-libraries.json"
 ```
@@ -279,7 +279,7 @@ The POM reader follows bounded property substitutions within one file, including
 
 Add `--go` to the indexer or poller with the Go toolchain on PATH and the optional language packages installed. Repository and workspace scopes keep each checkout’s go.mod and its subpackages together.
 
-ContextVoyage runs [its own Go helper](../depvoyage/compiler/analyze_go.go) from a temporary directory. It parses the supplied source text and uses go/types with an in-memory importer. The helper compiles against the Go standard library, with module fetching and toolchain downloads disabled. It does not run application code, build the target project, fetch its dependencies or execute go generate. The first invocation may need time to build the helper.
+ContextVoyage runs [its own Go helper](../contextvoyage/compiler/analyze_go.go) from a temporary directory. It parses the supplied source text and uses go/types with an in-memory importer. The helper compiles against the Go standard library, with module fetching and toolchain downloads disabled. It does not run application code, build the target project, fetch its dependencies or execute go generate. The first invocation may need time to build the helper.
 
 Local calls emit `go_calls`. Named arguments flowing into parameters, simple assignments and single returns use `go_flows` and `go_returns`. A change to go.mod invalidates the associated scope. Run `.venv/bin/python -m unittest tests.test_go -v` to check an aliased package import, argument and result dependencies, unchanged refresh and removal of a path after a module rename.
 

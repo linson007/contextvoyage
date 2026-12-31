@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import engine, graph, web
+from contextvoyage import engine, graph, web
 
 
 class Insights(unittest.TestCase):

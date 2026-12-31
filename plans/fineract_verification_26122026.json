@@ -1,5 +1,5 @@
 {
-  "depvoyage_base": "83db5de808ce4cf6c6ac6965d39dfb6b45941df1",
+  "contextvoyage_base": "83db5de808ce4cf6c6ac6965d39dfb6b45941df1",
   "working_tree": true,
   "scope": "Development regression checks only. Consecutive commits were selected from the pinned first-parent history. No independent impact labels or runtime tests.",
   "totals": {

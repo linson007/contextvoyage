@@ -6,7 +6,7 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import engine, graph
+from contextvoyage import engine, graph
 
 INITIAL = {
     "studio/live.py": '''def transmit():

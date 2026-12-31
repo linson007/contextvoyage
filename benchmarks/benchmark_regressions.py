@@ -8,8 +8,8 @@ from collections import Counter
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import engine, review
-from depvoyage.git_sources import git
+from contextvoyage import engine, review
+from contextvoyage.git_sources import git
 
 
 def commit(repo, sha):

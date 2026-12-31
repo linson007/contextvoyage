@@ -3,7 +3,7 @@ import unittest
 
 from benchmarks.benchmark_distributed import diagnose, run, span
 from benchmarks.benchmark_incidents import attr, resource
-from depvoyage.incidents import convert, normalize
+from contextvoyage.incidents import convert, normalize
 from tests.support import TRACE, WMS
 
 

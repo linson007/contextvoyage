@@ -13,7 +13,7 @@ from math import ceil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import engine, gateway
+from contextvoyage import engine, gateway
 
 
 def subject(team, index, explore):
@@ -38,7 +38,7 @@ def credentials(root, users, teams, duration, *, explore=False):
         json.dumps(
             {
                 "issuer": "https://local.example",
-                "audience": "depvoyage",
+                "audience": "contextvoyage",
                 "subjects": subjects,
                 "jwks": {"keys": [public]},
             }
@@ -50,10 +50,10 @@ def credentials(root, users, teams, duration, *, explore=False):
         claims = {
             "iss": "https://local.example",
             "sub": sub,
-            "aud": "depvoyage",
+            "aud": "contextvoyage",
             "iat": now,
             "exp": now + duration + 600,
-            "scope": "depvoyage:read",
+            "scope": "contextvoyage:read",
             "client_id": "local",
             "jti": sub,
         }
@@ -191,7 +191,7 @@ def benchmark(
                     {"source": cap, "relation": "implements", "target": "topic:order.cancelled"},
                     {"source": "url:" + url, "relation": "blocks", "target": cap},
                 ]
-                (folder / "rules.depvoyage.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rules))
+                (folder / "rules.contextvoyage.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rules))
                 (folder / "state.incident.jsonl").write_text(
                     json.dumps(
                         {

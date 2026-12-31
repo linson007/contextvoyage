@@ -4,7 +4,7 @@ Before changing a column, find its definition, the queries that depend on it, an
 
 ## Try the dashboard
 
-Open **Explore → Database** in Teams or Enterprise, or [try the read-only Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=database). Search for `OrderSummary.totalAmount`, choose `sales.orders`, then select `total_amount`. The definition is a decimal. The MyBatis result label is `amount`, the DTO property is `totalAmount` and the Python property is `total`. A second mapper statement writes the column. A wildcard export appears separately under **Possible uses**.
+Open **Explore → Database** in Teams or Enterprise, or [try the read-only Commerce demo](https://linson007.github.io/contextvoyage/dashboard.html?view=database). Search for `OrderSummary.totalAmount`, choose `sales.orders`, then select `total_amount`. The definition is a decimal. The MyBatis result label is `amount`, the DTO property is `totalAmount` and the Python property is `total`. A second mapper statement writes the column. A wildcard export appears separately under **Possible uses**.
 
 [![Column impact with SQL, MyBatis, Python and wildcard citations](database.png)](database.png)
 
@@ -18,7 +18,7 @@ From a ContextVoyage checkout with Python 3.9+ and SQLite, run this example in a
 trial=$(mktemp -d)
 mkdir -p "$trial/src/db" "$trial/src/orders"
 db="$trial/graph.sqlite"
-cat > "$trial/src/depvoyage.services.json" <<'JSON'
+cat > "$trial/src/contextvoyage.services.json" <<'JSON'
 {"services": [], "defaults": {"database": "shop"}}
 JSON
 cat > "$trial/src/db/schema.sql" <<'SQL'
@@ -116,7 +116,7 @@ A mapping describes a property. Only separate query evidence establishes a read 
 
 ## Review migrations
 
-Compare two snapshots built with matching extractor settings. The [change reviewer](../depvoyage/review.py) flags missing column declarations, changes to a single declared type and added drop, rename and alter statements. Check the cited side, the old and new types when supplied, and the current references. Where available, `migration_action` identifies the new name, a type or a constraint operation.
+Compare two snapshots built with matching extractor settings. The [change reviewer](../contextvoyage/review.py) flags missing column declarations, changes to a single declared type and added drop, rename and alter statements. Check the cited side, the old and new types when supplied, and the current references. Where available, `migration_action` identifies the new name, a type or a constraint operation.
 
 The comparison samples up to eight named sites and three possible uses per affected column. Look for `column_sites` in workspace changes and `head_context` in a two-index report. The dashboard review and Markdown export also show those two groups. A file move or a squashed migration can look like a removed declaration. The reviewer requires an explicit statement to identify a rename.
 

@@ -9,8 +9,8 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import engine, graph, web
-from depvoyage import organization as org
+from contextvoyage import engine, graph, web
+from contextvoyage import organization as org
 
 
 def directory(state):
@@ -126,7 +126,7 @@ class Registry(unittest.TestCase):
             pass
 
     def test_registry_respects_folder_grants_and_repository_overrides(self):
-        from depvoyage.services import Catalog, FILE
+        from contextvoyage.services import Catalog, FILE
 
         root = self.home / "workspace"
         (root / "orders/src").mkdir(parents=True)
@@ -469,7 +469,7 @@ class DependencyMaps(unittest.TestCase):
 
     def test_monorepo_boundaries_and_declared_contracts(self):
         def manifest(folder, name, *entries):
-            path = self.root / folder / "contracts.depvoyage.jsonl"
+            path = self.root / folder / "contracts.contextvoyage.jsonl"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(
                 "\n".join(
@@ -483,7 +483,7 @@ class DependencyMaps(unittest.TestCase):
             dict(path="returns", name="returns"),
             dict(path="coupons", name="coupons"),
         ]
-        (self.root / "orders/depvoyage.services.json").write_text(json.dumps(dict(services=services)))
+        (self.root / "orders/contextvoyage.services.json").write_text(json.dumps(dict(services=services)))
         (self.root / "orders/CODEOWNERS").write_text("* @ignored\n")
         table = "table:eu/invoices"
         manifest("orders/billing", "invoices", ("write", table))
@@ -502,7 +502,7 @@ class DependencyMaps(unittest.TestCase):
                             name="orders",
                             paths={
                                 "billing": "delivery",
-                                "billing/contracts.depvoyage.jsonl": "shop",
+                                "billing/contracts.contextvoyage.jsonl": "shop",
                                 "returns": "platform",
                                 "coupons": "platform",
                             },

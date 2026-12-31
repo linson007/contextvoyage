@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import engine, go_analysis, graph
+from contextvoyage import engine, go_analysis, graph
 
 INSTALLED = shutil.which("go") and importlib.util.find_spec("tree_sitter_go")
 

@@ -10,7 +10,7 @@ from contextlib import closing, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import behavior, engine, grading, review
+from contextvoyage import behavior, engine, grading, review
 from tests.test_hub import commit
 from tests.test_service_links import installed
 

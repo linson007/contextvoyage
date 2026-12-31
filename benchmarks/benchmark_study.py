@@ -8,7 +8,7 @@ import statistics
 from collections import Counter
 from pathlib import Path
 
-from depvoyage.json_util import unique
+from contextvoyage.json_util import unique
 
 SCENARIOS = ("api", "event", "library", "removal", "ambiguous", "control")
 WORKFLOWS = ("editor", "agent", "compact", "full", "dashboard")

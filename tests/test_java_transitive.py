@@ -6,7 +6,7 @@ import sqlite3
 import unittest
 from contextlib import closing
 
-from depvoyage import engine, java_build
+from contextvoyage import engine, java_build
 from tests.test_enterprise_validation import Workspace
 from tests.test_java import INSTALLED
 

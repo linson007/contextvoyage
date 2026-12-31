@@ -4,7 +4,7 @@ import json
 import sqlite3
 from contextlib import closing
 
-from depvoyage import engine, semantic
+from contextvoyage import engine, semantic
 
 # Labels are only consulted after selection.
 QUESTIONS = (

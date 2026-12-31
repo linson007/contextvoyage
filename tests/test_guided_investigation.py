@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depvoyage import engine, graph
+from contextvoyage import engine, graph
 from tests.support import BASE, CHILD, SIGNAL, SPAN, TRACE, WMS
 
 
@@ -163,7 +163,7 @@ spec:
 
     def test_guided_replay(self):
         from benchmarks.benchmark_incidents import DEFAULT, build
-        from depvoyage.incidents import convert
+        from contextvoyage.incidents import convert
 
         rows = []
         cases = json.loads(DEFAULT.read_text())

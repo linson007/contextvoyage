@@ -7,8 +7,8 @@ module.exports = async function checkDirectory(browser) {
   page.setDefaultTimeout(4500);
   try {
     await page.clock.install();
-    await page.addStyleTag({path:path.join(__dirname,"../depvoyage/web.css")});
-    await page.addScriptTag({path:path.join(__dirname,"../depvoyage/web.organization.js")});
+    await page.addStyleTag({path:path.join(__dirname,"../contextvoyage/web.css")});
+    await page.addScriptTag({path:path.join(__dirname,"../contextvoyage/web.organization.js")});
     await page.evaluate(async()=>{
       const repositories=Array.from({length:28},(_,i)=>({
         name:"shop"+i,revision:"abc",registered:true,primary:"sales",contributors:[],paths:{},managed:true,

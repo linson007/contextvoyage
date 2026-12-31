@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depvoyage import engine, graph, incidents
+from contextvoyage import engine, graph, incidents
 from tests.support import BASE, CHILD, SIGNAL, TRACE, WMS, export
 
 
@@ -80,7 +80,7 @@ class RootCauseTests(unittest.TestCase):
         self.assertIn("deployed revision", finding["next_check"])
 
     def test_same_url_and_method_keep_the_emitting_service(self):
-        (self.root / "depvoyage.services.json").write_text(
+        (self.root / "contextvoyage.services.json").write_text(
             json.dumps(
                 {
                     "services": [
@@ -107,7 +107,7 @@ class RootCauseTests(unittest.TestCase):
             row = links[name]
             self.assertEqual(row["caller_identity"], "visible_mapping")
             self.assertEqual([c["path"] for c in row["callers"]], [path])
-            self.assertEqual(row["callers"][0]["service_site"]["path"], "depvoyage.services.json")
+            self.assertEqual(row["callers"][0]["service_site"]["path"], "contextvoyage.services.json")
         failure = result["analysis"]["findings"][0]
         self.assertEqual(result["reconciliation"][failure["reconciliation"]]["service"], "warehouse")
         self.assertEqual([f["path"] for f in failure["sources"]], ["app/release.py"])
@@ -115,11 +115,11 @@ class RootCauseTests(unittest.TestCase):
         scoped = self.report()
         self.assertNotIn("other/run.py", str(scoped))
         self.assertNotIn("test_run.py", str(scoped))
-        self.assertNotIn("depvoyage.services.json", str(scoped))
+        self.assertNotIn("contextvoyage.services.json", str(scoped))
         self.assertTrue(all(r["caller_identity"] == "unverified" for r in scoped["reconciliation"]))
 
     def test_other_service_literal_cannot_override_mapped_template(self):
-        (self.root / "app/depvoyage.services.json").write_text(
+        (self.root / "app/contextvoyage.services.json").write_text(
             json.dumps({"services": [{"name": "warehouse", "path": "."}]})
         )
         (self.root / "app/release.py").write_text('requests.post("https://wms.example/{action}")')

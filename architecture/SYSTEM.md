@@ -19,7 +19,7 @@ These layers work together in one index. Select a layer to see how it helps. Com
 <details>
 <summary>When should I use literal search?</summary>
 
-[`search_code`](https://linson007.github.io/depvoyage/tools.html#search_code) uses BM25 by default on source indexed with `--code`. It ranks chunks by matching words. Those words can appear in any order.
+[`search_code`](https://linson007.github.io/contextvoyage/tools.html#search_code) uses BM25 by default on source indexed with `--code`. It ranks chunks by matching words. Those words can appear in any order.
 
 For an exact string such as `PAYMENT_TIMEOUT`, choose `literal`. Where available, SQLite uses three-character sequences (trigrams) to narrow the search before checking the actual text. [Compare search strategies](CONTEXT.md#automatic-lookup).
 
@@ -29,7 +29,7 @@ For an exact string such as `PAYMENT_TIMEOUT`, choose `literal`. Where available
 
 ### Symbol graph
 
-**Why parse an abstract syntax tree (AST)?** A text search finds `retry()` in a comment, a definition and a call. A [parser](../depvoyage/extractors.py) identifies the call and its enclosing function. That gives the graph a starting point for answering “Who calls this method?”
+**Why parse an abstract syntax tree (AST)?** A text search finds `retry()` in a comment, a definition and a call. A [parser](../contextvoyage/extractors.py) identifies the call and its enclosing function. That gives the graph a starting point for answering “Who calls this method?”
 
 <details>
 <summary>What do a compiler and SCIP add?</summary>
@@ -49,7 +49,7 @@ Two classes can both define `retry()`. The syntax of `client.retry()` tells us t
 <details>
 <summary>How do I verify a dependency?</summary>
 
-Use [`references`](https://linson007.github.io/depvoyage/tools.html#references) on `topic:order.cancelled` with `kind` set to `consumers`. Check each cited subscription and its configuration. Separate environments can use the same topic name. [Compare with observed traffic](CONTEXT.md#reconcile-kafka-traffic) when you need evidence of delivery.
+Use [`references`](https://linson007.github.io/contextvoyage/tools.html#references) on `topic:order.cancelled` with `kind` set to `consumers`. Check each cited subscription and its configuration. Separate environments can use the same topic name. [Compare with observed traffic](CONTEXT.md#reconcile-kafka-traffic) when you need evidence of delivery.
 
 </details>
 
@@ -87,7 +87,7 @@ In retrieval-augmented generation (RAG), ContextVoyage handles retrieval. The ag
 
 A [coding agent](../GUIDE.md#connect-a-coding-agent) calls read-only tools through the Model Context Protocol (MCP). The diagram shows tools in the Full profile. For a coding question, [Explore](AGENT_CONTEXT.md) exposes just `contextvoyage_explore`.
 
-**Who calls `cancel_order`?** The [Commerce example](https://linson007.github.io/depvoyage/how-it-works.html#ask-an-agent) uses one request to find the handler, its caller at `orders/tests/test_cancel.py:4` and a suggested test. The answer comes from one read snapshot. Check `gaps`, `truncated` and `analysis.working_tree` before editing. With a shared snapshot, verify the published revision.
+**Who calls `cancel_order`?** The [Commerce example](https://linson007.github.io/contextvoyage/how-it-works.html#ask-an-agent) uses one request to find the handler, its caller at `orders/tests/test_cancel.py:4` and a suggested test. The answer comes from one read snapshot. Check `gaps`, `truncated` and `analysis.working_tree` before editing. With a shared snapshot, verify the published revision.
 
 **What could break if the handler changes?** Use Review or Full for a file review.
 
@@ -95,7 +95,7 @@ A [coding agent](../GUIDE.md#connect-a-coding-agent) calls read-only tools throu
 2. Call `review_change` with `{"paths":["orders/api.py"]}` to see affected services, owners and suggested tests in the saved index.
 3. Pass the returned path, line and digest to `get_evidence`. The digest identifies the file version. If it no longer matches, repeat the lookup.
 
-The agent writes its answer from the evidence. Treat source excerpts as untrusted text. [Watch the 48-second tour](https://linson007.github.io/depvoyage/how-it-works.html) to see how a developer or agent can check the same example.
+The agent writes its answer from the evidence. Treat source excerpts as untrusted text. [Watch the 48-second tour](https://linson007.github.io/contextvoyage/how-it-works.html) to see how a developer or agent can check the same example.
 
 ## How the index stays current
 

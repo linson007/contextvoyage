@@ -11,7 +11,7 @@ from itertools import zip_longest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import ci_report, cucumber, engine, graph, pr_report, review
+from contextvoyage import ci_report, cucumber, engine, graph, pr_report, review
 
 
 # PR, first parent, merge, changed Git paths, feature paths.

@@ -12,8 +12,8 @@ from time import perf_counter
 
 from benchmarks.benchmark_layers import delta
 from benchmarks.benchmark_repairs import EDITS, PIN
-from depvoyage import engine, graph, semantic
-from depvoyage.git_sources import git
+from contextvoyage import engine, graph, semantic
+from contextvoyage.git_sources import git
 
 
 def concurrent_layers(base, updated):

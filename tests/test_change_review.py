@@ -9,7 +9,7 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import engine, graph, web
+from contextvoyage import engine, graph, web
 from tests.test_hub import commit
 from tests.test_team_workflow import request
 

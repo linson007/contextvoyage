@@ -6,7 +6,7 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import engine, web
+from contextvoyage import engine, web
 
 
 def request(name, **arguments):

@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from benchmarks.benchmark_layers import delta
-from depvoyage import context, engine, graph, latency, query_plan, vector_cache
+from contextvoyage import context, engine, graph, latency, query_plan, vector_cache
 
 
 class Followup(unittest.TestCase):
@@ -98,7 +98,7 @@ class Followup(unittest.TestCase):
 
         with (
             closing(sqlite3.connect(self.base)) as db,
-            patch("depvoyage.semantic.encode", side_effect=encode),
+            patch("contextvoyage.semantic.encode", side_effect=encode),
         ):
             db.execute("UPDATE chunks SET vector=NULL")
             context.embed(db)
@@ -168,7 +168,7 @@ class Followup(unittest.TestCase):
             with (
                 closing(sqlite3.connect(self.base)) as db,
                 cache.use(db),
-                patch("depvoyage.semantic.model", return_value=(np, None, None)),
+                patch("contextvoyage.semantic.model", return_value=(np, None, None)),
             ):
                 graph.restrict(db, grant)
                 q = np.ones(1, dtype="f")

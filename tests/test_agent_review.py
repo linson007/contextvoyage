@@ -10,7 +10,7 @@ from pathlib import Path
 
 from benchmarks import benchmark_agent_review as scenario
 from benchmarks import benchmark_explore
-from depvoyage import engine, graph
+from contextvoyage import engine, graph
 
 
 class AgentReview(unittest.TestCase):

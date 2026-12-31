@@ -4,13 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - 'depvoyage/**'
+      - 'contextvoyage/**'
       - 'benchmarks/*scip*'
       - 'benchmarks/scip_sites/**'
       - '.github/workflows/scip.yml'
   pull_request:
     paths:
-      - 'depvoyage/**'
+      - 'contextvoyage/**'
       - 'benchmarks/*scip*'
       - 'benchmarks/scip_sites/**'
       - '.github/workflows/scip.yml'
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24'
-      - run: npm ci --prefix depvoyage/compiler --ignore-scripts --no-audit --no-fund
+      - run: npm ci --prefix contextvoyage/compiler --ignore-scripts --no-audit --no-fund
       - run: python -m pip install --require-hashes -r requirements/ci.lock
       - name: Validate labels and replay pinned Git sources without project builds
         run: |

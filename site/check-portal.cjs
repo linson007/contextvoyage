@@ -58,7 +58,7 @@ async function check() {
     assert.equal(await page.locator("#screen select").count(),0);
     await page.getByText(/Migration history · verified/).click();
     await page.getByText("Validated in build 7").waitFor();
-    if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/depvoyage-portal.png"});
+    if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/contextvoyage-portal.png"});
     await page.click("#impact");
     await page.click("#screen form button");
     await page.locator("button").filter({hasText:"warehouse/release.py"}).first().click();
@@ -76,7 +76,7 @@ async function check() {
     const baseline=JSON.parse(await download("Download scoped baseline"));
     assert.deepEqual(Object.keys(baseline.repositories),["orders"]);
     assert(await page.evaluate(()=>document.body.scrollWidth<=document.body.clientWidth+1));
-    if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/depvoyage-portal-mobile.png"});
+    if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/contextvoyage-portal-mobile.png"});
     await page.click("#search");
     await page.fill("#screen input","cancel");
     await page.click("#screen form button");

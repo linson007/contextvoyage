@@ -55,7 +55,7 @@ async function checkConnectionRefresh(page,route) {
 
 async function captureChangeReview(browser, home, graph, output) {
   const html = path.join(home, "change-review.html");
-  execFileSync(python, ["-m", "depvoyage.dashboard", "--db", graph, "Allow partial order cancellation",
+  execFileSync(python, ["-m", "contextvoyage.dashboard", "--db", graph, "Allow partial order cancellation",
     "--conditions", "paid", "--conditions", "before_dispatch", html], {cwd: root});
   const page = await browser.newPage({viewport: {width: 1350, height: 890}});
   try {
@@ -71,7 +71,7 @@ async function captureChangeReview(browser, home, graph, output) {
 }
 
 async function check() {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "depvoyage-web-"));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "contextvoyage-web-"));
   const graph = path.join(home, "graph.sqlite");
   execFileSync(python, ["-c", `
 import sys
@@ -273,7 +273,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.locator(".review-findings").getByText("Subscribes to order.cancelled", {exact:true}).first().waitFor();
     assert.match(await page.locator(".review-guidance").innerText(), /working tree unchecked/);
     assert.match(await page.locator(".review-counts").innerText(), /Local citations/);
-    if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/depvoyage-team-review-desktop.png"});
+    if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/contextvoyage-team-review-desktop.png"});
     await click("#openReviewDraft");
     assert.equal(await page.locator("#markdown").evaluate(field => field === document.activeElement), true);
     assert.match(await page.inputValue("#markdown"), /warehouse\/release.py/);
@@ -341,7 +341,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert(await page.evaluate(() => document.body.scrollWidth <= document.body.clientWidth + 1));
     if (process.env.REVIEW_SHOTS) {
       await summary.scrollIntoViewIfNeeded();
-      await page.screenshot({path:"/tmp/depvoyage-team-review-mobile.png"});
+      await page.screenshot({path:"/tmp/contextvoyage-team-review-mobile.png"});
     }
     await click("#fixReviewPaths");
     assert.equal(await paths.evaluate(field => field === document.activeElement), true);
@@ -448,7 +448,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.getByText(/Cannot restore/).waitFor();
     await page.setViewportSize({width:390,height:840});
     assert(await page.evaluate(() => document.body.scrollWidth <= document.body.clientWidth + 1));
-    if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/depvoyage-enterprise.png",fullPage:true});
+    if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/contextvoyage-enterprise.png",fullPage:true});
     await page.setViewportSize({width:1350,height:890});
     await click('#results [data-file="shipping/listener.py"]');
     await click('[data-draft-path="shipping/listener.py"]');
@@ -527,7 +527,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await results.getByText("Blocked", {exact:true}).last().waitFor();
     await results.getByText("Needs confirmation", {exact:true}).waitFor();
     assert.equal(await fileForm.isVisible(), false);
-    await results.getByText("Blocking policy · partners/rules.depvoyage.jsonl:2", {exact:true}).click();
+    await results.getByText("Blocking policy · partners/rules.contextvoyage.jsonl:2", {exact:true}).click();
     await results.locator(".impact-policy pre").getByText(/Fictional warehouse policy 42/).waitFor();
     if (process.env.IMPACT_PREVIEW) await page.screenshot({path: process.env.IMPACT_PREVIEW + "-proposal.png", fullPage: true});
 
@@ -655,7 +655,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     const observedTopic=page.locator(".catalog-operation").filter({hasText:"commerce/shipment.dispatched"});
     await observedTopic.locator("summary").click();
     assert.deepEqual(await observedTopic.locator(".catalog-evidence-role").allTextContents(), ["Observed consumer"]);
-    await observedTopic.locator('[data-file="partners/rules.depvoyage.jsonl"]').click();
+    await observedTopic.locator('[data-file="partners/rules.contextvoyage.jsonl"]').click();
     await page.locator(".file-review mark").filter({hasText:/observed_consume/}).waitFor();
     assert.doesNotMatch(await page.locator(".file-review mark").innerText(), /observed_publish/);
     await click("#close");
@@ -786,7 +786,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.uncheck("#remember-search");
     assert.equal(await page.locator("#search [name=recent]").isVisible(),false);
     await route("repos");
-    const workspace = path.join(home, "depvoyage_testing");
+    const workspace = path.join(home, "contextvoyage_testing");
     const repos = ["api", "batch", "consumer"];
     const gitRepo = (repo, ...args) => execFileSync("git", ["-C", path.join(workspace, repo),
       "-c", "user.name=Example", "-c", "user.email=example@example.org", "-c", "commit.gpgsign=false", ...args]);
@@ -969,9 +969,9 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.setViewportSize({width:390, height:840});
     assert(await page.evaluate(() => document.body.scrollWidth <= document.body.clientWidth + 1));
     assert.ok((await file.boundingBox()).width < 24);
-    if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/depvoyage-local-changes-mobile.png"});
+    if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/contextvoyage-local-changes-mobile.png"});
     await page.setViewportSize({width:1350, height:890});
-    if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/depvoyage-local-changes-desktop.png"});
+    if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/contextvoyage-local-changes-desktop.png"});
     await buildDraft();
     await page.locator(".review-coverage").getByText("api-feature/new file.py", {exact:true}).waitFor();
     await click("#fixReviewPaths");
@@ -1162,7 +1162,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
         assert(bottom<=page.viewportSize().height, "Show both former subscribers in the review screenshot");
       }
       if (process.env.CONSUMER_PREVIEW) await page.screenshot({path:
-        width===1350 ? process.env.CONSUMER_PREVIEW : path.join(os.tmpdir(),"depvoyage-consumers-mobile.png")});
+        width===1350 ? process.env.CONSUMER_PREVIEW : path.join(os.tmpdir(),"contextvoyage-consumers-mobile.png")});
     }
     await click("#history > summary");
     await click("#history > details:first-of-type > summary");

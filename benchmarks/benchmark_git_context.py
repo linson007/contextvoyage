@@ -10,8 +10,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from benchmarks import benchmark_context
-from depvoyage import behavior, engine, review
-from depvoyage.git_sources import git
+from contextvoyage import behavior, engine, review
+from contextvoyage.git_sources import git
 
 
 def history(repo, revision, count, after, *, source_root=None):

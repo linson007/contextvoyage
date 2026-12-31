@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 from benchmarks import benchmark_prompt_evidence as prompts
 from benchmarks.benchmark_verified_repairs import remaining_cases
-from depvoyage import (
+from contextvoyage import (
     engine,
     graph,
     java_compatibility,
@@ -14,7 +14,7 @@ from depvoyage import (
     query_plan,
     review_policy,
 )
-from depvoyage import (
+from contextvoyage import (
     snapshot_delta as delta,
 )
 from tests.test_service_links import installed
@@ -52,14 +52,14 @@ class Next(unittest.TestCase):
     def test_empty_scope(self):
         from unittest.mock import patch
 
-        from depvoyage import context
+        from contextvoyage import context
 
         with TemporaryDirectory() as tmp, closing(sqlite3.connect(":memory:")) as db:
             root = Path(tmp)
             (root / "source.py").write_text("def total(): return 1")
             engine.index(db, root, code=True)
             graph.restrict(db, ["missing"])
-            with patch("depvoyage.semantic.encode", side_effect=AssertionError):
+            with patch("contextvoyage.semantic.encode", side_effect=AssertionError):
                 for mode in ("semantic", "hybrid", "rerank"):
                     self.assertEqual(context.search_code(db, "total", mode)["matches"], [])
 

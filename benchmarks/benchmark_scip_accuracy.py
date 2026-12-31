@@ -7,7 +7,7 @@ from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import __version__, engine, languages, scip_calls, scip_manifest
+from contextvoyage import __version__, engine, languages, scip_calls, scip_manifest
 
 MODES = {"java": (".java", "java_calls"), "typescript": (".ts", "ts_calls"), "go": (".go", "go_calls")}
 

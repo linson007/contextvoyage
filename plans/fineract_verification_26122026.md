@@ -1,8 +1,8 @@
-# Verifying DepVoyage on 36 Apache Fineract changes
+# Verifying ContextVoyage on 36 Apache Fineract changes
 
 26 December 2026 · Working tree based on `83db5de` · [Measurements and commit pairs](fineract_verification_26122026.json)
 
-**The PR gate flagged every comparison with missing paths.** Across 36 merges, 30 of 146 changed paths were outside the indexed comparison. Eight reviews required attention for that reason. A change counted in multiple PRs contributes once per PR. These checks verify coverage accounting, source citations and refresh consistency. They cannot determine whether DepVoyage found every affected caller.
+**The PR gate flagged every comparison with missing paths.** Across 36 merges, 30 of 146 changed paths were outside the indexed comparison. Eight reviews required attention for that reason. A change counted in multiple PRs contributes once per PR. These checks verify coverage accounting, source citations and refresh consistency. They cannot determine whether ContextVoyage found every affected caller.
 
 | Sample | PRs | Git paths | Reviewed | Omitted | Gate held |
 |---|---:|---:|---:|---:|---:|
@@ -14,7 +14,7 @@
 
 The [runner](../benchmarks/benchmark_fineract.py) starts at `25f3aa41` and follows 30 first-parent changes through [c9fdd9e5](https://github.com/apache/fineract/tree/c9fdd9e5541d499a4350437adb8ba1df03e1b7a4). The six earlier PRs are outside this sample. It compares the exact path set with Git using renames as deletion plus addition. For each expected indexed path it checks SHA-256 against committed bytes on both sides, including absence for additions and deletions. It also checks the revisions and omission flags in the PR report.
 
-The expected paths are specific to this sample. The initial benchmark missed the root `build.gradle` in [#7439](https://github.com/apache/fineract/pull/7439). Inspection confirmed that DepVoyage supports this manifest and excludes the auxiliary Gradle script. We corrected the benchmark and replayed the sample. The other omitted paths include workflow YAML, test assets and documentation. [#7491](https://github.com/apache/fineract/pull/7491) alone changed 17 workflow files and zero indexed paths.
+The expected paths are specific to this sample. The initial benchmark missed the root `build.gradle` in [#7439](https://github.com/apache/fineract/pull/7439). Inspection confirmed that ContextVoyage supports this manifest and excludes the auxiliary Gradle script. We corrected the benchmark and replayed the sample. The other omitted paths include workflow YAML, test assets and documentation. [#7491](https://github.com/apache/fineract/pull/7491) alone changed 17 workflow files and zero indexed paths.
 
 At the final revision, a clean index matched the incremental index row for row across files, edges, bindings, excerpts, search terms, Git inventory, co-change history, changed hunks and retained search chunks. An unchanged refresh reindexed and removed zero files. This comparison excludes generation identifiers and timestamps that vary between builds.
 

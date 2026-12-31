@@ -11,8 +11,8 @@ def git(*args):
 
 def check(paths, reason=""):
     application = any(
-        path.startswith(("depvoyage/", "deploy/", "requirements/"))
-        or path in {"contextvoyage.py", "engine.py", "gateway.py", "pyproject.toml", "MANIFEST.in"}
+        path.startswith(("contextvoyage/", "deploy/", "requirements/"))
+        or path in {"engine.py", "gateway.py", "pyproject.toml", "MANIFEST.in"}
         for path in paths
     )
     guides = any(
@@ -46,8 +46,8 @@ def main():
     paths = set(git("diff", *comparison, "--name-only", "--no-renames", "-z").split("\0"))
     # Release metadata alone should not turn a typo fix into an application change.
     for path, key in (
-        ("depvoyage/__init__.py", "__version__ = "),
-        ("deploy/helm/depvoyage/Chart.yaml", "appVersion: "),
+        ("contextvoyage/__init__.py", "__version__ = "),
+        ("deploy/helm/contextvoyage/Chart.yaml", "appVersion: "),
     ):
         if path in paths:
             patch = git("diff", *comparison, "--unified=0", "--", path)

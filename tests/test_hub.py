@@ -17,7 +17,7 @@ from contextlib import closing, redirect_stdout
 from unittest.mock import patch
 
 from tests.support import INSTALLED, comparable
-from depvoyage import (
+from contextvoyage import (
     audit_export,
     checkouts,
     context,
@@ -50,7 +50,7 @@ def commit(repo, stamp):
 
 class SQLiteStartup(Workspace):
     def test_simultaneous_first_open(self):
-        from depvoyage import hub
+        from contextvoyage import hub
 
         path = self.home / "store.sqlite"
         touch = type(path).touch
@@ -67,7 +67,7 @@ class SQLiteStartup(Workspace):
             self.assertEqual(store.db.execute("SELECT sequence FROM hub_state").fetchall(), [(0,)])
 
     def test_simultaneous_first_open_checks_permissions(self):
-        from depvoyage import hub
+        from contextvoyage import hub
 
         path = self.home / "store.sqlite"
         touch = type(path).touch
@@ -86,7 +86,7 @@ class SQLiteStartup(Workspace):
 class Hub(Workspace):
     def setUp(self):
         super().setUp()
-        from depvoyage import hub
+        from contextvoyage import hub
 
         self.hub = hub
         self.key = self.home / "key.pem"
@@ -98,7 +98,7 @@ class Hub(Workspace):
         self.stamp = 1_700_000_000
 
     def open(self):
-        store = self.hub.Store(os.environ.get("DEPVOYAGE_TEST_POSTGRES") or self.home / "store.sqlite")
+        store = self.hub.Store(os.environ.get("CONTEXTVOYAGE_TEST_POSTGRES") or self.home / "store.sqlite")
         self.addCleanup(store.close)
         with store.transaction() as run:
             run("DELETE FROM hub_bundles")
@@ -335,7 +335,7 @@ class Hub(Workspace):
                 {
                     "workflow.xml": writer,
                     "files.xml": resource,
-                    "exec.depvoyage.jsonl": record,
+                    "exec.contextvoyage.jsonl": record,
                     "application.properties": "spring.batch.job.name=importOrders",
                 },
             )
@@ -354,7 +354,7 @@ class Hub(Workspace):
         payload = self.bundle(
             "orders",
             {
-                "depvoyage.services.json": {"services": [], "defaults": {"owner": "team:catalog"}},
+                "contextvoyage.services.json": {"services": [], "defaults": {"owner": "team:catalog"}},
                 "read.py": "def read(): pass",
             },
         )
@@ -377,7 +377,7 @@ class Hub(Workspace):
                 "orders",
                 {
                     "api.py": ORDERS,
-                    "depvoyage.services.json": {"services": [{"name": "orders", "path": "."}]},
+                    "contextvoyage.services.json": {"services": [{"name": "orders", "path": "."}]},
                 },
             )
         )
@@ -414,7 +414,7 @@ class Hub(Workspace):
             observed_at="2026-01-01T00:00:00Z",
             environment="test",
         )
-        payload = self.bundle("orders", {"runtime.depvoyage.jsonl": json.dumps(item)})
+        payload = self.bundle("orders", {"runtime.contextvoyage.jsonl": json.dumps(item)})
         self.publish(payload)
         self.hub.sync(self.store, self.graph)
         pairs = self.query("reconcile", node="service:orders")["pairs"]
@@ -442,7 +442,7 @@ class Hub(Workspace):
             payload = self.bundle(
                 repo,
                 {
-                    "depvoyage.services.json": {
+                    "contextvoyage.services.json": {
                         "services": [{"path": ".", "name": repo, "database": "shared"}]
                     },
                     path: body,
@@ -474,7 +474,7 @@ class Hub(Workspace):
                 self.bundle(
                     repo,
                     {
-                        "depvoyage.services.json": {
+                        "contextvoyage.services.json": {
                             "services": [{"path": ".", "name": repo, "database": "shared"}]
                         },
                         path: body,
@@ -510,11 +510,11 @@ class Hub(Workspace):
             self.bundle(
                 "orders",
                 {
-                    "depvoyage.services.json": {
+                    "contextvoyage.services.json": {
                         "services": [{"path": ".", "name": "orders", "database": "shared"}]
                     },
                     "query.sql": "SELECT * FROM orders;",
-                    "catalog.depvoyage.jsonl": dict(record, relation="declared_read"),
+                    "catalog.contextvoyage.jsonl": dict(record, relation="declared_read"),
                 },
             )
         )
@@ -522,7 +522,7 @@ class Hub(Workspace):
             self.bundle(
                 "cart",
                 {
-                    "runtime.depvoyage.jsonl": dict(
+                    "runtime.contextvoyage.jsonl": dict(
                         record,
                         relation="observed_read",
                         observed_at="2026-01-01T00:00:00Z",
@@ -566,7 +566,7 @@ class Hub(Workspace):
         self.assertEqual(located("/local/find")[0]["path"], "orders/src/main/java/Orders.java")
 
     def test_governed_publication(self):
-        from depvoyage import governance
+        from contextvoyage import governance
         from tests.test_governance import caller
 
         payload = self.bundle("orders", {"api.py": ORDERS})
@@ -1047,7 +1047,7 @@ class Hub(Workspace):
         with self.store.transaction() as run:
             run("DELETE FROM hub_branch_heads")
             run("INSERT INTO hub_pending VALUES(?,?,?)", ("orders", b, self.hub.now()))
-        target = os.environ.get("DEPVOYAGE_TEST_POSTGRES") or self.home / "store.sqlite"
+        target = os.environ.get("CONTEXTVOYAGE_TEST_POSTGRES") or self.home / "store.sqlite"
         with closing(self.hub.Store(target)) as new:
             self.assertTrue(new.status()["pending"]["orders"]["uncertain"])
             self.assertEqual(new.reconcile("orders", "main", c, provider="github"), "pending")
@@ -1066,7 +1066,7 @@ class Hub(Workspace):
         self.store.pending("orders", c)
         self.store.pending("orders", b, 1)
         self.publish(delay)
-        target = os.environ.get("DEPVOYAGE_TEST_POSTGRES") or self.home / "store.sqlite"
+        target = os.environ.get("CONTEXTVOYAGE_TEST_POSTGRES") or self.home / "store.sqlite"
         with closing(self.hub.Store(target)) as restarted:
             wait = restarted.status()["pending"]["orders"]
             self.assertIn(c, wait["candidates"])
@@ -1137,7 +1137,7 @@ class Hub(Workspace):
             self.hub.load(payload[:-20])
 
     def test_f2_alternating_signed_replicas_and_invalidation(self):
-        from depvoyage import organization
+        from contextvoyage import organization
 
         names = ["orders", "cart", "team-ops"]
         for repo in names:
@@ -1235,7 +1235,7 @@ class Hub(Workspace):
                 self.hub.sync(self.store, path)
 
     def call(self, path, body, headers=(), method="POST"):
-        target = os.environ.get("DEPVOYAGE_TEST_POSTGRES") or self.home / "store.sqlite"
+        target = os.environ.get("CONTEXTVOYAGE_TEST_POSTGRES") or self.home / "store.sqlite"
         app = self.hub.Application(target, self.policy)
         sent = []
 
@@ -1456,7 +1456,7 @@ class Access(Workspace):
         self.assertEqual(audit_export.export(log, cursor, rows.append, "cef"), 1)
         self.assertTrue(rows[-1].startswith("CEF:0|ContextVoyage|"))
         self.assertIn("reason=a\\=b", rows[-1])
-        with patch("depvoyage.gateway.os.fsync", side_effect=OSError), self.assertRaises(OSError):
+        with patch("contextvoyage.gateway.os.fsync", side_effect=OSError), self.assertRaises(OSError):
             gateway.audit(log, 8, request, "ok", 0.1)
 
     def test_metrics_have_bounded_labels(self):
@@ -1465,16 +1465,16 @@ class Access(Workspace):
             engine.index(db, self.root)
         metrics.record("index_status", "ok", 0.02)
         body = metrics.render(path)
-        self.assertIn('depvoyage_requests_total{tool="index_status",outcome="ok"}', body)
-        self.assertIn("depvoyage_index_up 1", body)
-        self.assertIn("depvoyage_index_up 0", metrics.render(self.home / "missing"))
+        self.assertIn('contextvoyage_requests_total{tool="index_status",outcome="ok"}', body)
+        self.assertIn("contextvoyage_index_up 1", body)
+        self.assertIn("contextvoyage_index_up 0", metrics.render(self.home / "missing"))
 
     @unittest.skipUnless(SECURE, "Install requirements/identity.txt")
     def test_groups_and_token_profiles(self):
         import jwt
         from cryptography.hazmat.primitives.asymmetric import rsa
 
-        from depvoyage import identity, jwks
+        from contextvoyage import identity, jwks
 
         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         public = jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key(), as_dict=True)
@@ -1498,7 +1498,7 @@ class Access(Workspace):
         def token(**claims):
             now = int(time.time())
             body = dict(iss="https://id.example", aud="api", sub="ada", iat=now, exp=now + 60)
-            body.update(scp="depvoyage:read", azp="app", uti="1", **claims)
+            body.update(scp="contextvoyage:read", azp="app", uti="1", **claims)
             return jwt.encode(body, key, algorithm="RS256", headers={"kid": "one"})
 
         self.assertEqual(

@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import engine, graph
+from contextvoyage import engine, graph
 from tests.support import INSTALLED
 
 
@@ -369,7 +369,7 @@ class Decorated(Base):
 
     def test_missing_parsers_are_named(self):
         self.write("shop/main.rs", "fn main() {}")
-        with patch("depvoyage.rust_links.parser", side_effect=ModuleNotFoundError(name="tree_sitter_rust")):
+        with patch("contextvoyage.rust_links.parser", side_effect=ModuleNotFoundError(name="tree_sitter_rust")):
             self.index()
         result = self.explore("Who calls main?")
         self.assertIn("missing_parsers", result["gaps"])
@@ -423,7 +423,7 @@ class Decorated(Base):
                 self.db, request("contextvoyage_explore", **dict({"query": "checkout"}, **opts)), explore=True
             )
             self.assertTrue(reply["result"]["isError"])
-        with patch("depvoyage.dashboard_views.review_snapshot", side_effect=AssertionError):
+        with patch("contextvoyage.dashboard_views.review_snapshot", side_effect=AssertionError):
             response = engine.dispatch(
                 self.db,
                 request("contextvoyage_explore", query="checkout"),

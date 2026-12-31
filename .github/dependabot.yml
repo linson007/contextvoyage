@@ -8,7 +8,7 @@ updates:
       integrations:
         patterns: ["*"]
   - package-ecosystem: "npm"
-    directories: ["/site", "/depvoyage/compiler"]
+    directories: ["/site", "/contextvoyage/compiler"]
     schedule:
       interval: "weekly"
   - package-ecosystem: "github-actions"

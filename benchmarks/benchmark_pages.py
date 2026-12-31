@@ -9,7 +9,7 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import engine, graph, pr_report
+from contextvoyage import engine, graph, pr_report
 
 
 def fixture(db, count):

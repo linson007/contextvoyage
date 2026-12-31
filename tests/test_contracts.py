@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depvoyage import dashboard_views, engine, graph, insights, review_service
-from depvoyage.extractors import extract
+from contextvoyage import dashboard_views, engine, graph, insights, review_service
+from contextvoyage.extractors import extract
 from tests.support import INSTALLED
 
 SPEC = """openapi: 3.0.3

@@ -5,7 +5,7 @@ import sqlite3
 import unittest
 from contextlib import closing
 
-from depvoyage import dashboard_catalog, engine, graph, impact, java_bridge, services, web
+from contextvoyage import dashboard_catalog, engine, graph, impact, java_bridge, services, web
 from tests.test_enterprise import Workspace, client
 from tests.test_service_links import installed
 
@@ -54,7 +54,7 @@ class Mail { KafkaTemplate<String,String> events;
             {
                 "ui/lib/config.ts": builder + "\nconst cfg = {platforms: {catalog: BOOKS(env)}}",
                 "ui/lib/read.ts": 'client({uri: `${cfg.platforms.catalog.baseUri}/books/${id}`, verb: "get"})',
-                "depvoyage.services.json": {"services": [{"name": "catalog", "path": "store"}]},
+                "contextvoyage.services.json": {"services": [{"name": "catalog", "path": "store"}]},
                 "store/api.py": '@app.get("/library/v2/books/{book}")\ndef read(book): pass',
             }
         )
@@ -65,7 +65,7 @@ class Mail { KafkaTemplate<String,String> events;
 
     @unittest.skipUnless(installed("yaml"), "YAML parser")
     def test_context_and_url_placeholders(self):
-        from depvoyage import values
+        from contextvoyage import values
 
         self.index(
             {
@@ -97,7 +97,7 @@ class Mail { KafkaTemplate<String,String> events;
     def test_mapper_statements_and_registry_defaults(self):
         self.index(
             {
-                "depvoyage.services.json": {
+                "contextvoyage.services.json": {
                     "defaults": [
                         {"owner": "team:library", "database": "library", "environment": "dev"},
                         {"path": "reader", "kafka_cluster": "west", "environment": "qa"},
@@ -126,7 +126,7 @@ class Mail { KafkaTemplate<String,String> events;
         catalog = services.Catalog(self.db)
         sites = []
         self.assertEqual(catalog.owners("reader/Books.xml", sites), (["team:library"], "registry"))
-        self.assertEqual(sites, [("depvoyage.services.json", 1)])
+        self.assertEqual(sites, [("contextvoyage.services.json", 1)])
         self.assertEqual(catalog.owners("writer/Books.xml"), (["team:editors"], "codeowners"))
         listed = graph.run(self.db, "list_services")["services"]
         self.assertIn("Project root", [s["service"] for s in listed])
@@ -136,7 +136,7 @@ class Mail { KafkaTemplate<String,String> events;
         )
         topics = dashboard_catalog.browse(self.db, "topics", query="qa library")["items"]
         self.assertEqual([t["name"] for t in topics], ["west/created"])
-        self.index({"depvoyage.services.json": {"services": [], "defaults": {"database": "public"}}})
+        self.index({"contextvoyage.services.json": {"services": [], "defaults": {"database": "public"}}})
         self.assert_fresh()
         self.assertEqual(
             {dst for _, _, dst in self.edges("reads_table", "writes_table")}, {"table:public/books"}
@@ -225,7 +225,7 @@ class Mail { KafkaTemplate<String,String> events;
         }"""
         self.index(
             {
-                "depvoyage.services.json": {
+                "contextvoyage.services.json": {
                     "services": [
                         {
                             "path": "books",
@@ -280,7 +280,7 @@ function incomplete() { client({uri:"https://books/books/2"}) }
                 void publish() { streamBridge.send("events", data); }
                 void raw() { kafkaTemplate.send("events", data); }
             }""",
-                "shop/depvoyage.services.json": {"services": [], "defaults": {"kafka_cluster": "east"}},
+                "shop/contextvoyage.services.json": {"services": [], "defaults": {"kafka_cluster": "east"}},
                 config: """spring.cloud.stream.bindings.events.destination: ${stage}.books
 spring.cloud.stream.bindings.reader.destination: ${region}.books
 spring.cloud.stream.function.bindings.read-in-0: reader

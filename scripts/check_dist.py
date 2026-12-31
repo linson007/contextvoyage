@@ -49,7 +49,7 @@ def check(directory):
             "requirements/identity.txt",
             "requirements/postgres.txt",
             "examples/ci/publish-facts.yml",
-            "deploy/helm/depvoyage/templates/query.yaml",
+            "deploy/helm/contextvoyage/templates/query.yaml",
             "SECURITY.md",
             "CONTRIBUTING.md",
         ):
@@ -57,12 +57,12 @@ def check(directory):
                 raise ValueError(f"Missing from source archive: {name}")
     with zipfile.ZipFile(wheel) as archive:
         for name in archive.namelist():
-            if name != "contextvoyage.py" and not name.startswith("depvoyage/") and ".dist-info/" not in name:
+            if not name.startswith("contextvoyage/") and ".dist-info/" not in name:
                 raise ValueError(f"Unexpected wheel entry: {name}")
         files.update(archive.namelist())
     for name in files:
         if (
-            set(Path(name).parts) & {".depvoyage", ".agents", ".codex", "node_modules", "__pycache__"}
+            set(Path(name).parts) & {".contextvoyage", ".agents", ".codex", "node_modules", "__pycache__"}
             or ".sqlite" in name
         ):
             raise ValueError(f"Unexpected local state: {name}")
@@ -95,11 +95,11 @@ def check(directory):
             """
 from importlib.resources import files
 from importlib.metadata import version
-import depvoyage
-assert depvoyage.__version__ == version('contextvoyage')
+import contextvoyage
+assert contextvoyage.__version__ == version('contextvoyage')
 for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'workspace_coverage.py', 'web_setup.py', 'web.html', 'web.css', 'web.js', 'web.workspaces.js', 'web.connections.js', 'web.review.js', 'web.planner.js', 'web.organization.js', 'web.directory.html', 'web.directory.js', 'web.tasks.js', 'web.portal.js', 'web.portal.html', 'sample.jsonl', 'sample.incident.jsonl', 'dashboard.html', 'compiler/analyze.cjs', 'compiler/AnalyzeJava.java',
               'compiler/analyze_go.go', 'compiler/package-lock.json', 'compiler/package.json'):
-    assert files('depvoyage').joinpath(asset).is_file(), asset
+    assert files('contextvoyage').joinpath(asset).is_file(), asset
 """,
         )
         commands = (
@@ -112,13 +112,12 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
             "contextvoyage-pr",
             "contextvoyage-governance",
         )
-        assert not list(binary.glob("depvoyage*")), "Unexpected legacy entry point"
         for cmd in commands:
             run(cmd, "--help")
         setup_help = run("contextvoyage", "init", "--help")
         assert "--web" in setup_help and "--terminal" in setup_help
         run("python", "-I", "-m", "contextvoyage", "--version")
-        run("python", "-I", "-m", "depvoyage.providers", "--help")
+        run("python", "-I", "-m", "contextvoyage.providers", "--help")
         schema = root / "schema"
         schema.mkdir()
         (schema / "tables.sql").write_text("CREATE TABLE orders (amount decimal(12,2));")

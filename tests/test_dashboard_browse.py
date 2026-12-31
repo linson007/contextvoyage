@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import (
+from contextvoyage import (
     dashboard_browse,
     dashboard_search,
     dashboard_views,
@@ -190,8 +190,8 @@ class DashboardBrowse(unittest.TestCase):
             {
                 "producer/run.py": "pass",
                 "sink/load.py": "pass",
-                "one/depvoyage.services.json": '{"services":[{"path":".","name":"same"}]}',
-                "two/depvoyage.services.json": '{"services":[{"path":".","name":"same"}]}',
+                "one/contextvoyage.services.json": '{"services":[{"path":".","name":"same"}]}',
+                "two/contextvoyage.services.json": '{"services":[{"path":".","name":"same"}]}',
             }
         )
         self.index(files)

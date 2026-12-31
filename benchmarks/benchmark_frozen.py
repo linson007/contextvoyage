@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 from benchmarks import benchmark_enterprise as enterprise
 from benchmarks import reference_sites
 from benchmarks.audit_mounted_routes import mounts
-from depvoyage import __version__
+from contextvoyage import __version__
 
 LABELS = Path(__file__).with_name("frozen_sites.json")
 EXPECTED_LABELS = "36f075b67190b079872f5e9818be9c590f725b509d08d0b887c8f7aeaf5f9943"
@@ -23,7 +23,7 @@ ANALYZER = "4079a88c4be192bdacf2aff58076347ddfbd1c88955df01b97f9e3dc5d2e1ca8"
 
 def fingerprint():
     root = Path(__file__).resolve().parents[1]
-    files = subprocess.check_output(["git", "ls-files", "-z", "depvoyage"], cwd=root).split(b"\0")
+    files = subprocess.check_output(["git", "ls-files", "-z", "contextvoyage"], cwd=root).split(b"\0")
     records = [
         name + b"\0" + hashlib.sha256((root / name.decode()).read_bytes()).digest() for name in files if name
     ]

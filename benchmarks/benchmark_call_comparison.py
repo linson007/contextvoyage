@@ -7,7 +7,7 @@ from contextlib import closing
 from pathlib import Path
 
 from benchmarks import benchmark_enterprise, benchmark_frozen, reference_sites
-from depvoyage import engine
+from contextvoyage import engine
 
 
 def selected_sites(spec):
@@ -90,7 +90,7 @@ def main():
                 "revision": spec["revision"],
                 "sites": len(native),
                 "parse_errors": len(result["errors"]),
-                "depvoyage": metrics(spec["files"], native),
+                "contextvoyage": metrics(spec["files"], native),
                 "graphify": metrics(spec["files"], links),
                 "repowise": metrics(spec["files"], external),
             },

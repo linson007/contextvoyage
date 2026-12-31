@@ -1585,19 +1585,19 @@ article details.chapter { padding: 0; margin: 0; border: 0; border-top: 1px soli
 }
 
 /* Task links and setup paths in the user guide. */
-#depvoyage > ul, #quick-start + p + ul {
+#contextvoyage > ul, #quick-start + p + ul {
   list-style: none;
   padding: 0;
   display: grid;
   gap: 12px;
 }
-#depvoyage > ul > li { margin: 0; }
-#depvoyage > ul:first-of-type {
+#contextvoyage > ul > li { margin: 0; }
+#contextvoyage > ul:first-of-type {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-#depvoyage > ul:first-of-type a {
+#contextvoyage > ul:first-of-type a {
   display: block;
   padding: 9px 14px;
   background: #eeebff;
@@ -1606,8 +1606,8 @@ article details.chapter { padding: 0; margin: 0; border: 0; border-top: 1px soli
   font-size: 14px;
   text-decoration: none;
 }
-#depvoyage > ul:first-of-type li:first-child a { background: var(--brand); color: white; }
-#depvoyage > ul:first-of-type a:hover { text-decoration: underline; }
+#contextvoyage > ul:first-of-type li:first-child a { background: var(--brand); color: white; }
+#contextvoyage > ul:first-of-type a:hover { text-decoration: underline; }
 #quick-start + p + ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
 #quick-start + p + ul li {
   padding: 14px 18px;
@@ -1636,6 +1636,6 @@ article details.chapter { padding: 0; margin: 0; border: 0; border-top: 1px soli
 .agent-choices pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 560px) {
   #quick-start + p + ul { grid-template-columns: 1fr; }
-  #depvoyage > ul:first-of-type { display: grid; text-align: center; }
+  #contextvoyage > ul:first-of-type { display: grid; text-align: center; }
   .agent-choices summary span { display: block; width: fit-content; margin: 6px 0 0 16px; }
 }

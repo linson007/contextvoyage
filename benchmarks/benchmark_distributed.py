@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from benchmarks.benchmark_incidents import attr, resource
-from depvoyage import engine, incidents
+from contextvoyage import engine, incidents
 
 
 class Partner(BaseHTTPRequestHandler):

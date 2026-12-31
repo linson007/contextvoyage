@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from depvoyage import engine, jobs, staging, web
+from contextvoyage import engine, jobs, staging, web
 
 
 class WorkspaceTests(unittest.TestCase):

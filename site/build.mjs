@@ -9,8 +9,8 @@ import { sourcegraph } from "./sourcegraph.mjs";
 import { home, indexLayers, layout } from "./templates.mjs";
 
 process.chdir(import.meta.dirname);
-const repo = "https://github.com/linson007/depvoyage";
-const siteUrl = "https://linson007.github.io/depvoyage/";
+const repo = "https://github.com/linson007/contextvoyage";
+const siteUrl = "https://linson007.github.io/contextvoyage/";
 const read = (file) => readFileSync("../" + file, "utf8");
 const git = (...args) => execFileSync("git", args, { cwd: "..", encoding: "utf8" }).trim();
 const rev = git("rev-parse", "--short", "HEAD");
@@ -19,7 +19,7 @@ const files = new Set(git("ls-files").split("\n"));
 const [tools, compact, reviewTools, exploreTools] = JSON.parse(
   execFileSync(
     "python3",
-    ["-c", "import json; from depvoyage.graph import TOOLS, COMPACT, REVIEW_TOOLS, EXPLORE_TOOLS; print(json.dumps([TOOLS, sorted(COMPACT), sorted(REVIEW_TOOLS), sorted(EXPLORE_TOOLS)]))"],
+    ["-c", "import json; from contextvoyage.graph import TOOLS, COMPACT, REVIEW_TOOLS, EXPLORE_TOOLS; print(json.dumps([TOOLS, sorted(COMPACT), sorted(REVIEW_TOOLS), sorted(EXPLORE_TOOLS)]))"],
     { cwd: ".." },
   ),
 );
@@ -241,7 +241,7 @@ const profiles = {
 function setupPromptHTML(name) {
   const text = `Read ${siteUrl}setup.md and set up ContextVoyage in this repository with the ${name} profile. For a new entry, ${profiles[name].flag}. Preserve existing entries and report any mismatch.`;
   // Give narrow displays a natural URL break without altering copied text.
-  return esc(text).replace("/depvoyage/", "/<wbr>depvoyage/").replace(/--[\w-]+/g, '<span class="profile-flag">$&</span>');
+  return esc(text).replace("/contextvoyage/", "/<wbr>contextvoyage/").replace(/--[\w-]+/g, '<span class="profile-flag">$&</span>');
 }
 function profileChoices() {
   return `<div class="agent-choices"><h2 id="choose-a-profile">Choose a profile</h2>
@@ -299,8 +299,8 @@ function render(page) {
   const md = new Marked({
     walkTokens(token) {
       if (!["link", "image"].includes(token.type)) return;
-      if (token.href.startsWith("https://linson007.github.io/depvoyage/")) {
-        const local = token.href.slice("https://linson007.github.io/depvoyage/".length);
+      if (token.href.startsWith("https://linson007.github.io/contextvoyage/")) {
+        const local = token.href.slice("https://linson007.github.io/contextvoyage/".length);
         token.href = local.startsWith("#") ? "index.html" + local : local || "index.html";
         return;
       }
@@ -464,16 +464,16 @@ search.push([sample.explore.params.arguments.query, "Commerce example · Explore
   tour.url + "#ask-an-agent", "contextvoyage_explore caller suggested test"]);
 for (const page of catalog) {
   const deploymentsPage = page.base === "products"
-    ? `<main id="main" class="deployments wrap"><article id="depvoyage-team-or-enterprise">${page.html}</article></main>`
+    ? `<main id="main" class="deployments wrap"><article id="contextvoyage-team-or-enterprise">${page.html}</article></main>`
     : undefined;
   output.set(page.url, layout(common, page, deploymentsPage));
 }
 // Reuse the shipped dashboard UI with read-only data from the built-in sample.
 const demo = execFileSync("python3", ["-m", "scripts.dashboard_demo"], { cwd: "..", encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
 writeFileSync("dist/commerce.js", "window.commerceData=" + demo + ";");
-for (const name of ["web.css", "web.tasks.js", "web.review.js", "web.planner.js", "web.organization.js", "web.connections.js", "web.js"]) copy("../depvoyage/" + name, name);
+for (const name of ["web.css", "web.tasks.js", "web.review.js", "web.planner.js", "web.organization.js", "web.connections.js", "web.js"]) copy("../contextvoyage/" + name, name);
 for (const name of ["preview.css", "preview.js"]) copy(name, name);
-const workspace = read("depvoyage/web.html")
+const workspace = read("contextvoyage/web.html")
   .replace("<head>", `<head><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'">`)
   .replace('<script defer src="/web.workspaces.js"></script>', "")
   .replace('src="/web.connections.js"', `src="web.connections.js?v=${rev}"`)
@@ -488,9 +488,9 @@ const workspace = read("depvoyage/web.html")
     <script defer src="web.js?v=${rev}"></script>`);
 output.set("commerce.html", workspace);
 output.set("commerce-enterprise.html", workspace.replace("<body>", "<body data-enterprise>"));
-copy("../depvoyage/web.portal.js", "web.portal.js");
+copy("../contextvoyage/web.portal.js", "web.portal.js");
 copy("portal-preview.js", "portal-preview.js");
-const portal = read("depvoyage/web.portal.html")
+const portal = read("contextvoyage/web.portal.html")
   .replace("<head>", `<head><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">`)
   .replace('href="/review/style.css"', `href="web.css?v=${rev}"`)
   .replace('<script defer src="/review/app.js"></script>', `<script defer src="commerce.js?v=${rev}"></script>

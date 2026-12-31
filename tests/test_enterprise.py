@@ -9,9 +9,9 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import dashboard_views, engine, graph, impact_gate, publish_index, services
+from contextvoyage import dashboard_views, engine, graph, impact_gate, publish_index, services
 from benchmarks import benchmark_agent
-from depvoyage.extractors import extract
+from contextvoyage.extractors import extract
 from tests.test_service_links import installed
 
 JAVA = "src/main/java/"
@@ -102,10 +102,10 @@ class Linking(Workspace):
         self.assertFalse(self.linked(CALL, self.target("two")))
         # An operator can settle the conflict without changing either service.
         registry = {"services": [{"name": "orders", "path": "two"}]}
-        self.index({"depvoyage.services.json": registry})
+        self.index({"contextvoyage.services.json": registry})
         self.assertFalse(self.linked(CALL, self.target("one")))
         self.assertTrue(self.linked(CALL, self.target("two")))
-        (self.root / "depvoyage.services.json").unlink()
+        (self.root / "contextvoyage.services.json").unlink()
         self.index()
         self.assertFalse(self.linked(CALL, self.target("two")))
 
@@ -208,7 +208,7 @@ spec:
             {
                 "orders/" + JAVA + "C.java": controller("/v1/{id}"),
                 "web/a.ts": "export function call() { return axios.get('https://api.shop.example/orders/v1/7'); }",
-                "depvoyage.services.json": {
+                "contextvoyage.services.json": {
                     "services": [
                         {
                             "name": "orders",
@@ -259,10 +259,10 @@ spec:
             {"name": "orders", "path": "orders", "kafka_cluster": "retail"},
             {"name": "ship", "path": "ship", "kafka_cluster": "logistics"},
         ]
-        self.index({"depvoyage.services.json": {"services": registry}})
+        self.index({"contextvoyage.services.json": {"services": registry}})
         self.assertFalse(self.linked(send, on))
         registry[1]["kafka_cluster"] = "retail"
-        self.index({"depvoyage.services.json": {"services": registry}})
+        self.index({"contextvoyage.services.json": {"services": registry}})
         self.assertTrue(self.linked(send, on))
         clean = sqlite3.connect(":memory:")
         self.addCleanup(clean.close)
@@ -295,7 +295,7 @@ spec:
             {"name": "a", "path": "b", "hosts": ["Bad Host"]},
         ):
             with self.assertRaises(ValueError, msg=entry):
-                services.declarations("depvoyage.services.json", json.dumps({"services": [entry]}), [])
+                services.declarations("contextvoyage.services.json", json.dumps({"services": [entry]}), [])
 
 
 @unittest.skipUnless(installed("yaml", "tree_sitter", "tree_sitter_typescript"), "YAML and TypeScript")
@@ -343,13 +343,13 @@ INSERT INTO audit SELECT * FROM generate_series(1, 2);
         self.index({"a/x.sql": "CREATE TABLE users (id int);", "b/y.sql": "SELECT * FROM users;"})
         self.assertEqual(graph.run(self.db, "impact_summary", path="a/x.sql")["totals"]["services"], 0)
         registry = [{"name": n, "path": n, "database": "core"} for n in "ab"]
-        self.index({"depvoyage.services.json": {"services": registry}})
+        self.index({"contextvoyage.services.json": {"services": registry}})
         self.assertEqual(graph.run(self.db, "impact_summary", path="a/x.sql")["totals"]["services"], 1)
 
     def test_shared_database_separates_schemas(self):
         self.index(
             {
-                "depvoyage.services.json": {
+                "contextvoyage.services.json": {
                     "services": [{"name": n, "path": n, "database": "db"} for n in "ab"]
                 },
                 "a/write.sql": "INSERT INTO finance.orders VALUES (1)",
@@ -434,7 +434,7 @@ class Impact(Workspace):
         self.assertEqual(mixed["unknown_nodes"], ["topic:unknown"])
         self.assertEqual(len(dashboard_views.service_map(self.db, "orders/")["dependents"]), 3)
         self.assertEqual(len(dashboard_views.service_map(self.db, "svc000/")["dependencies"]), 1)
-        with patch("depvoyage.impact.SEEDS", 0):
+        with patch("contextvoyage.impact.SEEDS", 0):
             result = graph.run(self.db, "impact_summary", path="orders/api.py")
             self.assertFalse(result["complete"])
             self.assertIn("seed_limit", result["search_incomplete"])
@@ -489,7 +489,7 @@ class Impact(Workspace):
                 "mono/services/open/run.py": "x = 1",
                 "mono/tool.py": "x = 1",
                 "pay/run.py": "x = 1",
-                "depvoyage.services.json": {
+                "contextvoyage.services.json": {
                     "services": [{"name": "pay", "path": "pay", "owner": "team:money"}]
                 },
             }

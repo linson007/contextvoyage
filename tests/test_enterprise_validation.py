@@ -8,8 +8,8 @@ from contextlib import closing
 from pathlib import Path
 
 from benchmarks import benchmark_enterprise as bench
-from depvoyage import ci_report, engine, event_contracts, graph, pr_report, review, web
-from depvoyage.extractors import extract
+from contextvoyage import ci_report, engine, event_contracts, graph, pr_report, review, web
+from contextvoyage.extractors import extract
 from tests.test_service_links import installed
 
 

@@ -5,7 +5,7 @@ import unittest
 from contextlib import closing
 from unittest.mock import patch
 
-from depvoyage import engine, graph, java_build, java_libraries
+from contextvoyage import engine, graph, java_build, java_libraries
 from tests.test_enterprise_validation import Workspace
 from tests.test_java import INSTALLED
 

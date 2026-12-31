@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import dashboard_search, engine
+from contextvoyage import dashboard_search, engine
 from tests.test_service_links import installed
 
 

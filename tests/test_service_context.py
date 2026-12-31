@@ -2,9 +2,9 @@
 
 import json
 
-from depvoyage import graph, sync
-from depvoyage.extractors import extract
-from depvoyage.import_traces import observations
+from contextvoyage import graph, sync
+from contextvoyage.extractors import extract
+from contextvoyage.import_traces import observations
 from tests.test_enterprise import Workspace
 from tests.test_messaging_context import attrs, batch
 
@@ -51,7 +51,7 @@ class ServiceContext(Workspace):
             {"observed_at": "2026-01-01"},
         ):
             with self.assertRaises(ValueError):
-                extract("a/facts.depvoyage.jsonl", json.dumps({**events[0], **change}))
+                extract("a/facts.contextvoyage.jsonl", json.dumps({**events[0], **change}))
         invalid = batch(
             sql_span("SELECT", 100, kind=2),
             sql_span("SELECT", 99, **{"db.collection.name": ""}),
@@ -85,11 +85,11 @@ class ServiceContext(Workspace):
         target = "table:shop/sales.orders"
         self.index(
             {
-                "cart/depvoyage.services.json": registry(database="shop"),
+                "cart/contextvoyage.services.json": registry(database="shop"),
                 "cart/run.sql": query,
                 "other/run.sql": query,
-                "ops/traces.depvoyage.jsonl": runtime,
-                "ops/grants.depvoyage.jsonl": "\n".join(
+                "ops/traces.contextvoyage.jsonl": runtime,
+                "ops/grants.contextvoyage.jsonl": "\n".join(
                     json.dumps(dict(source="service:cart", relation="declared_" + op, target=target))
                     for op in ("read", "write")
                 ),
@@ -108,18 +108,18 @@ class ServiceContext(Workspace):
             code = [e for e in result["evidence"] if e["path"] == "cart/run.sql"]
             self.assertEqual({e["line"] for e in code}, {1, 2})
             self.assertEqual(code[0]["source"], "file:cart/run.sql")
-            self.assertEqual(code[0]["service_site"]["path"], "cart/depvoyage.services.json")
+            self.assertEqual(code[0]["service_site"]["path"], "cart/contextvoyage.services.json")
             self.assertEqual(len(code[0]["service_site"]["digest"]), 64)
             self.assertNotIn("other/run.sql", str(result))
         hits = graph.run(self.db, "locate_code", query=target, task="auto")
         self.assertEqual(
             {m["path"] for m in hits["matches"]},
-            {"cart/run.sql", "ops/traces.depvoyage.jsonl", "ops/grants.depvoyage.jsonl"},
+            {"cart/run.sql", "ops/traces.contextvoyage.jsonl", "ops/grants.contextvoyage.jsonl"},
         )
         self.assertFalse(
             graph.run(self.db, "locate_code", query="table:missing/sales.orders", task="auto")["matches"]
         )
-        self.index({"cart/depvoyage.services.json": registry(database="archive")})
+        self.index({"cart/contextvoyage.services.json": registry(database="archive")})
         self.assertTrue(
             all(pair["signals"] == ["declared", "observed"] for pair in self.reconcile(target)["pairs"])
         )
@@ -146,13 +146,13 @@ class ServiceContext(Workspace):
             {
                 "cart/app.py": code,
                 "cart/worker/app.py": code,
-                "ops/catalog.depvoyage.jsonl": "\n".join(map(json.dumps, records)),
+                "ops/catalog.contextvoyage.jsonl": "\n".join(map(json.dumps, records)),
             }
         )
         self.assertNotIn("app.py", str(self.reconcile("service:cart")))
         self.index(
             {
-                "cart/depvoyage.services.json": {
+                "cart/contextvoyage.services.json": {
                     "services": [
                         dict(name="cart", path=".", kafka_cluster="east"),
                         dict(name="worker", path="worker", kafka_cluster="west"),
@@ -178,7 +178,7 @@ class ServiceContext(Workspace):
     def test_ambiguous_registry_does_not_grant_identity(self):
         self.index(
             {
-                "depvoyage.services.json": {
+                "contextvoyage.services.json": {
                     "services": [{"name": "a", "path": "."}, {"name": "b", "path": "."}]
                 },
                 "app.py": 'bus.publish("created", event)',
@@ -187,5 +187,5 @@ class ServiceContext(Workspace):
         for name in ("a", "b"):
             self.assertFalse(self.reconcile("service:" + name)["pairs"])
         self.assertEqual(self.reconcile("topic:created")["pairs"][0]["source"], "python:app.py")
-        self.index({"depvoyage.services.json": registry()})
+        self.index({"contextvoyage.services.json": registry()})
         self.assertEqual(self.reconcile("service:cart")["pairs"][0]["interface"], "topic:created")

@@ -2,9 +2,9 @@
 
 > [Further verification on 36 Fineract changes](fineract_verification_26122026.md) includes Cucumber step hints, incremental indexing checks and three performance runs.
 
-26 December 2026 · DepVoyage working tree based on `83db5de` · [Fineract at c9fdd9e5](https://github.com/apache/fineract/tree/c9fdd9e5541d499a4350437adb8ba1df03e1b7a4)
+26 December 2026 · ContextVoyage working tree based on `83db5de` · [Fineract at c9fdd9e5](https://github.com/apache/fineract/tree/c9fdd9e5541d499a4350437adb8ba1df03e1b7a4)
 
-**The optional PR gate now holds both changes with missing coverage.** Across six historical changes, Git reported 29 paths. DepVoyage reviewed 24 and counted the other five as omissions. All five were Cucumber features. DepVoyage still cannot analyze their steps. Keep review advisory until the team has a process for the omitted paths and unresolved calls.
+**The optional PR gate now holds both changes with missing coverage.** Across six historical changes, Git reported 29 paths. ContextVoyage reviewed 24 and counted the other five as omissions. All five were Cucumber features. ContextVoyage still cannot analyze their steps. Keep review advisory until the team has a process for the omitted paths and unresolved calls.
 
 This follow-up to the [original pilot](fineract_26122026.md) records 15 targeted fix and retest cycles, two full passes over six PRs and separate cold index builds. [Machine-readable measurements](fineract_retest_26122026.json) include commit pairs, coverage counts, candidates and test suggestions. The cases informed the implementation. Reserve different cases for the [independent evaluation](plans_26122026.md).
 
@@ -99,4 +99,4 @@ python3 -m unittest tests.test_fineract_pilot tests.test_change_review tests.tes
 python3 -m benchmarks.benchmark_release
 ```
 
-DepVoyage test discovery ran 616 tests with 506 passing and 110 skipped. Go tooling accounts for 104 skips and optional semantic dependencies or model data for six. Documentation, automation, type checks, formatting, site build, the private dashboard, authenticated portal and public browser checks passed. The public check now waits for the demo to initialize before inspecting the navigation registry.
+ContextVoyage test discovery ran 616 tests with 506 passing and 110 skipped. Go tooling accounts for 104 skips and optional semantic dependencies or model data for six. Documentation, automation, type checks, formatting, site build, the private dashboard, authenticated portal and public browser checks passed. The public check now waits for the demo to initialize before inspecting the navigation registry.

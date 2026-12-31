@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import engine, git_sources
+from contextvoyage import engine, git_sources
 
 
 class GitIndex(unittest.TestCase):
@@ -45,7 +45,7 @@ class GitIndex(unittest.TestCase):
         self.git("commit", "-qm", "snapshot")
 
     def test_correlate_visible_issue_pairs_only_with_subjects(self):
-        from depvoyage import graph
+        from contextvoyage import graph
 
         for repo in ["order service", "payments"]:
             self.repo = self.root / repo

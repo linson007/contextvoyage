@@ -33,7 +33,7 @@ module.exports = async function checkBatches(view, capture) {
   await click("#close");
   await click(".batch-actions [data-node-impact]");
   await view.locator("dialog h2").getByText(/Impact/).waitFor();
-  assert.match(await view.locator("dialog[open]").innerText(), /partners\/stock\.depvoyage\.jsonl:1 · declared import/);
+  assert.match(await view.locator("dialog[open]").innerText(), /partners\/stock\.contextvoyage\.jsonl:1 · declared import/);
   await click("#close");
   await section("schedules");
   await click(".batch-operation summary");
@@ -60,7 +60,7 @@ module.exports = async function checkBatches(view, capture) {
   await section("runs");
   await click(".batch-operation summary");
   await view.locator(".catalog-evidence").getByText("COMPLETED",{exact:true}).waitFor();
-  await click('.catalog-evidence [data-file="warehouse/stock.depvoyage.jsonl"]');
+  await click('.catalog-evidence [data-file="warehouse/stock.contextvoyage.jsonl"]');
   await view.locator(".file-review mark").filter({hasText:/observed_run/}).waitFor();
   await click("#close");
 };

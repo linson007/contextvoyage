@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from benchmarks import benchmark_call_comparison as benchmark
-from depvoyage import engine, graph, ticket
+from contextvoyage import engine, graph, ticket
 
 
 class Ticket(unittest.TestCase):
@@ -31,7 +31,7 @@ class Ticket(unittest.TestCase):
             '@broker.subscriber("old")\ndef receive(event): pass\n'
             '@broker.subscriber("new")\ndef replacement(event): pass\n'
         )
-        (self.root / "orders/map.depvoyage.jsonl").write_text(
+        (self.root / "orders/map.contextvoyage.jsonl").write_text(
             '{"source":"alias:SHOP-7","relation":"alias","target":"capability:order cancellation"}\n'
             '{"source":"capability:order cancellation","relation":"implements","target":"route:POST /cancel"}\n'
             '{"source":"field:Order.units","relation":"requires","target":"type:integer"}\n'

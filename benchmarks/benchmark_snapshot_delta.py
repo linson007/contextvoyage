@@ -10,8 +10,8 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from benchmarks.benchmark_git_context import history
-from depvoyage import context, engine, graph, snapshot_delta, views
-from depvoyage.publish_index import reader
+from contextvoyage import context, engine, graph, snapshot_delta, views
+from contextvoyage.publish_index import reader
 
 PIN = "1da55a60741c97c4391c10c0b68088c1561a24a4"
 

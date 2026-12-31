@@ -3,7 +3,7 @@ import sqlite3
 import unittest
 from pathlib import Path
 
-from depvoyage import engine, graph
+from contextvoyage import engine, graph
 
 
 @unittest.skipUnless(

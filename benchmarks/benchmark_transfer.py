@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from benchmarks import benchmark_context, benchmark_git_context
-from depvoyage import query_plan
+from contextvoyage import query_plan
 
 PINS = {
     "commons-text": "a346c30d8881a8cf3895c8bf77e43ac5eea8cc7c",

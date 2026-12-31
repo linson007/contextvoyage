@@ -8,8 +8,8 @@ from contextlib import closing
 from pathlib import Path
 from time import perf_counter
 
-from depvoyage import engine, graph, semantic
-from depvoyage.publish_index import reader
+from contextvoyage import engine, graph, semantic
+from contextvoyage.publish_index import reader
 
 
 def experiment(db, cases, k=5):

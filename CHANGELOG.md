@@ -1,5 +1,9 @@
 # Project updates
 
+## ContextVoyage package and repository · 1 January 2027
+
+- The Python package, Helm chart, service manifests, configuration paths, access scopes and published site now use the ContextVoyage name. [Upgrade clients and rebuild indexes](GUIDE.md#upgrade-contextvoyage) before restarting shared services.
+
 ## v1.1.74 · ContextVoyage rename · 1 January 2027
 
 - The distribution and CLI are now `contextvoyage`. The old console commands are removed. Follow the [installation and migration steps](GUIDE.md#upgrade-contextvoyage) before restarting clients.
@@ -7,30 +11,30 @@
 
 ## v1.1.73 · Try Explore from the homepage · 31 December 2026
 
-- Copy the Explore setup prompt from the [homepage](https://linson007.github.io/depvoyage/) and follow the [Commerce caller example](https://linson007.github.io/depvoyage/how-it-works.html#ask-an-agent) from a question to a test and its cited line. The video and text use the same checked MCP answer.
-- [Architecture](architecture/SYSTEM.md#how-agents-use-context) explains when to ask `depvoyage_explore` and when to use a change review. This update changes the guides and site only. Existing client profiles, permissions and indexes stay the same.
+- Copy the Explore setup prompt from the [homepage](https://linson007.github.io/contextvoyage/) and follow the [Commerce caller example](https://linson007.github.io/contextvoyage/how-it-works.html#ask-an-agent) from a question to a test and its cited line. The video and text use the same checked MCP answer.
+- [Architecture](architecture/SYSTEM.md#how-agents-use-context) explains when to ask `contextvoyage_explore` and when to use a change review. This update changes the guides and site only. Existing client profiles, permissions and indexes stay the same.
 
 ## v1.1.72 · Documentation and agent setup · 31 December 2026
 
-- [Get started](GUIDE.md) with the Commerce sample, your own repositories or a coding agent. Find daily workflows in the sidebar and [choose a setup prompt](https://linson007.github.io/depvoyage/setup.html) for Explore, Review, Compact or Full. Existing client settings and indexes need no changes.
+- [Get started](GUIDE.md) with the Commerce sample, your own repositories or a coding agent. Find daily workflows in the sidebar and [choose a setup prompt](https://linson007.github.io/contextvoyage/setup.html) for Explore, Review, Compact or Full. Existing client settings and indexes need no changes.
 - Find code, trace dependencies and plan a change in [Everyday workflows](GUIDE.md#find-code). The Docs sidebar highlights the selected workflow.
 - [Agent evaluation](architecture/SHADOW.md) separates retrieval, repairs, review decisions and incident replay. [Accuracy and limitations](architecture/ACCURACY.md) links results to their evaluation conditions.
-- The [homepage](https://linson007.github.io/depvoyage/) introduces DepVoyage as a local-first context engine for developers and coding agents. The homepage no longer displays the interactive event map. [Explore the sample dependencies](https://linson007.github.io/depvoyage/dashboard.html?view=map) or follow sample questions to code search, dependency maps, change reviews and incident investigation.
-- The [48-second tour](https://linson007.github.io/depvoyage/how-it-works.html) now follows an order cancellation from its API handler to a change review, investigates a separate staging timeout and shows how a coding agent checks evidence.
+- The [homepage](https://linson007.github.io/contextvoyage/) introduces ContextVoyage as a local-first context engine for developers and coding agents. The homepage no longer displays the interactive event map. [Explore the sample dependencies](https://linson007.github.io/contextvoyage/dashboard.html?view=map) or follow sample questions to code search, dependency maps, change reviews and incident investigation.
+- The [48-second tour](https://linson007.github.io/contextvoyage/how-it-works.html) now follows an order cancellation from its API handler to a change review, investigates a separate staging timeout and shows how a coding agent checks evidence.
 - **Architecture** replaces **Install** in the main menu. The homepage still links to [installation instructions](GUIDE.md#install-it-yourself).
 - [Architecture](architecture/SYSTEM.md) now follows a question from indexing through retrieval and verification. The [developer reference](architecture/DEVELOPER.md) holds the SQLite tables, source map and detailed diagrams. Spring, batch and framework internals live in their respective guides.
 - The [system design guide](architecture/SYSTEM.md) maps agent tools to four ways of querying the index. Examples explain when BM25, syntax trees, SCIP, service contracts and hybrid retrieval help and what the agent still needs to verify. No upgrade is required.
 
 ## v1.1.71 · Explore coding questions in one call · 31 December 2026
 
-- Ask [Explore](architecture/AGENT_CONTEXT.md) about a caller, a path, a behavior or a contract. Check line citations, owners, suggested tests, source windows, analysis gaps and the snapshot generation. Use `depvoyage explore`, `serve --explore` or Full MCP. Existing Compact and Review profiles keep their tool sets.
+- Ask [Explore](architecture/AGENT_CONTEXT.md) about a caller, a path, a behavior or a contract. Check line citations, owners, suggested tests, source windows, analysis gaps and the snapshot generation. Use `contextvoyage explore`, `serve --explore` or Full MCP. Existing Compact and Review profiles keep their tool sets.
 - Follow previously missed compiler targets, mixed TypeScript and JavaScript imports, selected Python and C# methods and inferred Rust links. Inspect the module, generated stub and registration behind Go gRPC links. See the [CodeGraph comparison](architecture/CODEGRAPH.md) for measured results and outstanding gaps.
 - Save TypeScript and Go compiler choices during local setup and [refresh on edits](architecture/AGENT_CONTEXT.md#refresh-during-an-edit) with `--watch --watch-interval 2`. Managed local answers withhold excerpts if cited files have changed or cannot be verified.
 - [Upgrade readers first](architecture/AGENT_CONTEXT.md#upgrade-and-roll-back). Review [gateway grants](GATEWAY.md#limit-tools-and-check-service-health) and [source retention](SECURITY.md#method-retrieval). Folder-only grants include the new tool. Excerpts require `file_at` on the gateway. Install the updated language extra for Rust, refresh with the intended flags, renew imports and republish snapshots. Restricted reads omit older gRPC links without supporting citations. Index format 35 and the chart version are unchanged.
 
 ## v1.1.70 · Directory screenshots in the Commerce guide · 31 December 2026
 
-- The [read-only Enterprise demo](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory) now links to [screenshots of the private dashboard](architecture/ORGANIZATION.md#remove-ownership-or-delete-a-registration). See how to remove one assignment, delete a team or retire a repository registration. No migration is required.
+- The [read-only Enterprise demo](https://linson007.github.io/contextvoyage/enterprise-dashboard.html?view=directory) now links to [screenshots of the private dashboard](architecture/ORGANIZATION.md#remove-ownership-or-delete-a-registration). See how to remove one assignment, delete a team or retire a repository registration. No migration is required.
 
 ## v1.1.69 · Directory deletion controls · 31 December 2026
 
@@ -44,27 +48,27 @@
 
 ## v1.1.67 · Follow a Python call from source to an MCP review · 31 December 2026
 
-- [Watch how DepVoyage works](https://linson007.github.io/depvoyage/how-it-works.html) in 48 seconds or read the six steps. Follow a cancellation event from source code to an MCP review. The homepage groups additional demos, deployments and guides under Explore DepVoyage. No index refresh or setup changes are needed.
+- [Watch how ContextVoyage works](https://linson007.github.io/contextvoyage/how-it-works.html) in 48 seconds or read the six steps. Follow a cancellation event from source code to an MCP review. The homepage groups additional demos, deployments and guides under Explore ContextVoyage. No index refresh or setup changes are needed.
 
 ## v1.1.66 · Explore change impact across repositories · 30 December 2026
 
-- The homepage introduces local change reviews for developers and coding agents. Try removing an event publisher to see which teams still need to check their consumers. A separate comparison covers DepVoyage and Sourcegraph workflows. No index refresh or configuration changes are needed.
+- The homepage introduces local change reviews for developers and coding agents. Try removing an event publisher to see which teams still need to check their consumers. A separate comparison covers ContextVoyage and Sourcegraph workflows. No index refresh or configuration changes are needed.
 
 ## v1.1.65 · Trace Spring Batch jobs and file exchanges · 30 December 2026
 
-- [Browse a warehouse export](https://linson007.github.io/depvoyage/dashboard.html?view=batches) or [run the XML and Java example](architecture/BATCHES.md). Follow launchers, schedules, steps, readers and writers. Use `list_batches` from the CLI or Full MCP and `dependency_map --kind artifact` to locate importers. Supplied run records remain separate from static evidence.
+- [Browse a warehouse export](https://linson007.github.io/contextvoyage/dashboard.html?view=batches) or [run the XML and Java example](architecture/BATCHES.md). Follow launchers, schedules, steps, readers and writers. Use `list_batches` from the CLI or Full MCP and `dependency_map --kind artifact` to locate importers. Supplied run records remain separate from static evidence.
 - Review literal schedule and file changes, ordered fields and former readers. Relevant unresolved batch links now flag incomplete consumer evidence under the [coverage gate](architecture/ENTERPRISE.md#choose-pr-gate-checks). Upgrade publishers and readers, refresh with the original flags, republish signed bundles or replicas and restart readers. Review file locations and [gateway grants](GATEWAY.md) before sharing. The index format and optional dependencies are unchanged.
 
 ## v1.1.64 · Review database columns and MyBatis mappings · 30 December 2026
 
-- [Inspect a table or column](architecture/DATABASE.md) in the dashboard, CLI or full MCP profile. Follow keys, SQL operations, MyBatis statements and ORM properties to source. [Try the Commerce example](https://linson007.github.io/depvoyage/dashboard.html?view=database).
+- [Inspect a table or column](architecture/DATABASE.md) in the dashboard, CLI or full MCP profile. Follow keys, SQL operations, MyBatis statements and ORM properties to source. [Try the Commerce example](https://linson007.github.io/contextvoyage/dashboard.html?view=database).
 - Review column removals, type changes and explicit migration operations. `simulate_proposal remove_column` focuses on the chosen column. Table references and possible uses remain separate. Java table annotations now describe mappings without implying a write.
 - Refresh the complete index with the same flags on format 35, renew compiler imports, republish and sync with matching binaries. Review [gateway permissions](GATEWAY.md#limit-tools-and-check-service-health) and restart readers. SQL, mapper XML, Python and Prisma require no additional packages. Java, TypeScript and C# reuse the language extra.
 
 ## v1.1.63 · Review an event removal and choose an MCP profile · 30 December 2026
 
-- [Try the Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review) or [run it locally](GUIDE.md#review-two-repositories). Compare former subscribers with current links, then follow the release through publication and owner review.
-- [Filter the MCP reference](https://linson007.github.io/depvoyage/tools.html) by profile. Find setup commands, privacy guidance and CI checks in site search. [Check compiler scope before upgrades](architecture/READINESS.md#upgrade-and-rollback). This documentation and sample update requires no index refresh, permissions change or new dependencies.
+- [Try the Commerce review](https://linson007.github.io/contextvoyage/dashboard.html?view=review) or [run it locally](GUIDE.md#review-two-repositories). Compare former subscribers with current links, then follow the release through publication and owner review.
+- [Filter the MCP reference](https://linson007.github.io/contextvoyage/tools.html) by profile. Find setup commands, privacy guidance and CI checks in site search. [Check compiler scope before upgrades](architecture/READINESS.md#upgrade-and-rollback). This documentation and sample update requires no index refresh, permissions change or new dependencies.
 
 ## v1.1.62 · Resolve ordered Spring profiles and replay Java changes · 30 December 2026
 
@@ -79,7 +83,7 @@
 
 ## v1.1.61 · Compare cancellation evidence · 30 December 2026
 
-- [Compare cancellation evidence](https://linson007.github.io/depvoyage/compare.html#demo) starting with DepVoyage and its optional TypeScript compiler. The five-repository replay separates link coverage from the extra citations supplied by external tools. The application defaults and saved indexes are unchanged.
+- [Compare cancellation evidence](https://linson007.github.io/contextvoyage/compare.html#demo) starting with ContextVoyage and its optional TypeScript compiler. The five-repository replay separates link coverage from the extra citations supplied by external tools. The application defaults and saved indexes are unchanged.
 - Preserve the Python index refresh result format. The CLI and `index_status` still report compiler scope.
 
 ## v1.1.60 · Choose compiler scope · 30 December 2026
@@ -89,7 +93,7 @@
 
 ## v1.1.59 · Compare tools by task · 30 December 2026
 
-- [Compare DepVoyage, Graphify and Repowise](https://linson007.github.io/depvoyage/compare.html) for exploration, change review and incident investigation. Switch between precision, recall and F1 to see how workspace layout affects seven projects. No index or deployment changes are needed.
+- [Compare ContextVoyage, Graphify and Repowise](https://linson007.github.io/contextvoyage/compare.html) for exploration, change review and incident investigation. Switch between precision, recall and F1 to see how workspace layout affects seven projects. No index or deployment changes are needed.
 
 ## v1.1.58 · Plan multi-part method lookups and compare retrieval · 30 December 2026
 
@@ -130,7 +134,7 @@
 
 - Follow [TypeScript base paths, Spring configuration and Kafka headers](architecture/ENTERPRISE.md#check-inferred-links). Connections shows the handler’s parameter names when its citations agree.
 - Review up to 40 consumer and provider pairs across filtered pages in the [dependency map](GUIDE.md). Use [organization service declarations and team assignments](architecture/ORGANIZATION.md#apply-directory-settings) without editing each repository.
-- Run a full `depvoyage refresh` with your existing language options, reindex worker repositories, rebuild both comparison indexes and republish replicas. Restart readers. No schema migration, new dependencies, gateway grants or MCP inputs are required.
+- Run a full `contextvoyage refresh` with your existing language options, reindex worker repositories, rebuild both comparison indexes and republish replicas. Restart readers. No schema migration, new dependencies, gateway grants or MCP inputs are required.
 
 ## v1.1.50 · Follow C# helper calls inside generic classes · 29 December 2026
 
@@ -160,7 +164,7 @@
 - Check [Spring provider declarations](architecture/ACCURACY.md#spring-profiles-and-feature-switches) against the actual factory class and method. Two previously unresolved health checks shared a mislabeled factory. The correction leaves the published counts unchanged.
 - Trace [typed C# HTTP requests](architecture/INJECTION.md#typed-httpclient-and-aspire) through client setup and Aspire resources. Check the [four eShop source cases](architecture/ACCURACY.md#typed-http-client-checks) separately from the runtime study.
 - Compare [35 registrations in two running eShopOnWeb apps](architecture/ACCURACY.md#aspnet-route-validation), including the intermediate attempt that led to 25 incorrect URLs.
-- Upgrade the language extra and run a full `depvoyage refresh`. Rebuild comparison indexes, republish private replicas and restart readers. The CLI, MCP schema, saved index format and gateway grants are unchanged.
+- Upgrade the language extra and run a full `contextvoyage refresh`. Rebuild comparison indexes, republish private replicas and restart readers. The CLI, MCP schema, saved index format and gateway grants are unchanged.
 
 ## v1.1.46 · Check dependency choices in running applications · 29 December 2026
 
@@ -179,7 +183,7 @@ The report records the 1.1.45 build. Python 3.9 caught an assertion that treated
 
 ## v1.1.43 · Resume Enterprise indexing · 29 December 2026
 
-- Plain `depvoyage web` resumes local Git indexing when browser setup has saved an approved checkout parent. **Teams & repositories → Indexing** explains when jobs are waiting for a worker. For an existing local setup, [enable Git discovery and indexing again once](architecture/ORGANIZATION.md#resume-queued-indexing) to save the approval and process the existing queue.
+- Plain `contextvoyage web` resumes local Git indexing when browser setup has saved an approved checkout parent. **Teams & repositories → Indexing** explains when jobs are waiting for a worker. For an existing local setup, [enable Git discovery and indexing again once](architecture/ORGANIZATION.md#resume-queued-indexing) to save the approval and process the existing queue.
 
 ## v1.1.42 · Follow injected dependencies across four frameworks · 29 December 2026
 
@@ -201,12 +205,12 @@ The report records the 1.1.45 build. Python 3.9 caught an assertion that treated
 
 ## v1.1.39 · Reopen the Enterprise dashboard · 28 December 2026
 
-- Plain `depvoyage web` reopens a saved [Enterprise organization](architecture/ORGANIZATION.md#reopen-the-enterprise-dashboard) under the selected dashboard home. Use a project path or `--workspace` to open Teams directly. Restart the dashboard after upgrading and continue with the existing organization and indexes.
+- Plain `contextvoyage web` reopens a saved [Enterprise organization](architecture/ORGANIZATION.md#reopen-the-enterprise-dashboard) under the selected dashboard home. Use a project path or `--workspace` to open Teams directly. Restart the dashboard after upgrading and continue with the existing organization and indexes.
 
 ## v1.1.38 · Plan changes from tickets · 28 December 2026
 
 - [Review a pasted ticket](GUIDE.md#plan-a-change-from-a-ticket), preview topic renames, inspect candidate Python guards and export private reports from the CLI or the new **Change Planner** dashboard page. Restart the dashboard after upgrading. The public Commerce demo offers three read-only scenarios. Existing indexes work. Guard inspection requires retained source.
-- [Compare Python calls in NetBox](architecture/ACCURACY.md#netbox-call-comparison) using the same labeled sites for DepVoyage, Repowise and Graphify.
+- [Compare Python calls in NetBox](architecture/ACCURACY.md#netbox-call-comparison) using the same labeled sites for ContextVoyage, Repowise and Graphify.
 
 ## v1.1.37 · Explain Java receivers and follow exported dependencies · 28 December 2026
 
@@ -236,7 +240,7 @@ The report records the 1.1.45 build. Python 3.9 caught an assertion that treated
 - [Java library analysis](architecture/COMPILER.md#java-library-calls) links calls to the declaring type, JVM method signature and archive digest. Choose a trusted classpath per source set. Library calls stay out of hub exports.
 - [Maven extraction](architecture/COMPILER.md#maven-declarations) follows local POM properties and managed versions. Optional JAR dependencies now have a separate relation. The [Repowise comparison](architecture/PROVIDERS.md#how-repowise-builds-relationships) describes how each system uses this evidence.
 - The [published bytecode study](architecture/ACCURACY.md#published-bytecode-validation) records the first complete evaluation and a replay after correcting multiline citations. Results include the remaining disagreements.
-- Run `depvoyage refresh` in full before editing, rebuild comparison snapshots with matching inputs and republish shared indexes. Restart readers. The index format, Helm chart version, permissions and required dependencies are unchanged.
+- Run `contextvoyage refresh` in full before editing, rebuild comparison snapshots with matching inputs and republish shared indexes. Restart readers. The index format, Helm chart version, permissions and required dependencies are unchanged.
 
 ## v1.1.32 · Search teams and services in Connections · 28 December 2026
 
@@ -251,7 +255,7 @@ The report records the 1.1.45 build. Python 3.9 caught an assertion that treated
 - [Java calls](architecture/COMPILER.md#java-method-resolution) can originate in blocks and field initializers. Python resolves unshadowed module imports inside nested functions and checks both layouts when a package shares its checkout name.
 - Express handler discovery recognizes `SEARCH` and marks unknown or conflicting mounts unresolved. The syntax parsers retry TypeScript type-only wildcard exports and Java varargs with a marker annotation.
 - The [four-project replay](architecture/ACCURACY.md#resolution-replay) removes all eight file errors and reports both the original and mounted route scores. The frozen baseline remains available.
-- Run `depvoyage refresh` before editing. Rebuild standalone indexes and both comparison snapshots with matching settings. Republish affected shared indexes and restart readers. Index format, chart version, permissions and optional dependencies are unchanged.
+- Run `contextvoyage refresh` before editing. Rebuild standalone indexes and both comparison snapshots with matching settings. Republish affected shared indexes and restart readers. Index format, chart version, permissions and optional dependencies are unchanged.
 
 ## v1.1.29 · Recover Java compiler links and measure four new projects · 28 December 2026
 
@@ -261,21 +265,21 @@ The report records the 1.1.45 build. Python 3.9 caught an assertion that treated
 
 ## v1.1.28 · Resolve shared Java routes and review Protobuf changes · 28 December 2026
 
-This release includes the changes measured in [build 1.1.27](https://github.com/linson007/depvoyage/commit/4787a212ad6617cdc70fef26da4a6d9eb04e90e2). That build did not ship because concurrent signed deliveries exposed a race when creating a new SQLite publication store.
+This release includes the changes measured in [build 1.1.27](https://github.com/linson007/contextvoyage/commit/4787a212ad6617cdc70fef26da4a6d9eb04e90e2). That build did not ship because concurrent signed deliveries exposed a race when creating a new SQLite publication store.
 
 - [Shared publication](architecture/ENTERPRISE.md) now allows simultaneous first connections to the same local store. Each connection checks ownership and permissions before opening the database.
 
 - [Java review](architecture/COMPILER.md#java-method-resolution) resolves a bounded set of same-package JAX-RS constants without a JDK. An edit to a shared path can now identify unchanged handlers. A specific javac failure degrades the affected compilation unit to syntax analysis and reports the missing call evidence.
 - [Nine-project replay](architecture/ACCURACY.md#enterprise-dashboard-study) matched 70 selected relationships across 23,102 indexed files. All 74 previous parser failures produced complete trees with targeted grammar retries. The earlier measurements and the remaining compiler gaps are recorded separately.
 - [Historical schema replay](architecture/ACCURACY.md#historical-schema-changes) compares ten public commits with their parents. Review reports flag changed Protobuf field numbers and gRPC request, response or streaming signatures. Verify the actual compatibility policy separately.
-- Run a full `depvoyage refresh` before editing, rebuild comparison snapshots using the same settings, republish shared indexes and restart readers. No index format, package dependency or permission change is required.
+- Run a full `contextvoyage refresh` before editing, rebuild comparison snapshots using the same settings, republish shared indexes and restart readers. No index format, package dependency or permission change is required.
 
 ## v1.1.26 · Check enterprise projects and nested contract changes · 28 December 2026
 
 - The [nine-project study](architecture/ACCURACY.md#enterprise-dashboard-study) reports first runs, a corrected label, development replays and two follow-up projects. It includes private desktop and mobile dashboard checks. The overview now looks up Python definitions more efficiently for frequently used symbols.
 - Spring route aliases survive refresh. The parser recognizes selected Gitea route groups and imported TypeScript GraphQL calls. It flags additional unresolved Angular requests.
 - [Event reviews](architecture/ACCURACY.md#cross-language-event-contracts) show nested field changes, literal type changes and possible subscriber reads. [Schema reviews](architecture/ACCURACY.md#schema-compatibility) add inline OpenAPI and Avro fields and Avro reader default warnings. Verify compatibility separately with the relevant tools.
-- Run a full `depvoyage refresh` before editing, rebuild base and head with matching settings, republish shared indexes and restart readers. Index format, permissions and optional dependencies are unchanged.
+- Run a full `contextvoyage refresh` before editing, rebuild base and head with matching settings, republish shared indexes and restart readers. Index format, permissions and optional dependencies are unchanged.
 
 ## v1.1.25 · Make consumer coverage visible in change reviews · 28 December 2026
 
@@ -285,9 +289,9 @@ This release includes the changes measured in [build 1.1.27](https://github.com/
 
 ## v1.1.24 · Trace removed event keys to consumer code · 28 December 2026
 
-- [Event review](architecture/ACCURACY.md#cross-language-event-contracts) compares supported Python dictionaries, Java maps and JavaScript or TypeScript objects. A removed key can now point to the exact line where a subscriber on the same topic reads it. Try **Payload key renamed** in the [Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review).
+- [Event review](architecture/ACCURACY.md#cross-language-event-contracts) compares supported Python dictionaries, Java maps and JavaScript or TypeScript objects. A removed key can now point to the exact line where a subscriber on the same topic reads it. Try **Payload key renamed** in the [Commerce review](https://linson007.github.io/contextvoyage/dashboard.html?view=review).
 - Improved FastStream, KafkaJS and NestJS topic detection. The index recognizes Go Sarama producer messages and Kotlin Kafka consumer subscriptions. Two [reproducible benchmarks](architecture/ACCURACY.md#public-event-benchmark) exercise 25 pinned public files across five projects.
-- Run a full `depvoyage refresh` before editing. Rebuild base and head with matching settings, republish shared indexes and restart servers. Java, TypeScript, JavaScript, Go and Kotlin syntax checks use the existing `languages` extra. No index format, dependency or permission change is required.
+- Run a full `contextvoyage refresh` before editing. Rebuild base and head with matching settings, republish shared indexes and restart servers. Java, TypeScript, JavaScript, Go and Kotlin syntax checks use the existing `languages` extra. No index format, dependency or permission change is required.
 
 ## v1.1.23 · Enable code search for local Enterprise repositories · 28 December 2026
 
@@ -298,8 +302,8 @@ This release includes the changes measured in [build 1.1.27](https://github.com/
 This release includes the changes from v1.1.21, which stopped at the package formatting check before publication.
 
 - [Python event analysis](architecture/ACCURACY.md#python-event-coverage) follows each supported Kafka constructor topic and checks the receiver of subscription calls. Unresolved topics leave counts partial and preserve known evidence.
-- [Team review](architecture/SMALL_TEAM.md#draft-a-team-review) lists consumers included in a coordinated edit separately from external services. Private drafts check up to 200 additional cited caller files for stale evidence. Try **Payload key renamed** in the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=review) to see how a Python dictionary change can affect subscribers that still use the same topic.
-- Run a full `depvoyage refresh` before editing to rebuild affected facts and establish a new baseline. Restart running servers, rebuild both sides of pinned comparisons and republish shared indexes. The index format, dependencies and gateway permissions are unchanged.
+- [Team review](architecture/SMALL_TEAM.md#draft-a-team-review) lists consumers included in a coordinated edit separately from external services. Private drafts check up to 200 additional cited caller files for stale evidence. Try **Payload key renamed** in the [Commerce demo](https://linson007.github.io/contextvoyage/dashboard.html?view=review) to see how a Python dictionary change can affect subscribers that still use the same topic.
+- Run a full `contextvoyage refresh` before editing to rebuild affected facts and establish a new baseline. Restart running servers, rebuild both sides of pinned comparisons and republish shared indexes. The index format, dependencies and gateway permissions are unchanged.
 
 ## v1.1.20 · Stabilize the dashboard release check · 28 December 2026
 
@@ -322,17 +326,17 @@ This release includes the changes from v1.1.21, which stopped at the package for
 ## v1.1.16 · Load the full setup page on macOS · 28 December 2026
 
 - Fixed an intermittent startup problem when Chrome requested several scripts together. Both [browser setup](GUIDE.md#install-it-yourself) and the [private dashboard](GUIDE.md#open-the-local-dashboard) now accept the initial burst of connections.
-- Restart `depvoyage init` or `depvoyage web` after upgrading. Saved workspaces and organizations need no changes. Dependencies, permissions, the gateway and MCP are unchanged.
+- Restart `contextvoyage init` or `contextvoyage web` after upgrading. Saved workspaces and organizations need no changes. Dependencies, permissions, the gateway and MCP are unchanged.
 
 ## v1.1.15 · Set up Teams and Enterprise in the browser · 28 December 2026
 
-- Run [`depvoyage init`](GUIDE.md#install-it-yourself) to choose a local workspace or an organization in the browser. Interactive setup falls back to the terminal over SSH or if the browser fails to launch. Use `--terminal` for the text menu. Unattended Teams setup is unchanged.
+- Run [`contextvoyage init`](GUIDE.md#install-it-yourself) to choose a local workspace or an organization in the browser. Interactive setup falls back to the terminal over SSH or if the browser fails to launch. Use `--terminal` for the text menu. Unattended Teams setup is unchanged.
 - [Manage teams and their repositories](architecture/ORGANIZATION.md#interactive-enterprise-setup) in the private dashboard. Opt in to local Git indexing, remove one team’s ownership or confirm a registration deletion for all teams. The shared portal and public demo cannot delete registrations.
 - Restart the dashboard after upgrading. No new dependencies, index migration, MCP changes or gateway permissions are required.
 
 ## v1.1.14 · Choose Teams or Enterprise during setup · 28 December 2026
 
-- Run `depvoyage init` in a terminal or choose `--teams` or `--enterprise` directly. Unattended local commands keep the [Teams workflow](GUIDE.md#choose-a-deployment).
+- Run `contextvoyage init` in a terminal or choose `--teams` or `--enterprise` directly. Unattended local commands keep the [Teams workflow](GUIDE.md#choose-a-deployment).
 - [Manage teams and repositories](architecture/ORGANIZATION.md#interactive-enterprise-setup) from the terminal. Link shared projects, edit ownership and distinguish removing one team from deleting the registration for everyone. Git files and existing publications remain.
 - [Back up the directory and upgrade its writers](architecture/ORGANIZATION.md#upgrade-and-recover) before deleting registrations. The first deletion records retired source identities. No new dependencies, index migration, MCP changes or gateway permissions are required.
 
@@ -345,7 +349,7 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v1.1.12 · Review previous consumers and check coverage · 28 December 2026
 
-- Start a [two-repository review](GUIDE.md#review-two-repositories) with `depvoyage sample commerce`. The private dashboard puts **Manage workspaces** in the header and lists the current workspace first. On macOS, a closed SQLite shared-memory file no longer blocks deletion or initial worker indexing. Active readers, linked files and stale confirmations still prevent deletion.
+- Start a [two-repository review](GUIDE.md#review-two-repositories) with `contextvoyage sample commerce`. The private dashboard puts **Manage workspaces** in the header and lists the current workspace first. On macOS, a closed SQLite shared-memory file no longer blocks deletion or initial worker indexing. Active readers, linked files and stale confirmations still prevent deletion.
 - Compare [previous and current consumers](architecture/SMALL_TEAM.md#draft-a-team-review), including former owners, tests and configuration-only Spring route changes. Git, saved reviews, MCP, PR summaries and the read-only Commerce walkthrough distinguish unavailable evidence from zero matches. Passing the selected evidence checks leaves contract review to the reviewer.
 - Follow [TypeScript, OpenAPI and Java citations](architecture/COMPILER.md) from Connections and dependency maps. Client matching respects literal route fragments, supported parameter types, verbs and service identity. Ordinary JavaScript prose no longer triggers the Express parser. See the [pinned evaluation](architecture/EVALUATION.md#recorded-local-run) and [map measurements](architecture/READINESS.md#measure-dependency-maps).
 - Check local scope and parser coverage, including [per-revision organization health](architecture/ORGANIZATION.md). Use the saved MCP profile when repeating setup. Select the business capability explicitly in policy checks when the requirement is ambiguous. See the [study protocol](architecture/READINESS.md#freeze-and-check-the-three-team-study) for independent validation.
@@ -371,17 +375,17 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 - Use [Connections](GUIDE.md#explore-services-and-packages) to compare direct callers and providers for up to two services or teams, with source citations in the local dashboard and Commerce demo.
 - Link [inline TypeScript routes and Spring URI builders](architecture/ENTERPRISE.md#check-inferred-links), retain the root registry with folder selections and parse Go declarations without a final newline. Impact summaries show [visible client target names without an indexed service](architecture/ENTERPRISE.md#ask-who-is-affected).
-- Run a full `depvoyage refresh` with your saved options, or rerun the original standalone index command. Upgrade shared publishers and query hosts, rebuild snapshots and republish. The SQLite format remains 35 and existing MCP inputs still work.
+- Run a full `contextvoyage refresh` with your saved options, or rerun the original standalone index command. Upgrade shared publishers and query hosts, rebuild snapshots and republish. The SQLite format remains 35 and existing MCP inputs still work.
 
 ## v1.1.7 · Java workspace refresh and service links · 27 December 2026
 
 - Save [Java compiler options](architecture/COMPILER.md#java-method-resolution) across CLI and dashboard refreshes. Impact summaries count service levels so long local call chains can reach downstream callers.
 - Configure [registry defaults and gateway routes](architecture/ENTERPRISE.md#name-your-services) and inspect links from TypeScript clients, Spring properties, Cloud Stream bindings and MyBatis mappers.
-- Run a full `depvoyage refresh` before using `--repo` again. For standalone indexes, repeat the index command with the original options. Upgrade shared publishers and query hosts together, reindex and republish their facts. Index format 35 and MCP inputs are unchanged.
+- Run a full `contextvoyage refresh` before using `--repo` again. For standalone indexes, repeat the index command with the original options. Upgrade shared publishers and query hosts together, reindex and republish their facts. Index format 35 and MCP inputs are unchanged.
 
 ## v1.1.6 · Easier navigation on the project site · 26 December 2026
 
-- Start with [setup](https://linson007.github.io/depvoyage/#setup) or jump directly to a task in the [read-only Commerce demo](https://linson007.github.io/depvoyage/#dashboard).
+- Start with [setup](https://linson007.github.io/contextvoyage/#setup) or jump directly to a task in the [read-only Commerce demo](https://linson007.github.io/contextvoyage/#dashboard).
 - Browse page sections on mobile and use search to find demo tasks, guides, MCP arguments and CLI flags. Guide source links point to the published build’s commit.
 
 ## v1.1.5 · Agent lookup and service evidence · 26 December 2026
@@ -396,7 +400,7 @@ This release includes the changes from v1.1.21, which stopped at the package for
 ## v1.1.4 · Review guides and searchable MCP arguments · 26 December 2026
 
 - [Choose a review workflow](GUIDE.md#choose-a-review-workflow), [compare saved drafts](architecture/SMALL_TEAM.md#compare-saved-reviews) or [review in VS Code](editors/vscode/README.md). The site now includes the editor guide and [agent setup prompt](setup.md).
-- Search the [MCP reference](https://linson007.github.io/depvoyage/tools.html) by argument name and check array item limits. Find CLI flags in shell examples. Documentation checks now compare README input names with the registry.
+- Search the [MCP reference](https://linson007.github.io/contextvoyage/tools.html) by argument name and check array item limits. Find CLI flags in shell examples. Documentation checks now compare README input names with the registry.
 - Clarified [PR gate selection and publication](architecture/ENTERPRISE.md#choose-pr-gate-checks) and [gateway source access](GATEWAY.md#limit-tools-and-check-service-health). No runtime, dependency or index changes.
 
 ## v1.1.3 · Review guidance, saved comparisons and editor commands · 26 December 2026
@@ -464,9 +468,9 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v0.12.0 · Git and agent reviews · 26 December 2026
 
-- [Review working or staged changes](architecture/SMALL_TEAM.md#review-git-edits) with `depvoyage review`. Compare contract candidates and callers without replacing the saved workspace.
+- [Review working or staged changes](architecture/SMALL_TEAM.md#review-git-edits) with `contextvoyage review`. Compare contract candidates and callers without replacing the saved workspace.
 - [Review indexed files](architecture/CONTEXT.md#review-changed-files-with-an-agent) with `review_change` in full or compact MCP. Optionally check declared policies. Review combined tool grants before restarting shared servers. No index migration.
-- Print opt-in project prompts with `depvoyage connect --instructions`. Existing client settings stay intact.
+- Print opt-in project prompts with `contextvoyage connect --instructions`. Existing client settings stay intact.
 
 ## v0.11.0 · Previous callers and consistent review pages · 26 December 2026
 
@@ -476,7 +480,7 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v0.10.18 · Review coverage and freshness · 26 December 2026
 
-- [Team review](architecture/SMALL_TEAM.md) checks selected files in the managed CLI and dashboard. Drafts identify unchecked working trees. Impact results separate traversal from evidence gaps. **CI change** — [depvoyage-pr --gate](architecture/ENTERPRISE.md#report-on-pull-requests) now holds on parse failures anywhere in the visible graph queried for impact.
+- [Team review](architecture/SMALL_TEAM.md) checks selected files in the managed CLI and dashboard. Drafts identify unchecked working trees. Impact results separate traversal from evidence gaps. **CI change** — [contextvoyage-pr --gate](architecture/ENTERPRISE.md#report-on-pull-requests) now holds on parse failures anywhere in the visible graph queried for impact.
 - Review unique route moves separately from deletions. Large PRs count distinct affected files when identities are available and label lower bounds otherwise. Enterprise review prompts before replacing edited notes or Markdown.
 - Try the mobile view picker, investigate unmapped proposals and use `init --compact` for new local agent configurations. The private dashboard reuses file and history results between writes. Restart running services after upgrading. Existing indexes work without migration. Refresh to add the test filename index.
 
@@ -488,7 +492,7 @@ This release includes the changes from v1.1.21, which stopped at the package for
 
 ## v0.10.16 · Review changes across dashboard views · 26 December 2026
 
-- Check coverage, ownership and compiler gaps, filter files and symbols, follow component evidence and [collect files for review](architecture/SMALL_TEAM.md#draft-a-team-review). Try the updated [read-only Commerce demo](https://linson007.github.io/depvoyage/dashboard.html).
+- Check coverage, ownership and compiler gaps, filter files and symbols, follow component evidence and [collect files for review](architecture/SMALL_TEAM.md#draft-a-team-review). Try the updated [read-only Commerce demo](https://linson007.github.io/contextvoyage/dashboard.html).
 - [Explore dependencies](GUIDE.md#explore-services-and-packages) with paged graph results, version comparisons and local JSON exports. Restart the dashboard after upgrading. Existing indexes work without migration.
 
 ## v0.10.15 · Select local Git changes for Team review · 26 December 2026
@@ -544,7 +548,7 @@ This release includes the changes from v1.1.21, which stopped at the package for
 - Draft a [Team review](architecture/SMALL_TEAM.md#draft-a-team-review) with citations, owners and suggested tests. Setup suggests a starting path when it finds a handler or publisher linked to a caller.
 - Compare [Enterprise repository revisions](architecture/ENTERPRISE.md#check-expected-revisions) and sync age against an operator manifest. In the [private dashboard](architecture/ENTERPRISE.md#track-consumer-migrations), inspect revision gaps and save consumer migration notes. Team and Enterprise users can open citations and download edited Markdown drafts. Restart the dashboard after upgrading. Both reports are private and advisory. No index migration or new dependency is required.
 - Reuse [Team configurations](architecture/SMALL_TEAM.md#share-a-portable-workspace), follow a verified caller suggestion, select citations and tests, and compare local checkout commits with scoped release pins.
-- Register a versioned release with `depvoyage-governance`. Enable the optional [shared portal](architecture/ENTERPRISE.md#administer-a-shared-review) on the HTTP gateway for scoped repository history, migration updates and artifact windows. A separate operator gate can hold a release when policy checks fail. Upgrade the package and restart the gateway. The portal defaults to disabled and uses its own state file.
+- Register a versioned release with `contextvoyage-governance`. Enable the optional [shared portal](architecture/ENTERPRISE.md#administer-a-shared-review) on the HTTP gateway for scoped repository history, migration updates and artifact windows. A separate operator gate can hold a release when policy checks fail. Upgrade the package and restart the gateway. The portal defaults to disabled and uses its own state file.
 
 ## v0.10.3 · Dashboard navigation and package versions · 25 December 2026
 
@@ -555,25 +559,25 @@ This release includes the changes from v1.1.21, which stopped at the package for
 ## v0.10.2 · Spring Java test discovery · 25 December 2026
 
 - [Browse test files](GUIDE.md#find-tests-in-a-spring-java-project) in the dashboard, CLI and MCP. Inspect JUnit annotations and method lines, and review Java test helpers separately.
-- Find related tests by Spring controller annotations and integration test filenames in a single project. Restart running processes and run a full `depvoyage refresh` after upgrading to index annotations with the Java parser.
+- Find related tests by Spring controller annotations and integration test filenames in a single project. Restart running processes and run a full `contextvoyage refresh` after upgrading to index annotations with the Java parser.
 
 ## v0.10.1 · File and repository review · 25 December 2026
 
 - [Automated releases](CONTRIBUTING.md#publish-to-pypi) assign a patch version to each first-parent commit on main. CI checks documentation impact, dashboard coverage and the built distributions before publication.
-- [Explore the interactive dashboard](https://linson007.github.io/depvoyage/dashboard.html) in a browser. Each site build refreshes the Commerce sample and dashboard interface.
+- [Explore the interactive dashboard](https://linson007.github.io/contextvoyage/dashboard.html) in a browser. Each site build refreshes the Commerce sample and dashboard interface.
 - [Review one file or a set of changes](GUIDE.md#review-files-before-changing-them) in the dashboard, CLI or MCP. Find indexed paths with `list_files`, inspect owners and callers, and check suggested tests. Unknown paths make the result incomplete.
 - [Explore a repository](GUIDE.md#review-a-repository-or-a-small-workspace) with the health queue, Git activity, symbol navigation, architecture map and Markdown guide. Compare committed branches to see both sides of a deletion.
 - [Connect a local agent](architecture/CONTEXT.md#review-changed-files-with-an-agent) with ten tools using `serve --compact`, or keep the full registry. The CLI now suggests `--workspace` when it cannot find a standalone database.
 - [Set up a small team](architecture/SMALL_TEAM.md) with a saved Git-only selection and verify what each reader can see. Python impact now follows additional class aliases and receiver calls.
 
-[Upgrade DepVoyage](GUIDE.md#upgrade-contextvoyage) or [install this checkout](GUIDE.md#install-from-this-checkout), restart dashboard, watch and MCP processes, then run a full `depvoyage refresh` for each managed workspace to populate Git history. The index remains at format 35.
+[Upgrade ContextVoyage](GUIDE.md#upgrade-contextvoyage) or [install this checkout](GUIDE.md#install-from-this-checkout), restart dashboard, watch and MCP processes, then run a full `contextvoyage refresh` for each managed workspace to populate Git history. The index remains at format 35.
 
 ## v0.10.0 · Shared service graph and index format 35 · 25 December 2026
 
 Many repositories can now feed [one shared graph](architecture/ENTERPRISE.md). Each build publishes signed facts for its own repository, and query hosts apply only what changed.
 
-- **Workspaces** Use `depvoyage workspaces list` and select a saved workspace with `--workspace`.
-- **Dashboard** Explore service dependencies, owners, package versions and repository freshness. Open a synchronized graph or replica read-only with `depvoyage web --graph PATH`.
+- **Workspaces** Use `contextvoyage workspaces list` and select a saved workspace with `--workspace`.
+- **Dashboard** Explore service dependencies, owners, package versions and repository freshness. Open a synchronized graph or replica read-only with `contextvoyage web --graph PATH`.
 - **Reliability** PR gates hold on missing starts, relevant parse errors and incomplete impact results. Hub sync reconciles restored stores. Signed bundles carry parent revisions for same-second commits. SQL facts retain schema names.
 - **Linking** Calls match on route templates, configured URLs, constants, gateway routes and declared service names. Kafka topics can be separated by cluster.
 - **Impact** `impact_summary`, `list_services` and `package_usage` report totals by service or team, with owners from CODEOWNERS and Backstage.
@@ -587,29 +591,29 @@ Many repositories can now feed [one shared graph](architecture/ENTERPRISE.md). E
 - **Source search** Publishers and hosts can both opt in to searchable source and configuration.
 - **Environments** The shared graph can answer from the commits deployed to staging or prod.
 - **History** `file_history` lists recent commits for a file or folder.
-- **Pull requests** `depvoyage-pr` lists affected services, owners and evidence.
+- **Pull requests** `contextvoyage-pr` lists affected services, owners and evidence.
 
-Rebuild every index and replica once for format 35. `python -m depvoyage.publish_index` now prints a JSON report and exits 0 after leaving out a bad repository. Add `--strict` if a pipeline relies on rejection. Links that previously joined two services with the same application name now stay unresolved until you declare which one owns the name.
+Rebuild every index and replica once for format 35. `python -m contextvoyage.publish_index` now prints a JSON report and exits 0 after leaving out a bad repository. Add `--strict` if a pipeline relies on rejection. Links that previously joined two services with the same application name now stay unresolved until you declare which one owns the name.
 
 ## v0.9.0 · Unsupported files by extension
 
 Open **Index health → Skipped inputs** to see the total unsupported file count and the most common extensions first. The JSON report adds `unsupported_files_by_extension` alongside `unsupported_files`. Counts group the last extension case-insensitively and list files without an extension separately. Skipped folders are counted separately and their contents are excluded.
 
-After upgrading, restart the dashboard and run `depvoyage refresh` once from each workspace root to populate the breakdown.
+After upgrading, restart the dashboard and run `contextvoyage refresh` once from each workspace root to populate the breakdown.
 
 ## v0.8.0 · One active Git worktree per repository
 
-[Choose an active worktree](GUIDE.md#choose-an-active-worktree) in **Manage → Workspaces** or with `depvoyage worktrees select`. Linked checkouts share one entry with branch and commit details. Switching refreshes the workspace atomically and preserves the selected worktree across restarts. Use `depvoyage compare` to review two committed revisions in temporary indexes.
+[Choose an active worktree](GUIDE.md#choose-an-active-worktree) in **Manage → Workspaces** or with `contextvoyage worktrees select`. Linked checkouts share one entry with branch and commit details. Switching refreshes the workspace atomically and preserves the selected worktree across restarts. Use `contextvoyage compare` to review two committed revisions in temporary indexes.
 
-After upgrading, restart the dashboard, watch and MCP processes. Run `depvoyage refresh` once from each workspace root to remove duplicate worktree facts. If several linked checkouts are available without their primary checkout, run `depvoyage init --worktree PATH` to choose one.
+After upgrading, restart the dashboard, watch and MCP processes. Run `contextvoyage refresh` once from each workspace root to remove duplicate worktree facts. If several linked checkouts are available without their primary checkout, run `contextvoyage init --worktree PATH` to choose one.
 
 ## v0.7.0 · Background indexing and selective refresh
 
-[Refresh individual repositories](GUIDE.md#refresh-individual-repositories) with `depvoyage refresh --repo api --repo consumer` or choose **Reindex** beside a checkout in **Manage → Workspaces**. Track progress, cancel a refresh before commit, and browse the last committed index while processing continues.
+[Refresh individual repositories](GUIDE.md#refresh-individual-repositories) with `contextvoyage refresh --repo api --repo consumer` or choose **Reindex** beside a checkout in **Manage → Workspaces**. Track progress, cancel a refresh before commit, and browse the last committed index while processing continues.
 
 Separate workspaces can refresh concurrently. Each workspace stages changes with parallel parsing, then updates affected links in one transaction. Pass `--parallel 4` to choose the worker count. Managed indexes now use SQLite WAL, so keep the dashboard directory on a local disk.
 
-After upgrading, restart dashboard, watch and MCP processes and run `depvoyage refresh` once from each workspace root.
+After upgrading, restart dashboard, watch and MCP processes and run `contextvoyage refresh` once from each workspace root.
 
 ## v0.6.0 · Workspace repositories in the dashboard
 
@@ -617,21 +621,21 @@ Open **Manage → Workspaces** to see the Git repositories in each shared index,
 
 ## v0.5.0 · Assistant setup and indexing progress
 
-[Choose several assistants](GUIDE.md#connect-a-coding-agent) with the keyboard, preview project settings and check existing entries with `depvoyage connect --status`. When a matching entry exists, `init` skips the assistant prompt. Repository progress includes file counts, elapsed time and the percentage of checkouts processed. The workspace summary shows coverage and next steps.
+[Choose several assistants](GUIDE.md#connect-a-coding-agent) with the keyboard, preview project settings and check existing entries with `contextvoyage connect --status`. When a matching entry exists, `init` skips the assistant prompt. Repository progress includes file counts, elapsed time and the percentage of checkouts processed. The workspace summary shows coverage and next steps.
 
 ## v0.4.1 · Upgrade from the CLI
 
-Coming from v0.4.0 or earlier? Run `uv tool upgrade depvoyage` once to get the new commands. Check the result with `depvoyage --version`.
+Coming from v0.4.0 or earlier? Run `uv tool upgrade contextvoyage` once to get the new commands. Check the result with `contextvoyage --version`.
 
-Run [`depvoyage upgrade`](GUIDE.md#upgrade-contextvoyage) or `depvoyage update` to upgrade a uv tool installation. These commands check that the active uv tool directory owns the running copy before changing anything.
+Run [`contextvoyage upgrade`](GUIDE.md#upgrade-contextvoyage) or `contextvoyage update` to upgrade a uv tool installation. These commands check that the active uv tool directory owns the running copy before changing anything.
 
 ## v0.4.0 · Repository selection and incident investigation
 
-Upgrade a PyPI tool installation with `uv tool upgrade depvoyage`. Run `depvoyage --version` to confirm `0.4.0`.
+Upgrade a PyPI tool installation with `uv tool upgrade contextvoyage`. Run `contextvoyage --version` to confirm `0.4.0`.
 
 ### Choose which repositories to index
 
-[Select folders during setup](GUIDE.md#choose-what-to-index) and follow each repository as DepVoyage scans and indexes it. The private index remembers your choices across CLI and dashboard refreshes. Run `depvoyage init --reconfigure` to change them. For unattended setup, use `--repos-only`, repeat `--only` for a fixed list or repeat `--exclude` to skip directory names at any depth. Use `--all-folders` to restore the default scope.
+[Select folders during setup](GUIDE.md#choose-what-to-index) and follow each repository as ContextVoyage scans and indexes it. The private index remembers your choices across CLI and dashboard refreshes. Run `contextvoyage init --reconfigure` to change them. For unattended setup, use `--repos-only`, repeat `--only` for a fixed list or repeat `--exclude` to skip directory names at any depth. Use `--all-folders` to restore the default scope.
 
 ### Guided incident investigation
 
@@ -639,11 +643,11 @@ Use [`explain_root_cause`](architecture/INVESTIGATION.md#guided-investigation) t
 
 ### Trace dependencies across revisions
 
-[Compare changes and deployed revisions](architecture/CONTEXT.md) with incident routing, SCIP call evidence and retrieval tailored to the task. The [interactive comparison](https://linson007.github.io/depvoyage/compare.html) shows how native evidence, Graphify and Repowise affect the same fixture queries.
+[Compare changes and deployed revisions](architecture/CONTEXT.md) with incident routing, SCIP call evidence and retrieval tailored to the task. The [interactive comparison](https://linson007.github.io/contextvoyage/compare.html) shows how native evidence, Graphify and Repowise affect the same fixture queries.
 
 ## v0.3.0 · Local dashboard and index format 32
 
-[Set up your own project](GUIDE.md#quick-start) with `depvoyage init`, connect your agent and run `depvoyage web`. Use `doctor` to check coverage and `refresh --watch` to keep the local index updated. The [dashboard](GUIDE.md#open-the-local-dashboard) includes a commerce demo and private source search. Rebuild existing CLI indexes and replicas once. Path search and conflict detection now look beyond the first 50 facts. Review reports retain successful registry checks when another fails. Gateway audit records distinguish verified callers without recording raw subjects.
+[Set up your own project](GUIDE.md#quick-start) with `contextvoyage init`, connect your agent and run `contextvoyage web`. Use `doctor` to check coverage and `refresh --watch` to keep the local index updated. The [dashboard](GUIDE.md#open-the-local-dashboard) includes a commerce demo and private source search. Rebuild existing CLI indexes and replicas once. Path search and conflict detection now look beyond the first 50 facts. Review reports retain successful registry checks when another fails. Gateway audit records distinguish verified callers without recording raw subjects.
 
 This update adds direct package declarations, unique sibling Python imports, explicit incomplete searches, directory filters and optional filesystem caching. Gateway grants can limit tools and folders. Sync supports deployment groups, bounded telemetry batches and retry backoff.
 
@@ -653,7 +657,7 @@ This update adds direct package declarations, unique sibling Python imports, exp
 
 ## December 2026 · Tracing changes and failures with Graphify and Repowise
 
-[Compare the four input combinations](https://linson007.github.io/depvoyage/#integrations) on the same order flow. The [integration guide](architecture/PROVIDERS.md#how-the-plan-is-built) traces the evidence from exported calls and contracts to a warehouse policy decision. [Follow a warehouse timeout upstream](architecture/PROVIDERS.md#trace-a-failure-back-to-the-order-api) to see how the same exports help investigate failures.
+[Compare the four input combinations](https://linson007.github.io/contextvoyage/#integrations) on the same order flow. The [integration guide](architecture/PROVIDERS.md#how-the-plan-is-built) traces the evidence from exported calls and contracts to a warehouse policy decision. [Follow a warehouse timeout upstream](architecture/PROVIDERS.md#trace-a-failure-back-to-the-order-api) to see how the same exports help investigate failures.
 
 ## December 2026 · Reviewing changes and tracing failures
 

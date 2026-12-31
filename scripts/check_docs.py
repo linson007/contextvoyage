@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from depvoyage import engine, graph
+from contextvoyage import engine, graph
 
 
 def check_tool_inputs(guide, tools):

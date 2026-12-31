@@ -10,8 +10,8 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import gateway, governance
-from depvoyage import organization as org
+from contextvoyage import gateway, governance
+from contextvoyage import organization as org
 from tests.test_governance import READ, application, caller, fixture, request
 
 
@@ -87,7 +87,7 @@ class DirectoryAccess(unittest.TestCase):
         self.app, self.sign, self.plan = application(self.home)
         self.app.organization = self.home / "org.sqlite"
         directory(self.app.organization, self.plan)
-        self.admin = READ + " depvoyage:admin"
+        self.admin = READ + " contextvoyage:admin"
 
     def query(self, who="orders", action="directory", args=None, scope=READ):
         return request(self.app, self.sign(who, scope), action, args, path="/organization/api")
@@ -195,7 +195,7 @@ class DirectoryAccess(unittest.TestCase):
                     ]
                 ),
             )
-        manage = READ + " depvoyage:manage"
+        manage = READ + " contextvoyage:manage"
         self.assertEqual(self.query("lead", "cancel", dict(names=["orders"]))[0], 403)
         self.assertEqual(self.query("lead", "cancel", dict(names=["shipping"]), manage)[0], 403)
         self.assertEqual(self.query("lead", "cancel", dict(names=["orders"]), manage)[0], 200)

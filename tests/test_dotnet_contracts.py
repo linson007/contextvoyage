@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from benchmarks import benchmark_dotnet_contracts as contracts
-from depvoyage import engine, graph
+from contextvoyage import engine, graph
 from tests.test_enterprise_validation import Workspace
 from tests.test_service_links import installed
 
@@ -43,7 +43,7 @@ class Contracts(Workspace):
         self.write("shop/billing/Setup.cs", RECEIVE)
         self.write("other/Setup.cs", RECEIVE)
         self.write(
-            "shop/depvoyage.services.json", json.dumps(dict(services=[], defaults=dict(kafka_cluster="east")))
+            "shop/contextvoyage.services.json", json.dumps(dict(services=[], defaults=dict(kafka_cluster="east")))
         )
         db = self.index()
         channel = "topic:dotnet:shop:PaidIntegrationEvent"
@@ -90,7 +90,7 @@ class Contracts(Workspace):
         self.assertEqual(self.target(db, "writes_table"), [])
         self.assertEqual(self.target(db, "consumes"), self.target(db, "publishes"))
         self.write(
-            "shop/depvoyage.services.json", json.dumps(dict(services=[], defaults=dict(database="billing")))
+            "shop/contextvoyage.services.json", json.dumps(dict(services=[], defaults=dict(database="billing")))
         )
         setup.write_text(setup.read_text().replace("AddRabbitMqEventBus", "AddOther"))
         engine.index(db, self.root, code=True)

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depvoyage import engine
+from contextvoyage import engine
 
 
 @unittest.skipUnless(importlib.util.find_spec("tree_sitter"), "Install requirements/languages.txt")

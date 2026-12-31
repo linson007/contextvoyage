@@ -10,8 +10,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from depvoyage import compatibility, engine, graph, java_context, review, web
-from depvoyage.extractors import extract
+from contextvoyage import compatibility, engine, graph, java_context, review, web
+from contextvoyage.extractors import extract
 from tests.test_service_links import GENERATED, GO, METHOD, installed
 
 
@@ -217,7 +217,7 @@ func f(){ c:=kafka.ReaderConfig{Topic:"paid"}; http.HandleFunc("GET /go",handler
 
         def gate(*args):
             return subprocess.run(
-                [sys.executable, "-m", "depvoyage.review", base, head, "--gate", *args],
+                [sys.executable, "-m", "contextvoyage.review", base, head, "--gate", *args],
                 capture_output=True,
                 check=False,
             )

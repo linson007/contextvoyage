@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from benchmarks import benchmark_context
-from depvoyage import engine, graph, semantic
+from contextvoyage import engine, graph, semantic
 from tests.support import AVAILABLE
 from tests.test_java import INSTALLED as JAVAC
 from tests.test_service_links import installed

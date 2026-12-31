@@ -2,7 +2,7 @@
 
 **Archive ·** For current instructions, [review an edit with Teams](SMALL_TEAM.md#review-git-edits). The findings below describe the earlier revision.
 
-**Historical snapshot · 25 December 2026.** [ContextVoyage review source and evidence at commit 27516b2](https://github.com/linson007/depvoyage/blob/27516b2/architecture/USER_WORKFLOWS.md).
+**Historical snapshot · 25 December 2026.** [ContextVoyage review source and evidence at commit 27516b2](https://github.com/linson007/contextvoyage/blob/27516b2/architecture/USER_WORKFLOWS.md).
 
 This review covers a developer working in one checkout and a team of five to ten sharing a few repositories. The ContextVoyage evidence comes from the local working tree, including unreleased changes. The comparison uses the [Repowise local dashboard guide](https://github.com/repowise-dev/repowise/blob/main/docs/start/DASHBOARD.md) and [agent documentation](https://github.com/repowise-dev/repowise#readme). Repowise was not installed or timed. Hosted-only functionality is outside this comparison.
 
@@ -19,7 +19,7 @@ This review covers a developer working in one checkout and a team of five to ten
 | MCP agent working under grants | No browsable inventory for paths without edges. Scope can hide callers. | list_files returns permitted paths, owners, availability and digests. impact_summary covers changed paths. Source retrieval requires a visible digest or revision. | The default offers 36 tools. Local stdio supports 10 with `--compact`. Ordinary scoped results cannot establish organization-wide safety. |
 | Team lead deciding where to focus | Aggregate coverage numbers did not explain which files to inspect | Parse errors and unresolved targets lead to filtered lists. Services surface missing owners. | The review queue includes maintenance findings and a Git activity ranking. A commit count cannot predict failures. Test discovery cannot measure coverage. |
 
-[View the local dashboard’s Commerce file review](file-review.png) or [open the public Commerce demo](https://linson007.github.io/depvoyage/dashboard.html). The private dashboard can read the entire selected index. Never share its URL or direct database command as a team access mechanism. Use the [gateway](../GATEWAY.md) for scoped agents.
+[View the local dashboard’s Commerce file review](file-review.png) or [open the public Commerce demo](https://linson007.github.io/contextvoyage/dashboard.html). The private dashboard can read the entire selected index. Never share its URL or direct database command as a team access mechanism. Use the [gateway](../GATEWAY.md) for scoped agents.
 
 ## How the products compare
 

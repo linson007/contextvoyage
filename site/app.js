@@ -159,7 +159,7 @@ function filterTools() {
 }
 if (profile) profile.onchange = filterTools;
 
-const workflowSection = one("#depvoyage .guide-workflows");
+const workflowSection = one("#contextvoyage .guide-workflows");
 function markWorkflow(chapter) {
   const id = chapter?.querySelector("summary h2")?.id;
   const overview = one('#directory a[href="docs.html"]');

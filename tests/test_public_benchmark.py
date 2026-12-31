@@ -10,13 +10,13 @@ from unittest.mock import patch
 
 from benchmarks.benchmark_incidents import build, resource
 from benchmarks.benchmark_public import score
-from depvoyage import engine, graph, incidents, extractors
+from contextvoyage import engine, graph, incidents, extractors
 from tests.test_service_links import installed
 
 
 class PublicBenchmarkTests(unittest.TestCase):
     def test_b1_javascript_express_detection(self):
-        with patch("depvoyage.extractors.compiled", return_value=()) as parse:
+        with patch("contextvoyage.extractors.compiled", return_value=()) as parse:
             for body in (
                 "// regular expressions",
                 'const hint = "an expression";',

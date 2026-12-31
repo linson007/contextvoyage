@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from depvoyage.latency import investigate, scan
+from contextvoyage.latency import investigate, scan
 
 
 def evaluate(db, path, boundary):

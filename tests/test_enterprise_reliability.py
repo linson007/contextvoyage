@@ -9,8 +9,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from benchmarks import benchmark_schema_history as history
-from depvoyage import change_review, engine, graph, java_analysis, languages, pr_report, review, web
-from depvoyage.syntax_retry import retry
+from contextvoyage import change_review, engine, graph, java_analysis, languages, pr_report, review, web
+from contextvoyage.syntax_retry import retry
 from tests.test_enterprise_validation import Workspace
 from tests.test_service_links import installed
 

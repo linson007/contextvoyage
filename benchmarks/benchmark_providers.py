@@ -10,8 +10,8 @@ import time
 from pathlib import Path
 from statistics import median
 
-from depvoyage import engine, graph, providers
-from depvoyage.planning import MODES
+from contextvoyage import engine, graph, providers
+from contextvoyage.planning import MODES
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTION = "Allow partial order cancellation"
@@ -37,9 +37,9 @@ def fixture(out, raw):
     workspace = out / "repos"
     shutil.copytree(ROOT / "demo", workspace)
     if raw:
-        (workspace / "partners/contracts.depvoyage.jsonl").unlink()
+        (workspace / "partners/contracts.contextvoyage.jsonl").unlink()
     else:
-        shutil.copy(ROOT / "examples/partial.depvoyage.jsonl", workspace / "partners")
+        shutil.copy(ROOT / "examples/partial.contextvoyage.jsonl", workspace / "partners")
     home = out / "home"
     home.mkdir()
     env = {"HOME": str(home), "PATH": os.defpath, "DO_NOT_TRACK": "1", "REPOWISE_TELEMETRY": "0"}

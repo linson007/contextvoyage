@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 from benchmarks.benchmark_bytecode import locked
-from depvoyage.json_util import unique
+from contextvoyage.json_util import unique
 
 # Use JVM binary owners and erased descriptors, without analyzer-specific JAR IDs.
 TYPE = r"(?:\[*(?:[BCDFIJSZ]|L[\w$/]+;))"

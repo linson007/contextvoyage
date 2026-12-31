@@ -19,12 +19,12 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from benchmarks.benchmark_regressions import trace
-from depvoyage import engine
-from depvoyage.extractors import supported
-from depvoyage.git_sources import git
-from depvoyage.impact import path_nodes, traverse
-from depvoyage.test_selection import exclude_from_package
-from depvoyage.services import Catalog
+from contextvoyage import engine
+from contextvoyage.extractors import supported
+from contextvoyage.git_sources import git
+from contextvoyage.impact import path_nodes, traverse
+from contextvoyage.test_selection import exclude_from_package
+from contextvoyage.services import Catalog
 
 FIX = re.compile(r"\b(?:fix(?:e[sd])?|bug|hotfix|revert(?:s|ed)?|regression|incident)\b", re.IGNORECASE)
 

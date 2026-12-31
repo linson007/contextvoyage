@@ -13,7 +13,7 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import dashboard_browse, dependency_map, engine, graph, onboarding, web
+from contextvoyage import dashboard_browse, dependency_map, engine, graph, onboarding, web
 
 
 def latency(samples):

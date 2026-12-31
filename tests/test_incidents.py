@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depvoyage import engine, graph, incidents
+from contextvoyage import engine, graph, incidents
 from tests.support import BASE, CHILD, SIGNAL, SPAN, TRACE, WMS, export
 
 

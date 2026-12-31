@@ -45,8 +45,8 @@ def stamp(number, tag=None):
     if tag and tag != "v" + target:
         raise SystemExit(f"Expected v{target}, got {tag}")
     files = {
-        "depvoyage/__init__.py": "__version__ = ",
-        "deploy/helm/depvoyage/Chart.yaml": "appVersion: ",
+        "contextvoyage/__init__.py": "__version__ = ",
+        "deploy/helm/contextvoyage/Chart.yaml": "appVersion: ",
     }
     updates = {}
     for name, prefix in files.items():

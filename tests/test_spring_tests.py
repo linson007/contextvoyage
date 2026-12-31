@@ -7,8 +7,8 @@ from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import engine, graph
-from depvoyage.test_selection import is_test, stem
+from contextvoyage import engine, graph
+from contextvoyage.test_selection import is_test, stem
 
 
 class SpringTests(unittest.TestCase):

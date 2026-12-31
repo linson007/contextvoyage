@@ -14,7 +14,7 @@ from benchmarks import benchmark_enterprise as enterprise
 from benchmarks import benchmark_frozen as frozen
 from benchmarks import bytecode_reference as ref
 from benchmarks.reference_sites import compare
-from depvoyage import __version__, graph, web
+from contextvoyage import __version__, graph, web
 
 PROJECTS_HASH = "50fdd13a308952b889a802a47601b52912c47a811066d02b9ffd3d7f432c5eed"
 LABELS_HASH = "8bade317a17c26e085083a04a579c0aca5ae20a81413f9ad859369451a43961c"

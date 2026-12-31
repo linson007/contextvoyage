@@ -8,7 +8,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from benchmarks import benchmark_dispatch, benchmark_receivers, review_bytecode
-from depvoyage import engine, evidence, graph
+from contextvoyage import engine, evidence, graph
 
 
 class ReceiverStudy(unittest.TestCase):

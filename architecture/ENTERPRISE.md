@@ -36,7 +36,7 @@ The bundled tests check specific code patterns. They do not tell you how accurat
 
 ## Name your services
 
-Service names come from Spring application names, checkout folders and Kubernetes services. Add `depvoyage.services.json` where those are missing or ambiguous. A declaration takes precedence.
+Service names come from Spring application names, checkout folders and Kubernetes services. Add `contextvoyage.services.json` where those are missing or ambiguous. A declaration takes precedence.
 
 ```json
 {
@@ -139,11 +139,11 @@ Copy the [publishing workflow](../examples/ci/publish-facts.yml) into each repos
 
 To publish a signed bundle outside CI, run `contextvoyage-hub push orders.bundle --url https://hub.example/v1/bundles` with the file produced by `contextvoyage-hub export`. Substitute your ingest endpoint and check the returned `status` before assuming the publication is current.
 
-Bundles omit source chunks by default and retain `.depvoyage.jsonl` evidence lines, including observed service and topic metadata. Keep sensitive values out of manifests. Pass `--excerpts` to include the other cited lines, or see [source search](#share-searchable-source). Without a verified expectation the hub uses commit time to select a publication, breaking ties only for the same revision or a direct child. Publication time cannot establish a branch head. A single verified expectation can select its matching signed bundle even when clocks differ.
+Bundles omit source chunks by default and retain `.contextvoyage.jsonl` evidence lines, including observed service and topic metadata. Keep sensitive values out of manifests. Pass `--excerpts` to include the other cited lines, or see [source search](#share-searchable-source). Without a verified expectation the hub uses commit time to select a publication, breaking ties only for the same revision or a direct child. Publication time cannot establish a branch head. A single verified expectation can select its matching signed bundle even when clocks differ.
 
 Push events for GitHub and GitLab are tracked by repository, provider and default branch. The hub combines authenticated before/after transitions and signed parent evidence. An ambiguous order or forced update stays pending until resolved. A duplicate delivery cannot displace an expected descendant. Check `contextvoyage-hub status` for heads, uncertainty and candidate commits. [Reconcile the verified ref](OPERATIONS.md#reconcile-a-branch-head) before a rollback. Environment deployments and expected release SHAs remain independent.
 
-No build system access? Run `python3 -m depvoyage.checkouts repos.json /srv/checkouts` to keep a set of approved clones up to date, then index that folder.
+No build system access? Run `python3 -m contextvoyage.checkouts repos.json /srv/checkouts` to keep a set of approved clones up to date, then index that folder.
 
 ### Link shared libraries
 
@@ -174,37 +174,37 @@ The hub keeps the 20 newest commits of each repository and every deployed one. I
 
 ## Run the shared service
 
-The [Helm chart](../deploy/helm/depvoyage) runs the ingest service and the query hosts. From the root of the intended release checkout, use its package version for the image tag. Push the image to a registry the cluster can pull from.
+The [Helm chart](../deploy/helm/contextvoyage) runs the ingest service and the query hosts. From the root of the intended release checkout, use its package version for the image tag. Push the image to a registry the cluster can pull from.
 
 ```sh
-release_version=$(python3 -c 'from depvoyage import __version__; print(__version__)')
-docker build -f deploy/Dockerfile -t "registry.example/depvoyage:${release_version}" .
-docker push "registry.example/depvoyage:${release_version}"
-helm install depvoyage deploy/helm/depvoyage \
-  --set image.repository=registry.example/depvoyage --set-string image.tag="$release_version" \
+release_version=$(python3 -c 'from contextvoyage import __version__; print(__version__)')
+docker build -f deploy/Dockerfile -t "registry.example/contextvoyage:${release_version}" .
+docker push "registry.example/contextvoyage:${release_version}"
+helm install contextvoyage deploy/helm/contextvoyage \
+  --set image.repository=registry.example/contextvoyage --set-string image.tag="$release_version" \
   --set query.origin=https://context.example --set query.issuer=https://id.example
 ```
 
 To bootstrap a persistent organization directory, [enable the single-replica Helm option](ORGANIZATION.md#deploy-the-directory-with-helm). The default chart leaves it disabled.
 
-Create three Secrets beforehand. Their names are in [values.yaml](../deploy/helm/depvoyage/values.yaml).
+Create three Secrets beforehand. Their names are in [values.yaml](../deploy/helm/contextvoyage/values.yaml).
 
 | Secret | Contents |
 | --- | --- |
-| `depvoyage-store` | `url`, a PostgreSQL connection URL |
-| `depvoyage-publishers` | `policy.json` and any webhook secret files |
-| `depvoyage-issuer` | `issuer.json` with [folder and group grants](IDENTITY.md#grant-access-by-group) |
+| `contextvoyage-store` | `url`, a PostgreSQL connection URL |
+| `contextvoyage-publishers` | `policy.json` and any webhook secret files |
+| `contextvoyage-issuer` | `issuer.json` with [folder and group grants](IDENTITY.md#grant-access-by-group) |
 
 Add an ingress with TLS and request limits, then allow it under `networkPolicy.ingressFrom`. Changes to `issuer.json` apply after the mounted Secret propagates and the access process reloads it. Verify a denial on each replica and each environment before relying on a revocation. Restart the ingest deployment after changing `policy.json`.
 
 For an upgrade, start with a [backed-up test store](OPERATIONS.md#upgrade-the-publication-store). Keep one query endpoint or use affinity through mixed versions. In the approved staging context with a private values file containing the registry, HTTPS addresses and Secret names, inspect the render before upgrading.
 
 ```sh
-helm lint deploy/helm/depvoyage -f staging.yaml --set-string image.tag="${release_version:?}"
-helm template depvoyage deploy/helm/depvoyage -f staging.yaml --set-string image.tag="$release_version"
-helm upgrade depvoyage deploy/helm/depvoyage -f staging.yaml --set-string image.tag="$release_version" --wait
-kubectl rollout status deployment/depvoyage-ingest
-kubectl rollout status statefulset/depvoyage-query
+helm lint deploy/helm/contextvoyage -f staging.yaml --set-string image.tag="${release_version:?}"
+helm template contextvoyage deploy/helm/contextvoyage -f staging.yaml --set-string image.tag="$release_version"
+helm upgrade contextvoyage deploy/helm/contextvoyage -f staging.yaml --set-string image.tag="$release_version" --wait
+kubectl rollout status deployment/contextvoyage-ingest
+kubectl rollout status statefulset/contextvoyage-query
 ```
 
 Repeat the multi-page read on different replicas after sync and the same grant change on every host. Restart from the first page if the snapshot changes. A Helm rollback restores earlier manifests. Restore matching policies, store and directory backups separately before reopening traffic.
@@ -219,7 +219,7 @@ contextvoyage --db graph.sqlite impact_summary --service orders
 
 ### Withdraw a repository
 
-For a lasting withdrawal, revoke the repository’s publishing authorization in the hub policy and restart ingest first. Then run `contextvoyage-hub remove --store store.sqlite orders` as a hub operator, using `--store` or `DEPVOYAGE_STORE` to select the intended hub store. The next successful sync removes the repository from the default graph and its environment graphs. Review separate retention for backups and exported snapshots.
+For a lasting withdrawal, revoke the repository’s publishing authorization in the hub policy and restart ingest first. Then run `contextvoyage-hub remove --store store.sqlite orders` as a hub operator, using `--store` or `CONTEXTVOYAGE_STORE` to select the intended hub store. The next successful sync removes the repository from the default graph and its environment graphs. Review separate retention for backups and exported snapshots.
 
 ## Read route matches
 
@@ -247,7 +247,7 @@ Counts cover only the folders the caller can read. A caller with narrow access s
 contextvoyage-pr base.sqlite head.sqlite --graph graph.sqlite
 ```
 
-The default command prints private Markdown. To send that detailed report to GitHub, set `GITHUB_TOKEN` and pass `--post owner/repository#number`. The command updates the first marked bot comment it finds in the first 3,000 comments. Otherwise it creates a comment. For count-only delivery, see [GitHub Checks and GitLab notes](#publish-checks-and-merge-request-notes). The [pull request workflow](../examples/ci/pull-request-impact.yml) shows remote reporting with a short-lived token. Use `--hub-url https://context.example/mcp` in place of `--graph graph.sqlite` and set `DEPVOYAGE_TOKEN` for a reader with [impact_summary access](../GATEWAY.md#limit-tools-and-check-service-health). Owner names appear as code, so the comment notifies nobody.
+The default command prints private Markdown. To send that detailed report to GitHub, set `GITHUB_TOKEN` and pass `--post owner/repository#number`. The command updates the first marked bot comment it finds in the first 3,000 comments. Otherwise it creates a comment. For count-only delivery, see [GitHub Checks and GitLab notes](#publish-checks-and-merge-request-notes). The [pull request workflow](../examples/ci/pull-request-impact.yml) shows remote reporting with a short-lived token. Use `--hub-url https://context.example/mcp` in place of `--graph graph.sqlite` and set `CONTEXTVOYAGE_TOKEN` for a reader with [impact_summary access](../GATEWAY.md#limit-tools-and-check-service-health). Owner names appear as code, so the comment notifies nobody.
 
 The report covers what static analysis can see. An empty report does not mean a change is safe.
 
@@ -359,7 +359,7 @@ A successful command can report gaps. A matching revision does not establish ext
 
 ## Track consumer migrations
 
-Try the [Enterprise dashboard demo](https://linson007.github.io/depvoyage/enterprise-dashboard.html) with synthetic staging data. In a private dashboard, select the synchronized shared graph to open **Organization**. Check the environment, sequence, pending publications and service owners. The view covers the current query host’s graph. Check each deployment environment on its corresponding host.
+Try the [Enterprise dashboard demo](https://linson007.github.io/contextvoyage/enterprise-dashboard.html) with synthetic staging data. In a private dashboard, select the synchronized shared graph to open **Organization**. Check the environment, sequence, pending publications and service owners. The view covers the current query host’s graph. Check each deployment environment on its corresponding host.
 
 With both a synchronized hub graph and `--review-state reviews.sqlite`, **Organization** also shows the active policy decision, evidence counts and migration stages. Recorded evidence can become outdated after a publication changes. Always check the current policy and supporting tests. The view is read-only.
 
@@ -423,20 +423,20 @@ The newest registered version is active. Increase the version for every change t
 
 ### Start the shared portal
 
-[Preview the review portal](https://linson007.github.io/depvoyage/review-portal.html) with a fictional registry, migration history, source citations and incident windows. This public sample accepts no credentials or updates. The following steps are for your own authenticated deployment.
+[Preview the review portal](https://linson007.github.io/contextvoyage/review-portal.html) with a fictional registry, migration history, source citations and incident windows. This public sample accepts no credentials or updates. The following steps are for your own authenticated deployment.
 
 Configure [federated identity](IDENTITY.md) and the [service account ceiling](../GATEWAY.md#streamable-http) first. Set the audience to `https://context.example/mcp` for this example. Terminate TLS at the same origin, preserve Host and Origin, disable caching and redact Authorization in the proxy. Keep the local bind address private. Use the graph for the plan's exact environment as the primary database.
 
 ```sh
-python3 -m depvoyage.http_gateway --db graph.sqlite --policy uid-policy.json \
+python3 -m contextvoyage.http_gateway --db graph.sqlite --policy uid-policy.json \
   --audit requests.audit.jsonl --federation issuer.json \
   --origin https://context.example --issuer https://id.example \
   --review-state reviews.sqlite
 ```
 
-Open `https://context.example/review` and enter a short-lived access token. The browser holds the token in memory. Sign out before leaving a shared device. The portal accepts whole registered repository grants with `impact_summary` and the `depvoyage:read` scope. Narrower folder grants remain available through MCP. Search and source citations require `search_code` and `file_at` respectively, plus retained source. Every query, draft export and baseline download rechecks access.
+Open `https://context.example/review` and enter a short-lived access token. The browser holds the token in memory. Sign out before leaving a shared device. The portal accepts whole registered repository grants with `impact_summary` and the `contextvoyage:read` scope. Narrower folder grants remain available through MCP. Search and source citations require `search_code` and `file_at` respectively, plus retained source. Every query, draft export and baseline download rechecks access.
 
-The registry lists only visible repositories. Filter by name, domain, status or owner. Compare expected and indexed commits and expand **Migration history** for up to 50 recent entries. To record a decision, the token also needs **depvoyage:review** and the caller must be a registered reviewer for that repository. Enter a test or compatibility evidence reference before selecting **verified**. All authorized readers of that repository can read the reference. Do not paste credentials or information about inaccessible repositories.
+The registry lists only visible repositories. Filter by name, domain, status or owner. Compare expected and indexed commits and expand **Migration history** for up to 50 recent entries. To record a decision, the token also needs **contextvoyage:review** and the caller must be a registered reviewer for that repository. Enter a test or compatibility evidence reference before selecting **verified**. All authorized readers of that repository can read the reference. Do not paste credentials or information about inaccessible repositories.
 
 Concurrent edits are checked against the last event number, policy version and publication digest. Reload the registry after a conflict. A newer publication at the same Git revision invalidates prior verification when its bundle changes. A failed audit write rolls back the update. Revocation applies to subsequent requests. Removing an old decision from a release requires a superseding update or a new policy version.
 
@@ -496,8 +496,8 @@ A sync compares the repository manifest with local state, including revisions an
 Publishers send complete fact bundles for their repositories. On sync, each query host stores the whole graph for its selected environment in SQLite. Sync compares repository manifests, applies changed bundles and refreshes links across the graph. Measure memory, storage and sync latency with representative bundles before expanding the pilot. The regular test matrix uses SQLite. A [disposable PostgreSQL and Helm rehearsal](READINESS.md#shared-deployment-rehearsal) covers a small fixture. Qualify your own staging topology separately.
 
 - **Freshness** `index_status` lists `stale_repositories`, where a newer commit is known or the last facts were unusable. `contextvoyage-hub status` lists published bundles under `repositories`. Check `pending` and `deployments` separately for repositories without a published bundle.
-- **Metrics** Watch request errors, latency, graph age and `depvoyage_hub_sync_age_seconds` on the metrics port. An idle sync updates only the sync timestamp.
-- **Audit** `python3 -m depvoyage.audit_export` writes each record to standard output as JSON lines or CEF and remembers its position. After a crash it can repeat a record, so remove duplicates downstream if that matters.
+- **Metrics** Watch request errors, latency, graph age and `contextvoyage_hub_sync_age_seconds` on the metrics port. An idle sync updates only the sync timestamp.
+- **Audit** `python3 -m contextvoyage.audit_export` writes each record to standard output as JSON lines or CEF and remembers its position. After a crash it can repeat a record, so remove duplicates downstream if that matters.
 - **Upgrades** The hub accepts facts only from the same index format. Upgrade the hub and builds together when the format changes, then republish each repository.
 - **Backups** Back up PostgreSQL. Query hosts rebuild their graph from it.
 

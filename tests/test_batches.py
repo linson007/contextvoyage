@@ -9,7 +9,7 @@ import sys
 import unittest
 from contextlib import closing
 
-from depvoyage import batch_catalog, engine, graph, pr_report, review, web
+from contextvoyage import batch_catalog, engine, graph, pr_report, review, web
 from tests.test_enterprise import Workspace
 from tests.test_hub import commit
 
@@ -394,7 +394,7 @@ class BatchXML(Workspace):
             status="COMPLETED",
             duration_ms=2000,
         )
-        self.index({"orders/run.depvoyage.jsonl": record})
+        self.index({"orders/run.contextvoyage.jsonl": record})
         self.assertEqual(graph.run(self.db, "list_batches")["total"], 0)
         self.assertEqual(
             graph.run(self.db, "list_batches", section="runs")["items"][0]["evidence"][0]["duration_ms"], 2000
@@ -411,7 +411,7 @@ class BatchXML(Workspace):
             dict(parameters="password"),
         ):
             self.assertTrue(
-                engine.parse_file("run.depvoyage.jsonl", json.dumps({**record, **extra}).encode()).error
+                engine.parse_file("run.contextvoyage.jsonl", json.dumps({**record, **extra}).encode()).error
             )
 
     def test_xml_encoding_and_kubernetes(self):
@@ -460,7 +460,7 @@ class BatchJava(Workspace):
             AmazonS3 storage;
             public void afterJob(JobExecution execution) { storage.putObject("reports","done.txt","done"); }
           }""",
-                "auditor/input.depvoyage.jsonl": '{"source":"service:auditor","relation":"declared_import","target":"artifact:s3://reports/done.txt"}',
+                "auditor/input.contextvoyage.jsonl": '{"source":"service:auditor","relation":"declared_import","target":"artifact:s3://reports/done.txt"}',
             }
         )
         job = graph.run(self.db, "list_batches")["items"][0]
@@ -968,7 +968,7 @@ stock:
         self.assertFalse(list(review.candidates(before, review.facts(self.db, XML_PATH))))
 
     def test_unsafe_location_controls(self):
-        from depvoyage.batch import resource
+        from contextvoyage.batch import resource
 
         for value in (
             "s3://example/",
@@ -1073,7 +1073,7 @@ class SpringIntegration(Workspace):
 
 class ReviewCoverage(Workspace):
     def test_unknown_destination_does_not_turn_into_a_contract_removal(self):
-        from depvoyage import ci_report
+        from contextvoyage import ci_report
 
         producer = "orders/export.xml"
         original = XML.replace("FlatFileItemReader", "FlatFileItemWriter")
@@ -1303,7 +1303,7 @@ class ScheduleEvidence(Workspace):
 
         self.index(
             {
-                "shop/evidence.depvoyage.jsonl": row("2026-12-13T07:00:00+05:30", "staging")
+                "shop/evidence.contextvoyage.jsonl": row("2026-12-13T07:00:00+05:30", "staging")
                 + "\n"
                 + row("2026-12-13T03:00:00Z", "production")
             }

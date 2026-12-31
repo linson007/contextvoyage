@@ -6,7 +6,7 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import engine, flow, graph
+from contextvoyage import engine, flow, graph
 
 
 class FlowTests(unittest.TestCase):

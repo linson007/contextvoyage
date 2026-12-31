@@ -7,14 +7,14 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from benchmarks import benchmark_alerts, benchmark_method_votes, benchmark_recovery
-from depvoyage import java_compatibility, latency, query_plan, review_policy
+from contextvoyage import java_compatibility, latency, query_plan, review_policy
 from tests.test_service_links import installed
 
 
 class Rounds(unittest.TestCase):
     @unittest.skipUnless(installed("tree_sitter_java"), "Java grammar")
     def test_literal_retry(self):
-        from depvoyage import languages, syntax_retry
+        from contextvoyage import languages, syntax_retry
 
         grammar = languages.parser("java")
         for raw, valid in [
@@ -70,7 +70,7 @@ class Rounds(unittest.TestCase):
             with ZipFile(dependency, "w") as jar:
                 jar.writestr("META-INF/versions/11/example/Record.class", b"")
             with (
-                patch("depvoyage.java_compatibility.subprocess.run", side_effect=AssertionError),
+                patch("contextvoyage.java_compatibility.subprocess.run", side_effect=AssertionError),
                 self.assertRaisesRegex(ValueError, "duplicates API"),
             ):
                 java_compatibility.check([src], api, api, [dependency])

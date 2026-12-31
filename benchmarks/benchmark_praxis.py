@@ -6,9 +6,9 @@ from collections import Counter
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import engine, graph
-from depvoyage.incidents import identifier
-from depvoyage.publish_index import reader
+from contextvoyage import engine, graph
+from contextvoyage.incidents import identifier
+from contextvoyage.publish_index import reader
 
 
 def targets(labels):

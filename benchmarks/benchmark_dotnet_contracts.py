@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 from benchmarks import benchmark_aspire, benchmark_enterprise as enterprise
 from benchmarks.benchmark_frozen import fingerprint
-from depvoyage import web
+from contextvoyage import web
 
 PREFIX = "eShop/src/"
 SEND = "OrderProcessor/Services/GracePeriodManagerService.cs"

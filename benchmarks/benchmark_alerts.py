@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from statistics import median
 
-from depvoyage.latency import scan, stronger
+from contextvoyage.latency import scan, stronger
 
 
 def score(alerts, injected, gold):

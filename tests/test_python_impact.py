@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from benchmarks.benchmark_holdout import review
-from depvoyage import engine, graph
+from contextvoyage import engine, graph
 
 CLIENT = """class Client:
     def __enter__(self):

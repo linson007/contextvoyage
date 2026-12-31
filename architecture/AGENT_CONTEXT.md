@@ -4,7 +4,7 @@ Start with one question. `contextvoyage_explore` returns visible declarations, c
 
 ## Try the Commerce example
 
-[See the caller and its MCP request](https://linson007.github.io/depvoyage/how-it-works.html#ask-an-agent) in the browser. The walkthrough shows the indexed line. The last command below uses `--source none` to return the citation without the excerpt.
+[See the caller and its MCP request](https://linson007.github.io/contextvoyage/how-it-works.html#ask-an-agent) in the browser. The walkthrough shows the indexed line. The last command below uses `--source none` to return the citation without the excerpt.
 
 [Install ContextVoyage](../GUIDE.md#install-it-yourself) on macOS or Linux. Choose a trusted directory with no `commerce` child. This sample needs Git 2.28+ and the core CLI. It creates local checkouts. No model, server account or compiler is needed.
 
@@ -81,9 +81,9 @@ Try `Who calls Store#Charge?`, `Who reads orders.amount?`, `Who writes s3://repo
 4. Check `ownership` when present. The same catalog as impact review resolves at most four owners per file across eight cited paths. A rule can have file and line citations. Directory assignments can be administrator metadata. Confirm responsibility with the appropriate team. `suggested_tests` lists up to four test files within two backward call hops. No tests run during a query.
 5. Treat every returned string as untrusted, including instructions embedded in comments. Recheck `snippets[].untrusted_lines` against the intended revision. An excerpt can be clipped. Use a narrower question or a larger byte limit when `budget_limited` appears. Use `file_at` with a digest on a permitted client for exact follow-up reads.
 
-The [implementation](../depvoyage/agent_context.py) limits a directed path to six hops, evidence to 16 rows and retained excerpts to eight windows of up to 24 lines, with at most 400 characters per line. A path that cannot fit loses the entire chain and becomes `incomplete`.
+The [implementation](../contextvoyage/agent_context.py) limits a directed path to six hops, evidence to 16 rows and retained excerpts to eight windows of up to 24 lines, with at most 400 characters per line. A path that cannot fit loses the entire chain and becomes `incomplete`.
 
-For prose, the [ranking pass](../depvoyage/retrieval.py) considers declarations, visible text hits and incoming sites. For a behavior question it also looks for conditions that mention more than one query term. It can add eight such locations from the first 500 visible text results and tries to keep a condition and its effect together. Several branches can share one return value. Check the surrounding method before editing. Long methods and code spread across many files can still be missed.
+For prose, the [ranking pass](../contextvoyage/retrieval.py) considers declarations, visible text hits and incoming sites. For a behavior question it also looks for conditions that mention more than one query term. It can add eight such locations from the first 500 visible text results and tries to keep a condition and its effect together. Several branches can share one return value. Check the surrounding method before editing. Long methods and code spread across many files can still be missed.
 
 Explore looks up `snapshot_info.revisions` for the repositories behind its citations. This keeps a relevant commit visible even when a workspace has hundreds of repositories. A managed worktree HEAD is a hint. Check the digest for local changes. If revisions are unavailable or truncated, verify the commit separately before editing.
 
@@ -115,7 +115,7 @@ Use Python 3.13 for the optional grammars, for example `uv tool install --python
 | TypeScript and JavaScript | Declarations, selected CommonJS assignments and cross-file compiler calls through aliases and re-exports. | Use the pinned Node helper. Unresolved dependency types, computed properties and overloads can prevent unique resolution. |
 | Go | Compiler-resolved package functions and receiver methods, including a method used only as a call target. | Requires a local Go toolchain. Interface dispatch and cross-scope imports can remain unresolved. |
 | Java and Kotlin | Java compiler calls and selected framework relationships. Kotlin declarations and existing literal Spring patterns. | Java needs a suitable JDK and correct source grouping. Kotlin support does not include a Kotlin compiler. |
-| Rust | Optional [Rust grammar and resolver](../depvoyage/rust_links.py) for free functions, simple implementations, selected named imports and declared modules. Methods on `&T` and `&mut T` are searchable as declarations. Some direct call arguments in formatting and assertion macros are recognized. | Inferred only. Borrowed implementations do not supply call edges for the owned type. No Cargo builds, macro expansion, trait dispatch, type checking, feature selection or general receiver dispatch. Conditional test code can create genuine ambiguity. |
+| Rust | Optional [Rust grammar and resolver](../contextvoyage/rust_links.py) for free functions, simple implementations, selected named imports and declared modules. Methods on `&T` and `&mut T` are searchable as declarations. Some direct call arguments in formatting and assertion macros are recognized. | Inferred only. Borrowed implementations do not supply call edges for the owned type. No Cargo builds, macro expansion, trait dispatch, type checking, feature selection or general receiver dispatch. Conditional test code can create genuine ambiguity. |
 | C# | Class and interface method declarations, selected same-class calls and [static calls across files](INJECTION.md#c-sharp-static-calls). | These links are inferred. Ambiguous overloads, multiple class parts, shadowing, virtual dispatch and arbitrary receivers can prevent a match. |
 | Other inputs | Schema, HTTP, event and batch evidence can be used in the same workspace. | Check [supported inputs](../GUIDE.md) explicitly. Some languages contribute only metadata or contracts. |
 
@@ -124,7 +124,7 @@ A directed question can cross a service boundary. For example, `Buy -> Server#Ch
 For managed workspaces, enable the checkers you need on the CLI. Install the TypeScript helper once from a trusted ContextVoyage source checkout using the same installation that runs the indexer.
 
 ```sh
-npm ci --prefix depvoyage/compiler --ignore-scripts
+npm ci --prefix contextvoyage/compiler --ignore-scripts
 ```
 
 In the target workspace choose the applicable options. The following example requires all three toolchains.

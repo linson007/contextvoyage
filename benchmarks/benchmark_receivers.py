@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 from benchmarks import benchmark_enterprise as enterprise
 from benchmarks.benchmark_frozen import fingerprint
-from depvoyage import __version__, graph, java_build, web
+from contextvoyage import __version__, graph, java_build, web
 
 LABELS = "719a5ebc613bc30ba9cbc82c91017d84564b78d3a35bc1812877b02ee70733c5"
 

@@ -10,8 +10,8 @@ from tempfile import TemporaryDirectory
 
 from benchmarks import benchmark_context as replay
 from benchmarks.benchmark_git_context import history, methods
-from depvoyage import engine
-from depvoyage.git_sources import git
+from contextvoyage import engine
+from contextvoyage.git_sources import git
 
 PROJECTS = {
     "commons-math": "2c9da320aff92a6b25b8d0a5e59dda29064edf08",

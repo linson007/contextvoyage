@@ -4,7 +4,7 @@ import importlib.util
 import shutil
 from pathlib import Path
 
-from depvoyage import semantic, ts_analysis
+from contextvoyage import semantic, ts_analysis
 
 INSTALLED = (
     shutil.which("node")

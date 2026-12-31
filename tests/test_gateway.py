@@ -8,7 +8,7 @@ import threading
 import unittest
 from pathlib import Path
 
-from depvoyage import engine, gateway
+from contextvoyage import engine, gateway
 
 
 @unittest.skipUnless(sys.platform in ("linux", "darwin"), "Unix peer credentials required")
@@ -47,7 +47,7 @@ class AccessTests(unittest.TestCase):
         }
         notification = {"jsonrpc": "2.0", "method": "notifications/initialized"}
         output = subprocess.check_output(
-            [sys.executable, "-m", "depvoyage.gateway", "relay", "--socket", str(self.address)],
+            [sys.executable, "-m", "contextvoyage.gateway", "relay", "--socket", str(self.address)],
             input=json.dumps(notification) + "\n" + json.dumps(request) + "\n",
             text=True,
             timeout=5,

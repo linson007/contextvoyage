@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from benchmarks.benchmark_context import evaluate
-from depvoyage import engine, git_sources, graph, java_context, review
+from contextvoyage import engine, git_sources, graph, java_context, review
 from tests.support import AVAILABLE
 from tests.test_service_links import installed
 
@@ -275,7 +275,7 @@ class ContextTests(unittest.TestCase):
             "environment": "qa",
             "observed_at": "2026-11-01T00:00:00Z",
         }
-        self.write("ops/trace.depvoyage.jsonl", json.dumps(observed))
+        self.write("ops/trace.contextvoyage.jsonl", json.dumps(observed))
         self.assertFalse(engine.index(self.db, self.root)["errors"])
 
         def signals():
@@ -470,7 +470,7 @@ class ContextTests(unittest.TestCase):
                 relation="declared_call",
             )
         )
-        self.write("a/trace.depvoyage.jsonl", "\n".join(map(json.dumps, calls)))
+        self.write("a/trace.contextvoyage.jsonl", "\n".join(map(json.dumps, calls)))
         engine.index(self.db, self.root)
 
         def run(**kw):
@@ -518,7 +518,7 @@ class ContextTests(unittest.TestCase):
                 "method": "GET",
             }
         )
-        self.write("a/trace.depvoyage.jsonl", "\n".join(map(json.dumps, calls)))
+        self.write("a/trace.contextvoyage.jsonl", "\n".join(map(json.dumps, calls)))
         engine.index(self.db, self.root)
         pairs = graph.run(self.db, "reconcile", node="service:orders")["pairs"]
         self.assertEqual(
@@ -528,7 +528,7 @@ class ContextTests(unittest.TestCase):
 
     def test_reconciliation(self):
         self.write(
-            "a/trace.depvoyage.jsonl",
+            "a/trace.contextvoyage.jsonl",
             json.dumps(
                 {
                     "source": "python:a/app.py.run",
@@ -546,7 +546,7 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(pairs[0]["missing"], ["declared"])
 
         self.write(
-            "a/catalog.depvoyage.jsonl",
+            "a/catalog.contextvoyage.jsonl",
             json.dumps(
                 {
                     "relation": "declared_call",

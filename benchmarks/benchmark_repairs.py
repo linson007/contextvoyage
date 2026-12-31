@@ -8,8 +8,8 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import engine
-from depvoyage.git_sources import git
+from contextvoyage import engine
+from contextvoyage.git_sources import git
 
 PIN = "4257f44b0ff1181dedaedee6a447e133219fcebf"
 EDITS = {

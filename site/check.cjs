@@ -38,11 +38,11 @@ const { chromium } = require("playwright-core"),
       } else {
         const canonical = file === "index.html" ? "" : file;
         assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),
-          "https://linson007.github.io/depvoyage/" + canonical);
+          "https://linson007.github.io/contextvoyage/" + canonical);
         const description = await page.locator('meta[name="description"]').getAttribute("content");
         assert.ok(description.length > 40, file);
         assert.doesNotMatch(description, /documentation for developers and coding agents/);
-        assert.equal(await page.locator('article a[href*="/depvoyage/blob/main/benchmarks/"]').count(), 0, file);
+        assert.equal(await page.locator('article a[href*="/contextvoyage/blob/main/benchmarks/"]').count(), 0, file);
         assert.equal(await page.locator('meta[property="og:description"]').getAttribute("content"), description);
         assert.equal(await page.locator('meta[name="twitter:title"]').getAttribute("content"),
           await page.locator('meta[property="og:title"]').getAttribute("content"));
@@ -92,13 +92,13 @@ const { chromium } = require("playwright-core"),
     assert.ok(!(await sitemap.text()).includes(unlisted));
     assert.ok(!pages.includes("teams.html"));
     const robots = await page.request.get(base + "robots.txt");
-    assert.match(await robots.text(), /^Sitemap: https:\/\/linson007\.github\.io\/depvoyage\/sitemap\.xml$/m);
+    assert.match(await robots.text(), /^Sitemap: https:\/\/linson007\.github\.io\/contextvoyage\/sitemap\.xml$/m);
     await page.goto(base + "changelog.html");
     const archived = await page.locator(".chapter h2").first().getAttribute("id");
     await page.goto(base + "changelog.html#" + archived);
     await page.locator("#" + archived).waitFor();
     await page.goto(base + "docs.html");
-    assert.deepEqual(await page.locator("#depvoyage > ul:first-of-type a").allTextContents(),
+    assert.deepEqual(await page.locator("#contextvoyage > ul:first-of-type a").allTextContents(),
       ["Try the sample", "Use my repositories", "Connect my agent"]);
     assert.deepEqual(await page.locator("#quick-start + p + ul a").allTextContents(),
       ["Find code", "Trace dependencies", "Review changes", "Investigate incidents"]);
@@ -154,7 +154,7 @@ const { chromium } = require("playwright-core"),
       const previous = page.viewportSize();
       for (const width of [1350, 390, 320]) {
         await page.setViewportSize({width, height:850});
-        await page.locator(".hero").screenshot({path:`/tmp/depvoyage-hero-${width}.png`});
+        await page.locator(".hero").screenshot({path:`/tmp/contextvoyage-hero-${width}.png`});
       }
       await page.setViewportSize(previous);
     }
@@ -164,7 +164,7 @@ const { chromium } = require("playwright-core"),
       ["how-it-works.html#ask-an-agent", "dashboard.html?view=map", "dashboard.html?view=review",
         "investigation.html#automated-root-cause-analysis"]);
     assert.equal(await page.locator("#setup pre code").textContent(), explorePrompt);
-    assert.ok(explorePrompt.includes("https://linson007.github.io/depvoyage/setup.md"));
+    assert.ok(explorePrompt.includes("https://linson007.github.io/contextvoyage/setup.md"));
     assert.ok(fs.readFileSync(__dirname + "/../README.md", "utf8").includes(explorePrompt));
     assert.equal(await page.locator("#setup .terminalbar").textContent(), "Agent setup · Explore");
     const exploreLink = page.locator('#setup a[href="agent-context.html"]');
@@ -202,9 +202,9 @@ const { chromium } = require("playwright-core"),
     const commit = (await page.locator("footer .rev").getAttribute("href")).split("/").at(-1);
     const sources = await page.locator("#steps small a").evaluateAll(links => links.map(a => a.href));
     assert.equal(sources.length, 8);
-    assert.ok(sources.some(href => href.includes("/depvoyage/agent_context.py#L")));
+    assert.ok(sources.some(href => href.includes("/contextvoyage/agent_context.py#L")));
     for (const href of sources) {
-      assert.ok(href.includes("/blob/" + commit + "/depvoyage/"));
+      assert.ok(href.includes("/blob/" + commit + "/contextvoyage/"));
       assert.match(href, /\.py#L[1-9]\d*$/);
     }
     for (const [id, name, args] of [
@@ -220,15 +220,15 @@ const { chromium } = require("playwright-core"),
     assert.deepEqual(await page.locator(".caller-example code").allTextContents(),
       ["orders/tests/test_cancel.py:4", 'await cancel_order("123")']);
     const citedLine = new URL(await page.locator(".caller-example a").getAttribute("href"));
-    assert.equal(citedLine.pathname, `/linson007/depvoyage/blob/${commit}/depvoyage/web.py`);
-    const sampleLines = fs.readFileSync(__dirname + "/../depvoyage/web.py", "utf8").split("\n");
+    assert.equal(citedLine.pathname, `/linson007/contextvoyage/blob/${commit}/contextvoyage/web.py`);
+    const sampleLines = fs.readFileSync(__dirname + "/../contextvoyage/web.py", "utf8").split("\n");
     assert.equal(sampleLines[Number(citedLine.hash.slice(2)) - 1].trim(), 'await cancel_order("123")');
     assert.match(await page.innerText("#run-locally ~ pre"), /contextvoyage explore 'Who calls cancel_order\?' --workspace "\$PWD"/);
     for (const width of [1350, 390, 320]) {
       await page.setViewportSize({ width, height: 850 });
       await page.evaluate(() => scrollTo(0, 0));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      if (process.env.TOUR_SHOTS) await page.screenshot({path: `/tmp/depvoyage-tour-${width}.png`, fullPage:true});
+      if (process.env.TOUR_SHOTS) await page.screenshot({path: `/tmp/contextvoyage-tour-${width}.png`, fullPage:true});
       for (const start of [32, 0, 8, 16, 24, 40]) {
         await page.locator(`[data-seek="${start}"]`).click();
         await page.waitForFunction(t => {
@@ -240,7 +240,7 @@ const { chromium } = require("playwright-core"),
       }
       assert.equal(await video.evaluate(el => el.duration), 48);
       await page.goto(base);
-      if (process.env.TOUR_SHOTS) await page.screenshot({path: `/tmp/depvoyage-start-${width}.png`, fullPage:true});
+      if (process.env.TOUR_SHOTS) await page.screenshot({path: `/tmp/contextvoyage-start-${width}.png`, fullPage:true});
       assert.ok(await exploreLink.isVisible());
       await page.locator(width === 390 ? ".workflows a:first-child" : ".sample-answer").click();
       await page.waitForURL("**/how-it-works.html#ask-an-agent");
@@ -354,7 +354,7 @@ const { chromium } = require("playwright-core"),
     assert.equal(await page.locator('article img[src="dashboard.png"]').count(), 1);
     await page.goto(base);
     assert.deepEqual(await page.locator("#setup p code").allTextContents(), ["contextvoyage init", "contextvoyage_explore"]);
-    assert.match(await page.locator("#setup pre code").textContent(), /depvoyage\/setup\.md/);
+    assert.match(await page.locator("#setup pre code").textContent(), /contextvoyage\/setup\.md/);
     const guide = await page.request.get(base + "setup.md");
     assert.equal(guide.status(), 200);
     assert.equal(await guide.text(), fs.readFileSync(__dirname + "/../setup.md", "utf8"));
@@ -425,7 +425,7 @@ const { chromium } = require("playwright-core"),
     await page.waitForURL("**/tools.html#compact-mode");
     const build = await page.locator("footer .rev").getAttribute("href");
     const source = await page.locator(".byline a").getAttribute("href");
-    assert.match(source, /\/blob\/[0-9a-f]{40}\/depvoyage\/graph\.py$/);
+    assert.match(source, /\/blob\/[0-9a-f]{40}\/contextvoyage\/graph\.py$/);
     assert.equal(source.split("/").at(-3), build.split("/").at(-1));
     assert.equal(await page.locator("#review-tools + p + p a").count(),8);
     for (const [name, size] of [["Review",8], ["Compact",12], ["Explore",1], ["Full",45]]) {
@@ -512,7 +512,7 @@ const { chromium } = require("playwright-core"),
       assert.equal(await grid.getAttribute("data-scores"),metric);
       assert.equal(await page.locator("[data-metric][aria-pressed=true]").getAttribute("data-metric"),metric);
       const expected = Object.keys(original.projects).flatMap(key =>
-        [raw.root.projects[key].depvoyage, raw.checkout.projects[key].depvoyage, original.projects[key].repowise]
+        [raw.root.projects[key].contextvoyage, raw.checkout.projects[key].contextvoyage, original.projects[key].repowise]
           .map(row => (row[metric]*100).toFixed(2)+"%"));
       assert.deepEqual(await grid.locator("td span").allTextContents(),expected);
     }
@@ -767,7 +767,7 @@ async function checkDemo(page) {
   for (const width of [1350, 320]) {
     await page.setViewportSize({width, height: 880});
     await route("home");
-    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/depvoyage-preview-${width}.png`});
+    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/contextvoyage-preview-${width}.png`});
     if (width > 800) {
       await click("#review-order");
       await demo.locator(".file-review").waitFor();
@@ -776,7 +776,7 @@ async function checkDemo(page) {
     await click('[data-node="topic:order.cancelled"]');
     await demo.locator("dialog .confidence-note").first().waitFor();
     assert(await demo.locator("dialog").evaluate(d => d.scrollWidth <= d.clientWidth + 1));
-    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/depvoyage-confidence-${width}.png`});
+    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/contextvoyage-confidence-${width}.png`});
     await require("./check-receivers.cjs")(demo.locator("dialog:visible").first());
     assert.match(await demo.locator("dialog .confidence-note").first().innerText(), /Evidence [0-4]\/4/);
     await click('dialog [data-file="orders/api.py"]');
@@ -915,7 +915,7 @@ async function checkDemo(page) {
     const observedTopic=demo.locator(".catalog-operation").filter({hasText:"commerce/shipment.dispatched"});
     await observedTopic.locator("summary").click();
     assert.deepEqual(await observedTopic.locator(".catalog-evidence-role").allTextContents(), ["Observed publisher"]);
-    await observedTopic.locator('[data-file="partners/rules.depvoyage.jsonl"]').click();
+    await observedTopic.locator('[data-file="partners/rules.contextvoyage.jsonl"]').click();
     await demo.locator(".file-review mark").filter({hasText:/observed_publish/}).waitFor();
     assert.doesNotMatch(await demo.locator(".file-review mark").innerText(), /observed_consume/);
     await click("#close");
@@ -943,7 +943,7 @@ async function checkDemo(page) {
     await example.locator(".sample-next summary").click();
     await example.locator(".sample-next mark").getByText(/cancel_order/).waitFor();
     assert.ok(await demo.locator("body").evaluate(b=>b.scrollWidth<=b.clientWidth+1), "event review fits");
-    if (process.env.DEMO_SHOTS) await page.screenshot({path:`/tmp/depvoyage-event-review-${width}.png`});
+    if (process.env.DEMO_SHOTS) await page.screenshot({path:`/tmp/contextvoyage-event-review-${width}.png`});
     await steps.getByText("Orders only").click();
     await example.getByText("0 current consumers", {exact:true}).waitFor();
     await example.getByText("Visible index only", {exact:true}).waitFor();
@@ -984,7 +984,7 @@ async function checkDemo(page) {
       if (width < 600) await page.setViewportSize({width, height:1500});
       const notice = example.locator(".notice");
       await notice.evaluate(node => node.scrollIntoView({block:"center"}));
-      await notice.screenshot({path:`/tmp/depvoyage-payload-${width}.png`});
+      await notice.screenshot({path:`/tmp/contextvoyage-payload-${width}.png`});
       await page.setViewportSize(viewport);
     }
     assert.ok(await demo.locator("body").evaluate(b=>b.scrollWidth<=b.clientWidth+1), "payload review fits");
@@ -1014,7 +1014,7 @@ async function checkDemo(page) {
     // The sample offers precomputed file sets. Live Git status and indexed-file search require a private workspace.
     assert.equal(await demo.locator("#saveReview, #markdown, #review-git-files, #review-file-search, #loadNotes, #draft [name=manifest]").count(), 0);
     assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1));
-    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/depvoyage-review-${width}.png`});
+    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/contextvoyage-review-${width}.png`});
     await demo.getByRole("button", {name:"Preview draft", exact:true}).click();
     await demo.locator("#team-markdown pre").getByText(/Team change review/).waitFor();
     await click('#results [data-file="warehouse/release.py"]');
@@ -1034,7 +1034,7 @@ async function checkDemo(page) {
     assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1));
     if (process.env.DEMO_SHOTS) {
       await demo.locator("#planner-output").evaluate(el=>el.scrollIntoView({block:"start"}));
-      await page.screenshot({path: `/tmp/depvoyage-planner-${width}.png`});
+      await page.screenshot({path: `/tmp/contextvoyage-planner-${width}.png`});
     }
     await click("#planner-status button");
     await demo.locator("#planner-review").getByText("Blocked",{exact:true}).first().waitFor();
@@ -1061,10 +1061,10 @@ async function checkDemo(page) {
     assert.equal(await files.isVisible(), false);
     await proposal.getByRole("button", {name:"Analyze proposal"}).click();
     await demo.locator("#results").getByText("Blocked", {exact:true}).last().waitFor();
-    await demo.getByText("Blocking policy · partners/rules.depvoyage.jsonl:2", {exact:true}).click();
+    await demo.getByText("Blocking policy · partners/rules.contextvoyage.jsonl:2", {exact:true}).click();
     await demo.locator(".impact-policy pre").getByText(/Fictional warehouse policy 42/).waitFor();
     await click(".impact-policy [data-file]");
-    await demo.locator(".file-review h2").getByText("partners/rules.depvoyage.jsonl").waitFor();
+    await demo.locator(".file-review h2").getByText("partners/rules.contextvoyage.jsonl").waitFor();
     await click("#close");
     const capability = proposal.getByLabel("Capability (optional)");
     await demo.locator("#impact-requirement").selectOption("Can a paid order be partially cancelled?");
@@ -1088,13 +1088,13 @@ async function checkDemo(page) {
     assert.equal(await demo.locator("#results .bad").count(), 0);
     assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1), "proposal impact");
     await demo.locator("#results").getByText(/Missing conditions/).waitFor();
-    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/depvoyage-proposal-${width}.png`});
+    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/contextvoyage-proposal-${width}.png`});
     const removal = proposal.getByLabel("Proposed removal (optional)");
     await removal.selectOption("topic:order.cancelled");
     await proposal.getByRole("button", {name:"Analyze proposal"}).click();
     await demo.locator(".removal-impact").getByText(/2 other services/).waitFor();
     assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1), "removal impact");
-    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/depvoyage-removal-${width}.png`});
+    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/contextvoyage-removal-${width}.png`});
     await click('.removal-impact [data-file="shipping/listener.py"]');
     await demo.locator(".file-review mark").first().waitFor();
     await click("#close");
@@ -1121,7 +1121,7 @@ async function checkDemo(page) {
     await demo.locator(".file-review mark").getByText(/@broker.subscriber/).waitFor();
     await click("#close");
     assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1), "file impact");
-    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/depvoyage-file-impact-${width}.png`});
+    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/contextvoyage-file-impact-${width}.png`});
     await demo.getByRole("button", {name:"Describe a change"}).click();
     assert.equal(await demo.getByLabel("Order conditions").inputValue(), "paid");
     await route("traces");
@@ -1136,7 +1136,7 @@ async function checkDemo(page) {
     await demo.getByText("POST https://wms.example/release", {exact: true}).waitFor();
     assert.match(await demo.locator(".trace-events").innerText(), /HTTP 504.*Nearby context/s);
     assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1), "trace results");
-    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/depvoyage-incidents-${width}.png`});
+    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/contextvoyage-incidents-${width}.png`});
     await click('#results [data-file="warehouse/release.py"]');
     assert.match(await demo.locator(".file-review mark").innerText(), /requests.post/);
     await click("#close");
@@ -1160,7 +1160,7 @@ async function checkDemo(page) {
     await demo.locator("#results mark").getByText("await", {exact:true}).waitFor();
     assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1), "search results");
     assert.equal(await demo.locator("#results [data-copy]").getAttribute("data-copy"), "orders/api.py:2");
-    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/depvoyage-search-${width}.png`});
+    if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/contextvoyage-search-${width}.png`});
     await click("#results [data-file]");
     await demo.locator(".file-review mark").getByText(/cancel_order/).waitFor();
     await click("#close");

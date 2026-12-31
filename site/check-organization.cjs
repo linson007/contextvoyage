@@ -9,7 +9,7 @@ const {chromium} = require("playwright-core");
 const {chooseConnection} = require("./check-connections.cjs");
 
 async function check(browser) {
-  const home=fs.mkdtempSync(path.join(os.tmpdir(),"depvoyage-org-"));
+  const home=fs.mkdtempSync(path.join(os.tmpdir(),"contextvoyage-org-"));
   const root=path.dirname(__dirname);
   const python=process.env.PYTHON || "python3";
   const state=path.join(home,"commerce.sqlite");
@@ -254,7 +254,7 @@ async function check(browser) {
     assert.equal(await page.locator(".connection-pair").count(),0);
     await page.selectOption("#sections","repos");
     // These changes stay in the operator's disposable local files, outside the published revisions.
-    fs.writeFileSync(path.join(work,"depvoyage.services.json"),JSON.stringify({services:[],defaults:{kafka_cluster:"commerce"}}));
+    fs.writeFileSync(path.join(work,"contextvoyage.services.json"),JSON.stringify({services:[],defaults:{kafka_cluster:"commerce"}}));
     fs.appendFileSync(path.join(work,"orders","api.py"),'\ndef track(): return requests.get("http://shipping/status")\n');
     fs.appendFileSync(path.join(work,"shipping","listener.py"),'\n@app.get("/status")\ndef status(): pass\n');
     for (const name of ["orders","shipping","warehouse"]) {
@@ -377,7 +377,7 @@ async function check(browser) {
         return card.innerText;
       },fs.realpathSync(home));
       assert.match(confirmed,/\/tmp\/commerce\/shop/);
-      assert.doesNotMatch(await page.innerText("body"),/depvoyage-org-|\/var\/folders|\/Users\//);
+      assert.doesNotMatch(await page.innerText("body"),/contextvoyage-org-|\/var\/folders|\/Users\//);
       await page.evaluate(()=>window.scrollTo(0,0));
       await page.screenshot({path:process.env.WORKSPACE_PREVIEW,animations:"disabled"});
     }

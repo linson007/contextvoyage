@@ -7,7 +7,7 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import engine, git_sources
+from contextvoyage import engine, git_sources
 
 LABELS = json.loads(Path(__file__).with_name("compiler_holdout.json").read_text())
 LANGUAGES = {"java_modules": "java", "go": "go", "typescript": "ts"}

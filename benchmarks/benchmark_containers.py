@@ -14,7 +14,7 @@ from benchmarks import benchmark_enterprise as enterprise
 from benchmarks import benchmark_injections as injections
 from benchmarks import container_runtime as runtime
 from benchmarks.benchmark_frozen import fingerprint
-from depvoyage import __version__, engine, graph, web
+from contextvoyage import __version__, engine, graph, web
 
 
 def framework(repo, name, spec, observations, dashboard):
@@ -63,7 +63,7 @@ def bindings(spec, case, observations):
 
 def factory_citation(root, groups, actual):
     """Map the runtime factory to one source method. Bean names alone cannot identify its configuration."""
-    from depvoyage.languages import field, parser, text
+    from contextvoyage.languages import field, parser, text
 
     owner = actual["factory_class"]
     if not re.fullmatch(r"(?:\w+\.)*\w+(?:\$\w+)*", owner):
@@ -134,7 +134,7 @@ def call(db, path, line, method):
 def factory_inventory(root, groups, registrations, profile, flags):
     """Attach only the registry's class and method names to unambiguous local source files."""
     from collections import defaultdict
-    from depvoyage.languages import field, parser, text
+    from contextvoyage.languages import field, parser, text
 
     owners = defaultdict(set)
     for row in registrations:

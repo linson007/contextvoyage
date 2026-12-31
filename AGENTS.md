@@ -11,7 +11,7 @@ These instructions apply to every change in this repository. Read [CONTRIBUTING.
 
 - Update affected guides in the same change. Check the README, agent setup prompt, changelog, gateway and security instructions, and relevant architecture guides. Include runnable examples, limitations and any upgrade steps. Record substantive changes in the changelog.
 - Review the homepage, navigation, search, comparison copy and generated reference for stale claims. Edit source files, never `site/dist`. The site builds guides and MCP schemas from the checkout.
-- For dashboard changes, verify both the private dashboard and public Commerce demo. Share the UI in `depvoyage/web.*`. Update `scripts/dashboard_demo.py`, `site/preview.js`, `site/preview.css` and browser checks as needed. Cover new public views and controls. Document any local-only view in `site/check.cjs` with its reason. Use only the disposable Commerce sample and keep the public demo free of server calls, private paths and mutation actions.
+- For dashboard changes, verify both the private dashboard and public Commerce demo. Share the UI in `contextvoyage/web.*`. Update `scripts/dashboard_demo.py`, `site/preview.js`, `site/preview.css` and browser checks as needed. Cover new public views and controls. Document any local-only view in `site/check.cjs` with its reason. Use only the disposable Commerce sample and keep the public demo free of server calls, private paths and mutation actions.
 - Refresh affected tracked screenshots with the commands in CONTRIBUTING.md and inspect desktop and mobile layouts. Check homepage shortcuts and source citations. Pages also refreshes its screenshots during CI.
 
 ## Verify and release

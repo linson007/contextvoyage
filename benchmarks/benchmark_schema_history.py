@@ -9,8 +9,8 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import __version__, engine, review
-from depvoyage.git_sources import git
+from contextvoyage import __version__, engine, review
+from contextvoyage.git_sources import git
 
 LABELS = Path(__file__).with_name("schema_history.json")
 

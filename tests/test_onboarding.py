@@ -12,7 +12,7 @@ from contextlib import closing, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import engine, onboarding, web
+from contextvoyage import engine, onboarding, web
 from tests.support import INSTALLED
 
 
@@ -72,7 +72,7 @@ class SetupTests(unittest.TestCase):
             original = links()
             self.assertIn((caller, method), original)
             self.assertIn((method, method + ".data"), original)
-            with patch("depvoyage.java_analysis.compile_files", side_effect=AssertionError):
+            with patch("contextvoyage.java_analysis.compile_files", side_effect=AssertionError):
                 self.cli("refresh")
             books.unlink()
             self.cli("refresh")
@@ -107,7 +107,7 @@ class SetupTests(unittest.TestCase):
             return json.loads(self.managed("explore", "Who calls checkQuota?", "--workspace", str(self.root)))
 
         self.assertEqual([e["path"] for e in lookup()["evidence"]], ["shop/submit.ts"])
-        with patch("depvoyage.ts_analysis.compile_files", side_effect=AssertionError):
+        with patch("contextvoyage.ts_analysis.compile_files", side_effect=AssertionError):
             self.cli("refresh")
         barrel.unlink()
         self.cli("refresh")
@@ -304,7 +304,7 @@ class SetupTests(unittest.TestCase):
         self.source.write_text("pass\n")
         self.assertIn("Files 2", self.cli("refresh"))
         self.source.unlink()
-        with patch("depvoyage.onboarding.sleep", side_effect=[None, KeyboardInterrupt]):
+        with patch("contextvoyage.onboarding.sleep", side_effect=[None, KeyboardInterrupt]):
             self.assertIn("Refreshed", self.cli("refresh", "--watch"))
         workspace = web.Workspace(self.home, demo=False)
         (key,) = workspace.repos
@@ -457,7 +457,7 @@ class SetupTests(unittest.TestCase):
         ):
             self.cli("init", "--reconfigure", "--client", "none")
         self.assertEqual(self.indexed_paths(), {"docs/notes.md", "routes.py"})
-        with patch("depvoyage.onboarding.sleep", side_effect=[None, KeyboardInterrupt]):
+        with patch("contextvoyage.onboarding.sleep", side_effect=[None, KeyboardInterrupt]):
             self.cli("refresh", "--watch")
         self.assertEqual(self.indexed_paths(), {"docs/notes.md", "routes.py"})
 

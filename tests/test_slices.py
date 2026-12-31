@@ -5,7 +5,7 @@ import textwrap
 import unittest
 from pathlib import Path
 
-from depvoyage import engine, extractors, graph
+from contextvoyage import engine, extractors, graph
 
 CODE = """def run(order):
     price = order.amount

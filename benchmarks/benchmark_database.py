@@ -7,8 +7,8 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import engine, graph
-from depvoyage.git_sources import git, revision
+from contextvoyage import engine, graph
+from contextvoyage.git_sources import git, revision
 
 HEAD = "09d46b522219b7a6f8c01d1f22951a58b5136597"
 DOMAIN = "src/main/java/org/mybatis/jpetstore/domain/"

@@ -147,9 +147,9 @@ export function layout({ workflows, catalog, repo, rev, sourceRef, esc, groups, 
   const current = (url) => (page?.url === url ? 'aria-current="page"' : "");
   const link = (url, label) => `<a ${current(url)} href="${url}">${esc(label)}</a>`;
   const legacyTitle = {
-    "docs.html": "depvoyage",
-    "enterprise-review.html": "depvoyage-at-a-large-e-commerce-company",
-    "walkthrough.html": "how-depvoyage-works",
+    "docs.html": "contextvoyage",
+    "enterprise-review.html": "contextvoyage-at-a-large-e-commerce-company",
+    "walkthrough.html": "how-contextvoyage-works",
     "contributing.html": "find-the-code",
     "system.html": "from-source-snapshots-to-agent-answers",
     "team.html": "evaluating-a-shared-index-for-500-or-more-developers",
@@ -211,7 +211,7 @@ ${
   page && !customContent
     ? `<main id="main" class="docs wrap">
 <aside class="sidebar"><button aria-expanded="false" aria-controls="directory">Browse guides</button><nav id="directory" aria-label="Guides">${nav}</nav></aside>
-<article${legacyTitle ? ` id="${legacyTitle}"` : ""}><div class="byline"><span>${page.group}</span><a href="${repo}/blob/${sourceRef}/${page.file === "tools" ? "depvoyage/graph.py" : page.file}">View source ${outward}</a></div>${guide}</article>
+<article${legacyTitle ? ` id="${legacyTitle}"` : ""}><div class="byline"><span>${page.group}</span><a href="${repo}/blob/${sourceRef}/${page.file === "tools" ? "contextvoyage/graph.py" : page.file}">View source ${outward}</a></div>${guide}</article>
 <aside class="toc">${anchors ? `<nav aria-label="On this page"><h3>On this page</h3>${anchors}</nav>` : ""}</aside>
 </main>`
     : customContent

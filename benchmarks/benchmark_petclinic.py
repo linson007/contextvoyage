@@ -9,7 +9,7 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter
 
-from depvoyage import engine, graph
+from contextvoyage import engine, graph
 
 CLIENT = "spring-petclinic-angular"
 SERVER = "spring-petclinic-rest"

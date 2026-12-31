@@ -86,7 +86,7 @@ flowchart TD
     H --> I["Suggest a visible body when known"]
 ```
 
-The [Java helper](../depvoyage/compiler/AnalyzeJava.java) collects declarations before visiting calls. It uses javac symbols within the current compiler unit, including the sources visible under an approved [module plan](COMPILER.md#plan-java-dependencies). A compiler unit approximates an application context. Grouping two separate applications can introduce competing candidates. Separating a consumer from its configuration can hide a provider.
+The [Java helper](../contextvoyage/compiler/AnalyzeJava.java) collects declarations before visiting calls. It uses javac symbols within the current compiler unit, including the sources visible under an approved [module plan](COMPILER.md#plan-java-dependencies). A compiler unit approximates an application context. Grouping two separate applications can introduce competing candidates. Separating a consumer from its configuration can hide a provider.
 
 1. Identify a concrete class marked `@Component`, `@Service`, `@Repository`, `@Controller`, `@RestController`, `@Configuration` or `@SpringBootApplication`. Read literal names, qualifiers and `@Primary`. Explicitly imported or fully qualified annotations work even when the Spring libraries are absent.
 2. Register `@Bean` methods on those classes by declared return type. The method name is the default bean name. Literal `name` or `value` aliases are supported. A body containing just `return new Type(...);` can supply a concrete type. A branch, proxy or delegated construction leaves the implementation open. A method with `autowireCandidate=false` is excluded.
@@ -234,7 +234,7 @@ The [container validation](ACCURACY.md#application-container-validation) include
 
 ## How the index stores Spring decisions
 
-The [Java helper](../depvoyage/compiler/AnalyzeJava.java) reports the selected provider alongside the declared call target. The [compiler adapter](../depvoyage/java_analysis.py) checks the source paths and withholds the decision if multiple calls would share one stored location. The writer keys the evidence in `bindings` by caller, declaration and line. The `java_calls` relationship still points to the declared method.
+The [Java helper](../contextvoyage/compiler/AnalyzeJava.java) reports the selected provider alongside the declared call target. The [compiler adapter](../contextvoyage/java_analysis.py) checks the source paths and withholds the decision if multiple calls would share one stored location. The writer keys the evidence in `bindings` by caller, declaration and line. The `java_calls` relationship still points to the declared method.
 
 A change to the Java compiler version, selected properties or closed-world mode invalidates the compiler facts. Queries check visible file digests before attaching injection and provider locations. The [runtime validation experiment](ACCURACY.md#spring-runtime-validation) runs separately from indexing, the dashboard and the gateway.
 

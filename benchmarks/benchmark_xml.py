@@ -8,8 +8,8 @@ from contextlib import closing
 from pathlib import Path
 
 from benchmarks.benchmark_layers import PINS
-from depvoyage import context, engine
-from depvoyage.git_sources import git
+from contextvoyage import context, engine
+from contextvoyage.git_sources import git
 
 
 def replay(repo):

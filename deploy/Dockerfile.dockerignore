@@ -1,10 +1,9 @@
 *
 !pyproject.toml
-!contextvoyage.py
 !README.md
 !LICENSE
 !requirements
-!depvoyage
+!contextvoyage
 **/__pycache__
 **/node_modules
 **/*.sqlite*

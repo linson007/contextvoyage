@@ -7,7 +7,7 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import engine
+from contextvoyage import engine
 
 CAP = "capability:partial order cancellation"
 QUESTION = "Allow partial order cancellation"
@@ -44,7 +44,7 @@ def fixture(root, rules, noise):
         if rule == "expired":
             row["expires"] = "2000-01-01"
         rows.append(row)
-    (root / "partners/rules.depvoyage.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (root / "partners/rules.contextvoyage.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     for i in range(noise):
         (root / f"orders/other{i}.py").write_text(
             f'def modify_{i}(order):\n    broker.publish("shipment.cancelled.{i}", order)\n'

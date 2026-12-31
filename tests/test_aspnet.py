@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from benchmarks import benchmark_aspnet
-from depvoyage import engine, graph, impact
+from contextvoyage import engine, graph, impact
 from tests.test_enterprise_validation import Workspace
 from tests.test_service_links import installed
 
@@ -291,7 +291,7 @@ users.MapGet("/list", Show);
     @unittest.skipUnless(installed("yaml"), "Service manifest support")
     def test_cross_repo_client_verb_host_and_refresh(self):
         self.write(
-            "depvoyage.services.json",
+            "contextvoyage.services.json",
             json.dumps({"services": [{"path": "shop", "name": "catalog", "hosts": ["shop.example"]}]}),
         )
         source = self.write("shop/Items.cs", MVC)

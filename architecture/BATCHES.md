@@ -4,7 +4,7 @@ A warehouse team changes the order of two columns in a stock export. Which job w
 
 **Follow the export** — `nightlyStock` → `exportStock` → `stock.csv` → partner reader. The declaration identifies a possible exchange. Check an observation for the run you care about.
 
-Open [Batch & exports in Commerce](https://linson007.github.io/depvoyage/dashboard.html?view=batches). Expand **nightlyStock** and follow **exportStock** from the inventory table to `stock.csv`. Open **File exchanges** to see the partner declaration beside the warehouse writer. Use **Check impact** to identify readers and **Inspect graph links** to verify the evidence. The sample uses fictional locations and a supplied staging observation.
+Open [Batch & exports in Commerce](https://linson007.github.io/contextvoyage/dashboard.html?view=batches). Expand **nightlyStock** and follow **exportStock** from the inventory table to `stock.csv`. Open **File exchanges** to see the partner declaration beside the warehouse writer. Use **Check impact** to identify readers and **Inspect graph links** to verify the evidence. The sample uses fictional locations and a supplied staging observation.
 
 [![Warehouse batch job with cited steps, table and CSV writer](batch-exports.png)](batch-exports.png)
 
@@ -40,7 +40,7 @@ cat > "$work/shop/warehouse/stock.xml" <<'XML'
 </beans>
 XML
 echo 'spring.batch.job.name=nightlyStock' > "$work/shop/warehouse/application.properties"
-cat > "$work/shop/partner/files.depvoyage.jsonl" <<'JSONL'
+cat > "$work/shop/partner/files.contextvoyage.jsonl" <<'JSONL'
 {"source":"service:partner","relation":"declared_import","target":"artifact:s3://commerce-reports/stock.csv"}
 JSONL
 contextvoyage --db "$work/example.sqlite" index "$work/shop" --code
@@ -141,7 +141,7 @@ Choose `jobs`, `schedules`, `steps`, `exports`, `imports`, `files` or `runs`. Us
 
 ## Supply external evidence
 
-Use a tracked `*.depvoyage.jsonl` file in the relevant service to record a known external exchange or a sanitized job observation. Keep one JSON object per line, at most 400 characters. Use the same service in the source and run ID, a timestamp with a time zone, and an environment. Omit duration when unavailable.
+Use a tracked `*.contextvoyage.jsonl` file in the relevant service to record a known external exchange or a sanitized job observation. Keep one JSON object per line, at most 400 characters. Use the same service in the source and run ID, a timestamp with a time zone, and an environment. Omit duration when unavailable.
 
 ```jsonl
 {"source":"service:warehouse","relation":"declared_export","target":"artifact:sftp://partner.example/reports/stock.csv"}
@@ -162,11 +162,11 @@ The accepted statuses are `STARTING`, `STARTED`, `STOPPING`, `STOPPED`, `COMPLET
 
 ## How the index connects batch jobs
 
-The [Spring XML reader](../depvoyage/batch_xml.py) preserves namespaces and line numbers. The [Java reader](../depvoyage/batch_java.py) reuses the syntax tree. Both store declarations, resource operations and ordered column evidence in `edges`. They record bean definitions and references as `batch_def` and `batch_ref` in `bindings`. The defining source distinguishes jobs and steps that share a name.
+The [Spring XML reader](../contextvoyage/batch_xml.py) preserves namespaces and line numbers. The [Java reader](../contextvoyage/batch_java.py) reuses the syntax tree. Both store declarations, resource operations and ordered column evidence in `edges`. They record bean definitions and references as `batch_def` and `batch_ref` in `bindings`. The defining source distinguishes jobs and steps that share a name.
 
-After profile selection, the [batch resolver](../depvoyage/batch.py) links each resource reference to its definition and, when unique, its artifact. Adding or removing a definition can change the result for an unchanged reader. Shared publishers send declarations and bindings so query hosts can rebuild links after merging repositories.
+After profile selection, the [batch resolver](../contextvoyage/batch.py) links each resource reference to its definition and, when unique, its artifact. Adding or removing a definition can change the result for an unchanged reader. Shared publishers send declarations and bindings so query hosts can rebuild links after merging repositories.
 
-The [catalog](../depvoyage/batch_catalog.py) follows incoming triggers separately from outgoing work. It supplies the same visible evidence to the CLI, dashboard and MCP. The public demo embeds only the reviewed Commerce sample.
+The [catalog](../contextvoyage/batch_catalog.py) follows incoming triggers separately from outgoing work. It supplies the same visible evidence to the CLI, dashboard and MCP. The public demo embeds only the reviewed Commerce sample.
 
 ## Upgrade shared readers
 

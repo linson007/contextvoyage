@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import engine, gateway, graph, json_util, semantic
+from contextvoyage import engine, gateway, graph, json_util, semantic
 
 
 class ReviewTests(unittest.TestCase):
@@ -192,7 +192,7 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(before, list(self.db.execute("SELECT * FROM bindings")))
 
     def test_malformed_shapes(self):
-        from depvoyage import scip, extractors
+        from contextvoyage import scip, extractors
         import random
 
         rng = random.Random(42)
@@ -213,7 +213,7 @@ class ReviewTests(unittest.TestCase):
             )
 
     def test_review_recovered_file(self):
-        from depvoyage import review
+        from contextvoyage import review
 
         file = self.write("package.json", "{")
         self.index()

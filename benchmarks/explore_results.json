@@ -1,7 +1,7 @@
 {
-  "study": "DepVoyage and CodeGraph, 31 December 2026",
+  "study": "ContextVoyage and CodeGraph, 31 December 2026",
   "guide": "architecture/CODEGRAPH.md",
-  "depvoyage_base": "c0c6efc0fa08f84e62b74ef152a2ff8fcdef8d17",
+  "contextvoyage_base": "c0c6efc0fa08f84e62b74ef152a2ff8fcdef8d17",
   "codegraph_package": "@colbymchenry/codegraph@1.6.7",
   "codegraph_source_review": "f3623e3f74d42693e84e160f1243ee3416dd948f",
   "host": {
@@ -2225,7 +2225,7 @@
       ]
     },
     "cross_file_18": {
-      "depvoyage_base": "d97c779353255fad83e0bcffd2179dedecc3104d",
+      "contextvoyage_base": "d97c779353255fad83e0bcffd2179dedecc3104d",
       "profiles": {
         "main_compact": {
           "version": "1.1.70",
@@ -2595,7 +2595,7 @@
       ]
     },
     "regression_cross_18": {
-      "depvoyage_base": "d97c779353255fad83e0bcffd2179dedecc3104d",
+      "contextvoyage_base": "d97c779353255fad83e0bcffd2179dedecc3104d",
       "profiles": {
         "main_compact": {
           "version": "1.1.70",

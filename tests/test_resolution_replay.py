@@ -7,7 +7,7 @@ import unittest
 
 from benchmarks import benchmark_frozen as replay
 from benchmarks.benchmark_enterprise import targets
-from depvoyage import engine, graph, py_links
+from contextvoyage import engine, graph, py_links
 from tests.test_enterprise_validation import Workspace
 from tests.test_java import INSTALLED
 from tests.test_service_links import installed
@@ -191,7 +191,7 @@ test.search('/fake', handler);
         source = "import router from './orders';\n"
         app = self.write("api/app.ts", source + "app.use('/v1',router);")
         self.write(
-            "depvoyage.services.json",
+            "contextvoyage.services.json",
             json.dumps({"services": [dict(path="api", name="orders", hosts=["orders.example"])]}),
         )
         self.write("cart/use.py", 'def load(): return requests.get("https://orders.example/v1/new")')

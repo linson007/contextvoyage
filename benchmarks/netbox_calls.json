@@ -2,7 +2,7 @@
   "revision": "d0ccb7fe26ce1ce9397ea8c2a02857287a751dd1",
   "sites": 30,
   "parse_errors": 0,
-  "depvoyage": {
+  "contextvoyage": {
     "exact_sites": 30,
     "expected": 24,
     "reported": 24,

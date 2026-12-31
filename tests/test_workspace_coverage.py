@@ -11,7 +11,7 @@ from contextlib import closing, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from depvoyage import engine, graph, onboarding, web
+from contextvoyage import engine, graph, onboarding, web
 from tests.test_hub import commit
 
 

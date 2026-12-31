@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depvoyage import engine, graph, review_guidance, web
+from contextvoyage import engine, graph, review_guidance, web
 
 
 class Guidance(unittest.TestCase):
@@ -28,7 +28,7 @@ class Guidance(unittest.TestCase):
             target="capability:partial order cancellation",
             expires="2000-01-01",
         )
-        extra = self.root / "partners/old.depvoyage.jsonl"
+        extra = self.root / "partners/old.contextvoyage.jsonl"
         extra.write_text(json.dumps(body))
         engine.index(self.db, self.root)
         report = self.review()
@@ -42,7 +42,7 @@ class Guidance(unittest.TestCase):
         )
         self.assertTrue(any(p["applicability"] == "conditions_met" for p in report["related_policies"]))
         self.assertTrue(report["summary"]["blockers"])
-        edited = graph.run(self.db, "review_change", paths=["partners/old.depvoyage.jsonl"])
+        edited = graph.run(self.db, "review_change", paths=["partners/old.contextvoyage.jsonl"])
         self.assertIn("expired", {p["applicability"] for p in edited["related_policies"]})
         graph.restrict(self.db, ["orders"])
         self.assertEqual(self.review()["related_policies"], [])
@@ -54,7 +54,7 @@ class Guidance(unittest.TestCase):
         targets = {m["target"] for m in report["mapping_suggestions"]}
         self.assertIn("topic:invoice.new", targets)
         self.assertNotIn("route:POST /v1/orders/cancel", targets)
-        (self.root / "partners/invoice.depvoyage.jsonl").write_text(
+        (self.root / "partners/invoice.contextvoyage.jsonl").write_text(
             json.dumps(dict(source="capability:invoice", relation="implements", target="topic:invoice.new"))
         )
         engine.index(self.db, self.root)

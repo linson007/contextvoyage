@@ -10,7 +10,7 @@ __pycache__/
 /.agents/skills/
 
 # Local gateway state
-.depvoyage/
+.contextvoyage/
 *.sock
 *.audit.jsonl
 

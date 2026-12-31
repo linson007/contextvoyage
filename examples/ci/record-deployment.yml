@@ -22,12 +22,12 @@ jobs:
         with:
           python-version: "3.12"
       # Add @COMMIT to pin the version your hub runs.
-      - run: python -m pip install "contextvoyage[hub] @ git+https://github.com/linson007/depvoyage"
+      - run: python -m pip install "contextvoyage[hub] @ git+https://github.com/linson007/contextvoyage"
       - name: Sign and send
         env:
           REPOSITORY: ${{ github.event.repository.name }}
-          SIGNING_KEY: ${{ secrets.DEPVOYAGE_SIGNING_KEY }}
-          HUB_URL: ${{ vars.DEPVOYAGE_HUB_URL }}
+          SIGNING_KEY: ${{ secrets.CONTEXTVOYAGE_SIGNING_KEY }}
+          HUB_URL: ${{ vars.CONTEXTVOYAGE_HUB_URL }}
           TARGET: ${{ inputs.environment }}
           REVISION: ${{ inputs.revision }}
         run: |

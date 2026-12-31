@@ -6,7 +6,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import graph, json_util
+from contextvoyage import graph, json_util
 
 FIELDS = ("services", "owners", "tests", "gaps")
 

@@ -1,6 +1,6 @@
 # Security policy
 
-Use [GitHub private vulnerability reporting](https://github.com/linson007/depvoyage/security/advisories/new) for suspected vulnerabilities, including unauthorized evidence disclosure, scope bypass or unexpected code execution. Avoid public issues and pull requests for sensitive reports.
+Use [GitHub private vulnerability reporting](https://github.com/linson007/contextvoyage/security/advisories/new) for suspected vulnerabilities, including unauthorized evidence disclosure, scope bypass or unexpected code execution. Avoid public issues and pull requests for sensitive reports.
 
 Include the commit or version, platform, affected entry point, expected access boundary and a minimal synthetic reproduction. Remove tokens, private URLs, repository names, source excerpts and personal data. Keep production snapshots, traces and logs private.
 

@@ -5,8 +5,8 @@ import csv
 import json
 from pathlib import Path
 
-from depvoyage.git_sources import git
-from depvoyage.review_policy import propose, shadow, verify
+from contextvoyage.git_sources import git
+from contextvoyage.review_policy import propose, shadow, verify
 
 REVISION = "3ec57ddf8ff5c387bf60e09feab948057a5c4d05"
 

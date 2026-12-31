@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
       # Add @COMMIT to pin the version your hub runs.
-      - run: python -m pip install "contextvoyage[hub] @ git+https://github.com/linson007/depvoyage"
+      - run: python -m pip install "contextvoyage[hub] @ git+https://github.com/linson007/contextvoyage"
       - name: Index both revisions
         env:
           REPOSITORY: ${{ github.event.repository.name }}
@@ -34,16 +34,16 @@ jobs:
           contextvoyage --db head.sqlite index head --git
       - name: Report impact
         env:
-          CLIENT_ID: ${{ vars.DEPVOYAGE_CLIENT_ID }}
-          CLIENT_SECRET: ${{ secrets.DEPVOYAGE_CLIENT_SECRET }}
-          TOKEN_URL: ${{ vars.DEPVOYAGE_TOKEN_URL }}
-          HUB_URL: ${{ vars.DEPVOYAGE_MCP_URL }}
+          CLIENT_ID: ${{ vars.CONTEXTVOYAGE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CONTEXTVOYAGE_CLIENT_SECRET }}
+          TOKEN_URL: ${{ vars.CONTEXTVOYAGE_TOKEN_URL }}
+          HUB_URL: ${{ vars.CONTEXTVOYAGE_MCP_URL }}
           GITHUB_TOKEN: ${{ github.token }}
           TARGET: ${{ github.repository }}#${{ github.event.pull_request.number }}
         run: |
-          DEPVOYAGE_TOKEN=$(printf 'user = "%s:%s"' "$CLIENT_ID" "$CLIENT_SECRET" | curl -fsS --proto '=https' \
-            --config - -d grant_type=client_credentials -d scope=depvoyage:read "$TOKEN_URL" \
+          CONTEXTVOYAGE_TOKEN=$(printf 'user = "%s:%s"' "$CLIENT_ID" "$CLIENT_SECRET" | curl -fsS --proto '=https' \
+            --config - -d grant_type=client_credentials -d scope=contextvoyage:read "$TOKEN_URL" \
             | python -c 'import json, sys; print(json.load(sys.stdin)["access_token"])')
-          echo "::add-mask::$DEPVOYAGE_TOKEN"
-          export DEPVOYAGE_TOKEN
+          echo "::add-mask::$CONTEXTVOYAGE_TOKEN"
+          export CONTEXTVOYAGE_TOKEN
           contextvoyage-pr base.sqlite head.sqlite --hub-url "$HUB_URL" --post "$TARGET"

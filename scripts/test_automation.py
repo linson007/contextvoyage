@@ -9,7 +9,7 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import engine, web
+from contextvoyage import engine, web
 from scripts import release, site_tour
 from scripts.check_changes import check
 from scripts.check_docs import check_tool_inputs
@@ -54,9 +54,9 @@ class AutomationTests(unittest.TestCase):
 
     def test_review(self):
         with self.assertRaises(SystemExit):
-            check(["depvoyage/web.js", "tests/test_graph.py"])
-        check(["depvoyage/engine.py", "architecture/SYSTEM.md"])
-        check(["depvoyage/engine.py"], "Refactor only, identical output")
+            check(["contextvoyage/web.js", "tests/test_graph.py"])
+        check(["contextvoyage/engine.py", "architecture/SYSTEM.md"])
+        check(["contextvoyage/engine.py"], "Refactor only, identical output")
         check(["tests/test_graph.py", "site/app.js"])
         for path in ("MANIFEST.in", "requirements/regex.txt", "requirements/ci.lock"):
             with self.subTest(path=path):
@@ -86,8 +86,8 @@ class AutomationTests(unittest.TestCase):
                 return run("git", "rev-parse", "HEAD")
 
             run("git", "init", "-q")
-            init = root / "depvoyage/__init__.py"
-            chart = root / "deploy/helm/depvoyage/Chart.yaml"
+            init = root / "contextvoyage/__init__.py"
+            chart = root / "deploy/helm/contextvoyage/Chart.yaml"
             for path in (init, chart):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text((ROOT / path.relative_to(root)).read_text())
@@ -97,7 +97,7 @@ class AutomationTests(unittest.TestCase):
             cli = (sys.executable, str(script))
             review = (sys.executable, str(ROOT / "scripts/check_changes.py"))
             self.assertEqual(run(*cli, "--next"), release.version(1))
-            (root / "depvoyage/web.js").write_text("change")
+            (root / "contextvoyage/web.js").write_text("change")
             first = commit("New behavior")
             run(*review, "--base", anchor, ok=False)
             self.assertEqual(run(*cli, "--next"), release.version(2))
@@ -105,7 +105,7 @@ class AutomationTests(unittest.TestCase):
             run(*review)
             self.assertIn(release.version(2), init.read_text())
             self.assertIn(release.version(2), chart.read_text())
-            (root / "depvoyage/web.js").write_text("refactor")
+            (root / "contextvoyage/web.js").write_text("refactor")
             second = commit("Internal change\n\nDocs-impact: No visible change")
             run(*review, "--base", first)
             run(*cli, "--tag", "v" + release.version(2), ok=False)

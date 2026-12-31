@@ -13,7 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from benchmarks.benchmark_public import REVISIONS
-from depvoyage import engine, git_sources, incidents
+from contextvoyage import engine, git_sources, incidents
 
 DIGESTS = {
     "demo.proto": "28e2c4badedcbed88543afdafc8c60f9d9e9e5cc499ee3b7098a6438d3deaf85",

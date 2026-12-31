@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from unittest.mock import patch
 
-from depvoyage import engine, git_sources
+from contextvoyage import engine, git_sources
 
 
 def elapsed(start):

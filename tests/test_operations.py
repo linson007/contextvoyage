@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from benchmarks import benchmark_agent, benchmark_incidents
-from depvoyage import engine, graph, impact_gate, investigate, publish_index, remote, sync
+from contextvoyage import engine, graph, impact_gate, investigate, publish_index, remote, sync
 from tests.support import BASE, TRACE, export
 
 
@@ -98,11 +98,11 @@ class Operations(unittest.TestCase):
     def test_gateway_selection(self):
         failed = subprocess.CompletedProcess([], 255)
         ok = subprocess.CompletedProcess([], 0, '{"jsonrpc":"2.0","id":1,"result":{}}')
-        with patch("depvoyage.remote.subprocess.run", side_effect=[failed, ok]) as run:
+        with patch("contextvoyage.remote.subprocess.run", side_effect=[failed, ok]) as run:
             self.assertIn("backup", remote.select(["primary", "backup"]))
             self.assertEqual(run.call_count, 2)
         with patch(
-            "depvoyage.remote.subprocess.run", return_value=subprocess.CompletedProcess([], 0, '{"error":{}}')
+            "contextvoyage.remote.subprocess.run", return_value=subprocess.CompletedProcess([], 0, '{"error":{}}')
         ) as run:
             with self.assertRaises(PermissionError):
                 remote.select(["primary", "backup"])

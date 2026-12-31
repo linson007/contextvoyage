@@ -10,8 +10,8 @@ Use the [developer reference](architecture/DEVELOPER.md) to look up index tables
 
 | Directory | Responsibility |
 | --- | --- |
-| [depvoyage](depvoyage) | CLI, indexing, analysis, MCP tools, gateway and synchronization |
-| [depvoyage/compiler](depvoyage/compiler) and [depvoyage/providers](depvoyage/providers) | Optional language helpers and external graph integrations |
+| [contextvoyage](contextvoyage) | CLI, indexing, analysis, MCP tools, gateway and synchronization |
+| [contextvoyage/compiler](contextvoyage/compiler) and [contextvoyage/providers](contextvoyage/providers) | Optional language helpers and external graph integrations |
 | [tests](tests) | Unit and integration tests with shared fixtures in support.py |
 | [benchmarks](benchmarks) | Reproducible workloads and incident cases |
 | [example](example), [demo](demo) and [examples](examples) | Minimal Python workspace, multilingual workspace and import samples |
@@ -34,7 +34,7 @@ Use Python 3.13 for the expanded suite. Node with npm, Go and a JDK enable compi
 python3.13 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e '.[languages,http,regex,scip]'
-npm ci --prefix depvoyage/compiler --ignore-scripts --no-audit --no-fund
+npm ci --prefix contextvoyage/compiler --ignore-scripts --no-audit --no-fund
 python -m unittest discover -v
 python -m benchmarks.benchmark_incidents
 ```
@@ -51,7 +51,7 @@ Run `git diff --check` before submitting. Include the commands you ran and any s
 
 ## Before each commit
 
-Use a full Git checkout. Read [AGENTS.md](AGENTS.md) for the repository checklist. Run `python3 scripts/release.py --next` and stage the updated `depvoyage/__init__.py` and `deploy/helm/depvoyage/Chart.yaml` with your changes. Repeating the command before committing yields the same version. Use `--stamp` to prepare the current commit for a build. Run `python3 -m unittest scripts.test_automation` to test the checks without uploading anything.
+Use a full Git checkout. Read [AGENTS.md](AGENTS.md) for the repository checklist. Run `python3 scripts/release.py --next` and stage the updated `contextvoyage/__init__.py` and `deploy/helm/contextvoyage/Chart.yaml` with your changes. Repeating the command before committing yields the same version. Use `--stamp` to prepare the current commit for a build. Run `python3 -m unittest scripts.test_automation` to test the checks without uploading anything.
 
 Run `python3 -m scripts.check_changes` against staged files. CI compares the PR or main push with its base. Application, deployment and packaging changes require a guide or changelog update, or a reason in the commit message. For example, preview an internal refactor with `python3 -m scripts.check_changes --reason "Refactors internal helpers without changing output"`. Add a blank line after the commit summary and include the following trailer.
 
@@ -75,17 +75,17 @@ Keep the fixture list in MANIFEST.in current when adding sample files. Review th
 
 ## Publish documentation
 
-The [project site](https://linson007.github.io/depvoyage/) is built from this checkout. Edit the [user guide](GUIDE.md), gateway, security or contributing guide, or any top-level Markdown file in [architecture](architecture). Stage new architecture guides, screenshots and reviewed benchmark reports before building. The builder rejects untracked local link targets and pins evidence to the build commit. Verify report links again in a clean checkout. The site discovers them with `git ls-files`. Add an entry to `groups` in [the site builder](site/build.mjs) for a specific navigation section. When adding a level-two heading to the user guide, assign it to a section in `guideSections`. Check the outline and add a search test in `site/check.cjs` for any new task shortcuts. Each guide’s **View source** link points to the commit used to build the site.
+The [project site](https://linson007.github.io/contextvoyage/) is built from this checkout. Edit the [user guide](GUIDE.md), gateway, security or contributing guide, or any top-level Markdown file in [architecture](architecture). Stage new architecture guides, screenshots and reviewed benchmark reports before building. The builder rejects untracked local link targets and pins evidence to the build commit. Verify report links again in a clean checkout. The site discovers them with `git ls-files`. Add an entry to `groups` in [the site builder](site/build.mjs) for a specific navigation section. When adding a level-two heading to the user guide, assign it to a section in `guideSections`. Check the outline and add a search test in `site/check.cjs` for any new task shortcuts. Each guide’s **View source** link points to the commit used to build the site.
 
-The [video walkthrough](https://linson007.github.io/depvoyage/how-it-works.html) uses the Commerce sample. The site build and video renderer run `python3 -m scripts.site_tour` against disposable checkouts. The script checks the route lookup, staging timeout, Explore caller and suggested test. It compares Explore and Review subscriber citations with and without Warehouse. Use the checked sample fields for the public example and keep full responses and local paths out of the site. Edit the chapters in `site/tour.mjs`. With site dependencies, Chrome and FFmpeg with libx264 installed, run `node site/render-tour.mjs` to regenerate `site/tour.mp4` and `site/tour.png`. Inspect all six chapters before rebuilding. Pages uses the checked-in media. Set `TOUR_SHOTS=1` during the site browser check to save desktop and phone previews under /tmp.
+The [video walkthrough](https://linson007.github.io/contextvoyage/how-it-works.html) uses the Commerce sample. The site build and video renderer run `python3 -m scripts.site_tour` against disposable checkouts. The script checks the route lookup, staging timeout, Explore caller and suggested test. It compares Explore and Review subscriber citations with and without Warehouse. Use the checked sample fields for the public example and keep full responses and local paths out of the site. Edit the chapters in `site/tour.mjs`. With site dependencies, Chrome and FFmpeg with libx264 installed, run `node site/render-tour.mjs` to regenerate `site/tour.mp4` and `site/tour.png`. Inspect all six chapters before rebuilding. Pages uses the checked-in media. Set `TOUR_SHOTS=1` during the site browser check to save desktop and phone previews under /tmp.
 
-The MCP reference uses the full registry, the Explore, Review and Compact profiles and argument schemas from [graph.py](depvoyage/graph.py). Include every input name in the user guide table. The documentation check compares its Inputs column with the registry. Site search indexes guide headings, selected demo tasks, MCP arguments and flags from fenced shell examples. Search for a flag such as `--gate-on` or combine a tool name with a field, such as `impact_summary --expected_generation`. Keep the notes on argument combinations in `site/build.mjs` aligned with runtime validation.
+The MCP reference uses the full registry, the Explore, Review and Compact profiles and argument schemas from [graph.py](contextvoyage/graph.py). Include every input name in the user guide table. The documentation check compares its Inputs column with the registry. Site search indexes guide headings, selected demo tasks, MCP arguments and flags from fenced shell examples. Search for a flag such as `--gate-on` or combine a tool name with a field, such as `impact_summary --expected_generation`. Keep the notes on argument combinations in `site/build.mjs` aligned with runtime validation.
 
 The site renders the [VS Code guide](editors/vscode/README.md) and [agent setup prompt](setup.md) as HTML. It also copies `setup.md` verbatim for agents. Use absolute project site URLs for links from the raw prompt to other guides. Run `node --test editors/vscode/extension.test.js` for the editor commands. The browser suite checks the command titles against the extension manifest.
 
-The [Enterprise dashboard](https://linson007.github.io/depvoyage/enterprise-dashboard.html) and [review portal](https://linson007.github.io/depvoyage/review-portal.html) share one synthetic release. Keep `site/portal-preview.js` read-only and cover all portal tabs in `site/check.cjs`. The build removes the login form and blocks network calls inside the sample frames.
+The [Enterprise dashboard](https://linson007.github.io/contextvoyage/enterprise-dashboard.html) and [review portal](https://linson007.github.io/contextvoyage/review-portal.html) share one synthetic release. Keep `site/portal-preview.js` read-only and cover all portal tabs in `site/check.cjs`. The build removes the login form and blocks network calls inside the sample frames.
 
-The [public dashboard](https://linson007.github.io/depvoyage/dashboard.html) reuses the local dashboard HTML, CSS and JavaScript. [The build script](scripts/dashboard_demo.py) creates a disposable Commerce workspace and exports sample query results. Keep the [browser adapter](site/preview.js) and [site checks](site/check.cjs) aligned with changes to the dashboard. Never substitute a developer workspace for the public sample.
+The [public dashboard](https://linson007.github.io/contextvoyage/dashboard.html) reuses the local dashboard HTML, CSS and JavaScript. [The build script](scripts/dashboard_demo.py) creates a disposable Commerce workspace and exports sample query results. Keep the [browser adapter](site/preview.js) and [site checks](site/check.cjs) aligned with changes to the dashboard. Never substitute a developer workspace for the public sample.
 
 For every major feature, operational change or migration, add a dated section at the top of [project updates](CHANGELOG.md). Link to the affected guides and include any required upgrade steps. The newest versioned heading appears on the homepage. Use a single H1 per guide and relative Markdown links. Put public screenshots under `architecture/` and reference them from a guide.
 
@@ -129,7 +129,7 @@ To refresh the event payload screenshot, serve the site on port 8000 as describe
 
 ```sh
 DEMO_SHOTS=1 npm run check --prefix site
-cp /tmp/depvoyage-payload-1350.png architecture/event-payload.png
+cp /tmp/contextvoyage-payload-1350.png architecture/event-payload.png
 ```
 
 The [enterprise replay](architecture/ACCURACY.md#enterprise-dashboard-study) runs the private dashboard on pinned public repositories. Keep source checkouts, dashboard state and browser URLs out of the public demo. Freeze the manifest before scoring and record any later label corrections. Use fresh projects for independent follow-ups.
@@ -266,7 +266,7 @@ With `--native-only` you can omit the Repowise copies and initialization. Compar
 
 ## Expanded CI checks
 
-The Python 3.13 integration jobs install a hash-checked lock. When a language, identity, HTTP, regex or SCIP requirement changes, run the `uv pip compile` command in the header of `requirements/ci.lock` and commit the refreshed lock with the update. CI checks the expanded suite against an 80% line coverage floor. The package job runs targeted mypy checks on manifest, artifact, deployment and Git readers, impact, relation policies, evidence, review services and CI delivery. It also checks JavaScript syntax for the dashboard, site and browser checks. Run `ruff format --check depvoyage` across the package and `python3 -m benchmarks.benchmark_release` for the review performance checks. Follow the [pinned formatting checks](.github/workflows/test.yml) and run `python3 -m unittest tests.test_review_reliability` plus the [review benchmarks](architecture/READINESS.md#measure-the-review-workflow) when changing those paths. Weekly dependency audits cover that integration lock and both npm lockfiles.
+The Python 3.13 integration jobs install a hash-checked lock. When a language, identity, HTTP, regex or SCIP requirement changes, run the `uv pip compile` command in the header of `requirements/ci.lock` and commit the refreshed lock with the update. CI checks the expanded suite against an 80% line coverage floor. The package job runs targeted mypy checks on manifest, artifact, deployment and Git readers, impact, relation policies, evidence, review services and CI delivery. It also checks JavaScript syntax for the dashboard, site and browser checks. Run `ruff format --check contextvoyage` across the package and `python3 -m benchmarks.benchmark_release` for the review performance checks. Follow the [pinned formatting checks](.github/workflows/test.yml) and run `python3 -m unittest tests.test_review_reliability` plus the [review benchmarks](architecture/READINESS.md#measure-the-review-workflow) when changing those paths. Weekly dependency audits cover that integration lock and both npm lockfiles.
 
 Run `python3 -m benchmarks.benchmark_abstention` to check ambiguous package imports and same-path HTTP routes across 100 generated services. The four-label policy benchmark keeps expired policies in its original unknown category. Query results report expiration separately.
 
@@ -281,6 +281,6 @@ Run `python3 -m unittest tests.test_v1_contract` for registry and local review c
 1. [The version script](scripts/release.py) counts first-parent commits following the release anchor. The first commit in a new series uses patch zero. CI recalculates the package and Helm app versions in the build checkout so merges and concurrent branches cannot reuse a number. A failed build can leave a gap. Preserve main history. For a new minor series, change the series and reset the anchor to the verified previous main tip in the dedicated release commit. Push each series separately and verify its release before changing the anchor again.
 2. [Tests](.github/workflows/test.yml) gates release dispatch on the push tip's Python matrix, package checks and Pages deployment. It creates lightweight version tags and dispatches [the publisher](.github/workflows/publish.yml) on each tag. An existing tag must already point to the expected commit.
 3. Each tag must match its position on main. The publisher reruns core tests, the docs and dashboard checks, builds the wheel and source distribution and smoke-tests the installed wheel. Only the isolated upload job receives PyPI identity permissions. Separate releases may finish out of order.
-4. Before pushing the rename to main, configure a PyPI pending publisher for the new project `contextvoyage`. Use `linson007/depvoyage`, workflow `publish.yml`, environment `pypi`. Restrict that environment to version tags. GitHub Actions needs permission to create tags and dispatch workflows. Keep writes to main and version tags restricted to trusted maintainers.
+4. Configure the PyPI trusted publisher for `contextvoyage`. Use `linson007/contextvoyage`, workflow `publish.yml`, environment `pypi`. Restrict that environment to version tags. GitHub Actions needs permission to create tags and dispatch workflows. Keep writes to main and version tags restricted to trusted maintainers.
 
 Check the release workflow for each tag and verify the version on [PyPI](https://pypi.org/project/contextvoyage/). A green Tests run confirms dispatch, while publication has its own result. Retry an interrupted upload by rerunning the failed job with its verified artifacts. If a tag exists but dispatch failed, manually run **Publish ContextVoyage to PyPI** on that tag. Never move tags or reuse published versions. Correct a bad release with a new commit.

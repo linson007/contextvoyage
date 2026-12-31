@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import engine
+from contextvoyage import engine
 
 
 def fetch(root, repo, revision):

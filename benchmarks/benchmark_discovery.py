@@ -6,7 +6,7 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import engine, graph, semantic
+from contextvoyage import engine, graph, semantic
 
 # Only the catalog is indexed. Requests and judgments stay outside the fixture.
 CATALOG = {
@@ -45,7 +45,7 @@ REQUESTS = (
 
 
 def evaluate(db, folder):
-    path = f"{folder}/facts.depvoyage.jsonl"
+    path = f"{folder}/facts.contextvoyage.jsonl"
     visible = {f"capability:{name}": line for line, name in enumerate(CATALOG[folder], 1)}
     graph.restrict(db, [folder])
     rows = []
@@ -82,7 +82,7 @@ def run():
         root = Path(temp)
         for folder, names in CATALOG.items():
             (root / folder).mkdir()
-            (root / folder / "facts.depvoyage.jsonl").write_text("".join(
+            (root / folder / "facts.contextvoyage.jsonl").write_text("".join(
                 json.dumps(dict(source=f"capability:{name}", relation="implements",
                                 target=f"system:{folder}")) + "\n" for name in names
             ))

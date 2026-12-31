@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from benchmarks import benchmark_git_context
-from depvoyage import engine, snapshots
+from contextvoyage import engine, snapshots
 
 PROJECTS = {
     "spring-petclinic-rest": "04e7c08516b6ae357310b8ed541c749563563081",

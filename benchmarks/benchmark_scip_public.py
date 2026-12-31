@@ -13,8 +13,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from benchmarks import benchmark_scip_accuracy as accuracy
-from depvoyage import __version__, engine, scip_manifest
-from depvoyage.git_sources import revision
+from contextvoyage import __version__, engine, scip_manifest
+from contextvoyage.git_sources import revision
 
 BASE = Path(__file__).resolve().parent
 RESULTS = BASE / "scip_public_results.json"
@@ -166,7 +166,7 @@ def measure(repo, key, labels, rw=False, details=False, checkout_scope=False, re
         "errors": len(result["errors"]),
         **labels["coverage"],
         "expected": len(expected),
-        "depvoyage": evaluate(expected, predictions, language, details),
+        "contextvoyage": evaluate(expected, predictions, language, details),
     }
     if rw:
         file = repo.with_name(key + "-rw") / ".repowise/wiki.db"
@@ -232,7 +232,7 @@ def main():
         if args.check and regression(row, baseline[key]):
             failed.append(key)
     if results:
-        names = ["depvoyage", "repowise"] if args.repowise else ["depvoyage"]
+        names = ["contextvoyage", "repowise"] if args.repowise else ["contextvoyage"]
         totals = {name: aggregate([row[name] for row in results.values()]) for name in names}
         print(
             json.dumps(
@@ -261,8 +261,8 @@ def regression(current, previous):
     return (
         current["errors"] > previous["errors"]
         or current["indexed_files"] < previous["indexed_files"]
-        or current["depvoyage"]["tp"] < previous["depvoyage"]["tp"]
-        or current["depvoyage"]["fp"] > previous["depvoyage"]["fp"]
+        or current["contextvoyage"]["tp"] < previous["contextvoyage"]["tp"]
+        or current["contextvoyage"]["fp"] > previous["contextvoyage"]["fp"]
     )
 
 

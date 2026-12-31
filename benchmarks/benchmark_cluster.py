@@ -48,7 +48,7 @@ def exercise(repo, cluster, tmp):
     )
     config = tmp / "kubeconfig"
     config.write_bytes(subprocess.check_output(["kind", "get", "kubeconfig", "--name", cluster]))
-    image = f"depvoyage-payment:{uuid4().hex}"
+    image = f"contextvoyage-payment:{uuid4().hex}"
 
     def run(*cmd, data=None):
         return subprocess.check_output(cmd, input=data, timeout=180)
@@ -88,7 +88,7 @@ def exercise(repo, cluster, tmp):
 
 
 def run_cluster(repo):
-    cluster = "depvoyage-" + uuid4().hex[:12]
+    cluster = "contextvoyage-" + uuid4().hex[:12]
     with TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()
         options = ["--name", cluster, "--kubeconfig", str(root / "config")]

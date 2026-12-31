@@ -22,7 +22,7 @@ print(int(bool(INSTALLED and u.find_spec('tree_sitter_java') and u.find_spec('ya
     console.log("Skipping compiled dashboard fixture. Install the language extra and TypeScript helper.");
     return;
   }
-  const home=fs.mkdtempSync(path.join(os.tmpdir(),"depvoyage-api-"));
+  const home=fs.mkdtempSync(path.join(os.tmpdir(),"contextvoyage-api-"));
   const source=path.join(home,"shop");
   const index=path.join(home,"analysis.sqlite");
   const replica=path.join(home,"api.sqlite");
@@ -57,7 +57,7 @@ for repo in ("web","server"):
     const api=JSON.parse(run(...cmd,"dependency_map","--kind","api","--focus","web"));
     assert.equal(api.total,1);
     assert.equal(JSON.parse(run(...cmd,"impact_summary","--path","server/openapi.yml")).groups[0].root,"web/");
-    run("-m","depvoyage.publish_index","--strict","--output",replica,index);
+    run("-m","contextvoyage.publish_index","--strict","--output",replica,index);
     proc=spawn(python,["-m","contextvoyage","web","--home",path.join(home,"local"),"--graph",replica,
       "--no-browser","--port","0"],{cwd:root,stdio:["ignore","pipe","inherit"]});
     exit=once(proc,"exit");

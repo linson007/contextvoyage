@@ -10,8 +10,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depvoyage import engine, graph
-from depvoyage.extractors import extract
+from contextvoyage import engine, graph
+from contextvoyage.extractors import extract
 
 LANGUAGES = all(
     importlib.util.find_spec(m)
@@ -83,9 +83,9 @@ class GraphTests(unittest.TestCase):
 
     def test_manifest_and_python(self):
         self.assertEqual(engine.query(self.db, "void purchase")["matches"][0], "alias:void purchase")
-        malformed = self.root / "broken.depvoyage.jsonl"
+        malformed = self.root / "broken.contextvoyage.jsonl"
         malformed.write_text('{"source":"a:b","relation":"observed_call","target":"x:y"}')
-        self.assertIn(("broken.depvoyage.jsonl", "ValueError"), engine.index(self.db, self.root)["errors"])
+        self.assertIn(("broken.contextvoyage.jsonl", "ValueError"), engine.index(self.db, self.root)["errors"])
         source = "def refund(order):\n    amount = order.total\n    return amount\n"
         self.assertIn(
             ("value:python:r.py.refund:amount", "flows_to", "python:r.py.refund", 3), extract("r.py", source)
@@ -171,7 +171,7 @@ class GraphTests(unittest.TestCase):
         self.assertIn("rule:whole reservations only", compatible["node_types"])
 
         citations = warehouse["evidence"] + shipping["evidence"][5:] + [guide, conflict]
-        manifest = "partners/contracts.depvoyage.jsonl"
+        manifest = "partners/contracts.contextvoyage.jsonl"
         self.assertEqual(
             [(e["path"], e["line"], e["provenance"]) for e in citations],
             [
@@ -202,7 +202,7 @@ class GraphTests(unittest.TestCase):
 
     @unittest.skipUnless(LANGUAGES, "Install requirements/languages.txt")
     def test_cancellation_without_observation(self):
-        manifest = self.root / "partners/contracts.depvoyage.jsonl"
+        manifest = self.root / "partners/contracts.contextvoyage.jsonl"
         lines = manifest.read_text().splitlines(keepends=True)
         manifest.write_text("".join(
             line for line in lines if json.loads(line)["relation"] != "observed_call"

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from benchmarks import benchmark_bytecode, benchmark_enterprise, bytecode_reference
-from depvoyage import __version__, java_build, java_libraries
+from contextvoyage import __version__, java_build, java_libraries
 
 
 def measure(home, project, inventory):

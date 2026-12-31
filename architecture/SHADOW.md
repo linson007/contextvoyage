@@ -178,7 +178,7 @@ All 4,152,676 Train Ticket spans lacked status codes. A separate latency baselin
 
 ### Windowed incident replay
 
-Run `python3 -m benchmarks.benchmark_windows "$work/rca" RE2-OB` and repeat for `RE3-OB` and `RE3-TT`. For an authorized trace capture in the same Parquet schema use `python3 -m depvoyage.latency capture.parquet --at-ms "$BOUNDARY_MS"` with the Unix time in milliseconds and DuckDB installed. The operator gets ranked hypotheses. The service label never enters the ranker.
+Run `python3 -m benchmarks.benchmark_windows "$work/rca" RE2-OB` and repeat for `RE3-OB` and `RE3-TT`. For an authorized trace capture in the same Parquet schema use `python3 -m contextvoyage.latency capture.parquet --at-ms "$BOUNDARY_MS"` with the Unix time in milliseconds and DuckDB installed. The operator gets ranked hypotheses. The service label never enters the ranker.
 
 Compare 150 seconds before the boundary with two consecutive 150-second windows after it. Each operation needs ten positive durations per window. Require a sustained doubling of p95 with a one-millisecond smoothing term or a five-point increase in observed gRPC errors. Missing codes supply no positive error evidence. Halve a caller's score when an affected callee appears on linked parent and child spans in at least ten distinct traces. The separate RPC experiment maps interfaces to lowercased service names using Online Boutique conventions.
 
@@ -192,7 +192,7 @@ On RE2, propagation found 21/30 within three and RPC mapping found 24/30. The sa
 
 ### Java compatibility
 
-From a trusted, isolated JDK environment, run `python3 -m depvoyage.java_compatibility old.jar new.jar Consumer.java` on a minimal consumer selected from a visible SCIP occurrence. The operator supplies both JARs and can supply Java files directly. The checker records hashes, compiles each side separately with processing disabled and distinguishes baseline failure from a compile regression. It does not fetch dependencies, run application code or establish wire compatibility. Missing transitive classes can affect the outcome.
+From a trusted, isolated JDK environment, run `python3 -m contextvoyage.java_compatibility old.jar new.jar Consumer.java` on a minimal consumer selected from a visible SCIP occurrence. The operator supplies both JARs and can supply Java files directly. The checker records hashes, compiles each side separately with processing disabled and distinguishes baseline failure from a compile regression. It does not fetch dependencies, run application code or establish wire compatibility. Missing transitive classes can affect the outcome.
 
 ```sh
 for v in 1.14.1 1.10.0; do
@@ -206,7 +206,7 @@ The [Apache Commons CSV comparison](../benchmarks/dto_results.json) uses two syn
 For an indexed multi-repository Git workspace with compiler exports, run
 
 ```sh
-python3 -m depvoyage.java_compatibility old.jar new.jar --db "$DB" --checkouts "$ROOT" --symbol "$EXACT_SCIP_SYMBOL" --allow api --allow consumer
+python3 -m contextvoyage.java_compatibility old.jar new.jar --db "$DB" --checkouts "$ROOT" --symbol "$EXACT_SCIP_SYMBOL" --allow api --allow consumer
 ```
 
 Supply the full versioned symbol. Omit grants only for an authorized full index. Selection requires one visible defining repository and 1–64 distinct Java source files referencing the exact symbol in other checkouts. More than 1,000 occurrences fail selection. Compilation groups pinned, digest-checked blobs by repository. Duplicate basenames within a group are rejected. Other project files are absent. For either mode, repeat `--dependency common.jar --dependency annotations.jar` to append trusted dependencies to both classpaths after the API JAR. The report records their hashes in classpath order. The checker rejects class names duplicated between dependencies or between a dependency and either API. It compares version-specific classes conservatively across all Java versions and ignores module descriptors. Verify that the dependency versions apply to both builds. Treat a failed baseline as inconclusive.
@@ -263,7 +263,7 @@ done
 python3 -m benchmarks.benchmark_windows "$work/rca" RE2-TT --blind
 ```
 
-Use `python3 -m depvoyage.latency capture.parquet --scan` to scan up to one hour of RCAEval spans over complete 150-second wall-clock bins without supplying the injection time. Each alert uses one preceding bin and two following bins, so its earliest availability is five minutes after the indicated boundary. Score the first alert only. Across [30 additional Train Ticket injections](../benchmarks/blind_results.json) the scan ranked the cause first 17 times, raised six alerts before injection and abstained once. Given the time, operation scoring found 28, propagation 27 and the service baseline 23. A propagation discount can penalize the real cause. Repeating the same `--blind` command with `RE2-OB` on the [previous Online Boutique cases](../benchmarks/blind_ob_results.json) found 19/30 first, with zero earlier alerts and one abstention. These same cases already informed the earlier comparison. These are injected faults in a known architecture. Performance on naturally occurring outages remains unmeasured.
+Use `python3 -m contextvoyage.latency capture.parquet --scan` to scan up to one hour of RCAEval spans over complete 150-second wall-clock bins without supplying the injection time. Each alert uses one preceding bin and two following bins, so its earliest availability is five minutes after the indicated boundary. Score the first alert only. Across [30 additional Train Ticket injections](../benchmarks/blind_results.json) the scan ranked the cause first 17 times, raised six alerts before injection and abstained once. Given the time, operation scoring found 28, propagation 27 and the service baseline 23. A propagation discount can penalize the real cause. Repeating the same `--blind` command with `RE2-OB` on the [previous Online Boutique cases](../benchmarks/blind_ob_results.json) found 19/30 first, with zero earlier alerts and one abstention. These same cases already informed the earlier comparison. These are injected faults in a known architecture. Performance on naturally occurring outages remains unmeasured.
 
 ### 4. Spring and review evidence
 
@@ -287,7 +287,7 @@ Clone `apache/commons-lang`, `apache/commons-compress` and `jhy/jsoup` alongside
 
 ### 7. First alert confidence
 
-For RCAEval captures with unknown fault time, try `python3 -m depvoyage.latency capture.parquet --scan --strong`. This keeps operations with severity at least two before the caller discount. Run the following after preparing the first repetitions above.
+For RCAEval captures with unknown fault time, try `python3 -m contextvoyage.latency capture.parquet --scan --strong`. This keeps operations with severity at least two before the caller discount. Run the following after preparing the first repetitions above.
 
 ```sh
 hf download phamquiluan/RCAEval --repo-type dataset --include 're2ob_*_2/traces.parquet' --local-dir "$work/rca"
@@ -349,7 +349,7 @@ for folder in "$work"/rca/re2tt_*_2/; do
   cp "$folder/traces.parquet" "$work/rca/$(basename "$folder").parquet"
 done
 python3 -m benchmarks.benchmark_alerts "$work/rca" --timing
-python3 -m depvoyage.latency capture.parquet --scan --strong --bin-seconds 75
+python3 -m contextvoyage.latency capture.parquet --scan --strong --bin-seconds 75
 ```
 
 The [timing comparison](../benchmarks/timing_results.json) also requires the first Train Ticket repetition and second Online Boutique repetition. Scan output includes `available_ms`, the end of the second observation bin. The operator accepts 75 or 150 seconds. The default stays at 150. Each arm scores its first alert, with early alerts counted as failures. On the new 30 Train Ticket injections the results were
@@ -370,7 +370,7 @@ Run `python3 -m benchmarks.benchmark_verified_repairs "$work/QuixBugs" --run --a
 
 ### 17. Independent feedback files
 
-Run `python3 -m depvoyage.review_policy rules.json feedback.json --holdout validation.json`. The holdout must use disjoint comment IDs. The report counts additional comments that would be hidden, including useful and unrated ones. Categories without holdout coverage are listed separately. The held-out labels never change the proposal.
+Run `python3 -m contextvoyage.review_policy rules.json feedback.json --holdout validation.json`. The holdout must use disjoint comment IDs. The report counts additional comments that would be hidden, including useful and unrated ones. Categories without holdout coverage are listed separately. The held-out labels never change the proposal.
 
 Run `python3 -m benchmarks.benchmark_revhelper "$work/reviews" --holdout` after cloning RevHelper below. Using 1,116 evaluation labels, the [frozen proposal](../benchmarks/review_holdout_results.json) suppressed neither category and would hide zero of 366 validation comments. This does not validate the effect of a real suppression or measure ContextVoyage user satisfaction.
 
@@ -415,7 +415,7 @@ for folder in "$work"/rca/re2*_3; do
   cp "$folder/traces.parquet" "$folder.parquet"
 done
 python3 -m benchmarks.benchmark_detection "$work/rca"
-python3 -m depvoyage.latency capture.parquet --scan --batched --strong --bin-seconds 75
+python3 -m contextvoyage.latency capture.parquet --scan --batched --strong --bin-seconds 75
 ```
 
 26. The [third repetitions](../benchmarks/detection_results.json) cover 30 OB and 30 TT injected faults. A correct first alert must be available after injection and rank the labeled service first. The normal scan got 28/60 correct. Strong filtering reached 39/60, with five early alarms, twelve wrong services and four silent cases.
@@ -439,9 +439,9 @@ python3 -m benchmarks.benchmark_tool_retry "$work/QuixBugs"
 ### 33–35. Review decisions and Java platforms
 
 ```sh
-python3 -m depvoyage.review_policy rules.json feedback.json --holdout validation.json > shadow.json
-python3 -m depvoyage.review_policy rules.json feedback.json --holdout validation.json --verify shadow.json
-python3 -m depvoyage.java_compatibility before.jar after.jar Consumer.java --release 11
+python3 -m contextvoyage.review_policy rules.json feedback.json --holdout validation.json > shadow.json
+python3 -m contextvoyage.review_policy rules.json feedback.json --holdout validation.json --verify shadow.json
+python3 -m contextvoyage.java_compatibility before.jar after.jar Consumer.java --release 11
 ```
 
 33. Verification recomputes the complete proposal including rollback rules and both sets of labeled records. A changed report or changed evidence fails verification. Regenerate reports created before the evidence digests were added.
@@ -453,8 +453,8 @@ python3 -m depvoyage.java_compatibility before.jar after.jar Consumer.java --rel
 Use closed, trusted, rollback-journal Git indexes in a private directory. Prevent concurrent writers. Save the reported head SHA-256 separately with the original revision manifest. Set `EXPECTED_SHA256` from that trusted record when recovering.
 
 ```sh
-python3 -m depvoyage.snapshot_delta create base.sqlite head.sqlite change.delta
-python3 -m depvoyage.snapshot_delta restore base.sqlite change.delta recovered.sqlite --expected "$EXPECTED_SHA256"
+python3 -m contextvoyage.snapshot_delta create base.sqlite head.sqlite change.delta
+python3 -m contextvoyage.snapshot_delta restore base.sqlite change.delta recovered.sqlite --expected "$EXPECTED_SHA256"
 python3 -m benchmarks.benchmark_snapshot_delta "$work/spring-hateoas"
 python3 -m benchmarks.benchmark_vector_cache "$work/vectors.sqlite" --mixed
 ```
@@ -467,7 +467,7 @@ python3 -m benchmarks.benchmark_vector_cache "$work/vectors.sqlite" --mixed
 
 ## Review policy proposals
 
-Run `python3 -m depvoyage.review_policy rules.json feedback.json > proposal.json` privately. Supply the category-to-rule object and an array of events with distinct comment IDs, a rule name such as `removed_route:.java` and optional boolean `useful`, `correct` and `resolved` labels. Missing labels stay unknown. Proposals include current and proposed hashes, rollback rules and Wilson intervals. Supply one event for every observed comment, including those with no feedback. Suppression requires ten or more explicit usefulness votes and a 95% upper bound below 50% even when every unrated observation is assumed useful. The report separates that sensitivity check from the interval over actual votes. Unreported comments cannot enter the denominator. These are pilot thresholds. Review a shadow replay, verify the current hash and obtain human approval before manually adopting the proposed rules. The utility never edits a running policy.
+Run `python3 -m contextvoyage.review_policy rules.json feedback.json > proposal.json` privately. Supply the category-to-rule object and an array of events with distinct comment IDs, a rule name such as `removed_route:.java` and optional boolean `useful`, `correct` and `resolved` labels. Missing labels stay unknown. Proposals include current and proposed hashes, rollback rules and Wilson intervals. Supply one event for every observed comment, including those with no feedback. Suppression requires ten or more explicit usefulness votes and a 95% upper bound below 50% even when every unrated observation is assumed useful. The report separates that sensitivity check from the interval over actual votes. Unreported comments cannot enter the denominator. These are pilot thresholds. Review a shadow replay, verify the current hash and obtain human approval before manually adopting the proposed rules. The utility never edits a running policy.
 
 ```sh
 git clone --no-checkout https://github.com/masud-technope/RevHelper-Replication-Package-MSR2017.git "$work/reviews"
@@ -564,7 +564,7 @@ With a trusted JDK, Maven, scip-java, the Java grammar and the `scip` extra, run
 
 ## Spring localization experiment
 
-The [recorded experiment snapshot](https://github.com/linson007/depvoyage/blob/be9554f/benchmarks/spring_shadow_results.json) was checked in on 24 December 2026. It covers 80 trials on [Spring PetClinic microservices](https://github.com/spring-petclinic/spring-petclinic-microservices/tree/d7f2bb11fb82f8d9de7ce894f920fa8ca5dfda63). The [five questions](../benchmarks/spring_shadow.json) cover four cross-service file sets and one absent endpoint. Each trial had five turns including the answer. An exact result requires the complete expected file set with no extras. The [recorded runs](../benchmarks/spring_shadow_results.json) also include positive File@5, tokens, latency and action choices.
+The [recorded experiment snapshot](https://github.com/linson007/contextvoyage/blob/be9554f/benchmarks/spring_shadow_results.json) was checked in on 24 December 2026. It covers 80 trials on [Spring PetClinic microservices](https://github.com/spring-petclinic/spring-petclinic-microservices/tree/d7f2bb11fb82f8d9de7ce894f920fa8ca5dfda63). The [five questions](../benchmarks/spring_shadow.json) cover four cross-service file sets and one absent endpoint. Each trial had five turns including the answer. An exact result requires the complete expected file set with no extras. The [recorded runs](../benchmarks/spring_shadow_results.json) also include positive File@5, tokens, latency and action choices.
 
 | Available tools | Model chose first action | Supplied first lookup | Mean tokens with supplied lookup |
 | --- | ---: | ---: | ---: |
@@ -587,7 +587,7 @@ A separate manual local replay of the same five questions through `locate_code` 
 
 1. Check out the pinned tree as `petclinic` under an isolated workspace. To initialize the Repowise workspace, the experiment also included a second Git checkout named `contracts` with an empty OpenAPI paths object. The folder grant excluded this second checkout.
 2. Prepare the [local embedding model](DISCOVERY.md). Index the workspace with `--git --code --semantic`. For provider arms follow the [export and import guide](PROVIDERS.md). The run used Graphify 0.9.132 with `graphify extract . --code-only` and Repowise 0.65.0 with `repowise init . --no-prose --yes --embedder mock`. The operator attested Graphify's exact snapshot. There were 1,021 active Graphify links and 47 active Repowise links. Review skipped records and extraction warnings before drawing conclusions.
-3. Set `MODEL_URL` to the approved chat API base ending in /v1 and `DEPVOYAGE_MODEL_TOKEN` if needed. We used a local Qwen3.6-35B-A3B-Q4_K_M model with reasoning disabled and alias `local-review`. Run once as shown and once with `--first-lookup`. Seed 42 controls arm order. The CLI exits 2 if any trial is incomplete. For native-only testing omit the three provider arms.
+3. Set `MODEL_URL` to the approved chat API base ending in /v1 and `CONTEXTVOYAGE_MODEL_TOKEN` if needed. We used a local Qwen3.6-35B-A3B-Q4_K_M model with reasoning disabled and alias `local-review`. Run once as shown and once with `--first-lookup`. Seed 42 controls arm order. The CLI exits 2 if any trial is incomplete. For native-only testing omit the three provider arms.
 
 ```sh
 python3 -m benchmarks.benchmark_shadow benchmarks/spring_shadow.json --db "$DB" \
@@ -687,7 +687,7 @@ For historical regression pairs, add `--guards` to `benchmark_regressions` to sc
 [{"id":"ID_FROM_RUN","useful":true,"correct":true,"resolved":false}]
 ```
 
-The summary includes explicit labels alongside the five-run addressed proxy and optional Git line changes. Save the returned `feedback` array as input to `depvoyage.review --feedback`. Only explicit usefulness votes enter suppression. New reports retain the selected extension-specific rule, such as `removed_route:.java`. Earlier reports use the category. Missing labels stay unknown.
+The summary includes explicit labels alongside the five-run addressed proxy and optional Git line changes. Save the returned `feedback` array as input to `contextvoyage.review --feedback`. Only explicit usefulness votes enter suppression. New reports retain the selected extension-specific rule, such as `removed_route:.java`. Earlier reports use the category. Missing labels stay unknown.
 
 ## Retrieval and capacity experiments
 

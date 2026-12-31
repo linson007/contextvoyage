@@ -14,16 +14,16 @@ An earlier first run on six different projects yielded **11 of 18** for ContextV
 
 | Problem seen in the earlier workflow | Change in 1.1.71 | What to verify |
 | --- | --- | --- |
-| The compiler had an incoming TypeScript call, yet the leaf declaration was hard to reach. | [Declaration lookup](../depvoyage/context.py) checks qualified destinations of visible compiler and service links. | `How does handleUpload reach checkQuota?` returns `upload.ts:2` and `submit.ts:2` through an aliased re-export. The target is `quota.ts:1`. |
-| An agent needed to choose a search strategy and another tool to read source. | [Explore](../depvoyage/agent_context.py) combines lookup, directed paths, caller sites, visible owners, nearby tests, short excerpts and limitations. | Try the [one-tool profile](AGENT_CONTEXT.md#connect-a-client). The existing focused review and compact profiles are still available. |
+| The compiler had an incoming TypeScript call, yet the leaf declaration was hard to reach. | [Declaration lookup](../contextvoyage/context.py) checks qualified destinations of visible compiler and service links. | `How does handleUpload reach checkQuota?` returns `upload.ts:2` and `submit.ts:2` through an aliased re-export. The target is `quota.ts:1`. |
+| An agent needed to choose a search strategy and another tool to read source. | [Explore](../contextvoyage/agent_context.py) combines lookup, directed paths, caller sites, visible owners, nearby tests, short excerpts and limitations. | Try the [one-tool profile](AGENT_CONTEXT.md#connect-a-client). The existing focused review and compact profiles are still available. |
 | Empty results could conceal an unsupported source file, stale evidence or disabled compiler. | Answers report visible analysis gaps. Managed local reads compare cited files with indexed digests and withhold outdated excerpts. | Delete a file, break its syntax, switch off a checker and query with an old generation. A matching digest only verifies the checked file at read time. |
-| Missing language and receiver links interrupted paths. | Optional [Rust syntax](../depvoyage/rust_links.py), more JavaScript and Kotlin declarations, and selected Python, C# and Go receivers now supply evidence. | Inspect provenance. Distinct receivers and overloads must stay separate. Inferred calls need confirmation. |
+| Missing language and receiver links interrupted paths. | Optional [Rust syntax](../contextvoyage/rust_links.py), more JavaScript and Kotlin declarations, and selected Python, C# and Go receivers now supply evidence. | Inspect provenance. Distinct receivers and overloads must stay separate. Inferred calls need confirmation. |
 | A current snapshot alone could hide the effect of removing a contract. | A [paired example](../benchmarks/benchmark_agent_review.py) connects first answers to the existing two-revision review. | Identify the previous subscribers and owners, then check the still-present references on the new side. |
 | An agent could wait a minute for a refresh. | An opt-in [metadata poll](AGENT_CONTEXT.md#refresh-during-an-edit) schedules an early managed refresh. | Measure idle cost and save-to-answer time on the actual storage and language mix. |
 
 ## Cross-file challenge
 
-Each of the six libraries below contributes one caller question and one path question that require source from at least two files, plus one question about a branch. All 18 questions and 51 required locations were recorded before either tool ran. The [label manifest](../benchmarks/explore_results.json) has SHA-256 `2b66a1dc26b8745c06f2e74fe6b15fdabdddcd88b1d1d7669edfd5bec7ecd8a2`. The baseline was [main at d97c779](https://github.com/linson007/depvoyage/tree/d97c779353255fad83e0bcffd2179dedecc3104d). These questions are separate from the original 58. All six ContextVoyage indexes reported zero file errors. That check cannot detect missed relationships.
+Each of the six libraries below contributes one caller question and one path question that require source from at least two files, plus one question about a branch. All 18 questions and 51 required locations were recorded before either tool ran. The [label manifest](../benchmarks/explore_results.json) has SHA-256 `2b66a1dc26b8745c06f2e74fe6b15fdabdddcd88b1d1d7669edfd5bec7ecd8a2`. The baseline was [main at d97c779](https://github.com/linson007/contextvoyage/tree/d97c779353255fad83e0bcffd2179dedecc3104d). These questions are separate from the original 58. All six ContextVoyage indexes reported zero file errors. That check cannot detect missed relationships.
 
 | Cross-file challenge | Complete questions | Required lines shown | Median returned tokens per question | Extra file reads |
 | --- | ---: | ---: | ---: | ---: |
@@ -87,7 +87,7 @@ The largest configuration effect came from enabling compilers. On this run they 
 
 ### What the metric counts
 
-- **Versions.** The first 58 questions used [ContextVoyage 1.1.68 at c0c6efc](https://github.com/linson007/depvoyage/tree/c0c6efc0fa08f84e62b74ef152a2ff8fcdef8d17) as the baseline. The early Explore process identified itself as 1.1.69, a development stamp. Public 1.1.69 contains different changes. The later cross-file challenge used 1.1.70 and the 1.1.71 feature worktree. The comparison executable was [the published CodeGraph 1.6.7 package](https://www.npmjs.com/package/@colbymchenry/codegraph/v/1.6.7). The separate implementation review used [CodeGraph main at f3623e3](https://github.com/colbymchenry/codegraph/tree/f3623e3f74d42693e84e160f1243ee3416dd948f). Main includes newer status and synchronization changes.
+- **Versions.** The first 58 questions used [ContextVoyage 1.1.68 at c0c6efc](https://github.com/linson007/contextvoyage/tree/c0c6efc0fa08f84e62b74ef152a2ff8fcdef8d17) as the baseline. The early Explore process identified itself as 1.1.69, a development stamp. Public 1.1.69 contains different changes. The later cross-file challenge used 1.1.70 and the 1.1.71 feature worktree. The comparison executable was [the published CodeGraph 1.6.7 package](https://www.npmjs.com/package/@colbymchenry/codegraph/v/1.6.7). The separate implementation review used [CodeGraph main at f3623e3](https://github.com/colbymchenry/codegraph/tree/f3623e3f74d42693e84e160f1243ee3416dd948f). Main includes newer status and synchronization changes.
 - **Same source.** The harness extracts regular files from pinned Git commits into disposable folders. Filters select library roots, exclude most tests, and for ripgrep use only `crates/globset/src`. Inline Rust tests remain. Both tools see the same selected code. There is no application build, dependency restoration, Git history or tuning of CodeGraph options to individual repositories. The source selection affects import resolution.
 - **Same prompt.** A new stdio MCP session receives each question. The two Explore tools get only `query`. ContextVoyage uses `--code --region-chunks` and its default 8,192-byte answer cap. Selected projects also use `--typescript`, `--go` or `--java`. CodeGraph uses its own adaptive defaults. These are different answer budgets. A fresh session excludes any benefit from [CodeGraph's repeated-source suppression](https://github.com/colbymchenry/codegraph/blob/f3623e3f74d42693e84e160f1243ee3416dd948f/src/mcp/explore-dedup.ts).
 - **Older workflow.** `locate_code` was called with `kind=context` in Compact and Full, and with `kind=planned` in Compact. It returned locations and evidence. To retrieve source the harness made up to four `file_at` calls in candidate and evidence order. Each requested 16 lines beginning two lines before the cited site. Already covered sites were skipped. The policy never looked at the answer key. An experienced agent might choose different follow-ups.
@@ -121,7 +121,7 @@ The 58 prompts comprise seven synthetic questions, twelve development prompts fr
 
 - **A correct line can accompany an ambiguous answer.** Two synthetic Python modules define `compute_fee`. Explore returned the right caller, `orders.py:4`, but still flagged the name collision. In [bstr](https://github.com/BurntSushi/bstr/tree/cb7e1d40741ce6415233d1cd4e211c0cae179165), the production and test definitions of `decode_last_lossy` collided. CodeGraph showed all required lines. The name-only Explore response missed one. A separate `src/utf8.rs:829 -> src/utf8.rs:631` follow-up recovered the two call sites. It receives no first-answer credit.
 - **A path and a prose answer are different.** A `found` path has directed evidence. A `matched` search result is a candidate. The [Cobra](https://github.com/spf13/cobra/tree/7e347144575b042e329f09a3d14110197f6d293a) prefix question missed the required branch in both tools. In [Humanizer](https://github.com/Humanizr/Humanizer/tree/087e1b924ae9e71368d20634a1c05d19d9862414), separating overloaded callers recovered the `IsUncountable` site and helped surface the branch that returns the original word. In Commons IO, the revised excerpt now includes the entire prefix check. Read the enclosing code before relying on such an answer.
-- **A macro body is not an execution trace.** Both tools missed two itoa sites inside macro definitions. The [Rust resolver](../depvoyage/rust_links.py) handles selected syntax, including some calls in formatting arguments. It does not expand arbitrary macros or resolve traits. The synthetic `println!` case is deliberately simpler.
+- **A macro body is not an execution trace.** Both tools missed two itoa sites inside macro definitions. The [Rust resolver](../contextvoyage/rust_links.py) handles selected syntax, including some calls in formatting arguments. It does not expand arbitrary macros or resolve traits. The synthetic `println!` case is deliberately simpler.
 - **Returning less text can also omit a decisive line.** The per-question bit strings in [the result file](../benchmarks/explore_results.json) use the same order as `CASES`. One means the full source line appeared. For the older tools the strings include the authorized follow-ups. `labels_sha256` records question and line selection. The [integrity test](../tests/test_agent_review.py) checks the labels, bit lengths and sums.
 
 ## When a contract disappears
@@ -129,7 +129,7 @@ The 58 prompts comprise seven synthetic questions, twelve development prompts fr
 The [Commerce scenario](../benchmarks/benchmark_agent_review.py) removes the publication while keeping the function, renames `orders.amount` to `gross` and moves a batch export from `s3://reports/orders.csv` to `s3://reports/daily.csv`. The downstream files stay unchanged. Two different questions matter.
 
 1. **Which references still exist?** Asking who consumes the old topic, reads the old column and imports the old file found all four required consumer lines in ContextVoyage's first answers, both before and after the edit. CodeGraph Explore returned none of the four required lines in these particular answers. The check used separate copies and a CodeGraph `sync` after the edit. Both tools omitted the three control lines for a similar topic, the same column on a different table and a file in a different bucket. Searching by handler name can still find a function.
-2. **Who depended on what changed?** ContextVoyage's [two-snapshot report](../depvoyage/pr_report.py) compares relationships to the changed producers. Removing a relationship does not erase the downstream reference. The earlier dependency identifies the team that needs to verify the migration.
+2. **Who depended on what changed?** ContextVoyage's [two-snapshot report](../contextvoyage/pr_report.py) compares relationships to the changed producers. Removing a relationship does not erase the downstream reference. The earlier dependency identifies the team that needs to verify the migration.
 
 | Change | Previous consumer evidence | Owners to consult | Consumers still linked to that removed contract on the changed side |
 | --- | --- | --- | ---: |
@@ -198,10 +198,10 @@ work=$(mktemp -d)
 python3.13 -m venv "$work/venv"
 . "$work/venv/bin/activate"
 python -m pip install -e '.[languages,identity]' 'tiktoken==0.12.0'
-npm ci --prefix depvoyage/compiler --ignore-scripts --no-audit --no-fund
+npm ci --prefix contextvoyage/compiler --ignore-scripts --no-audit --no-fund
 mkdir "$work/base"
-git archive c0c6efc0fa08f84e62b74ef152a2ff8fcdef8d17 depvoyage | tar -x -C "$work/base"
-npm ci --prefix "$work/base/depvoyage/compiler" --ignore-scripts --no-audit --no-fund
+git archive c0c6efc0fa08f84e62b74ef152a2ff8fcdef8d17 contextvoyage | tar -x -C "$work/base"
+npm ci --prefix "$work/base/contextvoyage/compiler" --ignore-scripts --no-audit --no-fund
 npm install --prefix "$work/cg" --ignore-scripts --no-audit --no-fund @colbymchenry/codegraph@1.6.7
 cg="$work/cg/node_modules/.bin/codegraph"
 export CODEGRAPH_TELEMETRY=0 DO_NOT_TRACK=1 CODEGRAPH_NO_DAEMON=1
@@ -226,8 +226,8 @@ PY
 python -m benchmarks.benchmark_explore --codegraph "$cg" --baseline "$work/base" \
   --public-sources "$work" --syntax --tokens --summary > "$work/replay.json"
 mkdir "$work/base-70"
-git archive d97c779353255fad83e0bcffd2179dedecc3104d depvoyage | tar -x -C "$work/base-70"
-npm ci --prefix "$work/base-70/depvoyage/compiler" --ignore-scripts --no-audit --no-fund
+git archive d97c779353255fad83e0bcffd2179dedecc3104d contextvoyage | tar -x -C "$work/base-70"
+npm ci --prefix "$work/base-70/contextvoyage/compiler" --ignore-scripts --no-audit --no-fund
 CODEGRAPH_EXPLORE_DEDUP=0 python -m benchmarks.benchmark_explore --codegraph "$cg" --baseline "$work/base-70" \
   --public-sources "$work" --cross-file-only --syntax --tokens --repeat --summary > "$work/cross-file.json"
 CODEGRAPH_EXPLORE_DEDUP=1 python -m benchmarks.benchmark_explore --codegraph "$cg" \

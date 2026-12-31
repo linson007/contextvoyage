@@ -4,7 +4,7 @@ import ast
 import json
 import unittest
 
-from depvoyage import engine, event_contracts, graph, pr_report, review
+from contextvoyage import engine, event_contracts, graph, pr_report, review
 from tests.test_enterprise_validation import Workspace
 from tests.test_service_links import installed
 
@@ -326,7 +326,7 @@ class Cart {
     def test_executed_sql_and_mutation_guards(self):
         command = self.write("shop/Save.cs", COMMAND)
         self.write(
-            "shop/depvoyage.services.json", json.dumps({"defaults": {"database": "orders"}, "services": []})
+            "shop/contextvoyage.services.json", json.dumps({"defaults": {"database": "orders"}, "services": []})
         )
         db = self.index()
         for rel, table in (("reads_table", "source_rows"), ("writes_table", "purchases")):

@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from benchmarks import benchmark_scip_accuracy as accuracy
-from depvoyage import engine, graph, scip_manifest
+from contextvoyage import engine, graph, scip_manifest
 from tests.support import INSTALLED
 from tests.test_hub import commit
 from tests.test_service_links import installed

@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from benchmarks import benchmark_enterprise as enterprise
-from depvoyage import __version__, graph, web
+from contextvoyage import __version__, graph, web
 
 # Each case pins a consumer, its parameter, provider and optional registration.
 PY = "dependencies/tutorial005.py"

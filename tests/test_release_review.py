@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from benchmarks import benchmark_study
-from depvoyage import ci_publish, dashboard_browse, engine, evidence, graph, web
+from contextvoyage import ci_publish, dashboard_browse, engine, evidence, graph, web
 from tests.test_hub import commit
 from tests.test_team_workflow import request
 

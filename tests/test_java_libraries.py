@@ -8,7 +8,7 @@ import unittest
 from contextlib import closing
 from zipfile import ZipFile
 
-from depvoyage import engine, graph, java_context, java_libraries, sync, web
+from contextvoyage import engine, graph, java_context, java_libraries, sync, web
 from tests.test_enterprise_validation import Workspace
 from tests.test_java import INSTALLED
 
@@ -230,7 +230,7 @@ public interface Port extends java.io.Closeable, Cost.Parent {}""")
             self.assertFalse(self.calls(db))
 
     def test_sync_refresh_with_pinned_git_source(self):
-        from depvoyage import hub
+        from contextvoyage import hub
         from tests.test_hub import commit
 
         commit(self.root / "orders", 1700000000)

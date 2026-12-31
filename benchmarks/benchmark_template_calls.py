@@ -13,7 +13,7 @@ from benchmarks import benchmark_call_comparison as compare
 from benchmarks import benchmark_enterprise as enterprise
 from benchmarks import benchmark_frozen as frozen
 from benchmarks import reference_sites
-from depvoyage import __version__, web
+from contextvoyage import __version__, web
 
 LABELS = Path(__file__).with_name("template_sites.json")
 EXPECTED = "1b5a341beba6241aceaac26f8f44201a750026e2f6baa34d024e4efaf393331f"
@@ -56,7 +56,7 @@ def measure(checkout, wiki_db, dashboard=False):
         citations=evidence["citations"],
         errors=errors,
         dashboard_widths=widths,
-        depvoyage=score(spec, observed),
+        contextvoyage=score(spec, observed),
         repowise=score(spec, other),
     )
 

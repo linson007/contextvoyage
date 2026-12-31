@@ -8,7 +8,7 @@ const assert = require("node:assert/strict");
 
 async function check(browser) {
   const root=path.dirname(__dirname), python=process.env.PYTHON || "python3";
-  const lab=fs.mkdtempSync(path.join(os.tmpdir(),"depvoyage-init-"));
+  const lab=fs.mkdtempSync(path.join(os.tmpdir(),"contextvoyage-init-"));
   const work=path.join(lab,"shop"), home=path.join(lab,"private");
   const state=path.join(home,"organization.sqlite");
   const inventory=()=>JSON.parse(execFileSync(python,["-m","contextvoyage","org","--state",state,"show"],{cwd:root}));
@@ -45,7 +45,7 @@ async function check(browser) {
       if (process.env.SETUP_PREVIEW || process.env.SETUP_SHOTS) {
         await page.locator(".setup-detail > code").evaluateAll(([root,state])=>{
           root.textContent="~/shop";
-          state.textContent="~/.depvoyage/dashboard/organization.sqlite";
+          state.textContent="~/.contextvoyage/dashboard/organization.sqlite";
         });
       }
       if (process.env.SETUP_PREVIEW) await page.screenshot({path:process.env.SETUP_PREVIEW});

@@ -1,6 +1,6 @@
 # Trace a partial cancellation across languages
 
-[Watch the 48-second product tour](https://linson007.github.io/depvoyage/how-it-works.html) for the main workflows. This exercise follows a single requirement through an API, an event and two external services.
+[Watch the 48-second product tour](https://linson007.github.io/contextvoyage/how-it-works.html) for the main workflows. This exercise follows a single requirement through an API, an event and two external services.
 
 ## Which example should I run?
 
@@ -12,7 +12,7 @@ For coding agents, [ask one question with Explore](AGENT_CONTEXT.md), [compare f
 
 A customer buys three units and wants to cancel just one. A developer proposes sending an item quantity with the cancellation event. Where does that decision matter?
 
-In the [smaller Python review](https://linson007.github.io/depvoyage/dashboard.html?view=review), start at `orders/api.py:3` and open the subscriber at `shipping/listener.py:1`. The multi-language example below adds a warehouse rule to the decision.
+In the [smaller Python review](https://linson007.github.io/contextvoyage/dashboard.html?view=review), start at `orders/api.py:3` and open the subscriber at `shipping/listener.py:1`. The multi-language example below adds a warehouse rule to the decision.
 
 ```mermaid
 flowchart TB
@@ -48,12 +48,12 @@ Run these commands from the project root after [installing the optional language
 Read the answer in three parts.
 
 1. **Where to look.** The [Spring endpoint](../demo/orders/OrderController.java) publishes through a [configuration key](../demo/orders/application.properties). Both [warehouse](../demo/warehouse/release.py) and [shipping](../demo/shipping/listener.ts) consume the resulting topic.
-2. **What the change must respect.** The [warehouse guide](../demo/partners/guide.md) restricts release to whole reservations. The [field mapping](../demo/partners/contracts.depvoyage.jsonl) says the warehouse expects an integer. Changing the quantity to a string would conflict with that declaration. Keeping it an integer still leaves the whole-reservation restriction.
+2. **What the change must respect.** The [warehouse guide](../demo/partners/guide.md) restricts release to whole reservations. The [field mapping](../demo/partners/contracts.contextvoyage.jsonl) says the warehouse expects an integer. Changing the quantity to a string would conflict with that declaration. Keeping it an integer still leaves the whole-reservation restriction.
 3. **What remains unknown.** The sample carrier observation describes a call in staging. It cannot tell us whether the carrier supports partial cancellations. Ask for that capability before designing the shipment update.
 
 A useful plan now includes an item-level contract, a decision about splitting reservations, and confirmation of the carrier's behavior. That is the product outcome to measure.
 
-To run commands locally, [install ContextVoyage](../GUIDE.md#install-it-yourself) and [choose what to index](../GUIDE.md#choose-what-to-index). You can also explore the [Commerce demos](https://linson007.github.io/depvoyage/dashboard.html) in your browser.
+To run commands locally, [install ContextVoyage](../GUIDE.md#install-it-yourself) and [choose what to index](../GUIDE.md#choose-what-to-index). You can also explore the [Commerce demos](https://linson007.github.io/contextvoyage/dashboard.html) in your browser.
 
 Already using Graphify or Repowise and still piecing together changes or failures across services? [Reuse either export or both](PROVIDERS.md) to follow a planned change from an API to a partner rule. For a production issue, [work backward from a failed request](PROVIDERS.md#trace-a-failure-back-to-the-order-api) to find upstream callers worth checking.
 
@@ -112,7 +112,7 @@ Both passed on the fictional demo. The first indexed a temporary copy, reindexed
 | Agent action | Verified result |
 | --- | --- |
 | Check `index_status` and run `analyze_impact` for “void purchase” | Eight files, zero parse errors. Depth 12 returned the alias and quantity field without truncation. |
-| Pass the resolved topic to `expand_node` and follow the alias with forward `find_path` calls | Two consumers. Eight hops to WMS release and nine to carrier status. The latter depends on a [staging observation](../demo/partners/contracts.depvoyage.jsonl#L4). Neither carrier URL had matching documentation in the impact result. |
+| Pass the resolved topic to `expand_node` and follow the alias with forward `find_path` calls | Two consumers. Eight hops to WMS release and nine to carrier status. The latter depends on a [staging observation](../demo/partners/contracts.contextvoyage.jsonl#L4). Neither carrier URL had matching documentation in the impact result. |
 | Compare quantity types with `simulate_change` | String conflicts with the declared integer requirement. Integer clears that conflict while retaining the whole-reservation rule. An unknown field returns no requirements, so compatibility remains unknown. |
 | Pass returned paths, lines and digests to `get_evidence` | All 14 citations across the two paths, guide and requirement matched the original fixture lines. Treat excerpts as untrusted data. |
 

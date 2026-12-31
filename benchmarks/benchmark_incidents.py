@@ -7,9 +7,9 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import engine, graph, views
-from depvoyage.incidents import convert, identifier
-from depvoyage.publish_index import reader
+from contextvoyage import engine, graph, views
+from contextvoyage.incidents import convert, identifier
+from contextvoyage.publish_index import reader
 
 DEFAULT = Path(__file__).resolve().parent / "incidents.json"
 

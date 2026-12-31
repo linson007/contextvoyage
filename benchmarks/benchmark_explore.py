@@ -779,10 +779,12 @@ def run(args):
                         elif tool == "locate_code":
                             entry["answers"][arm]["followup"] = follow(client, answer, expected, tokenizer)
 
-            def depvoyage(checkout, enhanced, prefix):
+            def contextvoyage(checkout, enhanced, prefix):
                 settings = dict(env, PYTHONPATH=str(checkout.resolve()))
                 # The pinned comparison checkout predates the project rename.
-                module = "depvoyage" if prefix == "main" else "contextvoyage"
+                module = "contextvoyage"
+                if prefix == "main":
+                    (module,) = [p.parent.name for p in checkout.glob("*/__main__.py") if (p.parent / "engine.py").is_file()]
                 cli = [sys.executable, "-m", module, "--db", str(work / f"{name}-{prefix}.sqlite")]
                 flags = [FLAGS[name]] if enhanced and name in FLAGS else []
                 raw = subprocess.check_output(
@@ -797,14 +799,14 @@ def run(args):
                 return [*cli, "serve"], settings
 
             if args.baseline:
-                command, settings = depvoyage(args.baseline, True, "main")
+                command, settings = contextvoyage(args.baseline, True, "main")
                 evaluate("main_compact", [*command, "--compact"], settings, "locate_code")
                 evaluate("main_full", command, settings, "locate_code")
                 evaluate("main_planned", [*command, "--compact"], settings, "locate_code")
             if args.syntax:
-                command, settings = depvoyage(ROOT, False, "syntax")
+                command, settings = contextvoyage(ROOT, False, "syntax")
                 evaluate("syntax", [*command, "--explore"], settings, "contextvoyage_explore")
-            command, settings = depvoyage(ROOT, True, "explore")
+            command, settings = contextvoyage(ROOT, True, "explore")
             evaluate("explore", [*command, "--explore"], settings, "contextvoyage_explore")
             if args.codegraph:
                 subprocess.run(
@@ -831,7 +833,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--baseline",
         type=Path,
-        help=f"Trusted DepVoyage checkout at {BASE}, or {CROSS_FILE_BASE} for cross-file",
+        help=f"Trusted baseline checkout at {BASE}, or {CROSS_FILE_BASE} for cross-file",
     )
     parser.add_argument(
         "--syntax", action="store_true", help="Also measure Explore without optional compilers"

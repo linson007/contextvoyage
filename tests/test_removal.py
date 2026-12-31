@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depvoyage import engine, graph, web
+from contextvoyage import engine, graph, web
 
 TOPIC = "topic:order.cancelled"
 

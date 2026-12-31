@@ -4,7 +4,7 @@ import sqlite3
 import unittest
 from contextlib import closing
 
-from depvoyage import engine, graph
+from contextvoyage import engine, graph
 from tests.test_enterprise_validation import Workspace
 from tests.test_java import INSTALLED
 

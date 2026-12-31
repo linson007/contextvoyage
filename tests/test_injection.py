@@ -7,7 +7,7 @@ from pathlib import Path
 
 from benchmarks import benchmark_injections
 from benchmarks import benchmark_spring_runtime as runtime
-from depvoyage import engine, graph, impact, web
+from contextvoyage import engine, graph, impact, web
 from tests.test_enterprise_validation import Workspace
 from tests.test_service_links import installed
 

@@ -58,10 +58,10 @@ class SourceReplays(unittest.TestCase):
                 self.assertEqual(run["labels_sha256"], calls.HOLDOUT if holdout else calls.DIGEST)
                 self.assertEqual(set(run["projects"]), set(specs))
                 self.assertEqual(
-                    sum(p["depvoyage"]["matched"] for p in run["projects"].values()),
+                    sum(p["contextvoyage"]["matched"] for p in run["projects"].values()),
                     first if run is before else total,
                 )
-            self.assertEqual(sum(p["depvoyage"]["controls"] for p in after["projects"].values()), controls)
+            self.assertEqual(sum(p["contextvoyage"]["controls"] for p in after["projects"].values()), controls)
             for name, spec in specs.items():
                 project = after["projects"][name]
                 self.assertEqual(project["dashboard_widths"], [1350, 390])
@@ -73,7 +73,7 @@ class SourceReplays(unittest.TestCase):
                     for line, target, method in sites:
                         if target:
                             calls.record(expected, path, line, target, method)
-                for tool in ("depvoyage", "repowise"):
+                for tool in ("contextvoyage", "repowise"):
                     self.assertEqual(project[tool], calls.score(spec, expected))
                     self.assertEqual(project[tool]["differences"], [])
                 if holdout:
@@ -109,9 +109,9 @@ class SourceReplays(unittest.TestCase):
             self.assertEqual(project["revision"], spec["revision"])
             self.assertEqual(project["dashboard_widths"], [1350, 390])
             self.assertEqual(project["errors"], 0)
-            self.assertEqual(project["depvoyage"], calls.score(spec, targets if run is after else {}))
-            self.assertEqual(project["depvoyage"]["matched"], 10 if run is after else 0)
-            for tool in ("depvoyage", "repowise"):
+            self.assertEqual(project["contextvoyage"], calls.score(spec, targets if run is after else {}))
+            self.assertEqual(project["contextvoyage"]["matched"], 10 if run is after else 0)
+            for tool in ("contextvoyage", "repowise"):
                 data = project[tool]
                 self.assertEqual((data["expected"], data["controls"], data["controls_linked"]), (13, 103, 0))
             self.assertEqual(project["repowise"]["matched"], 13)

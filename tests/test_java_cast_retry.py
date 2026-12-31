@@ -7,7 +7,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from depvoyage import engine, graph, java_analysis as java
+from contextvoyage import engine, graph, java_analysis as java
 from tests.test_enterprise_validation import Workspace
 from tests.test_java import INSTALLED
 from tests.test_service_links import installed

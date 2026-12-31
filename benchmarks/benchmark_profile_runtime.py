@@ -8,8 +8,8 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage.java_compatibility import check
-from depvoyage.spring_config import matches
+from contextvoyage.java_compatibility import check
+from contextvoyage.spring_config import matches
 
 EXPRS = [
     "(qa | staging) & !(west | dev)",

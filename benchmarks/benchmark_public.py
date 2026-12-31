@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from depvoyage import engine, git_sources, graph, java_analysis, py_links
+from contextvoyage import engine, git_sources, graph, java_analysis, py_links
 
 REVISIONS = {
     "boutique": {"GoogleCloudPlatform/microservices-demo": "097f332bca595d1fa12c1550cf993467bbf5dab3"},

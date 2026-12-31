@@ -10,9 +10,9 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from depvoyage import dashboard_views, engine, graph, sync
-from depvoyage.extractors import extract
-from depvoyage.import_traces import observations
+from contextvoyage import dashboard_views, engine, graph, sync
+from contextvoyage.extractors import extract
+from contextvoyage.import_traces import observations
 from tests.test_hub import commit
 from tests.test_service_links import installed
 
@@ -73,7 +73,7 @@ class MessagingContext(unittest.TestCase):
         trace = self.write("batches/a.json", json.dumps(batch(span(4, now), span(5, now), sql)))
         args = ["--environment", "qa", "--kafka-cluster", "east", "--sql-database", "shop"]
         output = subprocess.check_output(
-            [sys.executable, "-m", "depvoyage.import_traces", trace, *args], text=True
+            [sys.executable, "-m", "contextvoyage.import_traces", trace, *args], text=True
         )
         expected = {r["relation"]: r for r in map(json.loads, output.splitlines())}
         self.assertEqual(set(expected), {"observed_publish", "observed_consume", "observed_read"})
@@ -83,7 +83,7 @@ class MessagingContext(unittest.TestCase):
             [
                 sys.executable,
                 "-m",
-                "depvoyage.sync",
+                "contextvoyage.sync",
                 self.root / "workspace",
                 "--db",
                 path,
@@ -129,10 +129,10 @@ class MessagingContext(unittest.TestCase):
         }""",
         )
         rows = list(observations(batch(span(4, 101), span(5, 100)), "qa", kafka_cluster=""))
-        self.write("ops/runtime.depvoyage.jsonl", "\n".join(map(json.dumps, rows)))
+        self.write("ops/runtime.contextvoyage.jsonl", "\n".join(map(json.dumps, rows)))
         topic = "topic:orders.created"
         self.assertFalse(engine.index(self.db, self.root)["errors"])
-        from depvoyage import context
+        from contextvoyage import context
 
         removal = dict(category="removed_subscription", target=topic)
         self.assertIn(source, str(context.review_neighbors(self.db, removal)))
@@ -190,7 +190,7 @@ class MessagingContext(unittest.TestCase):
             },
         )
         self.assertEqual(
-            extract("trace.depvoyage.jsonl", "\n".join(map(json.dumps, rows))),
+            extract("trace.contextvoyage.jsonl", "\n".join(map(json.dumps, rows))),
             [("service:cart", r["relation"], r["target"], i) for i, r in enumerate(rows, 1)],
         )
         for changes in (
@@ -201,7 +201,7 @@ class MessagingContext(unittest.TestCase):
             {"observed_at": "1970-01-01"},
         ):
             with self.assertRaises(ValueError):
-                extract("trace.depvoyage.jsonl", json.dumps({**rows[0], **changes}))
+                extract("trace.contextvoyage.jsonl", json.dumps({**rows[0], **changes}))
 
     def test_ambiguous_or_unsupported_traffic(self):
         data = batch(
@@ -260,15 +260,15 @@ class MessagingContext(unittest.TestCase):
         }""",
         )
         self.write(
-            "cart/depvoyage.services.json",
+            "cart/contextvoyage.services.json",
             json.dumps({"services": [{"path": ".", "name": "cart", "kafka_cluster": "east"}]}),
         )
         self.write("other/f.py", 'producer.send("east")')
         rows = list(observations(batch(span(4, 101), span(5, 90)), "qa", kafka_cluster="east"))
         rows += list(observations(batch(span(5, 100)), "qa", kafka_cluster="west"))
-        self.write("ops/runtime.depvoyage.jsonl", "\n".join(map(json.dumps, rows)))
+        self.write("ops/runtime.contextvoyage.jsonl", "\n".join(map(json.dumps, rows)))
         self.write(
-            "cart/catalog.depvoyage.jsonl",
+            "cart/catalog.contextvoyage.jsonl",
             "\n".join(
                 json.dumps(dict(source="service:cart", relation=rel, target="topic:east/orders.created"))
                 for rel in ("declared_publish", "declared_consume")
@@ -294,7 +294,7 @@ class MessagingContext(unittest.TestCase):
                 self.assertEqual(p["signals"], ["declared", "observed", "static"])
                 self.assertEqual(len(p["citations"]), 3)
                 self.assertEqual(p["source"] == "service:cart", p["operation"] == "publish")
-        from depvoyage import dashboard_catalog
+        from contextvoyage import dashboard_catalog
 
         observed = dashboard_catalog.browse(
             self.db, "topics", query="east qa", filters={"role": "Observed consumer"}

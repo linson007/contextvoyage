@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 from benchmarks.benchmark_context import evaluate
-from depvoyage.git_sources import git
+from contextvoyage.git_sources import git
 
 
 def key(candidate):

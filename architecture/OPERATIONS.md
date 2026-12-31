@@ -40,7 +40,7 @@ For [selective refreshes](../GUIDE.md#refresh-individual-repositories), check th
 For an interactive read of an indexed request, open [Incidents in the private dashboard](INVESTIGATION.md#investigate-a-trace-in-the-dashboard). Choose a trace to see the diagnosis, recorded events and possible source callers.
 
 ```sh
-python3 -m depvoyage.investigate --db "$lab/db" aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa staging \
+python3 -m contextvoyage.investigate --db "$lab/db" aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa staging \
   --html "$lab/incident.html"
 python3 -m benchmarks.benchmark_incidents
 ```
@@ -57,14 +57,14 @@ The MCP tool `diagnose_incident` includes candidate sources and prior failures. 
 
 ### Optional local prioritization
 
-Install mlx-lm in a separate compatible environment and pass `--model-path /trusted/local/model` to `python -m depvoyage.investigate`. The CLI sets offline mode and offers up to 30 existing observations or source candidates. It accepts at most three valid numeric selections and rechecks selected source digests before displaying excerpts. Invalid output produces no model priorities. The model cannot issue queries, execute remediation or override the deterministic diagnosis. There is no model dependency in the MCP gateway. A selected HTTP call with one matching caller triggers a backward code slice of up to three hops. The model may select up to three follow-up citations from twelve visible upstream locations. The two rounds prioritize evidence. They do not establish execution or change the diagnosis.
+Install mlx-lm in a separate compatible environment and pass `--model-path /trusted/local/model` to `python -m contextvoyage.investigate`. The CLI sets offline mode and offers up to 30 existing observations or source candidates. It accepts at most three valid numeric selections and rechecks selected source digests before displaying excerpts. Invalid output produces no model priorities. The model cannot issue queries, execute remediation or override the deterministic diagnosis. There is no model dependency in the MCP gateway. A selected HTTP call with one matching caller triggers a backward code slice of up to three hops. The model may select up to three follow-up citations from twelve visible upstream locations. The two rounds prioritize evidence. They do not establish execution or change the diagnosis.
 
 ## Continuous ingestion
 
 Publish one complete OTLP trace or log export as a new `.otlp.json` file by atomic rename. The same private directory can contain reduced `.incident.jsonl` batches. Avoid duplicate spans across files. Keep the directory outside source control. The polling worker checks for replacements, filters by environment and expires records. Restrict access to `@incidents` as described in [the runtime guide](INVESTIGATION.md#bring-runtime-evidence-into-a-local-index).
 
 ```sh
-python3 -m depvoyage.sync /srv/checkouts --db /srv/private/live.sqlite --wal \
+python3 -m contextvoyage.sync /srv/checkouts --db /srv/private/live.sqlite --wal \
   --incidents /srv/private/batches --environment production --interval 10 --max-age 3600
 ```
 
@@ -76,7 +76,7 @@ Use `contextvoyage-hub status` with the operator's private store. Compare the pu
 
 Forward `X-GitHub-Delivery` or `X-Gitlab-Event-UUID` unchanged with authenticated requests. Retry detection combines the delivery identifier with the payload. Missing identifiers fall back to identical payloads. A new push repeating the exact same transition after a rollback can then look like a retry. Recheck the authoritative branch after rollback. Delivery identifiers never determine ancestry or branch order.
 
-For example, on an operator machine with an approved remote named `origin` in the Orders checkout and `DEPVOYAGE_STORE` already configured, check GitHub's current main ref. Pause concurrent publications and deliveries while reconciling. Verify the remote identity and authorize the exact commit before recording the result.
+For example, on an operator machine with an approved remote named `origin` in the Orders checkout and `CONTEXTVOYAGE_STORE` already configured, check GitHub's current main ref. Pause concurrent publications and deliveries while reconciling. Verify the remote identity and authorize the exact commit before recording the result.
 
 ```sh
 contextvoyage-hub status
@@ -112,9 +112,9 @@ pg_dump --format=custom --file="$backup_dir/hub.dump" --dbname="${LAB_DATABASE:?
   pg_restore --exit-on-error --no-owner --dbname="$RESTORED_DATABASE" "$backup_dir/hub.dump"
 ```
 
-After all commands succeed, configure `DEPVOYAGE_STORE` for the restored database using the private test credentials. Run `contextvoyage-hub status`, then `contextvoyage-hub sync --db "$backup_dir/replica.sqlite"`. Compare every revision and environment pin with the pre-backup manifest. Check a known subscriber or API call, a pending branch and a denied read. Validate the independent latest refs before resuming publication. A database restore alone cannot recover an external identity policy.
+After all commands succeed, configure `CONTEXTVOYAGE_STORE` for the restored database using the private test credentials. Run `contextvoyage-hub status`, then `contextvoyage-hub sync --db "$backup_dir/replica.sqlite"`. Compare every revision and environment pin with the pre-backup manifest. Check a known subscriber or API call, a pending branch and a denied read. Validate the independent latest refs before resuming publication. A database restore alone cannot recover an external identity policy.
 
-The optional hub integration suite **clears all publication tables**. For that suite only, create a separate empty throwaway database, install `requirements/identity.txt` and `requirements/postgres.txt`, set `DEPVOYAGE_TEST_POSTGRES` to its private PostgreSQL URL and run `python3 -m unittest -v tests.test_hub`. Unset the variable immediately after the run. Never use a shared or restored database for this command. See [deployment evidence and limits](READINESS.md#shared-deployment-rehearsal).
+The optional hub integration suite **clears all publication tables**. For that suite only, create a separate empty throwaway database, install `requirements/identity.txt` and `requirements/postgres.txt`, set `CONTEXTVOYAGE_TEST_POSTGRES` to its private PostgreSQL URL and run `python3 -m unittest -v tests.test_hub`. Unset the variable immediately after the run. Never use a shared or restored database for this command. See [deployment evidence and limits](READINESS.md#shared-deployment-rehearsal).
 
 ## Separate indexing workers and replicas
 
@@ -123,7 +123,7 @@ On each worker, group non-overlapping repository checkouts under a parent direct
 ```sh
 python3 -m contextvoyage --db /private/part-a.sqlite index /srv/group-a --git
 python3 -m contextvoyage --db /private/part-b.sqlite index /srv/group-b --git
-python3 -m depvoyage.publish_index --output /private/replica.sqlite /private/part-a.sqlite /private/part-b.sqlite
+python3 -m contextvoyage.publish_index --output /private/replica.sqlite /private/part-a.sqlite /private/part-b.sqlite
 ```
 
 Transfer only trusted, complete SQLite snapshots using your existing secure distribution process. Use the online backup API for an active writer. A raw database copy can omit WAL transactions. The publisher reads a transaction per shard, checks compatibility, preserves the oldest refresh timestamp and runs SQLite integrity checks before atomic replacement. A damaged or incompatible shard is quarantined. The publisher carries forward its last good copy when compatible and when its checkouts are unclaimed. With `--strict`, any quarantined shard aborts publication. Overlapping checkout prefixes always abort publication. Generated host-local files and imported provider links are omitted and counted in the JSON report’s `omitted` field. Files that failed to parse stay listed in `parse_errors`.
@@ -136,21 +136,21 @@ To publish from many builds without collecting databases, use the [shared servic
 
 ## Remote MCP access
 
-Run [the gateway](../GATEWAY.md) against a local replica on each machine. Keep access policies, issuer verification and snapshot versions aligned. Provision a restricted SSH command named `depvoyage-relay` that runs the normal relay on each server under the intended OS identity. Install ContextVoyage in the virtual environment on each relay host. An administrator can install this wrapper with appropriate ownership and restrict the SSH account to it.
+Run [the gateway](../GATEWAY.md) against a local replica on each machine. Keep access policies, issuer verification and snapshot versions aligned. Provision a restricted SSH command named `contextvoyage-relay` that runs the normal relay on each server under the intended OS identity. Install ContextVoyage in the virtual environment on each relay host. An administrator can install this wrapper with appropriate ownership and restrict the SSH account to it.
 
 ```sh
 #!/bin/sh
-exec /opt/depvoyage/.venv/bin/python -m depvoyage.gateway relay --socket /run/depvoyage/mcp.sock
+exec /opt/contextvoyage/.venv/bin/python -m contextvoyage.gateway relay --socket /run/contextvoyage/mcp.sock
 ```
 
-With federation, configure the relay's private token path and service UID separately on each host. Use preverified SSH host keys. In the MCP client use the absolute path to a Python interpreter with ContextVoyage installed with arguments `["-m","depvoyage.remote","primary-alias","secondary-alias"]`. Only use trusted SSH config aliases. The launcher probes gateways in order and starts one stdio session. A denial or malformed response stops selection. A connection failure can advance to the next alias. If the active session drops, reconnect to select again. No submitted tool call is replayed. A ping confirms transport and access, not snapshot freshness. Check `index_status` before acting. Rehearse failover, identity revocation and clock skew on staging hosts before production.
+With federation, configure the relay's private token path and service UID separately on each host. Use preverified SSH host keys. In the MCP client use the absolute path to a Python interpreter with ContextVoyage installed with arguments `["-m","contextvoyage.remote","primary-alias","secondary-alias"]`. Only use trusted SSH config aliases. The launcher probes gateways in order and starts one stdio session. A denial or malformed response stops selection. A connection failure can advance to the next alias. If the active session drops, reconnect to select again. No submitted tool call is replayed. A ping confirms transport and access, not snapshot freshness. Check `index_status` before acting. Rehearse failover, identity revocation and clock skew on staging hosts before production.
 
 ## Change gate
 
 Use this gate to evaluate a business requirement against declared partner policies. For pull request coverage, [choose checks with `contextvoyage-pr --gate`](ENTERPRISE.md#choose-pr-gate-checks). For a registered release, [run the governance gate](ENTERPRISE.md#enforce-the-release-policy) on the trusted query host. Each command evaluates its own inputs and has its own exit rules.
 
 ```sh
-python3 -m depvoyage.impact_gate --db "$lab/db" "Allow partial order cancellation" \
+python3 -m contextvoyage.impact_gate --db "$lab/db" "Allow partial order cancellation" \
   --conditions paid --conditions before_dispatch
 ```
 
@@ -161,7 +161,7 @@ The example exits 1 because the warehouse blocks this change. The gate exits 2 f
 For a directory of Git checkouts, use one database per group. Repeat `--checkout` for every required member. The command below reads a local deployment export.
 
 ```sh
-python3 -m depvoyage.sync ./repos --db orders.sqlite --namespace staging --deployments deployments.json --checkout orders --checkout billing --wal --once
+python3 -m contextvoyage.sync ./repos --db orders.sqlite --namespace staging --deployments deployments.json --checkout orders --checkout billing --wal --once
 ```
 
 Only selected checkouts appear in this database. Each must have an unambiguous completed rollout and a locally available full commit. Without a selection, all checkouts still need pins. Avoid applying a selection to a database intended to cover all services.

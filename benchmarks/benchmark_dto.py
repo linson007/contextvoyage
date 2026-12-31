@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage.java_compatibility import check
+from contextvoyage.java_compatibility import check
 
 
 def replay(folder):

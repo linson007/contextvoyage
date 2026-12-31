@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import engine
+from contextvoyage import engine
 
 
 class Discovery(unittest.TestCase):

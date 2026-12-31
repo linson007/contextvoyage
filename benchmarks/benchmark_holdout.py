@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from depvoyage import engine, git_sources, graph
+from contextvoyage import engine, git_sources, graph
 
 LABELS = json.loads(Path(__file__).with_name("holdout.json").read_text())
 # Project, merged PR, seed, first parent, merged revision.

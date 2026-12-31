@@ -4,7 +4,7 @@
 
 Already using Graphify or Repowise but still switching between repositories to work out what a change affects or where a failure started? Use ContextVoyage to [follow a change downstream](#how-the-plan-is-built) or [trace an issue upstream](#trace-a-failure-back-to-the-order-api). You can use either export independently.
 
-[Choose a tool by task](https://linson007.github.io/depvoyage/compare.html#scenarios) or [compare call accuracy by repository](https://linson007.github.io/depvoyage/compare.html#accuracy). The public SCIP comparison covers ContextVoyage and Repowise. The Commerce lab below uses all three tools and checks different parts of their exports.
+[Choose a tool by task](https://linson007.github.io/contextvoyage/compare.html#scenarios) or [compare call accuracy by repository](https://linson007.github.io/contextvoyage/compare.html#accuracy). The public SCIP comparison covers ContextVoyage and Repowise. The Commerce lab below uses all three tools and checks different parts of their exports.
 
 ## How the plan is built
 
@@ -12,16 +12,16 @@ For a managed workspace, open **Integrations** in `contextvoyage web`. Enter an 
 
 Comparable revisions must match. Attest only if you verified identical inputs where revision data is missing. Stale links stop contributing to results. Inspect the artifact digest, import time and revision pairs on the provider panel. Removal deletes that provider's projection and keeps native files. Keep previous JSON exports privately to restore by importing again against matching inputs. Shared graphs are read-only.
 
-**ContextVoyage can run on top of Graphify, Repowise or both.** Keep each tool's existing index. Import its structured export into the same ContextVoyage workspace as your code. A developer or agent can then ask one question across all three sources. [Switch the inputs in the interactive example](https://linson007.github.io/depvoyage/compare.html#demo) to see which conclusions change.
+**ContextVoyage can run on top of Graphify, Repowise or both.** Keep each tool's existing index. Import its structured export into the same ContextVoyage workspace as your code. A developer or agent can then ask one question across all three sources. [Switch the inputs in the interactive example](https://linson007.github.io/contextvoyage/compare.html#demo) to see which conclusions change.
 
-In the [Commerce dashboard](https://linson007.github.io/depvoyage/dashboard.html?view=impact), choose **Describe a change** and select **Analyze proposal**. **External systems** shows each reached partner endpoint and the policy or call site behind its status. With `paid, before_dispatch`, the warehouse policy blocks the release. With `paid` alone, the policy does not apply and the warehouse needs confirmation. **Check changed files** starts from indexed paths and answers which services and tests to review.
+In the [Commerce dashboard](https://linson007.github.io/contextvoyage/dashboard.html?view=impact), choose **Describe a change** and select **Analyze proposal**. **External systems** shows each reached partner endpoint and the policy or call site behind its status. With `paid, before_dispatch`, the warehouse policy blocks the release. With `paid` alone, the policy does not apply and the warehouse needs confirmation. **Check changed files** starts from indexed paths and answers which services and tests to review.
 
 The [five-repository Commerce lab](#reproduce-the-five-repository-lab) reproduces the plan below, including its five review tasks. The [comparison snapshot](../benchmarks/comparison.json) includes the native TypeScript compiler replay.
 
 1. **Start with the order flow.** A reviewed declaration maps partial cancellation to the order capability and `POST /v1/orders/cancel`. ContextVoyage follows the Java handler to `order.cancelled`, then to the warehouse and shipping subscribers. A staging observation connects the carrier cancellation to the Go tracking service.
 2. **Extend the path with Graphify.** The [shipping listener](../demo/shipping/listener.ts) imports `lookup` under the name `checkStatus`. Graphify supplies the call from `listen` to [`lookup`](../demo/shipping/status.ts). ContextVoyage follows that function's HTTP call to the carrier's `/check` endpoint. The optional TypeScript compiler can resolve the same call independently.
 3. **Check the contracts with Repowise.** Its export corroborates the order handler, shipping subscription and four HTTP calls on the combined path. The order route still counts as one relationship. An agent can inspect both the native and Repowise citations for it. The `/check` citation becomes reachable only when the path reaches `lookup`.
-4. **Apply the business conditions.** The [reviewed WMS policy](../examples/partial.depvoyage.jsonl) blocks partial releases when the order is paid and awaiting dispatch. Warehouse integrations owns the endpoint. The carrier's three endpoints need confirmation. Neither a code call nor a contract match establishes the carrier's business policy.
+4. **Apply the business conditions.** The [reviewed WMS policy](../examples/partial.contextvoyage.jsonl) blocks partial releases when the order is paid and awaiting dispatch. Warehouse integrations owns the endpoint. The carrier's three endpoints need confirmation. Neither a code call nor a contract match establishes the carrier's business policy.
 5. **Inspect the result.** The [combined MCP request](#agent-interface) returns `assessment: blocked`, nine affected files, five review tasks, one blocker and three unknowns. Follow each relationship's `citations` into the response's `evidence` array. For imported evidence, pass its `key` to `provider_evidence` to inspect the source record. Resolve the WMS restriction and ask the carrier about partial cancellation before implementing the change.
 
 ### What changes with each input
@@ -64,11 +64,11 @@ Run these commands from the project root with the [optional language parsers](..
 ```sh
 lab=$(mktemp -d)
 cp -R demo "$lab/checkout"
-cp examples/partial.depvoyage.jsonl "$lab/checkout/partners/"
+cp examples/partial.contextvoyage.jsonl "$lab/checkout/partners/"
 .venv/bin/python -m contextvoyage --db "$lab/impact.sqlite" index "$lab/checkout"
 .venv/bin/python -m contextvoyage --db "$lab/impact.sqlite" plan_business_change \
   "Allow partial order cancellation" --conditions paid --conditions before_dispatch
-.venv/bin/python -m depvoyage.dashboard --db "$lab/impact.sqlite" "Allow partial order cancellation" \
+.venv/bin/python -m contextvoyage.dashboard --db "$lab/impact.sqlite" "Allow partial order cancellation" \
   --conditions paid --conditions before_dispatch "$lab/review.html"
 ```
 
@@ -102,7 +102,7 @@ We reviewed Repowise 0.65.0 at [b12a3ca](https://github.com/repowise-dev/repowis
 | Evidence | Repowise | ContextVoyage |
 | --- | --- | --- |
 | Function calls | The [call resolver](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/packages/core/src/repowise/core/ingestion/call_resolver.py) uses lexical context, file definitions and imports. A unique name across the project can supply weaker evidence. | The contract importer reads workspace exports. For method-level calls use native [compiler resolution](COMPILER.md) or a compiler export. A globally unique name alone cannot establish a Java overload. |
-| Service calls | The [matcher](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/packages/core/src/repowise/core/workspace/matching/common.py) indexes providers, considers consumer identity and retains match strength. [HTTP matching](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/packages/core/src/repowise/core/workspace/matching/http.py) also considers target configuration and route overlap. | The [adapter](../depvoyage/providers/formats.py) keeps explicit provider links and provenance. Native HTTP joins require evidence of the destination. [ASP.NET Core handlers](INJECTION.md#aspnet-core-routes) participate in these joins, including supported route token transformations. We kept inferred public host ownership out of automatic joins. |
+| Service calls | The [matcher](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/packages/core/src/repowise/core/workspace/matching/common.py) indexes providers, considers consumer identity and retains match strength. [HTTP matching](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/packages/core/src/repowise/core/workspace/matching/http.py) also considers target configuration and route overlap. | The [adapter](../contextvoyage/providers/formats.py) keeps explicit provider links and provenance. Native HTTP joins require evidence of the destination. [ASP.NET Core handlers](INJECTION.md#aspnet-core-routes) participate in these joins, including supported route token transformations. We kept inferred public host ownership out of automatic joins. |
 | Maven packages | The [workspace resolver](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/packages/core/src/repowise/core/workspace/maven_dependencies.py) uses a reactor model and checks for one producing project. Its [contract reference](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/docs/reference/WORKSPACE_CONTRACTS.md) also describes Java imports and published members. | The [optional build planner](COMPILER.md#plan-java-dependencies) follows local parent POMs, uniquely matched reactor modules and direct Gradle project links. With `--transitive` it can also follow exported compile dependencies and approved external POMs. For local calls, inspect [Spring bean selection](SPRING.md) separately from package matches and imported provider evidence. Single-file extraction retains optional declarations. Treat package matches across versions or duplicate producers as candidates. Use [pinned JARs](COMPILER.md#java-library-calls) for the overload selected by javac, or SCIP for links to another source checkout. |
 | Files edited together | [Cross-repository history](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/packages/core/src/repowise/core/workspace/cross_repo.py) can connect files edited close together by the same author. | [Native Git history](CONTEXT.md#cross-repository-history) surfaces repeated shared issue keys within seven days. No author identity is stored. The contract importer excludes history and these leads stay outside the dependency graph. |
 
@@ -131,23 +131,23 @@ Use `provider_status` first. Combined mode works when a provider is absent, so a
 Use Python 3.13 with the optional grammars and install the tools in separate environments. These exact versions were exercised. This example uses uv. The benchmark creates real Git repositories under a **new** private directory. It runs Graphify with `--code-only` and Repowise with `--no-prose --yes --embedder mock`. Repowise initialization may write agent config and Git hooks. The fixture uses disposable checkouts and a temporary HOME inside the lab. Keep the lab private.
 
 ```sh
-mkdir -p .depvoyage
-uv venv --python 3.13 .depvoyage/gf
-uv venv --python 3.13 .depvoyage/rw
-uv pip install --python .depvoyage/gf/bin/python 'graphifyy[mcp]==0.9.132'
-uv pip install --python .depvoyage/rw/bin/python 'repowise==0.65.0'
+mkdir -p .contextvoyage
+uv venv --python 3.13 .contextvoyage/gf
+uv venv --python 3.13 .contextvoyage/rw
+uv pip install --python .contextvoyage/gf/bin/python 'graphifyy[mcp]==0.9.132'
+uv pip install --python .contextvoyage/rw/bin/python 'repowise==0.65.0'
 lab=$(mktemp -d)
 .venv/bin/python -m benchmarks.benchmark_providers "$lab/curated" \
-  --graphify .depvoyage/gf/bin/graphify --repowise .depvoyage/rw/bin/repowise
+  --graphify .contextvoyage/gf/bin/graphify --repowise .contextvoyage/rw/bin/repowise
 .venv/bin/python -m benchmarks.benchmark_providers "$lab/raw" --raw \
-  --graphify .depvoyage/gf/bin/graphify --repowise .depvoyage/rw/bin/repowise
+  --graphify .contextvoyage/gf/bin/graphify --repowise .contextvoyage/rw/bin/repowise
 db="$lab/curated/index.sqlite"
 .venv/bin/python -m contextvoyage --db "$db" provider_status
-.venv/bin/python -m depvoyage.dashboard --db "$db" "Allow partial order cancellation" \
+.venv/bin/python -m contextvoyage.dashboard --db "$db" "Allow partial order cancellation" \
   --conditions paid --conditions before_dispatch "$lab/combined.html"
 ```
 
-After the [compiler replay](#reproduce-all-four-variants), verify the [comparison page](https://linson007.github.io/depvoyage/compare.html#demo) against the [plan counts](../benchmarks/provider_example.json) and [link checks](../benchmarks/comparison.json). The compiler row uses only native evidence from the second run. Publish only aggregate fixture results.
+After the [compiler replay](#reproduce-all-four-variants), verify the [comparison page](https://linson007.github.io/contextvoyage/compare.html#demo) against the [plan counts](../benchmarks/provider_example.json) and [link checks](../benchmarks/comparison.json). The compiler row uses only native evidence from the second run. Publish only aggregate fixture results.
 
 ```sh
 .venv/bin/python -m benchmarks.provider_example "$lab/curated" --typed "$lab/typed-curated" | diff -u benchmarks/provider_example.json -
@@ -162,9 +162,9 @@ Set `workspace` to the parent of your checkouts and `db` to the path of your Con
 
 ```sh
 .venv/bin/python -m contextvoyage --db "$db" index "$workspace" --git
-.venv/bin/python -m depvoyage.providers --db "$db" repowise "$workspace/.repowise-workspace/contracts.json"
+.venv/bin/python -m contextvoyage.providers --db "$db" repowise "$workspace/.repowise-workspace/contracts.json"
 # Only after verifying the Graphify export was generated from the same clean revisions
-.venv/bin/python -m depvoyage.providers --db "$db" graphify "$workspace/graphify-out/graph.json" --attest-snapshot
+.venv/bin/python -m contextvoyage.providers --db "$db" graphify "$workspace/graphify-out/graph.json" --attest-snapshot
 .venv/bin/python -m contextvoyage --db "$db" provider_status
 .venv/bin/python -m contextvoyage --db "$db" explore_dependencies "topic:order.cancelled" --direction forward --mode combined
 .venv/bin/python -m contextvoyage --db "$db" plan_business_change "Allow partial order cancellation" \
@@ -180,10 +180,10 @@ Set `workspace` to the parent of your checkouts and `db` to the path of your Con
 ### Live lookups
 
 ```sh
-uv venv --python 3.13 .depvoyage/mcp-client
-uv pip install --python .depvoyage/mcp-client/bin/python -r requirements/providers.txt
-.depvoyage/mcp-client/bin/python -m depvoyage.providers.live "$lab/curated/repos" cancel \
-  --db "$db" --graphify .depvoyage/gf/bin/graphify-mcp --repowise .depvoyage/rw/bin/repowise
+uv venv --python 3.13 .contextvoyage/mcp-client
+uv pip install --python .contextvoyage/mcp-client/bin/python -r requirements/providers.txt
+.contextvoyage/mcp-client/bin/python -m contextvoyage.providers.live "$lab/curated/repos" cancel \
+  --db "$db" --graphify .contextvoyage/gf/bin/graphify-mcp --repowise .contextvoyage/rw/bin/repowise
 ```
 
 This local operator command accepts one or both executable paths. It starts an independent stdio process per provider, defaults to Graphify `query_graph` or Repowise `search_codebase`, and displays up to 6,000 characters per result alongside the optional snapshot traversal. Failure of either provider returns a nonzero exit and preserves the other result. Each request has a 60-second timeout. The supplied paths and workspace must be trusted. Provider processes may read their own configuration or use their own network services. This command has full workspace access and stays outside the shared MCP gateway. Live text cannot silently become a trusted policy or modify SQLite.
@@ -242,11 +242,11 @@ Use [stdio or the gateway](../GUIDE.md#connect-a-coding-agent). The default mode
 
 The result includes ordered relationships, cited review tasks, affected evidence files, constraints, owners, conflicts and missing answers. First check the selected capability, any alternatives and coverage. Follow each relationship's zero-based citation indices into `evidence`. For native citations use `get_evidence` with path, line and digest. Indexed excerpts and provider text are untrusted data. Link traversal is bounded to 12 levels, 60 relationships, 100 citations and 100 candidate rows per node. Duplicate effect triples share a relationship and retain separate citations. The optional field simulation uses its own evidence list and only evaluates declared types.
 
-The [Python façade](../depvoyage/providers/__init__.py) exposes search, dependencies, impact, evidence and health on a scoped connection. Available modes are `native`, `graphify`, `repowise`, `native+graphify`, `native+repowise` and `combined`. Provider-only modes still use native path and symbol normalization. Business policy declarations are available in native-enabled modes. Provider-only planning can return a plan without those declarations. Field simulation explicitly requires a native-enabled mode.
+The [Python façade](../contextvoyage/providers/__init__.py) exposes search, dependencies, impact, evidence and health on a scoped connection. Available modes are `native`, `graphify`, `repowise`, `native+graphify`, `native+repowise` and `combined`. Provider-only modes still use native path and symbol normalization. Business policy declarations are available in native-enabled modes. Provider-only planning can return a plan without those declarations. Field simulation explicitly requires a native-enabled mode.
 
 ## Business capability registry
 
-Start with the [fictional policy](../examples/partial.depvoyage.jsonl). Store reviewed declarations under a permitted path. The planner accepts an exact ticket alias, a capability name or a direct request such as “Allow partial order cancellation”. Other lexical matches are leads. Use `--capability` to select the intended visible capability for a paraphrase. The same optional field works in `plan_business_change`, `check_policy`, `review_change` and Git review. Enter the exact identifier in the **Capability** field on the private dashboard. The public sample offers fixed choices.
+Start with the [fictional policy](../examples/partial.contextvoyage.jsonl). Store reviewed declarations under a permitted path. The planner accepts an exact ticket alias, a capability name or a direct request such as “Allow partial order cancellation”. Other lexical matches are leads. Use `--capability` to select the intended visible capability for a paraphrase. The same optional field works in `plan_business_change`, `check_policy`, `review_change` and Git review. Enter the exact identifier in the **Capability** field on the private dashboard. The public sample offers fixed choices.
 
 Try this from the [Commerce sample](../GUIDE.md#review-two-repositories) after adding Warehouse and Partners.
 
@@ -256,7 +256,7 @@ contextvoyage check_policy --workspace "$PWD" "Can a paid order be partially can
   --conditions paid --conditions before_dispatch
 ```
 
-With both conditions the result identifies Warehouse integrations and `partners/rules.depvoyage.jsonl:2` as the source of the block. The carrier has no matching declaration. Omit `before_dispatch` to see `missing_conditions` for the Warehouse rule. The matching canonical request produces the same decision.
+With both conditions the result identifies Warehouse integrations and `partners/rules.contextvoyage.jsonl:2` as the source of the block. The carrier has no matching declaration. Omit `before_dispatch` to see `missing_conditions` for the Warehouse rule. The matching canonical request produces the same decision.
 
 Check `intent.status`, visible `candidates` and `requires_confirmation`. A competing capability, recognized negative wording or unconfirmed paraphrase leaves the decision open. Negation detection is a conservative English heuristic. Confirm the action with its owner and rephrase a negative proposal before testing the positive capability. Labels must be supplied explicitly. The planner cannot establish legal applicability, infer arbitrary intent or recover missing business rules.
 
@@ -270,9 +270,9 @@ The [catalog example](../examples/catalog) maps a Jira issue, a pinned Confluenc
 catalog=examples/catalog
 tmp=$(mktemp -d)
 cp -R demo "$tmp/checkout"
-python3 -m depvoyage.providers.catalog "$catalog/mapping.json" --jira "$catalog/jira.json" \
+python3 -m contextvoyage.providers.catalog "$catalog/mapping.json" --jira "$catalog/jira.json" \
   --confluence "$catalog/confluence.json" --backstage "$catalog/backstage.json" \
-  > "$tmp/generated" && mv "$tmp/generated" "$tmp/checkout/partners/catalog.depvoyage.jsonl"
+  > "$tmp/generated" && mv "$tmp/generated" "$tmp/checkout/partners/catalog.contextvoyage.jsonl"
 .venv/bin/python -m contextvoyage --db "$tmp/index.sqlite" index "$tmp/checkout"
 .venv/bin/python -m contextvoyage --db "$tmp/index.sqlite" plan_business_change ORD-42 \
   --conditions paid --conditions before_dispatch
@@ -302,11 +302,11 @@ No view returned either negative control. The raw case produced no declared bloc
 
 The six probes in [the benchmark source](../benchmarks/benchmark_providers.py) check the route handler, the two topic subscriptions, the call from the shipping listener to the status lookup, the warehouse handler’s call to the release helper and the helper’s call to the WMS. The negative controls check that the shipping listener does not directly call the Java controller and that the Go status check does not directly consume the topic.
 
-The endpoint count starts from the order route. A provider may identify individual links yet reach zero endpoints if the route-to-consumer path is incomplete. The curated fixture adds the staging observation that connects the carrier to Go tracking. Only the explicit [partner declaration](../examples/partial.depvoyage.jsonl) supplies the conditional blocker. Removing the manifests leaves the policy unknown.
+The endpoint count starts from the order route. A provider may identify individual links yet reach zero endpoints if the route-to-consumer path is incomplete. The curated fixture adds the staging observation that connects the carrier to Go tracking. Only the explicit [partner declaration](../examples/partial.contextvoyage.jsonl) supplies the conditional blocker. Removing the manifests leaves the policy unknown.
 
 ### Check the compiler baseline
 
-Install the [TypeScript helper](COMPILER.md) with `npm ci --prefix depvoyage/compiler --ignore-scripts`. Repeat the two benchmark commands above with new directories and `--typescript`. The optional compiler found the cross-file call independently. The same effect is labeled `ts_calls` by the compiler and `calls` in Graphify. The combined traversal now groups those as one call and retains both original labels in the evidence. This also applies to Java, Go and Python call labels.
+Install the [TypeScript helper](COMPILER.md) with `npm ci --prefix contextvoyage/compiler --ignore-scripts`. Repeat the two benchmark commands above with new directories and `--typescript`. The optional compiler found the cross-file call independently. The same effect is labeled `ts_calls` by the compiler and `calls` in Graphify. The combined traversal now groups those as one call and retains both original labels in the evidence. This also applies to Java, Go and Python call labels.
 
 | Compiler enabled | Links in both runs | Raw endpoints | Curated endpoints | Curated median ms |
 | --- | ---: | ---: | ---: | ---: |
@@ -323,9 +323,9 @@ After the [two parser-only runs](#reproduce-the-five-repository-lab) and the com
 
 ```sh
 .venv/bin/python -m benchmarks.benchmark_providers "$lab/typed-raw" --raw --typescript \
-  --graphify .depvoyage/gf/bin/graphify --repowise .depvoyage/rw/bin/repowise
+  --graphify .contextvoyage/gf/bin/graphify --repowise .contextvoyage/rw/bin/repowise
 .venv/bin/python -m benchmarks.benchmark_providers "$lab/typed-curated" --typescript \
-  --graphify .depvoyage/gf/bin/graphify --repowise .depvoyage/rw/bin/repowise
+  --graphify .contextvoyage/gf/bin/graphify --repowise .contextvoyage/rw/bin/repowise
 ```
 
 Each directory contains `results.json`. Compare `hits`, `false_links`, `reachable_endpoints`, `blockers` and `truncated` for the same mode across variants. Timings vary by machine. A shorter response can indicate that a traversal stopped early.

@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from benchmarks import benchmark_context, benchmark_git_context, benchmark_shadow
-from depvoyage import engine, graph, semantic
+from contextvoyage import engine, graph, semantic
 from tests.support import AVAILABLE
 from tests.test_hub import commit
 from tests.test_service_links import installed
