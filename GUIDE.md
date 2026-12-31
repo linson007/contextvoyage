@@ -192,6 +192,8 @@ Run `contextvoyage init` to open a private setup page in your browser. Choose **
 | [Teams](architecture/SMALL_TEAM.md) | Review one team’s selected repositories, trace callers and choose tests | `contextvoyage init --teams` to [index local checkouts](#quick-start) |
 | [Enterprise](architecture/ENTERPRISE.md) | Onboard multiple teams, connect their repositories and verify shared releases | `contextvoyage init --enterprise` to [manage teams and repositories](architecture/ORGANIZATION.md#interactive-enterprise-setup) |
 
+In **Run Enterprise on**, the default is this computer without Docker. Choose [Docker Compose on a laptop or VM](architecture/DEPLOYMENTS.md#docker-compose-on-a-laptop) for a PostgreSQL-backed hub or [Kubernetes with Helm](architecture/DEPLOYMENTS.md#kubernetes-with-helm) for a cluster. Use `contextvoyage init --enterprise --deployment compose` or `--deployment helm` to print the operator steps. [Transfer an existing directory and verify the rebuilt graph](architecture/DEPLOYMENTS.md#move-an-enterprise-installation) before switching clients.
+
 The authenticated Enterprise portal is an optional self-hosted pilot with one active release per instance. The [release gate](architecture/ENTERPRISE.md#enforce-the-release-policy) runs separately in protected CI. See the [Enterprise pilot limits](architecture/PRODUCTS.md#enterprise-pilot-limits).
 
 ### Explore the dashboards

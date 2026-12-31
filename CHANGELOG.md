@@ -1,5 +1,11 @@
 # Project updates
 
+## v1.1.78 · Run Enterprise locally or in the cloud · 1 January 2027
+
+- Choose native setup, [Docker Compose on one computer or Helm on Kubernetes](architecture/DEPLOYMENTS.md). The default local workflow still needs only the core CLI and Git. Follow the [ContextVoyage upgrade steps](GUIDE.md#upgrade-contextvoyage) first when moving from an older package.
+- [Publish selected local revisions](architecture/DEPLOYMENTS.md#publish-from-local-git) or [move an organization and its release history](architecture/DEPLOYMENTS.md#move-an-enterprise-installation). Rebuild and verify the graph before cutover. Transfer files require private handling and a separately trusted digest.
+- Rebuild the shared image before upgrading the chart. Check [ingest readiness and graph age](architecture/DEPLOYMENTS.md#check-readiness-and-recovery). Keep one query replica for directory or review writes and back up its state alongside PostgreSQL.
+
 ## ContextVoyage package and repository · 1 January 2027
 
 - The Python package, Helm chart, service manifests, configuration paths, access scopes and published site now use the ContextVoyage name. [Upgrade clients and rebuild indexes](GUIDE.md#upgrade-contextvoyage) before restarting shared services.

@@ -1,0 +1,135 @@
+# Run "docker compose -f deploy/compose.yaml build" before the first start.
+# Only the one-shot settings service reads the operator's private server directory.
+name: contextvoyage
+
+x-runtime: &runtime
+  image: ${CONTEXTVOYAGE_IMAGE:-contextvoyage:local}
+  pull_policy: never
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:mode=1777,size=128m"]
+  restart: unless-stopped
+
+x-store: &store
+  CONTEXTVOYAGE_STORE_FILE: /store/url
+
+services:
+  settings:
+    <<: *runtime
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    network_mode: none
+    restart: "no"
+    user: "0:0"
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    entrypoint: [python, /opt/contextvoyage/compose_runtime.py]
+    command: [settings]
+    volumes:
+      - type: bind
+        source: ${CONTEXTVOYAGE_CONFIG:?Set CONTEXTVOYAGE_CONFIG to the private configuration directory}/server
+        target: /input
+        read_only: true
+        bind: {create_host_path: false}
+      - pg-auth:/database
+      - store:/store
+      - publishers:/publishers
+      - query:/query
+      - state:/state
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      settings: {condition: service_completed_successfully}
+    networks: [database]
+    environment:
+      POSTGRES_PASSWORD_FILE: /bootstrap/admin
+    volumes:
+      - pg-auth:/bootstrap:ro
+      - pg-data:/var/lib/postgresql/data
+    configs:
+      - source: bootstrap-sql
+        target: /docker-entrypoint-initdb.d/contextvoyage.sql
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$(cat /bootstrap/app) psql -h 127.0.0.1 -d contextvoyage -U contextvoyage -Atqc 'SELECT 1'"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  ingest:
+    <<: *runtime
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [default, database]
+    command: [contextvoyage.hub, serve, --policy, /settings/policy.json, --host, 0.0.0.0, --port, "8178"]
+    environment: *store
+    ports: ["127.0.0.1:${CONTEXTVOYAGE_INGEST_PORT:-8178}:8178"]
+    volumes:
+      - publishers:/settings:ro
+      - store:/store:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8178/readyz',timeout=5)"]
+      interval: 15s
+      timeout: 7s
+      retries: 3
+
+  sync:
+    <<: *runtime
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [database]
+    environment:
+      <<: *store
+      SYNC_SECONDS: ${CONTEXTVOYAGE_SYNC_SECONDS:-15}
+      INCLUDE_SOURCE: ${CONTEXTVOYAGE_SOURCE:-false}
+    command: ["/opt/contextvoyage/compose_runtime.py", "sync"]
+    entrypoint: [python]
+    volumes:
+      - store:/store:ro
+      - state:/state
+    healthcheck:
+      test: ["CMD", "python", "-m", "contextvoyage", "enterprise", "ready", "--graph", "/state/private/graph.sqlite", "--max-age", "${CONTEXTVOYAGE_MAX_SYNC_AGE:-0}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  gateway:
+    <<: *runtime
+    depends_on:
+      sync: {condition: service_healthy}
+    entrypoint: [python, /opt/contextvoyage/compose_runtime.py]
+    command: [gateway]
+    environment:
+      REVIEW_PORTAL: ${CONTEXTVOYAGE_REVIEWS:-false}
+      EXISTING_ONLY: ${CONTEXTVOYAGE_EXISTING_ONLY:-false}
+    ports: ["127.0.0.1:${CONTEXTVOYAGE_QUERY_PORT:-8177}:8177"]
+    volumes:
+      - query:/settings:ro
+      - state:/state
+    healthcheck:
+      test: ["CMD", "python", "-m", "contextvoyage", "enterprise", "ready", "--port", "8177", "--graph", "/state/private/graph.sqlite", "--max-age", "${CONTEXTVOYAGE_MAX_SYNC_AGE:-0}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  database: {internal: true}
+
+configs:
+  bootstrap-sql:
+    # Run once on an empty data volume. Only PostgreSQL sees the administrator password.
+    content: |
+      SELECT pg_read_file('/bootstrap/app') AS app_password \gset
+      CREATE ROLE contextvoyage LOGIN PASSWORD :'app_password';
+      CREATE DATABASE contextvoyage OWNER contextvoyage;
+
+volumes:
+  pg-data:
+  pg-auth:
+  store:
+  publishers:
+  query:
+  state:

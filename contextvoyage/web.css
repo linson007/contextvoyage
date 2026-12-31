@@ -1317,6 +1317,12 @@ button.workspace-danger.confirm:hover { background:#8b1e2e; }
 .deployment-options section + section > svg { background: #f0edff; color: var(--accent); }
 .deployment-options h2 { margin-top: 17px; font-size: 24px; letter-spacing: -.8px; }
 .deployment-options section > p { min-height: 3.1em; }
+.deployment-options [hidden] { display: none; }
+.deployment-options .setup-location { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 18px; }
+.setup-location label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+.setup-location select { width: 100%; min-width: 0; font-size: 13px; }
+.deployment-options .setup-location ~ .setup-detail { border: 0; margin-top: 0; }
+#server-location p { margin: 0 0 12px; }
 .deployment-options .setup-detail { border-top: 1px solid var(--line); padding: 18px 0 24px; margin: 20px 0 auto; font-size: 13px; }
 .setup-detail > code { display: block; margin: 6px 0 10px; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
 .setup-detail label { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }

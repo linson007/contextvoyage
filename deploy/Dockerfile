@@ -4,6 +4,7 @@ WORKDIR /src
 COPY pyproject.toml README.md LICENSE ./
 COPY requirements ./requirements
 COPY contextvoyage ./contextvoyage
+COPY deploy/compose_runtime.py /opt/contextvoyage/compose_runtime.py
 RUN apt-get update && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/* \
     && pip install --no-cache-dir ".[hub]" \

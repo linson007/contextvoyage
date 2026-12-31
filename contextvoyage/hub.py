@@ -554,6 +554,26 @@ def read_deployment(policy, data):
     return event
 
 
+def configured_store():
+    """Read a mounted database secret without exposing the URL in process arguments."""
+    target = os.environ.get("CONTEXTVOYAGE_STORE")
+    location = os.environ.get("CONTEXTVOYAGE_STORE_FILE")
+    if location:
+        if target:
+            raise ValueError("Choose CONTEXTVOYAGE_STORE or CONTEXTVOYAGE_STORE_FILE")
+        path = Path(location)
+        check_file(path.lstat(), private=True)
+        with path.open() as handle:
+            check_file(os.fstat(handle.fileno()), private=True)
+            target = handle.read(16385)
+        if len(target) > 16384 or not target.strip().startswith(("postgres://", "postgresql://")):
+            raise ValueError("Expected a PostgreSQL URL in CONTEXTVOYAGE_STORE_FILE")
+        target = target.strip()
+    if not target:
+        raise ValueError("Set --store, CONTEXTVOYAGE_STORE or CONTEXTVOYAGE_STORE_FILE")
+    return target
+
+
 class Store:
     """The same small schema on SQLite for one host or PostgreSQL for several."""
 
@@ -1192,6 +1212,22 @@ class Application:
         self.target, self.policy = target, policy
         self.slots = None
 
+    def ready(self):
+        """Check connectivity and write mode without initializing tables or submitting a bundle."""
+        policy_file(self.policy)
+        if str(self.target).startswith(("postgresql://", "postgres://")):
+            import psycopg
+
+            with closing(psycopg.connect(str(self.target), connect_timeout=3, autocommit=True)) as db:
+                db.execute("SET statement_timeout = 2000")
+                return db.execute(
+                    "SELECT 1 FROM hub_state WHERE id=1 AND current_setting('transaction_read_only')='off'"
+                ).fetchone() == (1,)
+        path = Path(self.target)
+        check_file(path.stat(), private=True)
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True, timeout=2)) as db:
+            return db.execute("SELECT 1 FROM hub_state WHERE id=1").fetchone() == (1,)
+
     def handle(self, path, headers, body):
         policy = policy_file(self.policy)
         with closing(Store(self.target)) as store:
@@ -1217,6 +1253,13 @@ class Application:
         path, method = scope["path"], scope["method"]
         if path == "/healthz" and method == "GET":
             return await respond(send, 200, {"status": "ok"})
+        if path == "/readyz" and method == "GET":
+            try:
+                if await asyncio.to_thread(self.ready):
+                    return await respond(send, 200, {"status": "ready"})
+            except Exception:
+                pass
+            return await respond(send, 503, {"status": "unavailable"})
         if path not in ("/v1/bundles", "/v1/deployments", "/v1/webhooks/github", "/v1/webhooks/gitlab"):
             return await respond(send, 404)
         if method != "POST":
@@ -1330,9 +1373,7 @@ def main():
     item.add_argument("--url", help="Send a signed event to the hub")
     item.add_argument("--key", type=Path)
     item.add_argument("--key-id")
-    item.add_argument(
-        "--store", default=os.environ.get("CONTEXTVOYAGE_STORE"), help="Write directly as operator"
-    )
+    item.add_argument("--store", help="Write directly as operator")
     item = commands.add_parser("push", help="Send a signed bundle to a hub")
     item.add_argument("bundle", type=Path)
     item.add_argument("--url", required=True)
@@ -1345,9 +1386,7 @@ def main():
         ("serve", "Accept bundles and webhooks over HTTP"),
     ):
         item = commands.add_parser(name, help=help_text)
-        item.add_argument(
-            "--store", default=os.environ.get("CONTEXTVOYAGE_STORE"), help="SQLite path or postgresql:// URL"
-        )
+        item.add_argument("--store", help="SQLite path or postgresql:// URL")
         if name in ("ingest", "serve"):
             item.add_argument("--policy", type=Path, required=True)
         if name == "ingest":
@@ -1397,7 +1436,10 @@ def main():
         print(json.dumps(push(args.url, data, "/v1/deployments")))
         return 0
     if not args.store:
-        parser.error("Set --store or CONTEXTVOYAGE_STORE")
+        try:
+            args.store = configured_store()
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
     if args.command == "serve":
         import uvicorn
 

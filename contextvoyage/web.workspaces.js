@@ -285,7 +285,7 @@ async function deploymentSetup() {
   view.innerHTML = `<div class="setup-heading"><div class="brand">${$(".brand").innerHTML}</div>
     <span>Private setup</span></div>
     <h1>How will you use ContextVoyage?</h1>
-    <p>Choose where to start. You can use both on this computer.</p>
+    <p>Both options run locally. Enterprise also supports shared servers and cloud deployments.</p>
     <div class="deployment-options">
       <section class="panel">${team}<h2>Teams</h2>
         <p>Review changes across local repositories and connect a coding agent to your workspace.</p>
@@ -295,27 +295,52 @@ async function deploymentSetup() {
       </section>
       <section class="panel">${enterprise}<h2>Enterprise</h2>
         <p>Manage multiple teams, assign repositories and track dependencies across your organization.</p>
-        <div class="setup-detail"><strong>${data.existing ? "Existing" : "New"} organization directory</strong>
+        <div class="setup-location">
+          <label for="enterprise-location">Run Enterprise on</label>
+          <select id="enterprise-location">
+            <option value="native">This computer without Docker</option>
+            ${Object.entries(data.deployments).map(([id, option]) =>
+              `<option value="${esc(id)}">${esc(option.label)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="setup-detail" id="native-location"><strong>${data.existing ? "Existing" : "New"} organization directory</strong>
           <code>${esc(data.directory)}</code>
           ${data.local ? `<label><input type="checkbox" id="local-worker"> Enable Git discovery and indexing in the starting folder</label>
             <small>Use the original trusted folder. This saves it privately so <code>contextvoyage web</code> can resume indexing.</small>` :
             '<p>For Git discovery, run <code>contextvoyage init</code> from the parent of your checkouts. You can register CI repositories here.</p>'}
         </div>
         <button class="primary" data-deployment="enterprise">${data.existing ? "Manage Enterprise" : "Set up Enterprise"}</button>
+        <div class="setup-detail" id="server-location" aria-live="polite" hidden></div>
+        <button class="primary" id="server-command" hidden>Copy setup command</button>
       </section>
     </div><p class="setup-foot">Keep this link private. Press Ctrl+C in your terminal to stop the dashboard.</p>`;
   const buttons = [...view.querySelectorAll("[data-deployment]")];
+  const location = $("#enterprise-location"), details = $("#server-location"), copy = $("#server-command");
+  location.onchange = () => {
+    const option = data.deployments[location.value];
+    $("#native-location").hidden = $("[data-deployment=enterprise]").hidden = Boolean(option);
+    details.hidden = copy.hidden = !option;
+    $("#error").textContent = "";
+    if (!option) return;
+    details.innerHTML = `<p>${esc(option.description)}</p>
+      <strong>Print setup steps in your terminal</strong><code>${esc(option.command)}</code>
+      <a href="${esc(option.guide)}" rel="noreferrer" target="_blank">Read the deployment guide ↗</a>`;
+    copy.dataset.copy = option.command;
+    copy.textContent = "Copy setup command";
+  };
   for (const button of buttons) button.onclick = async event => {
     event.stopPropagation();
     const deployment = button.dataset.deployment;
     const local = deployment === "enterprise" && Boolean($("#local-worker")?.checked);
     const label = button.textContent;
+    location.disabled = true;
     buttons.forEach(b => b.disabled = true);
     $("#error").textContent = "";
     button.textContent = "Opening…";
     try {
       await open(await api("choose", {deployment, local}));
     } catch (err) {
+      location.disabled = false;
       buttons.forEach(b => b.disabled = false);
       button.textContent = label;
       fail(err);

@@ -25,6 +25,8 @@ The [organization directory](ORGANIZATION.md#connect-a-shared-graph) reconciles 
 
 ## Start with a pilot
 
+Choose [native Enterprise, Docker Compose or Kubernetes](DEPLOYMENTS.md). Native mode keeps Git and SQLite on the operator's machine. The [Compose rehearsal](DEPLOYMENTS.md#docker-compose-on-a-laptop) runs the shared services with PostgreSQL on one computer. You can also [publish approved local commits](DEPLOYMENTS.md#publish-from-local-git) to a hub in your network or cloud.
+
 Run `contextvoyage init` on the operator host and choose **Enterprise** in the browser to [create teams and assign repositories](ORGANIZATION.md#interactive-enterprise-setup). Use `contextvoyage init --enterprise --organization PATH` for a custom directory in the terminal. Signing, gateway access and release policy are separate setup steps.
 
 1. Choose 20 to 50 connected services with active owners.
@@ -173,6 +175,8 @@ The main graph follows the latest published commit. Add an environment graph to 
 The hub keeps the 20 newest commits of each repository and every deployed one. It stores one deployed revision per repository and environment. A deployment of an unpublished commit stays pending until its bundle arrives. A repository with no recorded deployment is missing from that graph.
 
 ## Run the shared service
+
+For a single VM use [Compose with an HTTPS proxy](DEPLOYMENTS.md#docker-compose-on-a-server). For an existing directory [restore in maintenance mode](DEPLOYMENTS.md#restore-into-kubernetes) before enabling the portal. Build the application image and chart from the same revision so that readiness checks and operator commands match.
 
 The [Helm chart](../deploy/helm/contextvoyage) runs the ingest service and the query hosts. From the root of the intended release checkout, use its package version for the image tag. Push the image to a registry the cluster can pull from.
 

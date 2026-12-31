@@ -15,6 +15,8 @@ from typing import NamedTuple
 from contextvoyage import analysis_health, change_evidence, gateway, hub, services
 
 DEFAULT_FILENAME = "organization.sqlite"
+RETIRED_SOURCES = """CREATE TABLE IF NOT EXISTS retired_sources(
+    name TEXT PRIMARY KEY, provider TEXT, project TEXT, UNIQUE(provider,project))"""
 TEAM = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
 ACTOR = re.compile(r"[0-9a-f]{64}")
 PROVIDER = re.compile(r"[a-z][a-z0-9_-]{0,39}")
@@ -228,8 +230,7 @@ def remove_repository(db, args):
         raise ValueError("Wait for the running job to finish")
     # Older directories acquire this table on the first removal. A retained graph
     # can still contain facts for this name, so it must never label another source.
-    db.execute("""CREATE TABLE IF NOT EXISTS retired_sources(
-        name TEXT PRIMARY KEY, provider TEXT, project TEXT, UNIQUE(provider,project))""")
+    db.execute(RETIRED_SOURCES)
     db.execute("INSERT INTO retired_sources VALUES(?,?,?)", (name, *source))
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='worker_analysis'").fetchone():
         db.execute("DELETE FROM worker_analysis WHERE name=?", (name,))
@@ -256,6 +257,13 @@ def save_repositories(db, edits):
         source = row["provider"], row["project"]
         if old and source != (old["provider"], old["project"]):
             raise ValueError("Source already assigned. Register a distinct repository name")
+        update_job = row["provider"] and (not old or row["enabled"] != old["enabled"])
+        if old and update_job:
+            job = db.execute("SELECT phase FROM queue WHERE name=?", (name,)).fetchone()
+            if not job:
+                raise ValueError("This source is reserved for an external publisher")
+            if job[0] == "running":
+                raise ValueError("Wait for the running job to finish")
         if retired and not old:
             previous = db.execute(
                 "SELECT name,provider,project FROM retired_sources WHERE name=? OR (provider=? AND project=?)",
@@ -273,9 +281,7 @@ def save_repositories(db, edits):
             )
         except sqlite3.IntegrityError as exc:
             raise ValueError("This project is already registered") from exc
-        if row["provider"] and (not old or row["enabled"] != old["enabled"]):
-            if db.execute("SELECT 1 FROM queue WHERE name=? AND phase='running'", (name,)).fetchone():
-                raise ValueError("Wait for the running job to finish")
+        if update_job:
             db.execute(
                 """INSERT INTO queue(name,phase,due) VALUES(?,?,?)
                    ON CONFLICT(name) DO UPDATE SET phase=excluded.phase, due=excluded.due, attempts=0, error=NULL""",
@@ -548,7 +554,8 @@ def inventory(db, graph_db=None, *, visible=None, admin=True, managed=(), provid
             primary=assigned,
             contributors=entry.get("contributors", []),
             paths=entry.get("paths", {}),
-            managed=bool(entry.get("provider")),
+            # A hub migration retains immutable provider IDs without moving Git jobs.
+            managed=job is not None,
             enabled=entry.get("enabled", True),
             status=status,
             revision=actual.get("revision"),

@@ -8,6 +8,8 @@
 | Stale citation | [Check the last refresh](../GUIDE.md#keep-the-index-current) | Repeat the lookup and check the returned file digest |
 | Missing method | Check [compiler scope](COMPILER.md#choose-a-compiler-scope), parse errors and [gateway grants](../GATEWAY.md#method-context-permissions) | Verify a known declaration in a permitted file at the expected revision |
 | Deployment mismatch | [Check the release window](#investigate-a-deployment) | The observed revision agrees with the release plan. |
+| Ingest unavailable | [Compare liveness and readiness](DEPLOYMENTS.md#check-readiness-and-recovery) | The policy loads, PostgreSQL permits writes and a signed test publication reaches the query host. |
+| Migration mismatch | [Check the original pins and destination](DEPLOYMENTS.md#verify-and-roll-back) | The transfer verifies, a known link resolves and restricted access remains limited. |
 
 The following commands are for a pilot on trusted machines. Refresh older indexes before querying. For a reproducible example, run the [warehouse replay](INVESTIGATION.md#try-the-warehouse-example) first and keep the same shell.
 

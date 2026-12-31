@@ -43,7 +43,8 @@ You run the services and cover their operating costs. The shared Enterprise port
 | Repository coverage | Add or remove local Git checkouts in a private workspace | Registered inventory with managed Git jobs or signed CI publishers |
 | Connections | Expand a pair of services or owner labels to inspect source | Compare assigned teams by API, event, database, package or code link |
 | Dependency map | Trace repository, service and owner relationships | Compare links across teams and check missing or stale publications |
-| Storage | Private SQLite index | Private directory with a local worker graph or a signed hub and synchronized query graph |
+| Deployment | Local computer | [Native, Docker Compose on one machine or Helm in a Kubernetes cluster](DEPLOYMENTS.md) |
+| Storage | Private SQLite index | Local SQLite or shared PostgreSQL publications with SQLite query graphs, directory and review state |
 | Agent access | Local MCP reads the selected index | Gateway grants limit each caller’s access |
 | Change review | Caller citations, owners, suggested tests and Markdown export | Adds expected commits, publication gaps and sync age |
 | Collaboration | Share a checkout list and an edited draft | Register reviewers and track migration evidence by release |
@@ -101,7 +102,7 @@ For shared decisions, [register a release](ENTERPRISE.md#register-a-release) and
 - **Release and deployment scope.** One active release per portal and SQLite state file. The hub tracks one deployed revision per repository and environment, including monorepos. Service-level approvals, regions, clusters, canaries and append-only deployment history are outside the pilot.
 - **Administration and access.** [Directory administrators and team operators](ORGANIZATION.md#control-access-and-delegated-administration) use separate scopes. Operators register JSON plans and reviewer IDs through the CLI. The gate evaluates the newest decision for each repository and holds if that decision fails verification, evidence, reviewer or bundle checks. The portal accepts a pasted bearer token from one issuer and audience. Writes require repository access, reviewer registration and the `contextvoyage:review` scope. Follow the [portal setup guide](ENTERPRISE.md#start-the-shared-portal) for access limits.
 - **Release gate.** Protected CI reads local graph and state files on a trusted query host. It checks declared paths and repositories and flags extra repositories in the graph. The result is unsigned and local. Independently verify the plan covers the full diff and all affected services.
-- **Operations.** Helm deploys the ingest hub and query hosts. In the documented deployment, the hub writes to PostgreSQL and each query host maintains its own synchronized SQLite graph. The optional organization directory requires one query replica. Configure the release portal separately and manage review-state backups, audit retention and source retention with the [operator guide](ENTERPRISE.md#operate-it). A highly available portal is outside the pilot.
+- **Operations.** Compose runs the shared services on one host. Helm supports independent query replicas with their own SQLite graphs. The directory and optional review portal each require one authoritative query replica. Back up [PostgreSQL and private state](DEPLOYMENTS.md#check-readiness-and-recovery). A highly available portal is outside the pilot.
 
 ## When should we use both?
 

@@ -18,6 +18,8 @@ contextvoyage init ~/shop
 
 ![Browser setup with Teams and Enterprise choices and optional local Git indexing](browser-setup.png)
 
+Under **Run Enterprise on**, leave **This computer without Docker** selected for the steps below. The [Compose and Kubernetes options](DEPLOYMENTS.md) offer a command to print the setup steps for each host. Selecting one leaves this machine's organization and Git settings unchanged.
+
 1. Check the starting folder and organization path. For local checkouts, select **Enable Git discovery and indexing in the starting folder**. This option is off by default and requires a parent folder outside the checkouts. Leave it off to register repositories for signed CI publication.
 2. Choose **Set up Enterprise**, name the organization and click **Create organization**. On a later visit, choose **Manage Enterprise**. The directory is `~/.contextvoyage/dashboard/organization.sqlite` or `organization.sqlite` under your custom `--home`.
 3. In **Teams**, create each team with a stable ID such as `shop/orders` and a display name such as Orders. Use **Edit team** to update its details or **Delete team** on its row to delete an unassigned team.
@@ -445,6 +447,8 @@ contextvoyage-governance --state reviews.sqlite --organization org.sqlite gate \
 Supply the registered version, base and head from protected CI. A bound release holds on omitted or different directory identity, changed inventory or primary ownership, missing or stale publications, and incomplete managed jobs. The usual revision, evidence and review checks still apply. The [release gate](ENTERPRISE.md#enforce-the-release-policy) runs on a trusted query host. Use a signed hub graph for release decisions. The gate holds with `unsigned_worker` on the local worker graph, which does not verify signed provenance. Registering a later release is an explicit operator action. Existing unbound releases continue to work.
 
 ## Upgrade and recover
+
+- To [move directory records and release decisions](DEPLOYMENTS.md#move-an-enterprise-installation), export a synchronized installation and verify revisions after rebuilding. A shared hub keeps the original provider identifiers and has no local Git jobs for those repositories. Publish new revisions from the approved worker host or CI.
 
 - Back up the directory and upgrade all directory writers before deleting registrations. The first deletion adds a private `retired_sources` table to preserve source identities. Older versions ignore it. Stop directory edits if rolling back until the same source checks are in place. No index rebuild is needed for the picker.
 

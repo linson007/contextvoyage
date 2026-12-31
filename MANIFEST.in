@@ -7,6 +7,7 @@ recursive-include benchmarks/containers *.Dockerfile *.cs *.csproj *.mjs *.java 
 recursive-include architecture *.md *.png
 include scripts/check_dist.py
 include scripts/organization_demo.py
+include scripts/compose_setup.py
 include demo/orders/OrderController.java
 include demo/orders/application.properties
 include demo/partners/contracts.contextvoyage.jsonl

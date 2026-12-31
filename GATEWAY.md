@@ -114,6 +114,8 @@ Ask for the impact of order cancellation. Only evidence originating under `fulfi
 
 ## Streamable HTTP
 
+The [Enterprise deployment guide](architecture/DEPLOYMENTS.md) covers single-host Compose and Kubernetes. The local Commerce rehearsal uses `--tls-directory` with `tls.crt` and a private `tls.key`. Real shared deployments use a trusted HTTPS proxy with the configured external host and origin. Keep the private setup dashboard and ingest health endpoints outside the proxy. The [readiness checks](architecture/DEPLOYMENTS.md#check-readiness-and-recovery) complement authenticated access tests.
+
 Install the optional `http` extra. Configure the [issuer policy](architecture/IDENTITY.md) with audience `https://context.example/mcp`, trusted public keys, subject grants and issuer `https://id.example`. Grant the dedicated service UID only the folders the server may expose. Each request intersects that ceiling with the authenticated subject's folders and requires the `contextvoyage:read` scope.
 
 ```sh

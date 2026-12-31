@@ -62,6 +62,7 @@ Already using Graphify or Repowise and still piecing together changes or failure
 | Choose between ContextVoyage, Repowise, Graphify and text search | [Product comparison](../GUIDE.md#contextvoyage-vs-repowise-vs-graphify) |
 | Verify one checkout and add its callers | [Small-team setup](SMALL_TEAM.md) |
 | Onboard several teams and index their repositories | [Organization setup](ORGANIZATION.md) |
+| Run Enterprise locally or in the cloud and migrate between installations | [Native, Docker Compose and Helm](DEPLOYMENTS.md) |
 | Trace teams affected by a change across repositories | [Dependency map](ORGANIZATION.md#trace-dependencies) |
 | Review a file and choose tests | [Commerce demo](../GUIDE.md#review-files-before-changing-them) or [agent walkthrough](CONTEXT.md#review-changed-files-with-an-agent) |
 | Compare working files, staged changes or indexed contracts | [Choose a review workflow](../GUIDE.md#choose-a-review-workflow) · [VS Code extension](../editors/vscode/README.md) |

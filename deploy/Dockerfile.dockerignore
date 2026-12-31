@@ -4,6 +4,7 @@
 !LICENSE
 !requirements
 !contextvoyage
+!deploy/compose_runtime.py
 **/__pycache__
 **/node_modules
 **/*.sqlite*

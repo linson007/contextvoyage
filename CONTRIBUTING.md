@@ -43,6 +43,8 @@ The [compiler regression appendix](architecture/REGRESSIONS.md) records source c
 
 See the [compiler](architecture/COMPILER.md), [semantic search](architecture/DISCOVERY.md) and [provider](architecture/PROVIDERS.md) guides for optional setup.
 
+For deployment changes run `python3 -m unittest tests.test_enterprise_deployment tests.test_enterprise_transfer`. Install the identity extra for signed fixtures. With Compose and Helm available, these tests render manifests without contacting a cluster. Follow the [disposable Commerce rehearsal](architecture/DEPLOYMENTS.md#docker-compose-on-a-laptop) for real PostgreSQL, HTTPS and grants. Use a unique project name, ports, image tag and private configuration outside Git. Only set `CONTEXTVOYAGE_TEST_POSTGRES` to a disposable database dedicated to tests. The hub suite clears its tables.
+
 ## Submit a change
 
 Include a focused regression test and explain how to reproduce the issue. For extraction changes, include both an expected relationship and a similar case that should stay unrelated. Check incremental indexing against a fresh index and review the index format version when changing stored data. For MCP changes, update the [user guide](GUIDE.md) tool table and test restricted access.

@@ -1296,10 +1296,11 @@ def main():
         "--allow", action="append", help="Restrict reads to a top-level directory (repeatable)"
     )
     actions = parser.add_subparsers(required=True, dest="action")
-    from contextvoyage import onboarding, org_cli, ticket
+    from contextvoyage import enterprise, onboarding, org_cli, ticket
 
     onboarding.register(actions)
     org_cli.register(actions)
+    enterprise.register(actions)
     ticket.register(actions, onboarding.workspace_options)
     for name, description in (
         ("team-review", "Draft a private change review from indexed files"),
@@ -1411,6 +1412,8 @@ def main():
         args.action = "contextvoyage_explore"
     from contextvoyage import views
 
+    if args.action == "enterprise":
+        return enterprise.dispatch(args, parser)
     if args.directory and (args.action in ("index", "org") or getattr(args, "project_command", False)):
         parser.error("Use --organization before graph queries, or after web to administer a directory")
     if args.action == "org":

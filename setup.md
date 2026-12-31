@@ -16,6 +16,10 @@ Teams and Enterprise are both free and open source. These steps configure one lo
 4. Run `contextvoyage doctor`. Report indexed files, metadata-only or empty repositories, contract-only coverage, skipped inputs, parse errors and one suggested question. If a parser is missing, retry with the language extra on Python 3.13. After source changes run `contextvoyage refresh`. Offer `contextvoyage refresh --watch` for a foreground refresh every minute. Add `--watch-interval 2` to check for edits between refreshes. Do not start persistent services by default.
 5. Explain any required reload, trust or approval step. In Explore, call `contextvoyage_explore` for a known caller. In the other profiles, call `index_status`. Distinguish a successful local stdio probe from a client that has loaded the configuration. Verify the tools the client lists. For Review, inspect a known file with `review_change` and check a citation with `get_evidence`. For Compact, locate a known method with `locate_code` and read its cited lines with `file_at` if source was retained. For Full, look up a known symbol and follow `references`. Verify a cited source line and report coverage gaps. To do the same review in the private dashboard, run `contextvoyage web --workspace "$PWD"` from the Teams workspace root and open [Team review](https://linson007.github.io/contextvoyage/small-team.html#draft-a-team-review).
 
+## Enterprise deployment choices
+
+For Enterprise, native setup works on the operator's computer without Docker or a cloud account. For a shared deployment, show the operator the [local, Compose and Helm guide](https://linson007.github.io/contextvoyage/deployments.html). `contextvoyage init --enterprise --deployment compose` and `contextvoyage init --enterprise --deployment helm` only print steps. Keep Git checkouts, signing keys and transfer files private. Publishing facts or moving an existing organization is a separate operator action.
+
 ## Verify a two-repository setup
 
 When the user requests an isolated example, use a trusted directory with Git 2.28+ and a new folder name. Keep the example separate from their own workspace.

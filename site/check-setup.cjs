@@ -49,9 +49,30 @@ async function check(browser) {
         });
       }
       if (process.env.SETUP_PREVIEW) await page.screenshot({path:process.env.SETUP_PREVIEW});
+      // Exercise the copy action without writing to the operator's clipboard.
+      await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{
+        value:{writeText:async text=>{window.copiedCommand=text;}}
+      }));
       for (const width of [1280,390,320]) {
         await page.setViewportSize({width,height:860});
         assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+        assert.equal(await page.inputValue("#enterprise-location"),"native");
+        for (const mode of ["compose","helm"]) {
+          await page.selectOption("#enterprise-location",mode);
+          assert(!await page.locator("[data-deployment=enterprise]").isVisible());
+          assert(!await page.locator("#local-worker").isVisible());
+          await page.click("#server-command");
+          await page.getByRole("button",{name:"Copied",exact:true}).waitFor();
+          assert.equal(await page.evaluate(()=>window.copiedCommand),
+            "contextvoyage init --enterprise --deployment "+mode);
+          assert.match(await page.innerText("#server-location"),mode==="compose" ? /PostgreSQL/ : /Helm/);
+          assert.match(await page.locator("#server-location a").getAttribute("href"),/deployments\.html#/);
+          assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+          assert(!fs.existsSync(home));
+        }
+        await page.selectOption("#enterprise-location","native");
+        assert(await page.locator("[data-deployment=enterprise]").isVisible());
+        assert(!await page.locator("#server-command").isVisible());
         if (process.env.SETUP_SHOTS) {
           await page.setViewportSize({width,height:1200});
           await page.locator("#content").screenshot({path:path.join(os.tmpdir(),"dv-setup-"+width+".png")});

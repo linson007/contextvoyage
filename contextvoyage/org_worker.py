@@ -161,14 +161,23 @@ def complete(state, entry, attempt, phase, revision=None, error=None, *, analysi
     }
 
 
-def publish(config, entry, payload, header):
+def publisher(config, entry):
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
     settings = config["publish"]
     key = settings["keys"].get(entry["name"])
     org.fields(key, ["id", "file", "provider", "project"])
     if (entry["provider"], entry["project"]) != (key["provider"], key["project"]):
         raise PermissionError("Unexpected publisher source")
-    signed = hub.seal(payload, key["id"], hub.private_key(Path(key["file"])))
-    response = hub.push(settings["url"], signed)
+    private = hub.private_key(Path(key["file"]))
+    if not isinstance(private, Ed25519PrivateKey) or not isinstance(key["id"], str) or not key["id"]:
+        raise ValueError("Supply a publisher key ID and a private Ed25519 key")
+    return key["id"], private
+
+
+def publish(config, entry, payload, header, *, signer=None):
+    signed = hub.seal(payload, *(signer or publisher(config, entry)))
+    response = hub.push(config["publish"]["url"], signed)
     if (
         response.get("status") not in ("unchanged", "published")
         or response.get("revision") != header["revision"]

@@ -106,7 +106,7 @@ Read https://linson007.github.io/contextvoyage/setup.md and set up ContextVoyage
 ## Learn more
 
 - [Full guide](GUIDE.md) · [Choose what to index](GUIDE.md#choose-what-to-index) · [Upgrade ContextVoyage](GUIDE.md#upgrade-contextvoyage)
-- [Team workflows](architecture/SMALL_TEAM.md) · [Enterprise deployments](architecture/ENTERPRISE.md) · [Shared gateway](GATEWAY.md)
+- [Team workflows](architecture/SMALL_TEAM.md) · [Enterprise on a computer, VM or Kubernetes](architecture/DEPLOYMENTS.md) · [Shared release checks](architecture/ENTERPRISE.md) · [Shared gateway](GATEWAY.md)
 - [FastAPI, NestJS and .NET dependency injection](architecture/INJECTION.md) · [Five applications checked in containers](architecture/ACCURACY.md#application-container-validation) · [Spring runtime checks](architecture/ACCURACY.md#spring-runtime-validation)
 - [ASP.NET Core routes and callers](architecture/INJECTION.md#aspnet-core-routes) · [Route validation in two running apps](architecture/ACCURACY.md#aspnet-route-validation)
 - [Spring closed world](architecture/SPRING.md#spring-closed-world) · [Compare calls in RocketMQ, TypeORM, Hangfire and Serilog](architecture/ACCURACY.md#cross-file-call-comparison) · [FluentValidation gaps](architecture/ACCURACY.md#fluentvalidation-call-comparison)

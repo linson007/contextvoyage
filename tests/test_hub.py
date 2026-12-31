@@ -1254,6 +1254,14 @@ class Hub(Workspace):
         asyncio.run(app(scope, receive, send))
         return sent[0]["status"], json.loads(sent[1]["body"] or b"null")
 
+    def test_ingest_readiness_checks_store_and_policy_without_exposing_errors(self):
+        self.assertEqual(self.call("/readyz", b"", method="GET"), (200, {"status": "ready"}))
+        with patch.object(self.hub.Application, "ready", side_effect=OSError("private endpoint")):
+            self.assertEqual(self.call("/readyz", b"", method="GET"), (503, {"status": "unavailable"}))
+            self.assertEqual(self.call("/healthz", b"", method="GET")[0], 200)
+        self.policy.write_text("{}")
+        self.assertEqual(self.call("/readyz", b"", method="GET")[0], 503)
+
     def test_http_ingest_and_webhooks(self):
         payload = self.bundle("orders", {"api.py": ORDERS})
         sealed = self.hub.seal(payload, "ci", self.hub.private_key(self.key))

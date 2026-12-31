@@ -7,6 +7,60 @@ from pathlib import Path
 from contextvoyage import folders, org_providers
 from contextvoyage import organization as org
 
+DEPLOYMENTS = {
+    "compose": {
+        "label": "Docker Compose (local or VM)",
+        "description": "Run a private Commerce trial with PostgreSQL. For a shared server, configure your own identity provider and HTTPS proxy.",
+        "guide": "docker-compose-on-a-laptop",
+        "steps": (
+            "python3 -m pip install '.[identity]'",
+            'export CONTEXTVOYAGE_CONFIG="$HOME/.contextvoyage-commerce"',
+            "export COMPOSE_FILE=deploy/compose.yaml COMPOSE_PROJECT_NAME=contextvoyage-commerce",
+            'python3 -m scripts.compose_setup pilot "$CONTEXTVOYAGE_CONFIG"',
+            "docker compose build settings",
+            "docker compose up -d --wait",
+            'python3 -m scripts.compose_setup publish "$CONTEXTVOYAGE_CONFIG"',
+            'python3 -m scripts.compose_setup check "$CONTEXTVOYAGE_CONFIG"',
+        ),
+    },
+    "helm": {
+        "label": "Kubernetes (local or cloud)",
+        "description": "Use Helm with your own image registry, PostgreSQL, persistent storage and identity provider. Render the chart before installing.",
+        "guide": "kubernetes-with-helm",
+        "steps": (
+            'docker build -f deploy/Dockerfile -t "$IMAGE" .',
+            'helm lint deploy/helm/contextvoyage -f "$VALUES"',
+            'helm template contextvoyage deploy/helm/contextvoyage -f "$VALUES"',
+        ),
+    },
+}
+
+
+def deployment_options():
+    return {
+        target: {
+            "label": option["label"],
+            "description": option["description"],
+            "guide": "https://linson007.github.io/contextvoyage/deployments.html#" + option["guide"],
+            "command": f"contextvoyage init --enterprise --deployment {target}",
+        }
+        for target, option in DEPLOYMENTS.items()
+    }
+
+
+def server_steps(target):
+    option = deployment_options()[target]
+    print(option["label"])
+    print(option["description"])
+    print("Run from a matching source checkout in a virtual environment.")
+    if target == "helm":
+        print("Set IMAGE to your tagged registry image and VALUES to your Helm values file.")
+    else:
+        print("Use a new private directory and an unused Compose project. Keep the pilot on loopback.")
+    print(*DEPLOYMENTS[target]["steps"], sep="\n")
+    print("Deployment and migration guide", option["guide"])
+    print("No settings changed or services started by this command.")
+
 
 def options(cmd):
     cmd.description = (
@@ -30,6 +84,11 @@ def options(cmd):
     )
     cmd.add_argument("--team-name", help="Display name for the local Teams workspace")
     group = cmd.add_argument_group("Enterprise setup")
+    group.add_argument(
+        "--deployment",
+        choices=("native", *DEPLOYMENTS),
+        help="With --enterprise, use native setup (default) or print operator steps for Compose or Helm",
+    )
     group.add_argument(
         "--organization",
         type=Path,
@@ -68,6 +127,8 @@ def use_teams(args):
         or args.parallel is not None
         or args.watch
     )
+    if args.deployment and not args.enterprise:
+        raise ValueError("Use --enterprise with --deployment.")
     if not args.enterprise and (
         args.organization or args.name is not None or args.integrations or args.checkout_root
     ):
@@ -76,6 +137,11 @@ def use_teams(args):
         raise ValueError(
             "Workspace, parser and assistant options require Teams. Run init --enterprise separately."
         )
+    if args.deployment in DEPLOYMENTS:
+        if args.root or args.organization or args.name is not None or args.integrations or args.checkout_root:
+            raise ValueError("Use native setup for local directory and provider options.")
+        server_steps(args.deployment)
+        return False
     interactive = not args.yes and sys.stdin.isatty()
     if args.web and (local or args.yes):
         raise ValueError("Use --web without --yes or Teams workspace options.")
@@ -95,9 +161,13 @@ def use_teams(args):
                 "ContextVoyage · Choose a deployment",
                 {
                     "teams": "Teams       Index local checkouts and connect a coding agent",
-                    "enterprise": "Enterprise  Manage teams and their repositories",
+                    "enterprise": "Enterprise  This computer, native setup",
+                    **{key: "Enterprise  " + value["label"] for key, value in DEPLOYMENTS.items()},
                 },
             )
+            if choice in DEPLOYMENTS:
+                server_steps(choice)
+                return False
             if choice != "enterprise":
                 return choice == "teams"
         enterprise(args, interactive)
@@ -340,12 +410,16 @@ class Directory:
         row = self.repos[name]
         owner, others = row["primary"], row["contributors"]
         choices = {"primary": "Edit primary team", "contributors": "Edit contributing teams"}
-        if row["provider"]:
+        if name in self.jobs:
             choices["enabled"] = "Pause indexing" if row["enabled"] else "Resume indexing"
         if self.team:
             choices["unlink"] = f"Remove from {self.team}"
         choices["delete"] = "Delete registration for all teams"
-        source = f"{row['provider']}/{row['project']} · {self.jobs.get(name)}" if row["provider"] else "CI"
+        source = (
+            f"{row['provider']}/{row['project']} · {self.jobs.get(name, 'external')}"
+            if row["provider"]
+            else "CI"
+        )
         choice = folders.pick_one(
             f"Edit repository · {name}",
             choices,

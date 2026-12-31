@@ -7,6 +7,9 @@ imagePullSecrets: []
 # An existing Secret with a PostgreSQL URL under the key "url".
 store:
   secretName: contextvoyage-store
+  # Optional key in this Secret with a PEM CA bundle for a private or managed PostgreSQL endpoint.
+  # Use sslmode=verify-full in the URL and omit sslrootcert so libpq uses the mounted certificate.
+  caKey: ""
 
 ingest:
   replicas: 2
@@ -29,6 +32,15 @@ query:
   organization:
     enabled: false
     name: Organization
+    # Refuse to create an empty directory on a replacement PVC after a migration.
+    existingOnly: false
+  # Serve a previously registered /state/private/reviews.sqlite from one replica.
+  reviews: false
+  # On a new installation, mount the PVC and store secret for an operator restore.
+  # No directory bootstrap, automatic sync, gateway or portal runs in this mode.
+  maintenance: false
+  # 0 keeps a previously synchronized graph available through a store outage.
+  maxSyncAgeSeconds: 0
   origin: ""  # https://context.example
   issuer: ""  # https://id.example
   jwksUrl: ""  # Leave empty to use only the keys inside issuer.json.

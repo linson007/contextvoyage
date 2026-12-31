@@ -94,6 +94,24 @@ class InitSetup(unittest.TestCase):
         self.assertEqual(target, setup.run("choose", args={"deployment": "enterprise"}))
         self.assertFalse(self.path.exists())
 
+    def test_server_choices_only_show_operator_steps(self):
+        setup = web_setup.Setup(self.home, self.root, None)
+        for number, target, step in (("3", "compose", "docker compose up"), ("4", "helm", "helm template")):
+            with self.subTest(target=target):
+                option = setup.run("setup")["deployments"][target]
+                self.assertEqual(option["command"], f"contextvoyage init --enterprise --deployment {target}")
+                self.assertIn(step, self.cli("--terminal", answers=[number]))
+                result = self.cli("--enterprise", "--deployment", target, tty=False)
+                self.assertIn(step, result)
+                self.assertIn(option["guide"], result)
+                with self.assertRaisesRegex(ValueError, "valid deployment"):
+                    setup.run("choose", args={"deployment": target})
+        self.cli("--deployment", "compose", tty=False, error="Use --enterprise")
+        self.cli(self.root, "--enterprise", "--deployment", "helm", error="native setup")
+        self.assertFalse(self.home.exists())
+        self.cli("--enterprise", "--deployment", "native", "--name", "Shop", "--yes", tty=False)
+        self.assertTrue(self.path.exists())
+
     def test_browser_enterprise_without_local_git_does_not_launch_worker(self):
         setup = web_setup.Setup(self.home, self.root, None)
         with patch.object(web, "start_worker") as worker:

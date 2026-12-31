@@ -85,7 +85,7 @@ const { chromium } = require("playwright-core"),
     const sitemap = await page.request.get(base + "sitemap.xml");
     assert.ok(sitemap.ok());
     assert.match(await sitemap.text(), /\/products\.html<\/loc>/);
-    for (const guide of ["vscode", "setup", "regressions"]) {
+    for (const guide of ["vscode", "setup", "regressions", "deployments"]) {
       assert.ok((await sitemap.text()).includes("/" + guide + ".html</loc>"));
     }
     assert.doesNotMatch(await sitemap.text(), /commerce[-.]|\/teams\.html/);
@@ -363,6 +363,12 @@ const { chromium } = require("playwright-core"),
     assert.match(await guide.text(), /contextvoyage worktrees list/);
     const openSetupOptions = () => page.locator(".setup-options summary").click();
     await openSetupOptions();
+    await page.click('#setup a[href="deployments.html#docker-compose-on-a-laptop"]');
+    await page.waitForURL("**/deployments.html#docker-compose-on-a-laptop");
+    assert.match(await page.locator("article").textContent(), /docker compose up -d --wait/);
+    assert.ok((await page.locator("article .byline a").getAttribute("href")).endsWith("/blob/"+commit+"/architecture/DEPLOYMENTS.md"));
+    await page.goto(base);
+    await openSetupOptions();
     await page.click('#setup a[href="organization.html#interactive-enterprise-setup"]');
     await page.waitForURL("**/organization.html#interactive-enterprise-setup");
     assert.match(await page.locator("details:has(> summary > #interactive-enterprise-setup) > pre code").first().innerText(), /contextvoyage init ~\/shop/);
@@ -585,6 +591,9 @@ const { chromium } = require("playwright-core"),
       ["MCP profiles","setup.html#choose-a-profile"], ["privacy","security.html#security-policy"],
       ["MyBatis","database.html#mybatis-coverage"], ["SQLAlchemy","database.html#orm-coverage"],
       ["pricing","products.html#teams-vs-enterprise"], ["who calls","agent-context.html#ask-and-verify"],
+      ["docker compose","deployments.html#docker-compose-on-a-laptop"],
+      ["kubernetes","deployments.html#kubernetes-with-helm"],
+      ["migrate organization","deployments.html#move-an-enterprise-installation"],
       ["blast radius","docs.html#run-a-first-review"], ["order.cancelled","dashboard.html?view=review"],
       ["CI","enterprise.html#choose-pr-gate-checks"], ["troubleshooting","operations.html#troubleshoot-a-busy-local-workspace"],
     ]) {
@@ -737,8 +746,8 @@ async function checkDemo(page) {
   };
   // Every local view must be covered by the demo or have an explicit reason for exclusion.
   // The Enterprise demo adds hub freshness. Authentication and writes stay in check-portal.cjs.
-  // The init chooser is a private launch screen outside the page registry. It needs local paths and writes.
-  assert.equal(await demo.locator("[data-deployment], [data-do=remove-repository], [data-do=detach]").count(), 0);
+  // The private init picker shows operator paths and can write a directory. Its Compose and Helm options stay there.
+  assert.equal(await demo.locator("[data-deployment], #enterprise-location, #server-command, [data-do=remove-repository], [data-do=detach]").count(), 0);
   const localOnly = {
     repos: "Lists the operator's active graph and saved workspaces, with private workspace and repository management links",
     tools: "MCP profiles, including Explore, copy local launch paths. Provider imports write to a private workspace.",

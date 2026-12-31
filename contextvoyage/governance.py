@@ -12,6 +12,8 @@ from pathlib import Path
 from contextvoyage import analysis_health, change_report, dashboard_views, engine, gateway, graph, json_util
 
 STAGES = ("pending", "in progress", "blocked", "verified")
+DIRECTORY_REQUIREMENTS = """CREATE TABLE IF NOT EXISTS directory_requirements(
+    version INTEGER PRIMARY KEY, installation TEXT NOT NULL)"""
 
 
 def stamp():
@@ -180,8 +182,7 @@ def register(path, plan, *, organization=None):
             "INSERT INTO plans VALUES(?,?,?)", (plan["version"], stamp(), json.dumps(plan, sort_keys=True))
         )
         if organization:
-            db.execute("""CREATE TABLE IF NOT EXISTS directory_requirements(
-                       version INTEGER PRIMARY KEY, installation TEXT NOT NULL)""")
+            db.execute(DIRECTORY_REQUIREMENTS)
             db.execute("INSERT INTO directory_requirements VALUES(?,?)", (plan["version"], installation))
 
 

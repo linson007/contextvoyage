@@ -6,7 +6,16 @@ import threading
 from contextlib import closing
 from pathlib import Path
 
-from contextvoyage import dashboard_browse, folders, onboarding, org_providers, org_worker, organization, web
+from contextvoyage import (
+    dashboard_browse,
+    folders,
+    init_setup,
+    onboarding,
+    org_providers,
+    org_worker,
+    organization,
+    web,
+)
 
 
 def start(args):
@@ -48,6 +57,7 @@ class Setup:
                     return self.target
                 if action == "setup":
                     return {
+                        "deployments": init_setup.deployment_options(),
                         "root": str(self.parent),
                         "directory": str(self.directory),
                         "existing": self.directory.exists(),

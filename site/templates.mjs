@@ -47,7 +47,8 @@ export function home({ esc, explorePrompt, question }, latest) {
         <a href="context.html#focused-review-profile">Set up the Review profile ${arrow}</a>
         <a href="context.html#retrieve-method-context">Find method context ${arrow}</a>
         <a href="context.html#plan-a-multi-part-lookup">Try a multi-part question ${arrow}</a>
-        <a href="organization.html#interactive-enterprise-setup">Set up the Enterprise pilot ${arrow}</a>
+        <a href="organization.html#interactive-enterprise-setup">Set up Enterprise locally ${arrow}</a>
+        <a href="deployments.html#docker-compose-on-a-laptop">Run Enterprise with Docker or Helm ${arrow}</a>
         <a href="docs.html#run-a-first-review">Run your first review ${arrow}</a>
         <a href="docs.html#choose-what-to-index">Choose folders ${arrow}</a>
         <a href="docs.html#choose-an-active-worktree">Select a Git worktree ${arrow}</a>

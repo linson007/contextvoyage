@@ -242,6 +242,9 @@ def main():
     )
     parser.add_argument("--port", default=8177, type=int)
     parser.add_argument("--host", default="127.0.0.1", help="Bind address. Keep TLS and rate limits in front")
+    parser.add_argument(
+        "--tls-directory", type=Path, help="Serve HTTPS directly with tls.crt and a private tls.key"
+    )
     parser.add_argument("--concurrency", default=32, type=int, choices=range(1, 257), metavar="1-256")
     parser.add_argument(
         "--review-state",
@@ -276,6 +279,12 @@ def main():
     )
     if args.metrics_port:
         metrics.serve(args.db.resolve(), args.metrics_port, args.metrics_host)
+    tls = {}
+    if args.tls_directory:
+        for filename, option in (("tls.crt", "ssl_certfile"), ("tls.key", "ssl_keyfile")):
+            file = args.tls_directory / filename
+            gateway.check_file(file.lstat(), private=filename == "tls.key")
+            tls[option] = str(file)
     uvicorn.run(
         app,
         host=args.host,
@@ -285,6 +294,7 @@ def main():
         access_log=False,
         limit_concurrency=args.concurrency,
         ws="none",
+        **tls,
     )
 
 

@@ -33,4 +33,24 @@ securityContext:
 - name: CONTEXTVOYAGE_STORE
   valueFrom:
     secretKeyRef: {name: {{ .Values.store.secretName }}, key: url}
+{{- if .Values.store.caKey }}
+- name: PGSSLMODE
+  value: verify-full
+- name: PGSSLROOTCERT
+  value: /database-ca/root.crt
+{{- end }}
+{{- end -}}
+{{- define "contextvoyage.databaseCA" -}}
+{{- if .Values.store.caKey }}
+- name: database-ca
+  secret:
+    secretName: {{ .Values.store.secretName | quote }}
+    items:
+      - {key: {{ .Values.store.caKey | quote }}, path: root.crt}
+{{- end }}
+{{- end -}}
+{{- define "contextvoyage.databaseMount" -}}
+{{- if .Values.store.caKey }}
+- {name: database-ca, mountPath: /database-ca, readOnly: true}
+{{- end }}
 {{- end -}}

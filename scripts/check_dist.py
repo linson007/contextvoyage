@@ -20,6 +20,12 @@ def check(directory):
         for name in (
             "setup.md",
             "scripts/organization_demo.py",
+            "scripts/compose_setup.py",
+            "architecture/DEPLOYMENTS.md",
+            "deploy/Dockerfile",
+            "deploy/Dockerfile.dockerignore",
+            "deploy/compose.yaml",
+            "deploy/compose_runtime.py",
             "architecture/ORGANIZATION.md",
             "architecture/AGENT_CONTEXT.md",
             "architecture/CODEGRAPH.md",
@@ -116,6 +122,9 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
             run(cmd, "--help")
         setup_help = run("contextvoyage", "init", "--help")
         assert "--web" in setup_help and "--terminal" in setup_help
+        assert "--deployment" in setup_help
+        assert "docker compose" in run("contextvoyage", "init", "--enterprise", "--deployment", "compose")
+        assert "--sha256" in run("contextvoyage", "enterprise", "restore", "--help")
         run("python", "-I", "-m", "contextvoyage", "--version")
         run("python", "-I", "-m", "contextvoyage.providers", "--help")
         schema = root / "schema"
