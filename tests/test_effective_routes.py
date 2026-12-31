@@ -118,7 +118,7 @@ class EffectiveRoutes(unittest.TestCase):
                 [
                     sys.executable,
                     "-m",
-                    "depvoyage",
+                    "contextvoyage",
                     "review",
                     "--home",
                     self.private,

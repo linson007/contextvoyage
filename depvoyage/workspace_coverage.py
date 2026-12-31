@@ -130,7 +130,7 @@ def describe(info, quote=repr):
         yield "Wider coverage unknown. Check the selection against the repositories you expect."
     elif info["missing"]:
         yield "Configured checkouts absent from the index at last refresh · " + names(info["missing"])
-        yield "Check the workspace selection and rerun depvoyage init --team-config with the intended file."
+        yield "Check the workspace selection and rerun contextvoyage init --team-config with the intended file."
     else:
         yield "All configured team checkouts were present at the last refresh."
     if info.get("no_indexed_inputs"):
@@ -145,7 +145,7 @@ def describe(info, quote=repr):
         languages = ", ".join(f"{name} ({count})" for name, count in info["languages"].items())
         yield f"Supported source files at last refresh · {info['code_files']} · {languages} · {info['failed']} parse errors"
     else:
-        yield "No supported source files. Check skipped extensions and use depvoyage init to select a supported project."
+        yield "No supported source files. Check skipped extensions and use contextvoyage init to select a supported project."
     yield "Compilers · " + (", ".join(info["compilers"]) or "none enabled")
     yield "Last refresh · " + (info["refreshed_at"] or "unknown")
     if info["refreshed_at"] != info["full_refresh"]:

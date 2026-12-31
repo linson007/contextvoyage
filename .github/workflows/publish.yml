@@ -1,4 +1,4 @@
-name: Publish DepVoyage to PyPI
+name: Publish ContextVoyage to PyPI
 on:
   workflow_dispatch:
 permissions:

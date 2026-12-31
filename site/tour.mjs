@@ -3,8 +3,8 @@ export const tourChapters = ({explore, caller}) => [
   {
     name: "Build the index", title: "One index for three repositories",
     rows: [["Orders", "orders/api.py"], ["Shipping", "shipping/listener.py"], ["Warehouse", "warehouse/release.py"]],
-    caption: "DepVoyage reads the files you select and saves code relationships in a local SQLite index.",
-    text: "Select Orders, Shipping and Warehouse from the Commerce sample. DepVoyage parses the files without starting the services. It saves relationships and source locations in SQLite. The sample also retains searchable code. Refresh after edits and check `depvoyage doctor` for gaps.",
+    caption: "ContextVoyage reads the files you select and saves code relationships in a local SQLite index.",
+    text: "Select Orders, Shipping and Warehouse from the Commerce sample. ContextVoyage parses the files without starting the services. It saves relationships and source locations in SQLite. The sample also retains searchable code. Refresh after edits and check `contextvoyage doctor` for gaps.",
     file: "engine.py", fn: "store_edge", link: ["Explore the four index layers", "system.html"],
   },
   {
@@ -19,7 +19,7 @@ export const tourChapters = ({explore, caller}) => [
     layout: "tree",
     rows: [["Orders publishes", "order.cancelled"], ["Shipping listens", "shipping/listener.py:1"], ["Warehouse listens", "warehouse/release.py:1"]],
     caption: "The shared topic connects two subscribers to Orders, even without a direct function call.",
-    text: "Ask `depvoyage_explore` “Who consumes order.cancelled?” The topic connects Orders to two subscriber declarations. In Full, you can also follow `references` on `topic:order.cancelled`. Try excluding Warehouse below. The result changes even though its code still subscribes.",
+    text: "Ask `contextvoyage_explore` “Who consumes order.cancelled?” The topic connects Orders to two subscriber declarations. In Full, you can also follow `references` on `topic:order.cancelled`. Try excluding Warehouse below. The result changes even though its code still subscribes.",
     file: "context.py", fn: "references", link: ["Follow the service connections", "dashboard.html?view=connections"],
   },
   {
@@ -41,8 +41,8 @@ export const tourChapters = ({explore, caller}) => [
     name: "Ask a coding agent", title: explore.params.arguments.query,
     rows: [["MCP tool", explore.params.name], ["Caller", `${caller.path}:${caller.line}`], ["Cited line", caller.code]],
     caption: "Explore finds a test that calls the handler. Check the cited line and run the test after your edit.",
-    text: "Back in the three-repository sample, the Explore profile gives the agent one read-only MCP tool, `depvoyage_explore`. One call finds the test and the line that invokes the handler.",
-    file: "agent_context.py", fn: "depvoyage_explore", link: ["Connect a client with Explore", "agent-context.html#connect-a-client"],
+    text: "Back in the three-repository sample, the Explore profile gives the agent one read-only MCP tool, `contextvoyage_explore`. One call finds the test and the line that invokes the handler.",
+    file: "agent_context.py", fn: "contextvoyage_explore", link: ["Connect a client with Explore", "agent-context.html#connect-a-client"],
   },
 ];
 export const seconds = 8;
@@ -69,10 +69,10 @@ export function tourPage({ repo, sourceRef, esc }, read, sample) {
     <p>${note}</p>
   </div>`;
   return `<main class="wrap tour" id="main">
-    <h1>How DepVoyage works</h1>
+    <h1>How ContextVoyage works</h1>
     <p>Find the code that cancels an order, trace its effects across services and review a change. Then investigate a staging timeout and see what a coding agent can verify.</p>
     <div class="player">
-      <video controls playsinline preload="none" poster="tour.png" src="tour.mp4" aria-label="DepVoyage in 48 seconds, from code search to incident investigation and agent tools" aria-describedby="movie-info"></video>
+      <video controls playsinline preload="none" poster="tour.png" src="tour.mp4" aria-label="ContextVoyage in 48 seconds, from code search to incident investigation and agent tools" aria-describedby="movie-info"></video>
       <div>
         <p id="movie-info">48 seconds · Silent · <a href="#steps">Read the walkthrough</a> · <a href="#run-locally">Try the sample locally</a></p>
         <div class="chapters" role="group" aria-label="Video chapters" hidden>
@@ -98,7 +98,7 @@ export function tourPage({ repo, sourceRef, esc }, read, sample) {
         <p>Open the cited line to verify the call. Check <code>gaps</code> and <code>analysis.working_tree</code> before editing, then run the suggested test.</p>
         <details id="explore-request"><summary>See the Explore MCP request</summary>
           ${code(JSON.stringify(sample.explore,null,2))}
-          <p><a href="tools.html#depvoyage_explore">Check the tool inputs</a>. Set <code>source</code> to <code>none</code> to omit excerpts.</p>
+          <p><a href="tools.html#contextvoyage_explore">Check the tool inputs</a>. Set <code>source</code> to <code>none</code> to omit excerpts.</p>
         </details>` : ""}
         ${i === 2 ? `<div class="scope-demo">
           <label hidden><input type="checkbox" checked> Include Warehouse in the index</label>
@@ -112,14 +112,14 @@ export function tourPage({ repo, sourceRef, esc }, read, sample) {
       </section>`).join("")}
       <h2 id="run-locally">Try Explore and Review locally</h2>
       <p><a href="docs.html#install-it-yourself">Install the CLI</a> and run this in a trusted directory with Git 2.28+ and no existing commerce folder. This example selects three repositories and skips agent setup.</p>
-      ${code(`depvoyage sample commerce
+      ${code(`contextvoyage sample commerce
 cd commerce
-depvoyage init --only orders --only shipping --only warehouse --yes --client none
-depvoyage doctor
-depvoyage explore 'Who calls cancel_order?' --workspace "$PWD"
-depvoyage review --file orders/api.py --mode before`)}
+contextvoyage init --only orders --only shipping --only warehouse --yes --client none
+contextvoyage doctor
+contextvoyage explore 'Who calls cancel_order?' --workspace "$PWD"
+contextvoyage review --file orders/api.py --mode before`)}
       <p>Explore should find the test at <code>${esc(sample.caller.path)}:${sample.caller.line}</code>. Review should list Shipping and Warehouse. The review reads the selected file from the Git base and uses the workspace index for the other files.</p>
-      <p>Preview an agent configuration with <code>depvoyage connect --explore --print</code>. The profile selects tools. For a shared deployment, <a href="gateway.html#limit-tools-and-check-service-health">set gateway permissions</a> for folders and source access.</p>
+      <p>Preview an agent configuration with <code>contextvoyage connect --explore --print</code>. The profile selects tools. For a shared deployment, <a href="gateway.html#limit-tools-and-check-service-health">set gateway permissions</a> for folders and source access.</p>
       <h2>Explore more workflows</h2>
       <ul>
         <li><a href="dashboard.html?view=database">Trace a database column</a> through queries and application mappings.</li>

@@ -1,4 +1,4 @@
-"""Convert an OTLP JSON export into a minimal DepVoyage observation manifest."""
+"""Convert an OTLP JSON export into a minimal ContextVoyage observation manifest."""
 
 import argparse
 import json

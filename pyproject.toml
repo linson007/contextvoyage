@@ -3,9 +3,9 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "depvoyage"
+name = "contextvoyage"
 dynamic = ["version", "optional-dependencies"]
-description = "Local dependency analysis, change planning and incident investigation for coding agents"
+description = "Local-first codebase context engine for developers and coding agents"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
@@ -22,15 +22,17 @@ Issues = "https://github.com/linson007/depvoyage/issues"
 Documentation = "https://github.com/linson007/depvoyage/tree/main/architecture"
 
 [project.scripts]
-depvoyage = "depvoyage.engine:main"
-depvoyage-gateway = "depvoyage.gateway:main"
-depvoyage-sync = "depvoyage.sync:main"
-depvoyage-web = "depvoyage.web:main"
-depvoyage-hub = "depvoyage.hub:main"
-depvoyage-governance = "depvoyage.governance:main"
-depvoyage-pr = "depvoyage.pr_report:main"
+contextvoyage = "depvoyage.engine:main"
+contextvoyage-gateway = "depvoyage.gateway:main"
+contextvoyage-sync = "depvoyage.sync:main"
+contextvoyage-web = "depvoyage.web:main"
+contextvoyage-hub = "depvoyage.hub:main"
+contextvoyage-governance = "depvoyage.governance:main"
+contextvoyage-pr = "depvoyage.pr_report:main"
+ctxv = "depvoyage.engine:main"
 
 [tool.setuptools]
+py-modules = ["contextvoyage"]
 packages = ["depvoyage", "depvoyage.providers"]
 include-package-data = false
 

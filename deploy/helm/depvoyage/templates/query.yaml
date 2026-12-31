@@ -35,9 +35,9 @@ spec:
               && python -m depvoyage.jwks --source /secrets/issuer.json --policy /state/private/issuer.json{{ $keys }}
               {{- if .Values.query.organization.enabled }}
               && (test -e /state/private/organization.sqlite ||
-              python -m depvoyage org --state /state/private/organization.sqlite
+              python -m contextvoyage org --state /state/private/organization.sqlite
               init "$ORGANIZATION_NAME" --administrator "$(cat /secrets/administrator)")
-              && python -m depvoyage org --state /state/private/organization.sqlite show >/dev/null
+              && python -m contextvoyage org --state /state/private/organization.sqlite show >/dev/null
           env:
             - name: ORGANIZATION_NAME
               value: {{ required "Set query.organization.name" .Values.query.organization.name | quote }}

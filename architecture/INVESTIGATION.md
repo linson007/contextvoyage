@@ -22,11 +22,11 @@ Use the [language parsers and TypeScript compiler](../GUIDE.md#resolve-typescrip
 lab=$(mktemp -d)
 cp -R demo "$lab/src"
 cp examples/partial.depvoyage.jsonl examples/cancellation.incident.jsonl "$lab/src/partners/"
-.venv/bin/python -m depvoyage --db "$lab/db" index "$lab/src" --typescript
-.venv/bin/python -m depvoyage --db "$lab/db" investigate_change 'Allow partial order cancellation' \
+.venv/bin/python -m contextvoyage --db "$lab/db" index "$lab/src" --typescript
+.venv/bin/python -m contextvoyage --db "$lab/db" investigate_change 'Allow partial order cancellation' \
   --conditions paid --conditions before_dispatch --token_budget 8192
-.venv/bin/python -m depvoyage --db "$lab/db" inspect_flow warehouse/release.py 5
-.venv/bin/python -m depvoyage --db "$lab/db" diagnose_incident aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa staging
+.venv/bin/python -m contextvoyage --db "$lab/db" inspect_flow warehouse/release.py 5
+.venv/bin/python -m contextvoyage --db "$lab/db" diagnose_incident aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa staging
 ```
 
 1. The planner cites the blocking warehouse policy and three unknown endpoints. It expands to depths 3, 6 and 12 while paths remain unexplored and relationship and citation limits allow. The budget applies to the MCP result's text content. It uses a conservative byte count for byte-level tokenizers, excluding protocol framing and the agent prompt. The default is 4,096 and the range is 512–65,536. Check `omitted` for dropped items and `truncated` for incomplete traversal. Counts survive small budgets. Use `plan_business_change` to inspect every returned citation and alternative.
@@ -40,12 +40,12 @@ After indexing the warehouse example, run the following commands in the same she
 ```sh
 trace=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 span=2222222222222222
-.venv/bin/python -m depvoyage --db "$lab/db" explain_root_cause "$trace" staging
-queue=$(.venv/bin/python -m depvoyage --db "$lab/db" start_investigation "$trace" staging)
+.venv/bin/python -m contextvoyage --db "$lab/db" explain_root_cause "$trace" staging
+queue=$(.venv/bin/python -m contextvoyage --db "$lab/db" start_investigation "$trace" staging)
 generation=$(printf '%s' "$queue" | .venv/bin/python -c 'import json, sys; print(json.load(sys.stdin)["snapshot_info"]["generation"] or "")')
-.venv/bin/python -m depvoyage --db "$lab/db" trace_failure_cause "$trace" staging "$span"
-.venv/bin/python -m depvoyage --db "$lab/db" evaluate_hypothesis "$trace" staging "$span" timeout
-.venv/bin/python -m depvoyage --db "$lab/db" next_investigation_step "$trace" staging --after "$span" --expected_generation "$generation"
+.venv/bin/python -m contextvoyage --db "$lab/db" trace_failure_cause "$trace" staging "$span"
+.venv/bin/python -m contextvoyage --db "$lab/db" evaluate_hypothesis "$trace" staging "$span" timeout
+.venv/bin/python -m contextvoyage --db "$lab/db" next_investigation_step "$trace" staging --after "$span" --expected_generation "$generation"
 ```
 
 For MCP, pass the same token as `expected_generation` alongside `after`. If the token is missing, refresh the index. If the graph or folder grants change, restart with `start_investigation` and choose a span from the new queue. The token protects the continuation only. Other commands read their own snapshots.
@@ -98,7 +98,7 @@ Remove `--once` for polling. Expiry and deletion take effect on successful refre
 
 ## Investigate a trace in the dashboard
 
-Open **Incidents** in `depvoyage web` or try the [public Commerce sample](https://linson007.github.io/depvoyage/dashboard.html?view=traces). The page lists up to 100 request traces from the selected index, newest first by the last recorded event. Healthy traces can appear alongside failed requests. For a local workspace, [import spans and logs](#bring-runtime-evidence-into-a-local-index) and refresh the index before opening the page.
+Open **Incidents** in `contextvoyage web` or try the [public Commerce sample](https://linson007.github.io/depvoyage/dashboard.html?view=traces). The page lists up to 100 request traces from the selected index, newest first by the last recorded event. Healthy traces can appear alongside failed requests. For a local workspace, [import spans and logs](#bring-runtime-evidence-into-a-local-index) and refresh the index before opening the page.
 
 Choose **Inspect trace**. Start with the diagnosis and **What to check next**, then review **Recorded evidence** in timestamp order. In the Commerce sample, the warehouse operation records HTTP 504 and a linked log reports a timeout. The Kubernetes warning appears as nearby context. Under **Possible callers in source**, check the service, verb and caller status. In this example **Caller unverified** means that no service mapping connects this span to the code. Open `warehouse/release.py` to inspect the matching URL. Verify the deployed revision and trace before assigning the failure to that source line. Expand **Full analysis · JSON** to see the same response fields available through `diagnose_incident`.
 

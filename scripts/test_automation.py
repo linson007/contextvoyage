@@ -23,7 +23,7 @@ class AutomationTests(unittest.TestCase):
             root = Path(tmp)
             web.sample(root)
             engine.index(db, root, exclude=("partners",), code=True)
-            request = site_tour.request("depvoyage_explore", query="Who calls cancel_order?")
+            request = site_tour.request("contextvoyage_explore", query="Who calls cancel_order?")
             answer = site_tour.dispatch(db, request, explore=True, root=root)
             caller = site_tour.caller_example(answer)
             self.assertEqual(

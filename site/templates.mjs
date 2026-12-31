@@ -13,7 +13,7 @@ export function home({ esc, explorePrompt, question }, latest) {
     <div class="pitch">
       <div class="eyebrow">Local-first code intelligence</div>
       <h1>A context engine <em>for your codebase.</em></h1>
-      <p>DepVoyage connects code, APIs, events and databases across your repositories in a searchable graph. You and your coding agent can trace a change from one service to the next, with file and line citations.</p>
+      <p>ContextVoyage connects code, APIs, events and databases across your repositories in a searchable graph. You and your coding agent can trace a change from one service to the next, with file and line citations.</p>
       <div class="actions"><a class="cta" href="how-it-works.html">Watch how it works · 48s ${arrow}</a><a class="secondary" href="dashboard.html?view=review">Try the demo ${arrow}</a></div>
       <a class="engine-link" href="system.html">Explore the four index layers ${arrow}</a>
     </div>
@@ -27,8 +27,8 @@ export function home({ esc, explorePrompt, question }, latest) {
   <section class="wrap quick" id="setup" aria-labelledby="setup-title">
     <div>
       <h2 id="setup-title">Try it locally</h2>
-      <p>Run <code>depvoyage init</code> to save searchable code in a local SQLite index. No LLM is required. A connected agent can read every folder you select.</p>
-      <p>Paste the Explore prompt into your coding agent to get one MCP tool, <a href="agent-context.html"><code>depvoyage_explore</code></a>. For reviews or direct file reads, <a href="setup.html#choose-a-profile">compare profiles</a>.</p>
+      <p>Run <code>contextvoyage init</code> to save searchable code in a local SQLite index. No LLM is required. A connected agent can read every folder you select.</p>
+      <p>Paste the Explore prompt into your coding agent to get one MCP tool, <a href="agent-context.html"><code>contextvoyage_explore</code></a>. For reviews or direct file reads, <a href="setup.html#choose-a-profile">compare profiles</a>.</p>
       <div class="setup-links">
         <a href="docs.html#connect-a-coding-agent">Connect an agent ${arrow}</a>
         <a href="docs.html#install-it-yourself">Install with uv ${arrow}</a>
@@ -53,13 +53,13 @@ export function home({ esc, explorePrompt, question }, latest) {
         <a href="docs.html#choose-an-active-worktree">Select a Git worktree ${arrow}</a>
         <a href="docs.html#select-a-workspace">Switch workspaces ${arrow}</a>
         <a href="docs.html#manage-repositories-and-delete-a-workspace">Manage repositories and delete a workspace ${arrow}</a>
-        <a href="docs.html#upgrade-depvoyage">Upgrade DepVoyage ${arrow}</a>
+        <a href="docs.html#upgrade-contextvoyage">Upgrade ContextVoyage ${arrow}</a>
         <a href="readiness.html#compatibility-in-1x">Check 1.x compatibility ${arrow}</a>
       </div>
     </details>
   </section>
   <section class="wrap explore">
-    <h2>Explore DepVoyage</h2>
+    <h2>Explore ContextVoyage</h2>
     <details><summary>More demos</summary>
   <section class="quick" id="dashboard" aria-labelledby="dashboard-title">
     <div>
@@ -129,7 +129,7 @@ export function home({ esc, explorePrompt, question }, latest) {
       ["Framework dependency resolution", "Trace FastAPI, NestJS and .NET providers, ASP.NET Core routes and outbox saves.", "injection.html"],
       ["Runtime validation", "Check five applications and compare default, closed-world and factory-assisted Spring results.", "accuracy.html#application-container-validation"],
       ["Spring dependency injection", "Trace a Java call to its bean and compare deployment settings.", "spring.html"],
-      ["System architecture", "Explore the four index layers behind DepVoyage’s agent tools.", "system.html"],
+      ["System architecture", "Explore the four index layers behind ContextVoyage’s agent tools.", "system.html"],
       ["Agent evaluation", "Review the Spring PetClinic results and their limits.", "shadow.html"],
     ]].map((items, index) => {
       const links = items.map(([title, body, url]) => `<li><a href="${url}"><strong>${title}</strong><small>${body}</small>${arrow}</a></li>`).join("");
@@ -160,10 +160,10 @@ export function layout({ workflows, catalog, repo, rev, sourceRef, esc, groups, 
   const primaryLink = (url, label, active) =>
     `<a ${current(url)}${active ? ' class="section-current"' : ""} href="${url}">${esc(label)}</a>`;
   const brand =
-    '<a class="brand" href="index.html"><img src="mark.svg" width="33" height="33" alt="">DepVoyage</a>';
+    '<a class="brand" href="index.html"><img src="mark.svg" width="33" height="33" alt="">ContextVoyage</a>';
   const title = esc(page
-    ? page.title.endsWith("DepVoyage") ? page.title : page.title + " · DepVoyage"
-    : "DepVoyage · A context engine for your codebase");
+    ? page.title.endsWith("ContextVoyage") ? page.title : page.title + " · ContextVoyage"
+    : "ContextVoyage · A context engine for your codebase");
   const shortcuts = {
     "Everyday workflows": workflows.map(([id, label]) => ["docs.html#" + id, label]),
     "Evidence & limits": [["compare.html", "Compare tools"]],
@@ -182,8 +182,8 @@ export function layout({ workflows, catalog, repo, rev, sourceRef, esc, groups, 
     ? `<details class="compact-toc"><summary>On this page</summary><nav aria-label="On this page">${anchors}</nav></details>`
     : ""}`);
   const description = esc(page
-    ? page.description ?? page.label + " · DepVoyage documentation for developers and coding agents."
-    : "DepVoyage is a local-first code context engine for developers and coding agents. Find code, trace dependencies, review changes and investigate incidents across repositories.");
+    ? page.description ?? page.label + " · ContextVoyage documentation for developers and coding agents."
+    : "ContextVoyage is a local-first code context engine for developers and coding agents. Find code, trace dependencies, review changes and investigate incidents across repositories.");
   const canonical = siteUrl + (page?.url ?? "");
   return `<!doctype html>
 <html lang="en"><head>
@@ -191,7 +191,7 @@ export function layout({ workflows, catalog, repo, rev, sourceRef, esc, groups, 
 <title>${title}</title><meta name="description" content="${description}">
 ${page?.unlisted ? '<meta name="robots" content="noindex">' : ""}
 <link rel="canonical" href="${canonical}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="DepVoyage">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ContextVoyage">
 <meta property="og:url" content="${canonical}"><meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="${title}">
@@ -225,7 +225,7 @@ export const indexLayers = `<figure class="context-stack" aria-label="Agents que
   <div class="stack-agents">
     <div><b>Review agent</b><small>review_change</small></div>
     <div><b>Incident agent</b><small>diagnose_incident</small></div>
-    <div><b>Coding agent</b><small>depvoyage_explore</small></div>
+    <div><b>Coding agent</b><small>contextvoyage_explore</small></div>
   </div>
   <div class="stack-tools"><b>Read-only tools over MCP</b><span>Local workspace or shared gateway with folder permissions</span></div>
   <div class="stack-layers">

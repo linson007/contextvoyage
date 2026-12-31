@@ -121,17 +121,19 @@ def plan(root, skip, only, saved, *, choices=(), switch=None, interactive=False,
                 active = picked.pop()
             elif not listing:
                 raise ValueError(
-                    message + " Run depvoyage init --worktree PATH. Choices: " + ", ".join(sorted(members))
+                    message
+                    + " Run contextvoyage init --worktree PATH. Choices: "
+                    + ", ".join(sorted(members))
                 )
             else:
                 active = None
         if name in result:
             raise ValueError(
-                "Repository name collision. Reconfigure the workspace with depvoyage init --reconfigure."
+                "Repository name collision. Reconfigure the workspace with contextvoyage init --reconfigure."
             )
         result[name] = {"id": identity, "active": active, "members": members}
     if switching is not None:
-        raise ValueError("Choose a repository from depvoyage worktrees list.")
+        raise ValueError("Choose a repository from contextvoyage worktrees list.")
     if requested:
         raise ValueError("Worktree outside the indexed checkout selection: " + ", ".join(sorted(requested)))
     for name, old in saved.items():
@@ -147,7 +149,7 @@ def plan(root, skip, only, saved, *, choices=(), switch=None, interactive=False,
             missing = set(old["members"]) - groups.get(old["id"], {}).keys()
             if any((root / path).is_dir() for path in missing):
                 raise ValueError(
-                    f"Worktree identity changed for {name!r}. Check the folders or run depvoyage init --reconfigure."
+                    f"Worktree identity changed for {name!r}. Check the folders or run contextvoyage init --reconfigure."
                 )
         if (
             old["id"] not in groups
@@ -155,7 +157,7 @@ def plan(root, skip, only, saved, *, choices=(), switch=None, interactive=False,
             and not listing
         ):
             raise ValueError(
-                f"Worktree group {name!r} disappeared. Check the checkout or run depvoyage init --reconfigure."
+                f"Worktree group {name!r} disappeared. Check the checkout or run contextvoyage init --reconfigure."
             )
     # A submodule under an excluded checkout is out of scope too. A linked
     # worktree may itself be nested in its own inactive main checkout.

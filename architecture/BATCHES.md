@@ -16,7 +16,7 @@ When the application and worker live in separate repositories, index both under 
 
 ## Try an XML export
 
-With [DepVoyage installed](../GUIDE.md#install-it-yourself), create a disposable directory and index these files. This example supplies source for analysis. It needs no Spring runtime, object store credentials or network connection.
+With [ContextVoyage installed](../GUIDE.md#install-it-yourself), create a disposable directory and index these files. This example supplies source for analysis. It needs no Spring runtime, object store credentials or network connection.
 
 ```sh
 work=$(mktemp -d)
@@ -43,14 +43,14 @@ echo 'spring.batch.job.name=nightlyStock' > "$work/shop/warehouse/application.pr
 cat > "$work/shop/partner/files.depvoyage.jsonl" <<'JSONL'
 {"source":"service:partner","relation":"declared_import","target":"artifact:s3://commerce-reports/stock.csv"}
 JSONL
-depvoyage --db "$work/example.sqlite" index "$work/shop" --code
-depvoyage --db "$work/example.sqlite" list_batches --section jobs --trigger Startup
-depvoyage --db "$work/example.sqlite" list_batches --section files --query stock.csv
-depvoyage --db "$work/example.sqlite" dependency_map --kind artifact
-depvoyage --db "$work/example.sqlite" impact_summary --node 'artifact:s3://commerce-reports/stock.csv'
+contextvoyage --db "$work/example.sqlite" index "$work/shop" --code
+contextvoyage --db "$work/example.sqlite" list_batches --section jobs --trigger Startup
+contextvoyage --db "$work/example.sqlite" list_batches --section files --query stock.csv
+contextvoyage --db "$work/example.sqlite" dependency_map --kind artifact
+contextvoyage --db "$work/example.sqlite" impact_summary --node 'artifact:s3://commerce-reports/stock.csv'
 ```
 
-Expect one named job and one exchange with two citations. The startup property is evidence of a selection. Whether the application actually starts the job depends on the loaded context and [Spring Boot configuration](https://docs.spring.io/spring-boot/reference/io/spring-batch.html). A remote Spring resource needs an appropriate resource loader and writer at runtime. DepVoyage never instantiates these beans or checks delivery.
+Expect one named job and one exchange with two citations. The startup property is evidence of a selection. Whether the application actually starts the job depends on the loaded context and [Spring Boot configuration](https://docs.spring.io/spring-boot/reference/io/spring-batch.html). A remote Spring resource needs an appropriate resource loader and writer at runtime. ContextVoyage never instantiates these beans or checks delivery.
 
 ## Trace a Spring Boot launcher
 
@@ -72,9 +72,9 @@ class Kickoff {
 }
 JAVA
 echo 'stock.cron=0 0 2 * * *' >> "$work/shop/warehouse/application.properties"
-depvoyage --db "$work/example.sqlite" index "$work/shop" --code
-depvoyage --db "$work/example.sqlite" list_batches --trigger Scheduled --query inventory
-depvoyage --db "$work/example.sqlite" list_batches --section schedules
+contextvoyage --db "$work/example.sqlite" index "$work/shop" --code
+contextvoyage --db "$work/example.sqlite" list_batches --trigger Scheduled --query inventory
+contextvoyage --db "$work/example.sqlite" list_batches --section schedules
 ```
 
 Check both **Startup** and **Scheduled** before assuming the job runs only at night. An effective `spring.batch.job.enabled=false` suppresses the startup selection. An explicit launcher can still run. Specify `--spring-profile` when indexing profile-specific settings. A job without an identified launcher shows **Unknown**. The index does not assume automatic execution from a single job bean.
@@ -110,8 +110,8 @@ class Jobs {
 }
 JAVA
 echo 'stock.job-name=nightlyStock' > "$trial/src/warehouse/src/main/resources/application.properties"
-depvoyage --db "$trial/jobs.sqlite" index "$trial/src" --code
-depvoyage --db "$trial/jobs.sqlite" list_batches --section jobs --query nightlyStock
+contextvoyage --db "$trial/jobs.sqlite" index "$trial/src" --code
+contextvoyage --db "$trial/jobs.sqlite" list_batches --section jobs --query nightlyStock
 ```
 
 Expect **nightlyStock** with an **Unknown** trigger. Check **Configured job name** for the property file and line. Use the returned `node` for impact queries. The label is an inference from visible configuration. It cannot establish which property the method reads, select a job for startup or prove a run.
@@ -131,7 +131,7 @@ The catalog needs one unnamed job and one distinct literal value in the same mod
 
 Use **Unresolved only** for ambiguous names, missing beans and dynamic destinations. Expand the evidence before acting. A missing parser, partial grant, stale index or unsupported pattern can leave a gap without an unresolved row. Search covers the displayed evidence trail, bounded to 40 facts and eight levels of traversal. Each item shows up to 12 source locations. The dashboard pages 25 items at a time. Tests are excluded by default.
 
-With a saved workspace, run `depvoyage list_batches --workspace shop --section exports --status unresolved`. In **Full** MCP, call `list_batches` with the same arguments as JSON. Omit `--compact` and the review profile to expose this tool.
+With a saved workspace, run `contextvoyage list_batches --workspace shop --section exports --status unresolved`. In **Full** MCP, call `list_batches` with the same arguments as JSON. Omit `--compact` and the review profile to expose this tool.
 
 ```json
 {"section":"jobs","query":"stock","trigger":"Scheduled","tests":"exclude","limit":10}

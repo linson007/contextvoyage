@@ -26,11 +26,11 @@ def check(request: Callable, api: str, slug: str, token: str, report: dict[str, 
     headers = {
         "Authorization": "Bearer " + token,
         "Content-Type": "application/json",
-        "User-Agent": "depvoyage",
+        "User-Agent": "contextvoyage",
         "Accept": "application/vnd.github+json",
     }
     body = dict(
-        name="DepVoyage",
+        name="ContextVoyage",
         head_sha=sha,
         status="completed",
         conclusion=outcome,

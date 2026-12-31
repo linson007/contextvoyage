@@ -11,10 +11,10 @@ async function check(browser) {
   const lab=fs.mkdtempSync(path.join(os.tmpdir(),"depvoyage-init-"));
   const work=path.join(lab,"shop"), home=path.join(lab,"private");
   const state=path.join(home,"organization.sqlite");
-  const inventory=()=>JSON.parse(execFileSync(python,["-m","depvoyage","org","--state",state,"show"],{cwd:root}));
+  const inventory=()=>JSON.parse(execFileSync(python,["-m","contextvoyage","org","--state",state,"show"],{cwd:root}));
   const session=async (task,{reopen=false}={})=>{
     const args=reopen ? ["web","--no-browser","--port","0"] : ["init","--web",work];
-    const proc=spawn(python,["-m","depvoyage",...args,"--home",home],{cwd:root,stdio:["ignore","pipe","inherit"]});
+    const proc=spawn(python,["-m","contextvoyage",...args,"--home",home],{cwd:root,stdio:["ignore","pipe","inherit"]});
     const exit=once(proc,"exit");
     const page=await browser.newPage({viewport:{width:1280,height:860}});
     const errors=[];
@@ -244,7 +244,7 @@ async function check(browser) {
       await page.locator("[data-task=teams] [name=id]:not([readonly])").waitFor();
       assert.equal(inventory().counts.teams,0);
     });
-    const org=["-m","depvoyage","org","--state",state];
+    const org=["-m","contextvoyage","org","--state",state];
     execFileSync(python,[...org,"team","fulfillment","Fulfillment"],{cwd:root});
     execFileSync(python,[...org,"repo","shipping","--primary","fulfillment"],{cwd:root});
     execFileSync(python,[...org,"repo","warehouse","--provider","local","--primary","fulfillment"],{cwd:root});

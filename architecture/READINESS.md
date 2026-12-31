@@ -1,6 +1,6 @@
 # Release and production readiness
 
-DepVoyage 1.0.0 establishes a stable local change review workflow. The shared gateway, publishing infrastructure and Enterprise portal remain controlled pilots. Production deployment needs evidence from your environment.
+ContextVoyage 1.0.0 establishes a stable local change review workflow. The shared gateway, publishing infrastructure and Enterprise portal remain controlled pilots. Production deployment needs evidence from your environment.
 
 **Before rollout**, [rehearse an upgrade and rollback](#upgrade-and-rollback), verify a known citation and check that a restricted reader cannot retrieve excluded evidence. For shared deployments, [rehearse a failed publication](#shared-deployment-rehearsal) before [expanding the pilot](#before-expanding-a-pilot).
 
@@ -24,9 +24,9 @@ Upgrade readers before writers. For grants inside a checkout, use `--compiler-sc
 
 **For every upgrade**
 
-1. Record `depvoyage --version`, `depvoyage workspaces list`, optional dependencies, enabled compilers, dashboard home and project MCP settings. Choose a known file and save its current review privately.
+1. Record `contextvoyage --version`, `contextvoyage workspaces list`, optional dependencies, enabled compilers, dashboard home and project MCP settings. Choose a known file and save its current review privately.
 2. Stop watch jobs, dashboards, stdio servers and writers. Copy the complete private state directory, including SQLite sidecars, and project configuration into protected backup storage. Use a separate test home for a rehearsal. Avoid copying live databases.
-3. Upgrade with the original installer. For a pinned uv tool, set `VERSION` to the approved release and use `uv tool install --force "depvoyage==${VERSION:?}"` for core or `uv tool install --force "depvoyage[languages]==${VERSION:?}"` for the language extra. Preserve any other installed extras. Run `depvoyage doctor --workspace shop` and `depvoyage refresh --workspace shop`, replacing `shop` with a saved name. Run `depvoyage team-review --workspace shop orders/api.py --json` with your known path. Verify owners, callers, coverage and digest changes against the actual checkout. Restart the clients and repeat the check through MCP.
+3. Upgrade with the original installer. For a pinned uv tool, set `VERSION` to the approved release and use `uv tool install --force "contextvoyage==${VERSION:?}"` for core or `uv tool install --force "contextvoyage[languages]==${VERSION:?}"` for the language extra. Preserve any other installed extras. Run `contextvoyage doctor --workspace shop` and `contextvoyage refresh --workspace shop`, replacing `shop` with a saved name. Run `contextvoyage team-review --workspace shop orders/api.py --json` with your known path. Verify owners, callers, coverage and digest changes against the actual checkout. Restart the clients and repeat the check through MCP.
 4. Disposable workspaces created by 0.10.0, 1.1.10 and 1.1.11 were refreshed in place and rolled back from separate backups. A 0.10.18 workspace can also refresh in place. For the 1.1 comparison workflow, refresh before editing to establish a managed baseline. Rebuild both [pinned Git indexes](CONTEXT.md#choose-the-right-revision) with matching options to count omitted paths. Previous callers need an indexed baseline before edits. Older or incompatible indexes may require a rebuild. Reapply optional imports at the correct revisions and check saved folder boundaries. The chart version and index format are independent of package versions.
 5. To roll back, stop the new processes, set aside the new state, reinstall the exact previous version with its original extras and restore its matching backup and client settings. Repeat the known-file check before resuming work. Keep evidence produced by different graph generations separate.
 
@@ -146,7 +146,7 @@ A label row and one trial row follow. Use separate files. Replace these examples
 {"case":"change-01","workflow":"compact","found":["shipping"],"seconds":70,"first_verified_seconds":18,"tools":5,"tokens":950,"assured_safe":false}
 ```
 
-Collect exactly one adjudicated result per case for each workflow. Use `editor` for ordinary search, `agent` without DepVoyage, `compact` and `full` with MCP, and `dashboard` for a developer review. Use null for absent first verification and zero for unused tools or tokens. Keep incorrect suggestions in the found list. The scorer checks input completeness and prints aggregate metrics, including changes where compact or full MCP identified a labeled component missed by the unaided agent, or the dashboard identified one missed with editor search. Inspect misses and false assurances separately. The scorer cannot establish label independence. The bundled test exercises only synthetic inputs.
+Collect exactly one adjudicated result per case for each workflow. Use `editor` for ordinary search, `agent` without ContextVoyage, `compact` and `full` with MCP, and `dashboard` for a developer review. Use null for absent first verification and zero for unused tools or tokens. Keep incorrect suggestions in the found list. The scorer checks input completeness and prints aggregate metrics, including changes where compact or full MCP identified a labeled component missed by the unaided agent, or the dashboard identified one missed with editor search. Inspect misses and false assurances separately. The scorer cannot establish label independence. The bundled test exercises only synthetic inputs.
 
 ### Freeze and check the three-team study
 

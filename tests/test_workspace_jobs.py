@@ -101,7 +101,7 @@ class WorkspaceTests(unittest.TestCase):
             self.batch.unlink()
             self.lib.write_text("a=3")
             argv = [
-                "depvoyage",
+                "contextvoyage",
                 "refresh",
                 str(self.root),
                 "--home",

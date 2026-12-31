@@ -596,7 +596,7 @@ def command(workspace, key, root, args):
     from depvoyage import engine, jobs
 
     if not key:
-        raise ValueError("Run depvoyage init before review.")
+        raise ValueError("Run contextvoyage init before review.")
     if (args.conditions or args.remove or args.capability is not None) and not args.requirement:
         raise ValueError("Supply --requirement with --conditions, --capability or --remove.")
     path = workspace.home / (key + ".sqlite")

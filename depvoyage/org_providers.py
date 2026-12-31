@@ -133,7 +133,7 @@ def request(host, path, headers):
 def remote_rows(provider, kind):
     github = provider["kind"] == "github"
     namespace = provider["namespace"]
-    headers = {"User-Agent": "DepVoyage", "Accept": "application/json"}
+    headers = {"User-Agent": "ContextVoyage", "Accept": "application/json"}
     if "token_file" in provider:
         token = private(Path(provider["token_file"]), 16384).decode("ascii").strip()
         if not token or any(not 33 <= ord(c) <= 126 for c in token):

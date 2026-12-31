@@ -153,7 +153,7 @@ class Glue {
 
             def invoke(index):
                 args = [
-                    "depvoyage-pr",
+                    "contextvoyage-pr",
                     base,
                     index,
                     "--graph",

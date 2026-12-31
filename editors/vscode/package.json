@@ -1,9 +1,9 @@
 {
-  "name": "depvoyage",
-  "displayName": "DepVoyage",
-  "description": "Review the active file or staged changes using the local DepVoyage CLI.",
+  "name": "contextvoyage",
+  "displayName": "ContextVoyage",
+  "description": "Review the active file or staged changes using the local ContextVoyage CLI.",
   "version": "0.1.0",
-  "publisher": "depvoyage",
+  "publisher": "contextvoyage",
   "license": "MIT",
   "repository": {"type":"git","url":"https://github.com/linson007/depvoyage.git"},
   "engines": {"vscode": "^1.85.0"},
@@ -15,17 +15,17 @@
   },
   "contributes": {
     "commands": [
-      {"command":"depvoyage.reviewFile","title":"DepVoyage: Review Active File"},
-      {"command":"depvoyage.reviewStaged","title":"DepVoyage: Review Staged Changes"}
+      {"command":"contextvoyage.reviewFile","title":"ContextVoyage: Review Active File"},
+      {"command":"contextvoyage.reviewStaged","title":"ContextVoyage: Review Staged Changes"}
     ],
     "configuration": {
-      "title":"DepVoyage",
+      "title":"ContextVoyage",
       "properties":{
-        "depvoyage.executable":{
+        "contextvoyage.executable":{
           "type":"string",
-          "default":"depvoyage",
+          "default":"contextvoyage",
           "scope":"machine",
-          "description":"Absolute path to the installed DepVoyage executable or depvoyage on PATH."
+          "description":"Absolute path to the installed ContextVoyage executable or contextvoyage on PATH."
         }
       }
     }

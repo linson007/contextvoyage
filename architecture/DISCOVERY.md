@@ -1,6 +1,6 @@
 # Find a capability before you know its name
 
-If you know a topic or function, start with the MCP tool `analyze_impact` or the CLI alias `depvoyage query`. If you only know the customer’s wording, try `discover`. The second tool compares the meaning of short labels using a local model. It returns candidate entry points for the existing graph.
+If you know a topic or function, start with the MCP tool `analyze_impact` or the CLI alias `contextvoyage query`. If you only know the customer’s wording, try `discover`. The second tool compares the meaning of short labels using a local model. It returns candidate entry points for the existing graph.
 
 ## Choose a search method
 
@@ -25,9 +25,9 @@ Run from the project root using the Python 3.13 environment in the [setup guide]
 ```sh
 uv pip install -r requirements/semantic.txt
 .venv/bin/python -m depvoyage.semantic fetch
-.venv/bin/python -m depvoyage --db demo.sqlite index demo --semantic
-.venv/bin/python -m depvoyage --db demo.sqlite discover "stop my shopping transaction"
-.venv/bin/python -m depvoyage --db demo.sqlite expand_node "capability:order cancellation" --depth 6
+.venv/bin/python -m contextvoyage --db demo.sqlite index demo --semantic
+.venv/bin/python -m contextvoyage --db demo.sqlite discover "stop my shopping transaction"
+.venv/bin/python -m contextvoyage --db demo.sqlite expand_node "capability:order cancellation" --depth 6
 ```
 
 The request and the capability name share no words. In the example, the model retrieves order cancellation alongside names such as cancel. An agent can call `get_evidence` with a match's path, line and digest to verify the label. It can then expand the node to inspect the implementation and integrations.

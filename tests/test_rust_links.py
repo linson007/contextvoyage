@@ -34,7 +34,7 @@ class RustLinks(unittest.TestCase):
         )
 
     def explore(self, question, **args):
-        return graph.run(self.db, "depvoyage_explore", query=question, **args)
+        return graph.run(self.db, "contextvoyage_explore", query=question, **args)
 
     def test_declared_module_and_source(self):
         self.write("Cargo.toml", '[package]\nname = "demo"\n')

@@ -618,7 +618,7 @@ class Hub(Workspace):
         self.hub.sync(self.store, self.graph)
         manifest = self.home / "expected.json"
         config = dict(environment="", repositories=revisions, max_sync_age_seconds=3600)
-        args = [sys.executable, "-m", "depvoyage", "--db", self.graph]
+        args = [sys.executable, "-m", "contextvoyage", "--db", self.graph]
         review = ["enterprise-review", "--expect", manifest, "orders/api.py"]
 
         def run():
@@ -758,7 +758,7 @@ class Hub(Workspace):
         self.hub.sync(self.store, self.graph)
 
         def ask(repo):
-            return self.query("depvoyage_explore", [repo], query="Who calls helper?")
+            return self.query("contextvoyage_explore", [repo], query="Who calls helper?")
 
         facts = ask("orders")
         self.assertIn("published_call_summary", facts["gaps"])
@@ -1345,7 +1345,7 @@ class Hub(Workspace):
         self.hub.prepare(empty)
 
         def gate(path):
-            args = ["depvoyage-pr", str(base), str(head), "--graph", str(path), "--gate"]
+            args = ["contextvoyage-pr", str(base), str(head), "--graph", str(path), "--gate"]
             with patch.object(sys, "argv", args), redirect_stdout(io.StringIO()):
                 return pr_report.main()
 
@@ -1454,7 +1454,7 @@ class Access(Workspace):
         self.assertEqual(audit_export.export(log, cursor, rows.append), 0)
         gateway.audit(log, 7, request, "denied", 0.1, {"reason": "a=b"})
         self.assertEqual(audit_export.export(log, cursor, rows.append, "cef"), 1)
-        self.assertTrue(rows[-1].startswith("CEF:0|DepVoyage|"))
+        self.assertTrue(rows[-1].startswith("CEF:0|ContextVoyage|"))
         self.assertIn("reason=a\\=b", rows[-1])
         with patch("depvoyage.gateway.os.fsync", side_effect=OSError), self.assertRaises(OSError):
             gateway.audit(log, 8, request, "ok", 0.1)

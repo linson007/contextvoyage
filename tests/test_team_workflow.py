@@ -42,7 +42,7 @@ class TeamWorkflow(unittest.TestCase):
 
     def cli(self, *args, ok=True):
         result = subprocess.run(
-            [sys.executable, "-m", "depvoyage", *args, "--home", self.home],
+            [sys.executable, "-m", "contextvoyage", *args, "--home", self.home],
             capture_output=True,
             text=True,
             timeout=60,
@@ -56,7 +56,7 @@ class TeamWorkflow(unittest.TestCase):
         return output
 
     def config(self, name):
-        return json.loads(self.cli("connect", "--workspace", name, "--print"))["mcpServers"]["depvoyage"]
+        return json.loads(self.cli("connect", "--workspace", name, "--print"))["mcpServers"]["contextvoyage"]
 
     def team(self):
         for name in ("cart", "support"):
@@ -160,7 +160,7 @@ class TeamWorkflow(unittest.TestCase):
 
     def test_team_review(self):
         output = self.team()
-        self.assertIn("depvoyage team-review --workspace", output)
+        self.assertIn("contextvoyage team-review --workspace", output)
         self.assertIn(" -- orders/api.py", output)
         tests = self.orders / "tests"
         tests.mkdir()
@@ -264,7 +264,7 @@ class TeamWorkflow(unittest.TestCase):
     def test_compact_connect(self):
         self.team()
         config = json.loads(self.cli("connect", "--workspace", "shop", "--compact", "--print"))
-        self.assertEqual(config["mcpServers"]["depvoyage"]["args"][-1], "--compact")
+        self.assertEqual(config["mcpServers"]["contextvoyage"]["args"][-1], "--compact")
 
     def test_compact_stdio(self):
         self.team()
@@ -325,7 +325,7 @@ class TeamWorkflow(unittest.TestCase):
             input="".join(json.dumps(call) + "\n" for call in calls),
         )
         hello, *answers = map(json.loads, output.splitlines())
-        self.assertEqual(hello["result"]["serverInfo"]["name"], "depvoyage")
+        self.assertEqual(hello["result"]["serverInfo"]["name"], "contextvoyage")
         status, impact, symbol = [json.loads(r["result"]["content"][0]["text"]) for r in answers]
         self.assertEqual(status["files"], 2)
         self.assertEqual(impact["groups"], [])

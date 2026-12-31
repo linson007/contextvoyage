@@ -24,7 +24,7 @@ class InitSetup(unittest.TestCase):
         self.path = self.home / "organization.sqlite"
 
     def cli(self, *args, answers=(), tty=True, error=None):
-        argv = ["depvoyage", "init", "--home", str(self.home), *map(str, args)]
+        argv = ["contextvoyage", "init", "--home", str(self.home), *map(str, args)]
         with (
             patch.object(sys, "argv", argv),
             patch.object(sys.stdin, "isatty", return_value=tty),
@@ -51,7 +51,7 @@ class InitSetup(unittest.TestCase):
                 pending.enter_context(socket.create_connection(server.server_address, timeout=2))
 
     def test_browser_is_default_and_terminal_fallback_has_no_side_effects(self):
-        argv = ["depvoyage", "init", "--home", str(self.home)]
+        argv = ["contextvoyage", "init", "--home", str(self.home)]
         with (
             patch.object(sys, "argv", argv),
             patch.object(sys.stdin, "isatty", return_value=True),
@@ -113,7 +113,7 @@ class InitSetup(unittest.TestCase):
         self.cli(project, "--yes", "--client", "none")
 
         def launch(*flags, with_worker=False):
-            argv = ["depvoyage", "web", "--no-browser", "--home", str(self.home), *map(str, flags)]
+            argv = ["contextvoyage", "web", "--no-browser", "--home", str(self.home), *map(str, flags)]
             with (
                 patch.object(sys, "argv", argv),
                 patch.object(Path, "cwd", return_value=project),

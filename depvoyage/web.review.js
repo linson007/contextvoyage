@@ -21,7 +21,7 @@ function draftForm() {
       panel(local ? "Local Changes" : preview ? "Review another sample file" : "Choose changed files", (local ?
       "<p>Select files from your active Git checkouts. Compare working edits directly or refresh before building an indexed draft.</p>" : "") +
       (preview ? "<p>This separate Commerce snapshot also includes a Shipping API call to Orders. Select files to inspect current callers and tests.</p>" :
-        "<p>DepVoyage builds the draft from indexed dependencies, owners and test candidates without an LLM.</p>") +
+        "<p>ContextVoyage builds the draft from indexed dependencies, owners and test candidates without an LLM.</p>") +
       form("draft", fields + (preview ? "" : `<details id="review-policy"><summary>Check a partner policy (optional)</summary>
         <p>Specify the proposed action. Select the exact capability when wording could match several rules.</p>
         <label for="review-requirement">Business requirement</label>
@@ -443,7 +443,7 @@ function showTeamDraft({report, markdown, choices}) {
   const source = report.analysis_mode ? "Selected Git files · other files use the saved index" : preview ? "Commerce sample · fixed snapshot" :
     !snapshot ? "Indexed files · working tree unchecked" : stale.length ? "Working files differ or could not be checked" :
     snapshot.files.length ? "Selected files match the index at draft time" : "No working files verified";
-  const next = stale.length ? "Before reindexing, compare your Git edits with HEAD using depvoyage review --explain." :
+  const next = stale.length ? "Before reindexing, compare your Git edits with HEAD using contextvoyage review --explain." :
     unknown ? "Check the missing paths and workspace selection before relying on this review." :
     comparison?.partial ? "Verify incomplete evidence before interpreting missing callers." :
     comparison?.rows.some(row=>row.status === "prior_only") || r.removed_contracts?.length ? "Confirm that former consumers have migrated before removing the contract." :

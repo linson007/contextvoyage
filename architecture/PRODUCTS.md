@@ -1,16 +1,16 @@
 # Teams vs Enterprise
 
-**Both deployments are free and open source.** Choose Teams for one developer or team. Pilot Enterprise when multiple teams need to coordinate a release. Run `depvoyage init` to choose Teams or Enterprise in your browser. Use `depvoyage init --terminal` for a text menu. You can use both deployments together.
+**Both deployments are free and open source.** Choose Teams for one developer or team. Pilot Enterprise when multiple teams need to coordinate a release. Run `contextvoyage init` to choose Teams or Enterprise in your browser. Use `contextvoyage init --terminal` for a text menu. You can use both deployments together.
 
 [Set up a local team](SMALL_TEAM.md#check-one-real-checkout) · [Manage several teams from local Git](ORGANIZATION.md#start-with-existing-git-checkouts) · [Publish from CI](ENTERPRISE.md#publish-from-each-repository)
 
-- **DepVoyage Teams**
+- **ContextVoyage Teams**
 
   Connect one team’s local repositories. Trace callers across checkouts, check source lines and choose tests for a pull request.
 
   [Set up Teams](#review-a-change-with-teams) [Try the demo](https://linson007.github.io/depvoyage/dashboard.html?view=review)
 
-- **DepVoyage Enterprise**
+- **ContextVoyage Enterprise**
 
   Onboard teams, assign repositories and map dependencies across the organization. Track indexing coverage, compare commits and collect owner evidence before a release.
 
@@ -32,7 +32,7 @@ The read-only sample replays synthetic results. Recording decisions is available
 
 Both deployments use the same [MIT-licensed package](../LICENSE). Every feature, including access controls and release governance, is available without a subscription or license key. The license places no limits on users or repositories. Capacity depends on your infrastructure and workload.
 
-You run the services and cover their operating costs. The shared Enterprise portal is a self-hosted pilot. DepVoyage does not provide managed hosting or a production support SLA.
+You run the services and cover their operating costs. The shared Enterprise portal is a self-hosted pilot. ContextVoyage does not provide managed hosting or a production support SLA.
 
 ## Compare features
 
@@ -56,14 +56,14 @@ Both workflows depend on the quality of the indexed evidence. The shared graph o
 Suppose Orders changes how it calculates prices. On macOS or Linux with uv installed, put the Orders, Cart and Support Git checkouts under `~/shop`. Substitute your own checkout names and indexed path.
 
 ```sh
-uv tool install depvoyage
-depvoyage init --teams ~/shop --yes --only orders --only cart --only support --client none
-depvoyage doctor ~/shop
-depvoyage team-review --workspace shop orders/src/pricing.py
-depvoyage web --workspace shop
+uv tool install contextvoyage
+contextvoyage init --teams ~/shop --yes --only orders --only cart --only support --client none
+contextvoyage doctor ~/shop
+contextvoyage team-review --workspace shop orders/src/pricing.py
+contextvoyage web --workspace shop
 ```
 
-Choose **Team workspace** to see the selected repositories. [Add or remove checkouts](SMALL_TEAM.md#change-a-saved-workspace), then expand a pair under **Connections** to inspect the API or event behind it. Open **Dependency map** to follow consumer and provider links. Open **Team review** and build a draft from your changed files. Use the owner and test sections to inspect callers in Cart and Support and decide what to verify. Select citations and tests, then download the edited draft. Run those tests separately. Check for missing repositories and remove private details before sharing. After edits, run `depvoyage refresh --workspace shop`.
+Choose **Team workspace** to see the selected repositories. [Add or remove checkouts](SMALL_TEAM.md#change-a-saved-workspace), then expand a pair under **Connections** to inspect the API or event behind it. Open **Dependency map** to follow consumer and provider links. Open **Team review** and build a draft from your changed files. Use the owner and test sections to inspect callers in Cart and Support and decide what to verify. Select citations and tests, then download the edited draft. Run those tests separately. Check for missing repositories and remove private details before sharing. After edits, run `contextvoyage refresh --workspace shop`.
 
 These commands leave agent settings alone. [Connect an assistant](../GUIDE.md#connect-a-coding-agent) or [share a portable team.json](SMALL_TEAM.md#share-a-portable-workspace) so colleagues can index their own checkouts.
 
@@ -77,7 +77,7 @@ Time how long it takes reviewers to verify the first caller with their usual wor
 
 ## Coordinate a release with Enterprise
 
-Run `depvoyage init ~/shop` and choose **Enterprise** to [create an organization](ORGANIZATION.md#interactive-enterprise-setup) and onboard the Orders, Cart and Support teams. Register each repository once. Assign its primary team, other contributors and any path overrides. Use **Teams & repositories → Indexing** to check for missing revisions. A [managed worker](ORGANIZATION.md#index-and-refresh-repositories) can index reviewed Git sources on one trusted host.
+Run `contextvoyage init ~/shop` and choose **Enterprise** to [create an organization](ORGANIZATION.md#interactive-enterprise-setup) and onboard the Orders, Cart and Support teams. Register each repository once. Assign its primary team, other contributors and any path overrides. Use **Teams & repositories → Indexing** to check for missing revisions. A [managed worker](ORGANIZATION.md#index-and-refresh-repositories) can index reviewed Git sources on one trusted host.
 
 For independent releases, check which commits each owner verified. A platform operator sets up the signed hub once. Developers can keep using Teams.
 
@@ -86,8 +86,8 @@ For independent releases, check which commits each owner verified. A platform op
 3. Prepare [expected.json](ENTERPRISE.md#check-expected-revisions) from independent release records. On the trusted host with the synchronized graph, run the checks below.
 
 ```sh
-depvoyage --db graph.sqlite enterprise-review --expect expected.json orders/api.py
-depvoyage web --organization org.sqlite --graph graph.sqlite
+contextvoyage --db graph.sqlite enterprise-review --expect expected.json orders/api.py
+contextvoyage web --organization org.sqlite --graph graph.sqlite
 ```
 
 Open **Enterprise review** and check missing or stale commits. A local workspace alone shows **Team review**. Keep the operator dashboard private. Its notes stay local.
@@ -111,4 +111,4 @@ Both review commands can succeed while reporting gaps. To hold a release, [run t
 
 ## Upgrade an existing installation
 
-[Upgrade to the latest release](../GUIDE.md#upgrade-depvoyage). Team reviews and shared release governance require v0.10.4 or later. The Enterprise **Organization** view requires v0.10.5 or later. The [team directory, repository selection and dependency maps](ORGANIZATION.md) require v1.1.9 or later. See [release compatibility](../CHANGELOG.md#release-compatibility) for details. Preserve installed extras, refresh the workspace and restart running processes. Existing indexes at the current format need no migration. The new directory, authenticated portals and team access checks stay disabled until configured. [Back up an existing directory](ORGANIZATION.md#upgrade-and-recover) before changing serving versions. [Back up the review database](ENTERPRISE.md#back-up-and-upgrade) before upgrades.
+[Upgrade to the latest release](../GUIDE.md#upgrade-contextvoyage). Team reviews and shared release governance require v0.10.4 or later. The Enterprise **Organization** view requires v0.10.5 or later. The [team directory, repository selection and dependency maps](ORGANIZATION.md) require v1.1.9 or later. See [release compatibility](../CHANGELOG.md#release-compatibility) for details. Preserve installed extras, refresh the workspace and restart running processes. Existing indexes at the current format need no migration. The new directory, authenticated portals and team access checks stay disabled until configured. [Back up an existing directory](ORGANIZATION.md#upgrade-and-recover) before changing serving versions. [Back up the review database](ENTERPRISE.md#back-up-and-upgrade) before upgrades.

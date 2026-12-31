@@ -2,12 +2,12 @@
 
 A developer changing the warehouse integration might ask which values or decisions can reach the release endpoint. An agent can start with a known URL and trace backward. In the example, `event.quantity` reaches the release call inside a confirmation check. Inspect the branch before assuming it runs on every request.
 
-Run from a DepVoyage source checkout with the [development environment](../CONTRIBUTING.md#run-locally), language parsers and [TypeScript compiler helper](COMPILER.md#trace-a-qualified-api-call) installed. Use a disposable database.
+Run from a ContextVoyage source checkout with the [development environment](../CONTRIBUTING.md#run-locally), language parsers and [TypeScript compiler helper](COMPILER.md#trace-a-qualified-api-call) installed. Use a disposable database.
 
 ```sh
-.venv/bin/python -m depvoyage --db demo.sqlite index demo --typescript
-.venv/bin/python -m depvoyage --db demo.sqlite code_slice "url:https://wms.example/release" backward
-.venv/bin/python -m depvoyage --db demo.sqlite code_slice "value:python:warehouse/release.py.release:event.quantity" forward
+.venv/bin/python -m contextvoyage --db demo.sqlite index demo --typescript
+.venv/bin/python -m contextvoyage --db demo.sqlite code_slice "url:https://wms.example/release" backward
+.venv/bin/python -m contextvoyage --db demo.sqlite code_slice "value:python:warehouse/release.py.release:event.quantity" forward
 ```
 
 The first query leads from the HTTP call to the function that sent it, the call inside the confirmation check and the inputs to that call. The second starts from the quantity field and traces candidate downstream effects. Both run entirely against the index.

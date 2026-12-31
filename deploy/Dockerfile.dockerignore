@@ -1,5 +1,6 @@
 *
 !pyproject.toml
+!contextvoyage.py
 !README.md
 !LICENSE
 !requirements

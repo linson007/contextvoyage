@@ -168,7 +168,7 @@ class CompilerExports(unittest.TestCase):
         common = ["--scip-manifest", str(self.manifest), "--code", "--region-chunks"]
         flags = ["--db", str(self.dbfile)]
         response = subprocess.check_output(
-            [sys.executable, "-m", "depvoyage", *flags, "index", str(self.root), "--git", *common]
+            [sys.executable, "-m", "contextvoyage", *flags, "index", str(self.root), "--git", *common]
         )
         indexed = json.loads(response)
         self.assertEqual(indexed["scip"]["imported"], 2)

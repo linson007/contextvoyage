@@ -1,4 +1,4 @@
-# Contributing to DepVoyage
+# Contributing to ContextVoyage
 
 [Run local tests](#run-locally) · [Check parser changes](#submit-a-change) · [Build the site](#publish-documentation) · [Prepare a commit](#before-each-commit) · [Verify a release](#check-a-release)
 
@@ -206,7 +206,7 @@ python3 -m benchmarks.benchmark_aspnet --root "$root" --fetch --run --dashboard 
 
 ## Replay typed HTTP clients
 
-Run the [eShop source check](benchmarks/benchmark_aspire.py) from the full DepVoyage checkout with the C# language extra. The command uses Git, Python and the dashboard browser dependencies. It does not build eShop or require Docker. Omit `--fetch` to reuse a clean pinned checkout named `eShop` under `--root`.
+Run the [eShop source check](benchmarks/benchmark_aspire.py) from the full ContextVoyage checkout with the C# language extra. The command uses Git, Python and the dashboard browser dependencies. It does not build eShop or require Docker. Omit `--fetch` to reuse a clean pinned checkout named `eShop` under `--root`.
 
 ```sh
 root=$(mktemp -d)
@@ -217,7 +217,7 @@ python3 -m benchmarks.benchmark_aspire --root "$root" --fetch --dashboard --stri
 
 Use `python3 -m unittest tests.test_agent_explore tests.test_agent_review tests.test_rust_links` for [coding agent context](architecture/AGENT_CONTEXT.md). The [CodeGraph study](architecture/CODEGRAPH.md) gives the pinned replay commands, task labels, access checks and measurement limits. Run comparisons in a disposable directory. Commit only reviewed aggregates and public question labels. Keep raw tool output, token caches, local indexes and private repositories outside the checkout.
 
-With the [language parsers](requirements/languages.txt), Python 3.14, Chrome and the site browser dependencies installed, run these commands from the DepVoyage checkout. Use a disposable environment for third-party tools. Repowise writes its own index and setup files, so give it a separate copy. Keep the original Git checkouts clean.
+With the [language parsers](requirements/languages.txt), Python 3.14, Chrome and the site browser dependencies installed, run these commands from the ContextVoyage checkout. Use a disposable environment for third-party tools. Repowise writes its own index and setup files, so give it a separate copy. Keep the original Git checkouts clean.
 
 ```sh
 study=$(mktemp -d)
@@ -281,6 +281,6 @@ Run `python3 -m unittest tests.test_v1_contract` for registry and local review c
 1. [The version script](scripts/release.py) counts first-parent commits following the release anchor. The first commit in a new series uses patch zero. CI recalculates the package and Helm app versions in the build checkout so merges and concurrent branches cannot reuse a number. A failed build can leave a gap. Preserve main history. For a new minor series, change the series and reset the anchor to the verified previous main tip in the dedicated release commit. Push each series separately and verify its release before changing the anchor again.
 2. [Tests](.github/workflows/test.yml) gates release dispatch on the push tip's Python matrix, package checks and Pages deployment. It creates lightweight version tags and dispatches [the publisher](.github/workflows/publish.yml) on each tag. An existing tag must already point to the expected commit.
 3. Each tag must match its position on main. The publisher reruns core tests, the docs and dashboard checks, builds the wheel and source distribution and smoke-tests the installed wheel. Only the isolated upload job receives PyPI identity permissions. Separate releases may finish out of order.
-4. Keep the PyPI trusted publisher configured for `linson007/depvoyage`, workflow `publish.yml`, environment `pypi`. Restrict that environment to version tags. GitHub Actions needs permission to create tags and dispatch workflows. Keep writes to main and version tags restricted to trusted maintainers.
+4. Before pushing the rename to main, configure a PyPI pending publisher for the new project `contextvoyage`. Use `linson007/depvoyage`, workflow `publish.yml`, environment `pypi`. Restrict that environment to version tags. GitHub Actions needs permission to create tags and dispatch workflows. Keep writes to main and version tags restricted to trusted maintainers.
 
-Check the release workflow for each tag and verify the version on [PyPI](https://pypi.org/project/depvoyage/). A green Tests run confirms dispatch, while publication has its own result. Retry an interrupted upload by rerunning the failed job with its verified artifacts. If a tag exists but dispatch failed, manually run **Publish DepVoyage to PyPI** on that tag. Never move tags or reuse published versions. Correct a bad release with a new commit.
+Check the release workflow for each tag and verify the version on [PyPI](https://pypi.org/project/contextvoyage/). A green Tests run confirms dispatch, while publication has its own result. Retry an interrupted upload by rerunning the failed job with its verified artifacts. If a tag exists but dispatch failed, manually run **Publish ContextVoyage to PyPI** on that tag. Never move tags or reuse published versions. Correct a bad release with a new commit.

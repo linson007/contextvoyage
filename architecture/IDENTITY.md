@@ -7,7 +7,7 @@ Suppose the local grant allows Orders and Shipping and the signed subject can re
 | Read a Shipping citation | Allowed | Allowed | Allowed |
 | Read an Orders citation | Allowed | Excluded | Denied |
 
-For remote clients see the [HTTP resource server](../GATEWAY.md#streamable-http). The optional gateway mode accepts a short-lived **JWT access token** from an organization's OAuth authorization server. An operator can use an OIDC provider that issues this token profile. The client obtains its token outside DepVoyage. Browser sign-in, token renewal, user provisioning and key distribution stay with the identity system.
+For remote clients see the [HTTP resource server](../GATEWAY.md#streamable-http). The optional gateway mode accepts a short-lived **JWT access token** from an organization's OAuth authorization server. An operator can use an OIDC provider that issues this token profile. The client obtains its token outside ContextVoyage. Browser sign-in, token renewal, user provisioning and key distribution stay with the identity system.
 
 ```mermaid
 sequenceDiagram

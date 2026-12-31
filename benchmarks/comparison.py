@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def export_checks(workspace):
-    """Check native export records directly, before DepVoyage path or symbol matching."""
+    """Check native export records directly, before ContextVoyage path or symbol matching."""
     graph = json.loads((workspace / "graphify-out/graph.json").read_text())
     calls = {(e["source"], e["target"]) for e in graph["links"] if e["relation"] == "calls"}
     contracts = json.loads((workspace / ".repowise-workspace/contracts.json").read_text())

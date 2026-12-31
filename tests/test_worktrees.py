@@ -54,7 +54,7 @@ class Worktrees(unittest.TestCase):
         ).strip()
 
     def cli(self, *args):
-        argv = ["depvoyage", *args, "--home", str(self.workspace.home)]
+        argv = ["contextvoyage", *args, "--home", str(self.workspace.home)]
         with patch.object(sys, "argv", argv), redirect_stdout(StringIO()) as out:
             engine.main()
             return out.getvalue()

@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.74 · ContextVoyage rename · 1 January 2027
+
+- The distribution and CLI are now `contextvoyage`. The old console commands are removed. Follow the [installation and migration steps](GUIDE.md#upgrade-contextvoyage) before restarting clients.
+- The MCP server is now `contextvoyage` and its Explore tool is `contextvoyage_explore`. Update explicit tool allowlists. Existing index paths, file formats, authorization scopes and optional extras are unchanged.
+
 ## v1.1.73 · Try Explore from the homepage · 31 December 2026
 
 - Copy the Explore setup prompt from the [homepage](https://linson007.github.io/depvoyage/) and follow the [Commerce caller example](https://linson007.github.io/depvoyage/how-it-works.html#ask-an-agent) from a question to a test and its cited line. The video and text use the same checked MCP answer.
@@ -561,7 +566,7 @@ This release includes the changes from v1.1.21, which stopped at the package for
 - [Connect a local agent](architecture/CONTEXT.md#review-changed-files-with-an-agent) with ten tools using `serve --compact`, or keep the full registry. The CLI now suggests `--workspace` when it cannot find a standalone database.
 - [Set up a small team](architecture/SMALL_TEAM.md) with a saved Git-only selection and verify what each reader can see. Python impact now follows additional class aliases and receiver calls.
 
-[Upgrade DepVoyage](GUIDE.md#upgrade-depvoyage) or [install this checkout](GUIDE.md#install-from-this-checkout), restart dashboard, watch and MCP processes, then run a full `depvoyage refresh` for each managed workspace to populate Git history. The index remains at format 35.
+[Upgrade DepVoyage](GUIDE.md#upgrade-contextvoyage) or [install this checkout](GUIDE.md#install-from-this-checkout), restart dashboard, watch and MCP processes, then run a full `depvoyage refresh` for each managed workspace to populate Git history. The index remains at format 35.
 
 ## v0.10.0 · Shared service graph and index format 35 · 25 December 2026
 
@@ -618,7 +623,7 @@ Open **Manage → Workspaces** to see the Git repositories in each shared index,
 
 Coming from v0.4.0 or earlier? Run `uv tool upgrade depvoyage` once to get the new commands. Check the result with `depvoyage --version`.
 
-Run [`depvoyage upgrade`](GUIDE.md#upgrade-depvoyage) or `depvoyage update` to upgrade a uv tool installation. These commands check that the active uv tool directory owns the running copy before changing anything.
+Run [`depvoyage upgrade`](GUIDE.md#upgrade-contextvoyage) or `depvoyage update` to upgrade a uv tool installation. These commands check that the active uv tool directory owns the running copy before changing anything.
 
 ## v0.4.0 · Repository selection and incident investigation
 
@@ -680,4 +685,4 @@ Java projects can [group related source sets](architecture/PUBLIC_BENCHMARK.md#j
 | Automatic agent lookup, service reconciliation and Git-bound SCIP refresh | v1.1.5 | Refresh indexes with the original options and matching exports. Republish shared replicas and restart MCP clients. |
 | Team workspace selection, dependency maps and Enterprise directories | v1.1.9 | [Upgrade clients and publishers](architecture/ORGANIZATION.md#upgrade-and-recover), refresh indexes and configure the directory before enabling team access checks. |
 
-See the [upgrade commands](GUIDE.md#upgrade-depvoyage) and [Enterprise backup instructions](architecture/ENTERPRISE.md#back-up-and-upgrade).
+See the [upgrade commands](GUIDE.md#upgrade-contextvoyage) and [Enterprise backup instructions](architecture/ENTERPRISE.md#back-up-and-upgrade).

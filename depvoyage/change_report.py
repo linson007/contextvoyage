@@ -212,7 +212,7 @@ def markdown(report: ReviewReport, *, provenance=False, scope_note=None, choices
     impact = report["impact"]
     totals = impact["totals"]
     lines = [
-        f"# DepVoyage {report['product']} change review",
+        f"# ContextVoyage {report['product']} change review",
         "",
         (
             "**Private advisory draft.** Verify citations and access before sharing. "

@@ -170,7 +170,7 @@ class Registry(unittest.TestCase):
 
         def run(*args, good=True):
             p = subprocess.run(
-                [sys.executable, "-m", "depvoyage", "org", "--state", str(state), *args],
+                [sys.executable, "-m", "contextvoyage", "org", "--state", str(state), *args],
                 capture_output=True,
                 text=True,
             )
@@ -401,7 +401,7 @@ class DependencyMaps(unittest.TestCase):
         self.assertNotIn("warehouse", json.dumps(result))
 
     def test_cli_and_restricted_mcp(self):
-        base = [sys.executable, "-m", "depvoyage", "--organization", str(self.state), "--db", str(self.path)]
+        base = [sys.executable, "-m", "contextvoyage", "--organization", str(self.state), "--db", str(self.path)]
         output = json.loads(subprocess.check_output(base + ["dependency_map", "--level", "team"]))
         self.assertEqual(output["total"], 3)
         call = dict(

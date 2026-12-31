@@ -87,7 +87,7 @@ class Compatibility(unittest.TestCase):
             home = root.parent / "home"
             web.Workspace(home, demo=False).add(root, {})
             (root / "orders/api.py").write_text("pass\n")
-            cmd = [sys.executable, "-m", "depvoyage", "review", "--workspace", "store", "--home", str(home)]
+            cmd = [sys.executable, "-m", "contextvoyage", "review", "--workspace", "store", "--home", str(home)]
             text = subprocess.check_output([*cmd, "--explain"], text=True, timeout=30)
             self.assertIn("Within changed services", text)
             self.assertIn("shipping/listener.py:1", text)

@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
       # Add @COMMIT to pin the version your hub runs.
-      - run: python -m pip install "depvoyage[hub] @ git+https://github.com/linson007/depvoyage"
+      - run: python -m pip install "contextvoyage[hub] @ git+https://github.com/linson007/depvoyage"
       - name: Index both revisions
         env:
           REPOSITORY: ${{ github.event.repository.name }}
@@ -30,8 +30,8 @@ jobs:
           start=$(git -C "head/$REPOSITORY" merge-base HEAD "$BASE")
           git clone --quiet --no-checkout "head/$REPOSITORY" "base/$REPOSITORY"
           git -C "base/$REPOSITORY" checkout --quiet --detach "$start"
-          depvoyage --db base.sqlite index base --git
-          depvoyage --db head.sqlite index head --git
+          contextvoyage --db base.sqlite index base --git
+          contextvoyage --db head.sqlite index head --git
       - name: Report impact
         env:
           CLIENT_ID: ${{ vars.DEPVOYAGE_CLIENT_ID }}
@@ -46,4 +46,4 @@ jobs:
             | python -c 'import json, sys; print(json.load(sys.stdin)["access_token"])')
           echo "::add-mask::$DEPVOYAGE_TOKEN"
           export DEPVOYAGE_TOKEN
-          depvoyage-pr base.sqlite head.sqlite --hub-url "$HUB_URL" --post "$TARGET"
+          contextvoyage-pr base.sqlite head.sqlite --hub-url "$HUB_URL" --post "$TARGET"

@@ -276,7 +276,7 @@ window.commercePreview = (() => {
         results.sort((a, b) => b.score - a.score);
         return {matches:results.slice(args.offset, args.offset+25), after:results.length > args.offset+25 ? args.offset+25 : null, truncated:false};
       }
-      default: throw Error("Run depvoyage web locally for this operation.");
+      default: throw Error("Run contextvoyage web locally for this operation.");
     }
   }
 

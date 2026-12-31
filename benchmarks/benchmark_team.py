@@ -19,7 +19,7 @@ from depvoyage import engine, gateway
 def subject(team, index, explore):
     if not explore:
         return [team]
-    tools = ["depvoyage_explore"]
+    tools = ["contextvoyage_explore"]
     if index % 2:
         tools.append("file_at")
     return dict(folders=[team], tools=tools)
@@ -87,7 +87,7 @@ def read(address, token, team, i, gate, mixed, explore=False, source=False):
     }
     if explore:
         question = "Who consumes order.cancelled?" if i % 3 else "Where do we release the event?"
-        request["params"] = {"name": "depvoyage_explore", "arguments": {"query": question}}
+        request["params"] = {"name": "contextvoyage_explore", "arguments": {"query": question}}
     elif mixed and team:
         name, arguments = [
             ("expand_node", {"node": "topic:order.cancelled", "depth": 2}),

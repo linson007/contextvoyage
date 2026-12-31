@@ -74,19 +74,19 @@ class Checkout {
     public Checkout(IShipping shipping) {}
 }
 CS
-depvoyage --db "$trial/graph.sqlite" index "$trial/src"
-depvoyage --db "$trial/graph.sqlite" index_status
+contextvoyage --db "$trial/graph.sqlite" index "$trial/src"
+contextvoyage --db "$trial/graph.sqlite" index_status
 ```
 
 Expect two FastAPI links, one NestJS link and one .NET link. Check parse errors if a language is missing.
 
 ```sh
-depvoyage --db "$trial/graph.sqlite" find_path python:shop/orders.py.orders python:shop/orders.py.session --direction forward
-depvoyage --db "$trial/graph.sqlite" expand_node typescript:shop/cart.ts.Cart --direction forward
-depvoyage --db "$trial/graph.sqlite" expand_node csharp:shop/Program.cs.Checkout --direction forward
+contextvoyage --db "$trial/graph.sqlite" find_path python:shop/orders.py.orders python:shop/orders.py.session --direction forward
+contextvoyage --db "$trial/graph.sqlite" expand_node typescript:shop/cart.ts.Cart --direction forward
+contextvoyage --db "$trial/graph.sqlite" expand_node csharp:shop/Program.cs.Checkout --direction forward
 ```
 
-The Python path passes through `customer`. The TypeScript evidence should show `useClass` and the C# evidence should show `AddScoped`. To try an ambiguous case, add a second `AddScoped<IShipping, Express>()` call immediately after the first and repeat the index command. The C# link disappears because DepVoyage requires a unique registration.
+The Python path passes through `customer`. The TypeScript evidence should show `useClass` and the C# evidence should show `AddScoped`. To try an ambiguous case, add a second `AddScoped<IShipping, Express>()` call immediately after the first and repeat the index command. The C# link disappears because ContextVoyage requires a unique registration.
 
 ## FastAPI dependencies
 
@@ -96,7 +96,7 @@ Check manually for application overrides, router-level defaults, callable instan
 
 ## NestJS providers
 
-Use the [Nest module declaration](https://docs.nestjs.com/modules) to check which providers are visible. DepVoyage reads literal `@Module` controllers and providers, including `useClass` mappings. It follows a class-typed constructor parameter or an explicit `@Inject` with a class or simple string token. Local registrations take priority. A directly imported module can supply an exported token. Relative named imports, including `.js` references to `.ts` sources, can connect files.
+Use the [Nest module declaration](https://docs.nestjs.com/modules) to check which providers are visible. ContextVoyage reads literal `@Module` controllers and providers, including `useClass` mappings. It follows a class-typed constructor parameter or an explicit `@Inject` with a class or simple string token. Local registrations take priority. A directly imported module can supply an exported token. Relative named imports, including `.js` references to `.ts` sources, can connect files.
 
 Dynamic modules, barrel exports, global visibility, symbols, property injection, `forwardRef`, `useFactory`, `useExisting` and `useValue` need manual review. Keep the registration and consumer in the same indexed scope.
 
@@ -126,8 +126,8 @@ import requests
 def read():
     return requests.get("https://orders/v1/orders/31")
 PY
-depvoyage --db "$trial/index.sqlite" index "$trial/src"
-depvoyage --db "$trial/index.sqlite" find_path python:cart/checkout.py.read csharp:orders/Orders.cs.OrdersController --direction forward
+contextvoyage --db "$trial/index.sqlite" index "$trial/src"
+contextvoyage --db "$trial/index.sqlite" find_path python:cart/checkout.py.read csharp:orders/Orders.cs.OrdersController --direction forward
 ```
 
 Expect `http_client` at `cart/checkout.py:3` and `http_handler` at `orders/Orders.cs:4`. Here the host matches the orders folder. Changing GET to POST or replacing 31 with a word removes the match on reindex. For a public hostname, configure service ownership explicitly. The dashboard lists the declaration in [API & events → Exposed APIs](../GUIDE.md#browse-apis-and-events) even without a matching caller.
@@ -159,8 +159,8 @@ On [FluentValidation](ACCURACY.md#fluentvalidation-call-comparison), two `Config
 With the C# language extra installed, index the parent of your checkout and inspect a publisher or a configuration class. For the [eShop replay](ACCURACY.md#eshop-event-and-table-checks), use a checkout named `eShop`.
 
 ```sh
-depvoyage --db /tmp/shop.sqlite index /path/to/checkouts
-depvoyage --db /tmp/shop.sqlite expand_node \
+contextvoyage --db /tmp/shop.sqlite index /path/to/checkouts
+contextvoyage --db /tmp/shop.sqlite expand_node \
   'topic:dotnet:eShop:GracePeriodConfirmedIntegrationEvent' --direction both
 ```
 
@@ -175,7 +175,7 @@ For EF Core, a matching `IEntityTypeConfiguration<Order>` with `Configure(Entity
 To inspect an order that may be published later, start with a candidate topic in the [pinned eShop checkout](ACCURACY.md#transaction-save-checks).
 
 ```sh
-depvoyage --db /tmp/shop.sqlite expand_node \
+contextvoyage --db /tmp/shop.sqlite expand_node \
   'topic:dotnet:eShop:OrderStartedIntegrationEvent' --direction both
 ```
 
@@ -206,4 +206,4 @@ Review runtime overrides, factories, request mutations, dynamic base URLs, API v
 
 Choose the parent of each checkout as the workspace root. Files in a top-level directory form one resolution scope. Files at the root form a separate scope. Keep unrelated applications in separate folders. A shared source tree can contain more than one application context. The [extractors](../depvoyage/injection.py) and [C# parser](../depvoyage/dotnet.py) record file-local facts. After a change, the resolver rebuilds links using the current snapshot. Removing a provider or changing a registration can invalidate a link in an unchanged file.
 
-Upgrade the language extra and run a full `depvoyage refresh` on each managed workspace. Rebuild comparison indexes with matching settings. Republish private replicas and restart readers. The saved index format and gateway permissions are unchanged. Nested folder grants suppress inferred injection links and counts because an unseen module may affect the choice. Source-free hub bundles omit these bindings. With `--code`, private indexes can now retain C# source. Review [retention and access](../SECURITY.md) before sharing.
+Upgrade the language extra and run a full `contextvoyage refresh` on each managed workspace. Rebuild comparison indexes with matching settings. Republish private replicas and restart readers. The saved index format and gateway permissions are unchanged. Nested folder grants suppress inferred injection links and counts because an unseen module may affect the choice. Source-free hub bundles omit these bindings. With `--code`, private indexes can now retain C# source. Review [retention and access](../SECURITY.md) before sharing.

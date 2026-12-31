@@ -77,7 +77,7 @@ def review_status(report: dict[str, Any]) -> str:
 
 def summary(report: dict[str, Any]) -> str:
     lines = [
-        f"## DepVoyage · {outcome(report)}",
+        f"## ContextVoyage · {outcome(report)}",
         "",
         review_status(report),
         "",
@@ -123,13 +123,13 @@ def junit(report: dict[str, Any]) -> str:
     cases = checks(report)
     root = ET.Element(
         "testsuite",
-        name="DepVoyage",
+        name="ContextVoyage",
         tests=str(len(cases)),
         errors="0",
         failures=str(sum(bool(count) for _, count, _ in cases)),
     )
     for name, count, hint in cases:
-        item = ET.SubElement(root, "testcase", classname="DepVoyage.review", name=name)
+        item = ET.SubElement(root, "testcase", classname="ContextVoyage.review", name=name)
         if count:
             ET.SubElement(item, "failure", message=f"{count} review flags", type="ReviewRequired").text = hint
     ET.SubElement(root, "system-out").text = path_summary(report)

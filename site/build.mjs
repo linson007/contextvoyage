@@ -60,7 +60,7 @@ const groups = {
   "Deploy & operate": {
     PRODUCTS: "Teams vs Enterprise",
     ORGANIZATION: "Organization setup",
-    ENTERPRISE: "DepVoyage Enterprise",
+    ENTERPRISE: "ContextVoyage Enterprise",
     "GATEWAY.md": "Shared gateway",
     IDENTITY: "Identity & access",
     OPERATIONS: "Troubleshooting & operations",
@@ -100,24 +100,24 @@ for (const [group, items] of Object.entries(groups))
 Object.assign(pages.get("architecture/PRODUCTS.md"), {
   description: "Compare one team’s local repository map with multi-team ownership, indexing and shared release readiness in Enterprise.",
 });
-pages.get("architecture/ORGANIZATION.md").description = "Onboard teams, assign repositories, index Git projects and trace dependencies in a private or shared DepVoyage installation.";
+pages.get("architecture/ORGANIZATION.md").description = "Onboard teams, assign repositories, index Git projects and trace dependencies in a private or shared ContextVoyage installation.";
 pages.get("architecture/INJECTION.md").description = "Trace FastAPI, NestJS and .NET providers, follow ASP.NET Core routes and compare Spring predictions with running Boot applications.";
 pages.get("architecture/SPRING.md").description = "Follow an injected Java call to a Spring bean or factory, compare profiles and verify qualifier and primary selection with source citations.";
 pages.get("architecture/BATCHES.md").description = "Trace Spring Batch XML and Java jobs through schedules, steps, readers and writers to the services that import their files.";
-pages.get("GUIDE.md").description = "Install or upgrade DepVoyage, connect a coding agent, and review changes with the local dashboard, CLI and MCP tools.";
+pages.get("GUIDE.md").description = "Install or upgrade ContextVoyage, connect a coding agent, and review changes with the local dashboard, CLI and MCP tools.";
 const descriptions = {
   database: "Check SQL declarations, foreign keys, MyBatis queries and ORM properties before changing a database column.",
   walkthrough: "Follow a partial cancellation from the Orders API to its subscribers, warehouse policy and unanswered carrier questions.",
   "small-team": "Review a local Git change across repositories, check former subscribers and draft a reviewer list from cited source lines.",
-  vscode: "Run DepVoyage on a saved file or staged changes from a local VS Code extension development host.",
+  vscode: "Run ContextVoyage on a saved file or staged changes from a local VS Code extension development host.",
   setup: "Configure a coding agent in a trusted repository, select folders and verify local MCP access with a known caller.",
   context: "Choose a revision, find a method from a question and verify callers and dependencies with a coding agent.",
   "agent-context": "Ask a coding question, follow cited callers and verify a managed workspace or a scoped snapshot.",
-  codegraph: "Compare DepVoyage and CodeGraph on source retrieval, contract changes and shared access for coding agents.",
+  codegraph: "Compare ContextVoyage and CodeGraph on source retrieval, contract changes and shared access for coding agents.",
   tools: "Compare Explore, Review, Compact and Full MCP tools, check input limits and copy example arguments.",
-  changelog: "Find versioned changes to DepVoyage and check whether your installation needs a refresh, restart or migration.",
-  developer: "Look up SQLite index tables, find implementation files by workflow and trace refresh jobs and gateway queries through DepVoyage.",
-  system: "Explore how DepVoyage agents use lexical search, the symbol graph, service contracts and optional semantic search through MCP.",
+  changelog: "Find versioned changes to ContextVoyage and check whether your installation needs a refresh, restart or migration.",
+  developer: "Look up SQLite index tables, find implementation files by workflow and trace refresh jobs and gateway queries through ContextVoyage.",
+  system: "Explore how ContextVoyage agents use lexical search, the symbol graph, service contracts and optional semantic search through MCP.",
   compiler: "Choose compiler scope and trace TypeScript, Java and Go calls across files with optional compiler helpers.",
   slices: "Follow the values and decisions that lead to a warehouse request with forward and backward code slices.",
   discovery: "Find candidate entry points from a customer phrase using a local semantic model and verify the source.",
@@ -137,7 +137,7 @@ const descriptions = {
   evaluation: "Follow an Angular request to a Java handler and reproduce the pinned PetClinic cross-repository study.",
   team: "Inspect Unix gateway latency and expected denials with 550 simulated users and concurrent refreshes.",
   roadmap: "Check implemented review workflows and upcoming validation for local indexes, agents and shared deployments.",
-  contributing: "Run tests, build the documentation, verify Commerce demos and prepare a DepVoyage release.",
+  contributing: "Run tests, build the documentation, verify Commerce demos and prepare a ContextVoyage release.",
   regressions: "Look up regression fixtures for compiler calls, workspace review, framework injection and gateway workloads.",
 };
 for (const page of pages.values()) page.description ??= descriptions[page.base];
@@ -208,7 +208,7 @@ function guideSections(page, sections) {
     ["workspaces", "Workspaces and indexing", ["choose-a-deployment", "select-a-workspace", "manage-repositories-and-delete-a-workspace", "choose-an-active-worktree", "refresh-individual-repositories", "index-local-repositories", "what-the-graph-represents"]],
     ["review-and-planning", "Reviews and planning", ["review-files-before-changing-them", "review-a-repository-or-a-small-workspace", "explore-services-and-packages", "plan-a-business-change", "investigate-a-change-or-a-failed-request"]],
     ["dashboard-and-examples", "Dashboard and examples", ["open-the-local-dashboard", "try-the-commerce-demo", "follow-a-change-across-four-languages"]],
-    ["further-reading", "Comparisons and project information", ["depvoyage-vs-repowise-vs-graphify", "validation", "contributing", "license"]],
+    ["further-reading", "Comparisons and project information", ["contextvoyage-vs-repowise-vs-graphify", "validation", "contributing", "license"]],
   ];
   function take(id, options) {
     if (!remaining.has(id)) throw Error("Unknown or repeated guide section " + id);
@@ -233,13 +233,13 @@ function guideSections(page, sections) {
 }
 
 const profiles = {
-  Explore: {count: exploreTools.length, task: "Find callers, paths and owners", flag: "use --explore", verify: "depvoyage_explore"},
+  Explore: {count: exploreTools.length, task: "Find callers, paths and owners", flag: "use --explore", verify: "contextvoyage_explore"},
   Review: {count: reviewTools.length, task: "Review changes and check citations", flag: "use --review-tools", verify: "review_change and get_evidence"},
   Compact: {count: compact.length, task: "Find methods and read source", flag: "use --compact", verify: "locate_code and file_at"},
   Full: {count: tools.length, task: "Explore dependencies, databases and batches", flag: "omit all profile flags", verify: "find_symbol and references"},
 };
 function setupPromptHTML(name) {
-  const text = `Read ${siteUrl}setup.md and set up DepVoyage in this repository with the ${name} profile. For a new entry, ${profiles[name].flag}. Preserve existing entries and report any mismatch.`;
+  const text = `Read ${siteUrl}setup.md and set up ContextVoyage in this repository with the ${name} profile. For a new entry, ${profiles[name].flag}. Preserve existing entries and report any mismatch.`;
   // Give narrow displays a natural URL break without altering copied text.
   return esc(text).replace("/depvoyage/", "/<wbr>depvoyage/").replace(/--[\w-]+/g, '<span class="profile-flag">$&</span>');
 }
@@ -381,7 +381,7 @@ function render(page) {
     search.push(["Compact mode", page.title, "tools.html#compact-mode"]);
     const compactLinks = compact.map((name) => `<a href="#${name}"><code>${name}</code></a>`);
     const examples = {
-      depvoyage_explore: {query:"Who consumes order.cancelled?"},
+      contextvoyage_explore: {query:"Who consumes order.cancelled?"},
       index_status: {}, review_change: {paths:["orders/api.py"]},
       locate_code: {query:"order.cancelled", task:"auto"},
       impact_summary: {path:"orders/api.py"},
@@ -419,12 +419,12 @@ function render(page) {
       <code>snapshot_info.generation</code> as <code>expected_generation</code> on later pages.
       Restart from the first page if the snapshot changes.</p>` +
       `<h2 id="explore-mode">Explore mode</h2>
-      <p>Preview the single-tool profile with <code>depvoyage connect --workspace shop --explore --print</code>.
-      Ask <a href="#depvoyage_explore"><code>depvoyage_explore</code></a> for a caller, a path or a contract reader.
+      <p>Preview the single-tool profile with <code>contextvoyage connect --workspace shop --explore --print</code>.
+      Ask <a href="#contextvoyage_explore"><code>contextvoyage_explore</code></a> for a caller, a path or a contract reader.
       Check cited source, visible owners, tests and gaps. Read the <a href="agent-context.html">coding guide</a>
       for freshness checks and <a href="gateway.html#limit-tools-and-check-service-health">gateway permissions</a>.</p>
       <h2 id="review-tools">Review tools</h2>
-      <p>Preview the ${reviewTools.length}-tool local profile with <code>depvoyage connect --workspace shop --review-tools --print</code>.
+      <p>Preview the ${reviewTools.length}-tool local profile with <code>contextvoyage connect --workspace shop --review-tools --print</code>.
       Start with <code>index_status</code> and supply paths or a mapped requirement to <code>review_change</code>.
       Only this profile lets <code>get_evidence</code> read a retained search hit when no fact excerpt exists.
       Supply the returned path, line and digest.
@@ -432,8 +432,8 @@ function render(page) {
       <p>${reviewTools.map(name=>`<a href="#${name}"><code>${name}</code></a>`).join(" · ")}</p>
       <h2 id="compact-mode">Compact mode</h2>
       <p>Run
-      <code>depvoyage serve --workspace shop --compact</code> with your workspace name.
-      Use <code>depvoyage connect --workspace shop --compact --print</code> to preview the configuration.
+      <code>contextvoyage serve --workspace shop --compact</code> with your workspace name.
+      Use <code>contextvoyage connect --workspace shop --compact --print</code> to preview the configuration.
       The local stdio server exposes only these ${compact.length} tools. It retains access to the selected index.
       Use <a href="gateway.html">gateway grants</a> to restrict access.</p>
       <p>${compactLinks.join(" · ")}</p>
@@ -453,15 +453,15 @@ for (const page of catalog) page.html = render(page);
 const common = { workflows, catalog, repo, rev, sourceRef, esc, groups: Object.keys(groups), siteUrl };
 const output = new Map();
 const tour = {
-  url: "how-it-works.html", title: "How DepVoyage works",
-  description: "Trace an order cancellation, review a change and investigate a timeout in 48 seconds. See how a coding agent finds the caller with depvoyage_explore.",
+  url: "how-it-works.html", title: "How ContextVoyage works",
+  description: "Trace an order cancellation, review a change and investigate a timeout in 48 seconds. See how a coding agent finds the caller with contextvoyage_explore.",
 };
 const sample = JSON.parse(execFileSync("python3", ["-m", "scripts.site_tour"], { cwd: ".." }));
 output.set(tour.url, layout(common, tour, tourPage(common, read, sample)));
-search.push(["How DepVoyage works", "Video · Code search, dependencies, reviews, incidents and MCP", tour.url,
+search.push(["How ContextVoyage works", "Video · Code search, dependencies, reviews, incidents and MCP", tour.url,
   "how it works how indexing works indexer internals SQLite tools/call review_change walkthrough tutorial product tour"]);
 search.push([sample.explore.params.arguments.query, "Commerce example · Explore with MCP",
-  tour.url + "#ask-an-agent", "depvoyage_explore caller suggested test"]);
+  tour.url + "#ask-an-agent", "contextvoyage_explore caller suggested test"]);
 for (const page of catalog) {
   const deploymentsPage = page.base === "products"
     ? `<main id="main" class="deployments wrap"><article id="depvoyage-team-or-enterprise">${page.html}</article></main>`
@@ -534,8 +534,8 @@ for (const [url, label, title, frame, guide] of demos) {
 const plans = JSON.parse(read("benchmarks/provider_example.json"));
 const comparison = {
   url: "compare.html",
-  title: "DepVoyage vs Graphify vs Repowise",
-  description: "Choose DepVoyage, Graphify or Repowise by task. Compare compiler call accuracy across seven projects and explore a five-repository change review.",
+  title: "ContextVoyage vs Graphify vs Repowise",
+  description: "Choose ContextVoyage, Graphify or Repowise by task. Compare compiler call accuracy across seven projects and explore a five-repository change review.",
 };
 // Enrich the generated headings so searches for annotations and flags
 // reach the guide without duplicating a result for the same section.
@@ -547,14 +547,14 @@ for (const [anchor, terms, preferred] of [
   ["setup.html#choose-a-profile", "MCP profiles Explore Review Compact Full", "mcp profiles"],
   ["tools.html#explore-mode", "--explore one tool", "--explore"],
   ["agent-context.html#explore-for-coding-agents", "one coding tool", "explore"],
-  ["agent-context.html#try-the-commerce-example", "depvoyage explore CLI coding example", "depvoyage explore"],
-  ["codegraph.html#depvoyage-and-codegraph", "compare CodeGraph first answers", "codegraph"],
+  ["agent-context.html#try-the-commerce-example", "contextvoyage explore CLI coding example", "contextvoyage explore"],
+  ["codegraph.html#contextvoyage-and-codegraph", "compare CodeGraph first answers", "codegraph"],
   ["agent-context.html#refresh-during-an-edit","--watch-interval local edits","--watch-interval"],
   ["enterprise.html#choose-pr-gate-checks", "CI", "ci"],
   ["tools.html#compact-mode", "--compact", "--compact"],
   ["docs.html#quick-start", "quickstart"],
   ["docs.html#connect-a-coding-agent", "Codex Claude Cursor"],
-  ["agent-context.html#ask-and-verify", "who calls caller path symbols depvoyage explore", "who calls"],
+  ["agent-context.html#ask-and-verify", "who calls caller path symbols contextvoyage explore", "who calls"],
   ["docs.html#run-a-first-review", "blast radius", "blast radius"],
   ["security.html#security-policy", "privacy retention","privacy"],
   ["database.html#mybatis-coverage", "MyBatis MyBatis-Plus mapper XML resultMap resultType @TableField @Select","mybatis"],
@@ -603,7 +603,7 @@ search.push(
   ["Review a partial cancellation", "Impact analysis · Commerce demo", "dashboard.html?view=impact"],
   [comparison.title, "Compare", comparison.url],
   ["Choose by task", "Compare · Graphify Repowise incident history change review", "compare.html#scenarios"],
-  ["Compare call accuracy", "Compare · DepVoyage Repowise F1 precision recall folder-isolated repository-wide compiler scope", "compare.html#accuracy"],
+  ["Compare call accuracy", "Compare · ContextVoyage Repowise F1 precision recall folder-isolated repository-wide compiler scope", "compare.html#accuracy"],
   ["Compare evidence for partial cancellation", "Compare · TypeScript compiler Graphify Repowise warehouse policy", "compare.html#demo"],
   ["Plan Java dependencies", "Compiler · transitive Maven and Gradle dependencies, pinned POMs", "compiler.html#plan-java-dependencies"],
   ["Paired agent outcomes", "Evaluation · coding tests, review precision and incident controls", "shadow.html#compare-agent-outcomes"],
@@ -677,8 +677,8 @@ output.set(
 );
 output.set(sourcegraph.url, layout(common, sourcegraph, sourcegraph.content));
 const suggested = [
-  ["How DepVoyage works", "48-second video", tour.url],
-  ["Install DepVoyage", "Quick start", "docs.html#install-it-yourself"],
+  ["How ContextVoyage works", "48-second video", tour.url],
+  ["Install ContextVoyage", "Quick start", "docs.html#install-it-yourself"],
   ["Connect a coding agent", "Quick start", "docs.html#connect-a-coding-agent"],
   ["Explore for coding agents", "Caller and path examples", "agent-context.html"],
   ["Review an event removal", "Commerce demo", "dashboard.html?view=review"],

@@ -117,12 +117,12 @@ def render(report):
     body = """<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-    <title>DepVoyage incident review</title>
+    <title>ContextVoyage incident review</title>
     <style>body{background:#f0f5f6;color:#123244;font:16px/1.55 system-ui;margin:4% auto;padding:1em;max-width:920px}
     article,details{padding:1.25em;background:white;margin:1em 0;border-radius:10px}
     strong{color:#03685d}summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere}
     h1,h2{line-height:1.25}body{overflow-wrap:anywhere}</style>
-    <header>DEPVOYAGE / INCIDENT REVIEW</header>"""
+    <header>CONTEXTVOYAGE / INCIDENT REVIEW</header>"""
     body += f"<h1>{escape(analysis['status'].replace('_', ' ').capitalize())}</h1><p>{escape(report['scope'])}</p>"
     if analysis["gaps"]:
         body += "<strong>" + escape(", ".join(analysis["gaps"])) + "</strong>"

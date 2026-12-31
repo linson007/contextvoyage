@@ -10,10 +10,10 @@ Use [Teams](SMALL_TEAM.md) for one local team working across many checkouts. Use
 
 ## Interactive Enterprise setup
 
-On a trusted operator machine, [install or upgrade the CLI](../GUIDE.md#install-it-yourself) to v1.1.15 or later. Run `depvoyage init` to open the private setup page in your browser. If you have local Git checkouts, supply their trusted parent folder.
+On a trusted operator machine, [install or upgrade the CLI](../GUIDE.md#install-it-yourself) to v1.1.15 or later. Run `contextvoyage init` to open the private setup page in your browser. If you have local Git checkouts, supply their trusted parent folder.
 
 ```sh
-depvoyage init ~/shop
+contextvoyage init ~/shop
 ```
 
 ![Browser setup with Teams and Enterprise choices and optional local Git indexing](browser-setup.png)
@@ -39,10 +39,10 @@ Browser setup grants no gateway access and leaves assistant settings alone. For 
 After creating an organization with `init`, reopen it from any folder with:
 
 ```sh
-depvoyage web
+contextvoyage web
 ```
 
-The dashboard looks for a configured `organization.sqlite` under its home directory. Pass the same `--home` if you used one during setup. When browser setup saves a locally approved checkout parent, plain `web` starts a worker for that parent. For a separately named directory database or a dashboard whose worker is supervised separately, pass `--organization /path/to/org.sqlite`. For a synchronized deployment, use `web --organization org.sqlite --graph graph.sqlite`. To go directly to a Teams workspace, pass its path or use `depvoyage web --workspace NAME`.
+The dashboard looks for a configured `organization.sqlite` under its home directory. Pass the same `--home` if you used one during setup. When browser setup saves a locally approved checkout parent, plain `web` starts a worker for that parent. For a separately named directory database or a dashboard whose worker is supervised separately, pass `--organization /path/to/org.sqlite`. For a synchronized deployment, use `web --organization org.sqlite --graph graph.sqlite`. To go directly to a Teams workspace, pass its path or use `contextvoyage web --workspace NAME`.
 
 ### Inspect coverage and queue selected jobs
 
@@ -57,20 +57,20 @@ In **Indexing**, enter a repository name or choose a filter, then press **Filter
 **Index now** queues a managed repository for the organization’s Git worker. Check **Teams & repositories → Indexing** for worker and job status. If you set up local Git indexing with an older version, stop the dashboard and rerun setup once with the same dashboard home and the original trusted parent of your Git checkouts.
 
 ```sh
-depvoyage init ~/shop
+contextvoyage init ~/shop
 ```
 
-Select **Enable Git discovery and indexing in the starting folder** and choose **Manage Enterprise**. The worker will pick up jobs already in the queue. On later launches, `depvoyage web` starts the same local worker. The checkout parent is saved in the private worker cache. Keep the approved folder stable and run one coordinator per installation. To start a provider-backed worker, use its [original integrations file](#index-and-refresh-repositories). Signed CI repositories publish through their own pipelines.
+Select **Enable Git discovery and indexing in the starting folder** and choose **Manage Enterprise**. The worker will pick up jobs already in the queue. On later launches, `contextvoyage web` starts the same local worker. The checkout parent is saved in the private worker cache. Keep the approved folder stable and run one coordinator per installation. To start a provider-backed worker, use its [original integrations file](#index-and-refresh-repositories). Signed CI repositories publish through their own pipelines.
 
 ### Manage an organization in the terminal
 
-Use `depvoyage init --terminal` for the deployment menu or `depvoyage init --enterprise` for the organization menu. Interactive setup falls back to the terminal over SSH or when the browser cannot launch. Use the arrow keys and Enter, or type a number in a basic terminal. **Q** goes back. To request a browser session explicitly, use `depvoyage init --web`.
+Use `contextvoyage init --terminal` for the deployment menu or `contextvoyage init --enterprise` for the organization menu. Interactive setup falls back to the terminal over SSH or when the browser cannot launch. Use the arrow keys and Enter, or type a number in a basic terminal. **Q** goes back. To request a browser session explicitly, use `contextvoyage init --web`.
 
 For example, with Git checkouts under `~/shop`, start in a private operator directory outside the checkouts. Use the same paths each time.
 
 ```sh
 umask 077
-depvoyage init --enterprise \
+contextvoyage init --enterprise \
   --organization org.sqlite \
   --checkout-root ~/shop
 ```
@@ -82,10 +82,10 @@ depvoyage init --enterprise \
 5. Choose **Finish setup**. Each completed action is already saved and audited. Rerun the same command to make changes. Check the directory and process queued work before expecting links in the dashboard.
 
 ```sh
-depvoyage org --state org.sqlite show
-depvoyage org --state org.sqlite \
+contextvoyage org --state org.sqlite show
+contextvoyage org --state org.sqlite \
   --checkout-root ~/shop worker
-depvoyage web --organization org.sqlite
+contextvoyage web --organization org.sqlite
 ```
 
 The worker reads committed Git revisions. For [provider discovery](#configure-git-providers), replace `--checkout-root ~/shop` with `--integrations providers.json` in setup and on the worker. **Register a CI repository by name** records an expected publication. Configure CI independently. Terminal setup starts no server, changes no assistant settings and grants no gateway access.
@@ -109,7 +109,7 @@ The [Commerce demo](https://linson007.github.io/depvoyage/enterprise-dashboard.h
 Without a terminal or with `--yes`, plain initialization uses Teams. Create a **new** organization without prompts using the command below. An existing path is refused. Follow with [team and repository commands](#create-an-organization-from-the-cli) or [import a reviewed inventory](#import-teams-and-projects).
 
 ```sh
-depvoyage init --enterprise --yes \
+contextvoyage init --enterprise --yes \
   --name Commerce \
   --organization commerce.sqlite
 ```
@@ -129,14 +129,14 @@ Install the [core CLI](../GUIDE.md#install-it-yourself) at v1.1.9 or later and G
 Place the checkouts under a common parent. Select them together to resolve cross-repository references in one graph. For example, with `orders`, `shipping` and `warehouse` under `~/shop`, run the following.
 
 ```sh
-depvoyage init ~/shop --yes --client none --only orders --only shipping --only warehouse
-depvoyage dependency_map --workspace shop --focus orders --direction dependents
-depvoyage web --workspace shop
+contextvoyage init ~/shop --yes --client none --only orders --only shipping --only warehouse
+contextvoyage dependency_map --workspace shop --focus orders --direction dependents
+contextvoyage web --workspace shop
 ```
 
 Open **Team workspace → My team** to see selected repositories. Checkouts with no indexed files show zero services. Loose files beside the checkouts remain available for service analysis. For a plain folder without Git checkouts, the map uses top-level directories as repository names. Open **Dependency map** to trace an individual checkout. Existing file owner labels remain available. No organization setup, account or server is required.
 
-For a new workspace in **Manage → Workspaces**, enter the trusted parent, select **Choose repositories**, check the folders and confirm the scope. For an existing workspace, choose **Team workspace → Add repositories** or **Remove from workspace** and review the changes before reindexing. Editing saves a fixed list, retains other selected folders and removes aliases pointing at omitted checkouts. [Review the scope or delete a private workspace](SMALL_TEAM.md#change-a-saved-workspace). Local changes leave Enterprise registrations and publications alone. Use `init` with an explicit selection to change other folders. A saved selection survives ordinary refreshes. Use `depvoyage refresh --workspace shop --repo orders` after an edit or a full `depvoyage refresh --workspace shop` after changing layout. [Share a portable checkout list](SMALL_TEAM.md#share-a-portable-workspace) so teammates can repeat the setup locally.
+For a new workspace in **Manage → Workspaces**, enter the trusted parent, select **Choose repositories**, check the folders and confirm the scope. For an existing workspace, choose **Team workspace → Add repositories** or **Remove from workspace** and review the changes before reindexing. Editing saves a fixed list, retains other selected folders and removes aliases pointing at omitted checkouts. [Review the scope or delete a private workspace](SMALL_TEAM.md#change-a-saved-workspace). Local changes leave Enterprise registrations and publications alone. Use `init` with an explicit selection to change other folders. A saved selection survives ordinary refreshes. Use `contextvoyage refresh --workspace shop --repo orders` after an edit or a full `contextvoyage refresh --workspace shop` after changing layout. [Share a portable checkout list](SMALL_TEAM.md#share-a-portable-workspace) so teammates can repeat the setup locally.
 
 ## Start with existing Git checkouts
 
@@ -144,22 +144,22 @@ For a local Enterprise pilot with repositories already under `~/shop`, run this 
 
 ```sh
 umask 077
-depvoyage web --organization org.sqlite --checkout-root ~/shop --worker-seconds 15
+contextvoyage web --organization org.sqlite --checkout-root ~/shop --worker-seconds 15
 ```
 
 Create the organization and add teams. Open **Repositories → Git integrations**, select the `local` provider and choose **Discover repositories**. Switching providers clears previous discovery results and selections. Discover again before importing. Use the checkbox beside each checkout you want, choose its primary team and select **Import selected repositories**. Check **Indexing** before tracing links. Git reads committed HEAD from each selected checkout. The worker creates a private clone. Local edits and the original Teams selection stay separate. Only immediate Git checkouts with supported repository names are listed. Symlinked folders are skipped.
 
-The explicit `--checkout-root` limits this provider to the chosen parent. Use the same trusted, stable directory on each run. Do not substitute a different folder with matching names. To run the coordinator separately, omit `--worker-seconds` and use `depvoyage org --state org.sqlite --checkout-root ~/shop worker --watch 15`. Newly discovered checkouts require review before registration.
+The explicit `--checkout-root` limits this provider to the chosen parent. Use the same trusted, stable directory on each run. Do not substitute a different folder with matching names. To run the coordinator separately, omit `--worker-seconds` and use `contextvoyage org --state org.sqlite --checkout-root ~/shop worker --watch 15`. Newly discovered checkouts require review before registration.
 
 ## Try the Commerce pilot
 
-From this project's source checkout with Python 3 and Git, use a fresh temporary directory. The [fixture generator](../scripts/organization_demo.py) writes a local catalog and three synthetic Git repositories. It contacts no external service. Use `python3 -m depvoyage` here to exercise the current checkout.
+From this project's source checkout with Python 3 and Git, use a fresh temporary directory. The [fixture generator](../scripts/organization_demo.py) writes a local catalog and three synthetic Git repositories. It contacts no external service. Use `python3 -m contextvoyage` here to exercise the current checkout.
 
 ```sh
 umask 077
 lab=$(mktemp -d)
 python3 -m scripts.organization_demo "$lab"
-python3 -m depvoyage web --organization "$lab/commerce.sqlite" \
+python3 -m contextvoyage web --organization "$lab/commerce.sqlite" \
   --home "$lab/dashboard" --integrations "$lab/catalog.json" \
   --worker-seconds 5 --allow-local --port 0
 ```
@@ -172,7 +172,7 @@ python3 -m depvoyage web --organization "$lab/commerce.sqlite" \
 
 ![Commerce dependency map showing Shipping and Warehouse consuming the Orders cancellation event, with file citations](dependency-map.png)
 
-Stop with Ctrl+C. In the same shell, use `python3 -m depvoyage org --state "$lab/commerce.sqlite" show` to inspect the saved installation. Relaunch with the same paths to resume. The local worker uses a dedicated, unsigned graph. Keep it separate from signed production publications. Only use `--allow-local` for approved disposable file URLs.
+Stop with Ctrl+C. In the same shell, use `python3 -m contextvoyage org --state "$lab/commerce.sqlite" show` to inspect the saved installation. Relaunch with the same paths to resume. The local worker uses a dedicated, unsigned graph. Keep it separate from signed production publications. Only use `--allow-local` for approved disposable file URLs.
 
 ## Create an organization from the CLI
 
@@ -182,13 +182,13 @@ For a real installation, pick a new private path on local or block storage. The 
 umask 077
 mkdir -m 700 commerce-state
 cd commerce-state
-depvoyage org --state org.sqlite init Commerce
-depvoyage org --state org.sqlite team shop/orders "Order management"
-depvoyage org --state org.sqlite team shop/shipping Shipping
-depvoyage org --state org.sqlite team shop/platform Platform
-depvoyage org --state org.sqlite repo orders --primary shop/orders
-depvoyage org --state org.sqlite repo shipping --primary shop/shipping
-depvoyage org --state org.sqlite show
+contextvoyage org --state org.sqlite init Commerce
+contextvoyage org --state org.sqlite team shop/orders "Order management"
+contextvoyage org --state org.sqlite team shop/shipping Shipping
+contextvoyage org --state org.sqlite team shop/platform Platform
+contextvoyage org --state org.sqlite repo orders --primary shop/orders
+contextvoyage org --state org.sqlite repo shipping --primary shop/shipping
+contextvoyage org --state org.sqlite show
 ```
 
 Keep repository names identical to published names. Use an ASCII letter, digit or underscore first, then letters, digits, underscores, dots or hyphens, up to 100 characters. Team IDs allow slash-separated components, up to 128 characters in all. Use IDs such as `shop/orders` to match `@shop/orders` in CODEOWNERS.
@@ -197,10 +197,10 @@ Register a shared repository once. The primary team is accountable for the repos
 
 ```sh
 printf '%s\n' '{"packages/labels":"shop/shipping"}' > owners.json
-depvoyage org --state org.sqlite repo shared --primary shop/platform \
+contextvoyage org --state org.sqlite repo shared --primary shop/platform \
   --contributor shop/orders --paths owners.json
-depvoyage org --state org.sqlite assign shop/orders orders
-depvoyage org --state org.sqlite audit --limit 10
+contextvoyage org --state org.sqlite assign shop/orders orders
+contextvoyage org --state org.sqlite audit --limit 10
 ```
 
 The **team map** follows the most specific path assignment, then the primary and contributing teams, then file owners when there is no assignment. **File review** uses a path override first, then the [service registry, CODEOWNERS, Backstage and registry defaults](ENTERPRISE.md#name-your-services), then repository defaults. For example, assign Shipping to `shop/ops` while its CODEOWNERS names `@shop/shipping`. The map shows `shop/ops` as the consumer and identifies `shop/shipping` as the file owner in the evidence. Each endpoint includes `teams` and `owners` with the `team:` prefix. Directory edits take effect without reindexing. While **Saving…** is visible, the directory pauses navigation and editing until it reloads. Check the updated assignment before opening **Indexing**. If a save fails, correct the entry and retry.
@@ -209,7 +209,7 @@ Use `assign - orders` to clear a primary assignment. Explicitly clear references
 
 ## Import teams and projects
 
-The operator can load a reviewed JSON document with `depvoyage org --state org.sqlite import inventory.json`. Either list can be omitted. A single transaction validates teams first. On error neither list is applied. For example, save this as `inventory.json`.
+The operator can load a reviewed JSON document with `contextvoyage org --state org.sqlite import inventory.json`. Either list can be omitted. A single transaction validates teams first. On error neither list is applied. For example, save this as `inventory.json`.
 
 ```json
 {
@@ -247,16 +247,16 @@ Use read-only credentials. The worker uses the operator's Git credential setup f
 
 ```sh
 chmod 600 providers.json
-depvoyage org --state org.sqlite --integrations providers.json discover store --kind teams > teams.json
-depvoyage org --state org.sqlite --integrations providers.json discover store > projects.json
+contextvoyage org --state org.sqlite --integrations providers.json discover store --kind teams > teams.json
+contextvoyage org --state org.sqlite --integrations providers.json discover store > projects.json
 ```
 
 Review and edit the files before importing. Remove projects outside scope. Add primary team IDs or use the dashboard's bulk assignment controls. Discovery reads [GitHub teams](https://docs.github.com/en/rest/teams/teams#list-teams), [organization repositories](https://docs.github.com/en/rest/repos/repos#list-organization-repositories) or [GitLab groups and projects](https://docs.gitlab.com/api/groups/). Omit `origin` for the public services. A custom GitHub origin uses `/api/v3`. GitLab uses `/api/v4` and includes descendant groups. Subgroup slashes become `--` in suggested repository names. Resolve any collisions before import. Archived and disabled projects are skipped. A full 100th page of 100 results requires a narrower scope. Discovery imports no user identities, permissions or secrets and does not automatically enroll future projects.
 
 ```sh
-depvoyage org --state org.sqlite import teams.json
-depvoyage org --state org.sqlite import projects.json
-depvoyage org --state org.sqlite --integrations providers.json worker --parallel 4
+contextvoyage org --state org.sqlite import teams.json
+contextvoyage org --state org.sqlite import projects.json
+contextvoyage org --state org.sqlite --integrations providers.json worker --parallel 4
 ```
 
 ## Apply directory settings
@@ -264,7 +264,7 @@ depvoyage org --state org.sqlite --integrations providers.json worker --parallel
 To show team assignments from an existing, configured directory in one saved Teams workspace, run this from the workspace root. Replace the directory path with your own.
 
 ```sh
-depvoyage web --workspace "$PWD" --organization "$HOME/.depvoyage/org.sqlite"
+contextvoyage web --workspace "$PWD" --organization "$HOME/.depvoyage/org.sqlite"
 ```
 
 Repository names must match top-level folders. The dashboard reads labels for this workspace only. Switching workspaces drops those labels. This command leaves the directory and saved index unchanged. Run workers separately, without `--workspace`. Team labels grant no access.
@@ -291,7 +291,7 @@ Pick **one** publication mode for the managed worker in an installation. A local
 For a continuously running worker, run the following under your process supervisor. Alternatively, use `web --organization org.sqlite --integrations providers.json --worker-seconds 30` on a trusted host to poll while the dashboard is open. Run only one coordinator per installation.
 
 ```sh
-depvoyage org --state org.sqlite --integrations providers.json worker --watch 30 --parallel 4
+contextvoyage org --state org.sqlite --integrations providers.json worker --watch 30 --parallel 4
 ```
 
 Each cycle processes due work in batches of up to 64, with 1–16 parallel Git indexers. It reads committed default-branch HEAD, uses incremental indexes and exports facts. Searchable source is opt-in on the private local worker graph. Use CI for compiler flags or custom builds. Interrupted jobs are reclaimed when the coordinator resumes. Failures retry after 60 and 120 seconds, then stop after the third attempt. A single-pass worker exits with status 2 when jobs fail. Inspect **Indexing** and the per-repository revision even when a previous good snapshot is still visible.
@@ -301,9 +301,9 @@ Each cycle processes due work in batches of up to 64, with 1–16 parallel Git i
 On the trusted operator host, open **Code search → Enable private code search** and confirm. The current worker queues previously indexed repositories again. Check **Teams & repositories → Indexing**, then reopen **Code search** after the relevant jobs finish. To do this from a terminal, use the same directory and trusted checkout parent as the running installation. Stop the existing worker before running a separate pass.
 
 ```sh
-depvoyage org --state org.sqlite enable-code-search
-depvoyage org --state org.sqlite --checkout-root ~/shop worker
-depvoyage web --organization org.sqlite
+contextvoyage org --state org.sqlite enable-code-search
+contextvoyage org --state org.sqlite --checkout-root ~/shop worker
+contextvoyage web --organization org.sqlite
 ```
 
 For provider-backed managed repositories, use the original `--integrations` file instead of `--checkout-root` on the worker command. Search uses supported committed files from successful repository jobs. Check failed jobs and file coverage if evidence is missing. Paused or cancelled jobs keep their state until you resume or queue them.
@@ -311,12 +311,12 @@ For provider-backed managed repositories, use the original `--integrations` file
 The opt-in persists. The worker graph, per-repository indexes, bundles and backups can contain source. See [source retention and rollout precautions](../SECURITY.md#organization-administration). For a rollback to a source-free installation or a worker version that predates this option, stop workers and restore the matching pre-opt-in graph and worker state. Handle source-enabled state and backups under your retention rules.
 
 ```sh
-depvoyage org --state org.sqlite settings Commerce --interval 3600 --stale-after 86400
-depvoyage org --state org.sqlite queue --all
-depvoyage org --state org.sqlite cancel --repo clients
-depvoyage org --state org.sqlite queue --repo clients
-depvoyage org --state org.sqlite repo clients --no-enabled
-depvoyage org --state org.sqlite repo clients --enabled
+contextvoyage org --state org.sqlite settings Commerce --interval 3600 --stale-after 86400
+contextvoyage org --state org.sqlite queue --all
+contextvoyage org --state org.sqlite cancel --repo clients
+contextvoyage org --state org.sqlite queue --repo clients
+contextvoyage org --state org.sqlite repo clients --no-enabled
+contextvoyage org --state org.sqlite repo clients --enabled
 ```
 
 Refresh defaults to one hour and the inventory flags snapshots older than one day. Use 0 to disable either timer or 60–31536000 seconds to set it. A cancelled job stays cancelled until queued again. Pausing a repository prevents scheduling and keeps previous facts visible. Let a running job finish before pausing. Re-enable it to queue an immediate check. A managed check only counts toward freshness for the same applied revision. For CI, inspect publication time and the hub sync age.
@@ -326,9 +326,9 @@ Refresh defaults to one hour and the inventory flags snapshots older than one da
 For an existing synchronized host, use its graph explicitly. Do not point a worker at the synchronized SQLite file. Create the directory first or let the private dashboard start the wizard.
 
 ```sh
-depvoyage web --organization org.sqlite --graph graph.sqlite
-depvoyage org --state org.sqlite --graph graph.sqlite show
-depvoyage --organization org.sqlite --db graph.sqlite dependency_map --level team
+contextvoyage web --organization org.sqlite --graph graph.sqlite
+contextvoyage org --state org.sqlite --graph graph.sqlite show
+contextvoyage --organization org.sqlite --db graph.sqlite dependency_map --level team
 ```
 
 Compare expected repositories with applied snapshots. Register existing publications from **Repositories → Unregistered** and assign their teams together. Missing, stale, pending and rejected publications need investigation. An expectation in the directory does not authorize ingest or publish a commit. Follow [signed publication and sync](ENTERPRISE.md#publish-from-each-repository) for each CI repository.
@@ -351,7 +351,7 @@ Run the worker with the same `--integrations` file. Only the signing host needs 
 
 ### Separate applied revisions from analysis health
 
-After each batch, run `depvoyage org --state org.sqlite show`. For a signed deployment, add `--graph graph.sqlite` with the query host’s synchronized copy. In **Teams & repositories**, check **Index health**, then filter **Repositories** or **Indexing** by **Degraded analysis** or **Unknown analysis**.
+After each batch, run `contextvoyage org --state org.sqlite show`. For a signed deployment, add `--graph graph.sqlite` with the query host’s synchronized copy. In **Teams & repositories**, check **Index health**, then filter **Repositories** or **Indexing** by **Degraded analysis** or **Unknown analysis**.
 
 | Observation | Interpretation |
 | --- | --- |
@@ -384,13 +384,13 @@ For example, add Common as a contributor to both Orders and Shipping. Shipping a
 Start with the repository view. Arrows point from a consumer to its provider. To assess a change to Orders, choose **Used by** or `--direction dependents`. To find what Orders calls, choose **Depends on**. Increase depth for indirect consumers or providers. Each direction follows actual service links separately, so sharing a team alone cannot connect unrelated services.
 
 ```sh
-depvoyage --organization org.sqlite dependency_map --section nodes
-depvoyage --organization org.sqlite dependency_map --focus orders --direction dependents --depth 3
-depvoyage --organization org.sqlite dependency_map --level team --focus team:shop/orders --kind event
-depvoyage --organization org.sqlite dependency_map --level service
-depvoyage --organization org.sqlite dependency_map --kind artifact
-depvoyage --organization org.sqlite dependency_map --section unresolved
-depvoyage --organization org.sqlite impact_summary --paths orders/api.py --group_by team
+contextvoyage --organization org.sqlite dependency_map --section nodes
+contextvoyage --organization org.sqlite dependency_map --focus orders --direction dependents --depth 3
+contextvoyage --organization org.sqlite dependency_map --level team --focus team:shop/orders --kind event
+contextvoyage --organization org.sqlite dependency_map --level service
+contextvoyage --organization org.sqlite dependency_map --kind artifact
+contextvoyage --organization org.sqlite dependency_map --section unresolved
+contextvoyage --organization org.sqlite impact_summary --paths orders/api.py --group_by team
 ```
 
 These commands use the local worker graph. For a synchronized host also supply `--db graph.sqlite` before the tool name. For a Teams index replace `--organization org.sqlite` with `--workspace shop` after the tool name. The full MCP profile exposes `dependency_map` as a read-only tool. Use `--expected_generation` from `snapshot_info.generation` with `--offset` when paging and restart if graph content, ownership or visibility changes.
@@ -411,10 +411,10 @@ Keep the operator dashboard private. For shared use, configure the [HTTPS gatewa
 Use verified gateway audit `caller_id` values, consisting of 64 lowercase hexadecimal characters. The following shell variables must contain actual authorized IDs. Repeating a role flag supplies the complete replacement list for that role. Test the grants on a pilot before enforcing access.
 
 ```sh
-depvoyage org --state org.sqlite settings Commerce --administrator "$ADMIN_ID"
-depvoyage org --state org.sqlite team shop/orders "Order management" \
+contextvoyage org --state org.sqlite settings Commerce --administrator "$ADMIN_ID"
+contextvoyage org --state org.sqlite team shop/orders "Order management" \
   --owner "$LEAD_ID" --member "$READER_ID"
-depvoyage org --state org.sqlite repo orders --access shop/orders --access shop/platform
+contextvoyage org --state org.sqlite repo orders --access shop/orders --access shop/platform
 ```
 
 Ownership and membership by themselves never grant read access. With `settings Commerce --enforce-access`, every repository also needs an explicit `access` team that includes the caller as owner or member. Empty lists deny all gateway readers, including administrators. Apply access for the administrator and every intended reader **before** enabling it. A local operator can recover with `settings Commerce --no-enforce-access`. Require federation for membership checks. Direct local file readers and private dashboard operators remain trusted.
@@ -436,9 +436,9 @@ The optional directory lives at `/state/private/organization.sqlite` on the quer
 Prepare a [release plan](ENTERPRISE.md#register-a-release) independently. Include the full directory inventory and use `team:ID` matching each repository's primary owner. Keep reviewer IDs explicit. For this optional policy, use the same directory at registration and evaluation.
 
 ```sh
-depvoyage-governance --state reviews.sqlite --organization org.sqlite register release.json
-depvoyage-governance --state reviews.sqlite --organization org.sqlite status --graph graph.sqlite
-depvoyage-governance --state reviews.sqlite --organization org.sqlite gate \
+contextvoyage-governance --state reviews.sqlite --organization org.sqlite register release.json
+contextvoyage-governance --state reviews.sqlite --organization org.sqlite status --graph graph.sqlite
+contextvoyage-governance --state reviews.sqlite --organization org.sqlite gate \
   --graph graph.sqlite --version 1 --base "$BASE" --head "$HEAD"
 ```
 

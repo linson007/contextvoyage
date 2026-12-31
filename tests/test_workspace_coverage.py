@@ -25,7 +25,7 @@ class WorkspaceCoverage(unittest.TestCase):
         self.workspace = web.Workspace(self.home, demo=False)
 
     def cli(self, *args, cwd=None, exit_code=None):
-        argv = ["depvoyage", *args, "--home", str(self.home)]
+        argv = ["contextvoyage", *args, "--home", str(self.home)]
         with (
             patch.object(Path, "cwd", return_value=cwd or self.root),
             patch.object(sys, "argv", argv),
@@ -44,14 +44,14 @@ class WorkspaceCoverage(unittest.TestCase):
         (self.root / "README.md").write_text("# My Swift project\n")
         (self.root / "main.swift").write_text("func main() {}\n")
         text = self.cli("init", "--yes")
-        self.assertNotIn("DepVoyage is ready", text)
+        self.assertNotIn("ContextVoyage is ready", text)
         text = self.cli("doctor", exit_code=1)
         self.assertIn("MCP index_status OK", text)
         self.assertIn("No supported source files", text)
         self.assertIn(".swift", text)
         self.assertIn("Last refresh", text)
         self.assertIn("Compilers", text)
-        self.assertIn("depvoyage init", text)
+        self.assertIn("contextvoyage init", text)
         (self.root / "api.py").write_text("def buy(): pass\n")
         self.cli("refresh")
         text = self.cli("doctor")

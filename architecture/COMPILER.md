@@ -28,7 +28,7 @@ Choose the compiler when you need local argument or return flow. Import an exist
 
 ## Choose a compiler scope
 
-Use `--compiler-scope` on `index` or `depvoyage-sync` with `--typescript`, `--go` or `--java`. The default is `auto`. Check the effective `compiler_scope` in the index result or `index_status` when compilers are enabled.
+Use `--compiler-scope` on `index` or `contextvoyage-sync` with `--typescript`, `--go` or `--java`. The default is `auto`. Check the effective `compiler_scope` in the index result or `index_status` when compilers are enabled.
 
 | Scope | When to use it | What can resolve together |
 | --- | --- | --- |
@@ -39,9 +39,9 @@ Use `--compiler-scope` on `index` or `depvoyage-sync` with `--typescript`, `--go
 For example, run one of these from a trusted directory containing a Git checkout named `shop`, with the Go toolchain and language parsers installed.
 
 ```sh
-depvoyage --db shop.sqlite index shop --git --go
-depvoyage --db team.sqlite index . --git --go --compiler-scope workspace
-depvoyage --db limited.sqlite index shop --git --go --compiler-scope restricted
+contextvoyage --db shop.sqlite index shop --git --go
+contextvoyage --db team.sqlite index . --git --go --compiler-scope workspace
+contextvoyage --db limited.sqlite index shop --git --go --compiler-scope restricted
 ```
 
 Automatic selection uses the layout above for fresh indexes. Older indexes keep folder isolation. To upgrade an existing checkout, stop readers, verify whole-repository access and repeat the original command with `--compiler-scope repository`. Changing that boundary rebuilds compiler evidence. Repeat explicit settings on scheduled refreshes, renew optional imports and republish shared snapshots. Use current readers throughout. No new dependencies or index format changes are required.
@@ -53,8 +53,8 @@ Repository-wide compilation can reprocess more files after a change. For nested 
 Java, TypeScript and Go record recursive calls at their source lines. See the [public replay](ACCURACY.md#public-scip-replay) for measured accuracy by scope.
 
 1. The indexer assembles TypeScript files for each changed compiler scope from disk or committed Git blobs.
-2. [The Node helper](../depvoyage/compiler/analyze.cjs) creates an in-memory TypeScript program. It loads the pinned compiler from DepVoyage. Project code, tsconfig plugins and dependencies from the indexed checkout are never executed. The compiler can read the supplied snapshot and its own bundled ES5, collection, iterator and symbol declarations. These preserve local receiver types through arrays and maps.
-3. `ts_calls` links caller and resolved declaration. `ts_flows` links simple values to other values or formal parameters. `ts_returns` links a function result to a destination. `ts_controls` links a syntactic guard to a nested action. `ts_http` records a recognized HTTP call with a resolved URL. These facts carry compiler provenance. The separate `ts_workflow` relation infers links for supported workflow patterns. The checker resolves signatures and symbols. DepVoyage derives control and value relationships from syntax.
+2. [The Node helper](../depvoyage/compiler/analyze.cjs) creates an in-memory TypeScript program. It loads the pinned compiler from ContextVoyage. Project code, tsconfig plugins and dependencies from the indexed checkout are never executed. The compiler can read the supplied snapshot and its own bundled ES5, collection, iterator and symbol declarations. These preserve local receiver types through arrays and maps.
+3. `ts_calls` links caller and resolved declaration. `ts_flows` links simple values to other values or formal parameters. `ts_returns` links a function result to a destination. `ts_controls` links a syntactic guard to a nested action. `ts_http` records a recognized HTTP call with a resolved URL. These facts carry compiler provenance. The separate `ts_workflow` relation infers links for supported workflow patterns. The checker resolves signatures and symbols. ContextVoyage derives control and value relationships from syntax.
 4. SQLite stores evidence at the original path and line. A changed signature, renamed export or removed file can invalidate a caller even if the caller has the same digest. Recompiling the affected scope removes obsolete facts inside the same transaction. The refresh count includes files reprocessed for that reason.
 
 The checker can resolve a scoped import such as `@team/lib` when a single indexed `package.json` in the same scope names that package and sits next to `index.ts`. It also looks up subpaths such as `@team/lib/api` in that directory. These source mappings are inferred. A manifest with explicit entry points, exports or type mappings disables this shortcut. Changing the manifest refreshes the scope. The compiler never reads installed packages from the project.
@@ -82,11 +82,11 @@ Run this from a source checkout with the [optional language dependencies](../GUI
 
 ```sh
 npm ci --prefix depvoyage/compiler --ignore-scripts
-.venv/bin/python -m depvoyage --db /private/analysis.sqlite index /srv/shop --git --typescript --code
-.venv/bin/python -m depvoyage --db /private/analysis.sqlite dependency_map --kind api --focus web
-.venv/bin/python -m depvoyage --db /private/analysis.sqlite impact_summary --path server/openapi.yml
+.venv/bin/python -m contextvoyage --db /private/analysis.sqlite index /srv/shop --git --typescript --code
+.venv/bin/python -m contextvoyage --db /private/analysis.sqlite dependency_map --kind api --focus web
+.venv/bin/python -m contextvoyage --db /private/analysis.sqlite impact_summary --path server/openapi.yml
 .venv/bin/python -m depvoyage.publish_index --strict --output /private/replica.sqlite /private/analysis.sqlite
-.venv/bin/python -m depvoyage web --graph /private/replica.sqlite
+.venv/bin/python -m contextvoyage web --graph /private/replica.sqlite
 ```
 
 For a supported TypeScript GET, `ts_http` points to the method and full HTTP URL. An exact match uses that node to start `defines_operation` on the visible OpenAPI 3 specification. Matching includes scheme, host, port and path. Repeated callers can share one contract. A unique `implemented_by` candidate in the same checkout adds an inferred Java handler. The specification remains the provider citation if there is no unique visible handler. A different verb, host or hidden specification cannot supply that link.
@@ -115,7 +115,7 @@ With the optional grammars, `import express from 'express'` followed by `const r
 
 ## Python imports and argument flow
 
-For a normal `self.method()` inside a class, DepVoyage can also infer a receiver link to a unique method on that class or one earlier, locally declared base. This works in a file with no imports. The resolver checks for receiver rebinding and avoids guessing across duplicate declarations or several bases. Runtime overrides, decorators, descriptors and monkey patching can change dispatch. Confirm these inferred sites before editing. See the [coding agent guide](AGENT_CONTEXT.md#language-coverage).
+For a normal `self.method()` inside a class, ContextVoyage can also infer a receiver link to a unique method on that class or one earlier, locally declared base. This works in a file with no imports. The resolver checks for receiver rebinding and avoids guessing across duplicate declarations or several bases. Runtime overrides, decorators, descriptors and monkey patching can change dispatch. Confirm these inferred sites before editing. See the [coding agent guide](AGENT_CONTEXT.md#language-coverage).
 
 Python uses the standard library's AST and compiler symbol tables. For a module-level import such as `from .money import convert as normalize`, the caller and definition each contribute a row to the indexed bindings table. A lookup joins them on a scoped module name and function name. Positional arguments use numeric slots and keyword arguments use named slots. The lookup excludes an imported name shadowed by a local parameter.
 
@@ -138,8 +138,8 @@ Use `python3 -m unittest tests.test_py_links tests.test_resolution_replay -v` to
 Refresh indexes older than format 35 before running these queries. Supply an exact path relative to the index root and a function, class or method name. For example, in a checkout containing `shop/client.py` and `shop/api.py`, run the following commands.
 
 ```sh
-depvoyage --db index.sqlite python_impact shop/client.py Client
-depvoyage --db index.sqlite python_impact shop/client.py Client.post
+contextvoyage --db index.sqlite python_impact shop/client.py Client
+contextvoyage --db index.sqlite python_impact shop/client.py Client.post
 ```
 
 The class query includes imported constructor calls, direct `isinstance` and `issubclass` checks with a single imported type, and explicit `from` imports, including aliases, conditional imports and type-checking blocks. The method query finds direct calls with inferred receivers. Function queries can return both imported calls and explicit imports. The tool separates `referencing_files` with resolved uses from `import_only_files`. It also reports `dependency_files` called or type-checked directly by the requested symbol. Inbound `evidence` and outbound `dependencies` each include up to 100 cross-file links with source and definition locations. Check `truncated` before using the file lists. A reference can be unused. An empty list can also mean the symbol is unresolved or outside the visible scope.
@@ -152,7 +152,7 @@ To compare native compiler predictions against a separate export, run the [SCIP 
 
 For a project with a working dependency build, [import a revision-bound scip-java manifest](CONTEXT.md#refresh-compiler-exports-with-git). The Git indexer consumes completed artifacts. The optional [two-project verification](SHADOW.md#compiler-check) builds a provider and client in temporary directories and checks cross-JAR calls. Use the syntax extractors for repositories lacking a build and the local javac helper below for additional source-only resolution.
 
-Add `--java` to `depvoyage index` or `depvoyage-sync` with a JDK 17+ installation available on PATH and the language dependencies installed. It can be combined with `--typescript`. Changing compiler flags rebuilds the extraction index.
+Add `--java` to `contextvoyage index` or `contextvoyage-sync` with a JDK 17+ installation available on PATH and the language dependencies installed. It can be combined with `--typescript`. Changing compiler flags rebuilds the extraction index.
 
 For a local method call in a Java initializer, the compiler helper uses `<clinit>` for static blocks, `<instance-init>` for instance blocks and `<field:NAME>` for field initializers. Blocks of the same kind share a caller within their class. A local or anonymous class uses its compiler binary name inside `<local:…>`. The name can change after an edit. Deferred lambda bodies in initializers are excluded. Check the cited source line before drawing conclusions about execution order.
 
@@ -160,13 +160,13 @@ The Java parser combines class and method `@Path` values with standard HTTP anno
 
 With the Java grammar, default indexing can follow `@Path(Names.ROOT)` and `@Path("/" + LIST)` into an interface or a non-private `static final String` declaration in the same package and directory. The resolver accepts simple unescaped string literals, concatenation and a single visible inheritance chain. Duplicate types, conflicting imports, multiple bases, computed values and references outside this directory can remain unresolved. The resolver reads indexed inputs with matching digests. Pinned Git indexes use the selected blobs. A new digest during filesystem indexing requires a refresh.
 
-For the [Kill Bill replay](ACCURACY.md#java-compiler-recovery), run `python3 -m benchmarks.benchmark_enterprise --fetch --holdout --project killbill --java-modules --dashboard --strict`. The full check needs the JDK, language parsers, site dependencies and Chrome. The Java helper discards partial output on the known `Types.sideCast` failure. When javac identifies an active file and a cast check in that failure, DepVoyage may retry the same source set once in a fresh JVM.
+For the [Kill Bill replay](ACCURACY.md#java-compiler-recovery), run `python3 -m benchmarks.benchmark_enterprise --fetch --holdout --project killbill --java-modules --dashboard --strict`. The full check needs the JDK, language parsers, site dependencies and Chrome. The Java helper discards partial output on the known `Types.sideCast` failure. When javac identifies an active file and a cast check in that failure, ContextVoyage may retry the same source set once in a fresh JVM.
 
 The retry only handles simple receivers like `((Row) value).save()` in that file. A temporary `(java.lang.Object)` cast before the identifier lets javac check the outer type without following the incomplete inheritance chain. The source must parse cleanly and contain at most 16 such sites and no Unicode escape sequences. This preserves the declared receiver and method arguments, but can admit a cast a complete build would reject. Treat links as inferred. The checkout and evidence excerpts stay unchanged. The reader maps annotation offsets and call columns back to the original text.
 
-Check `depvoyage index_status --workspace shop` or the equivalent MCP tool. Within `java_unresolved_calls`, `cast_retry` counts affected files and adjusted receivers after a successful retry. `attribution_failed` counts files and explicit invocations that fall back to syntax analysis if no retry applies or the same crash recurs. The ordinary `count` includes calls with unavailable declarations even after successful attribution. The private dashboard reports both exceptional cases. Counts respect folder grants. Other compiler failures still stop refresh. Verify critical links with the project's dependency build or a revision-bound compiler export.
+Check `contextvoyage index_status --workspace shop` or the equivalent MCP tool. Within `java_unresolved_calls`, `cast_retry` counts affected files and adjusted receivers after a successful retry. `attribution_failed` counts files and explicit invocations that fall back to syntax analysis if no retry applies or the same crash recurs. The ordinary `count` includes calls with unavailable declarations even after successful attribution. The private dashboard reports both exceptional cases. Counts respect folder grants. Other compiler failures still stop refresh. Verify critical links with the project's dependency build or a revision-bound compiler export.
 
-On upgrade, run a full `depvoyage refresh` on managed workspaces, recreate standalone compiler indexes with their original flags and rebuild comparison snapshots. Republish shared indexes and restart readers. Refresh syntax-only indexes as well to pick up updated route and parser handling. The SQLite format is unchanged.
+On upgrade, run a full `contextvoyage refresh` on managed workspaces, recreate standalone compiler indexes with their original flags and rebuild comparison snapshots. Republish shared indexes and restart readers. Refresh syntax-only indexes as well to pick up updated route and parser handling. The SQLite format is unchanged.
 
 ### Syntax retries
 
@@ -179,16 +179,16 @@ New SQLite databases store search terms directly under their composite key. Fres
 Managed workspaces remember the compiler settings. For example, from the parent of a checkout named `shop`, run the following with the language parsers and JDK 17+ installed.
 
 ```sh
-depvoyage init --yes --client none --java-modules
-depvoyage refresh --java-group shop/api/src/main/java,shop/core/src/main/java
-depvoyage refresh
-depvoyage refresh --no-java-modules
+contextvoyage init --yes --client none --java-modules
+contextvoyage refresh --java-group shop/api/src/main/java,shop/core/src/main/java
+contextvoyage refresh
+contextvoyage refresh --no-java-modules
 ```
 
 Each `--java-group` implies module mode. Supply all desired groups together to replace a saved list. Every root must be workspace-relative, belong to only one group and share a top-level directory with its group. Disabling module mode clears saved groups. Run a full refresh when changing settings. Later edits and deletions recompile the affected units, including their unchanged callers.
 
 - `java_calls` records a resolved local target. When a class declares multiple methods with the same name, the node includes parameter types to distinguish overloads.
-- DepVoyage also uses `java_calls` to connect a production method to nested syntax scopes such as a local variable holding a client response. This extra link is inferred from scope names and compiler evidence. For overloaded methods the call sites must fit one method span. Ambiguous matches and conventional test source trees are skipped.
+- ContextVoyage also uses `java_calls` to connect a production method to nested syntax scopes such as a local variable holding a client response. This extra link is inferred from scope names and compiler evidence. For overloaded methods the call sites must fit one method span. Ambiguous matches and conventional test source trees are skipped.
 - `expand_node` and `find_path` can attach `dispatch_candidates` to a `java_calls` edge. Javac checks visible source implementations, including inherited class methods that take precedence over interface defaults. These possible bodies remain outside impact propagation. The search skips a site with more than 128 concrete receiver types or 32 distinct bodies and marks `dispatch_truncated`. Missing candidates do not rule out runtime dispatch. Multiple calls to the same declaration on a line can share candidates.
 - `receiver_candidates` maps a suggested body to `local`, `argument` or `array`. The dashboard shows the reason next to the candidate. The helper follows a concrete `new` through up to eight local steps, compares direct allocations supplied to static, final or private methods across the indexed unit, and checks a literal index into an initialized array. Reassignment, mixed or unknown arguments, method references, observed array writes or escapes and repeated calls to the same declaration on a line suppress the corresponding suggestion. Anonymous implementations and variable indexes are unsupported. Other callers and writes can exist outside this unit. Verify runtime behavior before excluding an implementation. Nested folder grants omit these hints.
 - [Spring dependency injection](SPRING.md) adds `spring_injection` to eligible calls and can mark a candidate with `spring`. It reports a matched bean, missing candidate, ambiguity or undecided condition. [Compare two configurations](SPRING.md#try-a-payment-service) with `--spring-profile` and an explicit `--spring-properties` file.
@@ -205,14 +205,14 @@ For multi-module builds, index the parent of the checkout. This keeps its module
 python3 -m depvoyage.java_build . shop
 mkdir -p "$HOME/java-libs"
 python3 -m depvoyage.java_build . shop --output "$HOME/java-libs/source-plan.json"
-depvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/source-plan.json"
+contextvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/source-plan.json"
 ```
 
 The source-only example requires at least one local module dependency. For a build with external dependencies, put approved `artifact-version.jar` files beside the output. Supply a separately verified private `inventory.json` mapping exact coordinates to lowercase SHA-256 values. For example, the [benchmark inventory](../benchmarks/bytecode_projects.json) records `commons-io:commons-io:2.20.0` under `csv.sha256`. Each value must be the full digest of the corresponding file.
 
 ```sh
 python3 -m depvoyage.java_build . shop --inventory "$HOME/java-libs/inventory.json" --output "$HOME/java-libs/manifest.json"
-depvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/manifest.json"
+contextvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/manifest.json"
 ```
 
 Review `dependencies` and `unresolved` before use. By default the planner includes direct links only. Only approved JARs enter the classpath. Empty plans, overlapping classes within one classpath, and digest failures stop creation. Output is exclusive. Choose a new filename when refreshing a plan. You can stage a reviewed plan as the managed `manifest.json` described below. Never use an inventory supplied by an untrusted checkout.
@@ -229,7 +229,7 @@ When `shop/app` uses `shop/core` and `core` exposes `shop/api`, inspect the path
 ```sh
 python3 -m depvoyage.java_build . shop --transitive
 python3 -m depvoyage.java_build . shop --transitive --output "$HOME/java-libs/expanded.json"
-depvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/expanded.json"
+contextvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/expanded.json"
 ```
 
 The report keeps direct `dependencies` separate. Each `transitive` entry lists a `source`, `target` and the intermediate modules or coordinates in `via` for the first selected path. An external coordinate can appear here without a corresponding JAR. Inspect `unresolved` and compare the result with the actual compile classpath. The generated `java-build-1` manifest contains the combined inputs per consumer.
@@ -261,12 +261,12 @@ jar = Path.home() / "java-libs" / "rates.jar"
 lock = {"src/main/java": {jar.name: hashlib.sha256(jar.read_bytes()).hexdigest()}}
 jar.with_name("manifest.json").write_text(json.dumps(lock, indent=2))
 LOCK
-depvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/manifest.json"
-depvoyage --db /tmp/shop.sqlite index_status
+contextvoyage --db /tmp/shop.sqlite index . --java-classpath "$HOME/java-libs/manifest.json"
+contextvoyage --db /tmp/shop.sqlite index_status
 ```
 
-- Keys are exact workspace-relative source roots. When indexing the parent of `shop`, use `shop/src/main/java`. Give test sources their own entry. Multiple JARs can share a root. Unlisted roots get no libraries. The option implies `--java-modules` and excludes `--java-group`. Pass it on every standalone `index` or `depvoyage-sync` invocation.
-- For a managed workspace, start with `depvoyage init --yes --client none --java-modules`. Find its ID with `depvoyage workspaces list`. Create `<id>.classpath` beside `<id>.sqlite` in the private dashboard home. Copy the manifest and JARs into this directory, then run `depvoyage refresh` from the workspace root. CLI, dashboard and MCP readers use the same graph. The browser cannot supply library paths. Move the directory away and refresh in full to revert to source-only analysis. The operator owns these files even after removing a workspace.
+- Keys are exact workspace-relative source roots. When indexing the parent of `shop`, use `shop/src/main/java`. Give test sources their own entry. Multiple JARs can share a root. Unlisted roots get no libraries. The option implies `--java-modules` and excludes `--java-group`. Pass it on every standalone `index` or `contextvoyage-sync` invocation.
+- For a managed workspace, start with `contextvoyage init --yes --client none --java-modules`. Find its ID with `contextvoyage workspaces list`. Create `<id>.classpath` beside `<id>.sqlite` in the private dashboard home. Copy the manifest and JARs into this directory, then run `contextvoyage refresh` from the workspace root. CLI, dashboard and MCP readers use the same graph. The browser cannot supply library paths. Move the directory away and refresh in full to revert to source-only analysis. The operator owns these files even after removing a workspace.
 - Each `java_external_calls` edge carries the caller's source line. Its target has the form `java-jar:<sha256>:lib.Cost#read(I)I`. This JVM signature means one integer parameter and an integer result. For an explicitly qualified inherited call, the target can name the supplied receiver type and `declared_by` identifies the original member, including a `java-platform:` supertype when applicable. Direct platform calls remain outside the library graph. Requery saved targets after a refresh because their binary owner may have changed. Use `expand_node` on the exact target with direction `backward` to find callers. A positive count of visible stored library edges appears in `java_unresolved_calls.library_edges`. The separate `count` measures unresolved invocations. Repeated calls on one line can collapse to one edge.
 - A lock change invalidates old Java results. Digest mismatches and duplicate class definitions within a source set abort refresh. Limits are 256 source sets, 256 filenames, 128 MiB per archive, 16 MiB per class and 512 MiB of class data. Only base classes are available. Version-specific classes in multi-release JARs, module descriptors, manifests and sources are omitted.
 - The helper reads class signatures. It does not run Maven, download transitive libraries or execute project code. Dynamic dispatch, missing dependencies, generated sources, JDK methods, constructors as targets and incompatible class versions can leave gaps. See the [published bytecode validation](ACCURACY.md#published-bytecode-validation).
@@ -279,7 +279,7 @@ The POM reader follows bounded property substitutions within one file, including
 
 Add `--go` to the indexer or poller with the Go toolchain on PATH and the optional language packages installed. Repository and workspace scopes keep each checkout’s go.mod and its subpackages together.
 
-DepVoyage runs [its own Go helper](../depvoyage/compiler/analyze_go.go) from a temporary directory. It parses the supplied source text and uses go/types with an in-memory importer. The helper compiles against the Go standard library, with module fetching and toolchain downloads disabled. It does not run application code, build the target project, fetch its dependencies or execute go generate. The first invocation may need time to build the helper.
+ContextVoyage runs [its own Go helper](../depvoyage/compiler/analyze_go.go) from a temporary directory. It parses the supplied source text and uses go/types with an in-memory importer. The helper compiles against the Go standard library, with module fetching and toolchain downloads disabled. It does not run application code, build the target project, fetch its dependencies or execute go generate. The first invocation may need time to build the helper.
 
 Local calls emit `go_calls`. Named arguments flowing into parameters, simple assignments and single returns use `go_flows` and `go_returns`. A change to go.mod invalidates the associated scope. Run `.venv/bin/python -m unittest tests.test_go -v` to check an aliased package import, argument and result dependencies, unchanged refresh and removal of a path after a module rename.
 

@@ -52,13 +52,13 @@ class Inventory {
 for repo in ("web","server"):
     commit(root/repo,1700000000)
 `,source);
-    const cmd=["-m","depvoyage","--db",index];
+    const cmd=["-m","contextvoyage","--db",index];
     assert.deepEqual(JSON.parse(run(...cmd,"index",source,"--git","--typescript","--code")).errors,[]);
     const api=JSON.parse(run(...cmd,"dependency_map","--kind","api","--focus","web"));
     assert.equal(api.total,1);
     assert.equal(JSON.parse(run(...cmd,"impact_summary","--path","server/openapi.yml")).groups[0].root,"web/");
     run("-m","depvoyage.publish_index","--strict","--output",replica,index);
-    proc=spawn(python,["-m","depvoyage","web","--home",path.join(home,"local"),"--graph",replica,
+    proc=spawn(python,["-m","contextvoyage","web","--home",path.join(home,"local"),"--graph",replica,
       "--no-browser","--port","0"],{cwd:root,stdio:["ignore","pipe","inherit"]});
     exit=once(proc,"exit");
     const [output]=await Promise.race([once(proc.stdout,"data"),exit.then(()=>{throw Error("Dashboard closed");})]);

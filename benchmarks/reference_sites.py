@@ -1,4 +1,4 @@
-"""Produce a deterministic reference set from pinned source without importing DepVoyage.
+"""Produce a deterministic reference set from pinned source without importing ContextVoyage.
 
 Only read trusted, clean snapshots. No build, module import or service startup.
 """

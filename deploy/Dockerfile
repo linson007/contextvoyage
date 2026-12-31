@@ -1,7 +1,7 @@
 # Pin the base image by digest in your registry before production use.
 FROM python:3.12-slim
 WORKDIR /src
-COPY pyproject.toml README.md LICENSE ./
+COPY pyproject.toml README.md LICENSE contextvoyage.py ./
 COPY requirements ./requirements
 COPY depvoyage ./depvoyage
 RUN apt-get update && apt-get install -y --no-install-recommends git \

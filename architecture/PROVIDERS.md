@@ -2,24 +2,24 @@
 
 [Start with the native engine](#start-with-the-native-engine) and save the source citations for a known call. Import a matching Graphify export to inspect additional call links or a Repowise export to inspect contract evidence. Repeat the lookup on the same revision and check whether a new citation changes the conclusion.
 
-Already using Graphify or Repowise but still switching between repositories to work out what a change affects or where a failure started? Use DepVoyage to [follow a change downstream](#how-the-plan-is-built) or [trace an issue upstream](#trace-a-failure-back-to-the-order-api). You can use either export independently.
+Already using Graphify or Repowise but still switching between repositories to work out what a change affects or where a failure started? Use ContextVoyage to [follow a change downstream](#how-the-plan-is-built) or [trace an issue upstream](#trace-a-failure-back-to-the-order-api). You can use either export independently.
 
-[Choose a tool by task](https://linson007.github.io/depvoyage/compare.html#scenarios) or [compare call accuracy by repository](https://linson007.github.io/depvoyage/compare.html#accuracy). The public SCIP comparison covers DepVoyage and Repowise. The Commerce lab below uses all three tools and checks different parts of their exports.
+[Choose a tool by task](https://linson007.github.io/depvoyage/compare.html#scenarios) or [compare call accuracy by repository](https://linson007.github.io/depvoyage/compare.html#accuracy). The public SCIP comparison covers ContextVoyage and Repowise. The Commerce lab below uses all three tools and checks different parts of their exports.
 
 ## How the plan is built
 
-For a managed workspace, open **Integrations** in `depvoyage web`. Enter an absolute path to a local Graphify `graph.json` or Repowise `contracts.json` export up to 128 MiB. Choose **Preview import**. DepVoyage validates the file and rolls back the preview transaction. Review added, removed, skipped and duplicate counts before confirming replacement. If the artifact, refresh or previous projection changes, preview again.
+For a managed workspace, open **Integrations** in `contextvoyage web`. Enter an absolute path to a local Graphify `graph.json` or Repowise `contracts.json` export up to 128 MiB. Choose **Preview import**. ContextVoyage validates the file and rolls back the preview transaction. Review added, removed, skipped and duplicate counts before confirming replacement. If the artifact, refresh or previous projection changes, preview again.
 
 Comparable revisions must match. Attest only if you verified identical inputs where revision data is missing. Stale links stop contributing to results. Inspect the artifact digest, import time and revision pairs on the provider panel. Removal deletes that provider's projection and keeps native files. Keep previous JSON exports privately to restore by importing again against matching inputs. Shared graphs are read-only.
 
-**DepVoyage can run on top of Graphify, Repowise or both.** Keep each tool's existing index. Import its structured export into the same DepVoyage workspace as your code. A developer or agent can then ask one question across all three sources. [Switch the inputs in the interactive example](https://linson007.github.io/depvoyage/compare.html#demo) to see which conclusions change.
+**ContextVoyage can run on top of Graphify, Repowise or both.** Keep each tool's existing index. Import its structured export into the same ContextVoyage workspace as your code. A developer or agent can then ask one question across all three sources. [Switch the inputs in the interactive example](https://linson007.github.io/depvoyage/compare.html#demo) to see which conclusions change.
 
 In the [Commerce dashboard](https://linson007.github.io/depvoyage/dashboard.html?view=impact), choose **Describe a change** and select **Analyze proposal**. **External systems** shows each reached partner endpoint and the policy or call site behind its status. With `paid, before_dispatch`, the warehouse policy blocks the release. With `paid` alone, the policy does not apply and the warehouse needs confirmation. **Check changed files** starts from indexed paths and answers which services and tests to review.
 
 The [five-repository Commerce lab](#reproduce-the-five-repository-lab) reproduces the plan below, including its five review tasks. The [comparison snapshot](../benchmarks/comparison.json) includes the native TypeScript compiler replay.
 
-1. **Start with the order flow.** A reviewed declaration maps partial cancellation to the order capability and `POST /v1/orders/cancel`. DepVoyage follows the Java handler to `order.cancelled`, then to the warehouse and shipping subscribers. A staging observation connects the carrier cancellation to the Go tracking service.
-2. **Extend the path with Graphify.** The [shipping listener](../demo/shipping/listener.ts) imports `lookup` under the name `checkStatus`. Graphify supplies the call from `listen` to [`lookup`](../demo/shipping/status.ts). DepVoyage follows that function's HTTP call to the carrier's `/check` endpoint. The optional TypeScript compiler can resolve the same call independently.
+1. **Start with the order flow.** A reviewed declaration maps partial cancellation to the order capability and `POST /v1/orders/cancel`. ContextVoyage follows the Java handler to `order.cancelled`, then to the warehouse and shipping subscribers. A staging observation connects the carrier cancellation to the Go tracking service.
+2. **Extend the path with Graphify.** The [shipping listener](../demo/shipping/listener.ts) imports `lookup` under the name `checkStatus`. Graphify supplies the call from `listen` to [`lookup`](../demo/shipping/status.ts). ContextVoyage follows that function's HTTP call to the carrier's `/check` endpoint. The optional TypeScript compiler can resolve the same call independently.
 3. **Check the contracts with Repowise.** Its export corroborates the order handler, shipping subscription and four HTTP calls on the combined path. The order route still counts as one relationship. An agent can inspect both the native and Repowise citations for it. The `/check` citation becomes reachable only when the path reaches `lookup`.
 4. **Apply the business conditions.** The [reviewed WMS policy](../examples/partial.depvoyage.jsonl) blocks partial releases when the order is paid and awaiting dispatch. Warehouse integrations owns the endpoint. The carrier's three endpoints need confirmation. Neither a code call nor a contract match establishes the carrier's business policy.
 5. **Inspect the result.** The [combined MCP request](#agent-interface) returns `assessment: blocked`, nine affected files, five review tasks, one blocker and three unknowns. Follow each relationship's `citations` into the response's `evidence` array. For imported evidence, pass its `key` to `provider_evidence` to inspect the source record. Resolve the WMS restriction and ask the carrier about partial cancellation before implementing the change.
@@ -30,12 +30,12 @@ All four rows use the same curated five-repository fixture, explicit conditions 
 
 | Inputs | Relationships | Citations | Affected files | Carrier questions |
 | --- | ---: | ---: | ---: | ---: |
-| DepVoyage | 17 | 17 | 8 | 2 |
+| ContextVoyage | 17 | 17 | 8 | 2 |
 | + Graphify | 19 | 20 | 9 | 3 |
 | + Repowise | 17 | 22 | 8 | 2 |
 | + Both | 19 | 26 | 9 | 3 |
 
-In the separate TypeScript run, DepVoyage alone found 19 relationships across nine files, with 19 citations and three open questions. The combined plan retains 18 native, two Graphify and six Repowise citations. The extra open question is useful because it identifies an additional partner call that needs review. The blocker stays the same in all four views. Removing the declarations removes the explicit blocker. If no capability matches, inspect `discovery` for up to five visible source leads. A native file with a single unambiguous route can include a `mapping_draft`. Verify its digest with `file_at`, confirm the intended route with its owner and review the proposed declaration before adding it. Suggestions never authorize a partner action. These are [recorded example results](../benchmarks/provider_example.json) for a fictional workspace.
+In the separate TypeScript run, ContextVoyage alone found 19 relationships across nine files, with 19 citations and three open questions. The combined plan retains 18 native, two Graphify and six Repowise citations. The extra open question is useful because it identifies an additional partner call that needs review. The blocker stays the same in all four views. Removing the declarations removes the explicit blocker. If no capability matches, inspect `discovery` for up to five visible source leads. A native file with a single unambiguous route can include a `mapping_draft`. Verify its digest with `file_at`, confirm the intended route with its owner and review the proposed declaration before adding it. Suggestions never authorize a partner action. These are [recorded example results](../benchmarks/provider_example.json) for a fictional workspace.
 
 Already have exports? [Import them](#use-existing-exports). To generate both from scratch, [run the five-repository lab](#reproduce-the-five-repository-lab). The optional [live queries](#live-lookups) display separate search results and never update the plan automatically.
 
@@ -49,11 +49,11 @@ Suppose an order cancellation fails. Which team should investigate first?
 2. **Check the upstream path.** Use the observed URL in the [five-repository lab](#reproduce-the-five-repository-lab) with both exports loaded. This second query uses the lab index for the same fictional code. It does not require the incident records in that index.
 
 ```sh
-.venv/bin/python -m depvoyage --db "$lab/curated/index.sqlite" explore_dependencies \
+.venv/bin/python -m contextvoyage --db "$lab/curated/index.sqlite" explore_dependencies \
   "url:https://wms.example/release" --direction backward --mode combined --depth 12
 ```
 
-Repowise corroborates the HTTP call to the warehouse. Graphify corroborates the call from `release` to `release_stock`. DepVoyage follows the `order.cancelled` event back to `POST /v1/orders/cancel`. Ask Warehouse integrations to check the timeout and verify the deployed revision before attributing the incident to a change.
+Repowise corroborates the HTTP call to the warehouse. Graphify corroborates the call from `release` to `release_stock`. ContextVoyage follows the `order.cancelled` event back to `POST /v1/orders/cancel`. Ask Warehouse integrations to check the timeout and verify the deployed revision before attributing the incident to a change.
 
 The backward search shows possible callers. A shared URL can have several callers. Only the recorded spans describe this particular request. Check `truncated` before treating the result as complete.
 
@@ -65,8 +65,8 @@ Run these commands from the project root with the [optional language parsers](..
 lab=$(mktemp -d)
 cp -R demo "$lab/checkout"
 cp examples/partial.depvoyage.jsonl "$lab/checkout/partners/"
-.venv/bin/python -m depvoyage --db "$lab/impact.sqlite" index "$lab/checkout"
-.venv/bin/python -m depvoyage --db "$lab/impact.sqlite" plan_business_change \
+.venv/bin/python -m contextvoyage --db "$lab/impact.sqlite" index "$lab/checkout"
+.venv/bin/python -m contextvoyage --db "$lab/impact.sqlite" plan_business_change \
   "Allow partial order cancellation" --conditions paid --conditions before_dispatch
 .venv/bin/python -m depvoyage.dashboard --db "$lab/impact.sqlite" "Allow partial order cancellation" \
   --conditions paid --conditions before_dispatch "$lab/review.html"
@@ -99,14 +99,14 @@ flowchart LR
 
 We reviewed Repowise 0.65.0 at [b12a3ca](https://github.com/repowise-dev/repowise/tree/b12a3caddb03659a56584ee058c8ee5fd9901c64). It builds several kinds of relationships. Each answers a different impact question.
 
-| Evidence | Repowise | DepVoyage |
+| Evidence | Repowise | ContextVoyage |
 | --- | --- | --- |
 | Function calls | The [call resolver](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/packages/core/src/repowise/core/ingestion/call_resolver.py) uses lexical context, file definitions and imports. A unique name across the project can supply weaker evidence. | The contract importer reads workspace exports. For method-level calls use native [compiler resolution](COMPILER.md) or a compiler export. A globally unique name alone cannot establish a Java overload. |
 | Service calls | The [matcher](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/packages/core/src/repowise/core/workspace/matching/common.py) indexes providers, considers consumer identity and retains match strength. [HTTP matching](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/packages/core/src/repowise/core/workspace/matching/http.py) also considers target configuration and route overlap. | The [adapter](../depvoyage/providers/formats.py) keeps explicit provider links and provenance. Native HTTP joins require evidence of the destination. [ASP.NET Core handlers](INJECTION.md#aspnet-core-routes) participate in these joins, including supported route token transformations. We kept inferred public host ownership out of automatic joins. |
 | Maven packages | The [workspace resolver](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/packages/core/src/repowise/core/workspace/maven_dependencies.py) uses a reactor model and checks for one producing project. Its [contract reference](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/docs/reference/WORKSPACE_CONTRACTS.md) also describes Java imports and published members. | The [optional build planner](COMPILER.md#plan-java-dependencies) follows local parent POMs, uniquely matched reactor modules and direct Gradle project links. With `--transitive` it can also follow exported compile dependencies and approved external POMs. For local calls, inspect [Spring bean selection](SPRING.md) separately from package matches and imported provider evidence. Single-file extraction retains optional declarations. Treat package matches across versions or duplicate producers as candidates. Use [pinned JARs](COMPILER.md#java-library-calls) for the overload selected by javac, or SCIP for links to another source checkout. |
 | Files edited together | [Cross-repository history](https://github.com/repowise-dev/repowise/blob/b12a3caddb03659a56584ee058c8ee5fd9901c64/packages/core/src/repowise/core/workspace/cross_repo.py) can connect files edited close together by the same author. | [Native Git history](CONTEXT.md#cross-repository-history) surfaces repeated shared issue keys within seven days. No author identity is stored. The contract importer excludes history and these leads stay outside the dependency graph. |
 
-For example, the [Commons CSV POM](https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/pom.xml) now yields version requests for Commons IO 2.20.0 and Commons Codec 1.19.0 through local properties. A version string alone cannot identify which JAR was loaded. We implemented this using DepVoyage's existing XML reader and JDK helper. No Repowise code or runtime dependency was added.
+For example, the [Commons CSV POM](https://github.com/apache/commons-csv/blob/e14ef86d34211f9d1b9b6040c5f6dbafc93ba907/pom.xml) now yields version requests for Commons IO 2.20.0 and Commons Codec 1.19.0 through local properties. A version string alone cannot identify which JAR was loaded. We implemented this using ContextVoyage's existing XML reader and JDK helper. No Repowise code or runtime dependency was added.
 
 A [four-repository comparison](ACCURACY.md#cross-file-call-comparison) checks Java, TypeScript and C# calls against separately built Repowise indexes. Both tools are scored on the same source lines, target files and method families. A match does not resolve overloads or establish runtime behavior. The [FluentValidation comparison](ACCURACY.md#fluentvalidation-call-comparison) shows three unresolved overloads and four lines containing a second call.
 
@@ -114,7 +114,7 @@ A [four-repository comparison](ACCURACY.md#cross-file-call-comparison) checks Ja
 
 ### Choose the evidence you need
 
-Start with the [provider comparison](../GUIDE.md#depvoyage-vs-repowise-vs-graphify). These modes select inputs for DepVoyage queries. Each uses the native file inventory for path matching and access checks.
+Start with the [provider comparison](../GUIDE.md#contextvoyage-vs-repowise-vs-graphify). These modes select inputs for ContextVoyage queries. Each uses the native file inventory for path matching and access checks.
 
 | Mode | Input to traversal | Example use |
 | --- | --- | --- |
@@ -142,7 +142,7 @@ lab=$(mktemp -d)
 .venv/bin/python -m benchmarks.benchmark_providers "$lab/raw" --raw \
   --graphify .depvoyage/gf/bin/graphify --repowise .depvoyage/rw/bin/repowise
 db="$lab/curated/index.sqlite"
-.venv/bin/python -m depvoyage --db "$db" provider_status
+.venv/bin/python -m contextvoyage --db "$db" provider_status
 .venv/bin/python -m depvoyage.dashboard --db "$db" "Allow partial order cancellation" \
   --conditions paid --conditions before_dispatch "$lab/combined.html"
 ```
@@ -158,16 +158,16 @@ Compare the four dashboard views. The default parser configuration has no option
 
 ### Use existing exports
 
-Set `workspace` to the parent of your checkouts and `db` to the path of your DepVoyage database. For the example plan, commit the matching capability and policy declarations in a permitted checkout. For one workspace containing Git checkouts, index committed sources before importing. Use the same checkout names as Repowise aliases and workspace-relative Graphify paths. Run from trusted operator tooling. Never let query callers choose an artifact path or executable.
+Set `workspace` to the parent of your checkouts and `db` to the path of your ContextVoyage database. For the example plan, commit the matching capability and policy declarations in a permitted checkout. For one workspace containing Git checkouts, index committed sources before importing. Use the same checkout names as Repowise aliases and workspace-relative Graphify paths. Run from trusted operator tooling. Never let query callers choose an artifact path or executable.
 
 ```sh
-.venv/bin/python -m depvoyage --db "$db" index "$workspace" --git
+.venv/bin/python -m contextvoyage --db "$db" index "$workspace" --git
 .venv/bin/python -m depvoyage.providers --db "$db" repowise "$workspace/.repowise-workspace/contracts.json"
 # Only after verifying the Graphify export was generated from the same clean revisions
 .venv/bin/python -m depvoyage.providers --db "$db" graphify "$workspace/graphify-out/graph.json" --attest-snapshot
-.venv/bin/python -m depvoyage --db "$db" provider_status
-.venv/bin/python -m depvoyage --db "$db" explore_dependencies "topic:order.cancelled" --direction forward --mode combined
-.venv/bin/python -m depvoyage --db "$db" plan_business_change "Allow partial order cancellation" \
+.venv/bin/python -m contextvoyage --db "$db" provider_status
+.venv/bin/python -m contextvoyage --db "$db" explore_dependencies "topic:order.cancelled" --direction forward --mode combined
+.venv/bin/python -m contextvoyage --db "$db" plan_business_change "Allow partial order cancellation" \
   --conditions paid --conditions before_dispatch --mode combined
 ```
 
@@ -205,8 +205,8 @@ Availability depends on the installed server, indexes and tool profile. A failed
 Choose an exact indexed node from a citation or the graph. For example, in an initialized Commerce-style workspace run the following commands.
 
 ```sh
-depvoyage plan_business_change --workspace shop "Allow partial order cancellation" --conditions paid --conditions before_dispatch --remove topic:order.cancelled
-depvoyage review --workspace shop --file orders/api.py --requirement "Allow partial order cancellation" --remove "route:POST /v1/orders/cancel"
+contextvoyage plan_business_change --workspace shop "Allow partial order cancellation" --conditions paid --conditions before_dispatch --remove topic:order.cancelled
+contextvoyage review --workspace shop --file orders/api.py --requirement "Allow partial order cancellation" --remove "route:POST /v1/orders/cancel"
 ```
 
 In **Impact analysis → Describe a change**, use **Proposed removal**. For MCP pass `remove` to `plan_business_change` or to `review_change` with paths and a requirement. Use one `route:`, `scoped-route:`, `topic:` or `field:` identifier and a native-enabled mode. Run a field type proposal separately. The preview follows current visible dependencies, including service-specific HTTP links at matched handlers. It leaves files, routes and the index unchanged. The Git review uses the selected working or staged side. Use its base evidence for an already deleted contract.
@@ -251,7 +251,7 @@ Start with the [fictional policy](../examples/partial.depvoyage.jsonl). Store re
 Try this from the [Commerce sample](../GUIDE.md#review-two-repositories) after adding Warehouse and Partners.
 
 ```sh
-depvoyage check_policy --workspace "$PWD" "Can a paid order be partially cancelled?" \
+contextvoyage check_policy --workspace "$PWD" "Can a paid order be partially cancelled?" \
   --capability "capability:partial order cancellation" \
   --conditions paid --conditions before_dispatch
 ```
@@ -273,8 +273,8 @@ cp -R demo "$tmp/checkout"
 python3 -m depvoyage.providers.catalog "$catalog/mapping.json" --jira "$catalog/jira.json" \
   --confluence "$catalog/confluence.json" --backstage "$catalog/backstage.json" \
   > "$tmp/generated" && mv "$tmp/generated" "$tmp/checkout/partners/catalog.depvoyage.jsonl"
-.venv/bin/python -m depvoyage --db "$tmp/index.sqlite" index "$tmp/checkout"
-.venv/bin/python -m depvoyage --db "$tmp/index.sqlite" plan_business_change ORD-42 \
+.venv/bin/python -m contextvoyage --db "$tmp/index.sqlite" index "$tmp/checkout"
+.venv/bin/python -m contextvoyage --db "$tmp/index.sqlite" plan_business_change ORD-42 \
   --conditions paid --conditions before_dispatch
 ```
 
@@ -315,7 +315,7 @@ Install the [TypeScript helper](COMPILER.md) with `npm ci --prefix depvoyage/com
 
 Neither view hit a negative control. On this fixture, enable the native compiler alone for the smallest deployment that reaches all four endpoints. Add providers when independent citations, broader coverage or an existing external index justify the cost.
 
-These are adapter regression checks selected during development. They measure the subset imported by DepVoyage, not vendor-wide accuracy. The projections share native normalization, curated policies are native inputs, and the first comparison had the optional TypeScript compiler off. The combined response was larger and slower than native alone. No general accuracy, token savings, or enterprise scale claim follows. Validate on independently labeled workloads before making both exports a deployment requirement.
+These are adapter regression checks selected during development. They measure the subset imported by ContextVoyage, not vendor-wide accuracy. The projections share native normalization, curated policies are native inputs, and the first comparison had the optional TypeScript compiler off. The combined response was larger and slower than native alone. No general accuracy, token savings, or enterprise scale claim follows. Validate on independently labeled workloads before making both exports a deployment requirement.
 
 ### Reproduce all four variants
 

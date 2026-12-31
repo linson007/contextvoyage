@@ -36,7 +36,7 @@ def resources(process):
 
 
 def facts(db):
-    answer = graph.run(db, "depvoyage_explore", query="Who calls charge?")
+    answer = graph.run(db, "contextvoyage_explore", query="Who calls charge?")
     return {k: answer[k] for k in ("status", "matches", "evidence", "suggested_tests", "snippets", "gaps")}
 
 
@@ -57,7 +57,7 @@ def measure(files, interval):
         pricing.write_text("def charge(x):\n    return x * 2\n")
         call = "from pricing import charge\ndef submit(x):\n    return charge(x)\n"
         api.write_text(call)
-        cli = [sys.executable, "-m", "depvoyage"]
+        cli = [sys.executable, "-m", "contextvoyage"]
         shared = [str(root), "--home", str(home)]
         subprocess.run(
             [*cli, "init", *shared, "--yes", "--client", "none"],

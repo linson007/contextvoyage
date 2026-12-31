@@ -29,7 +29,7 @@ class ChangeReview(unittest.TestCase):
 
     def cli(self, *args, ok=True):
         p = subprocess.run(
-            [sys.executable, "-m", "depvoyage", *args, "--home", str(self.home), "--workspace", "shop"],
+            [sys.executable, "-m", "contextvoyage", *args, "--home", str(self.home), "--workspace", "shop"],
             capture_output=True,
             text=True,
             timeout=30,

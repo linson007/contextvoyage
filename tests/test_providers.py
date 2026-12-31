@@ -319,7 +319,7 @@ class ProviderTests(unittest.TestCase):
             for i, (n, a) in enumerate(calls)
         ]
         raw = subprocess.check_output(
-            [sys.executable, "-m", "depvoyage", "--db", str(self.path), "serve"],
+            [sys.executable, "-m", "contextvoyage", "--db", str(self.path), "serve"],
             input="".join(json.dumps(r) + "\n" for r in requests),
             text=True,
         )

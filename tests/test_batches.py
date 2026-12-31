@@ -371,7 +371,7 @@ class BatchXML(Workspace):
                 [
                     sys.executable,
                     "-m",
-                    "depvoyage",
+                    "contextvoyage",
                     "--db",
                     str(path),
                     "list_batches",

@@ -71,7 +71,7 @@ class Discovery(unittest.TestCase):
         ]
         data = "".join(json.dumps(dict(m, jsonrpc="2.0")) + "\n" for m in messages)
         output = subprocess.check_output(
-            [sys.executable, "-m", "depvoyage", "--db", str(self.path), "serve"],
+            [sys.executable, "-m", "contextvoyage", "--db", str(self.path), "serve"],
             text=True,
             input=data,
             timeout=5,

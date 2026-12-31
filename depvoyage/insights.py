@@ -525,7 +525,7 @@ def architecture(db, section, query, offset, limit, *, expanded=False, team=""):
                 [
                     "Start with the first non-test code file where available. Follow the cited contracts to consumers.",
                     "Check who owns each side and which integration tests exercise the change.",
-                    "From the indexed project, run `depvoyage refresh` and `depvoyage web` before review.",
+                    "From the indexed project, run `contextvoyage refresh` and `contextvoyage web` before review.",
                     "",
                 ]
             )

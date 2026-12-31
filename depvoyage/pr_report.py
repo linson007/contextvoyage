@@ -588,7 +588,7 @@ def post(api, slug, number, body, token, call=request):
         "Authorization": "Bearer " + token,
         "Accept": "application/vnd.github+json",
         "Content-Type": "application/json",
-        "User-Agent": "depvoyage",
+        "User-Agent": "contextvoyage",
     }
     for page in range(1, 31):
         comments = call(
@@ -606,7 +606,7 @@ def post(api, slug, number, body, token, call=request):
 
 
 def run():
-    parser = argparse.ArgumentParser(prog="depvoyage-pr", description=__doc__)
+    parser = argparse.ArgumentParser(prog="contextvoyage-pr", description=__doc__)
     parser.add_argument("base", type=Path, help="Git index of the target commit")
     parser.add_argument("head", type=Path, help="Git index of the proposed commit")
     source = parser.add_mutually_exclusive_group(required=True)

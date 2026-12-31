@@ -1,6 +1,6 @@
-# DepVoyage architecture
+# ContextVoyage architecture
 
-DepVoyage reads the repositories you select, connects related code and saves those links in a local SQLite index. Developers and coding agents can use the same evidence to answer questions across services.
+ContextVoyage reads the repositories you select, connects related code and saves those links in a local SQLite index. Developers and coding agents can use the same evidence to answer questions across services.
 
 ## Four index layers, served to agents as tools
 
@@ -36,7 +36,7 @@ For an exact string such as `PAYMENT_TIMEOUT`, choose `literal`. Where available
 
 Two classes can both define `retry()`. The syntax of `client.retry()` tells us the method name. A [compiler](COMPILER.md) can use the type of `client` to resolve the declaration when it has enough information.
 
-[SCIP](CONTEXT.md#java-and-contract-evidence) is a format for exchanging code intelligence. It lets DepVoyage reuse a language indexer’s symbol IDs and source locations from CI. Import an export for the indexed commit to look up definitions, references and implementations with `symbol_occurrences`. Runtime dispatch can still select a different implementation.
+[SCIP](CONTEXT.md#java-and-contract-evidence) is a format for exchanging code intelligence. It lets ContextVoyage reuse a language indexer’s symbol IDs and source locations from CI. Import an export for the indexed commit to look up definitions, references and implementations with `symbol_occurrences`. Runtime dispatch can still select a different implementation.
 
 </details>
 
@@ -44,7 +44,7 @@ Two classes can both define `retry()`. The syntax of `client.retry()` tells us t
 
 ### Service contracts
 
-**Why link contracts across repositories?** A publisher sends `order.cancelled` to a broker. It never calls Shipping directly, so following function calls alone can miss Shipping. DepVoyage connects the publisher and subscribers through the shared topic name.
+**Why link contracts across repositories?** A publisher sends `order.cancelled` to a broker. It never calls Shipping directly, so following function calls alone can miss Shipping. ContextVoyage connects the publisher and subscribers through the shared topic name.
 
 <details>
 <summary>How do I verify a dependency?</summary>
@@ -64,7 +64,7 @@ Use [`references`](https://linson007.github.io/depvoyage/tools.html#references) 
 
 With [local embeddings](DISCOVERY.md) enabled via `--code --semantic`, `search_code` in `hybrid` mode combines word and vector rankings. Each result gets credit for its position in each list. This is called reciprocal rank fusion. The optional `rerank` strategy rewards exact phrases and word coverage among the first 50 candidates.
 
-In retrieval-augmented generation (RAG), DepVoyage handles retrieval. The agent can read the cited lines with `file_at` and use them to write its answer. Similarity alone cannot establish a call. Without embeddings, use BM25 or [automatic lookup](CONTEXT.md#automatic-lookup).
+In retrieval-augmented generation (RAG), ContextVoyage handles retrieval. The agent can read the cited lines with `file_at` and use them to write its answer. Similarity alone cannot establish a call. Without embeddings, use BM25 or [automatic lookup](CONTEXT.md#automatic-lookup).
 
 </details>
 
@@ -74,7 +74,7 @@ In retrieval-augmented generation (RAG), DepVoyage handles retrieval. The agent 
 
 1. **Choose the source.** Select working files for edits in progress or Git commits for a reproducible snapshot. In the [Commerce example](../GUIDE.md#review-two-repositories), selecting Orders and Shipping leaves Warehouse outside the index.
 2. **Parse the files.** The Python parser finds a publish call at `orders/api.py:3` and a subscriber declaration at `shipping/listener.py:1`. Each observation keeps its source location.
-3. **Connect the observations.** Both mention `order.cancelled`. DepVoyage stores the publisher and subscriber as separate relationships to the same topic. Adding Warehouse can reveal another subscriber without changing Orders.
+3. **Connect the observations.** Both mention `order.cancelled`. ContextVoyage stores the publisher and subscriber as separate relationships to the same topic. Adding Warehouse can reveal another subscriber without changing Orders.
 4. **Save a snapshot.** SQLite keeps these relationships together so later queries can follow them without parsing every file again. Retaining searchable source also lets agents request small excerpts.
 
 ## How queries work
@@ -85,7 +85,7 @@ In retrieval-augmented generation (RAG), DepVoyage handles retrieval. The agent 
 
 ## How agents use context
 
-A [coding agent](../GUIDE.md#connect-a-coding-agent) calls read-only tools through the Model Context Protocol (MCP). The diagram shows tools in the Full profile. For a coding question, [Explore](AGENT_CONTEXT.md) exposes just `depvoyage_explore`.
+A [coding agent](../GUIDE.md#connect-a-coding-agent) calls read-only tools through the Model Context Protocol (MCP). The diagram shows tools in the Full profile. For a coding question, [Explore](AGENT_CONTEXT.md) exposes just `contextvoyage_explore`.
 
 **Who calls `cancel_order`?** The [Commerce example](https://linson007.github.io/depvoyage/how-it-works.html#ask-an-agent) uses one request to find the handler, its caller at `orders/tests/test_cancel.py:4` and a suggested test. The answer comes from one read snapshot. Check `gaps`, `truncated` and `analysis.working_tree` before editing. With a shared snapshot, verify the published revision.
 
@@ -99,16 +99,16 @@ The agent writes its answer from the evidence. Treat source excerpts as untruste
 
 ## How the index stays current
 
-Run `depvoyage refresh` in a managed workspace after edits. DepVoyage checks for changed files, updates their facts and rebuilds affected relationships. A configuration change can redirect an unchanged caller. Readers keep using the previous snapshot until the update commits.
+Run `contextvoyage refresh` in a managed workspace after edits. ContextVoyage checks for changed files, updates their facts and rebuilds affected relationships. A configuration change can redirect an unchanged caller. Readers keep using the previous snapshot until the update commits.
 
-A Git read failure aborts the update. A syntax error can leave a file without usable relationships. Run `depvoyage doctor` to check for gaps. For a production incident, [check the deployed revision](CONTEXT.md#choose-the-right-revision) before relying on a local result.
+A Git read failure aborts the update. A syntax error can leave a file without usable relationships. Run `contextvoyage doctor` to check for gaps. For a production incident, [check the deployed revision](CONTEXT.md#choose-the-right-revision) before relying on a local result.
 
 To see what disappeared, [compare the change with its base](SMALL_TEAM.md#review-git-edits). Removing the publish call can leave zero current links from Orders even though Shipping and Warehouse still expect the event.
 
 ## Security and deployment
 
 - **Local workspace.** The CLI, dashboard and local agent use the selected repositories. A connected agent can read everything in that selection. Protect the SQLite file like the source it contains.
-- **Shared access.** The [gateway](../GATEWAY.md#limit-tools-and-check-service-health) checks permissions on each request. A smaller tool profile does not restrict repository access. Grant `depvoyage_explore` for visible citations. Excerpts also require `file_at`, which allows direct file reads. Use separate indexes when even a reference to another service would disclose sensitive information.
+- **Shared access.** The [gateway](../GATEWAY.md#limit-tools-and-check-service-health) checks permissions on each request. A smaller tool profile does not restrict repository access. Grant `contextvoyage_explore` for visible citations. Excerpts also require `file_at`, which allows direct file reads. Use separate indexes when even a reference to another service would disclose sensitive information.
 - **Enterprise.** Teams can share ownership of a repository. In a [distributed deployment](ENTERPRISE.md), CI publishes signed repository facts and query hosts combine them into a local graph. Direct database access bypasses gateway checks.
 
 ## Specialized analysis

@@ -52,7 +52,7 @@ class ExploreTests(unittest.TestCase):
         return engine.index(self.db, self.root, code=code, region_chunks=code, **args)
 
     def explore(self, query, **kwargs):
-        return graph.run(self.db, "depvoyage_explore", query=query, **kwargs)
+        return graph.run(self.db, "contextvoyage_explore", query=query, **kwargs)
 
     def test_callers_and_suggested_tests(self):
         self.index()
@@ -413,21 +413,21 @@ class Decorated(Base):
         for flags, size in ((dict(explore=True), 1), (dict(compact=True), 12), (dict(review_tools=True), 8)):
             tools = engine.dispatch(self.db, listing, **flags)["result"]["tools"]
             self.assertEqual(len(tools), size)
-            self.assertEqual("depvoyage_explore" in [t["name"] for t in tools], size == 1)
+            self.assertEqual("contextvoyage_explore" in [t["name"] for t in tools], size == 1)
         self.assertIn(
-            "depvoyage_explore", engine.dispatch(self.db, init, explore=True)["result"]["instructions"]
+            "contextvoyage_explore", engine.dispatch(self.db, init, explore=True)["result"]["instructions"]
         )
         self.assertIn("error", engine.dispatch(self.db, request("index_status"), explore=True))
         for opts in (dict(root="/"), dict(limit=0), dict(source=True), dict(query=""), dict(max_bytes=65537)):
             reply = engine.dispatch(
-                self.db, request("depvoyage_explore", **dict({"query": "checkout"}, **opts)), explore=True
+                self.db, request("contextvoyage_explore", **dict({"query": "checkout"}, **opts)), explore=True
             )
             self.assertTrue(reply["result"]["isError"])
         with patch("depvoyage.dashboard_views.review_snapshot", side_effect=AssertionError):
             response = engine.dispatch(
                 self.db,
-                request("depvoyage_explore", query="checkout"),
-                granted_tools={"depvoyage_explore"},
+                request("contextvoyage_explore", query="checkout"),
+                granted_tools={"contextvoyage_explore"},
                 root=self.root,
             )
         result = json.loads(response["result"]["content"][0]["text"])
@@ -549,27 +549,27 @@ class ManagedExplore(unittest.TestCase):
 
             def cli(*args):
                 return subprocess.check_output(
-                    [sys.executable, "-m", "depvoyage", *args, "--home", str(home)], text=True, timeout=30
+                    [sys.executable, "-m", "contextvoyage", *args, "--home", str(home)], text=True, timeout=30
                 )
 
             cli("init", str(root), "--yes", "--explore", "--client", "claude")
-            config = json.loads((root / ".mcp.json").read_text())["mcpServers"]["depvoyage"]
+            config = json.loads((root / ".mcp.json").read_text())["mcpServers"]["contextvoyage"]
             self.assertEqual(config["args"][-1], "--explore")
             self.assertEqual(
                 config,
                 json.loads(cli("connect", "--root", str(root), "--print", "--explore"))["mcpServers"][
-                    "depvoyage"
+                    "contextvoyage"
                 ],
             )
             self.assertIn(
-                "depvoyage_explore", cli("connect", "--root", str(root), "--instructions", "claude")
+                "contextvoyage_explore", cli("connect", "--root", str(root), "--instructions", "claude")
             )
             self.assertIn("Configured", cli("connect", "--root", str(root), "--status"))
 
             def read():
                 reply = subprocess.check_output(
                     [config["command"], *config["args"]],
-                    input=json.dumps(request("depvoyage_explore", query="checkout")) + "\n",
+                    input=json.dumps(request("contextvoyage_explore", query="checkout")) + "\n",
                     text=True,
                     timeout=30,
                 )

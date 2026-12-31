@@ -34,7 +34,7 @@ class CIReport(unittest.TestCase):
 
     def run_cli(self, *args):
         stdout = io.StringIO()
-        argv = ["depvoyage-pr", self.base, self.head, "--graph", self.base, *map(str, args)]
+        argv = ["contextvoyage-pr", self.base, self.head, "--graph", self.base, *map(str, args)]
         with (
             patch.object(sys, "argv", argv),
             redirect_stdout(stdout),

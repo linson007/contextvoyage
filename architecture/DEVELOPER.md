@@ -1,12 +1,12 @@
 # Developer reference
 
-[Find the implementation](#code-map) · [Trace a request](#one-query-step-by-step) · [Follow a refresh](#the-two-paths-through-depvoyage)
+[Find the implementation](#code-map) · [Trace a request](#one-query-step-by-step) · [Follow a refresh](#the-two-paths-through-contextvoyage)
 
 The [architecture overview](SYSTEM.md) explains the four layers. The inventory below describes index format 35. Use the page’s source link to check the matching implementation revision.
 
 ## SQLite tables
 
-These are internal tables in DepVoyage’s index. The [database guide](DATABASE.md) covers application schemas discovered from source. For supported queries, use the [CLI or MCP tools](../GUIDE.md) instead of depending on the internal schema.
+These are internal tables in ContextVoyage’s index. The [database guide](DATABASE.md) covers application schemas discovered from source. For supported queries, use the [CLI or MCP tools](../GUIDE.md) instead of depending on the internal schema.
 
 | Table | Role | Example |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ These are internal tables in DepVoyage’s index. The [database guide](DATABASE.
 
 The graph joins independent facts through shared identifiers. For example, changing a topic in a properties file changes the path from publisher to subscriber without rewriting either source file. An exact name match can also join unrelated clusters. Keep different environments separate.
 
-The [database view](DATABASE.md) reads application schema facts from the same scoped graph. The SQL and mapper parsers emit local declarations and references. Refresh qualifies table and column identities, then resolves unique MyBatis interface links and bare fields in joins against indexed DDL. Each query host rebuilds these links after merging publications. Source files supply the evidence. DepVoyage never opens an application database to discover its schema.
+The [database view](DATABASE.md) reads application schema facts from the same scoped graph. The SQL and mapper parsers emit local declarations and references. Refresh qualifies table and column identities, then resolves unique MyBatis interface links and bare fields in joins against indexed DDL. Each query host rebuilds these links after merging publications. Source files supply the evidence. ContextVoyage never opens an application database to discover its schema.
 
 ## Code map
 
@@ -49,7 +49,7 @@ The [database view](DATABASE.md) reads application schema facts from the same sc
 | Serve dashboards | [Local dashboard server](../depvoyage/web.py), [dashboard queries](../depvoyage/dashboard_views.py), [inventory paging](../depvoyage/dashboard_browse.py), [draft editor](../depvoyage/web.review.js), [review history](../depvoyage/web.tasks.js), [offline report](../depvoyage/dashboard.py) |
 | Operate shared deployments | [Hub ingest and replication](../depvoyage/hub.py), [scoped gateway](../depvoyage/gateway.py), [release governance](../depvoyage/governance.py), [shared review portal](../depvoyage/portal.py) |
 
-## The two paths through DepVoyage
+## The two paths through ContextVoyage
 
 ```mermaid
 flowchart TB
@@ -91,11 +91,11 @@ The [local dashboard](../depvoyage/web.py) and project commands use a private ca
 
 [Repository reports](../depvoyage/insights.py) derive health, architecture and Git activity from visible facts. [File impact](../depvoyage/impact.py) groups dependents and adds [test suggestions](../depvoyage/test_selection.py). Branch comparison builds two temporary indexes for one repository and leaves the active workspace unchanged.
 
-In a [shared deployment](ENTERPRISE.md), CI publishes signed repository facts to the hub. Query hosts synchronize a local SQLite graph. The private dashboard can open the full graph read-only with `depvoyage web --graph PATH`. Use the gateway to enforce reader grants.
+In a [shared deployment](ENTERPRISE.md), CI publishes signed repository facts to the hub. Query hosts synchronize a local SQLite graph. The private dashboard can open the full graph read-only with `contextvoyage web --graph PATH`. Use the gateway to enforce reader grants.
 
 ## Method retrieval for agents
 
-For [Explore](AGENT_CONTEXT.md), the CLI command `depvoyage explore` and the MCP tool `depvoyage_explore` use the same [implementation](../depvoyage/agent_context.py). The answer combines visible evidence, suggested tests, ownership and permitted excerpts within a byte budget. The one-tool profile exposes only this call. Full also exposes the individual lookup tools.
+For [Explore](AGENT_CONTEXT.md), the CLI command `contextvoyage explore` and the MCP tool `contextvoyage_explore` use the same [implementation](../depvoyage/agent_context.py). The answer combines visible evidence, suggested tests, ownership and permitted excerpts within a byte budget. The one-tool profile exposes only this call. Full also exposes the individual lookup tools.
 
 A full or compact MCP client can ask [`locate_code` for method context](CONTEXT.md#retrieve-method-context). The CLI uses the same registry. The query runs on one SQLite read snapshot. Visible source chunks supply lexical and optional local vector matches. Named regions map hits to declarations, then the native graph supplies neighboring sites. The ranker reads recent visible Git subjects when retained. It returns pointers so the agent can request only the lines it needs. Generation stays with the client.
 

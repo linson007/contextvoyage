@@ -10,7 +10,7 @@ In the [payment example](#try-a-payment-service), enabling the cards switch sele
 
 [Ordered profiles](#ordered-profiles) require v1.1.62 or later. Changing their order can change the selected configuration.
 
-When a service calls `payment.pay()`, javac can identify the `Payment.pay` declaration. To find the code that may actually run, check how the application obtains `payment`. DepVoyage uses the visible Spring declarations and any configuration you supply to suggest a bean. You can inspect the injection point and the provider before following a proposed implementation.
+When a service calls `payment.pay()`, javac can identify the `Payment.pay` declaration. To find the code that may actually run, check how the application obtains `payment`. ContextVoyage uses the visible Spring declarations and any configuration you supply to suggest a bean. You can inspect the injection point and the provider before following a proposed implementation.
 
 For XML jobs, Java `JobBuilder` and `StepBuilder` chains, launchers and file transfers, use the [batch workflow catalog](BATCHES.md). Its syntax and configuration analysis runs without javac. Inspect the selected profile and verify runtime bean selection independently.
 
@@ -46,10 +46,10 @@ class Checkout {
 }
 JAVA
 printf '%s\n' '{"checkout.cards":true}' > "$trial/switches.json"
-depvoyage --db "$trial/qa.sqlite" index "$trial/shop" --java-modules \
+contextvoyage --db "$trial/qa.sqlite" index "$trial/shop" --java-modules \
   --spring-profile qa --spring-properties "$trial/switches.json"
-depvoyage --db "$trial/qa.sqlite" index_status
-depvoyage --db "$trial/qa.sqlite" expand_node \
+contextvoyage --db "$trial/qa.sqlite" index_status
+contextvoyage --db "$trial/qa.sqlite" expand_node \
   'java:src/main/java/Checkout.java.Checkout.submit' --direction forward
 ```
 
@@ -59,9 +59,9 @@ To see why a deployment setting matters, repeat the index with the flag disabled
 
 ```sh
 printf '%s\n' '{"checkout.cards":false}' > "$trial/switches.json"
-depvoyage --db "$trial/qa.sqlite" index "$trial/shop" --java-modules \
+contextvoyage --db "$trial/qa.sqlite" index "$trial/shop" --java-modules \
   --spring-profile qa --spring-properties "$trial/switches.json"
-depvoyage --db "$trial/qa.sqlite" find_path \
+contextvoyage --db "$trial/qa.sqlite" find_path \
   'java:src/main/java/Checkout.java.Checkout.submit' \
   'java:src/main/java/Checkout.java.Payment.pay' --direction forward
 ```
@@ -90,23 +90,23 @@ The [Java helper](../depvoyage/compiler/AnalyzeJava.java) collects declarations 
 
 1. Identify a concrete class marked `@Component`, `@Service`, `@Repository`, `@Controller`, `@RestController`, `@Configuration` or `@SpringBootApplication`. Read literal names, qualifiers and `@Primary`. Explicitly imported or fully qualified annotations work even when the Spring libraries are absent.
 2. Register `@Bean` methods on those classes by declared return type. The method name is the default bean name. Literal `name` or `value` aliases are supported. A body containing just `return new Type(...);` can supply a concrete type. A branch, proxy or delegated construction leaves the implementation open. A method with `autowireCandidate=false` is excluded.
-3. Recognize `@Autowired` or Javax/Jakarta `@Inject` fields and method parameters, a single constructor or an explicitly injected constructor, and `@Bean` parameters. A single direct assignment from a constructor or injected method parameter can establish a field. Reassignment suppresses the hint. For a plain object returned directly by a factory, DepVoyage can follow an unchanged parameter through the constructor selected by javac to a field of the same type. It requires a single allocation, an unambiguous registration and a straight-line assignment. The factory parameter supplies the qualifier and the citation. Multiple calls to the same target from the same caller on one line cannot be separated reliably.
+3. Recognize `@Autowired` or Javax/Jakarta `@Inject` fields and method parameters, a single constructor or an explicitly injected constructor, and `@Bean` parameters. A single direct assignment from a constructor or injected method parameter can establish a field. Reassignment suppresses the hint. For a plain object returned directly by a factory, ContextVoyage can follow an unchanged parameter through the constructor selected by javac to a field of the same type. It requires a single allocation, an unambiguous registration and a straight-line assignment. The factory parameter supplies the qualifier and the citation. Multiple calls to the same target from the same caller on one line cannot be separated reliably.
 4. For each eligible call through the injected variable, check compatible declared types. A literal `@Qualifier` or `@Named` narrows candidates by qualifier or, in its absence, bean name or alias. A unique primary can break a remaining tie. The analyzer excludes the [consumer itself](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html) from ordinary candidates, including a primary decorator. It leaves fallback self-injection unresolved. A known unique primary can win over a conditional non-primary. A competing conditional primary keeps the decision open.
 5. Store the decision as evidence on the existing `java_calls` site. Suggest an implementation only when javac also finds it in the visible hierarchy. The static edge, shortest paths, impact propagation and [confidence scores](CONTEXT.md#relationship-confidence) stay unchanged.
 
-Spring’s references explain [autowiring](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html), [qualifier narrowing](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html), [primary beans](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-primary.html) and [factory methods](https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html). DepVoyage implements the source patterns described above.
+Spring’s references explain [autowiring](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html), [qualifier narrowing](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html), [primary beans](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-primary.html) and [factory methods](https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html). ContextVoyage implements the source patterns described above.
 
 ## Configuration properties
 
-A component can explicitly register a [Spring Boot configuration properties class](https://docs.spring.io/spring-boot/reference/features/external-config.html) with `@EnableConfigurationProperties(Settings.class)`. If `demo.Settings` has `@ConfigurationProperties("orders")`, look for the bean `orders-demo.Settings` and `origin` equal to `properties`. Without a prefix, the full class name is used. DepVoyage reads the class literal and declaration. Property values and deployment secrets are unnecessary.
+A component can explicitly register a [Spring Boot configuration properties class](https://docs.spring.io/spring-boot/reference/features/external-config.html) with `@EnableConfigurationProperties(Settings.class)`. If `demo.Settings` has `@ConfigurationProperties("orders")`, look for the bean `orders-demo.Settings` and `origin` equal to `properties`. Without a prefix, the full class name is used. ContextVoyage reads the class literal and declaration. Property values and deployment secrets are unnecessary.
 
 A properties declaration alone does not establish registration. Automatic property scanning, external configuration imports and generated sources can leave gaps. Calls made in constructor bodies can now appear under `<init>`, with signatures for overloaded constructors. The [runtime validation](ACCURACY.md#spring-runtime-validation) shows how two real application contexts exposed these cases. For other frameworks, see [FastAPI, NestJS and .NET](INJECTION.md).
 
 ## Select runtime conditions
 
-Use the same options on each standalone `index` or `depvoyage-sync` run. Keep separate indexes for different deployments. Profile and property inputs apply to the whole index. The indexer never starts a Spring container, executes factory methods or reads process environment variables to decide a bean.
+Use the same options on each standalone `index` or `contextvoyage-sync` run. Keep separate indexes for different deployments. Profile and property inputs apply to the whole index. The indexer never starts a Spring container, executes factory methods or reads process environment variables to decide a bean.
 
-| Input | What DepVoyage uses |
+| Input | What ContextVoyage uses |
 | --- | --- |
 | `--spring-profile qa` | One or more comma-separated names for Spring [profiles](https://docs.spring.io/spring-framework/reference/core/beans/environment.html). Literal names, `!name` and arrays of alternatives work on a component or factory. No selection leaves profile-dependent choices open. This option also affects [Spring configuration links](CONTEXT.md). |
 | `--spring-properties FILE` | An operator-provided JSON object for [ConditionalOnProperty](https://docs.spring.io/spring-boot/api/java/org/springframework/boot/autoconfigure/condition/ConditionalOnProperty.html). Java compiler analysis is required. Use exact keys, including any prefix. All listed annotation names must match. |
@@ -123,9 +123,9 @@ The planner does not derive effective property values from YAML, properties file
 Use `--spring-closed-world` only when the Java compiler unit contains the relevant providers and you know all the effective property switches. For example, run the [payment example](#try-a-payment-service) again with a separate database.
 
 ```sh
-depvoyage --db "$trial/model.sqlite" index "$trial/shop" --java-modules \
+contextvoyage --db "$trial/model.sqlite" index "$trial/shop" --java-modules \
   --spring-profile qa --spring-properties "$trial/switches.json" --spring-closed-world
-depvoyage --db "$trial/model.sqlite" expand_node \
+contextvoyage --db "$trial/model.sqlite" expand_node \
   'java:src/main/java/Checkout.java.Checkout.submit' --direction forward
 ```
 
@@ -143,7 +143,7 @@ External beans, component scans, test sources, missing classpath entries, config
 Use the same ordered names for standalone indexing and synchronization. For example, to analyze a Git checkout with a JDK and the Java language extra, run
 
 ```sh
-depvoyage --db qa-east.sqlite index "$CHECKOUT" --git --java-modules --spring-profile qa,east
+contextvoyage --db qa-east.sqlite index "$CHECKOUT" --git --java-modules --spring-profile qa,east
 ```
 
 Both `@Profile("qa")` and `@Profile("east")` can enable beans. A bean marked `@Profile("!qa")` is excluded. Two enabled implementations can leave a call ambiguous. Explicitly list distinct names without spaces. The factory inventory's `profile` field must match the complete ordered string.
@@ -155,11 +155,11 @@ Within a directory, supported keys from `application-east.yml` override `applica
 For an indexed `src/main/resources/application.properties` containing exactly one `spring.config.import=routes.properties`, use the following options on both the indexer and Git poller.
 
 ```sh
-depvoyage --db qa-east.sqlite index "$CHECKOUT" --git --spring-profile qa,east \
+contextvoyage --db qa-east.sqlite index "$CHECKOUT" --git --spring-profile qa,east \
   --spring-import src/main/resources/routes.properties
 ```
 
-The same command accepts `spring.config.import=optional:routes.properties` when the approved file exists. DepVoyage requires every explicitly selected input even if Spring could start without it. Remove the flag when the file is absent.
+The same command accepts `spring.config.import=optional:routes.properties` when the approved file exists. ContextVoyage requires every explicitly selected input even if Spring could start without it. Remove the flag when the file is absent.
 
 Supply the workspace-relative path, including the checkout name in a multi-repository root. Use a dedicated, reviewed, nonsecret file. Approve one otherwise unindexed sibling per directory, up to 64 paths. Both files must be regular Git blobs of at most 256 KiB. The importer reads the pinned tree and stores the imported digest and selected settings with omitted excerpts. The imported body stays out of search. Changed keys override base settings and are overridden by profile files. Removing the declaration or file while keeping the flag fails the refresh. Remove the flag to stop importing. Nested imports, remote servers, directory traversal, symlinks and conditional import documents are unsupported. Use simple single-line key=value entries.
 
@@ -167,7 +167,7 @@ Refresh existing indexes once to pick up the new extractor. To activate or reord
 
 ## Spring factory inventory
 
-When a profile and switches leave a call conditional, a trusted operator can supply the factory methods registered in that application context. Use `--spring-factories FILE` on a standalone Java `index` or `depvoyage-sync`. This is optional. An ordinary index never contacts the application.
+When a profile and switches leave a call conditional, a trusted operator can supply the factory methods registered in that application context. Use `--spring-factories FILE` on a standalone Java `index` or `contextvoyage-sync`. This is optional. An ordinary index never contacts the application.
 
 The [Spring probe](../benchmarks/containers/ServerProbe.java) reads `AnnotatedBeanDefinition.getFactoryMethodMetadata()` for every registered factory. Export the declaring class and method name before inspecting consumers. For each included class, supply the complete set of active factory methods for that deployment. A partial list can hide a conditional sibling. Omit a class if you cannot establish the full list. Never include customer data, bean instances, environment dumps or consumer-to-provider links.
 
@@ -192,10 +192,10 @@ inventory = {
 }
 (trial / "factories.json").write_text(json.dumps(inventory))
 PY
-depvoyage --db "$trial/qa.sqlite" index "$trial/shop" --java-modules \
+contextvoyage --db "$trial/qa.sqlite" index "$trial/shop" --java-modules \
   --spring-profile qa --spring-properties "$trial/switches.json" \
   --spring-factories "$trial/factories.json"
-depvoyage --db "$trial/qa.sqlite" expand_node \
+contextvoyage --db "$trial/qa.sqlite" expand_node \
   'java:src/main/java/Checkout.java.Checkout.submit' --direction forward
 ```
 
@@ -207,7 +207,7 @@ Look for `factory_inventory: true` on Spring evidence in the assisted compiler u
 
 ## Read the evidence
 
-On a managed workspace, enable `depvoyage refresh --java-modules`. **Overview** shows the count of call sites with a matched bean when injection evidence is available. Under **Dependency graph**, inspect a Java node or trace a path and open the call details. Follow the injection and provider links to check the cited declarations. Managed refreshes use source evidence alone. Use the standalone commands above for profiles, property switches or a factory inventory.
+On a managed workspace, enable `contextvoyage refresh --java-modules`. **Overview** shows the count of call sites with a matched bean when injection evidence is available. Under **Dependency graph**, inspect a Java node or trace a path and open the call details. Follow the injection and provider links to check the cited declarations. Managed refreshes use source evidence alone. Use the standalone commands above for profiles, property switches or a factory inventory.
 
 CLI and MCP clients can use `index_status.spring_injections` for visible site counts and `expand_node` or `find_path` for `evidence[].spring_injection`. Counts refer to annotated call sites with a local compiler target. A bean referenced at five different sites can contribute five matches. A missing summary means no such evidence was returned.
 

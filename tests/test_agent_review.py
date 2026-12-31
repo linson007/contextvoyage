@@ -152,7 +152,7 @@ class AgentReview(unittest.TestCase):
             engine.index(db, root, code=True)
 
             def ask(q):
-                return graph.run(db, "depvoyage_explore", query=q)
+                return graph.run(db, "contextvoyage_explore", query=q)
 
             self.assertEqual(
                 ask("Who writes to s3://reports/orders.csv?")["matches"][0]["path"], "orders/export.xml"
@@ -171,7 +171,7 @@ class AgentReview(unittest.TestCase):
             rule = root / "shipping/CODEOWNERS"
             rule.write_text("* @shop/dispatch\n")
             changed = graph.run_tool(
-                db, "depvoyage_explore", {"query": "Who consumes order.cancelled?"}, root=root
+                db, "contextvoyage_explore", {"query": "Who consumes order.cancelled?"}, root=root
             )
             self.assertEqual(changed["analysis"]["changed_paths"], ["shipping/CODEOWNERS"])
             self.assertFalse(changed["snippets"])

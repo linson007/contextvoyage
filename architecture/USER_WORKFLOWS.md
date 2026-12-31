@@ -2,11 +2,11 @@
 
 **Archive ·** For current instructions, [review an edit with Teams](SMALL_TEAM.md#review-git-edits). The findings below describe the earlier revision.
 
-**Historical snapshot · 25 December 2026.** [DepVoyage review source and evidence at commit 27516b2](https://github.com/linson007/depvoyage/blob/27516b2/architecture/USER_WORKFLOWS.md).
+**Historical snapshot · 25 December 2026.** [ContextVoyage review source and evidence at commit 27516b2](https://github.com/linson007/depvoyage/blob/27516b2/architecture/USER_WORKFLOWS.md).
 
-This review covers a developer working in one checkout and a team of five to ten sharing a few repositories. The DepVoyage evidence comes from the local working tree, including unreleased changes. The comparison uses the [Repowise local dashboard guide](https://github.com/repowise-dev/repowise/blob/main/docs/start/DASHBOARD.md) and [agent documentation](https://github.com/repowise-dev/repowise#readme). Repowise was not installed or timed. Hosted-only functionality is outside this comparison.
+This review covers a developer working in one checkout and a team of five to ten sharing a few repositories. The ContextVoyage evidence comes from the local working tree, including unreleased changes. The comparison uses the [Repowise local dashboard guide](https://github.com/repowise-dev/repowise/blob/main/docs/start/DASHBOARD.md) and [agent documentation](https://github.com/repowise-dev/repowise#readme). Repowise was not installed or timed. Hosted-only functionality is outside this comparison.
 
-**Decision.** Start a guided usability pilot for file impact and ownership. Dashboard breadth alone cannot establish which tool makes review easier. DepVoyage has a concrete workflow worth evaluating where a business requirement crosses service boundaries and partner constraints. The [five-repository exercise](../GUIDE.md#what-the-five-repository-demo-measured) scores imported evidence within DepVoyage. It cannot establish a winner between products.
+**Decision.** Start a guided usability pilot for file impact and ownership. Dashboard breadth alone cannot establish which tool makes review easier. ContextVoyage has a concrete workflow worth evaluating where a business requirement crosses service boundaries and partner constraints. The [five-repository exercise](../GUIDE.md#what-the-five-repository-demo-measured) scores imported evidence within ContextVoyage. It cannot establish a winner between products.
 
 ## Walkthrough by user
 
@@ -25,11 +25,11 @@ This review covers a developer working in one checkout and a team of five to ten
 
 | Task | Assessment |
 | --- | --- |
-| Learn an unfamiliar repository | Repowise documents browsable symbols, architectural communities, Git contributors, decisions and documentation. DepVoyage provides symbols, connected groups, folder links, a service map, generated Markdown, indexed files and source search. Overview draws up to ten links. Dependency graph draws up to 20 from each 200-link page. Use the evidence list and filters to inspect the rest. |
-| Prioritize maintenance | Repowise documents code health, tests, dead code and refactoring views. DepVoyage flags 60-line functions or 10 control blocks, duplicate source files containing a function of at least five lines, and private Python helpers with no indexed caller. Do not use parse success as a quality score. |
-| Review impact | Both cover dependencies across repositories. DepVoyage exposes file-set impact and citations across three interfaces. Repowise documents additional test and reviewer context. Compare on identical labeled changes before making accuracy claims. |
-| Investigate a business rule | DepVoyage can connect a proposed partial order cancellation to an explicit warehouse restriction, separate unverified partner calls and reconcile incident evidence. This is a product focus. A competitive advantage remains unmeasured. |
-| Start an agent session | Repowise documents a compact default tool set for several clients. DepVoyage offers an opt-in compact stdio configuration and retains the full default for compatibility. Measure tool selection errors, payload size and turns to first correct citation. |
+| Learn an unfamiliar repository | Repowise documents browsable symbols, architectural communities, Git contributors, decisions and documentation. ContextVoyage provides symbols, connected groups, folder links, a service map, generated Markdown, indexed files and source search. Overview draws up to ten links. Dependency graph draws up to 20 from each 200-link page. Use the evidence list and filters to inspect the rest. |
+| Prioritize maintenance | Repowise documents code health, tests, dead code and refactoring views. ContextVoyage flags 60-line functions or 10 control blocks, duplicate source files containing a function of at least five lines, and private Python helpers with no indexed caller. Do not use parse success as a quality score. |
+| Review impact | Both cover dependencies across repositories. ContextVoyage exposes file-set impact and citations across three interfaces. Repowise documents additional test and reviewer context. Compare on identical labeled changes before making accuracy claims. |
+| Investigate a business rule | ContextVoyage can connect a proposed partial order cancellation to an explicit warehouse restriction, separate unverified partner calls and reconcile incident evidence. This is a product focus. A competitive advantage remains unmeasured. |
+| Start an agent session | Repowise documents a compact default tool set for several clients. ContextVoyage offers an opt-in compact stdio configuration and retains the full default for compatibility. Measure tool selection errors, payload size and turns to first correct citation. |
 
 ## Reviewer walkthrough
 
@@ -53,4 +53,4 @@ Run the [small-team tests](SMALL_TEAM.md) and the browser check in [site/check-d
 
 Use the same frozen repositories, commits, permissions and provider settings. First run both tools without optional models, then evaluate opt-in features separately. Ask owners to label expected callers, tests, unknowns and evidence before showing predictions. Include a deleted endpoint, duplicate service names, a dynamic call and an unrelated change. Alternate product order across participants. Record setup time, task success without coaching, time to a verified citation, missed and incorrect callers, false assurances, agent requests and tokens. Report raw counts by task and avoid broad conclusions from a small sample.
 
-Use the [self-hosted CI example](../examples/ci/pull-request-impact.yml) to test PR comments with `depvoyage-pr --post`. Prioritize the next iteration by observed failures. A user overlooking incomplete coverage or indexing the wrong folder takes precedence over cosmetic issues. Prioritize hosted PR metadata and Checks integration, contributor history or deeper maintainability analysis only after measuring where the local workflow falls short.
+Use the [self-hosted CI example](../examples/ci/pull-request-impact.yml) to test PR comments with `contextvoyage-pr --post`. Prioritize the next iteration by observed failures. A user overlooking incomplete coverage or indexing the wrong folder takes precedence over cosmetic issues. Prioritize hosted PR metadata and Checks integration, contributor history or deeper maintainability analysis only after measuring where the local workflow falls short.

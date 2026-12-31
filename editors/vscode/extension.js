@@ -18,7 +18,7 @@ function reviewArgs(root, file) {
 function activate(context) {
   const vscode = require("vscode");
   const {workspace, window} = vscode;
-  const channel = window.createOutputChannel("DepVoyage");
+  const channel = window.createOutputChannel("ContextVoyage");
   context.subscriptions.push(channel);
 
   async function review(staged) {
@@ -32,11 +32,11 @@ function activate(context) {
       ? (folders.length === 1 ? folders[0] : await window.showWorkspaceFolderPick())
       : workspace.getWorkspaceFolder(doc.uri);
     if (!folder || folder.uri.scheme !== "file") {
-      return void window.showWarningMessage("Select a local folder registered with DepVoyage.");
+      return void window.showWarningMessage("Select a local folder registered with ContextVoyage.");
     }
-    const executable = workspace.getConfiguration("depvoyage").get("executable", "depvoyage");
-    if (executable !== "depvoyage" && !path.isAbsolute(executable)) {
-      return void window.showErrorMessage("Set depvoyage.executable to an absolute path.");
+    const executable = workspace.getConfiguration("contextvoyage").get("executable", "contextvoyage");
+    if (executable !== "contextvoyage" && !path.isAbsolute(executable)) {
+      return void window.showErrorMessage("Set contextvoyage.executable to an absolute path.");
     }
     try {
       const args = reviewArgs(folder.uri.fsPath, staged ? null : doc.uri.fsPath);
@@ -47,12 +47,12 @@ function activate(context) {
       channel.show(true);
     } catch {
       channel.clear();
-      window.showErrorMessage("Review failed. Check the CLI path and run depvoyage review in the indexed folder for details.");
+      window.showErrorMessage("Review failed. Check the CLI path and run contextvoyage review in the indexed folder for details.");
     }
   }
 
   for (const [command, staged] of [["reviewFile",false], ["reviewStaged",true]]) {
-    context.subscriptions.push(vscode.commands.registerCommand("depvoyage." + command, () => review(staged)));
+    context.subscriptions.push(vscode.commands.registerCommand("contextvoyage." + command, () => review(staged)));
   }
 }
 

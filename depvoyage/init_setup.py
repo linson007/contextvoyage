@@ -92,7 +92,7 @@ def use_teams(args):
                     return False
                 print("Browser setup unavailable. Continuing in the terminal.", file=sys.stderr)
             choice = folders.pick_one(
-                "DepVoyage · Choose a deployment",
+                "ContextVoyage · Choose a deployment",
                 {
                     "teams": "Teams       Index local checkouts and connect a coding agent",
                     "enterprise": "Enterprise  Manage teams and their repositories",
@@ -424,10 +424,10 @@ class Directory:
         teams = quantity(len(self.teams), "team")
         repos = quantity(len(self.repos), "repository", "repositories")
         print(f"{self.name} · {teams} · {repos}")
-        print(f"  depvoyage init --enterprise --organization {state}")
-        print(f"  depvoyage org --state {state} show")
+        print(f"  contextvoyage init --enterprise --organization {state}")
+        print(f"  contextvoyage org --state {state} show")
         print("Open the local directory, adding --graph PATH for a synchronized hub")
-        print(f"  depvoyage web --organization {state}")
+        print(f"  contextvoyage web --organization {state}")
         if self.jobs:
             if self.integrations:
                 provider = "--integrations " + shlex.quote(str(self.integrations.absolute()))
@@ -437,4 +437,4 @@ class Directory:
                 print("Use the original checkout parent or provider file to run the Git worker.")
                 return
             print("To process queued Git jobs with the approved sources, run")
-            print(f"  depvoyage org --state {state} {provider} worker")
+            print(f"  contextvoyage org --state {state} {provider} worker")

@@ -106,7 +106,7 @@ The replay keeps the original result keys for reproducibility. `root` explicitly
 
 The files column shows files with imported occurrences divided by language files in the native index. P, R and F1 are percentages. See the [full JSON results](../benchmarks/scip_public_results.json) for hashes, errors, per-tool counts and excluded predictions.
 
-| Project and revision | Files | Targets | DepVoyage P / R / F1 | RepoWise P / R / F1 |
+| Project and revision | Files | Targets | ContextVoyage P / R / F1 | RepoWise P / R / F1 |
 | --- | ---: | ---: | ---: | ---: |
 | [Commons Lang 29ccc76](https://github.com/apache/commons-lang/tree/29ccc7665f3bc5d84155a3092ab2209a053324e6) | 249/500 | 3,961 | 99.02 / 99.22 / 99.12 | 93.13 / 93.76 / 93.45 |
 | [Spring PetClinic 3be767b](https://github.com/spring-projects/spring-petclinic/tree/3be767b4d6ebde5e331302c546d31a3e6884737c) | 50/50 | 307 | 100.00 / 99.35 / 99.67 | 98.56 / 89.25 / 93.68 |
@@ -118,19 +118,19 @@ The files column shows files with imported occurrences divided by language files
 
 **Original coverage gaps**
 
-- DepVoyage matched 3,930 of 3,961 targets in Commons Lang and 305 of 307 in PetClinic. It missed 6,709 in hawkBit. A small Spring sample alone would substantially overstate recall here.
-- NestJS had two indexing errors. DepVoyage missed 718 targets, including [a call to DiscoveryService.getProviders](https://github.com/nestjs/nest/blob/d0fb875e23e3e6baae8537efd41d54709acade0c/integration/discovery/src/webhooks.explorer.ts#L13) through an imported service. The project uses path aliases in its root tsconfig.
-- The original [Go helper](../depvoyage/compiler/analyze_go.go) skipped `_test.go` files. The overall score retains all 1,863 Gin and 2,951 client-go test targets. On non-test files, DepVoyage recall was 89.49% for Gin and 54.04% for client-go. RepoWise reached 94.95% and 81.46% respectively. Of 4,614 non-test misses in client-go, 3,272 came from `kubernetes/typed/`. Another miss was [the nested call to internal.Parser](https://github.com/kubernetes/client-go/blob/02a19c375c491042890be396d94a26a69da89563/applyconfigurations/admissionregistration/v1/mutatingwebhookconfiguration.go#L72).
+- ContextVoyage matched 3,930 of 3,961 targets in Commons Lang and 305 of 307 in PetClinic. It missed 6,709 in hawkBit. A small Spring sample alone would substantially overstate recall here.
+- NestJS had two indexing errors. ContextVoyage missed 718 targets, including [a call to DiscoveryService.getProviders](https://github.com/nestjs/nest/blob/d0fb875e23e3e6baae8537efd41d54709acade0c/integration/discovery/src/webhooks.explorer.ts#L13) through an imported service. The project uses path aliases in its root tsconfig.
+- The original [Go helper](../depvoyage/compiler/analyze_go.go) skipped `_test.go` files. The overall score retains all 1,863 Gin and 2,951 client-go test targets. On non-test files, ContextVoyage recall was 89.49% for Gin and 54.04% for client-go. RepoWise reached 94.95% and 81.46% respectively. Of 4,614 non-test misses in client-go, 3,272 came from `kubernetes/typed/`. Another miss was [the nested call to internal.Parser](https://github.com/kubernetes/client-go/blob/02a19c375c491042890be396d94a26a69da89563/applyconfigurations/admissionregistration/v1/mutatingwebhookconfiguration.go#L72).
 
 **What was compared**
 
-The [DepVoyage analyzer at ee97e6d](https://github.com/linson007/depvoyage/commit/ee97e6dad4937088fccd34b153bda5e23a8e31f3) used its optional Java, TypeScript or Go compiler helper without project dependencies. The default syntax index does not emit those compiler relations. RepoWise used fast mode without prose. Both received the same Git revisions. A second DepVoyage replay from fresh shallow checkouts reproduced all seven reports.
+The [ContextVoyage analyzer at ee97e6d](https://github.com/linson007/depvoyage/commit/ee97e6dad4937088fccd34b153bda5e23a8e31f3) used its optional Java, TypeScript or Go compiler helper without project dependencies. The default syntax index does not emit those compiler relations. RepoWise used fast mode without prose. Both received the same Git revisions. A second ContextVoyage replay from fresh shallow checkouts reproduced all seven reports.
 
-Each reference was extracted from a separate compiler export before scoring. The importer uses DepVoyage's own syntax checks to find named callers and declarations, so the set of eligible calls depends on that parser. Both tools are scored against identical source lines and qualified target families using the [SCIP scoring rules](#scip-call-accuracy). RepoWise call lines come from `graph_edges`. The adapter translates scope separators and removes overload ordinals and signatures. File paths, enclosing names and invocation line conventions can still differ. These are reproducible measurements of agreement under those choices. They do not rank whole products or establish overload-level accuracy.
+Each reference was extracted from a separate compiler export before scoring. The importer uses ContextVoyage's own syntax checks to find named callers and declarations, so the set of eligible calls depends on that parser. Both tools are scored against identical source lines and qualified target families using the [SCIP scoring rules](#scip-call-accuracy). RepoWise call lines come from `graph_edges`. The adapter translates scope separators and removes overload ordinals and signatures. File paths, enclosing names and invocation line conventions can still differ. These are reproducible measurements of agreement under those choices. They do not rank whole products or establish overload-level accuracy.
 
 ### Replay the frozen targets
 
-From the DepVoyage checkout, use Python 3.13 with the language dependencies, JDK 21, Node and Go. The [runner](../benchmarks/benchmark_scip_public.py) fetches only the pinned commits into a new directory. It reads committed files and runs DepVoyage’s bundled compiler helpers. It does not install dependencies from the target repositories, invoke their builds or need a live SCIP service.
+From the ContextVoyage checkout, use Python 3.13 with the language dependencies, JDK 21, Node and Go. The [runner](../benchmarks/benchmark_scip_public.py) fetches only the pinned commits into a new directory. It reads committed files and runs ContextVoyage’s bundled compiler helpers. It does not install dependencies from the target repositories, invoke their builds or need a live SCIP service.
 
 ```sh
 python3 -m pip install --require-hashes -r requirements/ci.lock
@@ -162,10 +162,10 @@ Keep this step separate from replay. External builds can execute arbitrary proje
 
 - PetClinic and hawkBit used scip-java 0.12.3 with Maven and Temurin 21. Run `scip-java index --build-tool maven --output "$work/$project.scip" -- -B -ntp -DskipTests -Dcheckstyle.skip=true -Dspotless.check.skip=true test-compile`. The hawkBit run completed all 38 modules.
 - The Commons Lang build produced no SemanticDB output. Copy only the pinned `src/main/java` tree to a clean project. Use the [fixture POM](../benchmarks/benchmark_scip.py) with group `org.apache.commons`, artifact `commons-lang3`, version `3.17.0`, Java release 8, compiler plugin 3.13.0 and no dependencies. Run scip-java with Maven goals `clean compile`. Only production files contributed reference calls.
-- NestJS and Zod used scip-typescript 0.6.2 with each repository's root tsconfig and no project dependency installation. Run `scip-typescript index --output "$work/$project.scip"`. External types may be missing. DepVoyage’s native TypeScript helper uses 5.9.3 and does not load tsconfig aliases.
+- NestJS and Zod used scip-typescript 0.6.2 with each repository's root tsconfig and no project dependency installation. Run `scip-typescript index --output "$work/$project.scip"`. External types may be missing. ContextVoyage’s native TypeScript helper uses 5.9.3 and does not load tsconfig aliases.
 - Gin and client-go used scip-go 0.2.10 with Go 1.27.5 on macOS arm64. Run `CGO_ENABLED=0 GOWORK=off scip-go index --output "$work/$project.scip"`. Keep tracked generated files and tests. Build tags and platform affect the export.
 
-With the artifacts in place, return to the DepVoyage checkout. Generate the manifests for the attested commits, freeze the targets in a fresh directory and compare the resulting source lines and target names with the checked-in files. Export fingerprints can change with build metadata.
+With the artifacts in place, return to the ContextVoyage checkout. Generate the manifests for the attested commits, freeze the targets in a fresh directory and compare the resulting source lines and target names with the checked-in files. Export fingerprints can change with build metadata.
 
 ```sh
 for project in commons-lang spring-petclinic hawkbit nest zod gin client-go; do
@@ -181,7 +181,7 @@ python3 -m benchmarks.benchmark_scip_public "$work" --labels "$work/new-labels"
 
 Use a clean single Git checkout and an export produced from that exact commit. The benchmark runs the selected [native compiler helper](COMPILER.md) in a fresh in-memory index and saves its predictions **before** importing SCIP. It checks the manifest revision and artifact digest. The producer must attest which source it built. Keep build credentials and artifacts in trusted CI.
 
-From the DepVoyage checkout, install `python3 -m pip install -e '.[languages,scip]'`. Java needs a JDK, TypeScript needs Node and `npm ci --prefix depvoyage/compiler --ignore-scripts`, and Go needs the Go toolchain. Set `repo` to the absolute path of the target checkout and `bundle` to a private directory outside it. With scip-java installed, run this Maven example in an isolated build job.
+From the ContextVoyage checkout, install `python3 -m pip install -e '.[languages,scip]'`. Java needs a JDK, TypeScript needs Node and `npm ci --prefix depvoyage/compiler --ignore-scripts`, and Go needs the Go toolchain. Set `repo` to the absolute path of the target checkout and `bundle` to a private directory outside it. With scip-java installed, run this Maven example in an isolated build job.
 
 ```sh
 sha=$(git -C "$repo" rev-parse HEAD)
@@ -261,9 +261,9 @@ These are development cases from one known revision. We inspected source and run
 
 ## Application container validation
 
-**A deployment switch can change which source links are useful.** In Spring Cloud Data Flow, disabling tasks removed the task controller even with scheduling enabled. DepVoyage originally selected the delete service for that absent controller. It now leaves the selection open.
+**A deployment switch can change which source links are useful.** In Spring Cloud Data Flow, disabling tasks removed the task controller even with scheduling enabled. ContextVoyage originally selected the delete service for that absent controller. It now leaves the selection open.
 
-The [runner](../benchmarks/benchmark_containers.py) starts five open-source applications in Docker. Only the experiment runs application code. Normal indexing and the private dashboard use source evidence. The [input manifest](../benchmarks/container_sites.json) fixes the revisions, source digests, Java modules, call lines, provider declarations, profiles and switches. We inspected source and tested the runtime setup before freezing these inputs and scoring the unchanged v1.1.43 analyzer. This was the first DepVoyage evaluation of these two Spring projects. The other three reuse the earlier [source examples](#framework-source-checks).
+The [runner](../benchmarks/benchmark_containers.py) starts five open-source applications in Docker. Only the experiment runs application code. Normal indexing and the private dashboard use source evidence. The [input manifest](../benchmarks/container_sites.json) fixes the revisions, source digests, Java modules, call lines, provider declarations, profiles and switches. We inspected source and tested the runtime setup before freezing these inputs and scoring the unchanged v1.1.43 analyzer. This was the first ContextVoyage evaluation of these two Spring projects. The other three reuse the earlier [source examples](#framework-source-checks).
 
 | Application | How the probe identifies the actual dependency | Matching links |
 | --- | --- | ---: |
@@ -282,7 +282,7 @@ The [Spring probe](../benchmarks/containers/ServerProbe.java) starts each server
 | [Config Server 4.3.1](https://github.com/spring-cloud/spring-cloud-config/tree/1221e682a28cdc98765e48030d8a672bc934ecf6/spring-cloud-config-server) on Boot 3.5.8 | `native` and `git`, each with health enabled and disabled | 2/6 → 2/6 | 0/6 → 0/6 |
 | [Data Flow 2.11.5](https://github.com/spring-cloud/spring-cloud-dataflow/tree/aded769567a338ee32c1606ab78ec848e89d3b4e/spring-cloud-dataflow-server-core) on Boot 2.7.18 | `local`, four combinations of task and scheduling switches, streams disabled, H2 in memory | 6/9 → 8/9 | 2/7 → 0/7 |
 
-Each observation is one selected call under one configuration. The seven sites repeat across eight contexts. An active match requires the runtime bean name and the correct factory declaration path, starting line and digest. The check records concrete runtime types separately. It does not prove which method body executed. An inactive control checks only whether DepVoyage selected a provider for an absent consumer. An undecided result on an inactive control cannot establish that the analyzer detected the absence.
+Each observation is one selected call under one configuration. The seven sites repeat across eight contexts. An active match requires the runtime bean name and the correct factory declaration path, starting line and digest. The check records concrete runtime types separately. It does not prove which method body executed. An inactive control checks only whether ContextVoyage selected a provider for an absent consumer. An undecided result on an inactive control cannot establish that the analyzer detected the absence.
 
 The [first run](../benchmarks/container_first.json) matched 8/15 active observations. The [replay](../benchmarks/container_results.json) matched 10/15 after the resolver learned to read a [composed property switch and direct configuration imports](SPRING.md#composed-property-conditions). No active observation selected an incorrect provider. Five remained unresolved.
 
@@ -321,7 +321,7 @@ The five formerly unresolved observations involved health, Git and scheduler pro
 
 ## Spring runtime validation
 
-We started the complete Java samples in two pinned Spring projects and asked the running bean factory which dependencies it supplied. The [probe](../benchmarks/ContextProbe.java) uses Spring’s dependency registry. It checks object identity for three retained fields. For the storage service constructor and the startup factory method it uses the sole application dependency after excluding the factory owner. The probe receives no suggested bean names from DepVoyage.
+We started the complete Java samples in two pinned Spring projects and asked the running bean factory which dependencies it supplied. The [probe](../benchmarks/ContextProbe.java) uses Spring’s dependency registry. It checks object identity for three retained fields. For the storage service constructor and the startup factory method it uses the sole application dependency after excluding the factory owner. The probe receives no suggested bean names from ContextVoyage.
 
 | Application | Boot | Bindings | v1.1.40 calls matched | v1.1.42 replay |
 | --- | --- | ---: | ---: | ---: |
@@ -407,7 +407,7 @@ python3 -m benchmarks.benchmark_receivers --root /tmp/dv-java-projects --fetch -
 
 ## Java dispatch validation
 
-We used all 11 fixtures in the [virtual calls](https://github.com/opalj/JCG/blob/4737aac8c2652acded1c4505961b6af52d06ceeb/jcg_testcases/src/main/resources/java/VirtualCalls.md) and [Java 8 interface methods](https://github.com/opalj/JCG/blob/4737aac8c2652acded1c4505961b6af52d06ceeb/jcg_testcases/src/main/resources/java/Java8InterfaceMethods.md) suites of [OPAL JCG](https://github.com/opalj/JCG). The benchmark authors supply required and prohibited targets. They did not review DepVoyage. We selected these suites for inheritance and dispatch. They do not measure a whole application's call graph.
+We used all 11 fixtures in the [virtual calls](https://github.com/opalj/JCG/blob/4737aac8c2652acded1c4505961b6af52d06ceeb/jcg_testcases/src/main/resources/java/VirtualCalls.md) and [Java 8 interface methods](https://github.com/opalj/JCG/blob/4737aac8c2652acded1c4505961b6af52d06ceeb/jcg_testcases/src/main/resources/java/Java8InterfaceMethods.md) suites of [OPAL JCG](https://github.com/opalj/JCG). The benchmark authors supply required and prohibited targets. They did not review ContextVoyage. We selected these suites for inheritance and dispatch. They do not measure a whole application's call graph.
 
 | Evaluation | Exact sets | Required targets present | Prohibited targets returned | Other candidates |
 | --- | --- | --- | --- | --- |
@@ -452,7 +452,7 @@ The source-only configuration produced no external JAR edges by design. The libr
 
 ### What was checked
 
-- The [reference generator](../benchmarks/bytecode_reference.py) uses `javap` on released JARs and verifies the [pinned revisions and SHA-256 digests](../benchmarks/bytecode_projects.json). It runs separately from DepVoyage. It reads invocation instructions and line tables, keeps single-invocation lines containing the named call in the corresponding source and ranks them by a fixed seed, revision, file and line. It selects up to 30 calls to supplied libraries and ten JDK controls per project. The application's own binary is used only for reference labels.
+- The [reference generator](../benchmarks/bytecode_reference.py) uses `javap` on released JARs and verifies the [pinned revisions and SHA-256 digests](../benchmarks/bytecode_projects.json). It runs separately from ContextVoyage. It reads invocation instructions and line tables, keeps single-invocation lines containing the named call in the corresponding source and ranks them by a fixed seed, revision, file and line. It selects up to 30 calls to supplied libraries and ten JDK controls per project. The application's own binary is used only for reference labels.
 - The [locked sites](../benchmarks/bytecode_sites.json) require the exact artifact digest, binary owner, method name, parameter and return descriptor on each line. A missing, additional or different target fails the site. The controls ask whether an isolated JDK call acquired a spurious library target. They do not estimate precision across all code.
 - All 98 source citations matched. Both runs checked all three private dashboards in Chrome at 1350 and 390 pixels. The 916 indexed files had zero file errors and zero failed attributions. Unchanged refreshes reindexed zero files. No upstream build or application ran.
 - The first attempt stopped on a compiler symbol with no module before producing a score. A guard allowed the [first complete measurement](../benchmarks/bytecode_first.json). After that measurement, citing the method token fixed [a split invocation](https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/SqlSessionTemplate.java#L346-L347) and [a chained call](https://github.com/mybatis/spring/blob/392fbc526aca9767a5ab884554ab3f5d5faa3776/src/main/java/org/mybatis/spring/mapper/MapperScannerConfigurer.java#L421-L422). Both analyzer hashes are recorded.
@@ -522,7 +522,7 @@ On 28 December 2026 we froze the analyzer before opening four repositories absen
 | [NodeBB](https://github.com/NodeBB/NodeBB/tree/b80642d60afaf5a097239e4abb6fccec7978275d) | JavaScript route registrations | 18/18 | 0/6 | 5/6 | 1,362 | 0 |
 | [Directus](https://github.com/directus/directus/tree/7ef25318fc81c6d713b03e8ba2cc78ee1989facf) | TypeScript route registrations | 0/24 | 0/6 | 0/6 | 3,782 | 7 |
 
-All four private dashboards passed in Chrome at 1350 and 390 pixels. Each run indexed the entire workspace with DepVoyage's default file filters, then verified that an unchanged refresh reindexed zero files. The browser checked overview, health, file search, digest, change impact, source highlighting, page width and errors. The index reproduced all 126 selected source lines. No upstream project build or test suite ran. Directus is an additional source-available example under [MSCL-1.0-GPL](https://github.com/directus/directus/blob/7ef25318fc81c6d713b03e8ba2cc78ee1989facf/license) at this revision.
+All four private dashboards passed in Chrome at 1350 and 390 pixels. Each run indexed the entire workspace with ContextVoyage's default file filters, then verified that an unchanged refresh reindexed zero files. The browser checked overview, health, file search, digest, change impact, source highlighting, page width and errors. The index reproduced all 126 selected source lines. No upstream project build or test suite ran. Directus is an additional source-available example under [MSCL-1.0-GPL](https://github.com/directus/directus/blob/7ef25318fc81c6d713b03e8ba2cc78ee1989facf/license) at this revision.
 
 A fresh download reproduced every recorded field except elapsed times. Eight indexed files had syntax errors. All seven Directus errors occurred at [TypeScript type-only wildcard exports](https://github.com/directus/directus/blob/7ef25318fc81c6d713b03e8ba2cc78ee1989facf/sdk/src/index.ts#L9). OpenMRS had one error at an [annotated Java varargs declaration](https://github.com/openmrs/openmrs-core/blob/29ee09c12267235598a3673779b7a0a7dae23fbd/api/src/main/java/org/openmrs/api/db/hibernate/HibernateSessionFactoryBean.java#L83).
 
@@ -530,11 +530,11 @@ A fresh download reproduced every recorded field except elapsed times. Eight ind
 
 - OpenMRS missed a static initialization block in [Daemon](https://github.com/openmrs/openmrs-core/blob/29ee09c12267235598a3673779b7a0a7dae23fbd/api/src/main/java/org/openmrs/api/context/Daemon.java#L74) and a field initializer in [Security](https://github.com/openmrs/openmrs-core/blob/29ee09c12267235598a3673779b7a0a7dae23fbd/api/src/main/java/org/openmrs/util/Security.java#L49). At that revision the JDK helper needed a method caller. Neither site had one. Across this workspace there were 80,789 unresolved invocations and zero attribution failures.
 - NetBox missed calls to `has_feature`, `normalize_port_mapping` and `compute_flow_rate_display`. NodeBB emitted `GET /test` for a router with a [computed debug mount](https://github.com/NodeBB/NodeBB/blob/b80642d60afaf5a097239e4abb6fccec7978275d/src/routes/debug.js#L34). The reference expected an explicit unresolved marker.
-- The Directus reference considered literal paths within each controller. DepVoyage included [application mounts](https://github.com/directus/directus/blob/7ef25318fc81c6d713b03e8ba2cc78ee1989facf/api/src/app.ts#L321-L405) declared in another file. A separate [post-run audit](../benchmarks/mounted_results.json) joined each controller import with its literal mount and matched **23/24** full paths. The remaining miss is [SEARCH /shares](https://github.com/directus/directus/blob/7ef25318fc81c6d713b03e8ba2cc78ee1989facf/api/src/controllers/shares.ts#L147). Six interpolated paths retained a symbolic UUID constraint without the expected unresolved marker. Those six are outside the mount audit. These observations do not verify runtime registration or feature flags.
+- The Directus reference considered literal paths within each controller. ContextVoyage included [application mounts](https://github.com/directus/directus/blob/7ef25318fc81c6d713b03e8ba2cc78ee1989facf/api/src/app.ts#L321-L405) declared in another file. A separate [post-run audit](../benchmarks/mounted_results.json) joined each controller import with its literal mount and matched **23/24** full paths. The remaining miss is [SEARCH /shares](https://github.com/directus/directus/blob/7ef25318fc81c6d713b03e8ba2cc78ee1989facf/api/src/controllers/shares.ts#L147). Six interpolated paths retained a symbolic UUID constraint without the expected unresolved marker. Those six are outside the mount audit. These observations do not verify runtime registration or feature flags.
 
 ### Selection and reproduction
 
-The [reference generator](../benchmarks/reference_sites.py) reads source independently of DepVoyage. It uses simple declarations and explicitly imported public static Java methods, the Python standard library AST for directly imported functions and literal JavaScript and TypeScript router registrations. Negative controls include JDK calls, Python built-ins and middleware. For nonliteral expressions or mounts, the test requires explicit uncertainty. These rules exclude much of each repository. The same team chose the rules and inspected disagreements. A third party has yet to adjudicate the labels.
+The [reference generator](../benchmarks/reference_sites.py) reads source independently of ContextVoyage. It uses simple declarations and explicitly imported public static Java methods, the Python standard library AST for directly imported functions and literal JavaScript and TypeScript router registrations. Negative controls include JDK calls, Python built-ins and middleware. For nonliteral expressions or mounts, the test requires explicit uncertainty. These rules exclude much of each repository. The same team chose the rules and inspected disagreements. A third party has yet to adjudicate the labels.
 
 We ranked eligible locations within each category by SHA-256 of a fixed seed, revision, path, line and relation. We kept up to 24 positives, six controls and six nonliteral checks per project. The [locked manifest](../benchmarks/frozen_sites.json) includes the eligible counts. A second scorer compared exact target sets, including unexpected targets. Both scorers read the same graph. The [first complete results](../benchmarks/frozen_results.json) include the hashes of the 135 tracked analyzer files as a group and the manifest. The first attempt at reading back a dashboard graph stopped because multiple SQLite files existed. The runner now opens the registered graph. Neither the analyzer nor the labels changed during this evaluation.
 
@@ -548,7 +548,7 @@ Use `--root /path/to/checkouts` instead of `--fetch` for clean directories named
 
 ## Enterprise dashboard study
 
-On 28 December 2026 we tested DepVoyage against nine pinned public repositories. A team evaluating a new codebase should check its own framework's routes and calls. The first run on Kill Bill illustrates why. Default indexing left all eight routes unresolved while finding every selected call in pretix.
+On 28 December 2026 we tested ContextVoyage against nine pinned public repositories. A team evaluating a new codebase should check its own framework's routes and calls. The first run on Kill Bill illustrates why. Default indexing left all eight routes unresolved while finding every selected call in pretix.
 
 ### Java compiler recovery
 
@@ -608,7 +608,7 @@ The first pretix overview exceeded the browser's 30-second timeout. We changed t
 
 ### Study scope and reproduction
 
-Each project used a separate private workspace and a clean Git revision. We indexed source with the language parsers and refreshed the unchanged workspace. No upstream application, project build or upstream test suite ran. At 1350 and 390 pixels wide, Chrome checked the DepVoyage overview, health, path filter, file digest, change impact and one highlighted source line per project. It also checked page width, browser exceptions and HTTP errors. These checks exercise the desktop and narrow layouts in Chrome.
+Each project used a separate private workspace and a clean Git revision. We indexed source with the language parsers and refreshed the unchanged workspace. No upstream application, project build or upstream test suite ran. At 1350 and 390 pixels wide, Chrome checked the ContextVoyage overview, health, path filter, file digest, change impact and one highlighted source line per project. It also checked page width, browser exceptions and HTTP errors. These checks exercise the desktop and narrow layouts in Chrome.
 
 The [original v1.1.26 results](../benchmarks/enterprise_results.json) include misses, label hashes, file counts and single-run timings. Each expected match requires the specified file, line, relation and target. A wrong extra target also appears as a gap. In the original v1.1.26 default runs, 87 of 92 selected lines matched their retained excerpts. The remaining five, two Avro lines and three Go module lines, were intentionally masked as deployment metadata. The 74 files with errors include TypeScript, Go and JavaScript. The examples leave most of the 23,102 indexed files unscored.
 
@@ -673,9 +673,9 @@ work=$(mktemp -d)
 mkdir -p "$work/app/orders" "$work/app/shipping"
 printf '%s\n' 'class Orders { void send() { kafkaTemplate.send("cancelled", Map.of("order_id", 7)); } }' > "$work/app/orders/Orders.java"
 printf '%s\n' '@broker.subscriber("cancelled")' 'def receive(event): return event["order_id"]' > "$work/app/shipping/listener.py"
-python3 -m depvoyage --db "$work/base.sqlite" index "$work/app"
+python3 -m contextvoyage --db "$work/base.sqlite" index "$work/app"
 printf '%s\n' 'class Orders { void send() { kafkaTemplate.send("cancelled", Map.of("id", 7)); } }' > "$work/app/orders/Orders.java"
-python3 -m depvoyage --db "$work/head.sqlite" index "$work/app"
+python3 -m contextvoyage --db "$work/head.sqlite" index "$work/app"
 python3 -m depvoyage.review "$work/base.sqlite" "$work/head.sqlite"
 ```
 
@@ -699,7 +699,7 @@ For a primitive numeric field in an Avro `.avsc` file, `int` to `long` gives `ne
 
 Avro comparisons cover inline records, arrays, map values and nullable wrappers with one non-null branch. A new field may need a default for new readers of older data. A removed field may need a default for older readers of new data. `removed_avro_default` flags the loss of a declared default. See [Avro schema resolution](https://avro.apache.org/docs/1.12.0/specification/#schema-resolution). The comparison records default presence only. Named references, aliases, promotions, defaults, logical types and multi-record unions still require verification. The local hints remain `unverified` and do not satisfy `missing_compatibility_checks`. Use the [enterprise review workflow](ENTERPRISE.md#choose-pr-gate-checks) and a matching Schema Registry or oasdiff result.
 
-Run `depvoyage refresh` after upgrading and before editing. Rebuild both sides with matching settings, restart readers and republish shared indexes. The saved index format and permissions have not changed. The new extractor version forces a fresh parse.
+Run `contextvoyage refresh` after upgrading and before editing. Rebuild both sides with matching settings, restart readers and republish shared indexes. The saved index format and permissions have not changed. The new extractor version forces a fresh parse.
 
 ## Public event benchmark
 
@@ -724,7 +724,7 @@ The first group covers [Spring Kafka](https://github.com/spring-projects/spring-
 
 The [scorer](../benchmarks/benchmark_multilang_calls.py) checks the caller file and line, cross-file target path and class plus method name. Overload signatures and generated ordinals are ignored. A control is a line where no cross-file project call is expected. An extra target is recorded even when the expected target matches.
 
-| Pinned checkout | Tracked / indexed files | DepVoyage first | DepVoyage replay | Repowise 0.65.0 | Controls |
+| Pinned checkout | Tracked / indexed files | ContextVoyage first | ContextVoyage replay | Repowise 0.65.0 | Controls |
 | --- | --- | --- | --- | --- | --- |
 | [RocketMQ](https://github.com/apache/rocketmq/tree/d8cd820487930c00bef1f6601bf112c7e5f35db1) · Java | 2828 / 2490 | 11/11 | 11/11 | 11/11 | 4 |
 | [TypeORM](https://github.com/typeorm/typeorm/tree/908d33f52c3d0f214fad71bb3e0f32da2401a20b) · TypeScript | 3832 / 3733 | 13/13 | 13/13 | 13/13 | 4 |
@@ -733,7 +733,7 @@ The [scorer](../benchmarks/benchmark_multilang_calls.py) checks the caller file 
 
 For the [first three projects](../benchmarks/multilang_sites.json), [1.1.48](../benchmarks/multilang_first.json) matched 24/39. The [replay](../benchmarks/multilang_results.json) adds [C# static calls](INJECTION.md#c-sharp-static-calls). The [Serilog labels](../benchmarks/serilog_sites.json) were frozen separately after that work. The [first development build](../benchmarks/serilog_first.json) missed all 14 Serilog calls while Repowise found all 14. The [rerun](../benchmarks/serilog_results.json) handles trailing defaults, global namespace imports in ancestor directories and calls in constructors. Use the analyzer digests to distinguish the two development builds.
 
-Neither tool linked a control or reported an additional target on these replay sites. The whole-checkout replays recorded zero DepVoyage parse errors after narrow grammar retries for a Java escaped quote and two C# LINQ files. The private dashboard opened indexed source and line citations at 1350 and 390 pixels for each project.
+Neither tool linked a control or reported an additional target on these replay sites. The whole-checkout replays recorded zero ContextVoyage parse errors after narrow grammar retries for a Java escaped quote and two C# LINQ files. The private dashboard opened indexed source and line citations at 1350 and 390 pixels for each project.
 
 One evaluator selected these sites before scoring. The samples concentrate on a few utility classes. The fixes used the misses, so the reruns measure regression coverage. The study does not estimate repository-wide recall, overload resolution, runtime accuracy or general parity. [Reproduce the indexes separately](../CONTRIBUTING.md#replay-source-comparisons).
 
@@ -743,13 +743,13 @@ We froze a separate [label set](../benchmarks/fluent_sites.json) on [FluentValid
 
 | Run | Matched | Linked controls | Additional targets |
 | --- | --- | --- | --- |
-| [DepVoyage 1.1.49 first run](../benchmarks/fluent_first.json) | 0/13 | 0/103 | 0 |
-| [DepVoyage 1.1.50 replay](../benchmarks/fluent_results.json) | 10/13 | 0/103 | 0 |
+| [ContextVoyage 1.1.49 first run](../benchmarks/fluent_first.json) | 0/13 | 0/103 | 0 |
+| [ContextVoyage 1.1.50 replay](../benchmarks/fluent_results.json) | 10/13 | 0/103 | 0 |
 | Repowise 0.65.0 | 13/13 | 0/103 | 4 |
 
 The [C# update](INJECTION.md#c-sharp-static-calls) follows imports relative to their declaring namespace and accepts calls from generic classes. The remaining three sites use [two competing overloads](https://github.com/FluentValidation/FluentValidation/blob/5903fa65863ec66dabf10646b9c09b33130a03e8/src/FluentValidation/DefaultValidatorOptions.cs#L70-L80). Repowise's four additional targets correspond to `IRuleBuilder.SetValidator` on the same lines as the range factory calls. Those lines contain two calls, so the extra targets do not establish an error.
 
-DepVoyage indexed 258 files out of 296 tracked, recorded zero parse errors and passed dashboard navigation and source citation checks at 1350 and 390 pixels in both runs. The first run evaluated an unchanged release on a new project. The replay used the misses for development. One evaluator selected the examples. [Run the comparison](../CONTRIBUTING.md#replay-source-comparisons) before generalizing to another codebase.
+ContextVoyage indexed 258 files out of 296 tracked, recorded zero parse errors and passed dashboard navigation and source citation checks at 1350 and 390 pixels in both runs. The first run evaluated an unchanged release on a new project. The replay used the misses for development. One evaluator selected the examples. [Run the comparison](../CONTRIBUTING.md#replay-source-comparisons) before generalizing to another codebase.
 
 ## FastAPI call comparison
 
@@ -757,20 +757,20 @@ We selected a new [FastAPI full-stack template revision](https://github.com/fast
 
 | Tool | Expected calls found | Extra targets | Controls with a false link |
 | --- | --- | --- | --- |
-| DepVoyage 1.1.47 | 23/23 | 0 | 0/6 |
+| ContextVoyage 1.1.47 | 23/23 | 0 | 0/6 |
 | Repowise 0.65.0, fast mode | 23/23 | 0 | 0/6 |
 
-The template [requires Python 3.14](https://github.com/fastapi/full-stack-fastapi-template/blob/7578e890e346fad139e34ce8900fd6b72ef7ccb1/backend/pyproject.toml). A preliminary DepVoyage run on 3.13 produced one syntax error in `backend/app/api/deps.py` outside the labels. The [recorded run](../benchmarks/template_results.json) used Python 3.14.4 and had zero parse errors. DepVoyage verified 29 citations and its private dashboard at 1350 and 390 pixels. No template application code was executed.
+The template [requires Python 3.14](https://github.com/fastapi/full-stack-fastapi-template/blob/7578e890e346fad139e34ce8900fd6b72ef7ccb1/backend/pyproject.toml). A preliminary ContextVoyage run on 3.13 produced one syntax error in `backend/app/api/deps.py` outside the labels. The [recorded run](../benchmarks/template_results.json) used Python 3.14.4 and had zero parse errors. ContextVoyage verified 29 citations and its private dashboard at 1350 and 390 pixels. No template application code was executed.
 
 These are source-derived labels from one evaluator. This tie concerns direct cross-file calls, with no independent human adjudication. The comparison does not measure framework injection, cross-service accuracy, dashboard quality or review outcomes. See [reproduction](../CONTRIBUTING.md#replay-source-comparisons) and the earlier NetBox comparison below.
 
 ## NetBox call comparison
 
-On 28 December 2026, DepVoyage, Repowise 0.65.0 and Graphify 0.9.132 each matched all 24 expected cross-file Python calls and returned no cross-file targets at six built-in calls. [Recorded counts](../benchmarks/netbox_calls.json) cover [30 previously selected sites](../benchmarks/frozen_sites.json) from the same NetBox revision. Our [source-based label generator](../benchmarks/reference_sites.py) selects simple calls with one call per line. These labels predate this comparison and were visible during development. This is a regression sample. It cannot rank product accuracy, ticket interpretation, performance or cross-service impact.
+On 28 December 2026, ContextVoyage, Repowise 0.65.0 and Graphify 0.9.132 each matched all 24 expected cross-file Python calls and returned no cross-file targets at six built-in calls. [Recorded counts](../benchmarks/netbox_calls.json) cover [30 previously selected sites](../benchmarks/frozen_sites.json) from the same NetBox revision. Our [source-based label generator](../benchmarks/reference_sites.py) selects simple calls with one call per line. These labels predate this comparison and were visible during development. This is a regression sample. It cannot rank product accuracy, ticket interpretation, performance or cross-service impact.
 
-The [scorer](../benchmarks/benchmark_call_comparison.py) checks revisions, normalizes Python targets by file and qualified name and compares exact sets by source line. It reads DepVoyage `py_calls`, Repowise `calls` with recorded call lines, and Graphify `calls` with line locations including repeated sites. Precision and recall count targets. The exact-site count includes controls. Graphify reported an incomplete parse of `mkdocs.yml` and 119 files with no symbols. The sample covers only the labeled Python lines. Repowise used fast indexing on a shallow checkout.
+The [scorer](../benchmarks/benchmark_call_comparison.py) checks revisions, normalizes Python targets by file and qualified name and compares exact sets by source line. It reads ContextVoyage `py_calls`, Repowise `calls` with recorded call lines, and Graphify `calls` with line locations including repeated sites. Precision and recall count targets. The exact-site count includes controls. Graphify reported an incomplete parse of `mkdocs.yml` and 119 files with no symbols. The sample covers only the labeled Python lines. Repowise used fast indexing on a shallow checkout.
 
-To repeat, use Python 3.13 with the [isolated provider environments](PROVIDERS.md#reproduce-the-five-repository-lab). Use disposable copies and a temporary home because provider initialization can write editor settings and Git hooks. Run from the DepVoyage checkout. Fetching the public source and installing tools require network access. The scorer runs offline.
+To repeat, use Python 3.13 with the [isolated provider environments](PROVIDERS.md#reproduce-the-five-repository-lab). Use disposable copies and a temporary home because provider initialization can write editor settings and Git hooks. Run from the ContextVoyage checkout. Fetching the public source and installing tools require network access. The scorer runs offline.
 
 ```sh
 lab=$(mktemp -d)

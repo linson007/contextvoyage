@@ -28,13 +28,13 @@ class SetupTests(unittest.TestCase):
 
     def cli(self, action, *args):
         root = ["--root"] if action == "connect" else []
-        argv = ["depvoyage", action, *root, str(self.root), "--home", str(self.home), *args]
+        argv = ["contextvoyage", action, *root, str(self.root), "--home", str(self.home), *args]
         with patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()) as out:
             engine.main()
             return out.getvalue()
 
     def managed(self, *args):
-        argv = ["depvoyage", *args, "--home", str(self.home)]
+        argv = ["contextvoyage", *args, "--home", str(self.home)]
         with patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()) as out:
             engine.main()
             return out.getvalue()
@@ -229,7 +229,7 @@ class SetupTests(unittest.TestCase):
         self.assertIn("Files 3", self.managed("refresh", "--workspace", key))
         self.assertEqual(json.loads(self.managed("index_status", "--workspace", self.root.name))["files"], 2)
         config = json.loads(self.managed("connect", "--print", "--workspace", "other"))
-        self.assertIn(str(self.home / (key + ".sqlite")), config["mcpServers"]["depvoyage"]["args"])
+        self.assertIn(str(self.home / (key + ".sqlite")), config["mcpServers"]["contextvoyage"]["args"])
         with patch.object(web, "start") as start:
             self.managed("web", "--workspace", "other")
             self.assertEqual(start.call_args.args[1], key)
@@ -261,12 +261,12 @@ class SetupTests(unittest.TestCase):
             self.assertIn(f"Refreshing {self.root} (full workspace)", self.managed("refresh"))
 
     def test_upgrade_and_update_alias(self):
-        prefix = self.root / "depvoyage"
+        prefix = self.root / "contextvoyage"
         prefix.mkdir()
         (prefix / "uv-receipt.toml").touch()
         for action in ("upgrade", "update"):
             with (
-                patch.object(sys, "argv", ["depvoyage", action]),
+                patch.object(sys, "argv", ["contextvoyage", action]),
                 patch.object(sys, "prefix", str(prefix)),
                 patch.object(onboarding, "__file__", str(prefix / "lib/onboarding.py")),
                 patch("shutil.which", return_value="/bin/uv"),
@@ -276,7 +276,7 @@ class SetupTests(unittest.TestCase):
                 engine.main()
                 directory.assert_called_once_with(["/bin/uv", "--no-config", "tool", "dir"], text=True)
                 run.assert_called_once_with(
-                    ["/bin/uv", "--no-config", "tool", "upgrade", "depvoyage"], check=True
+                    ["/bin/uv", "--no-config", "tool", "upgrade", "contextvoyage"], check=True
                 )
                 run.reset_mock()
                 directory.return_value = str(self.home)
@@ -309,7 +309,7 @@ class SetupTests(unittest.TestCase):
         workspace = web.Workspace(self.home, demo=False)
         (key,) = workspace.repos
         summary = workspace.run("summary", key)
-        self.assertEqual(summary["mcp"], config["mcpServers"]["depvoyage"])
+        self.assertEqual(summary["mcp"], config["mcpServers"]["contextvoyage"])
         self.assertEqual(summary["status"]["native"]["files"], 1)
         with closing(sqlite3.connect(":memory:")) as fresh:
             engine.index(fresh, self.root, code=True)
@@ -380,8 +380,8 @@ class SetupTests(unittest.TestCase):
             self.assertIn("entire indexed workspace", output)
             self.assertIn("Workspace summary", output)
             self.assertIn("Repositories 1", output)
-            self.assertIn("DepVoyage is ready", output)
-            self.assertIn("depvoyage connect", output)
+            self.assertIn("ContextVoyage is ready", output)
+            self.assertIn("contextvoyage connect", output)
             for client in ("claude", "cursor"):
                 self.assertTrue((self.root / onboarding.CLIENTS[client]).is_file())
             self.assertFalse((self.root / ".codex/config.toml").exists())
@@ -409,7 +409,7 @@ class SetupTests(unittest.TestCase):
     def test_client_conflict_prevents_partial_setup(self):
         self.cli("init", "--yes")
         path = self.root / ".mcp.json"
-        content = '{"mcpServers":{"depvoyage":{"command":"existing"}}}'
+        content = '{"mcpServers":{"contextvoyage":{"command":"existing"}}}'
         path.write_text(content)
         self.assertIn("Conflict", self.cli("connect", "--status"))
         for names in (("cursor", "claude"), ("cursor", "--status"), ("unknown",)):
@@ -572,7 +572,7 @@ class SetupTests(unittest.TestCase):
         self.cli("connect", "codex")
         self.cli("connect", "codex")
         path = self.root / ".codex/config.toml"
-        self.assertEqual(path.read_text().count("[mcp_servers.depvoyage]"), 1)
+        self.assertEqual(path.read_text().count("[mcp_servers.contextvoyage]"), 1)
         if sys.version_info >= (3, 11):
             path.write_text('# keep this\n[mcp_servers.other]\ncommand="other"\n')
             self.cli("connect", "codex")
@@ -593,7 +593,7 @@ class SetupTests(unittest.TestCase):
         self.cli("init", "--yes", "--client", "cursor")
         self.assertIn("cursor project entry matches", self.cli("doctor"))
         path = self.root / ".cursor/mcp.json"
-        original = '{"mcpServers":{"depvoyage":{"command":"unrelated"}}}'
+        original = '{"mcpServers":{"contextvoyage":{"command":"unrelated"}}}'
         path.write_text(original)
         with self.assertRaises(SystemExit):
             self.cli("doctor")

@@ -95,7 +95,7 @@ class CompilerTests(unittest.TestCase):
         graph.restrict(self.db, ["shop/api"])
         self.assertEqual(leaves(), {})
         self.assertNotIn("node", target())
-        answer = graph.run(self.db, "depvoyage_explore", query="symbol:submit", source="none")
+        answer = graph.run(self.db, "contextvoyage_explore", query="symbol:submit", source="none")
         self.assertNotIn("shop/units.ts", str(answer))
         self.assertFalse(self.db.execute("SELECT 1 FROM words WHERE node LIKE '%shop/units.ts%'").fetchone())
 

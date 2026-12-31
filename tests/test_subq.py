@@ -147,7 +147,7 @@ class ReviewTests(unittest.TestCase):
         stream = "".join(json.dumps(dict(jsonrpc="2.0", id=i, method="ping")) + "\n" for i in (1, 2))
         output = io.StringIO()
         with (
-            patch.object(sys, "argv", ["depvoyage", "--db", str(self.path), "serve"]),
+            patch.object(sys, "argv", ["contextvoyage", "--db", str(self.path), "serve"]),
             patch.object(sys, "stdin", io.StringIO(stream)),
             patch.object(sys, "stdout", output),
             patch.object(engine, "dispatch", side_effect=[RuntimeError(), {"id": 2, "result": {}}]),

@@ -20,7 +20,7 @@ def request(name, **arguments):
 
 def walkthrough():
     review = request("review_change", paths=["orders/api.py"])
-    explore = request("depvoyage_explore", query="Who calls cancel_order?")
+    explore = request("contextvoyage_explore", query="Who calls cancel_order?")
     with TemporaryDirectory() as directory:
         root = Path(directory)
         web.sample(root)
@@ -123,7 +123,7 @@ def subscribers(root, review, excluded):
             for item in group["evidence"]
             if item["target"] == "topic:order.cancelled"
         )
-        query = request("depvoyage_explore", query="Who consumes order.cancelled?", source="none")
+        query = request("contextvoyage_explore", query="Who consumes order.cancelled?", source="none")
         answer = dispatch(db, query, explore=True, root=root)
         consumers = sorted(
             (edge["path"], edge["line"])

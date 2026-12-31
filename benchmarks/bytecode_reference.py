@@ -1,4 +1,4 @@
-"""Derive a blind call sample from published Java bytecode, without importing DepVoyage."""
+"""Derive a blind call sample from published Java bytecode, without importing ContextVoyage."""
 
 import argparse
 import hashlib

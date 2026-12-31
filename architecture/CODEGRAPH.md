@@ -1,16 +1,16 @@
-# DepVoyage and CodeGraph
+# ContextVoyage and CodeGraph
 
 **31 December 2026 · Coding-agent evaluation**
 
-Choose by the work the agent must do. For teams that need to trace an event, a schema change or a file handoff across repositories, start a [scoped DepVoyage pilot](AGENT_CONTEXT.md#roll-out-to-a-team). For a developer working primarily in Swift, C++, PHP or Ruby, [CodeGraph's language coverage](https://github.com/colbymchenry/codegraph/blob/f3623e3f74d42693e84e160f1243ee3416dd948f/README.md#supported-languages) is a reason to try it first. Run your own tasks before standardizing either choice.
+Choose by the work the agent must do. For teams that need to trace an event, a schema change or a file handoff across repositories, start a [scoped ContextVoyage pilot](AGENT_CONTEXT.md#roll-out-to-a-team). For a developer working primarily in Swift, C++, PHP or Ruby, [CodeGraph's language coverage](https://github.com/colbymchenry/codegraph/blob/f3623e3f74d42693e84e160f1243ee3416dd948f/README.md#supported-languages) is a reason to try it first. Run your own tasks before standardizing either choice.
 
-On **six new projects with cross-file calls**, DepVoyage Explore returned every required source line for **10 of 18** questions, CodeGraph for **9 of 18** and the previous DepVoyage workflow for **5 of 18** after 48 extra reads. Explore supplied more complete caller lists. CodeGraph did better on questions about behavior. A one-question difference on a selected sample leaves the overall ranking uncertain.
+On **six new projects with cross-file calls**, ContextVoyage Explore returned every required source line for **10 of 18** questions, CodeGraph for **9 of 18** and the previous ContextVoyage workflow for **5 of 18** after 48 extra reads. Explore supplied more complete caller lists. CodeGraph did better on questions about behavior. A one-question difference on a selected sample leaves the overall ranking uncertain.
 
-An earlier first run on six different projects yielded **11 of 18** for DepVoyage and **10 of 18** for CodeGraph. The much larger difference on the [58-question replay](#development-and-regression-results) includes questions used to improve DepVoyage. Use these measurements to decide what to test in your repositories. The metric measures source retrieval. An agent can still write an incorrect patch with every line in hand.
+An earlier first run on six different projects yielded **11 of 18** for ContextVoyage and **10 of 18** for CodeGraph. The much larger difference on the [58-question replay](#development-and-regression-results) includes questions used to improve ContextVoyage. Use these measurements to decide what to test in your repositories. The metric measures source retrieval. An agent can still write an incorrect patch with every line in hand.
 
 [Try Explore](AGENT_CONTEXT.md) · [Inspect the measurements](../benchmarks/explore_results.json) · [Read the questions and scorer](../benchmarks/benchmark_explore.py) · [Reproduce the study](#reproduce-the-study)
 
-## What changed in DepVoyage
+## What changed in ContextVoyage
 
 | Problem seen in the earlier workflow | Change in 1.1.71 | What to verify |
 | --- | --- | --- |
@@ -23,17 +23,17 @@ An earlier first run on six different projects yielded **11 of 18** for DepVoyag
 
 ## Cross-file challenge
 
-Each of the six libraries below contributes one caller question and one path question that require source from at least two files, plus one question about a branch. All 18 questions and 51 required locations were recorded before either tool ran. The [label manifest](../benchmarks/explore_results.json) has SHA-256 `2b66a1dc26b8745c06f2e74fe6b15fdabdddcd88b1d1d7669edfd5bec7ecd8a2`. The baseline was [main at d97c779](https://github.com/linson007/depvoyage/tree/d97c779353255fad83e0bcffd2179dedecc3104d). These questions are separate from the original 58. All six DepVoyage indexes reported zero file errors. That check cannot detect missed relationships.
+Each of the six libraries below contributes one caller question and one path question that require source from at least two files, plus one question about a branch. All 18 questions and 51 required locations were recorded before either tool ran. The [label manifest](../benchmarks/explore_results.json) has SHA-256 `2b66a1dc26b8745c06f2e74fe6b15fdabdddcd88b1d1d7669edfd5bec7ecd8a2`. The baseline was [main at d97c779](https://github.com/linson007/depvoyage/tree/d97c779353255fad83e0bcffd2179dedecc3104d). These questions are separate from the original 58. All six ContextVoyage indexes reported zero file errors. That check cannot detect missed relationships.
 
 | Cross-file challenge | Complete questions | Required lines shown | Median returned tokens per question | Extra file reads |
 | --- | ---: | ---: | ---: | ---: |
-| DepVoyage 1.1.70 Compact, context lookup plus reads | 5 / 18 | 21 / 51 | 3,780 | 48 |
-| DepVoyage 1.1.70 Compact, planned lookup plus reads | 5 / 18 | 21 / 51 | 3,889.5 | 48 |
+| ContextVoyage 1.1.70 Compact, context lookup plus reads | 5 / 18 | 21 / 51 | 3,780 | 48 |
+| ContextVoyage 1.1.70 Compact, planned lookup plus reads | 5 / 18 | 21 / 51 | 3,889.5 | 48 |
 | Explore with grammars, optional compilers off | 4 / 18 | 27 / 51 | 926.5 | 0 |
 | Explore with applicable compilers | 10 / 18 | 34 / 51 | 1,153 | 0 |
 | CodeGraph 1.6.7 default Explore | 9 / 18 | 30 / 51 | 3,699.5 | 0 |
 
-| Source selection | DepVoyage complete | CodeGraph complete | Evidence to check |
+| Source selection | ContextVoyage complete | CodeGraph complete | Evidence to check |
 | --- | --- | --- | --- |
 | [Werkzeug](https://github.com/pallets/werkzeug/tree/8c997aa1b7b7ebdf837be46896f26e1ac5d57ef9), Python | Caller | Path, behavior | Explore returned five calls to `iri_to_uri`. It missed the route through a locally constructed request object and the second `NotFound` check. |
 | [Yup](https://github.com/jquense/yup/tree/ff31eee8a2b10c938bb3a22544d9e33957a8cf01), TypeScript | Caller, path | Caller, path, behavior | Explore showed the edge exclusion and clipped the final sort. |
@@ -42,7 +42,7 @@ Each of the six libraries below contributes one caller question and one path que
 | [Json.NET](https://github.com/JamesNK/Newtonsoft.Json/tree/aa5337a19beb99e513d36c7a8c0b17fff4f4ad26), C# | Caller, path | Path, behavior | Explore followed the naming strategy across files. CodeGraph returned the guard that leaves dictionary keys unchanged. |
 | [serde_json](https://github.com/serde-rs/json/tree/718f0a6065a20e3fc9a8a20de02e09c74cd27ac4), Rust | None | Path | Neither showed both calls wrapped in macros. Explore could not narrow the formatter and missed a method on a borrowed receiver. |
 
-**Read the split before the total.** DepVoyage and CodeGraph respectively completed 5 and 2 caller questions, 4 and 4 paths, and 1 and 3 behavior questions. A path score only checks source lines. Inspect directed links before relying on it. None of the trials measured generated patches or independent task success.
+**Read the split before the total.** ContextVoyage and CodeGraph respectively completed 5 and 2 caller questions, 4 and 4 paths, and 1 and 3 behavior questions. A path score only checks source lines. Inspect directed links before relying on it. None of the trials measured generated patches or independent task success.
 
 ### What changed after the cross-file challenge
 
@@ -52,8 +52,8 @@ Replaying the same questions after those changes recovered all five missed behav
 
 | Cross-file replay after fixes | Complete questions | Required lines shown | Median returned tokens per question | Extra file reads |
 | --- | ---: | ---: | ---: | ---: |
-| DepVoyage 1.1.70 Compact, context lookup plus reads | 5 / 18 | 21 / 51 | 3,770 | 48 |
-| DepVoyage 1.1.70 Compact, planned lookup plus reads | 5 / 18 | 21 / 51 | 3,879.5 | 48 |
+| ContextVoyage 1.1.70 Compact, context lookup plus reads | 5 / 18 | 21 / 51 | 3,770 | 48 |
+| ContextVoyage 1.1.70 Compact, planned lookup plus reads | 5 / 18 | 21 / 51 | 3,879.5 | 48 |
 | Explore with grammars, optional compilers off | 9 / 18 | 39 / 51 | 926.5 | 0 |
 | Explore with applicable compilers | 15 / 18 | 46 / 51 | 1,151.5 | 0 |
 | CodeGraph 1.6.7 default Explore | 9 / 18 | 30 / 51 | 3,699.5 | 0 |
@@ -66,20 +66,20 @@ The questions and required locations were fixed before running either tool on th
 
 | First run | Complete questions | Required lines shown | Median returned tokens per question | Extra file reads |
 | --- | ---: | ---: | ---: | ---: |
-| DepVoyage 1.1.68 Compact, context lookup plus reads | 6 / 18 | 30 / 60 | 3,850.5 | 48 |
-| DepVoyage 1.1.68 Compact, planned lookup plus reads | 6 / 18 | 30 / 60 | 3,785 | 48 |
+| ContextVoyage 1.1.68 Compact, context lookup plus reads | 6 / 18 | 30 / 60 | 3,850.5 | 48 |
+| ContextVoyage 1.1.68 Compact, planned lookup plus reads | 6 / 18 | 30 / 60 | 3,785 | 48 |
 | Explore with grammars, optional compilers off | 5 / 18 | 32 / 60 | 1,168 | 0 |
 | Explore with applicable compilers | 11 / 18 | 42 / 60 | 1,196.5 | 0 |
 | CodeGraph 1.6.7 default Explore | 10 / 18 | 43 / 60 | 3,808 | 0 |
 
 An entry below names the questions for which **every required line** appeared. The questions test code retrieval. An agent might solve the task with less evidence or fail despite having every line. We did not run a coding model or score generated patches.
 
-| Source selection | DepVoyage with applicable compilers | CodeGraph | What separated them |
+| Source selection | ContextVoyage with applicable compilers | CodeGraph | What separated them |
 | --- | --- | --- | --- |
 | [Click](https://github.com/pallets/click/tree/fb0a8e1a6283e5267478120a6cc0a01909fff3b0), Python | Caller, path | Behavior | Explore recovered all three calls to `_build_prompt` and the formatting path. CodeGraph showed the negative-answer branch. |
-| [Cobra](https://github.com/spf13/cobra/tree/7e347144575b042e329f09a3d14110197f6d293a), Go | Caller, path | Path | DepVoyage showed both calls to `findSuggestions` in `args.go`. Both missed the complete prefix-selection branch. |
-| [Immer](https://github.com/immerjs/immer/tree/06364d1444eb72619418154391762dc589c65890), TypeScript | Caller, path, behavior | Path, behavior | DepVoyage showed both `processResult` call sites. One other file, `src/types/types-external.ts`, failed to parse in every DepVoyage configuration. The three tasks remained in the denominator. |
-| [Humanizer](https://github.com/Humanizr/Humanizer/tree/087e1b924ae9e71368d20634a1c05d19d9862414), C# | None | Caller, path | DepVoyage initially indexed classes without indexing ordinary method declarations. CodeGraph returned the caller and the path through the C# source. |
+| [Cobra](https://github.com/spf13/cobra/tree/7e347144575b042e329f09a3d14110197f6d293a), Go | Caller, path | Path | ContextVoyage showed both calls to `findSuggestions` in `args.go`. Both missed the complete prefix-selection branch. |
+| [Immer](https://github.com/immerjs/immer/tree/06364d1444eb72619418154391762dc589c65890), TypeScript | Caller, path, behavior | Path, behavior | ContextVoyage showed both `processResult` call sites. One other file, `src/types/types-external.ts`, failed to parse in every ContextVoyage configuration. The three tasks remained in the denominator. |
+| [Humanizer](https://github.com/Humanizr/Humanizer/tree/087e1b924ae9e71368d20634a1c05d19d9862414), C# | None | Caller, path | ContextVoyage initially indexed classes without indexing ordinary method declarations. CodeGraph returned the caller and the path through the C# source. |
 | [Commons IO](https://github.com/apache/commons-io/tree/3b7d3babba6a946fff1deb9187233f41de822a5f), Java | Caller, path | Caller, path | Both found the path through `doGetPath`. Neither supplied the whole prefix check in `concat`. |
 | [itoa](https://github.com/dtolnay/itoa/tree/9339ca99a43c550b5ee36e2afe524d1c90413461), Rust | Path, behavior | Path, behavior | Both missed two `divmod100` call sites in macro definitions. This label includes literal sites even when neither tool expands macros. |
 
@@ -87,11 +87,11 @@ The largest configuration effect came from enabling compilers. On this run they 
 
 ### What the metric counts
 
-- **Versions.** The first 58 questions used [DepVoyage 1.1.68 at c0c6efc](https://github.com/linson007/depvoyage/tree/c0c6efc0fa08f84e62b74ef152a2ff8fcdef8d17) as the baseline. The early Explore process identified itself as 1.1.69, a development stamp. Public 1.1.69 contains different changes. The later cross-file challenge used 1.1.70 and the 1.1.71 feature worktree. The comparison executable was [the published CodeGraph 1.6.7 package](https://www.npmjs.com/package/@colbymchenry/codegraph/v/1.6.7). The separate implementation review used [CodeGraph main at f3623e3](https://github.com/colbymchenry/codegraph/tree/f3623e3f74d42693e84e160f1243ee3416dd948f). Main includes newer status and synchronization changes.
+- **Versions.** The first 58 questions used [ContextVoyage 1.1.68 at c0c6efc](https://github.com/linson007/depvoyage/tree/c0c6efc0fa08f84e62b74ef152a2ff8fcdef8d17) as the baseline. The early Explore process identified itself as 1.1.69, a development stamp. Public 1.1.69 contains different changes. The later cross-file challenge used 1.1.70 and the 1.1.71 feature worktree. The comparison executable was [the published CodeGraph 1.6.7 package](https://www.npmjs.com/package/@colbymchenry/codegraph/v/1.6.7). The separate implementation review used [CodeGraph main at f3623e3](https://github.com/colbymchenry/codegraph/tree/f3623e3f74d42693e84e160f1243ee3416dd948f). Main includes newer status and synchronization changes.
 - **Same source.** The harness extracts regular files from pinned Git commits into disposable folders. Filters select library roots, exclude most tests, and for ripgrep use only `crates/globset/src`. Inline Rust tests remain. Both tools see the same selected code. There is no application build, dependency restoration, Git history or tuning of CodeGraph options to individual repositories. The source selection affects import resolution.
-- **Same prompt.** A new stdio MCP session receives each question. The two Explore tools get only `query`. DepVoyage uses `--code --region-chunks` and its default 8,192-byte answer cap. Selected projects also use `--typescript`, `--go` or `--java`. CodeGraph uses its own adaptive defaults. These are different answer budgets. A fresh session excludes any benefit from [CodeGraph's repeated-source suppression](https://github.com/colbymchenry/codegraph/blob/f3623e3f74d42693e84e160f1243ee3416dd948f/src/mcp/explore-dedup.ts).
+- **Same prompt.** A new stdio MCP session receives each question. The two Explore tools get only `query`. ContextVoyage uses `--code --region-chunks` and its default 8,192-byte answer cap. Selected projects also use `--typescript`, `--go` or `--java`. CodeGraph uses its own adaptive defaults. These are different answer budgets. A fresh session excludes any benefit from [CodeGraph's repeated-source suppression](https://github.com/colbymchenry/codegraph/blob/f3623e3f74d42693e84e160f1243ee3416dd948f/src/mcp/explore-dedup.ts).
 - **Older workflow.** `locate_code` was called with `kind=context` in Compact and Full, and with `kind=planned` in Compact. It returned locations and evidence. To retrieve source the harness made up to four `file_at` calls in candidate and evidence order. Each requested 16 lines beginning two lines before the cited site. Already covered sites were skipped. The policy never looked at the answer key. An experienced agent might choose different follow-ups.
-- **Scoring.** A hit requires the selected relative path, correct line number and exact stripped line text. The scorer reads numbered CodeGraph source blocks or DepVoyage source windows. It records recognized citations separately. All selected lines are required, including intermediate calls and some branch conditions. Identical text from a different line fails. Incorrect extra material carries no penalty. `missing_files` counts files with at least one omitted label per question. It is only a potential follow-up indicator.
+- **Scoring.** A hit requires the selected relative path, correct line number and exact stripped line text. The scorer reads numbered CodeGraph source blocks or ContextVoyage source windows. It records recognized citations separately. All selected lines are required, including intermediate calls and some branch conditions. Identical text from a different line fails. Incorrect extra material carries no penalty. `missing_files` counts files with at least one omitted label per question. It is only a potential follow-up indicator.
 - **Cost.** Token counts use `tiktoken` 0.12.0, `o200k_base`, over returned MCP text. For the old workflow the table includes the extra responses. Tool definitions are measured separately by serializing the `tools/list` array as compact JSON. These counts exclude the agent prompt, tool inputs, protocol overhead, completion, retries and later session reuse. They do not measure cost, latency or end-to-end token savings.
 - **Sampling.** One implementation team selected the questions, labeled the lines and studied errors. No external adjudication, randomized assignment or representative enterprise sample was used. The first-run results are historical measurements of intermediate builds. Replaying the current checkout tests the updated implementation.
 
@@ -128,8 +128,8 @@ The 58 prompts comprise seven synthetic questions, twelve development prompts fr
 
 The [Commerce scenario](../benchmarks/benchmark_agent_review.py) removes the publication while keeping the function, renames `orders.amount` to `gross` and moves a batch export from `s3://reports/orders.csv` to `s3://reports/daily.csv`. The downstream files stay unchanged. Two different questions matter.
 
-1. **Which references still exist?** Asking who consumes the old topic, reads the old column and imports the old file found all four required consumer lines in DepVoyage's first answers, both before and after the edit. CodeGraph Explore returned none of the four required lines in these particular answers. The check used separate copies and a CodeGraph `sync` after the edit. Both tools omitted the three control lines for a similar topic, the same column on a different table and a file in a different bucket. Searching by handler name can still find a function.
-2. **Who depended on what changed?** DepVoyage's [two-snapshot report](../depvoyage/pr_report.py) compares relationships to the changed producers. Removing a relationship does not erase the downstream reference. The earlier dependency identifies the team that needs to verify the migration.
+1. **Which references still exist?** Asking who consumes the old topic, reads the old column and imports the old file found all four required consumer lines in ContextVoyage's first answers, both before and after the edit. CodeGraph Explore returned none of the four required lines in these particular answers. The check used separate copies and a CodeGraph `sync` after the edit. Both tools omitted the three control lines for a similar topic, the same column on a different table and a file in a different bucket. Searching by handler name can still find a function.
+2. **Who depended on what changed?** ContextVoyage's [two-snapshot report](../depvoyage/pr_report.py) compares relationships to the changed producers. Removing a relationship does not erase the downstream reference. The earlier dependency identifies the team that needs to verify the migration.
 
 | Change | Previous consumer evidence | Owners to consult | Consumers still linked to that removed contract on the changed side |
 | --- | --- | --- | ---: |
@@ -141,7 +141,7 @@ Across all changed paths the report counted four previous consumers and one curr
 
 ## Choosing a system
 
-| Decision | DepVoyage | CodeGraph |
+| Decision | ContextVoyage | CodeGraph |
 | --- | --- | --- |
 | Agent setup | Guided Codex, Claude Code and Cursor setup, generic stdio MCP, local profiles and a shared relay. | [Installer support](https://github.com/colbymchenry/codegraph/blob/f3623e3f74d42693e84e160f1243ee3416dd948f/README.md#supported-agents) includes more clients, including Gemini, Copilot and OpenCode. |
 | Tool discovery | The new Explore profile lists one tool. Full lists 45, Compact 12 and Review 8. Existing profiles remain selectable. | [One listed Explore tool](https://github.com/colbymchenry/codegraph/blob/f3623e3f74d42693e84e160f1243ee3416dd948f/README.md#mcp-tools) with other specialized tools available. |
@@ -152,7 +152,7 @@ Across all changed paths the report counted four previous consumers and one curr
 | Sharing and data | A gateway can restrict folders and tools per identity. Retained source, index files and publications require protection. | The reviewed documentation centers on local indexed projects and `projectPath`. It did not establish an equivalent to this deployment's per-reader grants. Review the [telemetry controls](https://github.com/colbymchenry/codegraph/blob/f3623e3f74d42693e84e160f1243ee3416dd948f/README.md#telemetry) before an enterprise trial. |
 | Operations | A single SQLite writer per index. Optional replicas and [publication workflows](OPERATIONS.md) require administration, backup and restore drills. | Simple project setup. Evaluate native runtime packaging, background state and installer behavior against your workstation policies. |
 
-The measured discovery payloads were 197 tokens for the one-tool DepVoyage profile and 502 for CodeGraph. The previous Compact and Full registries measured 1,451 and 5,015. A small tool list can simplify configuration. This replay specifies the desired tool, so it cannot measure how often agents independently choose it. CodeGraph's own [agent experiments](https://github.com/colbymchenry/codegraph/blob/f3623e3f74d42693e84e160f1243ee3416dd948f/README.md#benchmark-results) and DepVoyage's [call-site studies](ACCURACY.md) use other tasks and denominators.
+The measured discovery payloads were 197 tokens for the one-tool ContextVoyage profile and 502 for CodeGraph. The previous Compact and Full registries measured 1,451 and 5,015. A small tool list can simplify configuration. This replay specifies the desired tool, so it cannot measure how often agents independently choose it. CodeGraph's own [agent experiments](https://github.com/colbymchenry/codegraph/blob/f3623e3f74d42693e84e160f1243ee3416dd948f/README.md#benchmark-results) and ContextVoyage's [call-site studies](ACCURACY.md) use other tasks and denominators.
 
 ### Repeating a question
 
@@ -160,7 +160,7 @@ The cross-file replay sent each Explore question a second time on the same conne
 
 | Mode | Tokens in 18 first replies | Tokens in 18 second replies | Source lines delivered again | All lines in second replies |
 | --- | ---: | ---: | ---: | ---: |
-| DepVoyage Explore with compilers | 27,591 | 27,591 | 392 | 392 |
+| ContextVoyage Explore with compilers | 27,591 | 27,591 | 392 | 392 |
 | CodeGraph default | 66,601 | 66,601 | 5,319 | 5,319 |
 | CodeGraph with `CODEGRAPH_EXPLORE_DEDUP=1` | 66,601 | 60,536 | 102 | 4,236 |
 
@@ -190,7 +190,7 @@ The gateway trial used a full index. A [signed hub replica](ENTERPRISE.md#publis
 
 ## Reproduce the study
 
-From a full, trusted DepVoyage checkout on macOS or Linux, use a disposable environment. The recorded run used CPython 3.13.7, Node 26.4, Go 1.27.5 and JDK 21.0.7 on macOS arm64. The optional compiler runs require their toolchains. Install the pinned helper alongside this checkout and the baseline. Only the measurement script needs `tiktoken`. Its vocabulary may download on first use.
+From a full, trusted ContextVoyage checkout on macOS or Linux, use a disposable environment. The recorded run used CPython 3.13.7, Node 26.4, Go 1.27.5 and JDK 21.0.7 on macOS arm64. The optional compiler runs require their toolchains. Install the pinned helper alongside this checkout and the baseline. Only the measurement script needs `tiktoken`. Its vocabulary may download on first use.
 
 ```sh
 set -eu

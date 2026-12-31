@@ -39,7 +39,7 @@ try {
     .table section{height:88px}
     .table{padding-top:18px;display:block}
     p{margin:32px 0;font:550 32px/1.4 Manrope;color:#e4dffb;text-wrap:balance}
-  </style><header>${readFileSync("mark.svg","utf8").replace("<svg ", '<svg width="44" height="44" ')}DepVoyage<small></small></header><main></main>`);
+  </style><header>${readFileSync("mark.svg","utf8").replace("<svg ", '<svg width="44" height="44" ')}ContextVoyage<small></small></header><main></main>`);
   encoder = spawn("ffmpeg", ["-loglevel","error","-y","-f","image2pipe","-framerate",String(fps),"-i","-",
     "-c:v","libx264","-crf","17","-pix_fmt","yuv420p","-movflags","+faststart","tour.mp4"], {stdio:["pipe","inherit","inherit"]});
   const done = once(encoder, "close");

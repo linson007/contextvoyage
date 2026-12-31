@@ -81,7 +81,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
 `, graph], {cwd:root});
   const proc = spawn(
     python,
-    ["-m", "depvoyage", "web", "--home", home, "--graph", graph, "--review-state", path.join(home,"governance.sqlite"), "--port", "0", "--no-browser"],
+    ["-m", "contextvoyage", "web", "--home", home, "--graph", graph, "--review-state", path.join(home,"governance.sqlite"), "--port", "0", "--no-browser"],
     { cwd: root, stdio: ["ignore", "pipe", "inherit"] },
   );
   const exit = once(proc, "exit");
@@ -828,7 +828,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.waitForSelector(".canvas");
     await route("tools");
     const explore = page.getByRole("button", {name:"Copy Explore configuration"});
-    const config = JSON.parse(await explore.getAttribute("data-copy")).mcpServers.depvoyage;
+    const config = JSON.parse(await explore.getAttribute("data-copy")).mcpServers.contextvoyage;
     assert.equal(config.args.at(-1), "--explore");
     assert(config.args.includes("--workspace") && config.args.includes("--home"));
     assert(!config.args.includes("--db"));
@@ -981,7 +981,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await buildDraft();
     await page.locator(".review-coverage").getByText("modified", {exact:true}).waitFor();
     assert.match(await page.inputValue("#markdown"), /WARNING · modified/);
-    assert.match(await page.innerText(".review-guidance"), /depvoyage review --explain/);
+    assert.match(await page.innerText(".review-guidance"), /contextvoyage review --explain/);
     await page.check("#snapshot-details");
     await click("#refresh-review");
     await page.locator("#refresh-review").waitFor({state:"detached"});
@@ -1017,7 +1017,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
     // Real Git change, saved baseline and offline Markdown must name both former subscribers.
     const store = path.join(home, "commerce-review");
-    execFileSync(python, ["-m", "depvoyage", "sample", store], {cwd:root});
+    execFileSync(python, ["-m", "contextvoyage", "sample", store], {cwd:root});
     const ordersApi = path.join(store,"orders/api.py");
     const schemaFile = path.join(store,"orders/cart.proto");
     const schemaText = "message Cart { string id = 1; }\nservice Store { rpc Read(Cart) returns (Cart); }\n";
@@ -1172,7 +1172,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     const inventory = path.join(home, "commerce-team.json");
     const declared = {repositories:["orders","shipping","warehouse"],hosts:{"shipping.example":"shipping"}};
     fs.writeFileSync(inventory,JSON.stringify(declared));
-    execFileSync(python, ["-m","depvoyage","init",store,"--team-config",inventory,"--home",home,
+    execFileSync(python, ["-m","contextvoyage","init",store,"--team-config",inventory,"--home",home,
       "--yes","--client","none","--parsers","skip"],{cwd:root});
     await route("repos");
     await click(".current-workspace [data-omit=shipping]");

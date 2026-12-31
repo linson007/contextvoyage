@@ -1,6 +1,6 @@
 # Database schema and column impact
 
-Before changing a column, find its definition, the queries that depend on it, and the names developers use for it in code. DepVoyage reads the selected source files offline. It never connects to your application database, runs a migration, evaluates mapper expressions or imports a model class.
+Before changing a column, find its definition, the queries that depend on it, and the names developers use for it in code. ContextVoyage reads the selected source files offline. It never connects to your application database, runs a migration, evaluates mapper expressions or imports a model class.
 
 ## Try the dashboard
 
@@ -12,7 +12,7 @@ Choose a file and line to check the evidence. Source availability depends on wha
 
 ## Reproduce a review locally
 
-From a DepVoyage checkout with Python 3.9+ and SQLite, run this example in a shell. The two folders deliberately share a database called `shop`. All inputs are synthetic and the index stays outside the source folder.
+From a ContextVoyage checkout with Python 3.9+ and SQLite, run this example in a shell. The two folders deliberately share a database called `shop`. All inputs are synthetic and the index stays outside the source folder.
 
 ```sh
 trial=$(mktemp -d)
@@ -45,12 +45,12 @@ cat > "$trial/src/orders/OrderMapper.xml" <<'XML'
   <select id="status">SELECT status FROM sales.orders</select>
 </mapper>
 XML
-python3 -m depvoyage --db "$db" index "$trial/src" --code
-python3 -m depvoyage --db "$db" database_schema --query OrderSummary.totalAmount
-python3 -m depvoyage --db "$db" database_schema --table table:shop/sales.orders
-python3 -m depvoyage --db "$db" database_schema --table table:shop/sales.orders --column total_amount
-python3 -m depvoyage --db "$db" simulate_proposal remove_column table:shop/sales.orders --replacement total_amount
-python3 -m depvoyage --db "$db" impact_summary --node column:shop/sales.orders.total_amount
+python3 -m contextvoyage --db "$db" index "$trial/src" --code
+python3 -m contextvoyage --db "$db" database_schema --query OrderSummary.totalAmount
+python3 -m contextvoyage --db "$db" database_schema --table table:shop/sales.orders
+python3 -m contextvoyage --db "$db" database_schema --table table:shop/sales.orders --column total_amount
+python3 -m contextvoyage --db "$db" simulate_proposal remove_column table:shop/sales.orders --replacement total_amount
+python3 -m contextvoyage --db "$db" impact_summary --node column:shop/sales.orders.total_amount
 ```
 
 The first line of `db/schema.sql` puts the declaration in `sales`, so the bare `orders` table matches the mapper's `sales.orders`. Check line 4 for the type. In `orders/OrderMapper.xml`, line 3 maps the result, line 5 supplies the projection and line 10 writes the value. Line 12 is a possible use. The status-only statement on line 13 belongs to the table review and contributes no named use of `total_amount`. The XML alone works with the core install. Omit `--code` to avoid retaining searchable source.
@@ -63,7 +63,7 @@ The first line of `db/schema.sql` puts the declaration in `sales`, so the bare `
 
 ## Read CLI and MCP evidence
 
-The full read-only MCP profile exposes `database_schema`. The CLI uses the same inputs. With a saved workspace use `depvoyage database_schema --workspace shop`. For MCP, start with `{}`, then pass `{"table":"table:shop/sales.orders"}` and finally `{"table":"table:shop/sales.orders","column":"total_amount"}`.
+The full read-only MCP profile exposes `database_schema`. The CLI uses the same inputs. With a saved workspace use `contextvoyage database_schema --workspace shop`. For MCP, start with `{}`, then pass `{"table":"table:shop/sales.orders"}` and finally `{"table":"table:shop/sales.orders","column":"total_amount"}`.
 
 | Result | How to use it |
 | --- | --- |
@@ -76,7 +76,7 @@ Use `query` on lists only. Each page accepts `limit` from 1 to 200. Pass `next_o
 
 ### SQL coverage
 
-[SQL column definitions and constraints](https://www.postgresql.org/docs/current/sql-createtable.html) can name several fields together. DepVoyage records membership in primary, unique and foreign keys, explicit `NOT NULL`, common types and precision, simple indexes, and paired foreign key columns when both sides have equal length. Membership in a composite unique key does not imply that each member is unique by itself.
+[SQL column definitions and constraints](https://www.postgresql.org/docs/current/sql-createtable.html) can name several fields together. ContextVoyage records membership in primary, unique and foreign keys, explicit `NOT NULL`, common types and precision, simple indexes, and paired foreign key columns when both sides have equal length. Membership in a composite unique key does not imply that each member is unique by itself.
 
 The SQL reader recognizes literal `CREATE TABLE`, common [`ALTER TABLE` actions](https://www.postgresql.org/docs/current/sql-altertable.html), simple `CREATE INDEX`, and reads from view queries. It records both sides of a column rename. The `types` list can include the original type and types from `ALTER COLUMN … TYPE`, `MODIFY` or `CHANGE`. Use the source lines to establish migration order. A change to a default records the action without copying the value into the graph.
 
@@ -92,7 +92,7 @@ Queries can supply projections, filter and join predicates, two-table `JOIN ... 
 
 ### MyBatis coverage
 
-The [MyBatis XML reference](https://mybatis.org/mybatis-3/sqlmap-xml.html) distinguishes a result label from a Java property. In the example above, `amount` comes from `o.total_amount AS amount`. DepVoyage follows that label through a direct projection to the database column. A calculated projection can reference several inputs. Its label alone does not establish a one-to-one mapping.
+The [MyBatis XML reference](https://mybatis.org/mybatis-3/sqlmap-xml.html) distinguishes a result label from a Java property. In the example above, `amount` comes from `o.total_amount AS amount`. ContextVoyage follows that label through a direct projection to the database column. A calculated projection can reference several inputs. Its label alone does not establish a one-to-one mapping.
 
 - The XML reader requires a mapper namespace. It handles select, insert, update and delete statements, CDATA, local SQL fragments and includes, simple `#{...}` bindings, result maps, inheritance, named constructor arguments and nested associations or collections with column prefixes. A fragment citation points at the fragment itself.
 - A named object `resultType` supplies inferred property names from direct result labels. Verify the Java spelling, case, underscore conversion and type aliases. Explicit result maps over a single wildcard also supply inferred candidates. Duplicate result labels, expressions, nested selects and cross-file fragments can prevent a mapping.
@@ -124,7 +124,7 @@ Before approving a migration, verify the deployed migration order, constraints, 
 
 ## Check SQL against SQLite
 
-A [regression test](../tests/test_database.py) prepares 31 fixed statements with `EXPLAIN` on an empty, in-memory SQLite database. It compares the fields reported by [SQLite's authorizer](https://www.sqlite.org/c3ref/c_alter_table.html) with DepVoyage's named reads and update targets. Preparing the examples exposed a missed comparison with `IS DISTINCT FROM`. With that fix, the sets agree on all 31 examples. The check groups projections, joins and filters as reads. It cannot validate insert targets because SQLite reports inserts by table.
+A [regression test](../tests/test_database.py) prepares 31 fixed statements with `EXPLAIN` on an empty, in-memory SQLite database. It compares the fields reported by [SQLite's authorizer](https://www.sqlite.org/c3ref/c_alter_table.html) with ContextVoyage's named reads and update targets. Preparing the examples exposed a missed comparison with `IS DISTINCT FROM`. With that fix, the sets agree on all 31 examples. The check groups projections, joins and filters as reads. It cannot validate insert targets because SQLite reports inserts by table.
 
 Run `python3 -m unittest tests.test_database.Database.test_sqlite_statement_access` with SQLite 3.39 or newer. The test uses only fixed synthetic SQL. The indexer never submits project SQL to an engine.
 
@@ -142,7 +142,7 @@ The [pinned JPetStore checkout](https://github.com/mybatis/jpetstore-6/tree/09d4
 
 For example, [OrderMapper.xml](https://github.com/mybatis/jpetstore-6/blob/09d46b522219b7a6f8c01d1f22951a58b5136597/src/main/resources/org/mybatis/jpetstore/mapper/OrderMapper.xml#L51) selects a bare `TOTALPRICE` from a join. Both tables have definitions and only `orders` declares it. The result is an inferred read. [ItemMapper.xml](https://github.com/mybatis/jpetstore-6/blob/09d46b522219b7a6f8c01d1f22951a58b5136597/src/main/resources/org/mybatis/jpetstore/mapper/ItemMapper.xml#L34) uses a nested result label. A matching top-level accessor cannot verify a nested object or its runtime mapping. These checks cannot measure the number of missed references in other applications.
 
-To replay with the [language extra](../GUIDE.md#install-from-this-checkout), run the following from a DepVoyage checkout. The replay reads committed files and does not build or run JPetStore.
+To replay with the [language extra](../GUIDE.md#install-from-this-checkout), run the following from a ContextVoyage checkout. The replay reads committed files and does not build or run JPetStore.
 
 ```sh
 sample=$(mktemp -d)

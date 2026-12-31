@@ -1,4 +1,4 @@
-"""Create and restore block deltas between trusted, closed DepVoyage Git indexes."""
+"""Create and restore block deltas between trusted, closed ContextVoyage Git indexes."""
 
 import argparse
 import hashlib

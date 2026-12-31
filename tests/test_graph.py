@@ -106,7 +106,7 @@ class GraphTests(unittest.TestCase):
             messages.append({"id": i, "method": "tools/call",
                              "params": {"name": name, "arguments": arguments}})
         output = subprocess.check_output(
-            [sys.executable, "-m", "depvoyage", "--db", str(self.path), "serve"],
+            [sys.executable, "-m", "contextvoyage", "--db", str(self.path), "serve"],
             input="".join(json.dumps(dict(m, jsonrpc="2.0")) + "\n" for m in messages),
             text=True, timeout=10,
         )
@@ -239,7 +239,7 @@ class GraphTests(unittest.TestCase):
             call("simulate_change", node=FIELD, new_type="int", write=True),
         ]
         output = subprocess.check_output(
-            [sys.executable, "-m", "depvoyage", "--db", str(self.path), "serve"],
+            [sys.executable, "-m", "contextvoyage", "--db", str(self.path), "serve"],
             input="".join(json.dumps(m) + "\n" for m in requests),
             text=True,
             timeout=5,

@@ -567,7 +567,7 @@ def session(command, cwd, env, root):
                     protocolVersion="2025-06-18",
                     rootUri=root.as_uri(),
                     capabilities={},
-                    clientInfo={"name": "DepVoyage comparison", "version": "1"},
+                    clientInfo={"name": "ContextVoyage comparison", "version": "1"},
                 ),
             )
             client.send(None, "notifications/initialized", {})
@@ -771,7 +771,7 @@ def run(args):
                             )
                             if args.inspect:
                                 (args.inspect / f"{name}-{pos}-{arm}-repeat.txt").write_text(second)
-                        if tool == "depvoyage_explore":
+                        if tool == "contextvoyage_explore":
                             decoded = json.loads(answer)
                             entry["answers"][arm].update(
                                 status=decoded["status"], truncated=decoded["truncated"], gaps=decoded["gaps"]
@@ -781,7 +781,9 @@ def run(args):
 
             def depvoyage(checkout, enhanced, prefix):
                 settings = dict(env, PYTHONPATH=str(checkout.resolve()))
-                cli = [sys.executable, "-m", "depvoyage", "--db", str(work / f"{name}-{prefix}.sqlite")]
+                # The pinned comparison checkout predates the project rename.
+                module = "depvoyage" if prefix == "main" else "contextvoyage"
+                cli = [sys.executable, "-m", module, "--db", str(work / f"{name}-{prefix}.sqlite")]
                 flags = [FLAGS[name]] if enhanced and name in FLAGS else []
                 raw = subprocess.check_output(
                     [*cli, "index", str(root), "--code", "--region-chunks", *flags],
@@ -801,9 +803,9 @@ def run(args):
                 evaluate("main_planned", [*command, "--compact"], settings, "locate_code")
             if args.syntax:
                 command, settings = depvoyage(ROOT, False, "syntax")
-                evaluate("syntax", [*command, "--explore"], settings, "depvoyage_explore")
+                evaluate("syntax", [*command, "--explore"], settings, "contextvoyage_explore")
             command, settings = depvoyage(ROOT, True, "explore")
-            evaluate("explore", [*command, "--explore"], settings, "depvoyage_explore")
+            evaluate("explore", [*command, "--explore"], settings, "contextvoyage_explore")
             if args.codegraph:
                 subprocess.run(
                     [args.codegraph, "init", "--local-only"],

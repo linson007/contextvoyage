@@ -407,7 +407,7 @@ def coverage(db, result, root):
     result["analysis"] = checks
 
 
-def depvoyage_explore(db, query, to=None, limit=5, source="auto", max_bytes=8192, *, root=None):
+def contextvoyage_explore(db, query, to=None, limit=5, source="auto", max_bytes=8192, *, root=None):
     """Resolve a question without making a client-supplied path a filesystem read."""
     kind, terms = intent(query, to)
     result = dict(

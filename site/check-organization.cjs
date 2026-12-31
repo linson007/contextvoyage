@@ -16,7 +16,7 @@ async function check(browser) {
   const config=path.join(home,"catalog.json");
   const work=path.join(home,"shop");
   execFileSync(python,["-m","scripts.organization_demo",home],{cwd:root});
-  const proc=spawn(python,["-m","depvoyage","web","--home",home,"--organization",state,"--integrations",config,
+  const proc=spawn(python,["-m","contextvoyage","web","--home",home,"--organization",state,"--integrations",config,
     "--worker-seconds","1","--allow-local","--port","0","--no-browser"],{cwd:root,stdio:["ignore","pipe","inherit"]});
   const exit=once(proc,"exit");
   const page=await browser.newPage({viewport:{width:1350,height:940}});
@@ -262,7 +262,7 @@ async function check(browser) {
       fs.mkdirSync(docs);
       fs.writeFileSync(path.join(docs,"example.py"),"def excluded(): pass\n");
     }
-    execFileSync(python,["-m","depvoyage","init",work,"--home",home,"--yes","--client","none","--exclude","docs"],{cwd:root});
+    execFileSync(python,["-m","contextvoyage","init",work,"--home",home,"--yes","--client","none","--exclude","docs"],{cwd:root});
     await page.fill("#add input",work);
     await page.selectOption("#add select","pick");
     await click("#add button");
@@ -351,7 +351,7 @@ async function check(browser) {
     await btn("Cancel");
     await click("header .primary");
     await page.waitForSelector('[data-omit=payments]');
-    assert.match(await page.innerText("#view"),/DepVoyage v\d+\.\d+\.\d+/);
+    assert.match(await page.innerText("#view"),/ContextVoyage v\d+\.\d+\.\d+/);
     assert.equal(await page.locator("#view [data-delete-workspace]").first().getAttribute("data-delete-workspace"),localId);
     assert.equal(await page.locator(".current-workspace [data-edit-repos]:not([data-omit])").count(),1);
     assert.equal(await page.locator(".current-workspace [data-omit=payments]").count(),1);

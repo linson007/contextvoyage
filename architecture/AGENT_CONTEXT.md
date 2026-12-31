@@ -1,21 +1,21 @@
 # Explore for coding agents
 
-Start with one question. `depvoyage_explore` returns visible declarations, caller or path evidence, owners where known, candidate tests and small source excerpts. Each answer comes from one read snapshot. Use it to locate code before editing. To decide who still depends on something you removed, follow up with a [two-revision review](../GUIDE.md#team-and-enterprise-change-reviews).
+Start with one question. `contextvoyage_explore` returns visible declarations, caller or path evidence, owners where known, candidate tests and small source excerpts. Each answer comes from one read snapshot. Use it to locate code before editing. To decide who still depends on something you removed, follow up with a [two-revision review](../GUIDE.md#team-and-enterprise-change-reviews).
 
 ## Try the Commerce example
 
 [See the caller and its MCP request](https://linson007.github.io/depvoyage/how-it-works.html#ask-an-agent) in the browser. The walkthrough shows the indexed line. The last command below uses `--source none` to return the citation without the excerpt.
 
-[Install DepVoyage](../GUIDE.md#install-it-yourself) on macOS or Linux. Choose a trusted directory with no `commerce` child. This sample needs Git 2.28+ and the core CLI. It creates local checkouts. No model, server account or compiler is needed.
+[Install ContextVoyage](../GUIDE.md#install-it-yourself) on macOS or Linux. Choose a trusted directory with no `commerce` child. This sample needs Git 2.28+ and the core CLI. It creates local checkouts. No model, server account or compiler is needed.
 
 ```sh
-depvoyage sample commerce
+contextvoyage sample commerce
 cd commerce
-depvoyage init --only orders --only shipping --only warehouse --yes --client none
-depvoyage doctor
-depvoyage explore 'Which teams consume order.cancelled?' --workspace "$PWD"
-depvoyage explore cancel_order --to cancel_shipment --workspace "$PWD"
-depvoyage explore 'Who calls cancel_order?' --source none --workspace "$PWD"
+contextvoyage init --only orders --only shipping --only warehouse --yes --client none
+contextvoyage doctor
+contextvoyage explore 'Which teams consume order.cancelled?' --workspace "$PWD"
+contextvoyage explore cancel_order --to cancel_shipment --workspace "$PWD"
+contextvoyage explore 'Who calls cancel_order?' --source none --workspace "$PWD"
 ```
 
 | Question | Check the returned evidence |
@@ -31,14 +31,14 @@ The sample deliberately excludes Partners. A clean response says nothing about e
 From the saved workspace root, preview a configuration and matching prompt. Use `--workspace` with a name or path to select another saved index.
 
 ```sh
-depvoyage connect --explore --print
-depvoyage connect --explore --instructions codex
-depvoyage connect --status
+contextvoyage connect --explore --print
+contextvoyage connect --explore --instructions codex
+contextvoyage connect --status
 ```
 
-Review the command and local paths before copying them. A new project entry can use `depvoyage connect codex --explore`, substituting `claude` or `cursor` as appropriate. An existing entry is preserved. To change its profile, compare the preview and update the relevant entry in that client. The private dashboard also offers **Integrations → Copy Explore configuration** for managed workspaces. Keep machine paths out of Git.
+Review the command and local paths before copying them. A new project entry can use `contextvoyage connect codex --explore`, substituting `claude` or `cursor` as appropriate. An existing entry is preserved. To change its profile, compare the preview and update the relevant entry in that client. The private dashboard also offers **Integrations → Copy Explore configuration** for managed workspaces. Keep machine paths out of Git.
 
-For any stdio MCP client, use the printed command and arguments in its server settings. The server runs `depvoyage serve --workspace shop --explore` with the selected workspace and private home. Reload the client and call `tools/list`. The only name in this profile should be `depvoyage_explore`. A successful local `doctor` probe alone cannot confirm that the agent loaded the entry.
+For any stdio MCP client, use the printed command and arguments in its server settings. The server runs `contextvoyage serve --workspace shop --explore` with the selected workspace and private home. Reload the client and call `tools/list`. The only name in this profile should be `contextvoyage_explore`. A successful local `doctor` probe alone cannot confirm that the agent loaded the entry.
 
 | Local profile | Tools | When to choose it |
 | --- | ---: | --- |
@@ -54,11 +54,11 @@ Choose one profile per server. Local profiles change which tools can be invoked.
 To find a caller in the initialized Commerce workspace, ask by name. If the name identifies several functions, use the indexed file and line to narrow it down.
 
 ```sh
-depvoyage explore 'Who calls cancel_order?' --workspace "$PWD"
-depvoyage explore 'Who calls orders/api.py:2?' --workspace "$PWD"
+contextvoyage explore 'Who calls cancel_order?' --workspace "$PWD"
+contextvoyage explore 'Who calls orders/api.py:2?' --workspace "$PWD"
 ```
 
-Pass this JSON as the tool's `arguments` object. For CLI use `depvoyage explore` followed by a positional question. Optional keys use the same spelling after `--`, including underscores.
+Pass this JSON as the tool's `arguments` object. For CLI use `contextvoyage explore` followed by a positional question. Optional keys use the same spelling after `--`, including underscores.
 
 ```json
 {"query":"How does handleUpload reach checkQuota?","limit":5,"source":"auto","max_bytes":8192}
@@ -100,14 +100,14 @@ An unrestricted `--workspace` read on a managed filesystem index compares indexe
 For ongoing local edits, start the following in a separate terminal. Stop it with Ctrl+C.
 
 ```sh
-depvoyage refresh --workspace "$PWD" --watch --watch-interval 2
+contextvoyage refresh --workspace "$PWD" --watch --watch-interval 2
 ```
 
-Plain `--watch` runs the normal refresh every 60 seconds. `--watch-interval` takes 1–60 whole seconds and requires `--watch`. It polls selected file metadata, skipping excluded folders and inactive worktrees. A changed stamp schedules an early refresh. Quiet polls avoid publishing a new generation. The normal periodic content check remains. Large trees, compiler work, file replacements and busy writers can delay results. Use a full `depvoyage refresh` after changing folder selection or compiler settings. On a shared system keep refresh and publication under operator control.
+Plain `--watch` runs the normal refresh every 60 seconds. `--watch-interval` takes 1–60 whole seconds and requires `--watch`. It polls selected file metadata, skipping excluded folders and inactive worktrees. A changed stamp schedules an early refresh. Quiet polls avoid publishing a new generation. The normal periodic content check remains. Large trees, compiler work, file replacements and busy writers can delay results. Use a full `contextvoyage refresh` after changing folder selection or compiler settings. On a shared system keep refresh and publication under operator control.
 
 ## Language coverage
 
-Use Python 3.13 for the optional grammars, for example `uv tool install --python 3.13 'depvoyage[languages]'` on a new installation. For an unreleased build [install from the checkout](../GUIDE.md#install-from-this-checkout). A grammar supplies syntax. Some call links require a compiler. Run `depvoyage doctor` and inspect the input mix before trusting an empty answer.
+Use Python 3.13 for the optional grammars, for example `uv tool install --python 3.13 'contextvoyage[languages]'` on a new installation. For an unreleased build [install from the checkout](../GUIDE.md#install-from-this-checkout). A grammar supplies syntax. Some call links require a compiler. Run `contextvoyage doctor` and inspect the input mix before trusting an empty answer.
 
 | Source | What the current implementation can establish | Important limits |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ Use Python 3.13 for the optional grammars, for example `uv tool install --python
 
 A directed question can cross a service boundary. For example, `Buy -> Server#Charge` can follow a Go gRPC call to a registered handler. Check the module, generated stub and registration in `evidence[].configuration`. An inferred path requires the matching wire identity. Restricted readers must be able to see the supporting files. Selected JavaScript registrations can supply a destination too. Use the destination's indexed file and line to disambiguate two handlers with the same name. The [service tests](../tests/test_service_links.py) exercise these cases. A direct caller query covers function calls. Use a directed path for a messaging or RPC boundary.
 
-For managed workspaces, enable the checkers you need on the CLI. Install the TypeScript helper once from a trusted DepVoyage source checkout using the same installation that runs the indexer.
+For managed workspaces, enable the checkers you need on the CLI. Install the TypeScript helper once from a trusted ContextVoyage source checkout using the same installation that runs the indexer.
 
 ```sh
 npm ci --prefix depvoyage/compiler --ignore-scripts
@@ -130,8 +130,8 @@ npm ci --prefix depvoyage/compiler --ignore-scripts
 In the target workspace choose the applicable options. The following example requires all three toolchains.
 
 ```sh
-depvoyage refresh --typescript --go --java-modules
-depvoyage doctor
+contextvoyage refresh --typescript --go --java-modules
+contextvoyage doctor
 ```
 
 Managed refresh remembers each choice, including dashboard refreshes. Disable with `--no-typescript`, `--no-go` or `--no-java-modules`. Managed analysis keeps top-level folders separate. An import crossing them may remain unresolved. Direct `index` and `sync` commands require their original compiler flags on each run. Review [compiler scopes](COMPILER.md#choose-a-compiler-scope) before enabling broader resolution.
@@ -141,7 +141,7 @@ Managed refresh remembers each choice, including dashboard refreshes. Disable wi
 Choose the index for the question. A [signed hub publication](ENTERPRISE.md#publish-from-each-repository) summarizes calls inside a repository. Explore marks it with `published_call_summary` even if source was included. Use the replica for contract discovery. Verify internal callers on an authorized full index at the same commit. A gateway can apply folder and tool grants to either index.
 
 1. Pilot on a known revision with one owner group, an explicit folder allowlist and a known caller outside the grant. Repeat with a second user. Verify both paths and source access. Keep databases, publishing credentials and the private dashboard off client machines.
-2. Grant `depvoyage_explore` for visible facts and citations. Add `file_at` only for users allowed to read retained source. It grants direct file reads as well. Use [identity policy](IDENTITY.md), [gateway audit](../GATEWAY.md) and the [team load harness](TEAM.md) to check changes of access while clients remain connected.
+2. Grant `contextvoyage_explore` for visible facts and citations. Add `file_at` only for users allowed to read retained source. It grants direct file reads as well. Use [identity policy](IDENTITY.md), [gateway audit](../GATEWAY.md) and the [team load harness](TEAM.md) to check changes of access while clients remain connected.
 3. Test an edit, a deletion, a parser failure, an expired generation and loss of access. Separately compare a removed contract against the base revision. Require zero cross-team disclosure and verify critical callers with their owners. Agree on acceptable latency, index age, missed links and storage before expanding.
 4. Evaluate real tasks with the team's agent and permitted file tools. Record correctness, total reads, cumulative tokens, residual context and successful tests. The [replay](CODEGRAPH.md) measures returned lines. A production rollout still needs task-level evaluation, recovery drills and operational sign-off.
 
@@ -149,6 +149,6 @@ Choose the index for the question. A [signed hub publication](ENTERPRISE.md#publ
 
 Upgrade readers first, then indexers and publishers. Keep the previous binary and a protected snapshot. Review existing folder-only grants because they admit the full registry. Install the refreshed language extra where needed. Rust source is now eligible for retention, and the TypeScript helper also sees JavaScript. Review [retention and access](../SECURITY.md#method-retrieval) before refreshing.
 
-Restart watchers, dashboard and MCP processes. Run a full managed `depvoyage refresh` or rebuild direct indexes with the original flags. Renew optional compiler imports and republish matching shards and replicas. The parser fingerprint changes and the first refresh rebuilds affected state. Index format 35 and chart version are unchanged. A publication still using the old extraction rules may lack new facts even when its format is readable.
+Restart watchers, dashboard and MCP processes. Run a full managed `contextvoyage refresh` or rebuild direct indexes with the original flags. Renew optional compiler imports and republish matching shards and replicas. The parser fingerprint changes and the first refresh rebuilds affected state. Index format 35 and chart version are unchanged. A publication still using the old extraction rules may lack new facts even when its format is readable.
 
 To roll back, stop readers and writers, restore the prior software, its corresponding index and policy, remove Explore-only tool names from older allowlists and reconnect clients with a supported profile. Recheck a known caller and a denied folder before reopening access. See [production readiness](READINESS.md#upgrade-and-rollback).

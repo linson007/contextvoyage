@@ -307,7 +307,7 @@ const DirectoryUI = (() => {
     const workerHelp = operator && managed && !data.worker ?
       warn("This dashboard has no Git worker. Queued jobs wait for a worker for this organization." +
         (data.repositories.some(r=>r.provider==="local") ?
-          " For local checkouts, run depvoyage init from the original checkout parent and enable Git discovery and indexing, or start the existing worker." :
+          " For local checkouts, run contextvoyage init from the original checkout parent and enable Git discovery and indexing, or start the existing worker." :
           " Start the worker with the organization’s original provider settings.")) : "";
     const help = jobs ? workerHelp +
       (eligible.length ? "<p>Queue matching includes eligible managed repositories on all filtered pages. Already queued, running and paused jobs are excluded.</p>" : "") +

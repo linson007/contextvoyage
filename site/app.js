@@ -194,7 +194,7 @@ function reveal() {
         ["spring-injection-evidence", "spring.html#how-the-index-stores-spring-decisions"],
         ["framework-injection-links", "injection.html#how-the-index-rebuilds-framework-links"],
         ["why-an-index-is-useful", "developer.html#sqlite-tables"],
-        ...["the-two-paths-through-depvoyage", "method-retrieval-for-agents", "team-and-organization-boundaries",
+        ...["the-two-paths-through-contextvoyage", "method-retrieval-for-agents", "team-and-organization-boundaries",
           "managed-workspaces-and-shared-graphs", "one-query-step-by-step", "when-to-use-provider-evidence",
           "failure-and-trust-boundaries", "review-evidence-and-dashboard-reads", "code-map"]
           .map(anchor => [anchor, "developer.html#" + anchor]),

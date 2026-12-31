@@ -1,4 +1,4 @@
-"""Score the same frozen cross-file call sites in local DepVoyage and Repowise indexes."""
+"""Score the same frozen cross-file call sites in local ContextVoyage and Repowise indexes."""
 
 import argparse
 import hashlib

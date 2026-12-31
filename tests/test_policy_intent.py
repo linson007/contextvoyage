@@ -129,7 +129,7 @@ class PolicyIntent(unittest.TestCase):
         base = [
             sys.executable,
             "-m",
-            "depvoyage",
+            "contextvoyage",
             "review",
             "--workspace",
             self.key,

@@ -9,7 +9,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 async function check({home, key, file, line, digest, expected, attribution}) {
-  const proc = spawn(process.env.PYTHON || "python3", ["-m","depvoyage","web",
+  const proc = spawn(process.env.PYTHON || "python3", ["-m","contextvoyage","web",
     "--home",home,"--workspace", key,"--port","0","--no-browser"],
     {cwd:path.dirname(__dirname),stdio:["ignore","pipe","inherit"]});
   const exit = once(proc,"exit");

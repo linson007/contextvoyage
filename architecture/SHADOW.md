@@ -21,7 +21,7 @@ From the repository root, run this small check with Python and SQLite FTS5. The 
 
 ```sh
 work=$(mktemp -d)
-python3 -m depvoyage --db "$work/shop.sqlite" index example --code --region-chunks
+python3 -m contextvoyage --db "$work/shop.sqlite" index example --code --region-chunks
 echo '[{"task":"coding","query":"Where do we release inventory after an order is cancelled?","gold_function_sites":["fulfilment/warehouse.py::release_inventory@1"]}]' > "$work/cases.json"
 python3 -m benchmarks.benchmark_context "$work/cases.json" --db "$work/shop.sqlite" --strategy auto-functions --strategy context --k 1
 ```
@@ -110,7 +110,7 @@ For historical Java changes add `--method-context --details` to both [parent rep
 
 ## Open source Java replay
 
-Install the language extras, SQLite FTS5 and a JDK. The [replay](../benchmarks/benchmark_open_java.py) reads pinned Git objects and runs DepVoyage's javac helper without executing the projects. Fetch the pinned commits with sufficient first-parent history. Use a full clone if shallow history is insufficient.
+Install the language extras, SQLite FTS5 and a JDK. The [replay](../benchmarks/benchmark_open_java.py) reads pinned Git objects and runs ContextVoyage's javac helper without executing the projects. Fetch the pinned commits with sufficient first-parent history. Use a full clone if shallow history is insufficient.
 
 ```sh
 work=$(mktemp -d)
@@ -220,7 +220,7 @@ mkdir -p "$work/pair"
 for project in spring-hateoas spring-ws; do
   git clone --no-checkout "https://github.com/spring-projects/$project.git" "$work/pair/$project"
 done
-python3 -m depvoyage --db "$work/vectors.sqlite" index "$work/pair" --git --code --region-chunks --semantic \\
+python3 -m contextvoyage --db "$work/vectors.sqlite" index "$work/pair" --git --code --region-chunks --semantic \\
   --revision spring-hateoas=1da55a60741c97c4391c10c0b68088c1561a24a4 \\
   --revision spring-ws=67bee6682ae57ebed7a3a3e3ce7fc0adcc4741a3
 python3 -m benchmarks.benchmark_layers "$work/pair" --vectors "$work/vectors.sqlite"
@@ -372,7 +372,7 @@ Run `python3 -m benchmarks.benchmark_verified_repairs "$work/QuixBugs" --run --a
 
 Run `python3 -m depvoyage.review_policy rules.json feedback.json --holdout validation.json`. The holdout must use disjoint comment IDs. The report counts additional comments that would be hidden, including useful and unrated ones. Categories without holdout coverage are listed separately. The held-out labels never change the proposal.
 
-Run `python3 -m benchmarks.benchmark_revhelper "$work/reviews" --holdout` after cloning RevHelper below. Using 1,116 evaluation labels, the [frozen proposal](../benchmarks/review_holdout_results.json) suppressed neither category and would hide zero of 366 validation comments. This does not validate the effect of a real suppression or measure DepVoyage user satisfaction.
+Run `python3 -m benchmarks.benchmark_revhelper "$work/reviews" --holdout` after cloning RevHelper below. Using 1,116 evaluation labels, the [frozen proposal](../benchmarks/review_holdout_results.json) suppressed neither category and would hide zero of 366 validation comments. This does not validate the effect of a real suppression or measure ContextVoyage user satisfaction.
 
 ### 18. Java classpath ambiguity
 
@@ -474,11 +474,11 @@ git clone --no-checkout https://github.com/masud-technope/RevHelper-Replication-
 python3 -m benchmarks.benchmark_revhelper "$work/reviews"
 ```
 
-[RevHelper label replay](../benchmarks/revhelper_results.json) reproduced 618 useful labels among 1,116 evaluation rows and 262 among 366 validation rows. The dataset checks aggregation on human review comments. DepVoyage's own usefulness rate remains unknown.
+[RevHelper label replay](../benchmarks/revhelper_results.json) reproduced 618 useful labels among 1,116 evaluation rows and 262 among 366 validation rows. The dataset checks aggregation on human review comments. ContextVoyage's own usefulness rate remains unknown.
 
 ## Compare agent outcomes
 
-Use this offline scorer to compare an agent with ordinary search (`grep`) against the same agent with search and DepVoyage (`grep+context`). Run both on the same pinned checkouts with the same model and token budget. Randomize order and reset the agent between attempts. Freeze labels independently before running the agents. Keep private trials and their labels outside the checkout.
+Use this offline scorer to compare an agent with ordinary search (`grep`) against the same agent with search and ContextVoyage (`grep+context`). Run both on the same pinned checkouts with the same model and token budget. Randomize order and reset the agent between attempts. Freeze labels independently before running the agents. Keep private trials and their labels outside the checkout.
 
 The example below uses fictional trial records to demonstrate the format. The scorer only reads JSON. It does not launch agents, run patches or validate human judgments.
 
@@ -544,7 +544,7 @@ With full local histories, set `$SPRING` to a workspace containing the PetClinic
 
 ```sh
 db=$(mktemp -d)/routes.sqlite
-python3 -m depvoyage --db "$db" index "$SPRING" --git --code --semantic \
+python3 -m contextvoyage --db "$db" index "$SPRING" --git --code --semantic \
   --revision petclinic=d7f2bb11fb82f8d9de7ce894f920fa8ca5dfda63
 python3 -m benchmarks.benchmark_context benchmarks/spring_shadow.json --db "$db" \
   --strategy auto --strategy auto-functions --strategy guided --strategy bm25 --strategy semantic --strategy hybrid --strategy rerank
@@ -598,7 +598,7 @@ python3 -m benchmarks.benchmark_shadow benchmarks/spring_shadow.json --db "$DB" 
 
 ## Build cases from your own history
 
-The public tests cannot tell you how well DepVoyage works on your code. `benchmark_cases` proposes cases from your Git history for your team to review.
+The public tests cannot tell you how well ContextVoyage works on your code. `benchmark_cases` proposes cases from your Git history for your team to review.
 
 ```sh
 python3 -m benchmarks.benchmark_cases mine "$REPO" --after 2026-01-01 > cases.json
@@ -694,8 +694,8 @@ The summary includes explicit labels alongside the five-run addressed proxy and 
 Build one fixed and one region-aligned snapshot of the pinned PetClinic fixture. Use the same checkout prefix and local model for both.
 
 ```sh
-python3 -m depvoyage --db fixed.sqlite index "$CHECKOUTS" --git --code --semantic
-python3 -m depvoyage --db aligned.sqlite index "$CHECKOUTS" --git --code --semantic --region-chunks
+python3 -m contextvoyage --db fixed.sqlite index "$CHECKOUTS" --git --code --semantic
+python3 -m contextvoyage --db aligned.sqlite index "$CHECKOUTS" --git --code --semantic --region-chunks
 for db in fixed.sqlite aligned.sqlite; do
   python3 -m benchmarks.benchmark_context benchmarks/spring_shadow.json --db "$db" \
     --strategy guided --strategy bm25 --strategy semantic --strategy hybrid --strategy rerank

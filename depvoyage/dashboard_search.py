@@ -59,7 +59,7 @@ def pattern_for(query, regex, match_case, whole_words):
             import re2
         except ImportError as exc:
             raise ValueError(
-                "Install the regex extra: pip install 'depvoyage[regex]'. Restart the dashboard."
+                "Install the regex extra: pip install 'contextvoyage[regex]'. Restart the dashboard."
             ) from exc
         options = re2.Options()
         options.log_errors = False

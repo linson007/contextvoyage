@@ -94,7 +94,7 @@ class ServiceLinks(unittest.TestCase):
         engine.index(self.db, self.root, code=True)
 
         def ask(end):
-            return graph.run(self.db, "depvoyage_explore", query="Buy", to=end)
+            return graph.run(self.db, "contextvoyage_explore", query="Buy", to=end)
 
         answer = ask("Server#Charge")
         self.assertEqual(answer["status"], "found")
@@ -123,11 +123,11 @@ class ServiceLinks(unittest.TestCase):
         self.write("shared/gen/test_grpc.pb.go", GENERATED)
         engine.index(self.db, self.root, code=True)
         ask = dict(query="How does Buy reach Server#Charge?")
-        self.assertEqual(graph.run(self.db, "depvoyage_explore", **ask)["status"], "found")
+        self.assertEqual(graph.run(self.db, "contextvoyage_explore", **ask)["status"], "found")
         # The registration and both methods remain visible. The generated
         # package lives in another grant and supplies the full wire name.
         graph.restrict(self.db, ["client"])
-        result = graph.run(self.db, "depvoyage_explore", **ask)
+        result = graph.run(self.db, "contextvoyage_explore", **ask)
         self.assertNotEqual(result["status"], "found")
         self.assertNotIn("acme", json.dumps(result))
         self.assertNotIn("shared/", json.dumps(result))
@@ -164,8 +164,8 @@ class ServiceLinks(unittest.TestCase):
         self.write("payment/index.js", JS)
         self.write("other/index.js", JS.replace("acme", "unrelated"))
         engine.index(self.db, self.root, code=True)
-        self.assertEqual(graph.run(self.db, "depvoyage_explore", query="Buy -> pay")["status"], "ambiguous")
-        answer = graph.run(self.db, "depvoyage_explore", query="Buy -> payment/index.js:3")
+        self.assertEqual(graph.run(self.db, "contextvoyage_explore", query="Buy -> pay")["status"], "ambiguous")
+        answer = graph.run(self.db, "contextvoyage_explore", query="Buy -> payment/index.js:3")
         self.assertEqual(answer["status"], "found")
         self.assertEqual([e["relation"] for e in answer["evidence"]], ["grpc_calls", "grpc_handler"])
         request = dict(

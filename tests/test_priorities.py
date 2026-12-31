@@ -240,7 +240,7 @@ class Priorities(unittest.TestCase):
             "services": {"warehouse": "warehouse/"},
         }
         catalog = self.write("views.json", json.dumps({"blue": entry}))
-        args = [sys.executable, "-m", "depvoyage", "--views", str(catalog)]
+        args = [sys.executable, "-m", "contextvoyage", "--views", str(catalog)]
         response = json.loads(
             subprocess.check_output(
                 args + ["--trace-service", "warehouse", "diagnose_incident", TRACE, "prod"]

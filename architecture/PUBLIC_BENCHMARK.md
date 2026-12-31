@@ -11,7 +11,7 @@
 | [Commerce workflows](#commerce-workflows) | Verify behavior on a controlled example |
 | [Synthetic incidents](#synthetic-incident-replay) | Test failure classification and abstention under generated conditions |
 
-For compiler agreement, [replay 42,963 SCIP targets across seven projects](ACCURACY.md#public-scip-replay). The study includes per-project precision, recall and F1 for DepVoyage and RepoWise.
+For compiler agreement, [replay 42,963 SCIP targets across seven projects](ACCURACY.md#public-scip-replay). The study includes per-project precision, recall and F1 for ContextVoyage and RepoWise.
 
 Start with the [six-project call benchmark](#reproduce-the-latest-call-results) for a reproducible compiler check. The service, deployment and incident experiments isolate different behaviors and report their limitations alongside the results.
 
@@ -33,7 +33,7 @@ The labels stayed fixed. Scoring now also accepts inferred workflow calls and tw
 
 ### How a service link is inferred
 
-- **Go callers.** DepVoyage matches generated client constructors, receiver fields and simple aliases against the local module import and a generated full-method constant. Conflicting assignments and conflicting wire names are skipped. Keep the module, generated package and importing code inside the same top-level repository folder. Index the parent directory of the repositories.
+- **Go callers.** ContextVoyage matches generated client constructors, receiver fields and simple aliases against the local module import and a generated full-method constant. Conflicting assignments and conflicting wire names are skipped. Keep the module, generated package and importing code inside the same top-level repository folder. Index the parent directory of the repositories.
 - **Go handlers.** A registration such as `pb.RegisterBillingServer(server, handler)` with a locally constructed pointer identifies a receiver. The matching exported method must use `context.Context` and be in the registration directory. The package-qualified RPC name connects services across repositories. Deleting a registration or changing a generated name updates inferred edges on refresh.
 - **JavaScript handlers.** The TypeScript grammar reads a narrow CommonJS subset. The parser recognizes explicit gRPC service registrations with literal method keys pointing to named functions or class methods bound to `this`. The evidence cites the registration. Dynamic factories, ESM imports and arbitrary JavaScript call resolution remain outside this extractor.
 - **Protobuf.** Package, service and RPC declarations supply contract citations. An interface declaration alone does not establish a running server. Stale generated files can disagree with a newer contract.
@@ -57,12 +57,12 @@ Python import resolution now visits methods in top-level classes, using the meth
 
 ## Java source sets
 
-`depvoyage index` and `depvoyage-sync` accept `--java-modules` to run javac per `src/<source-set>/java` tree within each top-level access scope. Other Java files share their scope's fallback group. This directory heuristic does not evaluate Maven or Gradle. Calls between groups can be missed. Use `--java` for one compilation per scope when cross-module resolution matters. Changing modes rebuilds the index.
+`contextvoyage index` and `contextvoyage-sync` accept `--java-modules` to run javac per `src/<source-set>/java` tree within each top-level access scope. Other Java files share their scope's fallback group. This directory heuristic does not evaluate Maven or Gradle. Calls between groups can be missed. Use `--java` for one compilation per scope when cross-module resolution matters. Changing modes rebuilds the index.
 
 For known dependencies across source sets, pass a comma-separated group to either command. Paths are relative to the indexed root. Each group must stay within one top-level directory. Repeat the flag for disjoint groups. It implies `--java-modules`. Membership changes rebuild the index. An edit or deletion reanalyzes the affected group, including its unchanged callers. Keep the same flags on each refresh.
 
 ```sh
-depvoyage --db /tmp/shop.sqlite index ./repos --git --java-group shop/api/src/main/java,shop/core/src/main/java
+contextvoyage --db /tmp/shop.sqlite index ./repos --git --java-group shop/api/src/main/java,shop/core/src/main/java
 ```
 
 This grants mutual visibility to the selected sources. Check the actual build dependencies before grouping. The analyzer does not enforce directed build rules or load external jars. The [cross-module test](../tests/test_phase_validation.py) resolves a method in a sibling module, excludes a competing test definition and removes the edge when the callee disappears.

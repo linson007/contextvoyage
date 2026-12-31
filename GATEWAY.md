@@ -1,5 +1,7 @@
 # Shared access on Linux and macOS
 
+For the ContextVoyage rename, use the MCP server name `contextvoyage` and update explicit Explore grants to `contextvoyage_explore`. Keep existing `depvoyage:` scope names.
+
 | Client | Transport | Identity and requirements |
 | --- | --- | --- |
 | One local agent | [stdio](GUIDE.md#connect-a-coding-agent) | Core CLI and the selected local workspace |
@@ -54,7 +56,7 @@ Test with a visible writer and an excluded reader before rollout. For a [configu
 
 Read **indexed**, **missing** and **stale** as revision coverage. **Degraded** means the applied revision has a visible parse failure. **Analysis unknown** means the host lacks the file facts to answer. See [analysis health and repair](architecture/ORGANIZATION.md#separate-applied-revisions-from-analysis-health). The directory, map and portal filter before counting. A source-free publication may carry path and parser metadata. Source access still requires permitted retained source.
 
-[Interactive Enterprise setup](architecture/ORGANIZATION.md#interactive-enterprise-setup) opens a private loopback dashboard on the operator host. Use `depvoyage init --terminal` for the text menu. Keep the setup link private. Registration deletion requires local confirmation and is unavailable through the gateway. Removing a team assignment retains access rules. Deleting the registration removes its directory access list but leaves issuer and gateway grants in place.
+[Interactive Enterprise setup](architecture/ORGANIZATION.md#interactive-enterprise-setup) opens a private loopback dashboard on the operator host. Use `contextvoyage init --terminal` for the text menu. Keep the setup link private. Registration deletion requires local confirmation and is unavailable through the gateway. Removing a team assignment retains access rules. Deleting the registration removes its directory access list but leaves issuer and gateway grants in place.
 
 Both gateways reload assignments on each request. Team access enforcement intersects explicit repository access and membership with existing grants. Enable federation first. A UID alone supplies no team identity. Empty access lists deny the repository in this mode. Verify a reader, team operator and revoked identity across MCP, directory and review before rollout. Local commands with direct database access run as the trusted operator.
 
@@ -74,7 +76,7 @@ From the repository root, use a new private directory for this exercise.
 
 ```sh
 mkdir -m 700 .depvoyage
-python3 -m depvoyage --db .depvoyage/example.sqlite index example
+python3 -m contextvoyage --db .depvoyage/example.sqlite index example
 printf '{"users":{"%s":["fulfilment"]}}\n' "$(id -u)" > .depvoyage/policy.json
 python3 -m depvoyage.gateway serve --socket .depvoyage/mcp.sock \
   --db .depvoyage/example.sqlite --policy .depvoyage/policy.json \
@@ -86,7 +88,7 @@ In another terminal, start the relay or configure your MCP client with absolute 
 ```json
 {
   "mcpServers": {
-    "depvoyage": {
+    "contextvoyage": {
       "command": "/path/to/.venv/bin/python",
       "args": ["-m", "depvoyage.gateway", "relay", "--socket", "/path/to/.depvoyage/mcp.sock"]
     }
@@ -121,7 +123,7 @@ python3 -m depvoyage.http_gateway --db "$DB" --policy "$UID_POLICY" --audit "$AU
 
 The [Commerce portal demo](https://linson007.github.io/depvoyage/review-portal.html) is a static, read-only example. It accepts no access tokens.
 
-Add `--review-state reviews.sqlite` to enable the optional [shared Enterprise portal](architecture/ENTERPRISE.md#start-the-shared-portal). Register a plan first. Serve `/review` and its assets and API on the gateway origin. Only registered whole-repository grants participate. Updates require the additional `depvoyage:review` scope and the registered caller ID. Access to MCP stays read-only. The private `depvoyage web` server and its Find in Files view are separate and must never be proxied.
+Add `--review-state reviews.sqlite` to enable the optional [shared Enterprise portal](architecture/ENTERPRISE.md#start-the-shared-portal). Register a plan first. Serve `/review` and its assets and API on the gateway origin. Only registered whole-repository grants participate. Updates require the additional `depvoyage:review` scope and the registered caller ID. Access to MCP stays read-only. The private `contextvoyage web` server and its Find in Files view are separate and must never be proxied.
 
 When the issuer policy alone should decide access, replace `--policy` with `--token-grants-only`. Every request still needs a valid token.
 
@@ -138,10 +140,10 @@ Impact responses summarize visible parse errors and compiler gaps separately fro
 For a coding agent that needs locations, callers, test suggestions and owner citations, allow [Explore](architecture/AGENT_CONTEXT.md) only in its approved folders. For example, this policy gives the local account access to two folders and one tool.
 
 ```json
-{"users":{"1001":{"folders":["orders","shipping"],"tools":["depvoyage_explore"]}}}
+{"users":{"1001":{"folders":["orders","shipping"],"tools":["contextvoyage_explore"]}}}
 ```
 
-This grant permits searches against indexed text and returns metadata including matched terms, paths, graph facts and owner identifiers. It omits source windows. To enable excerpts, grant `["depvoyage_explore","file_at"]` to the same principal at every applicable policy layer. That also grants direct reads of retained files. `get_evidence` alone does not enable these windows. `source=none` is a per-call preference. Authorization comes from server-side grants. Folder arrays with no tool restrictions include new registry entries, so review them before upgrading.
+This grant permits searches against indexed text and returns metadata including matched terms, paths, graph facts and owner identifiers. It omits source windows. To enable excerpts, grant `["contextvoyage_explore","file_at"]` to the same principal at every applicable policy layer. That also grants direct reads of retained files. `get_evidence` alone does not enable these windows. `source=none` is a per-call preference. Authorization comes from server-side grants. Folder arrays with no tool restrictions include new registry entries, so review them before upgrading.
 
 Use a gateway relay for shared accounts. `serve --explore` is a local profile with direct index access. Check `tools/list` and exercise a visible caller, an excluded caller, a request for excerpts and a revoked grant before rolling out. For follow-ups pin the visible `expected_generation`. Shared sessions rely on published revisions. A client cannot request a server-side comparison with a local checkout. See [team verification](architecture/TEAM.md#exercise-explore-under-load).
 

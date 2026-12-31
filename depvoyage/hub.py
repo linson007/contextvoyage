@@ -1306,7 +1306,7 @@ def keygen(path):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="depvoyage-hub", description=__doc__.partition("\n")[0])
+    parser = argparse.ArgumentParser(prog="contextvoyage-hub", description=__doc__.partition("\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
     item = commands.add_parser("keygen", help="Create a signing key and print its public half")
     item.add_argument("path", type=Path)

@@ -82,7 +82,7 @@ def compare(root, db, executable, env, *, before):
         expected = paired.labels(root, sorted(EXPECTED[key]))
         decoy = paired.labels(root, [control])
         args = dict(query=question)
-        mine = json.dumps(graph.run(db, "depvoyage_explore", **args))
+        mine = json.dumps(graph.run(db, "contextvoyage_explore", **args))
         with paired.session(
             [*command, "serve", "--mcp", "--no-watch", "--no-telemetry", "--path", str(root)], root, env, root
         ) as (client, version):
@@ -151,7 +151,7 @@ def replay(codegraph=None):
         # longer match a publication, declaration or export in the changed files.
         results["remaining_references"] = {}
         for key, (question, _) in QUESTIONS.items():
-            answer = graph.run(head, "depvoyage_explore", query=question, source="none")
+            answer = graph.run(head, "contextvoyage_explore", query=question, source="none")
             sites = {f"{e['path']}:{e['line']}" for e in answer["evidence"] if e["target"] == key}
             if sites != EXPECTED[key] or any(e["path"].startswith("archive/") for e in answer["evidence"]):
                 raise AssertionError("Missing or unrelated reference for " + key)

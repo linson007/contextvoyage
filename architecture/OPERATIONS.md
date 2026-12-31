@@ -18,9 +18,9 @@ For release-specific investigations, [pin each checkout to the deployed commit](
 Use [organization setup and recovery](ORGANIZATION.md#upgrade-and-recover) for the single-coordinator worker and optional shared directory. On a signed query host, check the job and the applied revision separately.
 
 ```sh
-depvoyage org --state org.sqlite --graph graph.sqlite show
-depvoyage org --state org.sqlite audit --limit 25
-depvoyage --db graph.sqlite --organization org.sqlite dependency_map --section unresolved
+contextvoyage org --state org.sqlite --graph graph.sqlite show
+contextvoyage org --state org.sqlite audit --limit 25
+contextvoyage --db graph.sqlite --organization org.sqlite dependency_map --section unresolved
 ```
 
 For a queued job, check **Teams & repositories → Indexing** and [resume the Git worker](ORGANIZATION.md#resume-queued-indexing) with the approved source. For a missing publication, check the expected name, publisher authorization and sync status. For a failed managed job, check provider access, Git credentials, disk space and key bindings before retrying. A cancelled job needs an explicit queue action. Consult the [schedule and retry rules](ORGANIZATION.md#index-and-refresh-repositories). A visible earlier revision may be stale.
@@ -30,8 +30,8 @@ For a queued job, check **Teams & repositories → Indexing** and [resume the Gi
 For local dashboard and CLI indexes, keep the private dashboard directory on a local disk. Each workspace uses one SQLite database in WAL mode. A refresh stages changes before taking the write transaction. Readers can keep using the previous commit. An update to a different workspace can run concurrently.
 
 1. Check the full path under **Manage → Workspaces** and [select the same workspace](../GUIDE.md#select-a-workspace) in the CLI. Check for an active refresh on that workspace. Let it finish or cancel it before commit. A running `--watch` session skips busy cycles.
-2. If the first refresh after upgrading reports a lock, close older dashboard, watch and MCP processes that use the index. From the workspace root, run `depvoyage refresh` once to complete the WAL transition. Restart those processes using the updated installation.
-3. From the same root, run `depvoyage doctor` and check the refresh time and parse errors. If locks persist, check for other writers and verify the location of `--home`. Leave SQLite’s `-wal` and `-shm` files in place.
+2. If the first refresh after upgrading reports a lock, close older dashboard, watch and MCP processes that use the index. From the workspace root, run `contextvoyage refresh` once to complete the WAL transition. Restart those processes using the updated installation.
+3. From the same root, run `contextvoyage doctor` and check the refresh time and parse errors. If locks persist, check for other writers and verify the location of `--home`. Leave SQLite’s `-wal` and `-shm` files in place.
 
 For [selective refreshes](../GUIDE.md#refresh-individual-repositories), check the timestamp of each repository involved in the review. A recent update to one checkout says nothing about unindexed edits in its callers.
 
@@ -72,14 +72,14 @@ A collector or export job must write the files. There is no network ingestion li
 
 ## Reconcile a branch head
 
-Use `depvoyage-hub status` with the operator's private store. Compare the published SHA, each expected default branch, candidate revisions and independently supplied release or deployment SHA. A pending branch can be ahead or have an uncertain order. A delayed build, timestamp or retry cannot by itself resolve a conflict. The store keeps up to 64 recent ancestry records per repository, up to 64 deliveries and transitions per tracked branch, and up to 32 branches per repository. If the history is insufficient, check the authoritative ref.
+Use `contextvoyage-hub status` with the operator's private store. Compare the published SHA, each expected default branch, candidate revisions and independently supplied release or deployment SHA. A pending branch can be ahead or have an uncertain order. A delayed build, timestamp or retry cannot by itself resolve a conflict. The store keeps up to 64 recent ancestry records per repository, up to 64 deliveries and transitions per tracked branch, and up to 32 branches per repository. If the history is insufficient, check the authoritative ref.
 
 Forward `X-GitHub-Delivery` or `X-Gitlab-Event-UUID` unchanged with authenticated requests. Retry detection combines the delivery identifier with the payload. Missing identifiers fall back to identical payloads. A new push repeating the exact same transition after a rollback can then look like a retry. Recheck the authoritative branch after rollback. Delivery identifiers never determine ancestry or branch order.
 
 For example, on an operator machine with an approved remote named `origin` in the Orders checkout and `DEPVOYAGE_STORE` already configured, check GitHub's current main ref. Pause concurrent publications and deliveries while reconciling. Verify the remote identity and authorize the exact commit before recording the result.
 
 ```sh
-depvoyage-hub status
+contextvoyage-hub status
 git remote get-url origin
 git ls-remote --exit-code origin refs/heads/main
 ```
@@ -87,12 +87,12 @@ git ls-remote --exit-code origin refs/heads/main
 Only after the lookup succeeds, set `VERIFIED_HEAD` to the full reviewed commit ID. For GitLab choose `--provider gitlab`. Do not reuse an older shell value after a failed lookup.
 
 ```sh
-depvoyage-hub reconcile --provider github --repository orders --branch main --revision "$VERIFIED_HEAD"
-depvoyage-hub sync --db /private/graph.sqlite
-depvoyage-hub status
+contextvoyage-hub reconcile --provider github --repository orders --branch main --revision "$VERIFIED_HEAD"
+contextvoyage-hub sync --db /private/graph.sqlite
+contextvoyage-hub status
 ```
 
-Reconciliation changes the expectation only. A matching, verified signed bundle still needs to be applied. An intentional rollback can require `depvoyage-hub ingest --replace --policy policy.json orders.bundle`. Verify the selected branch again after re-enabling deliveries. Repeat sync on each host, restart paged reads and recheck independent deployment and release plans. If the provider is unavailable, keep the warning and the existing evidence.
+Reconciliation changes the expectation only. A matching, verified signed bundle still needs to be applied. An intentional rollback can require `contextvoyage-hub ingest --replace --policy policy.json orders.bundle`. Verify the selected branch again after re-enabling deliveries. Repeat sync on each host, restart paged reads and recheck independent deployment and release plans. If the provider is unavailable, keep the warning and the existing evidence.
 
 ### Upgrade the publication store
 
@@ -112,7 +112,7 @@ pg_dump --format=custom --file="$backup_dir/hub.dump" --dbname="${LAB_DATABASE:?
   pg_restore --exit-on-error --no-owner --dbname="$RESTORED_DATABASE" "$backup_dir/hub.dump"
 ```
 
-After all commands succeed, configure `DEPVOYAGE_STORE` for the restored database using the private test credentials. Run `depvoyage-hub status`, then `depvoyage-hub sync --db "$backup_dir/replica.sqlite"`. Compare every revision and environment pin with the pre-backup manifest. Check a known subscriber or API call, a pending branch and a denied read. Validate the independent latest refs before resuming publication. A database restore alone cannot recover an external identity policy.
+After all commands succeed, configure `DEPVOYAGE_STORE` for the restored database using the private test credentials. Run `contextvoyage-hub status`, then `contextvoyage-hub sync --db "$backup_dir/replica.sqlite"`. Compare every revision and environment pin with the pre-backup manifest. Check a known subscriber or API call, a pending branch and a denied read. Validate the independent latest refs before resuming publication. A database restore alone cannot recover an external identity policy.
 
 The optional hub integration suite **clears all publication tables**. For that suite only, create a separate empty throwaway database, install `requirements/identity.txt` and `requirements/postgres.txt`, set `DEPVOYAGE_TEST_POSTGRES` to its private PostgreSQL URL and run `python3 -m unittest -v tests.test_hub`. Unset the variable immediately after the run. Never use a shared or restored database for this command. See [deployment evidence and limits](READINESS.md#shared-deployment-rehearsal).
 
@@ -121,8 +121,8 @@ The optional hub integration suite **clears all publication tables**. For that s
 On each worker, group non-overlapping repository checkouts under a parent directory. Preserve globally unique top-level names. Use identical code, parser, compiler and embedding settings. For example, one worker can index the orders and payment repositories while another indexes warehouse and shipping.
 
 ```sh
-python3 -m depvoyage --db /private/part-a.sqlite index /srv/group-a --git
-python3 -m depvoyage --db /private/part-b.sqlite index /srv/group-b --git
+python3 -m contextvoyage --db /private/part-a.sqlite index /srv/group-a --git
+python3 -m contextvoyage --db /private/part-b.sqlite index /srv/group-b --git
 python3 -m depvoyage.publish_index --output /private/replica.sqlite /private/part-a.sqlite /private/part-b.sqlite
 ```
 
@@ -136,18 +136,18 @@ To publish from many builds without collecting databases, use the [shared servic
 
 ## Remote MCP access
 
-Run [the gateway](../GATEWAY.md) against a local replica on each machine. Keep access policies, issuer verification and snapshot versions aligned. Provision a restricted SSH command named `depvoyage-relay` that runs the normal relay on each server under the intended OS identity. Install DepVoyage in the virtual environment on each relay host. An administrator can install this wrapper with appropriate ownership and restrict the SSH account to it.
+Run [the gateway](../GATEWAY.md) against a local replica on each machine. Keep access policies, issuer verification and snapshot versions aligned. Provision a restricted SSH command named `depvoyage-relay` that runs the normal relay on each server under the intended OS identity. Install ContextVoyage in the virtual environment on each relay host. An administrator can install this wrapper with appropriate ownership and restrict the SSH account to it.
 
 ```sh
 #!/bin/sh
 exec /opt/depvoyage/.venv/bin/python -m depvoyage.gateway relay --socket /run/depvoyage/mcp.sock
 ```
 
-With federation, configure the relay's private token path and service UID separately on each host. Use preverified SSH host keys. In the MCP client use the absolute path to a Python interpreter with DepVoyage installed with arguments `["-m","depvoyage.remote","primary-alias","secondary-alias"]`. Only use trusted SSH config aliases. The launcher probes gateways in order and starts one stdio session. A denial or malformed response stops selection. A connection failure can advance to the next alias. If the active session drops, reconnect to select again. No submitted tool call is replayed. A ping confirms transport and access, not snapshot freshness. Check `index_status` before acting. Rehearse failover, identity revocation and clock skew on staging hosts before production.
+With federation, configure the relay's private token path and service UID separately on each host. Use preverified SSH host keys. In the MCP client use the absolute path to a Python interpreter with ContextVoyage installed with arguments `["-m","depvoyage.remote","primary-alias","secondary-alias"]`. Only use trusted SSH config aliases. The launcher probes gateways in order and starts one stdio session. A denial or malformed response stops selection. A connection failure can advance to the next alias. If the active session drops, reconnect to select again. No submitted tool call is replayed. A ping confirms transport and access, not snapshot freshness. Check `index_status` before acting. Rehearse failover, identity revocation and clock skew on staging hosts before production.
 
 ## Change gate
 
-Use this gate to evaluate a business requirement against declared partner policies. For pull request coverage, [choose checks with `depvoyage-pr --gate`](ENTERPRISE.md#choose-pr-gate-checks). For a registered release, [run the governance gate](ENTERPRISE.md#enforce-the-release-policy) on the trusted query host. Each command evaluates its own inputs and has its own exit rules.
+Use this gate to evaluate a business requirement against declared partner policies. For pull request coverage, [choose checks with `contextvoyage-pr --gate`](ENTERPRISE.md#choose-pr-gate-checks). For a registered release, [run the governance gate](ENTERPRISE.md#enforce-the-release-policy) on the trusted query host. Each command evaluates its own inputs and has its own exit rules.
 
 ```sh
 python3 -m depvoyage.impact_gate --db "$lab/db" "Allow partial order cancellation" \

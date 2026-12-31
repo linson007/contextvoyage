@@ -75,7 +75,7 @@ class Other {
         db = self.index()
 
         def ask(question):
-            return graph.run(db, "depvoyage_explore", query=question)
+            return graph.run(db, "contextvoyage_explore", query=question)
 
         dest = "Basket#ApplyDiscount"
         route = ask("How does Total reach " + dest + "?")
@@ -121,7 +121,7 @@ class Other {
         db = self.index()
         [(src, dst, _, line)] = self.rows(db, "cs_calls")
         self.assertEqual((src.split(".")[-1], dst.split(".")[-1], line), ("Direct", "Label", 17))
-        self.assertEqual(graph.run(db, "depvoyage_explore", query="Who calls Pick?")["status"], "ambiguous")
+        self.assertEqual(graph.run(db, "contextvoyage_explore", query="Who calls Pick?")["status"], "ambiguous")
 
     def test_overloaded_callers_do_not_join_different_bodies(self):
         self.write(
@@ -146,7 +146,7 @@ class Cart {
         db = self.index()
 
         def ask(q):
-            return graph.run(db, "depvoyage_explore", query=q)
+            return graph.run(db, "contextvoyage_explore", query=q)
 
         [(site)] = ask("Who calls Charge?")["evidence"]
         self.assertEqual((site["path"], site["line"]), ("shop/Fees.cs", 3))
@@ -165,16 +165,16 @@ class Cart {
         db = self.index()
         self.assertEqual(len(self.rows(db, "cs_calls")), 2)
         self.assertEqual(
-            graph.run(db, "depvoyage_explore", query="How does Send reach Render?")["status"], "found"
+            graph.run(db, "contextvoyage_explore", query="How does Send reach Render?")["status"], "found"
         )
         graph.restrict(db, ["shop/local"])
         [(src, dst, path, _)] = self.rows(db, "cs_calls")
         self.assertTrue(src.endswith(".Send") and dst.endswith(".Report"))
         self.assertEqual(path, "shop/local/Reporter.cs")
         self.assertEqual(
-            graph.run(db, "depvoyage_explore", query="How does Send reach Report?")["status"], "found"
+            graph.run(db, "contextvoyage_explore", query="How does Send reach Report?")["status"], "found"
         )
-        hidden = graph.run(db, "depvoyage_explore", query="Who calls Render?")
+        hidden = graph.run(db, "contextvoyage_explore", query="Who calls Render?")
         self.assertNotIn("private", json.dumps(hidden))
         self.assertEqual(hidden["status"], "no_visible_matches")
 

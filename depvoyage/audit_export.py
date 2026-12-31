@@ -33,7 +33,7 @@ def cef(event):
         "cn1": event.get("duration_ms"),
     }
     body = " ".join(f"{key}={escape(value)}" for key, value in fields.items() if value is not None)
-    return f"CEF:0|DepVoyage|Gateway|1|{escape(event.get('outcome'))}|MCP request|{severity}|{body}"
+    return f"CEF:0|ContextVoyage|Gateway|1|{escape(event.get('outcome'))}|MCP request|{severity}|{body}"
 
 
 def export(path, cursor, write, style="jsonl"):

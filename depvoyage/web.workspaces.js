@@ -89,7 +89,7 @@ function workspaces(shared) {
     (others.length ? panel(current ? "Other workspaces" : "Your workspaces", others.map(savedWorkspace).join("")) : "") +
     panel(
       "Setup guide",
-      "<p>For pipx, run <code>pipx inject depvoyage 'depvoyage[languages]'</code>. In a virtual environment use <code>python -m pip install 'depvoyage[languages]'</code>. Restart the dashboard and refresh.</p><p>1. Add a folder, then check Index health for parser errors.</p><p>2. Select a node on the graph to see the source of a connection.</p><p>3. Reindex after edits. The dashboard reads the latest saved index for each query.</p><p>For Java, Kotlin, C#, JavaScript, TypeScript, Go and YAML, install the language extra. Stop the old dashboard first and run these commands in your project.</p><pre>uv tool install --force --python 3.13 'depvoyage[languages]'\ndepvoyage refresh\ndepvoyage web</pre>",
+      "<p>For pipx, run <code>pipx inject contextvoyage 'contextvoyage[languages]'</code>. In a virtual environment use <code>python -m pip install 'contextvoyage[languages]'</code>. Restart the dashboard and refresh.</p><p>1. Add a folder, then check Index health for parser errors.</p><p>2. Select a node on the graph to see the source of a connection.</p><p>3. Reindex after edits. The dashboard reads the latest saved index for each query.</p><p>For Java, Kotlin, C#, JavaScript, TypeScript, Go and YAML, install the language extra. Stop the old dashboard first and run these commands in your project.</p><pre>uv tool install --force --python 3.13 'contextvoyage[languages]'\ncontextvoyage refresh\ncontextvoyage web</pre>",
     )
   );
 }
@@ -189,8 +189,8 @@ async function editRepositories(id, omit, token) {
       <div class="workspace-options">${options.map(n=>`<label><input type="checkbox" value="${esc(n)}" ${chosen.has(n)?"checked":""}>
         <strong>${esc(n)}</strong>${current.has(n)?badge("In workspace"):badge("Available","good")}</label>`).join("")}</div>` : "<p>No immediate Git checkouts found.</p>"}`}
     <div class="workspace-changes" role="status"></div>
-    ${choices.excluded.length?`<p>Excluded directory names · ${esc(choices.excluded.join(", "))}. Use depvoyage init to change exclusions.</p>`:""}
-    ${choices.excluded_checkouts.length?`<p>Git checkouts blocked by those exclusions · ${esc(choices.excluded_checkouts.join(", "))}. To select one, first revise the recursive rules with <code>depvoyage init --exclude</code>.</p>`:""}
+    ${choices.excluded.length?`<p>Excluded directory names · ${esc(choices.excluded.join(", "))}. Use contextvoyage init to change exclusions.</p>`:""}
+    ${choices.excluded_checkouts.length?`<p>Git checkouts blocked by those exclusions · ${esc(choices.excluded_checkouts.join(", "))}. To select one, first revise the recursive rules with <code>contextvoyage init --exclude</code>.</p>`:""}
     ${preserved.length?`<p>Other folders and root files kept in scope · ${esc(preserved.join(", "))}</p>`:""}
     <p>Reindexing saves a fixed selection, updates searchable source and rebuilds connections. Your Git files stay on disk.</p>
     <div class="workspace-preview"></div>`,
@@ -260,7 +260,7 @@ async function editRepositories(id, omit, token) {
 // Served only by the private init session. Keep paths out of local storage and the public demo.
 async function deploymentSetup() {
   document.body.classList.add("deployment-setup");
-  document.title = "Set up DepVoyage";
+  document.title = "Set up ContextVoyage";
   const open = async target => {
     await render(target.page, "", 0, false, target.key);
     if (target.page === "repos") {
@@ -271,7 +271,7 @@ async function deploymentSetup() {
       if (target.pick) add.requestSubmit();
     }
     document.body.classList.remove("deployment-setup");
-    document.title = "DepVoyage • Workspace";
+    document.title = "ContextVoyage • Workspace";
     const title = $("#view h1");
     title.tabIndex = -1;
     title.focus();
@@ -284,7 +284,7 @@ async function deploymentSetup() {
   const enterprise = glyph('<rect x="10" y="3" width="12" height="8" rx="2"/><path d="M16 11v5M8 21v-5h16v5"/><rect x="2" y="21" width="12" height="8" rx="2"/><rect x="18" y="21" width="12" height="8" rx="2"/>');
   view.innerHTML = `<div class="setup-heading"><div class="brand">${$(".brand").innerHTML}</div>
     <span>Private setup</span></div>
-    <h1>How will you use DepVoyage?</h1>
+    <h1>How will you use ContextVoyage?</h1>
     <p>Choose where to start. You can use both on this computer.</p>
     <div class="deployment-options">
       <section class="panel">${team}<h2>Teams</h2>
@@ -298,8 +298,8 @@ async function deploymentSetup() {
         <div class="setup-detail"><strong>${data.existing ? "Existing" : "New"} organization directory</strong>
           <code>${esc(data.directory)}</code>
           ${data.local ? `<label><input type="checkbox" id="local-worker"> Enable Git discovery and indexing in the starting folder</label>
-            <small>Use the original trusted folder. This saves it privately so <code>depvoyage web</code> can resume indexing.</small>` :
-            '<p>For Git discovery, run <code>depvoyage init</code> from the parent of your checkouts. You can register CI repositories here.</p>'}
+            <small>Use the original trusted folder. This saves it privately so <code>contextvoyage web</code> can resume indexing.</small>` :
+            '<p>For Git discovery, run <code>contextvoyage init</code> from the parent of your checkouts. You can register CI repositories here.</p>'}
         </div>
         <button class="primary" data-deployment="enterprise">${data.existing ? "Manage Enterprise" : "Set up Enterprise"}</button>
       </section>

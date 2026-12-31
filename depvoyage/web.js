@@ -429,16 +429,16 @@ function setupGuide() {
     ? ""
     : '<ol><li>' +
       (key === "demo"
-        ? jump("repos", "Add a local workspace") + " or run <code>depvoyage init</code> in your project."
-        : jump("repos", "Refresh after edits") + " or keep <code>depvoyage refresh --watch</code> running in your project.") +
+        ? jump("repos", "Add a local workspace") + " or run <code>contextvoyage init</code> in your project."
+        : jump("repos", "Refresh after edits") + " or keep <code>contextvoyage refresh --watch</code> running in your project.") +
       "</li>" +
       "<li>" + jump("health","Review repository health") + " or " + jump("architecture","Explore the architecture") + "</li>" +
       "<li>" + jump("tools", "Copy your MCP configuration") +
-      (key === "demo" ? " for this sample." : " or run <code>depvoyage connect</code> with claude, codex or cursor.") +
+      (key === "demo" ? " for this sample." : " or run <code>contextvoyage connect</code> with claude, codex or cursor.") +
       " Reload the agent and ask it to run <code>index_status</code>.</li></ol>" +
       '<details id="firstReview"><summary>Try a two-repository review</summary>' +
       '<p>In a trusted folder with Git installed, create the Commerce sample in a new directory. Start with Orders and Shipping.</p>' +
-      '<pre>depvoyage sample commerce\ndepvoyage init commerce --only orders --only shipping --yes --client none\ndepvoyage doctor commerce\ndepvoyage team-review --workspace commerce orders/api.py</pre>' +
+      '<pre>contextvoyage sample commerce\ncontextvoyage init commerce --only orders --only shipping --yes --client none\ncontextvoyage doctor commerce\ncontextvoyage team-review --workspace commerce orders/api.py</pre>' +
       '<p>Verify <code>shipping/listener.py:1</code> subscribes to <code>order.cancelled</code>. Reopen the dashboard and add Warehouse to find the second consumer.</p>' +
       '<p>The private SQLite index contains searchable source. Connected agents can read all selected files. This sample needs no compiler. Java, Go and TypeScript compiler analysis needs optional tools.</p></details>';
   return panel(
@@ -544,7 +544,7 @@ function overview(result, service) {
         "</p>" +
         "<p>"+esc(Object.entries(r.languages).map(([k,n])=>k+" · "+n).join(", ") || "No supported inputs detected. Check workspace selection.")+"</p>" +
         (s.parse_errors || ["TypeScript","Java","Go","Kotlin","JavaScript","C#"].some(l=>r.languages[l]) ?
-          "<details><summary>Check parser and compiler setup</summary><p>Check errors in Files. Install optional grammars with <code>uv tool install --force --python 3.13 'depvoyage[languages]'</code>, restart and refresh. For cross-file calls, build a separate index with <code>depvoyage --db analysis.sqlite index .</code> and applicable flags <code>--typescript</code>, <code>--java</code> or <code>--go</code>. Open with <code>depvoyage web --graph analysis.sqlite</code>.</p></details>" : "") +
+          "<details><summary>Check parser and compiler setup</summary><p>Check errors in Files. Install optional grammars with <code>uv tool install --force --python 3.13 'contextvoyage[languages]'</code>, restart and refresh. For cross-file calls, build a separate index with <code>contextvoyage --db analysis.sqlite index .</code> and applicable flags <code>--typescript</code>, <code>--java</code> or <code>--go</code>. Open with <code>contextvoyage web --graph analysis.sqlite</code>.</p></details>" : "") +
         (s.skipped ? skippedInputs(s.skipped) : ""),jump("health","Review files"),
     ) +
     "</div>" +
@@ -676,13 +676,13 @@ function tools() {
     panel(
       "MCP server",
       "<p>Copy this configuration into your coding agent. The stdio server starts when the agent connects. This grants read access to the whole selected index. Keep private paths out of shared settings. Check the executable and database paths on the client machine, then run index_status after connecting.</p>" +
-        raw({ mcpServers: { depvoyage: info.mcp } }) +
+        raw({ mcpServers: { contextvoyage: info.mcp } }) +
         '<button id="copy">Copy configuration</button>' +
         `<p>Compact mode offers ${info.compact.length} common tools with the same index access. Use a gateway for folder grants.</p>
         <details><summary>Compact tools</summary><p>${esc(info.compact.join(", "))}</p></details>
-        <button data-copy="${esc(JSON.stringify({mcpServers:{depvoyage:{...info.mcp,args:[...info.mcp.args,"--compact"]}}}, null, 2))}">Copy compact configuration</button>` +
-        (info.explore_mcp ? `<p>Explore mode offers one coding tool, <code>depvoyage_explore</code>. It checks cited files in this workspace before returning indexed source. Try “Who calls checkout?” after connecting.</p>
-        <button data-copy="${esc(JSON.stringify({mcpServers:{depvoyage:info.explore_mcp}}, null, 2))}">Copy Explore configuration</button>` : ""),
+        <button data-copy="${esc(JSON.stringify({mcpServers:{contextvoyage:{...info.mcp,args:[...info.mcp.args,"--compact"]}}}, null, 2))}">Copy compact configuration</button>` +
+        (info.explore_mcp ? `<p>Explore mode offers one coding tool, <code>contextvoyage_explore</code>. It checks cited files in this workspace before returning indexed source. Try “Who calls checkout?” after connecting.</p>
+        <button data-copy="${esc(JSON.stringify({mcpServers:{contextvoyage:info.explore_mcp}}, null, 2))}">Copy Explore configuration</button>` : ""),
     )
   );
 }
@@ -1452,7 +1452,7 @@ function packagesPage(data, f, offset) {
   return panel("Package inventory",(noInventory ? "" : form("filter",controls,"Filter"))+
     `<p>Direct dependencies across ${selectedTeam() ? "consumers in the selected team" : "all consumers"}. Different ranges may overlap. Unspecified means no readable range was indexed.</p>`+
     `<details><summary>${data.manifests.length} supported manifests · ${data.manifests.filter(m=>m.error).length} errors</summary>
-    <p>Include package.json, pyproject.toml, requirements.txt, go.mod, build.gradle, build.gradle.kts or libs.versions.toml and run <code>depvoyage refresh</code>.</p>
+    <p>Include package.json, pyproject.toml, requirements.txt, go.mod, build.gradle, build.gradle.kts or libs.versions.toml and run <code>contextvoyage refresh</code>.</p>
     ${data.manifests.map(m=>fileButton(m,m.path+(m.error?" · parse error":""))).join(" ")}</details>`+
     (providers?"<details><summary>Internal packages</summary>"+providers+"</details>":"")+
     (data.items.map(row=>`<button class="list row" data-package="${esc(row.name)}"><span>${esc(row.name)}
@@ -1548,7 +1548,7 @@ async function organization(token) {
     const data = directoryData.value;
     const c = data.counts;
     const map = dependencies.value;
-    directory = panel(data.settings?.name || "Set up DepVoyage Enterprise",
+    directory = panel(data.settings?.name || "Set up ContextVoyage Enterprise",
       (!data.settings ? "<p>Create your organization, onboard teams and assign repositories. Index their code to trace dependencies across teams.</p>" :
         `<p>${counted(c.teams,"team")} · ${c.indexed} of ${c.registered} registered repositories have a snapshot</p>` +
         DirectoryUI.healthLinks(c,true) +
@@ -1667,7 +1667,7 @@ function freshnessPage(data) {
       "<p>Indexed means captured at refresh time. It does not check subsequent edits. Build a Team review to verify selected local files.</p>"+jump("review","Check selected files")) +
     `<p>Last graph update · ${time(data.refreshed)} · Checked ${esc(new Date().toLocaleString(undefined,{timeZoneName:"short"}))}</p>` +
     (preview ? "<p>Read-only sample from the staging release.</p>" : localGraph ? "" : key === "shared" ? "<p>Read-only snapshot. Reload to see the latest local sync.</p>" :
-      "<p>To inspect a synchronized graph, start the dashboard with <code>depvoyage web --graph /path/to/graph.sqlite</code>.</p>"),
+      "<p>To inspect a synchronized graph, start the dashboard with <code>contextvoyage web --graph /path/to/graph.sqlite</code>.</p>"),
     '<button data-page="freshness">Reload status</button>') +
     panel("Repository freshness", (hub ? "<p>Pending awaits publication. Rejected requires a corrected publication. Stale means the applied revision is behind.</p>" : "") +
       '<label>Repository status <select id="fresh-filter"><option value="">All statuses</option>'+
@@ -1937,7 +1937,7 @@ function searchForm() {
       </div>
     </fieldset>
     <small>${preview ? "Sample keyword ranking uses term coverage. Regex and semantic search require a local installation." :
-      (info.search.regex ? "" : "Install the regex extra with pip install 'depvoyage[regex]' and restart for RE2. ") +
+      (info.search.regex ? "" : "Install the regex extra with pip install 'contextvoyage[regex]' and restart for RE2. ") +
       "Semantic search is available through search_code on a vector index. The dashboard uses lexical search."}</small>
     ${preview ? "" : '<label><input type="checkbox" id="remember-search"> Remember the last 10 searches in this browser for this workspace. Uncheck to erase.</label>'}
     <div class="row search-actions">
@@ -2169,7 +2169,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     workspaceGroup("Local checkouts",Object.keys(info.repos));
   project.value = key;
   updateSections(id);
-  if (!preview) document.title = pages[id][0]+" · DepVoyage";
+  if (!preview) document.title = pages[id][0]+" · ContextVoyage";
   for (const item of document.querySelectorAll("nav button")) {
     const current = item.dataset.page===id;
     item.classList.toggle("active",current);
@@ -2179,7 +2179,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
   $("#crumb").textContent = label(key) + "  /  " + pages[id][0];
   const demo = key === "demo";
   const descriptions = {
-    directory: info.enterprise && !info.directory ? "This replica lists indexed repositories. Use the organization operator dashboard (depvoyage web --organization) to edit assignments." : info.enterprise ? "Check team assignments, repository coverage and indexing progress." : "Explore repositories in your team's workspace.",
+    directory: info.enterprise && !info.directory ? "This replica lists indexed repositories. Use the organization operator dashboard (contextvoyage web --organization) to edit assignments." : info.enterprise ? "Check team assignments, repository coverage and indexing progress." : "Explore repositories in your team's workspace.",
     map: "Trace direct and indirect dependencies from consumers to providers, with evidence from the index.",
     review: info.enterprise ? "Compare expected revisions, investigate gaps and track consumer migrations." :
       preview ? "Inspect the source and ownership of an event change, then try a draft for another Commerce file." :
@@ -2205,7 +2205,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
     runtime:preview ? "Fixed sample inputs from staging. Compare the recorded observations with static dependencies." : "Review a dependency against the latest observations in a chosen environment.",
     traces: "Investigate a recorded request using imported telemetry. A trace follows a request across services and can show where it failed.",
     repos: (key==="shared" ? "Review the current graph’s repositories and manage local workspaces." :
-      "Add or remove repositories, manage private indexes or delete a local workspace.") + ` DepVoyage v${esc(info.version)}.`,
+      "Add or remove repositories, manage private indexes or delete a local workspace.") + ` ContextVoyage v${esc(info.version)}.`,
     tools: "Import exports into local workspaces. Agent configuration reads the whole selected index.",
   };
   let body = "", connectionData;
@@ -2243,7 +2243,7 @@ async function render(id = "home", filter = "", offset = 0, detail = false, work
         (f.focus ? `<input type="hidden" name="focus" value="${esc(f.focus)}">` : ""),"Filter")+
       (f.focus ? note("Direct neighbors of "+nodeLabel(f.focus)) : "") +
       "<p>Indexed relations point from source to target. Use Architecture to group by component, folder or file.</p>" +
-      jump("architecture","Group connections") + (preview ? "<p>Run depvoyage web locally to trace paths and export results.</p>" : "") +
+      jump("architecture","Group connections") + (preview ? "<p>Run contextvoyage web locally to trace paths and export results.</p>" : "") +
       '<datalist id="endpoints">'+nodes.map(n=>`<option value="${esc(n)}">${esc(nodeLabel(n))}</option>`).join("")+"</datalist>" +
       (r.items.length ? graph(r.items,true,r.total) : "") + edges(r.items)+pager(offset,r.next_offset,200),
       range(r,offset)+jump("links","Reset"));
@@ -2817,7 +2817,7 @@ document.onclick = async (e) => {
     }
     if (b.id === "copy") {
       await navigator.clipboard.writeText(
-        JSON.stringify({ mcpServers: { depvoyage: info.mcp } }, null, 2),
+        JSON.stringify({ mcpServers: { contextvoyage: info.mcp } }, null, 2),
       );
       b.textContent = "Copied";
     }
@@ -2921,7 +2921,7 @@ document.onsubmit = async (e) => {
           if (!result.names.length) throw Error("No immediate Git checkouts. Enter the parent folder.");
           picker.selection=result;
           picker.innerHTML='<p>Select repositories to index together. The saved list stays fixed on refresh.</p>'+
-            (result.excluded.length ? "<p>Excluded directory names · "+esc(result.excluded.join(", "))+". Use depvoyage init to change exclusions.</p>" : "")+
+            (result.excluded.length ? "<p>Excluded directory names · "+esc(result.excluded.join(", "))+". Use contextvoyage init to change exclusions.</p>" : "")+
             (result.preserved.length ? "<p>Other folders and root files kept in scope · "+esc(result.preserved.join(", "))+"</p>" : "")+
             '<div class="dir-import">'+result.names.map(n=>`<label class="dir-check"><input type="checkbox" value="${esc(n)}" ${result.checked.includes(n)?"checked":""}>${esc(n)}</label>`).join("")+"</div>";
           return;

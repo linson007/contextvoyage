@@ -1,6 +1,6 @@
-# Get started with DepVoyage
+# Get started with ContextVoyage
 
-**DepVoyage is a local-first context engine for your codebase.** Follow a request across repositories and verify each connection in source. Use the dashboard, CLI or a coding agent connected through MCP.
+**ContextVoyage is a local-first context engine for your codebase.** Follow a request across repositories and verify each connection in source. Use the dashboard, CLI or a coding agent connected through MCP.
 
 - [Try the sample](https://linson007.github.io/depvoyage/dashboard.html?view=review)
 - [Use my repositories](#install-it-yourself)
@@ -22,114 +22,116 @@ Run locally on macOS or Linux without an API key, hosted database or LLM. A loca
 For caller and path questions, [start with Explore](architecture/AGENT_CONTEXT.md). For a new review client, paste this line into Claude Code, Codex, Cursor or another MCP agent in a trusted repository. You can also [choose a setup prompt](https://linson007.github.io/depvoyage/setup.html) for another task.
 
 ```text
-Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this repository.
+Read https://linson007.github.io/depvoyage/setup.md and set up ContextVoyage in this repository.
 ```
 
 The review prompt uses `--review-tools` for new entries. To find methods and read source, choose Compact instead. For an unpublished checkout, use its local [setup instructions](setup.md). Reload the client and verify the tools it actually lists.
 
 ### Install it yourself
 
-Install [DepVoyage from PyPI](https://pypi.org/project/depvoyage/) with uv. Run setup in your project or the parent folder of several Git checkouts.
+Before the first official release, [install from this checkout](#install-from-this-checkout). After publication, install [ContextVoyage from PyPI](https://pypi.org/project/contextvoyage/) with uv. Run setup in your project or the parent folder of several Git checkouts.
 
 ```sh
-uv tool install depvoyage
-depvoyage init
+uv tool install contextvoyage
+contextvoyage init
 ```
 
-Choose **Set up Teams**. Review the path, [choose what to index](#choose-what-to-index) and confirm. To configure a new Codex entry for this workflow, run `depvoyage connect codex --review-tools` from the workspace root. See [connect a coding agent](#connect-a-coding-agent) for other clients and browser setup.
+Choose **Set up Teams**. Review the path, [choose what to index](#choose-what-to-index) and confirm. To configure a new Codex entry for this workflow, run `contextvoyage connect codex --review-tools` from the workspace root. See [connect a coding agent](#connect-a-coding-agent) for other clients and browser setup.
 
-Keep the link private. Press **Ctrl+C** in the terminal to stop the dashboard. Rerun `depvoyage init` to choose again. To reopen this Teams workspace, run `depvoyage web --workspace "$PWD"` from its root. [Upgrade](#upgrade-depvoyage) to v1.1.15 or later for browser setup.
+Keep the link private. Press **Ctrl+C** in the terminal to stop the dashboard. Rerun `contextvoyage init` to choose again. To reopen this Teams workspace, run `contextvoyage web --workspace "$PWD"` from its root. [Upgrade](#upgrade-contextvoyage) to v1.1.15 or later for browser setup.
 
 If the page stays on **Preparing your workspace…** on macOS, reopen the private link printed by the running command. Upgrade to v1.1.16 or later and restart setup to fix intermittent loading failures.
 
-Over SSH or if the browser cannot launch, interactive setup falls back to the terminal. Use `depvoyage init --web` to request the browser session explicitly, even with redirected input. With `--yes`, noninteractive input or workspace options such as `--client` and `--only`, plain initialization continues directly with Teams. Use `--teams` for the terminal folder and assistant pickers or `--enterprise` for the terminal organization menu.
+Over SSH or if the browser cannot launch, interactive setup falls back to the terminal. Use `contextvoyage init --web` to request the browser session explicitly, even with redirected input. With `--yes`, noninteractive input or workspace options such as `--client` and `--only`, plain initialization continues directly with Teams. Use `--teams` for the terminal folder and assistant pickers or `--enterprise` for the terminal organization menu.
 
-If the command is missing, run `uv tool update-shell` and open a new shell. For a local build, [install from this checkout](#install-from-this-checkout). Python 3.9+ with SQLite FTS5 works for the core CLI. For Java, Kotlin, C#, Go, Rust, JavaScript, TypeScript or YAML, replace the first command with `uv tool install --python 3.13 'depvoyage[languages]'` to include the parsers.
+If the command is missing, run `uv tool update-shell` and open a new shell. For a local build, [install from this checkout](#install-from-this-checkout). Python 3.9+ with SQLite FTS5 works for the core CLI. For Java, Kotlin, C#, Go, Rust, JavaScript, TypeScript or YAML, replace the first command with `uv tool install --python 3.13 'contextvoyage[languages]'` to include the parsers.
 
 ### Review two repositories
 
 Install the CLI and Git 2.28+ and choose a trusted directory. The sample command creates four local Commerce checkouts in a **new** folder and refuses to overwrite anything. Start by indexing only Orders and Shipping. No remote, compiler or agent is needed.
 
 ```sh
-depvoyage sample commerce
+contextvoyage sample commerce
 cd commerce
-depvoyage init --only orders --only shipping --yes --client none
-depvoyage doctor
-depvoyage team-review --workspace "$PWD" orders/api.py
+contextvoyage init --only orders --only shipping --yes --client none
+contextvoyage doctor
+contextvoyage team-review --workspace "$PWD" orders/api.py
 ```
 
-Verify the `order.cancelled` subscription at `shipping/listener.py:1` and the reviewer `team:shop/shipping`. The CLI reports **Previous consumers unavailable · 1 current consumer · visible index only**. This indexed review has no comparison revision. Warehouse is outside the selection. Open `depvoyage web --workspace "$PWD"` and use **Team workspace → Add repositories** to include Warehouse. Or run these commands from the same folder.
+Verify the `order.cancelled` subscription at `shipping/listener.py:1` and the reviewer `team:shop/shipping`. The CLI reports **Previous consumers unavailable · 1 current consumer · visible index only**. This indexed review has no comparison revision. Warehouse is outside the selection. Open `contextvoyage web --workspace "$PWD"` and use **Team workspace → Add repositories** to include Warehouse. Or run these commands from the same folder.
 
 ```sh
-depvoyage init --only orders --only shipping --only warehouse --yes --client none
-depvoyage review --file orders/api.py --mode before
+contextvoyage init --only orders --only shipping --only warehouse --yes --client none
+contextvoyage review --file orders/api.py --mode before
 ```
 
 Look for **Previous consumers unavailable · 2 current consumers · visible index only**. Verify `warehouse/release.py:1`. The count grew because you added a repository. The code is unchanged.
 
-In this disposable sample, replace the `await broker.publish(...)` line in `orders/api.py` with an indented `pass` and run `depvoyage review --explain`. Look for **2 previous consumers · 0 current consumers**. Ask Shipping and Warehouse to verify migration and inspect the suggested test. A separate contract test can check a real message against each subscriber. A source link alone cannot confirm compatibility.
+In this disposable sample, replace the `await broker.publish(...)` line in `orders/api.py` with an indented `pass` and run `contextvoyage review --explain`. Look for **2 previous consumers · 0 current consumers**. Ask Shipping and Warehouse to verify migration and inspect the suggested test. A separate contract test can check a real message against each subscriber. A source link alone cannot confirm compatibility.
 
 Next, [review your own Git changes](#run-a-first-review), [connect an agent](#connect-a-coding-agent) or [explore team ownership](architecture/ORGANIZATION.md#trace-dependencies).
 
 **Check the scope.** A readable index can contain only documentation or configuration. `doctor` reports selected checkouts, supported source languages, parse failures, enabled compilers and the last refresh. It exits unsuccessfully without supported source files. Inspect skipped extensions, choose a supported project and reinitialize. Compiler enrichment for Java, TypeScript and Go has [additional requirements](architecture/COMPILER.md). The private SQLite index contains searchable source. A connected agent can read every selected file.
 
-`workspace_coverage` appears in local `index_status` and review summaries. Only an explicit [team configuration](architecture/SMALL_TEAM.md#share-a-portable-workspace) supplies an expected inventory. Otherwise **wider coverage unknown** means the index cannot establish which other repositories belong. A restricted reader receives no private selection list. Inside a verified child checkout, an explicit `--workspace` hint can help select the saved parent. The CLI keeps your current scope until you choose it. From the parent, `depvoyage review --workspace "$PWD" --file orders/api.py` selects that exact workspace.
+`workspace_coverage` appears in local `index_status` and review summaries. Only an explicit [team configuration](architecture/SMALL_TEAM.md#share-a-portable-workspace) supplies an expected inventory. Otherwise **wider coverage unknown** means the index cannot establish which other repositories belong. A restricted reader receives no private selection list. Inside a verified child checkout, an explicit `--workspace` hint can help select the saved parent. The CLI keeps your current scope until you choose it. From the parent, `contextvoyage review --workspace "$PWD" --file orders/api.py` selects that exact workspace.
 
 ### Run a first review
 
-After `depvoyage init`, edit a supported file in a trusted checkout with at least one commit. From the same workspace run the following.
+After `contextvoyage init`, edit a supported file in a trusted checkout with at least one commit. From the same workspace run the following.
 
 ```sh
-depvoyage doctor
-depvoyage review --explain
-depvoyage review --staged
+contextvoyage doctor
+contextvoyage review --explain
+contextvoyage review --staged
 ```
 
-Check the base revision, selected files, omitted paths and parse errors. **Consumers unavailable** means that side lacks a usable count. **At least** marks a lower bound. Open a cited caller, confirm its owner and run the relevant tests. The staged command compares staged blobs with HEAD. Both commands read the saved index for files outside the selection and leave that index intact. Run `depvoyage refresh` after editing so the agent sees the new content. For folders without Git, [start with indexed files](#review-files-before-changing-them).
+Check the base revision, selected files, omitted paths and parse errors. **Consumers unavailable** means that side lacks a usable count. **At least** marks a lower bound. Open a cited caller, confirm its owner and run the relevant tests. The staged command compares staged blobs with HEAD. Both commands read the saved index for files outside the selection and leave that index intact. Run `contextvoyage refresh` after editing so the agent sees the new content. For folders without Git, [start with indexed files](#review-files-before-changing-them).
 
 ### Choose a review workflow
 
 | Question | Command from the initialized workspace | Evidence |
 | --- | --- | --- |
-| What will my next commit change? | `depvoyage review --staged --explain` | Staged files compared with HEAD in a temporary copy |
-| Who depends on an indexed file? | `depvoyage team-review --workspace shop orders/api.py` | A Markdown draft with caller evidence and selected-file freshness checks |
-| What changed at the last refresh? | `depvoyage review_change orders/api.py --analysis_mode compare --workspace shop` | Indexed contract changes for paths captured in the last managed update |
-| Which tests should I inspect? | `depvoyage suggest_tests orders/api.py --workspace shop` | Test candidates and commands from retained manifests. No tests run. |
+| What will my next commit change? | `contextvoyage review --staged --explain` | Staged files compared with HEAD in a temporary copy |
+| Who depends on an indexed file? | `contextvoyage team-review --workspace shop orders/api.py` | A Markdown draft with caller evidence and selected-file freshness checks |
+| What changed at the last refresh? | `contextvoyage review_change orders/api.py --analysis_mode compare --workspace shop` | Indexed contract changes for paths captured in the last managed update |
+| Which tests should I inspect? | `contextvoyage suggest_tests orders/api.py --workspace shop` | Test candidates and commands from retained manifests. No tests run. |
 
-Replace `shop` with a name or ID from `depvoyage workspaces list` and use your own workspace-relative paths. A refresh that changes other files replaces the [managed comparison baseline](architecture/CONTEXT.md#focused-review-profile). Use [pinned revisions](architecture/CONTEXT.md#choose-the-right-revision) to repeat a full comparison.
+Replace `shop` with a name or ID from `contextvoyage workspaces list` and use your own workspace-relative paths. A refresh that changes other files replaces the [managed comparison baseline](architecture/CONTEXT.md#focused-review-profile). Use [pinned revisions](architecture/CONTEXT.md#choose-the-right-revision) to repeat a full comparison.
 
 ### Ask your first question
 
-For coding, [start with Explore](architecture/AGENT_CONTEXT.md) on a managed workspace. Run `depvoyage explore "Who consumes order.cancelled?" --workspace "$PWD"` in the Commerce example. To inspect a one-tool client configuration, run `depvoyage connect --explore --print` or choose **Integrations → Copy Explore configuration** on the private dashboard. Check `analysis.working_tree` and `gaps` in the answer. Verify cited lines before editing.
+For coding, [start with Explore](architecture/AGENT_CONTEXT.md) on a managed workspace. Run `contextvoyage explore "Who consumes order.cancelled?" --workspace "$PWD"` in the Commerce example. To inspect a one-tool client configuration, run `contextvoyage connect --explore --print` or choose **Integrations → Copy Explore configuration** on the private dashboard. Check `analysis.working_tree` and `gaps` in the answer. Verify cited lines before editing.
 
 For clients with review tools, try the following prompt.
 
-> Use DepVoyage index_status to check coverage. What could break if I change the function at my cursor? Cite files and lines and flag anything you cannot verify.
+> Use ContextVoyage index_status to check coverage. What could break if I change the function at my cursor? Cite files and lines and flag anything you cannot verify.
 
 Try a route, topic or field suggested by `init`. Open the dashboard to explore its connections.
 
 For a small team, [verify one checkout before adding its callers](architecture/SMALL_TEAM.md). The walkthrough includes a repeatable test with three repositories and ten concurrent readers.
 
-- **Multiple repositories** — Run `depvoyage init ~/projects` in an interactive terminal to [choose repositories](#choose-what-to-index) from a trusted parent directory. Run subsequent project commands from that directory or pass the same path. Without a path, project commands use the nearest Git root or current folder. A saved workspace inside that Git root takes precedence when you are inside it.
-- **Health** — `depvoyage doctor` checks the local MCP server, reports skipped inputs and exits unsuccessfully on parse errors, an empty index, metadata-only checkouts or an unverifiable project configuration. Check each named checkout for unsupported languages. Contract-only checkouts are listed separately. Confirm the connection in the agent with `index_status` or, in Explore mode, `depvoyage_explore`.
-- **Refresh** — Run `depvoyage refresh` from the [workspace root](#select-a-workspace) after edits or upgrades. Append `--watch` to `init` or `refresh` to recheck the working tree every minute until Ctrl+C. This reads supported files on each pass. For an earlier refresh on edits, use `--watch --watch-interval 2`. The [optional poll](architecture/AGENT_CONTEXT.md#refresh-during-an-edit) checks file metadata between full passes.
-- **Optional parsers** — Terminal Teams setup offers parser installation when needed. Use `depvoyage init --yes --parsers install --client codex` in an isolated tool environment for unattended installation. `--yes` alone skips optional downloads and client prompts.
-- **Storage** — Project commands share the dashboard catalog in `~/.depvoyage/dashboard`. Pass `--home PATH` after each command to use another private directory. For standalone queries use the explicit database path shown by `depvoyage connect --print` with `depvoyage --db PATH query "…"`. The low-level `index` command keeps its own database.
+- **Multiple repositories** — Run `contextvoyage init ~/projects` in an interactive terminal to [choose repositories](#choose-what-to-index) from a trusted parent directory. Run subsequent project commands from that directory or pass the same path. Without a path, project commands use the nearest Git root or current folder. A saved workspace inside that Git root takes precedence when you are inside it.
+- **Health** — `contextvoyage doctor` checks the local MCP server, reports skipped inputs and exits unsuccessfully on parse errors, an empty index, metadata-only checkouts or an unverifiable project configuration. Check each named checkout for unsupported languages. Contract-only checkouts are listed separately. Confirm the connection in the agent with `index_status` or, in Explore mode, `contextvoyage_explore`.
+- **Refresh** — Run `contextvoyage refresh` from the [workspace root](#select-a-workspace) after edits or upgrades. Append `--watch` to `init` or `refresh` to recheck the working tree every minute until Ctrl+C. This reads supported files on each pass. For an earlier refresh on edits, use `--watch --watch-interval 2`. The [optional poll](architecture/AGENT_CONTEXT.md#refresh-during-an-edit) checks file metadata between full passes.
+- **Optional parsers** — Terminal Teams setup offers parser installation when needed. Use `contextvoyage init --yes --parsers install --client codex` in an isolated tool environment for unattended installation. `--yes` alone skips optional downloads and client prompts.
+- **Storage** — Project commands share the dashboard catalog in `~/.depvoyage/dashboard`. Pass `--home PATH` after each command to use another private directory. For standalone queries use the explicit database path shown by `contextvoyage connect --print` with `contextvoyage --db PATH query "…"`. The low-level `index` command keeps its own database.
 
-### Upgrade DepVoyage
+### Upgrade ContextVoyage
 
-If you installed with `uv tool install` and have **v0.4.0 or earlier**, run `uv tool upgrade depvoyage` once to get the new commands.
+**Moving from DepVoyage.** Stop running dashboards, watchers and MCP servers. Record your extras and back up private state. The two distributions share the Python module `depvoyage`, so use separate environments or uninstall the old distribution first. For a uv tool installation, run `uv tool uninstall depvoyage` and [install from this checkout](#install-from-this-checkout) until the first official ContextVoyage release. After publication, use `uv tool install contextvoyage` with your original extras.
 
-From **v0.4.1** onward, upgrade from any directory and check the installed version.
+Replace the `depvoyage` command prefix in scripts with `contextvoyage` (or `ctxv` for the main CLI). From the workspace root run `contextvoyage doctor` and `contextvoyage connect --print` with your chosen profile. Replace the old server entry with the printed one, reload the client and update any explicit Explore tool grants to `contextvoyage_explore`. The rename keeps `~/.depvoyage/dashboard`, service manifests, environment variables and permission scopes unchanged. No reindex is required for the rename.
+
+For subsequent ContextVoyage upgrades with uv, run these commands from any directory.
 
 ```sh
-depvoyage upgrade
-depvoyage --version
+contextvoyage upgrade
+contextvoyage --version
 ```
 
-`depvoyage update` is an alias for `depvoyage upgrade`. Both use uv to upgrade the current tool installation. For pipx installations, use `pipx upgrade depvoyage`.
+`contextvoyage update` is an alias for `contextvoyage upgrade`. Both use uv to upgrade the current tool installation. For pipx installations, use `pipx upgrade contextvoyage`.
 
-Before upgrading from 0.x, [back up the workspace and record its configuration](architecture/READINESS.md#upgrade-and-rollback). Restart running dashboard, watch and MCP processes after upgrading. Run `depvoyage refresh` from your project to refresh the index with the saved folder selection.
+Before upgrading from 0.x, [back up the workspace and record its configuration](architecture/READINESS.md#upgrade-and-rollback). Restart running dashboard, watch and MCP processes after upgrading. Run `contextvoyage refresh` from your project to refresh the index with the saved folder selection.
 
 When upgrading to 1.1.71, update readers and writers, review [tool grants](GATEWAY.md#limit-tools-and-check-service-health), install the updated languages extra if needed and perform one full refresh before selective refreshes. [Explore setup](architecture/AGENT_CONTEXT.md#upgrade-and-roll-back) covers new Rust source retention, mixed JavaScript and TypeScript compilation, and shared snapshots.
 
@@ -137,9 +139,9 @@ For [database mapping and column impact](architecture/DATABASE.md), refresh all 
 
 ### Choose what to index
 
-Run `depvoyage init ~/projects` and choose **Teams** in your browser. For a new parent workspace with immediate Git checkouts, **Choose repositories** starts with nothing selected. Check the repositories to include and confirm the selection. For an existing workspace, review the saved scope or [change the selection](architecture/SMALL_TEAM.md#change-a-saved-workspace).
+Run `contextvoyage init ~/projects` and choose **Teams** in your browser. For a new parent workspace with immediate Git checkouts, **Choose repositories** starts with nothing selected. Check the repositories to include and confirm the selection. For an existing workspace, review the saved scope or [change the selection](architecture/SMALL_TEAM.md#change-a-saved-workspace).
 
-For a terminal picker that also includes notes or archives, run `depvoyage init --teams ~/projects`. **Only immediate Git checkouts start selected** when the folder contains checkouts. Other folders and loose files are optional. For example, you can index two services together and leave your documents out.
+For a terminal picker that also includes notes or archives, run `contextvoyage init --teams ~/projects`. **Only immediate Git checkouts start selected** when the folder contains checkouts. Other folders and loose files are optional. For example, you can index two services together and leave your documents out.
 
 ```text
 Select what to index (2/4)
@@ -155,19 +157,19 @@ The CLI scans for languages, then reports progress for each active Git checkout.
 
 #### Change a saved selection
 
-Run one command at a time from the same root. Folder choices and recursive exclusions are saved separately. A new selection keeps existing exclusions unless you change them explicitly. Use `depvoyage init --help` to check your installed version.
+Run one command at a time from the same root. Folder choices and recursive exclusions are saved separately. A new selection keeps existing exclusions unless you change them explicitly. Use `contextvoyage init --help` to check your installed version.
 
 | Goal | Command |
 | --- | --- |
-| Open the picker, including inside a single checkout | `depvoyage init --reconfigure` |
-| Discover immediate Git checkouts again on every refresh | `depvoyage init --repos-only` |
-| Keep a fixed list of top-level folders | `depvoyage init --only api --only billing` |
-| Include a folder and files directly in the root | `depvoyage init --only api --only .` |
-| Skip directory names at any depth, including inside repos | `depvoyage init --exclude docs --exclude archives` |
-| Clear recursive exclusions while keeping the folder selection | `depvoyage init --clear-exclusions` |
-| Restore the full project with standard skips | `depvoyage init --all-folders` |
+| Open the picker, including inside a single checkout | `contextvoyage init --reconfigure` |
+| Discover immediate Git checkouts again on every refresh | `contextvoyage init --repos-only` |
+| Keep a fixed list of top-level folders | `contextvoyage init --only api --only billing` |
+| Include a folder and files directly in the root | `contextvoyage init --only api --only .` |
+| Skip directory names at any depth, including inside repos | `contextvoyage init --exclude docs --exclude archives` |
+| Clear recursive exclusions while keeping the folder selection | `contextvoyage init --clear-exclusions` |
+| Restore the full project with standard skips | `contextvoyage init --all-folders` |
 
-If an earlier dashboard edit already dropped an exclusion, DepVoyage cannot recover it automatically. [Restore the rules before reselecting repositories](architecture/SMALL_TEAM.md#recover-a-discarded-exclusion).
+If an earlier dashboard edit already dropped an exclusion, ContextVoyage cannot recover it automatically. [Restore the rules before reselecting repositories](architecture/SMALL_TEAM.md#recover-a-discarded-exclusion).
 
 A picker selection stays fixed when new top-level folders appear. With `--repos-only`, a root that is itself a Git checkout is indexed as a whole. Standard skips such as `.git`, `node_modules` and `build` still apply.
 
@@ -176,19 +178,19 @@ A folder selection retains the root `depvoyage.services.json` so selected folder
 The private index remembers your choice for future `init`, `refresh`, watch and dashboard refreshes. **Without a saved choice or explicit filter, `--yes` and non-interactive runs index the full project.** For unattended setup in a mixed folder, specify the scope explicitly.
 
 ```sh
-depvoyage init ~/projects --yes --repos-only --client codex
+contextvoyage init ~/projects --yes --repos-only --client codex
 ```
 
 ## Choose a deployment
 
 **Free and open source for everyone.** [Teams and Enterprise](architecture/PRODUCTS.md) share the same [MIT-licensed codebase](LICENSE). Every feature is available without a license key, subscription or per-seat fee. Teams is the starting point for a local API or event review. You can try shared coordination in the self-hosted Enterprise pilot.
 
-Run `depvoyage init` to open a private setup page in your browser. Choose **Teams** or **Enterprise**. You can use both on the same machine. For a text menu, use `depvoyage init --terminal`.
+Run `contextvoyage init` to open a private setup page in your browser. Choose **Teams** or **Enterprise**. You can use both on the same machine. For a text menu, use `contextvoyage init --terminal`.
 
 | Start with | When you need to | Direct terminal command |
 | --- | --- | --- |
-| [Teams](architecture/SMALL_TEAM.md) | Review one team’s selected repositories, trace callers and choose tests | `depvoyage init --teams` to [index local checkouts](#quick-start) |
-| [Enterprise](architecture/ENTERPRISE.md) | Onboard multiple teams, connect their repositories and verify shared releases | `depvoyage init --enterprise` to [manage teams and repositories](architecture/ORGANIZATION.md#interactive-enterprise-setup) |
+| [Teams](architecture/SMALL_TEAM.md) | Review one team’s selected repositories, trace callers and choose tests | `contextvoyage init --teams` to [index local checkouts](#quick-start) |
+| [Enterprise](architecture/ENTERPRISE.md) | Onboard multiple teams, connect their repositories and verify shared releases | `contextvoyage init --enterprise` to [manage teams and repositories](architecture/ORGANIZATION.md#interactive-enterprise-setup) |
 
 The authenticated Enterprise portal is an optional self-hosted pilot with one active release per instance. The [release gate](architecture/ENTERPRISE.md#enforce-the-release-policy) runs separately in protected CI. See the [Enterprise pilot limits](architecture/PRODUCTS.md#enterprise-pilot-limits).
 
@@ -213,43 +215,43 @@ A full refresh updates one workspace, including all repositories and loose files
 Pass the saved workspace root. These commands work from any directory.
 
 ```sh
-depvoyage refresh ~/projects/shop
-depvoyage refresh ~/projects/shop --repo api
-depvoyage doctor ~/projects/shop
-depvoyage connect --root ~/projects/shop --print
-depvoyage web ~/projects/shop
+contextvoyage refresh ~/projects/shop
+contextvoyage refresh ~/projects/shop --repo api
+contextvoyage doctor ~/projects/shop
+contextvoyage connect --root ~/projects/shop --print
+contextvoyage web ~/projects/shop
 ```
 
 You can select a saved workspace by name from any directory. Use `--repo` to limit the refresh within it. A watch keeps the same selection on each pass.
 
 ```sh
-depvoyage workspaces list
-depvoyage refresh --workspace shop
-depvoyage refresh --workspace shop --repo api --watch
-depvoyage doctor --workspace shop
-depvoyage connect --workspace shop --print
-depvoyage web --workspace shop
-depvoyage worktrees list --workspace shop
-depvoyage query "orders" --workspace shop
+contextvoyage workspaces list
+contextvoyage refresh --workspace shop
+contextvoyage refresh --workspace shop --repo api --watch
+contextvoyage doctor --workspace shop
+contextvoyage connect --workspace shop --print
+contextvoyage web --workspace shop
+contextvoyage worktrees list --workspace shop
+contextvoyage query "orders" --workspace shop
 ```
 
 Use a unique folder name, an absolute root path or the ID from the list. If two roots share a name, use the path or ID. Add `--home PATH` after the command to select another dashboard catalog. The `web` command opens the selected workspace. You can still switch in the dashboard.
 
-The selector also works with `init` for existing workspaces, `worktrees select`, `compare`, all graph reads and `serve`. To create a workspace, use `depvoyage init /path/to/project`. Standalone `index` writes its own database. `upgrade` and `update` apply to the installed tool.
+The selector also works with `init` for existing workspaces, `worktrees select`, `compare`, all graph reads and `serve`. To create a workspace, use `contextvoyage init /path/to/project`. Standalone `index` writes its own database. `upgrade` and `update` apply to the installed tool.
 
-Plain `depvoyage web` opens Enterprise when the dashboard directory contains a configured organization. It resumes local Git indexing after browser setup has saved the approved checkout parent. Pass a project path or `--workspace` to open Teams directly. [Resume queued Enterprise indexing](architecture/ORGANIZATION.md#resume-queued-indexing).
+Plain `contextvoyage web` opens Enterprise when the dashboard directory contains a configured organization. It resumes local Git indexing after browser setup has saved the approved checkout parent. Pass a project path or `--workspace` to open Teams directly. [Resume queued Enterprise indexing](architecture/ORGANIZATION.md#resume-queued-indexing).
 
 ## Manage repositories and delete a workspace
 
-To uninstall a uv tool installation, stop the dashboard and watchers, then run `uv tool uninstall depvoyage`. This removes the executable. Manage saved indexes separately before uninstalling if you also want to remove retained source.
+To uninstall a uv tool installation, stop the dashboard and watchers, then run `uv tool uninstall contextvoyage`. This removes the executable. Manage saved indexes separately before uninstalling if you also want to remove retained source.
 
-Open `depvoyage web --workspace shop`. Choose **Manage workspaces** at the top of the private dashboard or **Manage → Workspaces** in the sidebar. The current workspace comes first. You can also edit it in **Team workspace**. Check the full path when names repeat.
+Open `contextvoyage web --workspace shop`. Choose **Manage workspaces** at the top of the private dashboard or **Manage → Workspaces** in the sidebar. The current workspace comes first. You can also edit it in **Team workspace**. Check the full path when names repeat.
 
 In v1.1.18 and later, **Manage → Workspaces** in the private Enterprise dashboard shows the current organization and its repositories, including registrations waiting for an index. The **Workspace** picker uses the organization name. Choose **Manage repositories** to open the organization’s repository inventory. [Set up an Enterprise organization](architecture/ORGANIZATION.md#interactive-enterprise-setup).
 
-Missing the buttons? Run `depvoyage --version` in the shell that starts the dashboard. The local workspace controls require v1.1.11 or later. [Upgrade the installation](#upgrade-depvoyage), stop the old server and reopen the link from a fresh `depvoyage web` process. Check the running version under **Workspaces** in v1.1.12 or later. The public Commerce demo is read-only.
+Missing the buttons? Run `contextvoyage --version` in the shell that starts the dashboard. The local workspace controls require v1.1.11 or later. [Upgrade the installation](#upgrade-contextvoyage), stop the old server and reopen the link from a fresh `contextvoyage web` process. Check the running version under **Workspaces** in v1.1.12 or later. The public Commerce demo is read-only.
 
-To run the code in a DepVoyage source checkout while an older executable is on your path, run `python3 -m depvoyage --version` and `python3 -m depvoyage web --port 0` from the checkout root. Use an interpreter with the same optional parsers as the workspace before reindexing.
+To run the code in a ContextVoyage source checkout while an older executable is on your path, run `python3 -m contextvoyage --version` and `python3 -m contextvoyage web --port 0` from the checkout root. Use an interpreter with the same optional parsers as the workspace before reindexing.
 
 | Task | What to do |
 | --- | --- |
@@ -260,44 +262,44 @@ To run the code in a DepVoyage source checkout while an older executable is on y
 
 Git checkouts stay on disk in all four cases. Editing a list saves a fixed selection and refreshes the entire workspace. Existing direct MCP clients can read newly indexed repositories. For a standalone Git root, **Add repositories** offers a separate parent workspace for sibling checkouts. The original index keeps its own scope. [Check selection, storage and recovery details](architecture/SMALL_TEAM.md#change-a-saved-workspace).
 
-Deleting a workspace clears saved reviews and searches in this browser for that workspace. Other browser profiles, backups, exports and external client settings are separate. Re-adding the folder creates a new index path. Update clients with `depvoyage connect --workspace shop --print`. Shared graphs and the public demo have no local deletion controls.
+Deleting a workspace clears saved reviews and searches in this browser for that workspace. Other browser profiles, backups, exports and external client settings are separate. Re-adding the folder creates a new index path. Update clients with `contextvoyage connect --workspace shop --print`. Shared graphs and the public demo have no local deletion controls.
 
 ## Choose an active worktree
 
 In v0.8.0 and later, each managed workspace indexes one working copy per Git repository. For example, if `api` and `api-feature` are linked worktrees alongside `batch` and `consumer`, the shared graph contains three repositories. Independent clones and submodules have separate Git directories and stay separate.
 
-**Upgrading an existing workspace?** Restart the dashboard, watch and MCP processes. Run a full `depvoyage refresh` once from the workspace root before using selective refresh. The first successful full refresh replaces duplicate facts in one transaction. It leaves your source files and Git branches untouched.
+**Upgrading an existing workspace?** Restart the dashboard, watch and MCP processes. Run a full `contextvoyage refresh` once from the workspace root before using selective refresh. The first successful full refresh replaces duplicate facts in one transaction. It leaves your source files and Git branches untouched.
 
 ```sh
-depvoyage worktrees list
-depvoyage worktrees select api api-feature
-depvoyage refresh --repo api
-depvoyage worktrees select api api
+contextvoyage worktrees list
+contextvoyage worktrees select api api-feature
+contextvoyage refresh --repo api
+contextvoyage worktrees select api api
 ```
 
 The first argument to `select` is the repository name in the list. The second is a workspace-relative checkout path. An asterisk marks the selected checkout. Under **Manage → Workspaces**, check the branch and commit at the last scan and choose **Use this worktree** to switch. Switching refreshes the whole workspace. Source paths refer to the actual checkout, including uncommitted edits. The selection persists across refreshes and restarts.
 
 - Discovery stays inside the saved folder selection. Initializing a linked checkout directly uses it as the workspace root.
-- DepVoyage prefers the primary checkout regardless of its branch name. If only one checkout is available, it uses that one. With several linked checkouts and no primary, interactive setup asks you to choose. For unattended setup, pass `depvoyage init --yes --worktree api-feature`. Repeat `--worktree` for distinct repositories.
-- If a selected worktree disappears, refresh stops before switching to a different one. Run `depvoyage worktrees list` and select an available path. Use `depvoyage init --reconfigure` to change the saved folder scope.
+- ContextVoyage prefers the primary checkout regardless of its branch name. If only one checkout is available, it uses that one. With several linked checkouts and no primary, interactive setup asks you to choose. For unattended setup, pass `contextvoyage init --yes --worktree api-feature`. Repeat `--worktree` for distinct repositories.
+- If a selected worktree disappears, refresh stops before switching to a different one. Run `contextvoyage worktrees list` and select an available path. Use `contextvoyage init --reconfigure` to change the saved folder scope.
 
 To compare **committed** versions of one repository, run the following from the workspace root. Use local branch names, `HEAD` or full commit IDs.
 
 ```sh
-depvoyage compare api --base main --head feature/payment
+contextvoyage compare api --base main --head feature/payment
 ```
 
 This command builds two temporary indexes, prints a JSON review with changed files, candidate changes and parse errors, then discards the indexes. The [review also suggests reviewers and tests](#compare-branches-and-review-suggested-tests). It leaves the active graph unchanged. Uncommitted changes and other repositories are outside the comparison.
 
 ## Refresh individual repositories
 
-Run commands from the [workspace root](#select-a-workspace), or pass that directory to `refresh`. Use the repository name shown by `depvoyage worktrees list` or its active checkout path. Use `.` for a checkout at the workspace root.
+Run commands from the [workspace root](#select-a-workspace), or pass that directory to `refresh`. Use the repository name shown by `contextvoyage worktrees list` or its active checkout path. Use `.` for a checkout at the workspace root.
 
 ```sh
-depvoyage refresh --repo api
-depvoyage refresh --repo api --repo consumer --parallel 4
-depvoyage refresh --parallel 4
-depvoyage refresh --repo batch --watch
+contextvoyage refresh --repo api
+contextvoyage refresh --repo api --repo consumer --parallel 4
+contextvoyage refresh --parallel 4
+contextvoyage refresh --repo batch --watch
 ```
 
 A selective refresh applies additions, edits and deletions to the selected checkouts. Nested checkouts stay independent. Other repositories keep their last committed content, even if their working trees have changed. Affected link types are recalculated across the shared index. Refresh all repositories after changing checkout layout, updating parsers or editing loose workspace files. Skipped input totals are from the last full scan.
@@ -306,13 +308,13 @@ In the dashboard, choose **Reindex** beside a repository or **Reindex all** to u
 
 **Concurrency and storage** You can refresh separate workspaces at the same time. One job at a time updates each workspace, including CLI and dashboard jobs. Watch mode skips a busy cycle. Parsing uses one worker for small scans and up to four for 128 or more files by default. Choose 1–16 workers with `--parallel` on `init` or `refresh`. Allow temporary disk space for the changed source, extracted facts and SQLite journal.
 
-Keep the private dashboard directory on a local disk. Managed indexes use SQLite WAL for concurrent readers. After upgrading, restart old dashboard and watch processes. If a reader blocks the first journal conversion, close it and run `depvoyage refresh` once. Keep the database and SQLite sidecar files together. Long-running readers can delay journal cleanup.
+Keep the private dashboard directory on a local disk. Managed indexes use SQLite WAL for concurrent readers. After upgrading, restart old dashboard and watch processes. If a reader blocks the first journal conversion, close it and run `contextvoyage refresh` once. Keep the database and SQLite sidecar files together. Long-running readers can delay journal cleanup.
 
 ## Find code
 
 **Where does an order cancellation start?** In the [local dashboard](#open-the-local-dashboard), open **Code search** and choose **Text**. Search for `cancel_order` in the `orders` directory. Open the match in `orders/api.py` and follow the handler to the line that publishes `order.cancelled`.
 
-**Which test calls that handler?** In Explore or Full, ask `depvoyage_explore` “Who calls `cancel_order`?” In the [Commerce example](https://linson007.github.io/depvoyage/how-it-works.html#ask-an-agent), follow the `py_calls` citation to `orders/tests/test_cancel.py:4`. Run the suggested test after editing.
+**Which test calls that handler?** In Explore or Full, ask `contextvoyage_explore` “Who calls `cancel_order`?” In the [Commerce example](https://linson007.github.io/depvoyage/how-it-works.html#ask-an-agent), follow the `py_calls` citation to `orders/tests/test_cancel.py:4`. Run the suggested test after editing.
 
 If you only know the behavior, try **Ranked keywords** with `cancel order`. Check the source before following a match. [Try the Commerce search demo](https://linson007.github.io/depvoyage/dashboard.html?view=search), [refine a text search](#find-text-in-indexed-files) or [find a method with a coding agent](architecture/CONTEXT.md#retrieve-method-context).
 
@@ -325,30 +327,30 @@ Next, [trace the event to its consumers](#map-dependencies-across-repositories).
 In **Team workspace**, one team shares a graph of selected checkouts. For a new workspace, choose **Manage → Workspaces → Choose repositories** under a trusted parent folder. Use **Team workspace → Add repositories** or **Remove from workspace** to [change a saved selection](#manage-repositories-and-delete-a-workspace). Open **Dependency map** and choose a repository, service or team. Arrows run from consumer to provider. Choose **Used by** to see who depends on a change, then follow the file citations. Inspect **Unresolved** for gaps.
 
 ```sh
-depvoyage dependency_map --workspace shop --section nodes
-depvoyage dependency_map --workspace shop --focus orders --direction dependents --depth 3
-depvoyage dependency_map --workspace shop --level team --kind event
+contextvoyage dependency_map --workspace shop --section nodes
+contextvoyage dependency_map --workspace shop --focus orders --direction dependents --depth 3
+contextvoyage dependency_map --workspace shop --level team --kind event
 ```
 
-With an existing organization directory, run `depvoyage web --workspace "$PWD" --organization "$HOME/.depvoyage/org.sqlite"` to [show team assignments](architecture/ORGANIZATION.md#apply-directory-settings) in the selected workspace. The dependency map ranks up to 40 consumer and provider pairs by distinct links across all filtered pages. Thicker lines indicate more links. In MCP, inspect `pairs` and `pairs_total` on `dependency_map` link pages and check for truncation. In Connections, matching handler citations show the provider’s route template, including parameter names.
+With an existing organization directory, run `contextvoyage web --workspace "$PWD" --organization "$HOME/.depvoyage/org.sqlite"` to [show team assignments](architecture/ORGANIZATION.md#apply-directory-settings) in the selected workspace. The dependency map ranks up to 40 consumer and provider pairs by distinct links across all filtered pages. Thicker lines indicate more links. In MCP, inspect `pairs` and `pairs_total` on `dependency_map` link pages and check for truncation. In Connections, matching handler citations show the provider’s route template, including parameter names.
 
-For an [Enterprise pilot with local Git checkouts](architecture/ORGANIZATION.md#start-with-existing-git-checkouts), run `depvoyage web --organization org.sqlite --checkout-root ~/shop --worker-seconds 15` in a private operator directory. Onboard teams first. Register each repository once, including its primary team, contributors and any monorepo path assignments. [Configure a Git worker](architecture/ORGANIZATION.md#index-and-refresh-repositories) or [connect a synchronized hub graph](architecture/ORGANIZATION.md#connect-a-shared-graph) before expecting facts. Read [access and deployment limits](architecture/ORGANIZATION.md#control-access-and-delegated-administration) before serving an organization to others.
+For an [Enterprise pilot with local Git checkouts](architecture/ORGANIZATION.md#start-with-existing-git-checkouts), run `contextvoyage web --organization org.sqlite --checkout-root ~/shop --worker-seconds 15` in a private operator directory. Onboard teams first. Register each repository once, including its primary team, contributors and any monorepo path assignments. [Configure a Git worker](architecture/ORGANIZATION.md#index-and-refresh-repositories) or [connect a synchronized hub graph](architecture/ORGANIZATION.md#connect-a-shared-graph) before expecting facts. Read [access and deployment limits](architecture/ORGANIZATION.md#control-access-and-delegated-administration) before serving an organization to others.
 
 ## Review files before changing them
 
 Try **Publisher removed** and **Publisher parse error** in the [Commerce team review](https://linson007.github.io/depvoyage/dashboard.html?view=review). Both show two previous consumers. Only the removal shows zero current consumers. In **Payload key renamed**, both subscribers remain linked. Open the Shipping citation to see why changing `order_id` to `id` needs a subscriber test. If parsing failed, repair the file and repeat the comparison. A count prefixed with **at least** includes only callers with evidence. **Policy not checked** means you still need to supply a business requirement to assess partner rules.
 
-**Try it in the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=files).** To run it locally, start `depvoyage web` and choose **Commerce demo** in the Workspace picker. In either demo, open **Files** and search for `api.py`. Select `orders/api.py`. The report identifies two other services and two teams. Follow the citation to `warehouse/release.py` and inspect the suggested test in `orders/tests/test_cancel.py`. This demo uses different files from the [four-language example](#follow-a-change-across-four-languages).
+**Try it in the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=files).** To run it locally, start `contextvoyage web` and choose **Commerce demo** in the Workspace picker. In either demo, open **Files** and search for `api.py`. Select `orders/api.py`. The report identifies two other services and two teams. Follow the citation to `warehouse/release.py` and inspect the suggested test in `orders/tests/test_cancel.py`. This demo uses different files from the [four-language example](#follow-a-change-across-four-languages).
 
 Open **Files** or select an indexed folder on Overview. Filter by path, folder or diagnostic status. Select a file to see [its impact and source preview](architecture/file-review.png), then follow a citation to its caller. When source was retained, use **Earlier lines** and **Later lines** to read 24 lines at a time. The highlighted line marks the start of the excerpt. Long files with more than 12 declarations have a shortcut to search **Symbols** within that file. Recent commits appear only when the snapshot has recorded history. Copy the CLI command or MCP call parameters to repeat the impact query. The CLI command contains local paths and requires the same machine and index.
 
 In **Impact analysis**, type an indexed capability or alias to find policies. Optionally enter an exact identifier under **Proposed removal**. In Commerce select the `order.cancelled` event to see both subscribers. [Preview a removal](architecture/PROVIDERS.md#preview-a-contract-removal) before editing. If there are no declarations, use the JSONL example to add one or start with files. Choose **Check changed files**, then paste up to 100 workspace-relative paths, one per line, and select **Analyze files**. In Commerce, try `orders/api.py` and open the Shipping or Warehouse citation under **Downstream impact**. The report shows changed services, downstream teams and suggested tests. If some paths are missing or outside your scope, the result is incomplete. The check reads the current index. Use **Compare branches** on a local Git checkout to review removed contracts and changes across two commits.
 
-For a managed workspace named `shop`, use the paths returned by `list_files`. Run `depvoyage workspaces list` to find the name or ID. See the [agent workflow](architecture/CONTEXT.md#review-changed-files-with-an-agent) for the equivalent MCP inputs.
+For a managed workspace named `shop`, use the paths returned by `list_files`. Run `contextvoyage workspaces list` to find the name or ID. See the [agent workflow](architecture/CONTEXT.md#review-changed-files-with-an-agent) for the equivalent MCP inputs.
 
 ```sh
-depvoyage list_files --workspace shop --folder orders --query pricing
-depvoyage impact_summary --workspace shop --paths orders/api.py --paths orders/src/pricing.py
+contextvoyage list_files --workspace shop --folder orders --query pricing
+contextvoyage impact_summary --workspace shop --paths orders/api.py --paths orders/src/pricing.py
 ```
 
 ### Review Git changes before refreshing
@@ -356,13 +358,13 @@ depvoyage impact_summary --workspace shop --paths orders/api.py --paths orders/s
 Run these in a trusted, initialized Git workspace with at least one commit per active checkout.
 
 ```sh
-depvoyage review --explain
-depvoyage review --staged --json
-depvoyage review --file orders/api.py --mode before
-depvoyage review --file orders/api.py --mode proposed
-depvoyage review --file orders/api.py --mode compare
-depvoyage review --repo orders --base main --requirement "Allow partial order cancellation" --conditions paid
-depvoyage connect --instructions codex
+contextvoyage review --explain
+contextvoyage review --staged --json
+contextvoyage review --file orders/api.py --mode before
+contextvoyage review --file orders/api.py --mode proposed
+contextvoyage review --file orders/api.py --mode compare
+contextvoyage review --repo orders --base main --requirement "Allow partial order cancellation" --conditions paid
+contextvoyage connect --instructions codex
 ```
 
 Start with `before` to inspect existing callers on the Git base, `proposed` to inspect the selected edits or `compare` (default) for both. The advisory summary lists candidate teams, tests, review flags and policy decisions. Inspect `snapshot_info` in JSON and verify sampled evidence. Related rules require checking their conditions. Only explicit requirements trigger policy evaluation.
@@ -372,8 +374,8 @@ Review compares supported working files, including untracked files outside Git i
 In the [Commerce workspace](#review-two-repositories), add the partner declarations with a complete selection. Confirm which proposal you are testing.
 
 ```sh
-depvoyage init --only orders --only shipping --only warehouse --only partners --yes --client none
-depvoyage review --mode before --file orders/api.py \
+contextvoyage init --only orders --only shipping --only warehouse --only partners --yes --client none
+contextvoyage review --mode before --file orders/api.py \
   --requirement "Can a paid order be partially cancelled?" \
   --capability "capability:partial order cancellation" \
   --conditions paid --conditions before_dispatch
@@ -383,7 +385,7 @@ The corresponding [policy check](architecture/PROVIDERS.md#business-capability-r
 
 In `review_change`, inspect `warning_actions`, missing policy conditions and suggested capability mappings. Check declared npm, pytest and tox settings before running a suggested command. [Team review](architecture/SMALL_TEAM.md#draft-a-team-review) compares any two saved drafts. For a trusted local folder, try the [VS Code extension](editors/vscode/README.md) from the checkout.
 
-For [pull request impact](architecture/ENTERPRISE.md#report-on-pull-requests), run `depvoyage-pr base.sqlite head.sqlite --graph graph.sqlite`. The local command reuses one traversal per contract batch across pages. Remote reviews pin the graph generation across pages and batches when the gateway returns a snapshot token. Restart on a mismatch. Use `--summary-only` for count-only logs, `--job-summary` for GitHub Actions and `--junit review.xml` for a CI test report. Include `--gate` to exit 2 on the default review flags. To replace those checks, repeat `--gate-on` for each check to enforce. For example, `--gate --gate-on coverage --gate-on changes` holds on coverage and changed-file parse errors only.
+For [pull request impact](architecture/ENTERPRISE.md#report-on-pull-requests), run `contextvoyage-pr base.sqlite head.sqlite --graph graph.sqlite`. The local command reuses one traversal per contract batch across pages. Remote reviews pin the graph generation across pages and batches when the gateway returns a snapshot token. Restart on a mismatch. Use `--summary-only` for count-only logs, `--job-summary` for GitHub Actions and `--junit review.xml` for a CI test report. Include `--gate` to exit 2 on the default review flags. To replace those checks, repeat `--gate-on` for each check to enforce. For example, `--gate --gate-on coverage --gate-on changes` holds on coverage and changed-file parse errors only.
 
 Refresh both `--git` indexes with matching options before a PR comparison. Check the reviewed and omitted path counts. The default `coverage` check holds Git reviews when a tracked change is missing from the indexed comparison or when the Git inventory cannot be verified.
 
@@ -391,20 +393,20 @@ For Java Cucumber projects, [check step definitions](architecture/ENTERPRISE.md#
 
 ### Team and Enterprise change reviews
 
-If your CLI lacks these commands, [upgrade DepVoyage](#upgrade-depvoyage). No index migration is required. **Teams** drafts a private Markdown checklist with owners, sample caller citations, suggested tests and coverage gaps. **Enterprise** adds a [repository revision and sync check](architecture/ENTERPRISE.md#check-expected-revisions) for authorized query host operators.
+If your CLI lacks these commands, [upgrade ContextVoyage](#upgrade-contextvoyage). No index migration is required. **Teams** drafts a private Markdown checklist with owners, sample caller citations, suggested tests and coverage gaps. **Enterprise** adds a [repository revision and sync check](architecture/ENTERPRISE.md#check-expected-revisions) for authorized query host operators.
 
 ```sh
-depvoyage team-review --workspace shop orders/api.py orders/src/pricing.py
-depvoyage --db graph.sqlite enterprise-review --expect expected.json orders/api.py
+contextvoyage team-review --workspace shop orders/api.py orders/src/pricing.py
+contextvoyage --db graph.sqlite enterprise-review --expect expected.json orders/api.py
 ```
 
-In `depvoyage web --workspace shop`, use **Team review → Local Changes** to select staged, unstaged or untracked files from the active Git checkouts. Use **Search all changes** to find a repository, path or Git status across pages. Choose **Build review draft** to see who to involve, follow source citations and check suggested tests. Choose **Compare changes** to compare HEAD with the working files. To inspect staged blobs alone use `depvoyage review --staged`. The default **Indexed draft** builds Markdown from the saved index without an LLM. The dashboard checks selected indexed files against disk. For changed files, choose **Reindex and rebuild draft**. Other files may have changed since refresh. Use **Edit draft** and **Download Markdown** to prepare a pull request handoff. The [Commerce sample](https://linson007.github.io/depvoyage/dashboard.html?view=review) offers preset changes and **Preview draft**. Open a synchronized hub with `depvoyage web --graph graph.sqlite` for **Enterprise review** and private migration notes. Restart the dashboard after upgrading.
+In `contextvoyage web --workspace shop`, use **Team review → Local Changes** to select staged, unstaged or untracked files from the active Git checkouts. Use **Search all changes** to find a repository, path or Git status across pages. Choose **Build review draft** to see who to involve, follow source citations and check suggested tests. Choose **Compare changes** to compare HEAD with the working files. To inspect staged blobs alone use `contextvoyage review --staged`. The default **Indexed draft** builds Markdown from the saved index without an LLM. The dashboard checks selected indexed files against disk. For changed files, choose **Reindex and rebuild draft**. Other files may have changed since refresh. Use **Edit draft** and **Download Markdown** to prepare a pull request handoff. The [Commerce sample](https://linson007.github.io/depvoyage/dashboard.html?view=review) offers preset changes and **Preview draft**. Open a synchronized hub with `contextvoyage web --graph graph.sqlite` for **Enterprise review** and private migration notes. Restart the dashboard after upgrading.
 
 Managed `team-review --workspace shop` compares the selected indexed files against disk at draft time. Private drafts and local Git reviews also check up to 200 unselected cited caller files against the saved index. Review `consumer_comparison.caller_check` for stale or unchecked citations. Refresh before trusting those counts. Save evidence for deleted paths before refreshing. Scoped, standalone and shared reads leave the working tree unchecked. Inspect `impact.analysis` in review JSON or `analysis` in an impact response. A completed traversal can still miss callers when a file fails to parse. See the [PR gate change](architecture/ENTERPRISE.md#report-on-pull-requests) before enabling it in CI.
 
 In **Team review**, start with the summary counts and the selected-file status. Open **Edit draft** to filter source citations and tests. **Undo regeneration** restores the preceding draft. [Review the limits](architecture/SMALL_TEAM.md#draft-a-team-review) before sharing.
 
-**Previous callers** · After refreshing a managed workspace, run `depvoyage team-review --workspace shop orders/api.py` for a modified or deleted file. If a route, event publication or file export disappeared from that path, inspect **Who to involve** and **Check for a move or removal** in the dashboard or `consumer_comparison` and `removed_contracts` in JSON. These historical citations come from the earlier index. Verify moves and compare revisions before concluding that a contract was deleted. [Retention and coverage](architecture/SMALL_TEAM.md#draft-a-team-review) are limited.
+**Previous callers** · After refreshing a managed workspace, run `contextvoyage team-review --workspace shop orders/api.py` for a modified or deleted file. If a route, event publication or file export disappeared from that path, inspect **Who to involve** and **Check for a move or removal** in the dashboard or `consumer_comparison` and `removed_contracts` in JSON. These historical citations come from the earlier index. Verify moves and compare revisions before concluding that a contract was deleted. [Retention and coverage](architecture/SMALL_TEAM.md#draft-a-team-review) are limited.
 
 **Batch changes** · [Trace a job or file exchange](architecture/BATCHES.md) and inspect `unresolved_batch` before relying on consumer counts. Check previous readers when a location disappears. Verify ordered column changes against the importer's expected layout.
 
@@ -416,7 +418,7 @@ In **Team review**, start with the summary counts and the selected-file status. 
 
 Both commands accept 1–100 indexed paths and print to standard output. Add `--json` for structured results. They read one snapshot, execute no tests and post nothing. Exit zero means the report ran, even with gaps. Check `gaps` and the underlying evidence. The report shows up to 200 other services. For additional results, repeat the paths with `impact_summary --paths PATH` and use `--offset` with the reported next offset and `--expected_generation` with the first snapshot generation. For deleted files or removed contracts use [base and head comparison](architecture/ENTERPRISE.md#report-on-pull-requests).
 
-Share [portable checkout lists and HTTP aliases](architecture/SMALL_TEAM.md#share-a-portable-workspace) with `depvoyage init ~/shop --team-config team.json --client none`. Select citations and tests before regenerating a draft. For shared deployments, [register a release and enable the Enterprise portal](architecture/ENTERPRISE.md#administer-a-shared-review). The optional HTTP gateway portal checks access on each request. The separate administrator gate checks policy version, publication and review evidence.
+Share [portable checkout lists and HTTP aliases](architecture/SMALL_TEAM.md#share-a-portable-workspace) with `contextvoyage init ~/shop --team-config team.json --client none`. Select citations and tests before regenerating a draft. For shared deployments, [register a release and enable the Enterprise portal](architecture/ENTERPRISE.md#administer-a-shared-review). The optional HTTP gateway portal checks access on each request. The separate administrator gate checks policy version, publication and review evidence.
 
 ## Review a repository or a small workspace
 
@@ -446,39 +448,39 @@ On an Enterprise graph built by the local Git worker, use **Files** and **Depend
 
 ### Find tests in a Spring Java project
 
-Open **Overview → Browse tests** or choose **Test files** in **Files**. Open a file to see why it matched. For example, DepVoyage recognizes `OrderServiceIT.java` by name. With the Java parser installed, it also finds `HttpScenarios.java` containing a JUnit `@Test` method. The file panel shows up to 20 annotated methods with line numbers. Select a line to inspect retained source.
+Open **Overview → Browse tests** or choose **Test files** in **Files**. Open a file to see why it matched. For example, ContextVoyage recognizes `OrderServiceIT.java` by name. With the Java parser installed, it also finds `HttpScenarios.java` containing a JUnit `@Test` method. The file panel shows up to 20 annotated methods with line numbers. Select a line to inspect retained source.
 
 Choose **Java test support** to review other Java files in test folders such as `src/test/java` and `src/integrationTest/java`. This includes fixtures and helpers such as `TestConfig.java`. Check this list for missed tests if you use custom annotations or have parser errors.
 
 ```sh
-depvoyage list_files --workspace shop --status tests
-depvoyage list_files --workspace shop --status test_support
-depvoyage impact_summary --workspace shop --path src/main/java/shop/OrderController.java
+contextvoyage list_files --workspace shop --status tests
+contextvoyage list_files --workspace shop --status test_support
+contextvoyage impact_summary --workspace shop --path src/main/java/shop/OrderController.java
 ```
 
 The Java parser recognizes method annotations by simple name, including `@Test`, `@ParameterizedTest`, `@RepeatedTest`, `@TestFactory` and `@TestTemplate`. For annotated tests, explicit controller classes in `@WebMvcTest` and `@WebFluxTest` can suggest a test when you change a controller with that name in the same service. Check the package if multiple controllers share a name. Filename guesses such as `OrderServiceIntegrationTest.java` still work without a parser. These hints cannot establish coverage or confirm that a test runner discovered a method.
 
-After [upgrading](#upgrade-depvoyage) or adding the optional Java parser, restart running processes and run a full `depvoyage refresh` from the workspace root.
+After [upgrading](#upgrade-contextvoyage) or adding the optional Java parser, restart running processes and run a full `contextvoyage refresh` from the workspace root.
 
 ### Repository reports and compact MCP
 
 ```sh
-depvoyage workspace_report --workspace shop --section health
-depvoyage workspace_report --workspace shop --section changes --query orders
-depvoyage workspace_report --workspace shop --section guide
-depvoyage list_symbols --workspace shop --query cancel
-depvoyage serve --workspace shop --compact
+contextvoyage workspace_report --workspace shop --section health
+contextvoyage workspace_report --workspace shop --section changes --query orders
+contextvoyage workspace_report --workspace shop --section guide
+contextvoyage list_symbols --workspace shop --query cancel
+contextvoyage serve --workspace shop --compact
 ```
 
-The `serve` command starts a local MCP stdio server. For eight review tools, preview the configuration with `depvoyage connect --workspace shop --review-tools --print`. Existing full and compact clients keep their tools. For paged queries supporting `expected_generation`, pass the first response's `snapshot_info.generation` on subsequent pages. Restart the query if it changes.
+The `serve` command starts a local MCP stdio server. For eight review tools, preview the configuration with `contextvoyage connect --workspace shop --review-tools --print`. Existing full and compact clients keep their tools. For paged queries supporting `expected_generation`, pass the first response's `snapshot_info.generation` on subsequent pages. Restart the query if it changes.
 
-Print matching project instructions with `depvoyage connect --workspace shop --review-tools --instructions codex`. With source retention enabled, this local profile can use `get_evidence` to verify a `search_code` match by path, line and digest.
+Print matching project instructions with `contextvoyage connect --workspace shop --review-tools --instructions codex`. With source retention enabled, this local profile can use `get_evidence` to verify a `search_code` match by path, line and digest.
 
-For a new compact client, run `depvoyage init --yes --client codex --compact` from the intended workspace, or inspect `depvoyage connect --workspace shop --compact --print`. Existing client entries are preserved. Repeat initialization lists each matched client's saved profile. `depvoyage connect --instructions codex` uses that profile when it finds a matching project entry. Omit all profile flags for the full registry. Use **Integrations → Copy compact configuration** for the same 12-tool interface in a local agent. Compact mode limits tool discovery and calls. It preserves full access to the selected local index. Use the [gateway](GATEWAY.md) for scoped team access.
+For a new compact client, run `contextvoyage init --yes --client codex --compact` from the intended workspace, or inspect `contextvoyage connect --workspace shop --compact --print`. Existing client entries are preserved. Repeat initialization lists each matched client's saved profile. `contextvoyage connect --instructions codex` uses that profile when it finds a matching project entry. Omit all profile flags for the full registry. Use **Integrations → Copy compact configuration** for the same 12-tool interface in a local agent. Compact mode limits tool discovery and calls. It preserves full access to the selected local index. Use the [gateway](GATEWAY.md) for scoped team access.
 
 ## Explore services and packages
 
-Use [registry defaults](architecture/ENTERPRISE.md#name-your-services) to share owner, environment, database or Kafka cluster settings across modules. Open **Services** to check inferred or declared identities, owner sources and conflicting names. Copy the registry example to define unambiguous boundaries in `depvoyage.services.json`, adapt it to your project and run `depvoyage refresh`. The dependency map shows callers on the left and providers on the right. Select a neighbor to follow another connection. **Impact coverage** lists downstream services, evidence, parse errors, unresolved calls and any limits reached. A complete traversal can still miss dynamic dependencies.
+Use [registry defaults](architecture/ENTERPRISE.md#name-your-services) to share owner, environment, database or Kafka cluster settings across modules. Open **Services** to check inferred or declared identities, owner sources and conflicting names. Copy the registry example to define unambiguous boundaries in `depvoyage.services.json`, adapt it to your project and run `contextvoyage refresh`. The dependency map shows callers on the left and providers on the right. Select a neighbor to follow another connection. **Impact coverage** lists downstream services, evidence, parse errors, unresolved calls and any limits reached. A complete traversal can still miss dynamic dependencies.
 
 ### Compare team connections
 
@@ -496,16 +498,16 @@ Open **Packages** to filter direct package declarations and compare ranges by te
 
 An Enterprise **Team** selection follows you through Packages, Files, Repository health, Symbols, Services, Architecture, Dependency graph, API & events, Batch & exports, Database, Code search and Hub & freshness. Choose **All teams** to clear it. Dependency map and Connections have their own team and service focus controls. Cross-team evidence and release decisions use the full workspace or shared graph.
 
-To inspect a [synchronized graph or published replica](architecture/ENTERPRISE.md#inspect-a-query-host) in the private dashboard, use `depvoyage web --graph /path/to/graph.sqlite`. This opens the whole local graph read-only. Only use it on a trusted machine where you are authorized to read every repository in the graph.
+To inspect a [synchronized graph or published replica](architecture/ENTERPRISE.md#inspect-a-query-host) in the private dashboard, use `contextvoyage web --graph /path/to/graph.sqlite`. This opens the whole local graph read-only. Only use it on a trusted machine where you are authorized to read every repository in the graph.
 
 ## Open the local dashboard
 
 [Try the interactive dashboard](https://linson007.github.io/depvoyage/dashboard.html) without installing anything. The site builds a read-only Commerce sample from this checkout. Select a node to inspect its source, compare order conditions in **Impact analysis** or follow the staging timeout in **Incidents**. The public demo lets you try text search with file filters, ranked keywords and preset changes. Run locally to index your own code, compare branches or analyze a custom change.
 
-After [installing DepVoyage](#install-it-yourself), run this command from your project folder. You can explore the built-in Commerce demo without indexing a repository.
+After [installing ContextVoyage](#install-it-yourself), run this command from your project folder. You can explore the built-in Commerce demo without indexing a repository.
 
 ```sh
-depvoyage web
+contextvoyage web
 ```
 
 The browser opens a private loopback link. If the dashboard has a saved Enterprise organization, it opens that organization first. Select **Commerce demo** in the Workspace picker for the walkthrough below. Keep the terminal running. If the browser stays closed, use the printed link. Use `--port 0` to choose a free port or `--no-browser` to skip automatic launch. Press Ctrl+C to stop.
@@ -519,7 +521,7 @@ The browser opens a private loopback link. If the dashboard has a saved Enterpri
 
 **Compare local inventory** accepts one npm package-lock v2/v3, CycloneDX JSON inventory or OSV JSON advisory up to 10 MB. Select a name to search indexed declarations. The browser reads the selected file in memory. It does not change the graph, resolve version ranges, check installed versions or establish vulnerability status. The index still covers only the supported direct manifests and groups listed in [the extraction code](depvoyage/packages.py).
 
-[![Local DepVoyage dashboard showing the Commerce order cancellation route, message topic, two consumers and their external calls](architecture/dashboard.png)](architecture/dashboard.png)
+[![Local ContextVoyage dashboard showing the Commerce order cancellation route, message topic, two consumers and their external calls](architecture/dashboard.png)](architecture/dashboard.png)
 
 Select the screenshot to view it at full size. The **Overview** shows up to ten links from the first 200 matches, preferring HTTP and messaging evidence. Choose a service to focus on its evidence. Use **Explore graph** to keep that filter. **Dependency graph** pages through 200 links at a time and draws up to 20 per page. Filter by relationship, node types or evidence file context. Arrows follow the stored relationship, which can differ from runtime traffic direction. Select a node and choose **Use as start**, then select another node and choose **Use as end** and **Find path**. Use **Ctrl+K** or **⌘K** for **Find anything** across pages, paths, symbols, services, links and local packages. **Ctrl+Shift+F** or **⌘⇧F** opens **Code search** when the browser passes the shortcut through.
 
@@ -539,7 +541,7 @@ Filter by **Repository** in a Git workspace, or **Source folder** in the Commerc
 
 [![Message topic expanded to show the Commerce publisher and two consumers](architecture/api-events.png)](architecture/api-events.png)
 
-In the Commerce sample select **Message topics** and filter for **Observed publisher**. Open the `commerce/shipment.dispatched` citation to verify its staging environment. Clear the filter to compare the declaration and observed consumer. Restart `depvoyage web` after upgrading and refresh your workspace.
+In the Commerce sample select **Message topics** and filter for **Observed publisher**. Open the `commerce/shipment.dispatched` citation to verify its staging environment. Clear the filter to compare the declaration and observed consumer. Restart `contextvoyage web` after upgrading and refresh your workspace.
 
 ### Browse batch jobs and exports
 
@@ -550,17 +552,17 @@ The [Spring Batch walkthrough](architecture/BATCHES.md) covers XML, Java builder
 For a [configured job name](architecture/BATCHES.md#check-a-configured-job-name), check the cited property before inferring which job runs. Use the returned node even when its ID ends in `/?`. An XML parent can come from a sibling module when the local definition is missing. Verify that the application loads the cited template.
 
 ```sh
-depvoyage list_batches --workspace shop --section jobs --trigger Scheduled
-depvoyage list_batches --workspace shop --section exports --status unresolved
-depvoyage list_batches --workspace shop --section files --query stock.csv
-depvoyage dependency_map --workspace shop --kind artifact
+contextvoyage list_batches --workspace shop --section jobs --trigger Scheduled
+contextvoyage list_batches --workspace shop --section exports --status unresolved
+contextvoyage list_batches --workspace shop --section files --query stock.csv
+contextvoyage dependency_map --workspace shop --kind artifact
 ```
 
 ### Inspect a database column
 
 In **Explore → Database** or the [Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=database), search for `OrderSummary.totalAmount`, open `sales.orders`, then choose `total_amount`. Follow the SQL definition, MyBatis statements and mapped properties to their source lines. Check **Possible uses** for statements such as `SELECT *`. Open `customer_id` to follow its foreign key to `sales.customers.id`.
 
-Run `depvoyage database_schema --workspace shop` for a saved workspace named `shop`. Copy an exact table ID from the result. A migration's [literal search path](architecture/DATABASE.md#sql-coverage) can qualify a bare table declaration. Queries retain their written table names. The [database guide](architecture/DATABASE.md) covers the CLI and MCP drilldown, schema comparisons, supported ORMs, dynamic SQL and declaring a shared database. Confirm the deployed schema and unindexed consumers before changing a column.
+Run `contextvoyage database_schema --workspace shop` for a saved workspace named `shop`. Copy an exact table ID from the result. A migration's [literal search path](architecture/DATABASE.md#sql-coverage) can qualify a bare table declaration. Queries retain their written table names. The [database guide](architecture/DATABASE.md) covers the CLI and MCP drilldown, schema comparisons, supported ORMs, dynamic SQL and declaring a shared database. Confirm the deployed schema and unindexed consumers before changing a column.
 
 ### Find text in indexed files
 
@@ -570,11 +572,11 @@ Try `cancel_order` with **Directory** set to `orders` and **File masks** set to 
 
 **Recent searches** keeps ten entries per workspace in the current tab. Opt in to remembering searches to store queries and filters in this browser for the dashboard origin. Uncheck the option to erase them. Avoid storing sensitive terms. Add matching files to review or copy references from the displayed page.
 
-For **Regular expression** mode in the private dashboard, install the optional extra into the environment that runs DepVoyage, then restart the dashboard.
+For **Regular expression** mode in the private dashboard, install the optional extra into the environment that runs ContextVoyage, then restart the dashboard.
 
 ```sh
-python -m pip install 'depvoyage[regex]'
-depvoyage web
+python -m pip install 'contextvoyage[regex]'
+contextvoyage web
 ```
 
 Select **Commerce demo** and try `^async def cancel_.*`. Patterns use RE2, with line anchors and support for matching across lines, for example `cancel_order.*:\n    await`. RE2 omits Java-style lookaround and backreferences. Use literal mode for **Whole words**. The browser demo provides Text and Ranked keywords.
@@ -583,7 +585,7 @@ Find in files searches the retained snapshot. Refresh the workspace after editin
 
 **Already using [Graphify](https://github.com/Graphify-Labs/graphify) or [Repowise](https://github.com/repowise-dev/repowise)?**
 
-**You’ve mapped your code. Now map the consequences.** Bring exports from either tool or both. DepVoyage connects code and contracts to runtime evidence, team ownership and reviewed partner rules.
+**You’ve mapped your code. Now map the consequences.** Bring exports from either tool or both. ContextVoyage connects code and contracts to runtime evidence, team ownership and reviewed partner rules.
 
 - **Before you change code**, ask whether a paid order can be partially cancelled. Follow the order event to the warehouse rule that blocks release and see which carrier calls still need review.
 - **When a request fails**, [trace a warehouse timeout back to the order API](architecture/PROVIDERS.md#trace-a-failure-back-to-the-order-api). See which calls the trace recorded and which paths the code suggests.
@@ -594,13 +596,13 @@ Find in files searches the retained snapshot. Refresh the workspace after editin
 | --- | --- |
 | Graphify · `graph.json` | Connects a shipping listener to the function that checks carrier status |
 | Repowise · `contracts.json` | Corroborates the order route, event subscription and HTTP calls |
-| DepVoyage | Joins the paths, preserves each citation and checks the proposed change against the warehouse policy |
+| ContextVoyage | Joins the paths, preserves each citation and checks the proposed change against the warehouse policy |
 
 **Combined result** The agent sees 19 relationships supported by 26 citations. The warehouse rule blocks a partial release. Three carrier endpoints still need confirmation. These are results for the [fictional five-repository lab](architecture/PROVIDERS.md#what-changes-with-each-input).
 
-DepVoyage also runs independently. The native engine indexes local sources in SQLite and exposes 45 read-only MCP tools. No LLM or hosted database is required. For many teams and repositories, see the [shared service graph](architecture/ENTERPRISE.md).
+ContextVoyage also runs independently. The native engine indexes local sources in SQLite and exposes 45 read-only MCP tools. No LLM or hosted database is required. For many teams and repositories, see the [shared service graph](architecture/ENTERPRISE.md).
 
-**Status** Stable local review workflow in 1.x. Shared deployments remain a pilot. DepVoyage finds candidate relationships. Review the cited evidence before treating a dependency as real.
+**Status** Stable local review workflow in 1.x. Shared deployments remain a pilot. ContextVoyage finds candidate relationships. Review the cited evidence before treating a dependency as real.
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Production readiness](architecture/READINESS.md)
 
@@ -610,7 +612,7 @@ DepVoyage also runs independently. The native engine indexes local sources in SQ
 
 For a coding agent choosing between local MCP tools, see the [CodeGraph comparison](architecture/CODEGRAPH.md). It measures which source lines appear in the first answer and shows what happens to a review when a contract disappears.
 
-## DepVoyage vs. Repowise vs. Graphify
+## ContextVoyage vs. Repowise vs. Graphify
 
 [Compare the tools by task](https://linson007.github.io/depvoyage/compare.html#scenarios) or [combine existing exports](architecture/PROVIDERS.md#use-existing-exports). Start with native indexing for a first review.
 
@@ -623,8 +625,8 @@ The [cancellation benchmark](benchmarks/benchmark_providers.py) checks six selec
 The Python and Markdown example needs Python 3.9+ with SQLite. Run from the repository root.
 
 ```sh
-python3 -m depvoyage index example
-python3 -m depvoyage query "Allow partial order cancellation after confirmation"
+python3 -m contextvoyage index example
+python3 -m contextvoyage query "Allow partial order cancellation after confirmation"
 ```
 
 The example uses fictional checkouts. Two consumers subscribe to the same topic. The warehouse guide restricts releases to whole reservations. The carrier has no matching guide in these results.
@@ -643,13 +645,13 @@ For a standalone CLI on Linux or macOS, install the local project in a virtual e
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install .
-.venv/bin/depvoyage --version
-.venv/bin/depvoyage --db ./demo-install.sqlite index example
+.venv/bin/contextvoyage --version
+.venv/bin/contextvoyage --db ./demo-install.sqlite index example
 ```
 
-Run `source .venv/bin/activate` before using the bare `depvoyage` commands in this guide. Check that `depvoyage serve --help` lists `--compact` for the compact review workflow.
+Run `source .venv/bin/activate` before using the bare `contextvoyage` commands in this guide. Check that `contextvoyage serve --help` lists `--compact` for the compact review workflow.
 
-The installation provides `depvoyage`, `depvoyage-web`, `depvoyage-gateway`, `depvoyage-sync`, `depvoyage-hub`, `depvoyage-governance` and `depvoyage-pr`. Use an absolute executable and database path in MCP configurations. Use the [editable setup](CONTRIBUTING.md#run-locally) when working on the code or adding the TypeScript compiler.
+The installation provides `contextvoyage`, `contextvoyage-web`, `contextvoyage-gateway`, `contextvoyage-sync`, `contextvoyage-hub`, `contextvoyage-governance` and `contextvoyage-pr`. Use an absolute executable and database path in MCP configurations. Use the [editable setup](CONTRIBUTING.md#run-locally) when working on the code or adding the TypeScript compiler.
 
 **Upgrading a checkout** Existing `engine.py` and `gateway.py` launch commands still work. Other Python modules moved under `depvoyage/`. For example, run `python3 -m depvoyage.sync` instead of `python3 sync.py`. Update imports to use the package prefix. Run tests from [tests](tests) with unittest discovery and benchmarks as modules such as `python3 -m benchmarks.benchmark_team`. Optional dependency lists moved under [requirements](requirements).
 
@@ -660,11 +662,11 @@ Use Python 3.13 for the optional Tree-sitter packages. The files in [demo](demo)
 ```sh
 python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements/languages.txt
-.venv/bin/python -m depvoyage --db demo.sqlite index demo
-.venv/bin/python -m depvoyage --db demo.sqlite query "void purchase" --depth 10
-.venv/bin/python -m depvoyage --db demo.sqlite find_path "alias:void purchase" "url:https://wms.example/release" --direction forward
-.venv/bin/python -m depvoyage --db demo.sqlite expand_node "topic:order.cancelled" --direction forward --depth 3
-.venv/bin/python -m depvoyage --db demo.sqlite simulate_change "field:Order.quantity" string
+.venv/bin/python -m contextvoyage --db demo.sqlite index demo
+.venv/bin/python -m contextvoyage --db demo.sqlite query "void purchase" --depth 10
+.venv/bin/python -m contextvoyage --db demo.sqlite find_path "alias:void purchase" "url:https://wms.example/release" --direction forward
+.venv/bin/python -m contextvoyage --db demo.sqlite expand_node "topic:order.cancelled" --direction forward --depth 3
+.venv/bin/python -m contextvoyage --db demo.sqlite simulate_change "field:Order.quantity" string
 ```
 
 With uv, use `uv venv --python 3.13` and `uv pip install -r requirements/languages.txt` for setup. Without the grammar packages, the indexer reports parser import errors for the affected files. Installing the packages and rerunning the index refreshes coverage.
@@ -682,12 +684,12 @@ The [manifest](demo/partners/contracts.depvoyage.jsonl) supplies the alias, busi
 
 The optional Java, Go and TypeScript compilers automatically group a fresh Git checkout as one repository. A workspace of sibling checkouts keeps them separate. For folder grants use `--compiler-scope restricted`. Existing indexes retain isolation until you [choose a compiler scope](architecture/COMPILER.md#choose-a-compiler-scope).
 
-Install the optional TypeScript compiler in the DepVoyage checkout, alongside the Tree-sitter packages. Run from the project root with Node.js and npm.
+Install the optional TypeScript compiler in the ContextVoyage checkout, alongside the Tree-sitter packages. Run from the project root with Node.js and npm.
 
 ```sh
 npm ci --prefix depvoyage/compiler --ignore-scripts
-.venv/bin/python -m depvoyage --db demo.sqlite index demo --typescript
-.venv/bin/python -m depvoyage --db demo.sqlite find_path "typescript:shipping/listener.ts.listen" "typescript:shipping/status.ts.lookup" --direction forward
+.venv/bin/python -m contextvoyage --db demo.sqlite index demo --typescript
+.venv/bin/python -m contextvoyage --db demo.sqlite find_path "typescript:shipping/listener.ts.listen" "typescript:shipping/status.ts.lookup" --direction forward
 ```
 
 To follow an HTTP request into a specification, [trace a qualified API call](architecture/COMPILER.md#trace-a-qualified-api-call). Use the same `--typescript` flag on subsequent index or sync commands. See [compiler analysis](architecture/COMPILER.md) for scope, incremental cost and evidence labels.
@@ -706,25 +708,25 @@ For [Spring dependency injection](architecture/SPRING.md), inspect the provider 
 
 Use [typed events and table mappings](architecture/INJECTION.md#typed-events-and-table-mappings) to trace a C# integration event or find an EF Core mapping. Confirm broker identity and database ownership before acting. The [eShop source replay](architecture/ACCURACY.md#eshop-event-and-table-checks) includes three dynamic sends without a predicted destination.
 
-For JAX-RS resources, default indexing can follow [same-package path constants](architecture/COMPILER.md#java-method-resolution). For large Java repositories, `--java-modules` runs javac separately per conventional `src/<source-set>/java` tree. Standalone index and sync commands need the flag on each run. Separate compilation reduces work after edits and can miss calls between source sets. To resolve calls between selected source sets, pass `--java-group shop/api/src/main/java,shop/core/src/main/java` to `depvoyage index` or `depvoyage-sync`. See the [Kafka run](architecture/PUBLIC_BENCHMARK.md#java-source-sets).
+For JAX-RS resources, default indexing can follow [same-package path constants](architecture/COMPILER.md#java-method-resolution). For large Java repositories, `--java-modules` runs javac separately per conventional `src/<source-set>/java` tree. Standalone index and sync commands need the flag on each run. Separate compilation reduces work after edits and can miss calls between source sets. To resolve calls between selected source sets, pass `--java-group shop/api/src/main/java,shop/core/src/main/java` to `contextvoyage index` or `contextvoyage-sync`. See the [Kafka run](architecture/PUBLIC_BENCHMARK.md#java-source-sets).
 
 For Maven reactors and Gradle builds, inspect `python3 -m depvoyage.java_build . shop` from the directory containing the `shop` checkout. The [offline planner](architecture/COMPILER.md#plan-java-dependencies) resolves local module links and parent settings, matches approved libraries and reports omissions. Add `--transitive` to see which modules expose a dependency and follow the `via` path. External POMs require a separate `--poms` digest inventory. Review and regenerate the plan after build changes.
 
-For library calls, supply a [trusted, digest-pinned classpath](architecture/COMPILER.md#java-library-calls) with `depvoyage --db shop.sqlite index . --java-classpath /path/to/manifest.json`. The compiler can link a call to its qualifying library type, overloaded signature and exact archive. Inherited calls can also report the declaring type. Managed workspaces use a private manifest beside the index. No library downloads occur during indexing.
+For library calls, supply a [trusted, digest-pinned classpath](architecture/COMPILER.md#java-library-calls) with `contextvoyage --db shop.sqlite index . --java-classpath /path/to/manifest.json`. The compiler can link a call to its qualifying library type, overloaded signature and exact archive. Inherited calls can also report the declaring type. Managed workspaces use a private manifest beside the index. No library downloads occur during indexing.
 
 Managed workspaces save these choices. With the `languages` extra and JDK 17+ installed, run the following from a workspace root. The dashboard also uses the saved choice. Change compiler options on a full refresh.
 
 ```sh
-depvoyage init --yes --client none --java-modules
-depvoyage refresh
-depvoyage refresh --no-java-modules
+contextvoyage init --yes --client none --java-modules
+contextvoyage refresh
+contextvoyage refresh --no-java-modules
 ```
 
 ## Plan a business change
 
 After installing the language parsers, [run the native policy demo](architecture/PROVIDERS.md#start-with-the-native-engine) or [compare the provider views](architecture/PROVIDERS.md#reproduce-the-five-repository-lab). The planner accepts explicit conditions such as `paid` and `before_dispatch`. In the curated demo, the warehouse policy blocks partial release. Carrier support remains unknown.
 
-[![DepVoyage showing the cancellation workflow and warehouse blocker](architecture/change-review.png)](architecture/PROVIDERS.md)
+[![ContextVoyage showing the cancellation workflow and warehouse blocker](architecture/change-review.png)](architecture/PROVIDERS.md)
 
 ## Investigate a change or a failed request
 
@@ -736,9 +738,9 @@ For a [guided investigation](architecture/INVESTIGATION.md#guided-investigation)
 
 In **Incidents**, filter recent traces by service, environment, trace ID or HTTP status. Inspect deployment matches, timeout settings, failure paths, retries and previous failures when recorded. Open the cited frames or callers and add them to a review. Check that the indexed revision matches the deployed build before attributing a change.
 
-Run `depvoyage reconcile service:orders --environment staging --max_age_seconds 3600 --workspace shop` to check recent dependency observations. Use a threshold appropriate to the traffic and sampling schedule. A missing observation cannot prove a dependency is inactive.
+Run `contextvoyage reconcile service:orders --environment staging --max_age_seconds 3600 --workspace shop` to check recent dependency observations. Use a threshold appropriate to the traffic and sampling schedule. A missing observation cannot prove a dependency is inactive.
 
-Ask an agent to run `diagnose_incident` with the trace ID and environment. Inspect [failure branches and HTTP resends](architecture/INVESTIGATION.md#http-resends-and-failure-branches) before treating an earlier timeout as the cause of a request failure. In the [warehouse replay](architecture/INVESTIGATION.md#try-the-warehouse-example), a failed warehouse span records HTTP 504 and a linked log reports a timeout. DepVoyage traces the failure back to the orders service, cites the possible release call and suggests checking deadlines, retries and downstream latency. It leaves the primary cause unset when evidence is ambiguous or incomplete. This runs locally against imported snapshots.
+Ask an agent to run `diagnose_incident` with the trace ID and environment. Inspect [failure branches and HTTP resends](architecture/INVESTIGATION.md#http-resends-and-failure-branches) before treating an earlier timeout as the cause of a request failure. In the [warehouse replay](architecture/INVESTIGATION.md#try-the-warehouse-example), a failed warehouse span records HTTP 504 and a linked log reports a timeout. ContextVoyage traces the failure back to the orders service, cites the possible release call and suggests checking deadlines, retries and downstream latency. It leaves the primary cause unset when evidence is ambiguous or incomplete. This runs locally against imported snapshots.
 
 The [operations guide](architecture/OPERATIONS.md) covers deployment revision checks, stack frames, prior failures, continuous OTLP batch imports, the incident dashboard, an optional local model and an explicit CI policy gate. [Replica publishing](architecture/OPERATIONS.md#separate-indexing-workers-and-replicas) combines independently indexed Git groups. [Remote access](architecture/OPERATIONS.md#remote-mcp-access) uses operator-configured SSH aliases.
 
@@ -762,16 +764,16 @@ Paste the summary and description from Jira into standard input or pass a short 
 
 ```sh
 lab=$(mktemp -d)
-python3 -m depvoyage --db "$lab/shop.sqlite" index example --code
-printf '%s\n' 'SHOP-7 Cancel an order' | python3 -m depvoyage --db "$lab/shop.sqlite" ticket -
-python3 -m depvoyage --db "$lab/shop.sqlite" ticket 'Cancel an order' \
+python3 -m contextvoyage --db "$lab/shop.sqlite" index example --code
+printf '%s\n' 'SHOP-7 Cancel an order' | python3 -m contextvoyage --db "$lab/shop.sqlite" ticket -
+python3 -m contextvoyage --db "$lab/shop.sqlite" ticket 'Cancel an order' \
   --path orders/api.py --rename-topic topic:order.cancelled topic:order.revoked \
   --rules --format html > "$lab/review.html"
 ```
 
 Open the private report locally. The old topic has Shipping and Fulfilment subscriptions. No subscription to the proposed name appears in this sample. Check both listeners before moving the publisher. The sample has no supported Python guards, so the rules section is empty.
 
-For an initialized project, use `depvoyage ticket --workspace "$PWD" - < ticket.txt` with a private text file. Use standard input to keep sensitive text out of shell history. Keep reports private. Markdown is the default. Choose `--format json` for structured evidence or `--format html` for a printable offline copy. Reports can include ticket text, owners, source literals and internal identifiers. Review them before sharing. No new dependencies, permissions or index migration are required.
+For an initialized project, use `contextvoyage ticket --workspace "$PWD" - < ticket.txt` with a private text file. Use standard input to keep sensitive text out of shell history. Keep reports private. Markdown is the default. Choose `--format json` for structured evidence or `--format html` for a printable offline copy. Reports can include ticket text, owners, source literals and internal identifiers. Review them before sharing. No new dependencies, permissions or index migration are required.
 
 - **Confirm the match.** Exact mapped ticket IDs and capability names can select implementation files. Embedded IDs and lexical matches are suggestions. Confirm up to 100 paths with repeated `--path`, or choose a declared `--capability` and supply known `--conditions` separately. Selecting a path alone cannot confirm a policy. Negated requests need clarification. A file review suggests tests without running them.
 - **Check scope.** Input is limited to 16,384 characters. Longer than 512 characters, only the opening excerpt enters the planner. Use a shorter requirement to confirm policy. Discovery checks the first ten distinct ticket IDs and up to 100 sorted search terms within 512 characters. It shows up to five file leads. The extra English search terms map void to cancel, purchase to order and reimburse to refund.
@@ -784,14 +786,14 @@ Choose the task before configuring a new client. [Copy a prompt for your profile
 
 | Goal | Profile | Command for a new entry |
 | --- | --- | --- |
-| [Trace a caller or path in one question](architecture/AGENT_CONTEXT.md) | Explore | `depvoyage connect codex --explore` |
-| Review an indexed file and verify a citation | Review | `depvoyage connect codex --review-tools` |
-| Locate a method and read nearby source | Compact | `depvoyage connect codex --compact` |
-| Follow symbol references or query database and batch evidence | Full | `depvoyage connect codex` |
+| [Trace a caller or path in one question](architecture/AGENT_CONTEXT.md) | Explore | `contextvoyage connect codex --explore` |
+| Review an indexed file and verify a citation | Review | `contextvoyage connect codex --review-tools` |
+| Locate a method and read nearby source | Compact | `contextvoyage connect codex --compact` |
+| Follow symbol references or query database and batch evidence | Full | `contextvoyage connect codex` |
 
-Run `depvoyage connect --status` first for an existing project. Preserve existing entries. Profiles select tools, while repository selection and [gateway grants](GATEWAY.md) control access. Reload the client. In Explore, ask `depvoyage_explore` about a known caller and verify the cited line. In the other profiles, call `index_status` to check coverage. [Compare tool availability](https://linson007.github.io/depvoyage/tools.html).
+Run `contextvoyage connect --status` first for an existing project. Preserve existing entries. Profiles select tools, while repository selection and [gateway grants](GATEWAY.md) control access. Reload the client. In Explore, ask `contextvoyage_explore` about a known caller and verify the cited line. In the other profiles, call `index_status` to check coverage. [Compare tool availability](https://linson007.github.io/depvoyage/tools.html).
 
-After indexing in the browser, run `depvoyage connect` from the same project root to open the assistant picker. Terminal setup with `depvoyage init --teams` also offers this picker. Use the arrow keys to move, **Space** to toggle assistants and **Enter** to review the files before saving. **S** skips setup. Basic terminals accept a list of numbers. No assistant is preselected.
+After indexing in the browser, run `contextvoyage connect` from the same project root to open the assistant picker. Terminal setup with `contextvoyage init --teams` also offers this picker. Use the arrow keys to move, **Space** to toggle assistants and **Enter** to review the files before saving. **S** skips setup. Basic terminals accept a list of numbers. No assistant is preselected.
 
 Detected assistants appear first. Detection checks command names, local settings directories and common macOS app locations. You can still select an undetected assistant. Each selected assistant gets read access to the entire index, including every selected repository. In a multi-repository workspace, the settings live in the parent folder.
 
@@ -801,23 +803,23 @@ Detected assistants appear first. Detection checks command names, local settings
 | Codex | `.codex/config.toml` |
 | Cursor | `.cursor/mcp.json` |
 
-Run `depvoyage connect --status` to inspect entries without changing files. **Configured** means the project settings match the current index. Reload your assistant, approve the MCP server if prompted and check access with `depvoyage_explore` for Explore or `index_status` for the other profiles. When any entry matches, the next `init` skips the assistant picker. Conflicting entries stay untouched. Keep machine-specific paths out of Git. Merging existing TOML requires Python 3.11 or later.
+Run `contextvoyage connect --status` to inspect entries without changing files. **Configured** means the project settings match the current index. Reload your assistant, approve the MCP server if prompted and check access with `contextvoyage_explore` for Explore or `index_status` for the other profiles. When any entry matches, the next `init` skips the assistant picker. Conflicting entries stay untouched. Keep machine-specific paths out of Git. Merging existing TOML requires Python 3.11 or later.
 
 For scripts, explicit names apply the changes without a confirmation prompt.
 
 | Goal | Command |
 | --- | --- |
-| Set up two assistants during indexing | `depvoyage init --yes --client claude --client codex` |
-| Configure multiple assistants later | `depvoyage connect claude cursor` |
-| Skip assistant setup | `depvoyage init --client none` |
-| Print JSON for another MCP client | `depvoyage connect --print` |
+| Set up two assistants during indexing | `contextvoyage init --yes --client claude --client codex` |
+| Configure multiple assistants later | `contextvoyage connect claude cursor` |
+| Skip assistant setup | `contextvoyage init --client none` |
+| Print JSON for another MCP client | `contextvoyage connect --print` |
 
 For the standalone demo, set the paths in your MCP client's configuration to the interpreter, script and indexed database. Use a separate database for each source root.
 
 ```json
 {
   "mcpServers": {
-    "depvoyage": {
+    "contextvoyage": {
       "command": "/absolute/path/to/depvoyage/.venv/bin/python",
       "args": [
         "/absolute/path/to/depvoyage/engine.py",
@@ -840,7 +842,7 @@ Filter the [generated MCP reference](https://linson007.github.io/depvoyage/tools
 
 | MCP tool | Inputs | Result |
 |---|---|---|
-| `depvoyage_explore` | query, optional to, limit, source, max_bytes, expected_generation | [One coding answer](architecture/AGENT_CONTEXT.md) with matches, caller or path evidence, suggested tests, indexed snippets when permitted, coverage and freshness |
+| `contextvoyage_explore` | query, optional to, limit, source, max_bytes, expected_generation | [One coding answer](architecture/AGENT_CONTEXT.md) with matches, caller or path evidence, suggested tests, indexed snippets when permitted, coverage and freshness |
 | `locate_code` | query, optional task, kind, mode, limit and max_bytes | Use [method context](architecture/CONTEXT.md#retrieve-method-context) for ranked methods with caller and dependency citations. Locate code by route, topic or identifier. Use `task=auto` for stack frames, file locations and prose. `kind=functions` ranks individual methods |
 | `search_code` | query, optional strategy and limit | Ranked source pointers in an opt-in code index |
 | `file_history` | path, optional limit | Recent commits and optional cross-repository issue matches for a file. Subjects require `--code` |
@@ -892,7 +894,7 @@ The equivalent CLI subcommands use the same names except `analyze_impact`, which
 
 ## Retrieve context for a particular change
 
-In Full or Explore, start with `depvoyage_explore`. For example, send `{"query":"Who calls checkout?","source":"none"}` for citations. Resolve ambiguity by supplying an exact indexed path and line. An absent link covers only the visible snapshot.
+In Full or Explore, start with `contextvoyage_explore`. For example, send `{"query":"Who calls checkout?","source":"none"}` for citations. Resolve ambiguity by supplying an exact indexed path and line. An absent link covers only the visible snapshot.
 
 For a business question, use `locate_code` with `kind=context` on a full or compact client. It ranks individual methods and attaches up to four links per method. Review `matched_terms` and the evidence lines before choosing a result. For multiple actions try [`kind=planned`](architecture/CONTEXT.md#plan-a-multi-part-lookup) and inspect `plan.unmatched` and `plan.omitted`. Use `kind=functions` for locations alone. The eight-tool review profile and the dashboard have their own workflows. See [method retrieval and index upgrades](architecture/CONTEXT.md#retrieve-method-context).
 
@@ -902,18 +904,18 @@ For a business question, use `locate_code` with `kind=context` on a full or comp
 
 ```sh
 work=$(mktemp -d)
-python3 -m depvoyage --db "$work/code.sqlite" index example --code --region-chunks
-python3 -m depvoyage --db "$work/code.sqlite" locate_code "Where do we release inventory?" --kind context --max_bytes 4096
-python3 -m depvoyage --db "$work/code.sqlite" locate_code "Who consumes order.cancelled?" --kind context
-python3 -m depvoyage --db "$work/code.sqlite" locate_code "Cancel order and release inventory" --kind planned --limit 3
-python3 -m depvoyage --db "$work/code.sqlite" locate_code "who consumes topic:order.cancelled" --task auto --kind functions
-python3 -m depvoyage --db "$work/code.sqlite" locate_code "symbol:release_inventory" --task auto
-python3 -m depvoyage --db "$work/code.sqlite" search_code cancel_order
-python3 -m depvoyage --db "$work/code.sqlite" find_symbol release_inventory
-python3 -m depvoyage --db "$work/code.sqlite" references topic:order.cancelled --kind consumers
+python3 -m contextvoyage --db "$work/code.sqlite" index example --code --region-chunks
+python3 -m contextvoyage --db "$work/code.sqlite" locate_code "Where do we release inventory?" --kind context --max_bytes 4096
+python3 -m contextvoyage --db "$work/code.sqlite" locate_code "Who consumes order.cancelled?" --kind context
+python3 -m contextvoyage --db "$work/code.sqlite" locate_code "Cancel order and release inventory" --kind planned --limit 3
+python3 -m contextvoyage --db "$work/code.sqlite" locate_code "who consumes topic:order.cancelled" --task auto --kind functions
+python3 -m contextvoyage --db "$work/code.sqlite" locate_code "symbol:release_inventory" --task auto
+python3 -m contextvoyage --db "$work/code.sqlite" search_code cancel_order
+python3 -m contextvoyage --db "$work/code.sqlite" find_symbol release_inventory
+python3 -m contextvoyage --db "$work/code.sqlite" references topic:order.cancelled --kind consumers
 ```
 
-**Planned lookup** Try `python3 -m depvoyage --db "$work/code.sqlite" locate_code "inspect Cart::total" --task auto` for a Java method reference. See [operator checks and recovery](architecture/SHADOW.md#rounds-21-through-40) for review verification, incident scanning and closed Git snapshots. Existing index formats are unchanged.
+**Planned lookup** Try `python3 -m contextvoyage --db "$work/code.sqlite" locate_code "inspect Cart::total" --task auto` for a Java method reference. See [operator checks and recovery](architecture/SHADOW.md#rounds-21-through-40) for review verification, incident scanning and closed Git snapshots. Existing index formats are unchanged.
 
 **Java indexing** Refresh with the original flags to retry previously rejected Java files containing null bytes inside string literals. A successful retry preserves byte offsets and uses the original text for extraction. See [public validation](architecture/SHADOW.md#rounds-11-through-20).
 
@@ -932,9 +934,9 @@ python3 -m depvoyage --db "$work/code.sqlite" references topic:order.cancelled -
 ## Index local repositories
 
 ```sh
-python3 -m depvoyage --db working.sqlite index /path/to/checkouts
-python3 -m depvoyage --db committed.sqlite index --git /path/to/checkouts
-python3 -m depvoyage --db committed.sqlite query "release inventory"
+python3 -m contextvoyage --db working.sqlite index /path/to/checkouts
+python3 -m contextvoyage --db committed.sqlite index --git /path/to/checkouts
+python3 -m contextvoyage --db committed.sqlite query "release inventory"
 ```
 
 Use the environment with the grammar packages when needed. Repeat the same indexing command to refresh.
@@ -969,7 +971,7 @@ For multiple OS accounts on Linux or macOS, use the [shared MCP gateway](GATEWAY
 Use trusted local checkouts and a separate database per access boundary. Anyone with database access can read its contents. Evidence lines, endpoints and identifiers can include private information. Keep exported traces and generated manifests private.
 
 ```sh
-python3 -m depvoyage --db demo.sqlite --allow warehouse --allow orders serve
+python3 -m contextvoyage --db demo.sqlite --allow warehouse --allow orders serve
 ```
 
 Repeat `--allow` to restrict returned evidence to exact folders, such as `orders` or `platform/services/orders`. Omission allows all indexed paths. The filter applies to search, traversal, errors and evidence retrieval. Allowed files can still name other systems. The process owner controls the arguments. This filter provides no authentication or isolation from a user who can open the database directly.
@@ -981,8 +983,8 @@ Repeat `--allow` to restrict returned evidence to exact folders, such as `orders
 Run these commands from the project checkout. Replace the example path with your source folder. Each refresh uses the filters you pass that time.
 
 ```sh
-python3 -m depvoyage --db local.sqlite index example --include build --exclude vendor
-python3 -m depvoyage --db local.sqlite index_status
+python3 -m contextvoyage --db local.sqlite index example --include build --exclude vendor
+python3 -m contextvoyage --db local.sqlite index_status
 ```
 
 Repeat `--exclude` to skip directory names anywhere in the tree. Use `--include` for `build`, `dist`, `venv` or `node_modules` when they contain source. Exclusions take priority. Add `--fast` to successive filesystem runs to skip unchanged non-compiler files using device, inode, mode, size, modification time and change time. Omit it on filesystems with unreliable timestamps or for a full content check. Git mode uses commit IDs.
@@ -1029,7 +1031,7 @@ python3 -m depvoyage.import_traces /path/to/export.json --environment staging > 
 
 Add `--kafka-cluster east` to the converter or poller for [Kafka traffic](architecture/CONTEXT.md#reconcile-kafka-traffic) from one known cluster. Use `--kafka` for unqualified topics. In the dashboard, filter **Message topics** by role to distinguish code, declarations and observations.
 
-For SQL client spans, add `--sql-database shop` to either command. Set `database` on the relevant services, then run `depvoyage --db "$db" reconcile table:shop/sales.orders --environment staging --max_age_seconds 3600` to [compare reads and writes](architecture/CONTEXT.md#reconcile-database-access). The converter requires an explicit table attribute. It ignores query text.
+For SQL client spans, add `--sql-database shop` to either command. Set `database` on the relevant services, then run `contextvoyage --db "$db" reconcile table:shop/sales.orders --environment staging --max_age_seconds 3600` to [compare reads and writes](architecture/CONTEXT.md#reconcile-database-access). The converter requires an explicit table attribute. It ignores query text.
 
 The converter keeps the latest HTTP client span per service, method and URL, drops query strings and fragments and ignores credential-bearing URLs. It skips explicitly different environments and uses the supplied environment for untagged resources. Review URL paths for sensitive values. Use a separate index per environment. Imported observations describe past traffic. No collector runs in the background.
 

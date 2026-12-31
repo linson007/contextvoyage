@@ -2,7 +2,7 @@
 
 **Start with a controlled pilot.** [Publish a revision as a service team](#publish-from-each-repository) · [Interpret a PR check in CI](#choose-pr-gate-checks) · [Track an owner decision](#track-consumer-migrations) · [Verify expected revisions as an operator](#check-expected-revisions)
 
-**DepVoyage Enterprise** is free, self-hosted and [MIT-licensed](../LICENSE). Platform operators run the shared graph and service owners review releases. [Compare deployments](PRODUCTS.md), review the [Enterprise pilot limits](PRODUCTS.md#enterprise-pilot-limits) or [start with local Team reviews](SMALL_TEAM.md). For a first deployment, [onboard teams and repositories](ORGANIZATION.md) and choose between managed Git and signed CI. For the shared service, [configure publishers](#publish-from-each-repository), [run the hub](#run-the-shared-service) and [check revisions](#check-expected-revisions) before enabling the optional [review portal](#start-the-shared-portal).
+**ContextVoyage Enterprise** is free, self-hosted and [MIT-licensed](../LICENSE). Platform operators run the shared graph and service owners review releases. [Compare deployments](PRODUCTS.md), review the [Enterprise pilot limits](PRODUCTS.md#enterprise-pilot-limits) or [start with local Team reviews](SMALL_TEAM.md). For a first deployment, [onboard teams and repositories](ORGANIZATION.md) and choose between managed Git and signed CI. For the shared service, [configure publishers](#publish-from-each-repository), [run the hub](#run-the-shared-service) and [check revisions](#check-expected-revisions) before enabling the optional [review portal](#start-the-shared-portal).
 
 For [team assignments](ORGANIZATION.md#one-team-and-many-repositories), start in the directory. For a stale publication, [compare the branch head](OPERATIONS.md#reconcile-a-branch-head) before asking an owner to approve a release.
 
@@ -25,7 +25,7 @@ The [organization directory](ORGANIZATION.md#connect-a-shared-graph) reconciles 
 
 ## Start with a pilot
 
-Run `depvoyage init` on the operator host and choose **Enterprise** in the browser to [create teams and assign repositories](ORGANIZATION.md#interactive-enterprise-setup). Use `depvoyage init --enterprise --organization PATH` for a custom directory in the terminal. Signing, gateway access and release policy are separate setup steps.
+Run `contextvoyage init` on the operator host and choose **Enterprise** in the browser to [create teams and assign repositories](ORGANIZATION.md#interactive-enterprise-setup). Use `contextvoyage init --enterprise --organization PATH` for a custom directory in the terminal. Signing, gateway access and release policy are separate setup steps.
 
 1. Choose 20 to 50 connected services with active owners.
 2. Ask those teams to list their real dependencies before they see any results.
@@ -81,7 +81,7 @@ Here the gateway host `{}` accepts a TypeScript endpoint table with a runtime ba
 
 ### Check inferred links
 
-- TypeScript clients can pass `{uri: settings.platforms.catalog.endpoints.detail, verb: "get"}`. The platform must map to one uppercase builder such as `BOOKS(env)` returning an `endpoints` object. DepVoyage looks for one template per key under the same package prefix before `/lib/`, or in the same directory otherwise. Dynamic keys and conflicting templates stay unresolved.
+- TypeScript clients can pass `{uri: settings.platforms.catalog.endpoints.detail, verb: "get"}`. The platform must map to one uppercase builder such as `BOOKS(env)` returning an `endpoints` object. ContextVoyage looks for one template per key under the same package prefix before `/lib/`, or in the same directory otherwise. Dynamic keys and conflicting templates stay unresolved.
 - An inline TypeScript template such as the one below can use a matching gateway rule with host `{}` or a unique registry service named `catalog`. Interpolations occupying whole path segments can match handler parameters. The verb and route must match. Keep the registry in the index so the join can cite its source.
 - If a unique platform builder defines a local `baseUri` such as `${env.origin}/library/v2`, an inline call to `/books/${id}` uses `/library/v2/books/{}`. With conflicting bases the call keeps its written path.
 - Spring servlet context paths can reference keys in the same properties or YAML file. Application YAML can supply HTTP URLs under arbitrary keys. A whole path segment like `${api.version:v2}` uses its version default when no local value replaces it. Check deployed overrides separately.
@@ -107,7 +107,7 @@ clients:
 
 In **Connections**, expand a team pair to inspect consumers and providers together. A declared `kafka_cluster` qualifies matched topics and identifies the cluster. An unqualified topic appears as an event. Inspect [direct links and their assignment rules](ORGANIZATION.md#trace-dependencies) before using a match to identify reviewers.
 
-Run `depvoyage refresh` after edits, then check `depvoyage list_services` and the dashboard’s **API & events**, [Batch & exports](BATCHES.md) and **Connections** views. Java, Go and TypeScript syntax extraction use the existing [optional language grammars](../GUIDE.md#what-the-graph-represents).
+Run `contextvoyage refresh` after edits, then check `contextvoyage list_services` and the dashboard’s **API & events**, [Batch & exports](BATCHES.md) and **Connections** views. Java, Go and TypeScript syntax extraction use the existing [optional language grammars](../GUIDE.md#what-the-graph-represents).
 
 For batch deployments, upgrade publishers and readers, refresh each index and republish bundles. XML and Java bean references are recomputed after merging visible facts. Verify the exact location in `list_batches --section files` and use `dependency_map --kind artifact` to check repository links. Run observations are supplied separately and can carry sensitive operational metadata.
 
@@ -122,8 +122,8 @@ Use Python 3.12 for the hub extra, matching the container image and CI examples.
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
-python -m pip install --upgrade "depvoyage[hub]"
-depvoyage-hub keygen orders.pem
+python -m pip install --upgrade "contextvoyage[hub]"
+contextvoyage-hub keygen orders.pem
 ```
 
 The hub policy lists which repositories each key may publish. The optional webhook settings record default-branch expectations independently of the latest signed publication.
@@ -137,17 +137,17 @@ The hub policy lists which repositories each key may publish. The optional webho
 
 Copy the [publishing workflow](../examples/ci/publish-facts.yml) into each repository. Check out the code into a subfolder with the repository's name, because that folder becomes the first part of every path. Use unique repository names. Send webhooks to `/v1/webhooks/github` or `/v1/webhooks/gitlab`.
 
-To publish a signed bundle outside CI, run `depvoyage-hub push orders.bundle --url https://hub.example/v1/bundles` with the file produced by `depvoyage-hub export`. Substitute your ingest endpoint and check the returned `status` before assuming the publication is current.
+To publish a signed bundle outside CI, run `contextvoyage-hub push orders.bundle --url https://hub.example/v1/bundles` with the file produced by `contextvoyage-hub export`. Substitute your ingest endpoint and check the returned `status` before assuming the publication is current.
 
 Bundles omit source chunks by default and retain `.depvoyage.jsonl` evidence lines, including observed service and topic metadata. Keep sensitive values out of manifests. Pass `--excerpts` to include the other cited lines, or see [source search](#share-searchable-source). Without a verified expectation the hub uses commit time to select a publication, breaking ties only for the same revision or a direct child. Publication time cannot establish a branch head. A single verified expectation can select its matching signed bundle even when clocks differ.
 
-Push events for GitHub and GitLab are tracked by repository, provider and default branch. The hub combines authenticated before/after transitions and signed parent evidence. An ambiguous order or forced update stays pending until resolved. A duplicate delivery cannot displace an expected descendant. Check `depvoyage-hub status` for heads, uncertainty and candidate commits. [Reconcile the verified ref](OPERATIONS.md#reconcile-a-branch-head) before a rollback. Environment deployments and expected release SHAs remain independent.
+Push events for GitHub and GitLab are tracked by repository, provider and default branch. The hub combines authenticated before/after transitions and signed parent evidence. An ambiguous order or forced update stays pending until resolved. A duplicate delivery cannot displace an expected descendant. Check `contextvoyage-hub status` for heads, uncertainty and candidate commits. [Reconcile the verified ref](OPERATIONS.md#reconcile-a-branch-head) before a rollback. Environment deployments and expected release SHAs remain independent.
 
 No build system access? Run `python3 -m depvoyage.checkouts repos.json /srv/checkouts` to keep a set of approved clones up to date, then index that folder.
 
 ### Link shared libraries
 
-For a private multi-module analysis, [generate a local source and library plan](COMPILER.md#plan-java-dependencies). Recreate the plan for each revision and review missing dependencies. Keep POM pins, inventories and classpath plans under operator control. Use separate indexes for different [Spring configurations](SPRING.md#select-runtime-conditions). On each `depvoyage-sync` run provide the same Java options, profile and any private switch file for that environment. Changing the switches can change bean selection without changing a Git revision. To include exported compile dependencies, review `--transitive` paths against the effective build before refreshing. The default stays direct. [Evidence scores](CONTEXT.md#relationship-confidence) describe individual links. Historical ticket correlations require retained subjects and stay out of shared hub exports.
+For a private multi-module analysis, [generate a local source and library plan](COMPILER.md#plan-java-dependencies). Recreate the plan for each revision and review missing dependencies. Keep POM pins, inventories and classpath plans under operator control. Use separate indexes for different [Spring configurations](SPRING.md#select-runtime-conditions). On each `contextvoyage-sync` run provide the same Java options, profile and any private switch file for that environment. Changing the switches can change bean selection without changing a Git revision. To include exported compile dependencies, review `--transitive` paths against the effective build before refreshing. The default stays direct. [Evidence scores](CONTEXT.md#relationship-confidence) describe individual links. Historical ticket correlations require retained subjects and stay out of shared hub exports.
 
 A declared dependency can identify candidate consumers. Publishers can resolve [local Maven properties and managed versions](COMPILER.md#maven-declarations) without running a build. Reindex and republish after upgrading. The [pinned library helper](COMPILER.md#java-library-calls) adds local invocation targets. The hub omits these code-level links and optional dependency records. For exact uses, import a [SCIP manifest](CONTEXT.md#refresh-compiler-exports-with-git) before `export`. Global symbols join by exact identity. Treat version-independent Maven matches as candidates. With source publication and the matching grammars, the query host rebuilds unambiguous Java, TypeScript, TSX and Go invocation edges. Verify access separately for each checkout.
 
@@ -158,7 +158,7 @@ Upgrade query hosts and publishers together before publishing the new Java, Kafk
 Source stays in each repository by default. Sharing it lets agents search code and configuration across teams, and puts a copy in the central store. Get your security team's agreement first.
 
 1. Index with `--code` and export with `--source` in each repository that takes part.
-2. Set `query.source` in the chart, or pass `--source` to `depvoyage-hub sync`.
+2. Set `query.source` in the chart, or pass `--source` to `contextvoyage-hub sync`.
 
 Both sides must opt in. Folder grants apply to source as they do to facts. Recognizable credentials in configuration files are hidden, but this is best effort and program code is copied as is. See the [security policy](../SECURITY.md).
 
@@ -167,7 +167,7 @@ Both sides must opt in. Folder grants apply to source as they do to facts. Recog
 The main graph follows the latest published commit. Add an environment graph to ask about the commits that are running.
 
 1. List the allowed `environments` beside the key in the hub policy.
-2. After each deployment, run the [deployment workflow](../examples/ci/record-deployment.yml) or `depvoyage-hub deploy`.
+2. After each deployment, run the [deployment workflow](../examples/ci/record-deployment.yml) or `contextvoyage-hub deploy`.
 3. Add the name to `query.environments` in the chart. Its graph is served at `/mcp/prod`.
 
 The hub keeps the 20 newest commits of each repository and every deployed one. It stores one deployed revision per repository and environment. A deployment of an unpublished commit stays pending until its bundle arrives. A repository with no recorded deployment is missing from that graph.
@@ -212,14 +212,14 @@ Repeat the multi-page read on different replicas after sync and the same grant c
 To try it on one machine, use a file as the store. Concurrent first connections can share the new SQLite file. Each process must run as its owner, and the file must exclude group and other access. Keep the store in a private directory.
 
 ```sh
-depvoyage-hub ingest --store store.sqlite --policy policy.json orders.bundle
-depvoyage-hub sync --store store.sqlite --db graph.sqlite
-depvoyage --db graph.sqlite impact_summary --service orders
+contextvoyage-hub ingest --store store.sqlite --policy policy.json orders.bundle
+contextvoyage-hub sync --store store.sqlite --db graph.sqlite
+contextvoyage --db graph.sqlite impact_summary --service orders
 ```
 
 ### Withdraw a repository
 
-For a lasting withdrawal, revoke the repository’s publishing authorization in the hub policy and restart ingest first. Then run `depvoyage-hub remove --store store.sqlite orders` as a hub operator, using `--store` or `DEPVOYAGE_STORE` to select the intended hub store. The next successful sync removes the repository from the default graph and its environment graphs. Review separate retention for backups and exported snapshots.
+For a lasting withdrawal, revoke the repository’s publishing authorization in the hub policy and restart ingest first. Then run `contextvoyage-hub remove --store store.sqlite orders` as a hub operator, using `--store` or `DEPVOYAGE_STORE` to select the intended hub store. The next successful sync removes the repository from the default graph and its environment graphs. Review separate retention for backups and exported snapshots.
 
 ## Read route matches
 
@@ -231,7 +231,7 @@ Equally specific handlers are candidates. The map flags multiple providers and s
 
 Choose one starting input for `impact_summary` from `node`, `nodes`, `path` or `service`. It also accepts [a set of changed paths](CONTEXT.md#review-changed-files-with-an-agent) through `paths`. It returns total counts and one entry for each affected service or team, with its owners and a cited line. Follow `next_offset` for more pages. If `search_incomplete` lists a reason, more services may be affected.
 
-For `impact_summary`, the first dependent evidence starts at level 1. Following calls inside the same service costs no additional depth. Crossing into another service adds one level. The `hops` field reports the lowest such level. For example, `depvoyage --db graph.sqlite impact_summary --service orders --depth 2` can follow several local calls before crossing a service boundary. Check `search_incomplete` for depth or edge limits. Evidence chains show up to 40 links. Other graph tools retain their own traversal limits.
+For `impact_summary`, the first dependent evidence starts at level 1. Following calls inside the same service costs no additional depth. Crossing into another service adds one level. The `hops` field reports the lowest such level. For example, `contextvoyage --db graph.sqlite impact_summary --service orders --depth 2` can follow several local calls before crossing a service boundary. Check `search_incomplete` for depth or edge limits. Evidence chains show up to 40 links. Other graph tools retain their own traversal limits.
 
 `unresolved_calls.total` counts unresolved edges from visible folders. `unresolved_calls.not_indexed` lists names inferred from visible TypeScript platforms and `clients.<service>.<setting>` references with no indexed service in that reader’s scope. Each entry includes distinct call-site counts and a breakdown by caller service root. The list spans the visible index, while impact groups start from the supplied input. Treat these names as leads. Runtime calls and other naming conventions can be missing, and a restricted view may omit the provider.
 
@@ -241,10 +241,10 @@ Counts cover only the folders the caller can read. A caller with narrow access s
 
 ## Report on pull requests
 
-`depvoyage-pr` compares the base and proposed commits, then asks the shared graph who uses the routes, topics and packages the change touches.
+`contextvoyage-pr` compares the base and proposed commits, then asks the shared graph who uses the routes, topics and packages the change touches.
 
 ```sh
-depvoyage-pr base.sqlite head.sqlite --graph graph.sqlite
+contextvoyage-pr base.sqlite head.sqlite --graph graph.sqlite
 ```
 
 The default command prints private Markdown. To send that detailed report to GitHub, set `GITHUB_TOKEN` and pass `--post owner/repository#number`. The command updates the first marked bot comment it finds in the first 3,000 comments. Otherwise it creates a comment. For count-only delivery, see [GitHub Checks and GitLab notes](#publish-checks-and-merge-request-notes). The [pull request workflow](../examples/ci/pull-request-impact.yml) shows remote reporting with a short-lived token. Use `--hub-url https://context.example/mcp` in place of `--graph graph.sqlite` and set `DEPVOYAGE_TOKEN` for a reader with [impact_summary access](../GATEWAY.md#limit-tools-and-check-service-health). Owner names appear as code, so the comment notifies nobody.
@@ -270,7 +270,7 @@ By default, `--gate` exits 2 for incomplete traversal, omitted Git paths, incomp
 To replace the default gate, specify every required check on the trusted CI command line. This example keeps all four defaults and adds compiler gaps.
 
 ```sh
-depvoyage-pr base.sqlite head.sqlite --graph graph.sqlite --summary-only --gate \
+contextvoyage-pr base.sqlite head.sqlite --graph graph.sqlite --summary-only --gate \
   --gate-on coverage --gate-on changes --gate-on graph --gate-on owners --gate-on compiler
 ```
 
@@ -303,7 +303,7 @@ For supported [JAX-RS constants](COMPILER.md#java-method-resolution), `effective
 When a PR changes tracked `.feature` files, add Java step hints to the private JSON report. Use the language dependencies and two private `--git --code` indexes of the same single repository. Point the option at that Git root with both commits available. The shared graph can still supply impact analysis.
 
 ```sh
-depvoyage-pr base.sqlite head.sqlite --graph graph.sqlite \
+contextvoyage-pr base.sqlite head.sqlite --graph graph.sqlite \
   --cucumber-repo /path/to/repo --json private-review.json --summary-only --gate
 ```
 
@@ -320,9 +320,9 @@ Only enable this flag for authorized local reviews. It reads committed feature b
 From a trusted job with the base and head indexes and a read-only shared graph, run one of the following.
 
 ```sh
-depvoyage-pr base.sqlite head.sqlite --graph graph.sqlite --summary-only
-depvoyage-pr base.sqlite head.sqlite --graph graph.sqlite --job-summary --gate
-depvoyage-pr base.sqlite head.sqlite --graph graph.sqlite --junit review.xml --gate
+contextvoyage-pr base.sqlite head.sqlite --graph graph.sqlite --summary-only
+contextvoyage-pr base.sqlite head.sqlite --graph graph.sqlite --job-summary --gate
+contextvoyage-pr base.sqlite head.sqlite --graph graph.sqlite --junit review.xml --gate
 ```
 
 All three commands print counts and fixed guidance. The second appends a table to the file named by `GITHUB_STEP_SUMMARY` in GitHub Actions. The third writes JUnit XML for CI readers such as a GitLab test report. Collect the report even on a failed job. By default it includes four checks for incomplete analysis, changed files with parse failures, visible graph parse failures and services missing owners. XML failures reflect these checks even without `--gate`. Only the gate changes the advisory exit status. An operational failure can also exit 2 and may leave no new report. Use fresh output paths for every job.
@@ -347,8 +347,8 @@ Save the following as `expected.json` outside indexed sources. Replace the illus
 ```
 
 ```sh
-depvoyage --db graph.sqlite enterprise-review --expect expected.json orders/api.py
-depvoyage --db graph.sqlite enterprise-review --expect expected.json --json orders/api.py
+contextvoyage --db graph.sqlite enterprise-review --expect expected.json orders/api.py
+contextvoyage --db graph.sqlite enterprise-review --expect expected.json --json orders/api.py
 ```
 
 The report includes the local sequence, sync timestamp, file and parse error counts, and expected and indexed revisions. Investigate missing, empty, pending, stale, rejected or mismatched publications. Reconcile unlisted repositories with the release plan. For an expired sync, refresh the query host. A future timestamp warrants a clock check. A recent sync can still contain an old publication.
@@ -363,7 +363,7 @@ Try the [Enterprise dashboard demo](https://linson007.github.io/depvoyage/enterp
 
 With both a synchronized hub graph and `--review-state reviews.sqlite`, **Organization** also shows the active policy decision, evidence counts and migration stages. Recorded evidence can become outdated after a publication changes. Always check the current policy and supporting tests. The view is read-only.
 
-Run `depvoyage web --graph graph.sqlite` as the operator. Choose **Enterprise review**, enter indexed paths and load or paste the expected JSON. Choose **Check coverage**. Filter to repositories needing attention and expand a row to compare commits. The dashboard request limit is 64 KiB including JSON encoding. Use the CLI for larger reviews. Standalone replicas without hub sync metadata offer **Team review** only.
+Run `contextvoyage web --graph graph.sqlite` as the operator. Choose **Enterprise review**, enter indexed paths and load or paste the expected JSON. Choose **Check coverage**. Filter to repositories needing attention and expand a row to compare commits. The dashboard request limit is 64 KiB including JSON encoding. Use the CLI for larger reviews. Standalone replicas without hub sync metadata offer **Team review** only.
 
 For each displayed consumer, select a status and record the owner decision or test reference. The progress count requires both **Verified** and nonempty evidence. These entries are operator notes. They do not run tests or grant approval.
 
@@ -411,13 +411,13 @@ Save as `release.json`. Install the checkout with the HTTP extra on the gateway 
 
 ```sh
 umask 077
-depvoyage-governance --state reviews.sqlite register release.json
-depvoyage-governance --state reviews.sqlite show
-depvoyage-governance --state reviews.sqlite status --graph graph.sqlite
-depvoyage-governance --state reviews.sqlite history cart --version 1
+contextvoyage-governance --state reviews.sqlite register release.json
+contextvoyage-governance --state reviews.sqlite show
+contextvoyage-governance --state reviews.sqlite status --graph graph.sqlite
+contextvoyage-governance --state reviews.sqlite history cart --version 1
 ```
 
-To inspect the active policy on the operator machine, run `depvoyage web --graph graph.sqlite --review-state reviews.sqlite` and open **Enterprise review**. Filter to repositories awaiting verification. **Reload policy** recomputes the check. The view is read-only and shows the complete registered domain. Never share the private dashboard link.
+To inspect the active policy on the operator machine, run `contextvoyage web --graph graph.sqlite --review-state reviews.sqlite` and open **Enterprise review**. Filter to repositories awaiting verification. **Reload policy** recomputes the check. The view is read-only and shows the complete registered domain. Never share the private dashboard link.
 
 The newest registered version is active. Increase the version for every change to the plan, including reviewer changes. This starts a new set of decisions. Previous decisions remain accessible to the operator. Use separate state files and gateway instances for simultaneous release plans. The status command returns the private impact report and pending repositories. Expect exit 2 while reviews are outstanding.
 
@@ -445,7 +445,7 @@ Concurrent edits are checked against the last event number, policy version and p
 Select **Download scoped baseline** in the registry. Keep the JSON private. Move it to the local development machine through an approved channel and run the following command after refreshing the workspace.
 
 ```sh
-depvoyage team-review --workspace shop --baseline baseline.json orders/api.py
+contextvoyage team-review --workspace shop --baseline baseline.json orders/api.py
 ```
 
 The local report pairs the visible release pins with the last indexed checkout commits by repository name. A missing, different or unlisted checkout is flagged. Working tree changes can differ even when commits match. No local files or prompts are uploaded. Use the portal's **Change review** for visible callers on the published graph.
@@ -455,7 +455,7 @@ The local report pairs the visible release pins with the last indexed checkout c
 Run the gate directly on the trusted query host in a protected CI step. Supply the expected version, base and head from trusted release inputs. Keep this command and its state outside pull request control. Never give untrusted jobs direct graph or state access.
 
 ```sh
-depvoyage-governance --state reviews.sqlite gate --graph graph.sqlite \
+contextvoyage-governance --state reviews.sqlite gate --graph graph.sqlite \
   --version 1 --base aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
   --head bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 ```
@@ -485,7 +485,7 @@ The portal is disabled until `--review-state` is configured. Existing MCP client
 
 ## Inspect a query host
 
-After synchronization, run `depvoyage web --graph /state/private/graph.sqlite` on a trusted machine. This is a private operator view of the complete local file. It does not apply gateway folder grants. Keep the URL private. The dashboard never needs store credentials.
+After synchronization, run `contextvoyage web --graph /state/private/graph.sqlite` on a trusted machine. This is a private operator view of the complete local file. It does not apply gateway folder grants. Keep the URL private. The dashboard never needs store credentials.
 
 Choose **Hub & freshness** to inspect the environment, local sequence, last successful sync, last graph update and publication times. Pending rows show the revision still awaited. Rejected bundles and stale replica shards are flagged. Reload the status after the next sync. Use **Services** and **Packages** to investigate the effects of a stale dependency.
 
@@ -495,7 +495,7 @@ A sync compares the repository manifest with local state, including revisions an
 
 Publishers send complete fact bundles for their repositories. On sync, each query host stores the whole graph for its selected environment in SQLite. Sync compares repository manifests, applies changed bundles and refreshes links across the graph. Measure memory, storage and sync latency with representative bundles before expanding the pilot. The regular test matrix uses SQLite. A [disposable PostgreSQL and Helm rehearsal](READINESS.md#shared-deployment-rehearsal) covers a small fixture. Qualify your own staging topology separately.
 
-- **Freshness** `index_status` lists `stale_repositories`, where a newer commit is known or the last facts were unusable. `depvoyage-hub status` lists published bundles under `repositories`. Check `pending` and `deployments` separately for repositories without a published bundle.
+- **Freshness** `index_status` lists `stale_repositories`, where a newer commit is known or the last facts were unusable. `contextvoyage-hub status` lists published bundles under `repositories`. Check `pending` and `deployments` separately for repositories without a published bundle.
 - **Metrics** Watch request errors, latency, graph age and `depvoyage_hub_sync_age_seconds` on the metrics port. An idle sync updates only the sync timestamp.
 - **Audit** `python3 -m depvoyage.audit_export` writes each record to standard output as JSON lines or CEF and remembers its position. After a crash it can repeat a record, so remove duplicates downstream if that matters.
 - **Upgrades** The hub accepts facts only from the same index format. Upgrade the hub and builds together when the format changes, then republish each repository.
@@ -511,11 +511,11 @@ Publishers send complete fact bundles for their repositories. On sync, each quer
 
 ## Publish checks and merge request notes
 
-By default `depvoyage-pr` posts nothing. In a trusted job with a single root Git checkout indexed at the proposed commit, choose a destination. Both delivery modes require a single 40-character lowercase Git commit ID at the index root. Replace the sample targets and database paths. Use `--summary-only` for count-only logs.
+By default `contextvoyage-pr` posts nothing. In a trusted job with a single root Git checkout indexed at the proposed commit, choose a destination. Both delivery modes require a single 40-character lowercase Git commit ID at the index root. Replace the sample targets and database paths. Use `--summary-only` for count-only logs.
 
 ```sh
-depvoyage-pr base.sqlite head.sqlite --graph shared.sqlite --summary-only --github-check owner/repository
-depvoyage-pr base.sqlite head.sqlite --graph shared.sqlite --summary-only --gitlab-mr '123!45'
+contextvoyage-pr base.sqlite head.sqlite --graph shared.sqlite --summary-only --github-check owner/repository
+contextvoyage-pr base.sqlite head.sqlite --graph shared.sqlite --summary-only --gitlab-mr '123!45'
 ```
 
 The [GitHub Checks API](https://docs.github.com/en/rest/checks/runs) needs a trusted `GITHUB_TOKEN` with checks write access and uses `GITHUB_API_URL` or the public API. Rerun on each new commit. Each invocation creates a completed neutral check, or success or failure with `--gate`. Configure required checks independently in the repository. For detailed private Markdown, `--repository-url https://github.com/owner/repository` links contract candidates to the pinned base or head file. Verify the target repository and audience first. Shared graph evidence stays unlinked. JSON includes suggested reviewers and changes to the set of reachable contract nodes.

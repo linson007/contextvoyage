@@ -41,7 +41,7 @@ flowchart LR
 
 - The [client method](https://github.com/spring-petclinic/spring-petclinic-angular/blob/eefa436ea781674773cbf3496fe345dd075f382d/src/app/owners/owner.service.ts#L52-L56) concatenates an entity path and an identifier. The base URL comes from the [client environment](https://github.com/spring-petclinic/spring-petclinic-angular/blob/eefa436ea781674773cbf3496fe345dd075f382d/src/environments/environment.ts#L24-L27).
 - The [server contract](https://github.com/spring-petclinic/spring-petclinic-rest/blob/476026ae8bc519b197bc70d55f936b3c6449972d/src/main/resources/openapi.yml#L206-L210) supplies an operation ID. Matching includes method, scheme, host, port and path. Path parameters normalize to `{}`.
-- The [controller](https://github.com/spring-petclinic/spring-petclinic-rest/blob/476026ae8bc519b197bc70d55f936b3c6449972d/src/main/java/org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1.java#L87-L95) overrides a method with that operation name. DepVoyage treats the match as inferred within the same top-level folder. It does not compile the generated Java interface.
+- The [controller](https://github.com/spring-petclinic/spring-petclinic-rest/blob/476026ae8bc519b197bc70d55f936b3c6449972d/src/main/java/org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1.java#L87-L95) overrides a method with that operation name. ContextVoyage treats the match as inferred within the same top-level folder. It does not compile the generated Java interface.
 
 ## Recorded local run
 

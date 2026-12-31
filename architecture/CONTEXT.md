@@ -8,7 +8,7 @@
 | Investigate a failed request | [Diagnose an incident](INVESTIGATION.md#try-the-warehouse-example) | Trace, environment and deployed revision |
 | Compare two index snapshots | [CLI comparison](#review-a-change) | Base and head digests, extractor settings and retained source |
 
-In Explore, call `depvoyage_explore` with a known question and check `analysis`, `gaps` and the cited lines. In Review, Compact or Full, start with `index_status` to check what the agent can see. For an indexed review, use `review_change` and `get_evidence`. Compact also supports reviews but uses `file_at` for retained source. [Choose a profile](https://linson007.github.io/depvoyage/setup.html) or [compare all MCP tools](https://linson007.github.io/depvoyage/tools.html).
+In Explore, call `contextvoyage_explore` with a known question and check `analysis`, `gaps` and the cited lines. In Review, Compact or Full, start with `index_status` to check what the agent can see. For an indexed review, use `review_change` and `get_evidence`. Compact also supports reviews but uses `file_at` for retained source. [Choose a profile](https://linson007.github.io/depvoyage/setup.html) or [compare all MCP tools](https://linson007.github.io/depvoyage/tools.html).
 
 **Try a coding question** in the [Commerce workspace](../GUIDE.md#review-two-repositories) with Compact or Full.
 
@@ -24,7 +24,7 @@ For a visual starting point, open [API & events](../GUIDE.md#browse-apis-and-eve
 
 For a [batch review](BATCHES.md), call `list_batches` in the full MCP profile and pass a job or artifact ID to `impact_summary`. Check the writer, reader and field order at their cited revisions. Record any unresolved job parameters or truncated evidence. Only supplied observations can attest to a specific execution.
 
-| Workflow | Independent DepVoyage capabilities | Optional evidence and limits |
+| Workflow | Independent ContextVoyage capabilities | Optional evidence and limits |
 | --- | --- | --- |
 | Coding | Trigrams, regex, BM25, local embeddings, hybrid reranking, symbol lookup, one-hop references and bounded source reads | Graphify can add call edges and community context. Repowise can supply additional symbols, service links and contracts. Vector ranking still scans visible embeddings. |
 | Precise Java navigation | Build-free syntax, optional javac analysis, SCIP definitions, references and implementations, exact or version-independent Maven matching | CI generates the SCIP index. A syntactic match or version-independent match needs confirmation. |
@@ -57,8 +57,8 @@ For Spring calls, inspect `index_status.spring_injections` and `spring_injection
 Index a parent containing multiple Git checkouts with permission to retain source and commit subjects. Replace the example path with a visible indexed file.
 
 ```sh
-depvoyage --db /tmp/team.sqlite index --git --code /path/to/checkouts
-depvoyage --db /tmp/team.sqlite file_history orders/src/Order.java --limit 5
+contextvoyage --db /tmp/team.sqlite index --git --code /path/to/checkouts
+contextvoyage --db /tmp/team.sqlite file_history orders/src/Order.java --limit 5
 ```
 
 Read `cross_repository.matches` for exact files with history. A pair must share at least two distinct uppercase issue keys such as `PAY-123`. Each paired change must be within seven days. Each example cites both commits and the time difference. Compare the diffs and confirm the issue namespace with the teams. Unrelated projects can reuse keys. A correlation never adds a call edge, increases a confidence score or selects a test.
@@ -67,17 +67,17 @@ The query uses visible current paths and retained subjects only. It skips commit
 
 ## Review changed files with an agent
 
-Start with `index_status`. Find paths with `list_files` in full or compact mode, or `search_code` in the focused profile. Call `review_change` with `{"paths":["orders/api.py"],"requirement":"Allow partial order cancellation","conditions":["paid"]}`. Supply 1–100 paths or a requirement. A requirement alone uses visible mapped contract declarations to suggest paths and marks missing implementation evidence. Add `remove` with a requirement to [preview retiring a contract](PROVIDERS.md#preview-a-contract-removal). Use `impact.groups` for up to 200 services, inspect `gaps`, `policy.checks` and `next_steps`, then verify cited digests. Rules come from visible native declarations. The requirement is evaluated independently of file selection. Missing declarations leave uncertainty. The tool cannot inspect Git edits or run tests. For the same indexed result run `depvoyage review_change orders/api.py --workspace shop --requirement "Allow partial order cancellation" --conditions paid`. Use the [compact workflow](#compact-mcp-workflow) for paged impact queries.
+Start with `index_status`. Find paths with `list_files` in full or compact mode, or `search_code` in the focused profile. Call `review_change` with `{"paths":["orders/api.py"],"requirement":"Allow partial order cancellation","conditions":["paid"]}`. Supply 1–100 paths or a requirement. A requirement alone uses visible mapped contract declarations to suggest paths and marks missing implementation evidence. Add `remove` with a requirement to [preview retiring a contract](PROVIDERS.md#preview-a-contract-removal). Use `impact.groups` for up to 200 services, inspect `gaps`, `policy.checks` and `next_steps`, then verify cited digests. Rules come from visible native declarations. The requirement is evaluated independently of file selection. Missing declarations leave uncertainty. The tool cannot inspect Git edits or run tests. For the same indexed result run `contextvoyage review_change orders/api.py --workspace shop --requirement "Allow partial order cancellation" --conditions paid`. Use the [compact workflow](#compact-mcp-workflow) for paged impact queries.
 
 ### Focused review profile
 
-Use `depvoyage connect --workspace shop --review-tools --print` for a new client. The eight tools are `index_status`, `search_code`, `review_change`, `explain_dependency`, `get_evidence`, `suggest_tests`, `check_policy` and `diagnose_incident`. Full discovery remains the default. Tool selection leaves workspace permissions unchanged.
+Use `contextvoyage connect --workspace shop --review-tools --print` for a new client. The eight tools are `index_status`, `search_code`, `review_change`, `explain_dependency`, `get_evidence`, `suggest_tests`, `check_policy` and `diagnose_incident`. Full discovery remains the default. Tool selection leaves workspace permissions unchanged.
 
-Generate project guidance for this profile with `depvoyage connect --workspace shop --review-tools --instructions codex`. The command prints suggested instructions without editing files. Substitute `claude`, `cursor` or `copilot` as needed. Copilot is an instruction target only. For local focused clients, pass the exact `path`, `line` and `digest` from a search hit to `get_evidence`. If there is no fact excerpt, it can read that line from retained source within the visible scope. The fallback returns at most 400 characters and flags truncation. It never opens the checkout. Refresh a stale hit and inspect source retention if a line is unavailable.
+Generate project guidance for this profile with `contextvoyage connect --workspace shop --review-tools --instructions codex`. The command prints suggested instructions without editing files. Substitute `claude`, `cursor` or `copilot` as needed. Copilot is an instruction target only. For local focused clients, pass the exact `path`, `line` and `digest` from a search hit to `get_evidence`. If there is no fact excerpt, it can read that line from retained source within the visible scope. The fallback returns at most 400 characters and flags truncation. It never opens the checkout. Refresh a stale hit and inspect source retention if a line is unavailable.
 
 ```sh
-depvoyage review_change --workspace shop --requirement "Allow partial order cancellation" --conditions paid --conditions before_dispatch
-depvoyage review_change orders/api.py --workspace shop --analysis_mode compare
+contextvoyage review_change --workspace shop --requirement "Allow partial order cancellation" --conditions paid --conditions before_dispatch
+contextvoyage review_change orders/api.py --workspace shop --analysis_mode compare
 ```
 
 In `review_change`, `analysis_mode` defaults to `before` for paths alone and `proposed` when a requirement is supplied. Both read the current index. A requirement triggers policy evaluation in any mode. Choose `compare` to add contract differences from the last managed refresh that touched files. Compare uses the prior generation for up to 100 touched files and 2,000 contract facts, reporting up to 200 changes. Check `uncompared_paths` and the separate `route_moves` list, capped at 200. A [unique route move within a service](SMALL_TEAM.md#review-git-edits) can preserve the interface across files. Standalone and scoped readers have no private baseline. No-op refreshes preserve it. An edit elsewhere replaces it. Prior removed callers have separate retention. Use [Git comparison](SMALL_TEAM.md#review-git-edits) for the exact proposed bytes.
@@ -91,8 +91,8 @@ Evidence quality uses **Compiler-resolved**, **Declared**, **Observed**, **Infer
 For a path review, inspect up to 50 `related_policies` for missing conditions and UTC expiry dates. Check `policy_limit` in `gaps` and `mapping_suggestions_truncated` for omitted results. A rule marked `conditions_met` still needs a matching business requirement and reachable endpoint for a decision. Verify `mapping_suggestions` against the cited contract before recording a capability. Use `warning_actions` to follow up on coverage flags. `suggest_tests` and `review_change` can return fixed runner commands from retained manifests. Review each manifest before running tests. To inspect the same suggestions from the CLI, substitute the saved workspace and selected file.
 
 ```sh
-depvoyage suggest_tests orders/api.py --workspace shop
-depvoyage check_policy "Allow partial order cancellation" --conditions paid --conditions before_dispatch --workspace shop
+contextvoyage suggest_tests orders/api.py --workspace shop
+contextvoyage check_policy "Allow partial order cancellation" --conditions paid --conditions before_dispatch --workspace shop
 ```
 
 `suggest_tests` returns `test_commands` separately from test files. Check each command’s `directory` and manifest `path`. The [runner detection rules](SMALL_TEAM.md#draft-a-team-review) depend on retained source. `check_policy` uses native declarations. A missing policy or test command can reflect limited visibility.
@@ -102,15 +102,15 @@ depvoyage check_policy "Allow partial order cancellation" --conditions paid --co
 For event renames, `details.subscriptions` reports up to 100 visible old subscriptions and checks the same file and consumer for a subscription to the replacement. Verify dynamic listeners and payloads separately. For upgrades, `details.version_comparison` compares literal version strings on the first declarations page. A text difference says nothing about version range satisfaction, installed versions or compatibility.
 
 ```sh
-depvoyage simulate_proposal rename_event topic:order.cancelled --replacement topic:order.closed --workspace shop
-depvoyage simulate_proposal remove topic:order.cancelled --workspace shop
+contextvoyage simulate_proposal rename_event topic:order.cancelled --replacement topic:order.closed --workspace shop
+contextvoyage simulate_proposal remove topic:order.cancelled --workspace shop
 ```
 
 Use exact visible graph identifiers. The full registry inspects old and new topics, declared type requirements for `change_return`, manifest ranges for `upgrade_library`, [column impact](DATABASE.md) for `remove_column` and current component boundaries for `split_service`. Supply the proposed topic, type, version, current column or destination in `replacement`. Inspect `gaps`. Payload delivery, executable return compatibility, package resolution, runtime SQL and the topology after a split remain unverified.
 
 ### Compact MCP workflow
 
-After [installing DepVoyage](../GUIDE.md#install-it-yourself), run `depvoyage workspaces list` and verify the root. Start a local MCP client with `depvoyage serve --workspace shop --compact` as its server command, replacing `shop` with your workspace. For a new client, try `depvoyage connect --workspace shop --compact --print`. Use **Integrations → Copy compact configuration** for a ready-made entry. Omit `--compact` for specialist tools such as `python_impact` and `find_path`. The compact option changes which tools the client can call. It leaves folder access unchanged.
+After [installing ContextVoyage](../GUIDE.md#install-it-yourself), run `contextvoyage workspaces list` and verify the root. Start a local MCP client with `contextvoyage serve --workspace shop --compact` as its server command, replacing `shop` with your workspace. For a new client, try `contextvoyage connect --workspace shop --compact --print`. Use **Integrations → Copy compact configuration** for a ready-made entry. Omit `--compact` for specialist tools such as `python_impact` and `find_path`. The compact option changes which tools the client can call. It leaves folder access unchanged.
 
 | Step | MCP tool and example arguments | What to verify |
 | --- | --- | --- |
@@ -133,9 +133,9 @@ For a single checkout, prepare a base view, then a separate PR view. Supply full
 
 ```sh
 work=$(mktemp -d)
-python3 -m depvoyage --db "$work/base.sqlite" index "$REPO" --git --revision "$BASE_SHA" --code
-python3 -m depvoyage --db "$work/pr.sqlite" index "$REPO" --git --revision "$PR_SHA" --code --base "$work/base.sqlite"
-python3 -m depvoyage --db "$work/pr.sqlite" index_status
+python3 -m contextvoyage --db "$work/base.sqlite" index "$REPO" --git --revision "$BASE_SHA" --code
+python3 -m contextvoyage --db "$work/pr.sqlite" index "$REPO" --git --revision "$PR_SHA" --code --base "$work/base.sqlite"
+python3 -m contextvoyage --db "$work/pr.sqlite" index_status
 python3 -m depvoyage.review "$work/base.sqlite" "$work/pr.sqlite"
 ```
 
@@ -147,8 +147,8 @@ For incident response, take the full deployed SHA of **every** checkout from the
 python3 -m depvoyage.sync "$CHECKOUTS" --db "$work/deployed.sqlite" --once \
   --revision "orders=$ORDERS_SHA" --revision "shipping=$SHIPPING_SHA" \
   --incidents "$INCIDENT_EXPORTS" --environment staging --code
-python3 -m depvoyage --db "$work/deployed.sqlite" index_status
-python3 -m depvoyage --db "$work/deployed.sqlite" diagnose_incident "$TRACE_ID" staging
+python3 -m contextvoyage --db "$work/deployed.sqlite" index_status
+python3 -m contextvoyage --db "$work/deployed.sqlite" diagnose_incident "$TRACE_ID" staging
 ```
 
 For Kubernetes, replace the revision arguments with `--kube-context production-readonly --namespace staging` or `--deployments deployments.json --namespace staging`. The latter takes a complete `kubectl get deployments -n staging -o json` export. Without `--once` sync checks again each interval. In each Deployment's pod template annotations set `depvoyage.io/checkout` to the checkout name (or `.` for one repository) and `depvoyage.io/revision` to the full Git SHA. A full SHA in the template label `app.kubernetes.io/version` is also accepted. Use a trusted kubeconfig with list-only access. Unannotated workloads are ignored. Conflicting pins, partial rollouts and missing local Git objects abort the refresh. Monitor the last successful refresh because the previous view can remain available.
@@ -167,9 +167,9 @@ Keep a private operator-owned JSON catalog next to the snapshot files. Each entr
 ```
 
 ```sh
-python3 -m depvoyage --views views.json --view blue index_status
-python3 -m depvoyage --views views.json --view green --allow orders serve
-python3 -m depvoyage --views views.json --trace-service orders diagnose_incident "$TRACE_ID" prod
+python3 -m contextvoyage --views views.json --view blue index_status
+python3 -m contextvoyage --views views.json --view green --allow orders serve
+python3 -m contextvoyage --views views.json --trace-service orders diagnose_incident "$TRACE_ID" prod
 ```
 
 A named view pins a read transaction for the command or stdio session. Use published copies to avoid holding a writer open. Keep the catalog outside indexed roots. Its paths are trusted local input. MCP requests cannot supply a database path or change the session grant. The shared HTTP gateway still uses the operator-selected database.
@@ -178,14 +178,14 @@ Trace selection reads the named service's visible spans in that environment. It 
 
 ## Retrieve method context
 
-Use `kind=context` for the retrieval step of code RAG (retrieval-augmented generation). DepVoyage finds methods and likely dependencies. Your agent reads the cited lines and writes the answer. No model is required for lexical retrieval.
+Use `kind=context` for the retrieval step of code RAG (retrieval-augmented generation). ContextVoyage finds methods and likely dependencies. Your agent reads the cited lines and writes the answer. No model is required for lexical retrieval.
 
-From a checkout of DepVoyage, run the following commands with the core package installed.
+From a checkout of ContextVoyage, run the following commands with the core package installed.
 
 ```sh
 db=$(mktemp -d)/shop.sqlite
-depvoyage --db "$db" index example --code --region-chunks
-depvoyage --db "$db" locate_code 'Where do we release inventory after an order is cancelled?' --kind context --limit 1 --max_bytes 4096
+contextvoyage --db "$db" index example --code --region-chunks
+contextvoyage --db "$db" locate_code 'Where do we release inventory after an order is cancelled?' --kind context --limit 1 --max_bytes 4096
 ```
 
 For full or compact MCP, call `locate_code` with the same question.
@@ -209,7 +209,7 @@ For validation or rejection questions with matching domain terms, ranking favors
 
 ### Find write handlers from a question
 
-For an indexed API, ask `depvoyage --db "$db" locate_code 'Where are invoices updated?' --kind context --limit 5`. Substitute a resource from your project. The Commerce sample has no invoice endpoint.
+For an indexed API, ask `contextvoyage --db "$db" locate_code 'Where are invoices updated?' --kind context --limit 5`. Substitute a resource from your project. The Commerce sample has no invoice endpoint.
 
 - `route_hint=operation` means an indexed handler matches the action and a term in the last literal route segment. Create suggests POST, update suggests PUT or PATCH, and delete suggests DELETE. A question about invoices can match PUT /invoices/{id}. For a known endpoint, use its explicit verb and path.
 - `route_hint=validation` suggests a write handler where input might be checked. Look for validation in the source before attributing behavior. The search inspects up to 64 handler records per candidate file.
@@ -222,7 +222,7 @@ The default `max_bytes` is 8192 (range 2048–65536) for the JSON result before 
 On the Commerce index above, run the following query.
 
 ```sh
-depvoyage --db "$db" locate_code 'Cancel order and release inventory' --kind planned --limit 3 --max_bytes 4096
+contextvoyage --db "$db" locate_code 'Cancel order and release inventory' --kind planned --limit 3 --max_bytes 4096
 ```
 
 For full or compact MCP use `locate_code` with these arguments.
@@ -254,16 +254,16 @@ Refresh with the same flags to rebuild earlier region-aligned indexes once. Rene
 With a current full or compact MCP client, try `locate_code` with `task` set to `auto`. The original default remains `coding`. For CLI examples use a private database indexed with `--code` and substitute names from your checkout.
 
 ```sh
-depvoyage --db "$db" locate_code 'at shop.api.Orders.submit(Orders.java:42)' --task auto
-depvoyage --db "$db" locate_code 'billing/refunds.py:24' --task auto
-depvoyage --db "$db" locate_code 'symbol:issueRefund' --task auto
-depvoyage --db "$db" locate_code 'OrderService#submit' --task auto --kind functions
-depvoyage --db "$db" locate_code 'GET /orders/{id}' --task auto --kind functions
-depvoyage --db "$db" locate_code 'GET /orders/{id}' --task auto --kind implementations
-depvoyage --db "$db" locate_code 'Who consumes topic:east/orders.created?' --task auto
-depvoyage --db "$db" locate_code 'table:shop/sales.orders' --task auto
-depvoyage --db "$db" locate_code 'Where does billing retry refunds?' --task auto
-depvoyage --db "$db" search_code 'refund retry logic' --strategy auto
+contextvoyage --db "$db" locate_code 'at shop.api.Orders.submit(Orders.java:42)' --task auto
+contextvoyage --db "$db" locate_code 'billing/refunds.py:24' --task auto
+contextvoyage --db "$db" locate_code 'symbol:issueRefund' --task auto
+contextvoyage --db "$db" locate_code 'OrderService#submit' --task auto --kind functions
+contextvoyage --db "$db" locate_code 'GET /orders/{id}' --task auto --kind functions
+contextvoyage --db "$db" locate_code 'GET /orders/{id}' --task auto --kind implementations
+contextvoyage --db "$db" locate_code 'Who consumes topic:east/orders.created?' --task auto
+contextvoyage --db "$db" locate_code 'table:shop/sales.orders' --task auto
+contextvoyage --db "$db" locate_code 'Where does billing retry refunds?' --task auto
+contextvoyage --db "$db" search_code 'refund retry logic' --strategy auto
 ```
 
 - Pass one sanitized Python or JVM frame or an indexed path, optionally followed by a line and column. The column is ignored. Locations are compared with visible paths. Absolute build paths can match a stored suffix. No client path is opened. Verify `ambiguous`, the commit, digest and a small source window before attribution. Without retained source, a requested line needs a stored excerpt. Use the complete `scip:` identifier for a versioned compiler lookup.
@@ -302,7 +302,7 @@ Use the optional [Java compiler](COMPILER.md) for local resolution and [pinned J
 
 ```sh
 python3 -m depvoyage.java_context --db "$work/deployed.sqlite" --prefix orders/ --commit "$ORDERS_SHA" orders.scip
-python3 -m depvoyage --db "$work/deployed.sqlite" symbol_occurrences "$GLOBAL_SYMBOL"
+python3 -m contextvoyage --db "$work/deployed.sqlite" symbol_occurrences "$GLOBAL_SYMBOL"
 ```
 
 Omit the prefix for a single checkout. The importer checks the operator-supplied revision against the index. CI must attest the artifact origin. The native index never runs the application or Maven. It skips local symbols and unsupported paths. Query the exact global symbol, including its package version. Changing the repository revision removes its occurrences. A literal Maven group and artifact also form a version-independent package node. Inspect `requests_version` and `provides_version` separately before assuming DTO compatibility. Use `find_symbol` to discover global definitions. For a Maven symbol, `symbol_occurrences --versions all` also finds candidates matching the same package and descriptor in other versions. Review the actual symbol and `exact` flag. Definitions, references and implementation relationships cannot prove runtime dispatch.
@@ -321,9 +321,9 @@ shop_sha=$(git -C "$root/shop" rev-parse HEAD)
 python3 -m depvoyage.scip_manifest --directory "$bundle" \
   --checkout orders "$orders_sha" orders.scip \
   --checkout shop "$shop_sha" shop.scip > "$bundle/exports.json"
-depvoyage --db "$db" index "$root" --git --code --scip-manifest "$bundle/exports.json"
+contextvoyage --db "$db" index "$root" --git --code --scip-manifest "$bundle/exports.json"
 python3 -m depvoyage.sync "$root" --db "$db" --once --code --scip-manifest "$bundle/exports.json"
-depvoyage --db "$db" references "scip:$GLOBAL_SYMBOL" --kind callers
+contextvoyage --db "$db" references "scip:$GLOBAL_SYMBOL" --kind callers
 ```
 
 Use `--checkout . "$sha" index.scip` for a single repository. Repeat a checkout for multiple module exports with checkout-relative source paths. A manifest is a JSON array of `prefix`, `commit`, `artifact` and `sha256` records. A multi-repository prefix includes the trailing slash. Paths are relative to the manifest directory. Keep the manifest within 1 MiB and 1,000 entries. Each binary or decoded JSON artifact is limited to 128 MiB. Publish an immutable bundle, then atomically switch the manifest. Review the checksums and provenance independently.
@@ -345,8 +345,8 @@ The default OTLP converter keeps HTTP clients. To include a batch from one known
 ```sh
 python3 -m depvoyage.import_traces "$export" --environment staging --kafka-cluster east \
   > "$root/ops/kafka.depvoyage.jsonl"
-depvoyage --db "$db" index "$root"
-depvoyage --db "$db" reconcile topic:east/orders.created --environment staging --max_age_seconds 3600
+contextvoyage --db "$db" index "$root"
+contextvoyage --db "$db" reconcile topic:east/orders.created --environment staging --max_age_seconds 3600
 ```
 
 For the Git poller use a separate database and add `--traces "$batches" --environment staging --max-age 3600 --kafka-cluster east` to `python3 -m depvoyage.sync`. The poller requires an explicit matching environment tag and checks future spans again when their time arrives. Use a private manifest outside Git for the filesystem example. Keep the original exports outside indexed roots.
@@ -384,9 +384,9 @@ For a private filesystem index, create a new file under an operations folder and
 ```sh
 python3 -m depvoyage.import_traces "$export" --environment staging --sql-database shop \
   > "$root/ops/database.depvoyage.jsonl"
-depvoyage --db "$db" index "$root"
-depvoyage --db "$db" reconcile table:shop/sales.orders --environment staging --max_age_seconds 3600
-depvoyage --db "$db" reconcile service:cart --environment staging --max_age_seconds 3600
+contextvoyage --db "$db" index "$root"
+contextvoyage --db "$db" reconcile table:shop/sales.orders --environment staging --max_age_seconds 3600
+contextvoyage --db "$db" reconcile service:cart --environment staging --max_age_seconds 3600
 ```
 
 The same flag works with `depvoyage.sync --traces`. The converter accepts [OpenTelemetry SQL client spans](https://opentelemetry.io/docs/specs/semconv/db/sql/) for PostgreSQL, MySQL or MariaDB with an exact `db.namespace`, a simple lowercase `db.collection.name` and an explicit operation. It maps SELECT to `observed_read` and INSERT, UPDATE, DELETE or MERGE to `observed_write`. It ignores query text, values and unsupported operations. Isolate batches from servers that reuse a namespace. A connection to a database alone cannot identify a table.
@@ -396,8 +396,8 @@ Check `operation`, `signals` and `last_seen` independently for reads and writes.
 ### Check observation freshness
 
 ```sh
-depvoyage reconcile service:orders --workspace shop --environment staging --max_age_seconds 3600
-depvoyage reconcile service:orders --workspace shop --environment staging --max_age_seconds 3600 --as_of 2026-09-21T14:15:00Z
+contextvoyage reconcile service:orders --workspace shop --environment staging --max_age_seconds 3600
+contextvoyage reconcile service:orders --workspace shop --environment staging --max_age_seconds 3600 --as_of 2026-09-21T14:15:00Z
 ```
 
 Supply both the environment and a maximum age of 1–31,536,000 seconds. The optional reference time requires a UTC offset. It defaults to the current UTC time. Without these options the result retains its original shape. For incident follow-up, [use the candidate span time](INVESTIGATION.md#guided-investigation) and a threshold based on the expected observation frequency.
@@ -476,7 +476,7 @@ To replay retrieval on the bundled fictional example, run the following from the
 
 ```sh
 work=$(mktemp -d)
-python3 -m depvoyage --db "$work/search.sqlite" index example --code
+python3 -m contextvoyage --db "$work/search.sqlite" index example --code
 python3 -m benchmarks.benchmark_context benchmarks/context_example.json --db "$work/search.sqlite"
 ```
 

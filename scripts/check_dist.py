@@ -57,7 +57,7 @@ def check(directory):
                 raise ValueError(f"Missing from source archive: {name}")
     with zipfile.ZipFile(wheel) as archive:
         for name in archive.namelist():
-            if not name.startswith("depvoyage/") and ".dist-info/" not in name:
+            if name != "contextvoyage.py" and not name.startswith("depvoyage/") and ".dist-info/" not in name:
                 raise ValueError(f"Unexpected wheel entry: {name}")
         files.update(archive.namelist())
     for name in files:
@@ -96,25 +96,22 @@ def check(directory):
 from importlib.resources import files
 from importlib.metadata import version
 import depvoyage
-assert depvoyage.__version__ == version('depvoyage')
+assert depvoyage.__version__ == version('contextvoyage')
 for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'workspace_coverage.py', 'web_setup.py', 'web.html', 'web.css', 'web.js', 'web.workspaces.js', 'web.connections.js', 'web.review.js', 'web.planner.js', 'web.organization.js', 'web.directory.html', 'web.directory.js', 'web.tasks.js', 'web.portal.js', 'web.portal.html', 'sample.jsonl', 'sample.incident.jsonl', 'dashboard.html', 'compiler/analyze.cjs', 'compiler/AnalyzeJava.java',
               'compiler/analyze_go.go', 'compiler/package-lock.json', 'compiler/package.json'):
     assert files('depvoyage').joinpath(asset).is_file(), asset
 """,
         )
         commands = (
-            "depvoyage",
-            "depvoyage-web",
-            "depvoyage-sync",
-            "depvoyage-gateway",
-            "depvoyage-hub",
-            "depvoyage-pr",
-            "depvoyage-governance",
+            "contextvoyage", "ctxv", "contextvoyage-web", "contextvoyage-sync",
+            "contextvoyage-gateway", "contextvoyage-hub", "contextvoyage-pr", "contextvoyage-governance",
         )
+        assert not list(binary.glob("depvoyage*")), "Unexpected legacy entry point"
         for cmd in commands:
             run(cmd, "--help")
-        setup_help = run("depvoyage", "init", "--help")
+        setup_help = run("contextvoyage", "init", "--help")
         assert "--web" in setup_help and "--terminal" in setup_help
+        run("python", "-I", "-m", "contextvoyage", "--version")
         run("python", "-I", "-m", "depvoyage.providers", "--help")
         schema = root / "schema"
         schema.mkdir()
@@ -122,7 +119,7 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
         (schema / "Mapper.xml").write_text(
             '<mapper namespace="OrderMapper"><select id="load">SELECT amount FROM orders</select></mapper>'
         )
-        db = ("depvoyage", "--db", "schema.sqlite")
+        db = ("contextvoyage", "--db", "schema.sqlite")
         run(*db, "index", "schema")
         table = json.loads(run(*db, "database_schema"))["items"][0]["table"]
         args = {"table": table, "column": "amount"}
@@ -133,8 +130,8 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
             '<job xmlns="http://www.springframework.org/schema/batch" id="nightly">'
             '<step id="deliver"><tasklet ref="send"/></step></job>'
         )
-        run("depvoyage", "--db", "batch.sqlite", "index", "workflow")
-        jobs = json.loads(run("depvoyage", "--db", "batch.sqlite", "list_batches", "--status", "unresolved"))
+        run("contextvoyage", "--db", "batch.sqlite", "index", "workflow")
+        jobs = json.loads(run("contextvoyage", "--db", "batch.sqlite", "list_batches", "--status", "unresolved"))
         if jobs["total"] != 1 or jobs["items"][0]["name"] != "nightly":
             raise ValueError("Installed CLI lost Spring XML job evidence")
         request = {
@@ -153,12 +150,12 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
             "method": "tools/call",
             "params": {"name": "list_batches", "arguments": {"status": "unresolved"}},
         }
-        reply = json.loads(run("depvoyage", "--db", "batch.sqlite", "serve", data=json.dumps(request) + "\n"))
+        reply = json.loads(run("contextvoyage", "--db", "batch.sqlite", "serve", data=json.dumps(request) + "\n"))
         if json.loads(reply["result"]["content"][0]["text"])["items"] != jobs["items"]:
             raise ValueError("Installed CLI and Full MCP disagree on Spring XML jobs")
-        run("depvoyage", "sample", "commerce")
+        run("contextvoyage", "sample", "commerce")
         run(
-            "depvoyage",
+            "contextvoyage",
             "init",
             "commerce",
             "--home",
@@ -173,7 +170,7 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
         )
         draft = json.loads(
             run(
-                "depvoyage",
+                "contextvoyage",
                 "team-review",
                 "--workspace",
                 "commerce",
@@ -187,7 +184,7 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
         assert draft["workspace_coverage"]["repositories"] == ["orders", "shipping"]
         answer = json.loads(
             run(
-                "depvoyage",
+                "contextvoyage",
                 "explore",
                 "Who consumes order.cancelled?",
                 "--workspace",
@@ -203,7 +200,7 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
         listing = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
         reply = json.loads(
             run(
-                "depvoyage",
+                "contextvoyage",
                 "serve",
                 "--explore",
                 "--workspace",
@@ -213,29 +210,29 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
                 data=json.dumps(listing) + "\n",
             )
         )
-        assert [tool["name"] for tool in reply["result"]["tools"]] == ["depvoyage_explore"]
-        org = ["depvoyage", "org", "--state", "directory.sqlite"]
+        assert [tool["name"] for tool in reply["result"]["tools"]] == ["contextvoyage_explore"]
+        org = ["contextvoyage", "org", "--state", "directory.sqlite"]
         run(*org, "init", "Commerce")
         run(*org, "team", "shop", "Shop")
         run(*org, "repo", "orders", "--primary", "shop")
         assert json.loads(run(*org, "show"))["counts"]["registered"] == 1
         fixture = root / "example"
         shutil.copytree(Path(__file__).resolve().parents[1] / "example", fixture)
-        run("depvoyage", "init", "example", "--home", "state", "--yes", "--client", "codex")
-        run("depvoyage", "refresh", "example", "--home", "state")
-        run("depvoyage", "doctor", "example", "--home", "state")
-        config = json.loads(run("depvoyage", "connect", "--root", "example", "--home", "state", "--print"))
-        assert config["mcpServers"]["depvoyage"]["args"][-1] == "serve"
+        run("contextvoyage", "init", "example", "--home", "state", "--yes", "--client", "codex")
+        run("contextvoyage", "refresh", "example", "--home", "state")
+        run("contextvoyage", "doctor", "example", "--home", "state")
+        config = json.loads(run("contextvoyage", "connect", "--root", "example", "--home", "state", "--print"))
+        assert config["mcpServers"]["contextvoyage"]["args"][-1] == "serve"
         for expected in (4, 0):
-            result = json.loads(run("depvoyage", "--db", "check.sqlite", "index", "example"))
+            result = json.loads(run("contextvoyage", "--db", "check.sqlite", "index", "example"))
             if result["errors"] or result["reindexed"] != expected:
                 raise ValueError(result)
         overview = json.loads(
-            run("depvoyage", "--db", "check.sqlite", "--organization", "directory.sqlite", "dependency_map")
+            run("contextvoyage", "--db", "check.sqlite", "--organization", "directory.sqlite", "dependency_map")
         )
         assert overview["counts"]["repositories"] >= 2
         result = run(
-            "depvoyage-pr", "check.sqlite", "check.sqlite", "--graph", "check.sqlite", "--junit", "gate.xml"
+            "contextvoyage-pr", "check.sqlite", "check.sqlite", "--graph", "check.sqlite", "--junit", "gate.xml"
         )
         if (
             "Selected evidence checks passed" not in result
@@ -250,16 +247,16 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
             "method": "tools/call",
             "params": {"name": "analyze_impact", "arguments": {"intent": "partial order cancellation"}},
         }
-        reply = json.loads(run("depvoyage", "--db", "check.sqlite", "serve", data=json.dumps(request) + "\n"))
+        reply = json.loads(run("contextvoyage", "--db", "check.sqlite", "serve", data=json.dumps(request) + "\n"))
         impact = json.loads(reply["result"]["content"][0]["text"])
         if sum(f["relation"] == "consumes" for f in impact["evidence"]) != 2:
             raise ValueError("Missing consumers in installed wheel")
         request["params"] = {"name": "review_change", "arguments": {"paths": ["orders/api.py"]}}
         reply = json.loads(
-            run("depvoyage", "--db", "check.sqlite", "serve", "--compact", data=json.dumps(request) + "\n")
+            run("contextvoyage", "--db", "check.sqlite", "serve", "--compact", data=json.dumps(request) + "\n")
         )
         report = json.loads(reply["result"]["content"][0]["text"])
-        cli = json.loads(run("depvoyage", "--db", "check.sqlite", "review_change", "orders/api.py"))
+        cli = json.loads(run("contextvoyage", "--db", "check.sqlite", "review_change", "orders/api.py"))
         for result in (cli, report):
             for part in (result, result["impact"]):
                 assert part["snapshot_info"].pop("analyzed_at")

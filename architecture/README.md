@@ -39,10 +39,10 @@ This example uses [fictional integrations](../demo). A line in the diagram means
 Run these commands from the project root after [installing the optional language parsers](../GUIDE.md#follow-a-change-across-four-languages).
 
 ```sh
-.venv/bin/python -m depvoyage --db demo.sqlite index demo
-.venv/bin/python -m depvoyage --db demo.sqlite query "void purchase" --depth 12
-.venv/bin/python -m depvoyage --db demo.sqlite find_path "alias:void purchase" "url:https://wms.example/release" --direction forward
-.venv/bin/python -m depvoyage --db demo.sqlite simulate_change "field:Order.quantity" string
+.venv/bin/python -m contextvoyage --db demo.sqlite index demo
+.venv/bin/python -m contextvoyage --db demo.sqlite query "void purchase" --depth 12
+.venv/bin/python -m contextvoyage --db demo.sqlite find_path "alias:void purchase" "url:https://wms.example/release" --direction forward
+.venv/bin/python -m contextvoyage --db demo.sqlite simulate_change "field:Order.quantity" string
 ```
 
 Read the answer in three parts.
@@ -53,13 +53,13 @@ Read the answer in three parts.
 
 A useful plan now includes an item-level contract, a decision about splitting reservations, and confirmation of the carrier's behavior. That is the product outcome to measure.
 
-To run commands locally, [install DepVoyage](../GUIDE.md#install-it-yourself) and [choose what to index](../GUIDE.md#choose-what-to-index). You can also explore the [Commerce demos](https://linson007.github.io/depvoyage/dashboard.html) in your browser.
+To run commands locally, [install ContextVoyage](../GUIDE.md#install-it-yourself) and [choose what to index](../GUIDE.md#choose-what-to-index). You can also explore the [Commerce demos](https://linson007.github.io/depvoyage/dashboard.html) in your browser.
 
 Already using Graphify or Repowise and still piecing together changes or failures across services? [Reuse either export or both](PROVIDERS.md) to follow a planned change from an API to a partner rule. For a production issue, [work backward from a failed request](PROVIDERS.md#trace-a-failure-back-to-the-order-api) to find upstream callers worth checking.
 
 | If you want to… | Start here |
 | --- | --- |
-| Choose between DepVoyage, Repowise, Graphify and text search | [Product comparison](../GUIDE.md#depvoyage-vs-repowise-vs-graphify) |
+| Choose between ContextVoyage, Repowise, Graphify and text search | [Product comparison](../GUIDE.md#contextvoyage-vs-repowise-vs-graphify) |
 | Verify one checkout and add its callers | [Small-team setup](SMALL_TEAM.md) |
 | Onboard several teams and index their repositories | [Organization setup](ORGANIZATION.md) |
 | Trace teams affected by a change across repositories | [Dependency map](ORGANIZATION.md#trace-dependencies) |
@@ -88,7 +88,7 @@ Already using Graphify or Repowise and still piecing together changes or failure
 | Connect an identity provider | [Federated access](IDENTITY.md) |
 | Reproduce a public cross-repository result | [PetClinic benchmark](EVALUATION.md) |
 | See progress and remaining work | [Engineering roadmap](ROADMAP.md) |
-| Install or upgrade | [Install DepVoyage](../GUIDE.md#install-it-yourself) · [Upgrade instructions](../GUIDE.md#upgrade-depvoyage) |
+| Install or upgrade | [Install ContextVoyage](../GUIDE.md#install-it-yourself) · [Upgrade instructions](../GUIDE.md#upgrade-contextvoyage) |
 | Use the local dashboard | [Dashboard guide](../GUIDE.md#open-the-local-dashboard) |
 | Connect an agent | [MCP setup](../GUIDE.md#connect-a-coding-agent) |
 | Share an index across accounts | [Gateway guide](../GATEWAY.md) |
@@ -120,7 +120,7 @@ The second test removed only the observation and refreshed one file. The cancell
 
 ## Check coverage before planning a change
 
-Call `index_status` with no arguments over MCP or run `python3 -m depvoyage --db demo.sqlite index_status` after indexing the demo. Compare the last completed refresh with the time of the change. For Git snapshots compare each visible revision with the commit you intend to change. A filesystem scan has no Git revision.
+Call `index_status` with no arguments over MCP or run `python3 -m contextvoyage --db demo.sqlite index_status` after indexing the demo. Compare the last completed refresh with the time of the change. For Git snapshots compare each visible revision with the commit you intend to change. A filesystem scan has no Git revision.
 
 The timestamp and enabled compiler modes describe the shared index. File counts, parser failures, unresolved target edges and semantic vectors cover only the caller’s accessible paths. A repository needs at least one visible indexed source to appear. Revision and failure lists each stop at 25 entries. If `truncated` is true, narrow the scope before checking a specific repository. A successful refresh can still contain parsing errors. Unsupported files and missed dependencies can leave no error at all.
 

@@ -266,7 +266,7 @@ SELECT id FROM orders;"""
     @unittest.skipIf(sqlite3.sqlite_version_info < (3, 39), "SQLite IS DISTINCT FROM syntax")
     def test_sqlite_statement_access(self):
         # Compare against SQLite's own name resolution, independently of
-        # DepVoyage. Only these hardcoded fixtures ever reach the SQL engine.
+        # ContextVoyage. Only these hardcoded fixtures ever reach the SQL engine.
         statements = (
             "SELECT id, total_amount AS amount, status FROM orders WHERE status='paid' ORDER BY amount",
             "SELECT o.total_amount, c.email AS contact FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'paid' ORDER BY contact",
