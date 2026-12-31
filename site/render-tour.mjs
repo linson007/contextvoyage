@@ -45,9 +45,9 @@ try {
   for (const [index, chapter] of chapters.entries()) {
     await page.evaluate(async ({chapter, index, total}) => {
       document.querySelector("small").textContent = `${index+1} / ${total}    ·    ${chapter.name}`;
-      const tree = index === 1 || index === 5;
+      const tree = chapter.layout === "tree";
       const diagram = tree ? `<svg viewBox="0 0 1144 288" fill="none" stroke="#ac97ff" stroke-width="4"><path d="M572 112V144H275V180 M572 144H869V180"/></svg>` : "";
-      document.querySelector("main").innerHTML = `<h1>${chapter.title}</h1><div class="${tree ? "tree" : index === 3 ? "table" : "list"}">${diagram}` +
+      document.querySelector("main").innerHTML = `<h1>${chapter.title}</h1><div class="${tree ? "tree" : chapter.layout ?? "list"}">${diagram}` +
         chapter.rows.map(([key,value]) => `<section><i></i><div><b>${key}</b><code>${value}</code></div></section>`).join("") +
         `</div><p>${chapter.caption}</p>`;
       await document.fonts.ready;
@@ -57,7 +57,7 @@ try {
     let image;
     for (let frame = 0; frame < seconds * fps; frame++) {
       // Hold each reveal long enough to read. Reuse identical frames.
-      if (frame < 2 * fps + 11 && (frame % fps <= 10 || index === 1 || index === 5)) {
+      if (frame < 2 * fps + 11 && (frame % fps <= 10 || chapter.layout === "tree")) {
         await page.evaluate(time => {
           const lines = document.querySelector(".tree path");
           if (lines) {

@@ -1,5 +1,11 @@
 # What a compiler adds
 
+| What you need | Where to start | What can still be missing |
+| --- | --- | --- |
+| Find declarations and call syntax without a build | [Language parsers](../GUIDE.md#follow-a-change-across-four-languages) | A matching name can have several definitions |
+| Resolve a call using types and imports | [Compiler scope](#choose-a-compiler-scope) | Missing dependencies or a partial compilation unit can hide a target |
+| Reuse symbols from a CI indexer | [Import a matching SCIP export](CONTEXT.md#java-and-contract-evidence) | Definitions outside the selected revision or visible folders may be absent |
+
 Two files may both export a function called `lookup`. A caller may import either under the local name `checkStatus`. Searching for names cannot determine which one was called. The optional TypeScript backend asks the type checker for the declaration that supplies the resolved signature.
 
 ```mermaid

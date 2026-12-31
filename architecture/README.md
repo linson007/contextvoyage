@@ -1,6 +1,10 @@
-# How DepVoyage works
+# Trace a partial cancellation across languages
 
-New to indexing? [Watch one Python call become an MCP answer](https://linson007.github.io/depvoyage/how-it-works.html) before exploring the multi-language example.
+[Watch the 48-second product tour](https://linson007.github.io/depvoyage/how-it-works.html) for the main workflows. This exercise follows a single requirement through an API, an event and two external services.
+
+## Which example should I run?
+
+The [eight-file walkthrough](#replay-the-cancellation-investigation) explains how a call reaches a partner. The [five-repository lab](PROVIDERS.md#reproduce-the-five-repository-lab) adds a separate policy file in the curated run and compares optional providers. A carrier status check in the first example comes from a staging observation. The extra carrier check in the second comes from resolving a TypeScript import. These are different paths.
 
 For coding agents, [ask one question with Explore](AGENT_CONTEXT.md), [compare first answers with CodeGraph](CODEGRAPH.md) and [plan a shared deployment](ENTERPRISE.md).
 
@@ -11,12 +15,18 @@ A customer buys three units and wants to cancel just one. A developer proposes s
 In the [smaller Python review](https://linson007.github.io/depvoyage/dashboard.html?view=review), start at `orders/api.py:3` and open the subscriber at `shipping/listener.py:1`. The multi-language example below adds a warehouse rule to the decision.
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["Void purchase"] -->|business alias| B["Cancel order"]
     B --> C["Spring endpoint"]
     C --> D["orders.topic"]
     D -->|configuration| E["order.cancelled"]
-    E --> F["Python warehouse handler"]
+```
+
+**Follow the subscribers.** The event reaches two separate integrations in the source graph.
+
+```mermaid
+flowchart TB
+    E["order.cancelled"] --> F["Python warehouse handler"]
     E --> G["TypeScript shipping listener"]
     F --> H["WMS release API"]
     H -->|partner guide| I["Whole reservations only"]
@@ -63,7 +73,8 @@ Already using Graphify or Repowise and still piecing together changes or failure
 | Find a caller or review a pinned change | [Agent context and contract checks](CONTEXT.md) |
 | Check a database change | [Schema extraction, ORM and MyBatis mappings, and column impact](DATABASE.md) |
 | Compare native and enriched retrieval on Spring services | [Agent evaluation and incident replay](SHADOW.md) |
-| Understand what gets indexed and when | [System design](SYSTEM.md) |
+| Understand what gets indexed and when | [Architecture](SYSTEM.md) |
+| Find SQLite tables and implementation files | [Developer reference](DEVELOPER.md) |
 | Trace an injected service across FastAPI, NestJS or .NET | [Framework dependency resolution](INJECTION.md) · [Source checks](ACCURACY.md#framework-source-checks) |
 | Check a prediction against a running Spring context | [Runtime validation](ACCURACY.md#spring-runtime-validation) |
 | Identify the Spring bean behind a Java call | [Spring dependency injection](SPRING.md) · [Three-project validation](ACCURACY.md#spring-injection-validation) · [Running containers](ACCURACY.md#application-container-validation) |
@@ -87,10 +98,6 @@ Already using Graphify or Repowise and still piecing together changes or failure
 - Deploy and operate through the [Teams and Enterprise comparison](PRODUCTS.md), [operations guide](OPERATIONS.md), [team load tests](TEAM.md) and [production readiness checklist](READINESS.md).
 - Investigate failures and evaluate results with [change and incident reviews](INVESTIGATION.md), [accuracy and limitations](ACCURACY.md) and [public benchmarks](PUBLIC_BENCHMARK.md).
 - Reproduce compiler edge cases in the [engineering appendix](REGRESSIONS.md).
-
-## Which example should I run?
-
-The [eight-file walkthrough](#replay-the-cancellation-investigation) explains how a call reaches a partner. The [five-repository lab](PROVIDERS.md#reproduce-the-five-repository-lab) adds a separate policy file in the curated run and compares optional providers. A carrier status check in the first example comes from a staging observation. The extra carrier check in the second comes from resolving a TypeScript import. These are different paths.
 
 ## Replay the cancellation investigation
 

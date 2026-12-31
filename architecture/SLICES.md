@@ -1,8 +1,8 @@
 # How to inspect a dependency slice
 
-Run from a DepVoyage source checkout with the [development environment](../CONTRIBUTING.md#run-locally), language parsers and [TypeScript compiler helper](COMPILER.md#trace-a-qualified-api-call) installed. Use a disposable database.
+A developer changing the warehouse integration might ask which values or decisions can reach the release endpoint. An agent can start with a known URL and trace backward. In the example, `event.quantity` reaches the release call inside a confirmation check. Inspect the branch before assuming it runs on every request.
 
-A developer changing the warehouse integration might ask which values or decisions can reach the release endpoint. An agent can start with a known URL and trace backward.
+Run from a DepVoyage source checkout with the [development environment](../CONTRIBUTING.md#run-locally), language parsers and [TypeScript compiler helper](COMPILER.md#trace-a-qualified-api-call) installed. Use a disposable database.
 
 ```sh
 .venv/bin/python -m depvoyage --db demo.sqlite index demo --typescript

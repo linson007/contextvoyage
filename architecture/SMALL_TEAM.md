@@ -1,6 +1,6 @@
 # Review a change across local repositories
 
-Use Teams for a single checkout or several local repositories. The number of people is up to you.
+Use Teams for a single checkout or several local repositories. [Check one checkout](#check-one-real-checkout), [change the workspace](#change-a-saved-workspace) or [review a Git edit](#review-git-edits).
 
 | Question | Command from the workspace root | When to refresh |
 | --- | --- | --- |

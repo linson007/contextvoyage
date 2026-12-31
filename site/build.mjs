@@ -6,7 +6,7 @@ import { posix as path } from "node:path";
 import { Marked } from "marked";
 import GithubSlugger from "github-slugger";
 import { sourcegraph } from "./sourcegraph.mjs";
-import { home, layout } from "./templates.mjs";
+import { home, indexLayers, layout } from "./templates.mjs";
 
 process.chdir(import.meta.dirname);
 const repo = "https://github.com/linson007/depvoyage";
@@ -23,52 +23,67 @@ const [tools, compact, reviewTools, exploreTools] = JSON.parse(
     { cwd: ".." },
   ),
 );
+const workflows = [
+  ["find-code", "Find code"],
+  ["map-dependencies-across-repositories", "Trace dependencies"],
+  ["plan-a-change-from-a-ticket", "Plan a change"],
+];
 const groups = {
   "Get started": {
     "GUIDE.md": "Overview & setup",
-    "architecture/README.md": "Product walkthrough",
-    SMALL_TEAM: "DepVoyage Teams",
+    "architecture/README.md": "Cross-language example",
     "editors/vscode/README.md": "VS Code extension",
-    "setup.md": "Agent setup prompt",
-    AGENT_CONTEXT: "Explore for coding",
-    CONTEXT: "Agent context",
-    tools: "MCP reference",
-    "CHANGELOG.md": "Project updates",
   },
-  "Understand the system": {
-    SYSTEM: "System design",
-    DATABASE: "Database schema and impact",
+  "Everyday workflows": {
+    SMALL_TEAM: "Review changes with Teams",
+    INVESTIGATION: "Investigate incidents",
+    DATABASE: "Check database impact",
+    BATCHES: "Trace batch jobs & files",
+  },
+  "Coding agents": {
+    "setup.md": "Connect an agent",
+    AGENT_CONTEXT: "Explore for coding",
+    CONTEXT: "Retrieve code context",
+    tools: "MCP tool reference",
+    SHADOW: "Agent evaluation",
+  },
+  "Architecture & reference": {
+    SYSTEM: "Architecture",
+    DEVELOPER: "Developer reference",
     COMPILER: "Compiler analysis",
-    INJECTION: "Framework dependency resolution",
-    SPRING: "Spring dependency injection",
-    BATCHES: "Batch jobs and file exchanges",
+    INJECTION: "Framework dependencies",
+    SPRING: "Spring injection",
     SLICES: "Dependency slices",
     DISCOVERY: "Semantic search",
     PROVIDERS: "Graphify & Repowise",
-    INVESTIGATION: "Change & incident reviews",
   },
   "Deploy & operate": {
     PRODUCTS: "Teams vs Enterprise",
-    "GATEWAY.md": "Shared gateway",
     ORGANIZATION: "Organization setup",
     ENTERPRISE: "DepVoyage Enterprise",
+    "GATEWAY.md": "Shared gateway",
     IDENTITY: "Identity & access",
-    OPERATIONS: "Operations",
+    OPERATIONS: "Troubleshooting & operations",
     READINESS: "Production readiness",
     "SECURITY.md": "Security",
   },
-  Evaluate: {
+  "Evidence & limits": {
     CODEGRAPH: "CodeGraph comparison",
-    USER_WORKFLOWS: "Usability review (historical)",
-    ENTERPRISE_REVIEW: "Enterprise review (historical)",
     ACCURACY: "Accuracy & limits",
-    SHADOW: "Agent evaluation",
     PUBLIC_BENCHMARK: "Public benchmarks",
     EVALUATION: "Cross-repository study",
     TEAM: "Team load tests",
   },
-  Project: { ROADMAP: "Roadmap", "CONTRIBUTING.md": "Contributing" },
-  "Engineering appendix": { REGRESSIONS: "Engineering appendix" },
+  Project: {
+    ROADMAP: "Roadmap",
+    "CHANGELOG.md": "Project updates",
+    "CONTRIBUTING.md": "Contributing",
+    REGRESSIONS: "Engineering appendix",
+  },
+  Archive: {
+    USER_WORKFLOWS: "Small-team usability",
+    ENTERPRISE_REVIEW: "Enterprise review",
+  },
 };
 const pages = new Map();
 function register(group, key, label) {
@@ -101,7 +116,8 @@ const descriptions = {
   codegraph: "Compare DepVoyage and CodeGraph on source retrieval, contract changes and shared access for coding agents.",
   tools: "Compare Explore, Review, Compact and Full MCP tools, check input limits and copy example arguments.",
   changelog: "Find versioned changes to DepVoyage and check whether your installation needs a refresh, restart or migration.",
-  system: "Trace Git files through extraction, SQLite indexing, graph traversal and cited answers for coding agents.",
+  developer: "Look up SQLite index tables, find implementation files by workflow and trace refresh jobs and gateway queries through DepVoyage.",
+  system: "Explore how DepVoyage agents use lexical search, the symbol graph, service contracts and optional semantic search through MCP.",
   compiler: "Choose compiler scope and trace TypeScript, Java and Go calls across files with optional compiler helpers.",
   slices: "Follow the values and decisions that lead to a warehouse request with forward and backward code slices.",
   discovery: "Find candidate entry points from a customer phrase using a local semantic model and verify the source.",
@@ -127,7 +143,7 @@ const descriptions = {
 for (const page of pages.values()) page.description ??= descriptions[page.base];
 for (const file of files) {
   if (/^architecture\/[^/]+\.md$/.test(file) && !pages.has(file))
-    register("Understand the system", file, read(file).split("\n")[0].replace(/^# /, ""));
+    register("Architecture & reference", file, read(file).split("\n")[0].replace(/^# /, ""));
 }
 
 rmSync("dist", { recursive: true, force: true });
@@ -178,7 +194,64 @@ function describeField(spec) {
   return details.join(" · ");
 }
 
-// Keep the original heading IDs for bookmarks, search results and guide links.
+// Keep the original section IDs, including those in collapsed groups.
+function chapter(section, {workflow = false} = {}) {
+  const tag = section.startsWith("<h3 ") ? "h3" : "h2";
+  return '<details class="chapter"' + (workflow ? ' name="workflow"' : '') + '><summary>' + section.replace(`</${tag}>`, `</${tag}></summary>`) + "</details>";
+}
+
+function guideSections(page, sections) {
+  const [intro, ...quick] = sections[1].split(/(?=<h3 id=")/);
+  const start = sections[0] + intro + quick.map(section => chapter(section)).join("");
+  const remaining = new Map(sections.slice(2).map(s => [s.match(/^<h2 id="([^"]+)"/)[1], s]));
+  const groups = [
+    ["workspaces", "Workspaces and indexing", ["choose-a-deployment", "select-a-workspace", "manage-repositories-and-delete-a-workspace", "choose-an-active-worktree", "refresh-individual-repositories", "index-local-repositories", "what-the-graph-represents"]],
+    ["review-and-planning", "Reviews and planning", ["review-files-before-changing-them", "review-a-repository-or-a-small-workspace", "explore-services-and-packages", "plan-a-business-change", "investigate-a-change-or-a-failed-request"]],
+    ["dashboard-and-examples", "Dashboard and examples", ["open-the-local-dashboard", "try-the-commerce-demo", "follow-a-change-across-four-languages"]],
+    ["further-reading", "Comparisons and project information", ["depvoyage-vs-repowise-vs-graphify", "validation", "contributing", "license"]],
+  ];
+  function take(id, options) {
+    if (!remaining.has(id)) throw Error("Unknown or repeated guide section " + id);
+    const html = remaining.get(id);
+    remaining.delete(id);
+    return chapter(html, options);
+  }
+  const agents = take("connect-a-coding-agent") + take("retrieve-context-for-a-particular-change");
+  page.headings = page.headings.filter(h => ["quick-start", "install-it-yourself", "review-two-repositories",
+    "run-a-first-review", "connect-a-coding-agent"].includes(h.id));
+  const tasks = workflows.map(([id, label]) => {
+    page.headings.push({id, label});
+    return take(id, {workflow:true});
+  }).join("");
+  const reference = groups.map(([id, label, ids]) => {
+    page.headings.push({id, label});
+    return `<details class="chapter guide-group"><summary><h2 id="${id}">${label}</h2></summary>${ids.map(id => take(id)).join("")}</details>`;
+  }).join("");
+  if (remaining.size) throw Error("Ungrouped guide sections " + [...remaining.keys()]);
+  return start + agents + '<section class="guide-workflows"><h2>Everyday workflows</h2>' + tasks +
+    '</section><h2>More guides</h2>' + reference;
+}
+
+function profileChoices() {
+  const profiles = [
+    ["Explore", exploreTools.length, "Find callers, paths and owners", "use --explore", "depvoyage_explore"],
+    ["Review", reviewTools.length, "Review changes and check citations", "use --review-tools", "review_change and get_evidence"],
+    ["Compact", compact.length, "Find methods and read source", "use --compact", "locate_code and file_at"],
+    ["Full", tools.length, "Explore dependencies, databases and batches", "omit all profile flags", "find_symbol and references"],
+  ];
+  return `<div class="agent-choices"><h2 id="choose-a-profile">Choose a profile</h2>
+    <p>Open a task and copy its prompt into your coding agent in a trusted repository. The agent can read the entire selected index. <a href="security.html#what-stays-on-disk">Check what gets saved</a>.</p>
+    ${profiles.map(([name, count, task, flag, verify]) => `<details class="chapter" name="agent-profile">
+      <summary>${task}<span>${name} · ${count} ${count === 1 ? "tool" : "tools"}</span></summary>
+      <pre><code>Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this repository with the ${name} profile. For a new entry, ${flag}. Preserve existing entries and report any mismatch.</code></pre>
+      <p>Reload the client. ${name === "Explore"
+        ? `Ask <code>${verify}</code> about a known caller and <a href="agent-context.html#ask-and-verify">check the cited line</a>.`
+        : `Call <code>index_status</code> and check the client’s tool list for ${verify}.${name === "Compact" ? " Reading lines requires retained source." : ""}`}</p>
+    </details>`).join("")}
+    <p>Profiles change the tools available to the agent. Repository selection and gateway grants control access. <a href="tools.html">Compare the profiles</a> or <a href="setup.md">read the raw setup prompt</a>.</p></div>`;
+}
+
+
 function organizeSections(page, html) {
   const sections = html.split(/(?=<h2 id=")/);
   if (page.base === "changelog") {
@@ -202,11 +275,17 @@ function organizeSections(page, html) {
     return recent.join("") + [...archive.values()].map(parts => parts.join("") + "</details>").join("")
       + sections.filter(s => s.startsWith('<h2 id="release-compatibility"')).join("");
   }
-  if (!["docs", "accuracy", "context", "shadow", "enterprise", "organization"].includes(page.base)) return html;
-  return sections.map((section, i) => {
-    if (!i || (page.base === "docs" && i === 1)) return section;
-    return '<details class="chapter"><summary>' + section.replace("</h2>", "</h2></summary>") + "</details>";
-  }).join("");
+  if (page.base === "docs") return guideSections(page, sections);
+  if (page.base === "setup") {
+    page.headings.unshift({id:"choose-a-profile", label:"Choose a profile"});
+    search.push(["Choose a profile", page.label, "setup.html#choose-a-profile", "MCP setup prompt"]);
+    const [title, instructions] = sections[0].split("</h1>");
+    return title + "</h1>" + profileChoices() + '<h2>Instructions for the agent</h2>' +
+      chapter('<h3 id="initial-setup">Installation and verification</h3>' + instructions) +
+      sections.slice(1).map(section => chapter(section)).join("");
+  }
+  if (!["accuracy", "context", "shadow", "enterprise", "organization", "compiler"].includes(page.base)) return html;
+  return sections[0] + sections.slice(1).map(section => chapter(section)).join("");
 }
 
 function render(page) {
@@ -274,6 +353,14 @@ function render(page) {
         return "<pre><code>" + esc(text) + "</code></pre>";
       },
       html({ text }) {
+        if (page.base === "system") {
+          switch (text.trim()) {
+            case "<!-- index layers -->": return indexLayers;
+            case "<!-- layer notes -->": return '<div class="layer-notes"><div>';
+            case "<!-- next layer -->": return "</div><div>";
+            case "<!-- end layers -->": return "</div></div>";
+          }
+        }
         return /^\s*<\/?(?:details|summary)>/.test(text) ? text : esc(text);
       },
     },
@@ -322,7 +409,7 @@ function render(page) {
     });
     return (
       `<h1>MCP tool reference</h1><p>Find arguments and limits for all ${tools.length} read-only tools. Use Search to find a tool or an argument such as <code>expected_generation</code>. <a href="docs.html#connect-a-coding-agent">Connect a coding agent</a> to get started.</p>
-      <p>For coding, try <a href="#explore-mode">Explore</a>. For a first local API or event review, start with the <a href="#review-tools">focused review profile</a>. Choose the <a href="#compact-mode">compact profile</a> to find methods and read files. Switching from Review to Compact removes ${reviewTools.filter(name => !compact.includes(name)).map(name => `<code>${name}</code>`).join(", ")}. Omit all profile flags for Full. Profiles change the available tools, leaving workspace access unchanged.</p>` +
+      <p>For coding, try <a href="#explore-mode">Explore</a>. For a first local API or event review, start with the <a href="#review-tools">focused review profile</a>. Choose the <a href="#compact-mode">compact profile</a> to find methods and read files. Omit all profile flags for Full. Profiles change the available tools, leaving workspace access unchanged.</p>` +
       `<p>For tools with <code>offset</code> or <code>after</code>, pass the first response’s
       <code>snapshot_info.generation</code> as <code>expected_generation</code> on later pages.
       Restart from the first page if the snapshot changes.</p>` +
@@ -347,7 +434,8 @@ function render(page) {
       <p>${compactLinks.join(" · ")}</p>
       <p><a href="context.html#review-changed-files-with-an-agent">Review changed files with an agent</a>
       or check the <a href="context.html#proposal-limits">limits of proposal simulations</a>.</p>` +
-      `<label class="profile-picker">Show tools for <select id="tool-profile">
+      `<p>Switching from Review to Compact drops ${reviewTools.filter(name => !compact.includes(name)).map(name => `<code>${name}</code>`).join(", ")}. <a href="setup.html#choose-a-profile">Choose a setup prompt</a>.</p>
+      <label class="profile-picker">Show tools for <select id="tool-profile">
         <option>Full</option><option>Explore</option><option>Review</option><option>Compact</option>
       </select> <output id="tool-count">${tools.length} tools</output></label>` + rows.join("")
     );
@@ -357,16 +445,16 @@ function render(page) {
   return html.replaceAll("<table>", '<div class="table"><table>').replaceAll("</table>", "</table></div>");
 }
 for (const page of catalog) page.html = render(page);
-const common = { catalog, repo, rev, sourceRef, esc, groups: Object.keys(groups), siteUrl };
+const common = { workflows, catalog, repo, rev, sourceRef, esc, groups: Object.keys(groups), siteUrl };
 const output = new Map();
 const tour = {
   url: "how-it-works.html", title: "How DepVoyage works",
-  description: "Watch a Python publish call become a searchable SQLite relationship, then follow an MCP review to both subscribers in the Commerce sample.",
+  description: "Explore DepVoyage in 48 seconds. Find code, trace dependencies, review changes, investigate a timeout and connect a coding agent through MCP.",
 };
 const sample = JSON.parse(execFileSync("python3", ["-m", "scripts.site_tour"], { cwd: ".." }));
 output.set(tour.url, layout(common, tour, tourPage(common, read, sample)));
-search.push(["How indexing works", "Video · Parsing, extraction and MCP commands", tour.url,
-  "how it works indexer internals parser extractors SQLite syntax tree tools/call review_change walkthrough tutorial"]);
+search.push(["How DepVoyage works", "Video · Code search, dependencies, reviews, incidents and MCP", tour.url,
+  "how it works how indexing works indexer internals SQLite tools/call review_change walkthrough tutorial product tour"]);
 for (const page of catalog) {
   const deploymentsPage = page.base === "products"
     ? `<main id="main" class="deployments wrap"><article id="depvoyage-team-or-enterprise">${page.html}</article></main>`
@@ -445,6 +533,9 @@ const comparison = {
 // Enrich the generated headings so searches for annotations and flags
 // reach the guide without duplicating a result for the same section.
 for (const [anchor, terms, preferred] of [
+  ["developer.html#sqlite-tables", "SQLite table inventory index schema bindings edges files"],
+  ["developer.html#code-map", "source code map implementation files"],
+  ["system.html#four-index-layers-served-to-agents-as-tools", "context engine context graph local-first code intelligence"],
   ["tools.html#review-tools", "--review-tools MCP profiles", "--review-tools"],
   ["tools.html#explore-mode", "--explore one tool", "--explore"],
   ["codegraph.html#depvoyage-and-codegraph", "compare CodeGraph first answers", "codegraph"],
@@ -460,7 +551,7 @@ for (const [anchor, terms, preferred] of [
   ["database.html#orm-coverage", "JPA Hibernate SQLAlchemy Django Prisma TypeORM EF Core"],
   ["database.html#sql-coverage", "DDL SQL ALTER TABLE foreign key impact remove_column SET search_path schema"],
   ["products.html#teams-vs-enterprise", "pricing cost free"],
-  ["operations.html#troubleshoot-a-busy-local-workspace", "troubleshooting"],
+  ["operations.html#troubleshoot-a-busy-local-workspace", "troubleshooting", "troubleshooting"],
   ["docs.html#manage-repositories-and-delete-a-workspace", "uninstall"],
   ["injection.html#fastapi-dependencies", "FastAPI Depends Annotated dependency injection"],
   ["injection.html#nestjs-providers", "NestJS @Inject @Module useClass constructor"],
@@ -496,7 +587,7 @@ for (const [anchor, terms, preferred] of [
   const entry = search.find(item => item[2] === anchor);
   if (!entry) throw new Error("Missing search destination " + anchor);
   entry[3] = (entry[3] ?? "") + " " + terms;
-  if (preferred) entry[4] = preferred;
+  if (preferred) entry[4] = [preferred];
 }
 search.push(
   ["Review a partial cancellation", "Impact analysis · Commerce demo", "dashboard.html?view=impact"],
@@ -537,6 +628,29 @@ search.push(
   ["Trace cross-team dependencies", "Dependency map · Enterprise dashboard", "enterprise-dashboard.html?view=map"],
   ["See a team workspace", "Indexed repositories · Teams dashboard", "dashboard.html?view=directory"],
 );
+// Route common task phrases to a canonical result without hiding other matches.
+for (const [url, phrases] of [
+  ["dashboard.html?view=impact", ["partial cancellation"]],
+  ["docs.html#quick-start", ["get started"]],
+  ["docs.html#connect-a-coding-agent", ["connect an agent"]],
+  ...workflows.map(([id, label]) => ["docs.html#" + id, [label.toLowerCase()]]),
+  ["context.html#retrieve-method-context", ["find a method"]],
+  ["docs.html#run-a-first-review", ["review changes"]],
+  ["dashboard.html?view=traces", ["investigate incidents"]],
+  ["system.html#lexical-search", ["bm25"]],
+  ["system.html#symbol-graph", ["ast"]],
+  ["system.html#semantic-search", ["hybrid search", "hybrid rag"]],
+  ["context.html#java-and-contract-evidence", ["scip"]],
+  ["tools.html", ["which tools"]],
+  ["security.html#what-stays-on-disk", ["source retention"]],
+  ["compare.html#scenarios", ["compare tools"]],
+  ["docs.html#keep-the-index-current", ["stale index"]],
+]) {
+  const entry = search.find(item => item[2] === url);
+  if (!entry) throw Error("Missing task destination " + url);
+  entry[3] = [entry[3], ...phrases].join(" ");
+  entry[4] = [...(entry[4] ?? []), ...phrases];
+}
 output.set(comparison.url, layout(common, comparison,
   compare(common, JSON.parse(read("benchmarks/comparison.json")), plans,
     JSON.parse(read("benchmarks/scip_followup_results.json")),
@@ -552,7 +666,7 @@ output.set(
 );
 output.set(sourcegraph.url, layout(common, sourcegraph, sourcegraph.content));
 const suggested = [
-  ["How indexing works", "48-second video", tour.url],
+  ["How DepVoyage works", "48-second video", tour.url],
   ["Install DepVoyage", "Quick start", "docs.html#install-it-yourself"],
   ["Connect a coding agent", "Quick start", "docs.html#connect-a-coding-agent"],
   ["Review an event removal", "Commerce demo", "dashboard.html?view=review"],

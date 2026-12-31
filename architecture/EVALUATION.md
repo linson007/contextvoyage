@@ -102,7 +102,11 @@ One local macOS arm64 run with Python 3.13 and 10,000 generated Python files pro
 
 All 200 in-process queries returned only the intended endpoint. The 95th percentile was 0.082 ms with a warm database. This excludes MCP transport and agent reasoning. Each column represents one run, so treat these times as illustrative. Git still checks all 50 revisions. Only those checks run concurrently. A failed check aborts the refresh and preserves the previous snapshot. Compiler-backed projects can reread additional files within a changed compilation unit.
 
-## Synthetic radio network
+## Additional experiments
+
+These exercises use different inputs and scoring rules. Keep their results separate from the PetClinic method pairs above.
+
+### Synthetic radio network
 
 Run `.venv/bin/python -m benchmarks.benchmark_radio` offline and `.venv/bin/python -m unittest -v tests.test_benchmark_radio` for the regression tests. The [fixture and frozen labels](../benchmarks/benchmark_radio.py) model four repositories as separate filesystem folders in a temporary directory. The two snapshots are authored source strings. No Git history, network, running broker or application imports are needed.
 
@@ -121,7 +125,7 @@ A local run recovered 3/3 pairs with zero extras in each snapshot. The initial i
 
 This regression uses a separate application from PetClinic and the scale generator. It measures Python literal-topic links in simulated history. It does not measure Git refresh, runtime delivery, prediction of edits or accuracy on independently reviewed production changes.
 
-## Local model policy classification
+### Local model policy classification
 
 [benchmark_agent.py](../benchmarks/benchmark_agent.py) creates eight synthetic cases varying conditions, explicit support, blocking, conflict, expiry, missing rules and unrelated capabilities. All cases use the same fictional service and question, plus 25 unrelated files. The scripted check exercises the MCP dispatcher without a model. For model evaluation, supply a trusted, locally cached MLX model directory and install mlx-lm in a separate environment.
 
@@ -140,7 +144,7 @@ One local run used mlx-lm 0.32.2 with Qwen3.6-35B-A3B-4bit, thinking disabled an
 
 The planner computes the policy status before the model reads it. Both plan formats include the decision. The result measures how accurately this model reports it, using a fixed tool selection. It does not measure autonomous discovery, grep performance, held-out project accuracy or PRAXIS incident diagnosis. The compact report used about 44% fewer prompt tokens than all fixture source in this run. Fewer unrelated files can reverse this saving. See the separate [shared gateway measurements](TEAM.md) for concurrency.
 
-## Incident replay
+### Incident replay
 
 Run `python3 -m benchmarks.benchmark_incidents`. The [fixture](../benchmarks/incidents.json) stores the expected outcomes separately from the [runner](../benchmarks/benchmark_incidents.py). Each row supplies a name, service, HTTP status, error type, exception type, expected decision, expected mechanism and optional trace variant. Supply another file with `--cases`. The runner converts synthetic OTLP records, builds a temporary index and calls the MCP dispatcher. A mismatch fails the command.
 
@@ -152,7 +156,7 @@ Run `python3 -m benchmarks.benchmark_incidents`. The [fixture](../benchmarks/inc
 
 The positive fixtures place the responsible service in a child span. The negative cases include unknown errors, conflicting evidence, missing parents, a log from a different service, multiple failures and a healthy trace. These are implementation regressions developed alongside the rules. They do not score the causal correctness of prose, a specific faulty code change or the paper's incident benchmark. Independent production replay requires separate traces and labels collected without using the engine's output.
 
-## PRAXIS labels and captured traces
+### PRAXIS labels and captured traces
 
 The [PRAXIS artifact](https://doi.org/10.5281/zenodo.19247887) supplies 30 scenario labels and fault-injection scripts. The archive we inspected did not contain captured OTLP traces for those labels. Run this offline audit from the checkout with the extracted ground-truth file.
 

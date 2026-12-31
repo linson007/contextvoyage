@@ -6,6 +6,8 @@ Use [Teams](SMALL_TEAM.md) for one local team working across many checkouts. Use
 
 [Explore the read-only Commerce directory](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=directory) or [trace the cancellation event](https://linson007.github.io/depvoyage/enterprise-dashboard.html?view=map). The public demos have no live providers, credentials or editing controls.
 
+**Verify one team first.** Assign a known repository, [inspect indexing coverage](#inspect-coverage-and-queue-selected-jobs) and check a dependency under that team. Then verify an allowed and an excluded repository with a restricted reader. A team filter alone does not enforce access. [Review directory permissions](#control-access-and-delegated-administration) before importing more teams.
+
 ## Interactive Enterprise setup
 
 On a trusted operator machine, [install or upgrade the CLI](../GUIDE.md#install-it-yourself) to v1.1.15 or later. Run `depvoyage init` to open the private setup page in your browser. If you have local Git checkouts, supply their trusted parent folder.

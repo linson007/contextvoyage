@@ -22,25 +22,6 @@ for (const toggle of all("button[aria-controls]:not([data-metric])")) {
     }
   });
 }
-for (const phase of all("[data-phase]")) {
-  phase.onclick = () => {
-    const removed = phase.dataset.phase === "after";
-    one(".network").classList.toggle("removed", removed);
-    for (const item of all("[data-phase]")) item.setAttribute("aria-pressed", String(item === phase));
-    for (const item of all(".stepnode")) item.setAttribute("aria-pressed", "false");
-    for (const item of all(".network .state")) item.textContent = removed ? "Previous" : "Subscriber";
-    one(".caption").textContent = removed
-      ? "2 previous consumers · 0 current consumers. Verify the migration with Shipping and Warehouse. Only selected repositories are visible."
-      : "Orders publishes order.cancelled at orders/api.py:3. Shipping and Warehouse both subscribe.";
-  };
-}
-for (const node of all(".stepnode")) {
-  node.onclick = () => {
-    for (const item of all(".stepnode")) item.setAttribute("aria-pressed", String(item === node));
-    one(".caption").textContent = one(".network").classList.contains("removed")
-      ? node.dataset.after : node.dataset.caption;
-  };
-}
 for (const block of all("pre:has(> code)")) {
   const button = document.createElement("button");
   button.textContent = "Copy";
@@ -83,7 +64,7 @@ function matches(rawQuery) {
     const category = searchable(group);
     const includesWords = text => words.every(word => text.includes(word));
     if (!includesWords(`${name} ${category} ${searchable(fields)}`)) continue;
-    const preferred = entry[4] === rawQuery.toLowerCase();
+    const preferred = entry[4]?.includes(rawQuery.toLowerCase());
     if (query === "ci" && !/(^|\W)ci(\W|$)/i.test([title, group, fields].join(" "))) continue;
     const rank = preferred ? 5 : !query ? 0
       : name === query ? 4
@@ -175,6 +156,21 @@ function filterTools() {
 }
 if (profile) profile.onchange = filterTools;
 
+const workflowSection = one("#depvoyage .guide-workflows");
+function markWorkflow(chapter) {
+  const id = chapter?.querySelector("summary h2")?.id;
+  const overview = one('#directory a[href="docs.html"]');
+  const selected = id && one(`#directory a[href="docs.html#${id}"]`);
+  one("#directory a[aria-current]")?.removeAttribute("aria-current");
+  if (selected) selected.setAttribute("aria-current", "location");
+  else overview.setAttribute("aria-current", "page");
+}
+workflowSection?.addEventListener("toggle", event => {
+  if (event.target.parentElement === workflowSection) {
+    markWorkflow(workflowSection.querySelector("details[open]"));
+  }
+}, true);
+
 function reveal() {
   let id;
   try {
@@ -183,7 +179,27 @@ function reveal() {
     return;
   }
   const heading = document.getElementById(id);
-  if (!heading) return;
+  if (workflowSection) {
+    const chapter = heading?.closest(".guide-workflows > details");
+    markWorkflow(chapter);
+  }
+  if (!heading) {
+    // Preserve links to sections moved out of the original system guide.
+    if (one("article#from-source-snapshots-to-agent-answers")) {
+      const moved = new Map([
+        ["batch-workflows-and-file-exchanges", "batches.html#how-the-index-connects-batch-jobs"],
+        ["spring-injection-evidence", "spring.html#how-the-index-stores-spring-decisions"],
+        ["framework-injection-links", "injection.html#how-the-index-rebuilds-framework-links"],
+        ["why-an-index-is-useful", "developer.html#sqlite-tables"],
+        ...["the-two-paths-through-depvoyage", "method-retrieval-for-agents", "team-and-organization-boundaries",
+          "managed-workspaces-and-shared-graphs", "one-query-step-by-step", "when-to-use-provider-evidence",
+          "failure-and-trust-boundaries", "review-evidence-and-dashboard-reads", "code-map"]
+          .map(anchor => [anchor, "developer.html#" + anchor]),
+      ]);
+      if (moved.has(id)) location.replace(moved.get(id));
+    }
+    return;
+  }
   let changed = false;
   if (heading.closest(".tool-entry[hidden]")) {
     profile.value = "Full";
@@ -196,7 +212,7 @@ function reveal() {
       changed = true;
     }
   }
-  if (changed) heading.scrollIntoView();
+  if (changed || heading.closest(".guide-workflows")) heading.scrollIntoView();
 }
 // A link to the current fragment does not fire hashchange.
 document.addEventListener("click", event => {

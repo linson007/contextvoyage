@@ -16,6 +16,8 @@ Known identifiers and method context work with the native index. Semantic discov
 
 The `discover` tool ranks native labels. For [source search](CONTEXT.md#locate-code-and-request-small-slices), index with `--code --semantic` and use `search_code` with `--strategy semantic`, `hybrid` or `rerank`. This retains [supported source, configuration and schema files](CONTEXT.md#locate-code-and-request-small-slices). The [planner](PROVIDERS.md#business-capability-registry) matches terms and exact aliases, so a paraphrase found here may need an explicit `--capability` in the plan. Imported graph terms use keyword lookup. Live provider search is a separate [operator command](PROVIDERS.md#live-lookups).
 
+**One question, two searches.** For “void a purchase”, use `discover` to find candidate capability names. To inspect the code behind the phrase, use `search_code` with `hybrid` on a source index built with local embeddings. A label suggests a starting point. A source citation lets you inspect an implementation. [See how hybrid ranking works](SYSTEM.md#semantic-search).
+
 ## Try a paraphrase
 
 Run from the project root using the Python 3.13 environment in the [setup guide](../GUIDE.md).

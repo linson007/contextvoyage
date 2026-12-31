@@ -2,7 +2,16 @@
 
 The [CodeGraph comparison](CODEGRAPH.md) measures first-answer source coverage using the same questions for both tools. It separates development cases, the first check before tuning and a later test on four other repositories.
 
-In the [PetClinic replay](#replay-method-retrieval-on-spring-petclinic), both strategies found every changed method site in the top five for **4 of 22 eligible subjects**. Seven cases needed more than five sites. All 30 context responses reported truncation. Commit subjects and edited methods are proxies for developer questions and answers.
+| Question | Recorded result | What remains uncertain |
+| --- | --- | --- |
+| [Did retrieval find the edited methods?](#replay-method-retrieval-on-spring-petclinic) | Both strategies found every changed method site in the first five results for 4 of 22 eligible subjects | A commit subject can reveal identifiers that a user would omit |
+| [Did the repair pass tests?](#3032-repair-and-tool-choice) | Five selected QuixBugs edits passed 37 upstream and 254 generated examples | Passing the examples does not establish maintainer acceptance or an advantage over another workflow |
+| [Did feedback change the review policy?](#3335-review-decisions-and-java-platforms) | The RevHelper replay left the policy unchanged with 1,116 training and 366 validation labels | Historical categories cannot establish usefulness for a new team |
+| [Did diagnosis identify the failing service?](#incident-replay) | The paired synthetic run classified 23 positives and abstained on 35 negatives | Real incidents can have incomplete telemetry or competing explanations |
+
+Use the [paired outcome protocol](#compare-agent-outcomes) to measure accepted fixes that pass tests. Keep the retrieval, repair, review and incident denominators separate.
+
+In the PetClinic sample, seven cases needed more than five sites. All 30 context responses reported truncation. Commit subjects and edited methods are proxies for developer questions and answers.
 
 [Find changed Java methods](#2125-finding-the-changed-java-methods) · [Compare repair and tool choice](#3032-repair-and-tool-choice) · [Verify recovery and permissions](#3640-snapshot-recovery-and-permissions) · [Replay incidents](#incident-replay) · [Measure agent outcomes](#compare-agent-outcomes)
 

@@ -2,7 +2,14 @@
 
 **Reviewed against v1.1.62 · 30 December 2026**
 
-[Local review and compiler scope](COMPILER.md#choose-a-compiler-scope) · [Agent evidence](SHADOW.md) · [Shared pilot criteria](READINESS.md). Each milestone separates working behavior from the next test.
+| Workflow | Available in the reviewed version | Next question to test |
+| --- | --- | --- |
+| Find code | [Ranked method lookup](CONTEXT.md#retrieve-method-context) | Does retrieval help complete accepted fixes on unseen projects? |
+| Trace dependencies | [Compiler analysis](COMPILER.md#choose-a-compiler-scope) | Can the resolver abstain when several services match? |
+| Review changes | [Local review](#local-code-review) | Do reviewers catch missing coverage and find the right owners? |
+| Investigate incidents | [Trace diagnosis](INVESTIGATION.md) | Can a reviewer distinguish competing causes with incomplete traces? |
+
+The next questions are proposed evaluations. Use the [agent evidence](SHADOW.md) and [shared pilot criteria](READINESS.md) to check what has been measured.
 
 Version 1.1 introduces [snapshot-aware reviews](CONTEXT.md#review-changed-files-with-an-agent), opt-in [CI delivery](ENTERPRISE.md#publish-checks-and-merge-request-notes) and a [paired study protocol](READINESS.md#run-a-paired-historical-study). The next checks require independently labeled changes, representative workspaces and controlled deployments. Measure expensive advanced filters and cross-repository joins separately from default Files paging. Validate business mapping maintenance and proposal compatibility with owners before treating suggestions as enforcement rules.
 

@@ -2,6 +2,8 @@
 
 **Both deployments are free and open source.** Choose Teams for one developer or team. Pilot Enterprise when multiple teams need to coordinate a release. Run `depvoyage init` to choose Teams or Enterprise in your browser. Use `depvoyage init --terminal` for a text menu. You can use both deployments together.
 
+[Set up a local team](SMALL_TEAM.md#check-one-real-checkout) · [Manage several teams from local Git](ORGANIZATION.md#start-with-existing-git-checkouts) · [Publish from CI](ENTERPRISE.md#publish-from-each-repository)
+
 - **DepVoyage Teams**
 
   Connect one team’s local repositories. Trace callers across checkouts, check source lines and choose tests for a pull request.

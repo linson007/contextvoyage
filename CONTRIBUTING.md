@@ -4,7 +4,9 @@
 
 Use synthetic repositories and redacted examples. Report sensitive issues through the [private reporting process](SECURITY.md).
 
-## Find the code
+## Repository layout for contributors
+
+Use the [developer reference](architecture/DEVELOPER.md) to look up index tables, source files and detailed query diagrams.
 
 | Directory | Responsibility |
 | --- | --- |
@@ -73,11 +75,11 @@ Keep the fixture list in MANIFEST.in current when adding sample files. Review th
 
 ## Publish documentation
 
-The [project site](https://linson007.github.io/depvoyage/) is built from this checkout. Edit the [user guide](GUIDE.md), gateway, security or contributing guide, or any top-level Markdown file in [architecture](architecture). Stage new architecture guides, screenshots and reviewed benchmark reports before building. The builder rejects untracked local link targets and pins evidence to the build commit. Verify report links again in a clean checkout. The site discovers them with `git ls-files`. Add an entry to `groups` in [the site builder](site/build.mjs) for a specific navigation section. The outline includes level-two headings and quick-start shortcuts. Each guide’s **View source** link points to the commit used to build the site.
+The [project site](https://linson007.github.io/depvoyage/) is built from this checkout. Edit the [user guide](GUIDE.md), gateway, security or contributing guide, or any top-level Markdown file in [architecture](architecture). Stage new architecture guides, screenshots and reviewed benchmark reports before building. The builder rejects untracked local link targets and pins evidence to the build commit. Verify report links again in a clean checkout. The site discovers them with `git ls-files`. Add an entry to `groups` in [the site builder](site/build.mjs) for a specific navigation section. When adding a level-two heading to the user guide, assign it to a section in `guideSections`. Check the outline and add a search test in `site/check.cjs` for any new task shortcuts. Each guide’s **View source** link points to the commit used to build the site.
 
-The [video walkthrough](https://linson007.github.io/depvoyage/how-it-works.html) uses the Commerce sample. The site build runs `python3 -m scripts.site_tour` to check the MCP response and render the request, source and citations. Edit the chapters in `site/tour.mjs`. With site dependencies, Chrome and FFmpeg with libx264 installed, run `node site/render-tour.mjs` to regenerate `site/tour.mp4` and `site/tour.png`. Inspect all six chapters before rebuilding. Pages uses the checked-in media. Set `TOUR_SHOTS=1` during the site browser check to save desktop and phone previews under /tmp.
+The [video walkthrough](https://linson007.github.io/depvoyage/how-it-works.html) uses the Commerce sample. The site build runs `python3 -m scripts.site_tour` to check the route lookup, staging timeout and MCP review against sample code and render the request, source and citations. Edit the chapters in `site/tour.mjs`. With site dependencies, Chrome and FFmpeg with libx264 installed, run `node site/render-tour.mjs` to regenerate `site/tour.mp4` and `site/tour.png`. Inspect all six chapters before rebuilding. Pages uses the checked-in media. Set `TOUR_SHOTS=1` during the site browser check to save desktop and phone previews under /tmp.
 
-The MCP reference uses the full registry, focused and compact profiles and argument schemas from [graph.py](depvoyage/graph.py). Include every input name in the user guide table. The documentation check compares its Inputs column with the registry. Site search indexes guide headings, selected demo tasks, MCP arguments and flags from fenced shell examples. Search for a flag such as `--gate-on` or combine a tool name with a field, such as `impact_summary --expected_generation`. Keep the notes on argument combinations in `site/build.mjs` aligned with runtime validation.
+The MCP reference uses the full registry, the Explore, Review and Compact profiles and argument schemas from [graph.py](depvoyage/graph.py). Include every input name in the user guide table. The documentation check compares its Inputs column with the registry. Site search indexes guide headings, selected demo tasks, MCP arguments and flags from fenced shell examples. Search for a flag such as `--gate-on` or combine a tool name with a field, such as `impact_summary --expected_generation`. Keep the notes on argument combinations in `site/build.mjs` aligned with runtime validation.
 
 The site renders the [VS Code guide](editors/vscode/README.md) and [agent setup prompt](setup.md) as HTML. It also copies `setup.md` verbatim for agents. Use absolute project site URLs for links from the raw prompt to other guides. Run `node --test editors/vscode/extension.test.js` for the editor commands. The browser suite checks the command titles against the extension manifest.
 

@@ -5,15 +5,24 @@
 | Trace code in one request | [Explore](AGENT_CONTEXT.md) | Caller lines, directed path, retained source, snapshot and gaps |
 | Review managed files | [Review profile](#focused-review-profile) | Saved generation and source digest |
 | Find an implementation | [Compact or Full](#retrieve-method-context) | Method line and caller on the selected revision |
+| Investigate a failed request | [Diagnose an incident](INVESTIGATION.md#try-the-warehouse-example) | Trace, environment and deployed revision |
 | Compare two index snapshots | [CLI comparison](#review-a-change) | Base and head digests, extractor settings and retained source |
+
+In Explore, call `depvoyage_explore` with a known question and check `analysis`, `gaps` and the cited lines. In Review, Compact or Full, start with `index_status` to check what the agent can see. For an indexed review, use `review_change` and `get_evidence`. Compact also supports reviews but uses `file_at` for retained source. [Choose a profile](https://linson007.github.io/depvoyage/setup.html) or [compare all MCP tools](https://linson007.github.io/depvoyage/tools.html).
+
+**Try a coding question** in the [Commerce workspace](../GUIDE.md#review-two-repositories) with Compact or Full.
+
+> Find the handler for POST /v1/orders/cancel. Cite its source line and the event it sends. Tell me which repositories you could check.
+
+Expect the route at `orders/api.py:1` and the publication at line 3. Missing checkouts can hide subscribers. [Check the revision](#choose-the-right-revision) before using the result.
+
+## Coverage by workflow
 
 Start with the native SQLite index. All examples work without Graphify or Repowise unless they explicitly select an export. Use separate private databases for independent source roots and deployment environments. Format 35 requires reindexing and rebuilding old replicas.
 
 For a visual starting point, open [API & events](../GUIDE.md#browse-apis-and-events) in the private dashboard. Repository filters scope the source evidence, so filtering a topic to one checkout can hide publishers or consumers elsewhere. Use the full workspace and verify the indexed broker and environment when tracing a topic across services.
 
 For a [batch review](BATCHES.md), call `list_batches` in the full MCP profile and pass a job or artifact ID to `impact_summary`. Check the writer, reader and field order at their cited revisions. Record any unresolved job parameters or truncated evidence. Only supplied observations can attest to a specific execution.
-
-## Coverage by workflow
 
 | Workflow | Independent DepVoyage capabilities | Optional evidence and limits |
 | --- | --- | --- |

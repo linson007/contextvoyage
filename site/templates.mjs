@@ -7,48 +7,35 @@ const branch = icon(
   '<circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2q0 3 3 3h6q3 0 3-3V7m-6 5v5"/>',
 );
 const cube = icon('<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>');
-const wave = icon('<path d="M2 12h4l4-9 4 18 4-9h4"/>');
-const network = `<section class="network" aria-label="Interactive order cancellation example">
-  <div class="panelbar"><strong>Remove the event</strong><div role="group" aria-label="Event publication">
-    <button data-phase="before" aria-pressed="true">Before</button>
-    <button data-phase="after" aria-pressed="false">After</button>
-  </div></div>
-  <div class="map">
-    <svg class="routes" viewBox="0 0 500 280" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M250 54V115M250 145V169Q250 184 235 184H145Q130 184 130 199V230M250 169Q250 184 265 184H355Q370 184 370 199V230"/>
-      <path class="route-flow" d="M250 54V115M250 145V169Q250 184 235 184H145Q130 184 130 199V230M250 169Q250 184 265 184H355Q370 184 370 199V230"/>
-      <circle cx="250" cy="177" r="4"/>
-    </svg>
-    <button class="stepnode api" data-after="The removed publish call was at orders/api.py:3 in the base revision. Check both former subscribers." data-caption="Orders publishes order.cancelled at orders/api.py:3. Check both subscribers before removing that line." aria-pressed="false">${cube} Orders API</button>
-    <button class="stepnode event" data-after="The dashed links show the previous revision. Neither subscriber is linked to a current publisher in this change." data-caption="Two subscribers depend on order.cancelled. Confirm how each team will learn about cancellations after the change." aria-pressed="false">${wave} order.cancelled</button>
-    <button class="stepnode wms" data-after="Warehouse subscribed at warehouse/release.py:1. Ask @shop/warehouse to verify the replacement." data-caption="Warehouse owns warehouse/release.py:1. Ask @shop/warehouse to verify the replacement before removing the event." aria-pressed="false">${cube} Warehouse</button>
-    <button class="stepnode carrier" data-after="Shipping subscribed at shipping/listener.py:1. Ask @shop/shipping to verify carrier cancellation." data-caption="Shipping owns shipping/listener.py:1. Ask @shop/shipping to verify that shipment cancellations still reach the carrier." aria-pressed="false">${cube} Shipping</button>
-    <span class="state blocked">Subscriber</span><span class="state unknown">Subscriber</span>
-  </div>
-  <div class="caption" aria-live="polite">Orders publishes order.cancelled. Shipping and Warehouse both subscribe. Select a box to see the source line.</div>
-</section>`;
-
 export function home({ esc }, latest) {
   return `<main id="main">
   <div class="hero wrap">
     <div class="pitch">
-      <h1>See who depends <em>on your code.</em></h1>
-      <p>DepVoyage scans your local repositories and maps how services use APIs, events and databases. Before you change one, find the teams to ask and the tests to run.</p>
+      <div class="eyebrow">Local-first code intelligence</div>
+      <h1>A context engine <em>for your codebase.</em></h1>
+      <p>DepVoyage connects code, APIs, events and databases across your repositories in a searchable graph. You and your coding agent can trace a change from one service to the next, with file and line citations.</p>
       <div class="actions"><a class="cta" href="how-it-works.html">Watch how it works · 48s ${arrow}</a><a class="secondary" href="dashboard.html?view=review">Try the demo ${arrow}</a></div>
+      <a class="engine-link" href="system.html">Explore the four index layers ${arrow}</a>
     </div>
-    ${network}
   </div>
+  <nav class="wrap workflows" aria-label="Explore code context by task">
+    <a href="context.html#retrieve-method-context"><strong>Find code ${arrow}</strong>Where does the API handle an order cancellation?</a>
+    <a href="dashboard.html?view=map"><strong>Trace dependencies ${arrow}</strong>Which services listen for the cancellation event?</a>
+    <a href="dashboard.html?view=review"><strong>Review changes ${arrow}</strong>Who needs to review the change, and which tests should run?</a>
+    <a href="investigation.html#automated-root-cause-analysis"><strong>Investigate incidents ${arrow}</strong>Which service failed in the imported trace?</a>
+  </nav>
   <section class="wrap quick" id="setup" aria-labelledby="setup-title">
     <div>
       <h2 id="setup-title">Try it locally</h2>
-      <p>Run a review without an LLM. Install with uv and run <code>depvoyage init</code>, or paste the prompt into your coding agent in a trusted repository.</p>
+      <p>Install with uv and run <code>depvoyage init</code> to explore the graph without an LLM. For MCP, <a href="setup.html#choose-a-profile">choose an agent profile</a> or use the Review prompt here.</p>
       <p>Choose folders carefully. DepVoyage saves searchable source in a local SQLite index. A connected agent can read everything you select.</p>
       <div class="setup-links">
+        <a href="docs.html#connect-a-coding-agent">Connect an agent ${arrow}</a>
         <a href="docs.html#install-it-yourself">Install with uv ${arrow}</a>
         <a href="docs.html#review-two-repositories">Run the sample ${arrow}</a>
       </div>
     </div>
-    <div class="terminal"><div class="terminalbar">Ask my agent</div><pre><code>Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this repository.</code></pre></div>
+    <div class="terminal"><div class="terminalbar">Agent setup · Review</div><pre><code>Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this repository.</code></pre></div>
     <details class="setup-options">
       <summary>More setup options</summary>
       <div class="setup-links">
@@ -57,7 +44,6 @@ export function home({ esc }, latest) {
         <a href="context.html#retrieve-method-context">Find method context ${arrow}</a>
         <a href="context.html#plan-a-multi-part-lookup">Try a multi-part question ${arrow}</a>
         <a href="organization.html#interactive-enterprise-setup">Set up the Enterprise pilot ${arrow}</a>
-        <a href="docs.html#connect-a-coding-agent">Connect an agent ${arrow}</a>
         <a href="docs.html#run-a-first-review">Run your first review ${arrow}</a>
         <a href="docs.html#choose-what-to-index">Choose folders ${arrow}</a>
         <a href="docs.html#choose-an-active-worktree">Select a Git worktree ${arrow}</a>
@@ -139,7 +125,7 @@ export function home({ esc }, latest) {
       ["Framework dependency resolution", "Trace FastAPI, NestJS and .NET providers, ASP.NET Core routes and outbox saves.", "injection.html"],
       ["Runtime validation", "Check five applications and compare default, closed-world and factory-assisted Spring results.", "accuracy.html#application-container-validation"],
       ["Spring dependency injection", "Trace a Java call to its bean and compare deployment settings.", "spring.html"],
-      ["System architecture", "Follow source through indexing, storage and graph traversal.", "system.html"],
+      ["System architecture", "Explore the four index layers behind DepVoyage’s agent tools.", "system.html"],
       ["Agent evaluation", "Review the Spring PetClinic results and their limits.", "shadow.html"],
     ]].map((items, index) => {
       const links = items.map(([title, body, url]) => `<li><a href="${url}"><strong>${title}</strong><small>${body}</small>${arrow}</a></li>`).join("");
@@ -153,26 +139,35 @@ export function home({ esc }, latest) {
 </main>`;
 }
 
-export function layout({ catalog, repo, rev, sourceRef, esc, groups, siteUrl }, page, customContent) {
+export function layout({ workflows, catalog, repo, rev, sourceRef, esc, groups, siteUrl }, page, customContent) {
   const current = (url) => (page?.url === url ? 'aria-current="page"' : "");
   const link = (url, label) => `<a ${current(url)} href="${url}">${esc(label)}</a>`;
   const legacyTitle = {
+    "docs.html": "depvoyage",
+    "enterprise-review.html": "depvoyage-at-a-large-e-commerce-company",
+    "walkthrough.html": "how-depvoyage-works",
+    "contributing.html": "find-the-code",
+    "system.html": "from-source-snapshots-to-agent-answers",
     "team.html": "evaluating-a-shared-index-for-500-or-more-developers",
     "small-team.html": "from-one-repository-to-a-team-of-five-to-ten",
   }[page?.url];
-  const onGuide = page?.group && page.url !== "products.html";
+  const onGuide = page?.group && !["products.html", "system.html"].includes(page.url);
   const onDemo = ["dashboard.html", "enterprise-dashboard.html", "review-portal.html"].includes(page?.url);
   const primaryLink = (url, label, active) =>
     `<a ${current(url)}${active ? ' class="section-current"' : ""} href="${url}">${esc(label)}</a>`;
   const brand =
     '<a class="brand" href="index.html"><img src="mark.svg" width="33" height="33" alt="">DepVoyage</a>';
   const title = esc(page
-    ? page.title === "DepVoyage" ? page.title : page.title + " · DepVoyage"
-    : "DepVoyage · See who depends on your code");
+    ? page.title.endsWith("DepVoyage") ? page.title : page.title + " · DepVoyage"
+    : "DepVoyage · A context engine for your codebase");
+  const shortcuts = {
+    "Everyday workflows": workflows.map(([id, label]) => ["docs.html#" + id, label]),
+    "Evidence & limits": [["compare.html", "Compare tools"]],
+  };
   const nav = groups
     .map(
       (name) =>
-        `<section><h3>${name}</h3>${catalog
+        `<section><h3>${name}</h3>${(shortcuts[name] ?? []).map(([url, label]) => link(url, label)).join("")}${catalog
           .filter((item) => item.group === name)
           .map((item) => link(item.url, item.label))
           .join("")}</section>`,
@@ -184,7 +179,7 @@ export function layout({ catalog, repo, rev, sourceRef, esc, groups, siteUrl }, 
     : ""}`);
   const description = esc(page
     ? page.description ?? page.label + " · DepVoyage documentation for developers and coding agents."
-    : "Trace API, event and database dependencies across repositories. Find affected teams, source lines and suggested tests locally or through MCP.");
+    : "DepVoyage is a local-first code context engine for developers and coding agents. Find code, trace dependencies, review changes and investigate incidents across repositories.");
   const canonical = siteUrl + (page?.url ?? "");
   return `<!doctype html>
 <html lang="en"><head>
@@ -205,7 +200,7 @@ ${page?.unlisted ? '<meta name="robots" content="noindex">' : ""}
 <header><div class="wrap top">${brand}
 <button class="toggle" aria-label="Main menu" aria-expanded="false" aria-controls="primary">${icon('<path d="M3 5h18M3 12h18M3 19h18"/>', 22)}</button>
 <nav id="primary" aria-label="Main">
-${primaryLink("docs.html", "Docs", onGuide)}${link("how-it-works.html", "How it works")}${primaryLink("dashboard.html", "Demos", onDemo)}${link("docs.html#install-it-yourself","Install")}${link("products.html", "Deployments")}
+${primaryLink("docs.html", "Docs", onGuide)}${link("how-it-works.html", "How it works")}${primaryLink("dashboard.html", "Demos", onDemo)}${link("system.html", "Architecture")}${link("products.html", "Deployments")}
 </nav><button class="search" aria-label="Search documentation" aria-keyshortcuts="/">${lens}<span>Search</span><kbd aria-hidden="true">/</kbd></button>
 </div></header>
 ${
@@ -221,3 +216,25 @@ ${
 <dialog aria-label="Search documentation"><form method="dialog"><input aria-label="Search" placeholder="Search guides, tools and arguments…" type="search" autofocus><button type="button" class="close-search">Close</button></form><p class="search-status" role="status"></p><div class="results"></div></dialog>
 </body></html>`;
 }
+
+export const indexLayers = `<figure class="context-stack" aria-label="Agents query four layers through MCP. Source files and optional inputs feed the same SQLite index.">
+  <div class="stack-agents">
+    <div><b>Review agent</b><small>review_change</small></div>
+    <div><b>Incident agent</b><small>diagnose_incident</small></div>
+    <div><b>Coding agent</b><small>locate_code</small></div>
+  </div>
+  <div class="stack-tools"><b>Read-only tools over MCP</b><span>Local workspace or shared gateway with folder permissions</span></div>
+  <div class="stack-layers">
+    <a href="#lexical-search"><b>1 · Lexical</b><span>BM25 and literal search</span><small>search_code</small></a>
+    <a href="#symbol-graph"><b>2 · Symbol graph</b><span>AST, compiler and SCIP</span><small>find_symbol</small></a>
+    <a href="#service-contracts"><b>3 · Contracts</b><span>Routes, topics and consumers</span><small>references</small></a>
+    <a href="#semantic-search"><b>4 · Semantic</b><span>Embeddings and hybrid retrieval</span><small>locate_code</small></a>
+  </div>
+  <div class="stack-base"><b>One SQLite snapshot per query</b><span>Refresh from working files or index a specific Git revision.</span></div>
+  <div class="stack-inputs">
+    <div><b>Source files</b><span>Code and text</span></div>
+    <div><b>Symbols</b><span>Parsers and optional symbol imports</span></div>
+    <div><b>Configuration</b><span>Routes and event names</span></div>
+    <div><b>Code chunks</b><span>Optional local embeddings</span></div>
+  </div>
+</figure>`;

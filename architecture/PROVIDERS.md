@@ -1,5 +1,7 @@
 # Tracing changes and failures with Graphify and Repowise
 
+[Start with the native engine](#start-with-the-native-engine) and save the source citations for a known call. Import a matching Graphify export to inspect additional call links or a Repowise export to inspect contract evidence. Repeat the lookup on the same revision and check whether a new citation changes the conclusion.
+
 Already using Graphify or Repowise but still switching between repositories to work out what a change affects or where a failure started? Use DepVoyage to [follow a change downstream](#how-the-plan-is-built) or [trace an issue upstream](#trace-a-failure-back-to-the-order-api). You can use either export independently.
 
 [Choose a tool by task](https://linson007.github.io/depvoyage/compare.html#scenarios) or [compare call accuracy by repository](https://linson007.github.io/depvoyage/compare.html#accuracy). The public SCIP comparison covers DepVoyage and Repowise. The Commerce lab below uses all three tools and checks different parts of their exports.

@@ -1,14 +1,16 @@
 # DepVoyage
 
-**Remove a publisher and you can still find its former subscribers.** In the [Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review), Shipping and Warehouse both need a migration check even though the new revision has zero linked consumers.
+**A context engine for your codebase.** DepVoyage builds a searchable graph of code, APIs, events and databases across local repositories. Developers and coding agents can follow file and line citations in the CLI, dashboard or [MCP tools](architecture/SYSTEM.md).
 
-DepVoyage indexes local Git checkouts and shows callers, owners and suggested tests across repositories. Follow file and line citations in the CLI, dashboard or your coding agent.
+In the [Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review), removing an event publisher leaves zero linked consumers in the new revision. Compare revisions to find both former subscribers, their owners and suggested tests.
 
-[Watch how indexing works in 48 seconds](https://linson007.github.io/depvoyage/how-it-works.html) · [Try the Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=review) · [User guide](https://linson007.github.io/depvoyage/docs.html) · [MCP reference](https://linson007.github.io/depvoyage/tools.html)
+[Tour DepVoyage in 48 seconds](https://linson007.github.io/depvoyage/how-it-works.html) · [Try the Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=review) · [User guide](https://linson007.github.io/depvoyage/docs.html) · [MCP reference](https://linson007.github.io/depvoyage/tools.html)
 
 For Spring Boot and Spring Batch, [trace a batch export](https://linson007.github.io/depvoyage/dashboard.html?view=batches) from its XML or Java definition to a file reader. [Run the local example](architecture/BATCHES.md) to check launchers, steps and cross-repository impact, or [find a job by its configured name](architecture/BATCHES.md#check-a-configured-job-name).
 
 ## Quick start
+
+[Try the sample](GUIDE.md#review-two-repositories), [use your own repositories](GUIDE.md#install-it-yourself) or [choose a coding agent profile](https://linson007.github.io/depvoyage/setup.html). [Explore](architecture/AGENT_CONTEXT.md) returns callers, paths and owners in one answer. Compact supports method lookup and retained source reads. Review focuses on changes and evidence. Full includes the entire tool registry.
 
 On macOS or Linux, run these commands in a trusted repository or the parent folder of several checkouts. The core CLI needs Python 3.9+ and SQLite with FTS5. No API key, hosted database or LLM is required.
 
@@ -87,7 +89,7 @@ For a question with several parts, try [planned lookup](architecture/CONTEXT.md#
 
 ## Connect a coding agent
 
-Run `depvoyage connect` in the workspace to configure Claude Code, Codex or Cursor. Reload the client, approve the MCP server if prompted and try asking it this question.
+Run `depvoyage connect` in the workspace to configure Claude Code, Codex or Cursor. Reload the client and approve the MCP server if prompted. With Explore, [ask a coding question](#ask-a-coding-agent). With Full, try this question.
 
 > Use DepVoyage index_status to check coverage. What could break if I change the function at my cursor? Cite files and lines and flag anything you cannot verify.
 

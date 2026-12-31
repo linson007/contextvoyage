@@ -1,5 +1,16 @@
 # Project updates
 
+## v1.1.72 · Documentation and agent setup · 31 December 2026
+
+- [Get started](GUIDE.md) with the Commerce sample, your own repositories or a coding agent. Find daily workflows in the sidebar and [choose a setup prompt](https://linson007.github.io/depvoyage/setup.html) for Explore, Review, Compact or Full. Existing client settings and indexes need no changes.
+- Find code, trace dependencies and plan a change in [Everyday workflows](GUIDE.md#find-code). The Docs sidebar highlights the selected workflow.
+- [Agent evaluation](architecture/SHADOW.md) separates retrieval, repairs, review decisions and incident replay. [Accuracy and limitations](architecture/ACCURACY.md) links results to their evaluation conditions.
+- The [homepage](https://linson007.github.io/depvoyage/) introduces DepVoyage as a local-first context engine for developers and coding agents. The homepage no longer displays the interactive event map. [Explore the sample dependencies](https://linson007.github.io/depvoyage/dashboard.html?view=map) or follow sample questions to code search, dependency maps, change reviews and incident investigation.
+- The [48-second tour](https://linson007.github.io/depvoyage/how-it-works.html) now follows an order cancellation from its API handler to a change review, investigates a separate staging timeout and shows how a coding agent checks evidence.
+- **Architecture** replaces **Install** in the main menu. The homepage still links to [installation instructions](GUIDE.md#install-it-yourself).
+- [Architecture](architecture/SYSTEM.md) now follows a question from indexing through retrieval and verification. The [developer reference](architecture/DEVELOPER.md) holds the SQLite tables, source map and detailed diagrams. Spring, batch and framework internals live in their respective guides.
+- The [system design guide](architecture/SYSTEM.md) maps agent tools to four ways of querying the index. Examples explain when BM25, syntax trees, SCIP, service contracts and hybrid retrieval help and what the agent still needs to verify. No upgrade is required.
+
 ## v1.1.71 · Explore coding questions in one call · 31 December 2026
 
 - Ask [Explore](architecture/AGENT_CONTEXT.md) about a caller, a path, a behavior or a contract. Check line citations, owners, suggested tests, source windows, analysis gaps and the snapshot generation. Use `depvoyage explore`, `serve --explore` or Full MCP. Existing Compact and Review profiles keep their tool sets.

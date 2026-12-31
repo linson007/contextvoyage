@@ -1,4 +1,4 @@
-# DepVoyage at a large e-commerce company
+# Historical review of DepVoyage at a large e-commerce company
 
 **Archive ·** Check [current pilot and recovery requirements](READINESS.md) before using a historical finding as a deployment constraint.
 

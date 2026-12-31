@@ -2,6 +2,8 @@
 
 A team of 550 developers can have a few active requests or hundreds arriving together. Test both. The current design serves local OS accounts through a Unix socket on one Linux or macOS host. It has a single SQLite writer. Remote MCP clients can also use the [optional HTTP gateway](../GATEWAY.md#streamable-http). These timings cover only the Unix gateway. Users are signed subjects. Clients control concurrency. Expected denials count as requests and are verified separately. The [operations guide](OPERATIONS.md) covers remote access over SSH, startup failover and publishing independently built indexes. There is no distributed writer.
 
+**Read the concurrency limit with the latency.** On a single host with a local Unix socket and small synthetic files, the [synchronized test](#repeated-synchronized-requests) released 550 clients together in each of 37 rounds. The median of the round p95 values was 1,859 ms. The gateway handled up to 16 requests at a time. Repeat with your own host and workload before sizing a pilot.
+
 ## Preparing a pilot
 
 1. Pick one trust boundary and one environment per index. Use a dedicated service account, local storage and a private database directory. Follow the [gateway](../GATEWAY.md) and [identity](IDENTITY.md) setup. Each request receives the intersection of its OS and token grants. When federating users behind one UID, retain the identity provider's logs for subject attribution. Gateway logs contain the UID and omit the subject.

@@ -2,6 +2,8 @@
 
 DepVoyage 1.0.0 establishes a stable local change review workflow. The shared gateway, publishing infrastructure and Enterprise portal remain controlled pilots. Production deployment needs evidence from your environment.
 
+**Before rollout**, [rehearse an upgrade and rollback](#upgrade-and-rollback), verify a known citation and check that a restricted reader cannot retrieve excluded evidence. For shared deployments, [rehearse a failed publication](#shared-deployment-rehearsal) before [expanding the pilot](#before-expanding-a-pilot).
+
 For [organization pilots](ORGANIZATION.md), exercise an unassigned repository, a shared repository with two path owners, a failing fetch and a stale CI publication. Check that a restricted reader cannot see another team's records or edges. Rehearse restoring the directory alongside its graph and verify that a bound release holds without its directory. The optional directory is a single-host service.
 
 ## Compatibility in 1.x

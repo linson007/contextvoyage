@@ -4,6 +4,8 @@
 
 The compiler regressions cover scoped call resolution, data flow, evidence and parity between incremental refresh and a clean rebuild. This appendix also includes fixture results from the [public benchmarks](PUBLIC_BENCHMARK.md) and reproduction commands for the [gateway load runs](TEAM.md). Use the [contributor commands](../CONTRIBUTING.md#run-locally) to verify the current checkout.
 
+For user-facing limits, see [compiler scope](COMPILER.md#choose-a-compiler-scope), [framework permissions](INJECTION.md#refresh-and-permissions), [Spring limits](SPRING.md#limits-and-rollout), [Python values](SLICES.md#python-local-values) and [gateway concurrency](TEAM.md#repeated-synchronized-requests).
+
 ## Qualified HTTP regressions
 
 The [offline JavaScript tests](../tests/test_public_benchmark.py) cover prose about regular expressions, Express imports, HTTP routers, other JavaScript triggers and malformed application syntax. The [pinned evaluation](EVALUATION.md#recorded-local-run) previously failed on a vendored library. The new detector keeps the file in scope and invokes the application parser only on supported signals. The manual run recovered all 31 selected pairs and 30 grouped API contracts with zero parser errors across 266 files.

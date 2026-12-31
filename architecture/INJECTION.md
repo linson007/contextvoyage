@@ -1,6 +1,8 @@
 # Framework dependency resolution
 
-[FastAPI](#fastapi-dependencies) · [NestJS](#nestjs-providers) · [.NET](#net-service-registration) · [ASP.NET routes](#aspnet-core-routes)
+Choose [FastAPI](#fastapi-dependencies), [NestJS](#nestjs-providers) or [.NET registration](#net-service-registration) to trace an injected dependency. For Java, see [Spring injection](SPRING.md).
+
+For .NET service boundaries, follow [ASP.NET routes](#aspnet-core-routes), [typed clients](#typed-httpclient-and-aspire) or [transaction saves and queued events](#transaction-saves-and-sql).
 
 A handler with one explicit provider gives you a registration to inspect. If several providers could satisfy the same dependency, check the runtime configuration before choosing one.
 
@@ -193,6 +195,12 @@ A C# [typed HTTP client](../depvoyage/dotnet_http.py) can supply a destination i
 - For these calls, matching considers the HTTP method and case-insensitive ASP.NET literals. A numeric `HasApiVersion` decoration can preserve a group prefix. The index cannot establish version compatibility. Competing equally specific handlers stay unresolved.
 
 Review runtime overrides, factories, request mutations, dynamic base URLs, API version negotiation and custom message handlers manually. A source-level connection does not establish traffic or authorize an operation.
+
+## How the index rebuilds framework links
+
+- **Injection.** The [resolver](../depvoyage/injection.py) reads per-file declarations from `bindings`. When a staged refresh adds or removes an input, the writer rebuilds affected `injects` relationships in the same transaction. Private replica publication repeats the resolution. Impact queries can follow changes back to consumers.
+- **C# calls and events.** The [C# resolver](../depvoyage/dotnet_calls.py) rebuilds `cs_calls` and `queues_event` from declarations and call records. Removing the save operation can invalidate a queue link even if the caller has not changed. [Payload comparisons](ACCURACY.md#cross-language-event-contracts) cite visible consumer reads.
+- **HTTP.** The [HTTP resolver](../depvoyage/http_links.py) combines route conventions and handler templates before matching clients to services. A change to startup configuration can redirect a client or make its destination ambiguous. Configuration citations on both sides let the query check folder permissions. Replicas can rebuild these HTTP links from the published facts without retaining source text.
 
 ## Refresh and permissions
 

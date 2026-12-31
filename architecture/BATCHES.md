@@ -2,6 +2,8 @@
 
 A warehouse team changes the order of two columns in a stock export. Which job writes the file, what starts it and who might read the old layout?
 
+**Follow the export** — `nightlyStock` → `exportStock` → `stock.csv` → partner reader. The declaration identifies a possible exchange. Check an observation for the run you care about.
+
 Open [Batch & exports in Commerce](https://linson007.github.io/depvoyage/dashboard.html?view=batches). Expand **nightlyStock** and follow **exportStock** from the inventory table to `stock.csv`. Open **File exchanges** to see the partner declaration beside the warehouse writer. Use **Check impact** to identify readers and **Inspect graph links** to verify the evidence. The sample uses fictional locations and a supplied staging observation.
 
 [![Warehouse batch job with cited steps, table and CSV writer](batch-exports.png)](batch-exports.png)
@@ -157,6 +159,14 @@ The accepted statuses are `STARTING`, `STARTED`, `STOPPING`, `STOPPED`, `COMPLET
 - **Schedules.** Literal [Spring schedule settings](https://docs.spring.io/spring-framework/reference/integration/scheduling.html) and simple references such as `${stock.cron}` can be cited from selected application YAML and properties files. Scheduling infrastructure, defaults, environment substitutions and daylight saving behavior need runtime verification. A Kubernetes CronJob alone cannot identify an application job.
 - **Data.** Literal Spring resources, Java file operations, selected S3 calls and explicit declarations can identify a file. An ordinary Java file write may be an internal temporary file. SFTP, FTP and Azure Blob calls without a complete endpoint can still provide local evidence. Supply a declaration for a verified remote destination. Exact supported remote forms include `s3://`, `gs://`, `sftp://`, `ftp://`, `az://` and Azure Blob HTTPS locations. Local and classpath paths are scoped to a source module or folder. Matching basenames, globs, placeholders, relative path traversal or a transfer without a host cannot establish a cross-service exchange. Compare mounts, accounts, environments, encoding and actual contents separately.
 - **Reviews.** Review changes to declared jobs, steps, literal timings, schedule settings, resource locations, imports, exports and indexed ordered field names. Missing components or dynamic destinations can set `unresolved_batch` and hold the [coverage check](ENTERPRISE.md#choose-pr-gate-checks). Check former readers after removal with a managed refresh or a base comparison. Switching between a literal and a bean reference to the same file keeps the exchange intact. A removed resource declaration can leave its writer unresolved. Check `unresolved_batch` before treating the file itself as removed. Column names come from supported extractor settings. Confirm delimiters, data types, compatibility, restart behavior and replay safety with independent tests.
+
+## How the index connects batch jobs
+
+The [Spring XML reader](../depvoyage/batch_xml.py) preserves namespaces and line numbers. The [Java reader](../depvoyage/batch_java.py) reuses the syntax tree. Both store declarations, resource operations and ordered column evidence in `edges`. They record bean definitions and references as `batch_def` and `batch_ref` in `bindings`. The defining source distinguishes jobs and steps that share a name.
+
+After profile selection, the [batch resolver](../depvoyage/batch.py) links each resource reference to its definition and, when unique, its artifact. Adding or removing a definition can change the result for an unchanged reader. Shared publishers send declarations and bindings so query hosts can rebuild links after merging repositories.
+
+The [catalog](../depvoyage/batch_catalog.py) follows incoming triggers separately from outgoing work. It supplies the same visible evidence to the CLI, dashboard and MCP. The public demo embeds only the reviewed Commerce sample.
 
 ## Upgrade shared readers
 

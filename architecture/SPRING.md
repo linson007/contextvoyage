@@ -6,6 +6,8 @@
 | All relevant beans and switches are present | [Closed world](#spring-closed-world) | Completeness of the compilation unit |
 | You have a registration snapshot | [Factory inventory](#spring-factory-inventory) | Matching revision and runtime settings |
 
+In the [payment example](#try-a-payment-service), enabling the cards switch selects the qualified provider. Omit the switch and the result stays conditional. Disabling it leaves the qualified bean missing. A primary cash provider cannot satisfy the card qualifier.
+
 [Ordered profiles](#ordered-profiles) require v1.1.62 or later. Changing their order can change the selected configuration.
 
 When a service calls `payment.pay()`, javac can identify the `Payment.pay` declaration. To find the code that may actually run, check how the application obtains `payment`. DepVoyage uses the visible Spring declarations and any configuration you supply to suggest a bean. You can inspect the injection point and the provider before following a proposed implementation.
@@ -229,6 +231,12 @@ For markers named `Conditional…`, the Java helper follows one source declarati
 A direct `@Import` with a class literal records which configuration supplies the import. If all visible imports of a provider configuration are off or unresolved, its factories remain conditional. An independent component scan could still register the configuration. A separate active import can supply it. Merely nesting one class inside another does not establish how Spring registered it. This check covers direct imports only. Review selectors, registrars and transitive import chains manually.
 
 The [container validation](ACCURACY.md#application-container-validation) includes both task states. With tasks enabled, inspect `saveTaskService` and `deleteTaskService`. With tasks disabled, the first has no matching provider and the second remains conditional. Ordinary Java calls remain visible in both indexes.
+
+## How the index stores Spring decisions
+
+The [Java helper](../depvoyage/compiler/AnalyzeJava.java) reports the selected provider alongside the declared call target. The [compiler adapter](../depvoyage/java_analysis.py) checks the source paths and withholds the decision if multiple calls would share one stored location. The writer keys the evidence in `bindings` by caller, declaration and line. The `java_calls` relationship still points to the declared method.
+
+A change to the Java compiler version, selected properties or closed-world mode invalidates the compiler facts. Queries check visible file digests before attaching injection and provider locations. The [runtime validation experiment](ACCURACY.md#spring-runtime-validation) runs separately from indexing, the dashboard and the gateway.
 
 ## Limits and rollout
 

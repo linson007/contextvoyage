@@ -4,6 +4,8 @@
 
 **DepVoyage Enterprise** is free, self-hosted and [MIT-licensed](../LICENSE). Platform operators run the shared graph and service owners review releases. [Compare deployments](PRODUCTS.md), review the [Enterprise pilot limits](PRODUCTS.md#enterprise-pilot-limits) or [start with local Team reviews](SMALL_TEAM.md). For a first deployment, [onboard teams and repositories](ORGANIZATION.md) and choose between managed Git and signed CI. For the shared service, [configure publishers](#publish-from-each-repository), [run the hub](#run-the-shared-service) and [check revisions](#check-expected-revisions) before enabling the optional [review portal](#start-the-shared-portal).
 
+For [team assignments](ORGANIZATION.md#one-team-and-many-repositories), start in the directory. For a stale publication, [compare the branch head](OPERATIONS.md#reconcile-a-branch-head) before asking an owner to approve a release.
+
 With signed CI, each repository publishes its own dependency facts after a merge. A central store keeps the latest good copy of each one. Query hosts combine them into a graph that agents, people and pull requests can ask who is affected by a change.
 
 ```mermaid

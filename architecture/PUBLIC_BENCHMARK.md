@@ -4,6 +4,13 @@
 
 [Compare current compiler results](ACCURACY.md#public-scip-replay) · [Inspect the original baseline](#original-seven-project-baseline) · [Follow a live payment request](#live-payment-test) · [Check independent Python cases](#independent-python-checks)
 
+| Evidence | What to use it for |
+| --- | --- |
+| [Pinned public projects](#original-seven-project-baseline) | Reproduce named calls at fixed revisions |
+| [Independent Python checks](#independent-python-checks) | Inspect selected additional sites and their misses |
+| [Commerce workflows](#commerce-workflows) | Verify behavior on a controlled example |
+| [Synthetic incidents](#synthetic-incident-replay) | Test failure classification and abstention under generated conditions |
+
 For compiler agreement, [replay 42,963 SCIP targets across seven projects](ACCURACY.md#public-scip-replay). The study includes per-project precision, recall and F1 for DepVoyage and RepoWise.
 
 Start with the [six-project call benchmark](#reproduce-the-latest-call-results) for a reproducible compiler check. The service, deployment and incident experiments isolate different behaviors and report their limitations alongside the results.

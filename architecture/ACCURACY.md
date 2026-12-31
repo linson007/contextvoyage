@@ -4,7 +4,10 @@
 
 For each study, check the scored population and first-run misses before using a replay result. A fix informed by a project needs validation on independent code.
 
-Use these results to decide which evidence needs inspection. Each row measures a different task.
+**Read the result in context.** In the [seven-project compiler replay](#public-scip-replay), repository-wide analysis matched 42,783 of 42,963 reference targets. Folder-isolated analysis matched 31,130. Check whether your workspace can use that broader scope and keep the [folder-grant restrictions](../GATEWAY.md) in mind.
+
+<details>
+<summary>Browse all studies by workload and limitation</summary>
 
 | Evaluation | What was measured | Limits |
 | --- | --- | --- |
@@ -35,6 +38,8 @@ Use these results to decide which evidence needs inspection. Each row measures a
 | [Historical schema changes](#historical-schema-changes) | 37 expected differences across ten public Git commits | Selected Protobuf and Avro files. Compatibility still requires external checks |
 | [Public event benchmark](#public-event-benchmark) | 54 static sites, 13 negative controls and 8 dynamic calls across 25 public files | Selected examples and integration code used for development |
 | Synthetic ambiguity check | 100 of 100 intended HTTP pairs, zero unexpected pairs, zero links for 100 unknown hosts and 100 ambiguous imports | Generated repetition of the same route and package name |
+
+</details>
 
 Run `python3 -m benchmarks.benchmark_abstention` for the synthetic check. The Python package fallback considers multi-part absolute imports with a unique matching definition. It does not execute imports, evaluate the installed package environment or infer dynamic exports. One-hop re-exports and simple constructor fields have limited support.
 

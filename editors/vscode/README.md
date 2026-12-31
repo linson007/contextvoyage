@@ -31,6 +31,8 @@ depvoyage team-review --workspace "$PWD" orders/api.py
 
 Open the indexed `commerce` folder in the extension development host. Select `orders/api.py` and run **DepVoyage: Review Active File**. Check the `order.cancelled` subscription at `shipping/listener.py:1`. The workspace includes only Orders and Shipping, so a count of one leaves wider coverage unknown. Check the selected repositories, supported source and last refresh in the draft. Use **Team workspace → Add repositories** in `depvoyage web` to include Warehouse and repeat.
 
+To check the same file outside the editor, run `depvoyage review --file orders/api.py` from the indexed workspace. Compare the Shipping citation in the terminal with the output channel. The extension runs the CLI. [Agent setup](https://linson007.github.io/depvoyage/setup.html) is a separate choice.
+
 This example needs no compiler. Check [optional compiler requirements](../../architecture/COMPILER.md) for Java, TypeScript and Go. The private SQLite index stores searchable source. A connected agent has read access to the entire selection.
 
 ## Check the same change in the terminal

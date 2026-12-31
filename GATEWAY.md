@@ -6,6 +6,8 @@
 | Several accounts on a host | [Unix relay](#deploy-for-separate-accounts) | Peer UID and operator grants, optional [federation](architecture/IDENTITY.md) |
 | Remote MCP client | [Streamable HTTP](#streamable-http) | `http` extra, issuer policy and an access token |
 
+[Try the gateway under your own account](#try-it-under-your-own-account) before deploying it for other users. In the exercise, verify that Fulfilment is visible, Partners is hidden and revoking the grant removes access. [Check the identity rules](architecture/IDENTITY.md) if a signed subject has narrower access.
+
 The 1.x local workflow is stable. Treat shared deployment as a controlled pilot. Before rolling out an upgrade, [rehearse recovery](architecture/READINESS.md#upgrade-and-rollback), compare tool grants and verify that each test identity can read only its authorized evidence. Retest with tokens issued and revoked by the intended provider.
 
 For folder grants inside a Git checkout, index with `--compiler-scope restricted` and keep that flag on sync. Repository-wide indexes reject folder grants. Upgrade readers before writers. For grants to entire sibling checkouts, use [workspace scope](architecture/COMPILER.md#choose-a-compiler-scope).

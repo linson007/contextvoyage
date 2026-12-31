@@ -1,5 +1,7 @@
 # Investigating changes and failures
 
+[Plan a change](../GUIDE.md#plan-a-change-from-a-ticket) using the saved graph or [investigate a failed request](#try-the-warehouse-example) using a trace. [Open the read-only incident demo](https://linson007.github.io/depvoyage/dashboard.html?view=traces) to inspect a Warehouse timeout.
+
 A warehouse timeout recorded in a trace establishes an observed failure. A path from Orders to Warehouse in the index only shows where a request could travel. If the trace cannot distinguish competing failures, leave the primary cause open and ask for the missing spans.
 
 Use `investigate_change` to plan a change against the current index. Use `inspect_flow` to check local decisions in Python, Java, TypeScript and Go. After a failure, `diagnose_incident` follows visible span ancestry and looks for static callers of the observed URLs. All three are read-only MCP tools and CLI commands. Reindex once after upgrading to create the new tables.

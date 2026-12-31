@@ -5,6 +5,8 @@
 | Workspace busy | [Find the active writer](#troubleshoot-a-busy-local-workspace) | One refresh completes and the timestamp advances. |
 | Unexpected branch | [Compare the branch head](#reconcile-a-branch-head) | The intended commit matches the indexed revision. |
 | Refresh failed | [Inspect indexing jobs](#check-organization-indexing) | The failed repository has a fresh successful job. |
+| Stale citation | [Check the last refresh](../GUIDE.md#keep-the-index-current) | Repeat the lookup and check the returned file digest |
+| Missing method | Check [compiler scope](COMPILER.md#choose-a-compiler-scope), parse errors and [gateway grants](../GATEWAY.md#method-context-permissions) | Verify a known declaration in a permitted file at the expected revision |
 | Deployment mismatch | [Check the release window](#investigate-a-deployment) | The observed revision agrees with the release plan. |
 
 The following commands are for a pilot on trusted machines. Refresh older indexes before querying. For a reproducible example, run the [warehouse replay](INVESTIGATION.md#try-the-warehouse-example) first and keep the same shell.
