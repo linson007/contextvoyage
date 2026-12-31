@@ -148,6 +148,9 @@ const DirectoryUI = (() => {
         data.settings ? "Save settings" : "Create organization"));
   }
 
+  const deleteTeam = id => button("remove-team","Delete team",id,"workspace-danger");
+  const deleteRegistration = name => button("remove-repository","Delete registration",name,"workspace-danger");
+
   function teamForm(team = {}) {
     return group(team.id ? "Edit team" : "Add a team",
       form("teams", `<div class="dir-fields">${input("id","Team ID",team.id,team.id ? "readonly" : 'required placeholder="shop/orders"')}
@@ -156,7 +159,7 @@ const DirectoryUI = (() => {
         area("members","Members · gateway caller IDs",team.members || [],"One ID per line") +
         '<p>Owners with depvoyage:manage can schedule jobs for their primary repositories. Membership alone does not grant access.</p>',
         team.id ? "Save team" : "Create team"),
-      team.id ? button("remove-team","Remove team",team.id) : "");
+      team.id ? deleteTeam(team.id) : "");
   }
 
   const teamChoices = data => [["","Unassigned"],...data.teams.map(t=>[t.id,t.name+" · "+t.id])];
@@ -174,7 +177,7 @@ const DirectoryUI = (() => {
       '<p>Separate IDs with commas or new lines. The map uses assigned teams. File reviews retain indexed owners. Path assignments override both.</p>' +
       (repo.managed ? `<label class="dir-check"><input type="checkbox" name="enabled" ${repo.enabled?"checked":""}>Enable managed indexing</label>` : ""),
       repo.registered ? "Save repository" : "Register repository"),
-      operator && repo.registered ? button("remove-repository","Delete registration",repo.name,"workspace-danger") : "");
+      operator && repo.registered ? deleteRegistration(repo.name) : "");
   }
 
   function discovery(data, kind, selection, primary="") {
@@ -211,7 +214,7 @@ const DirectoryUI = (() => {
           (connections ? button("team-links","Connections","team:"+t.id) : "") : "");
       return `<div class="list"><div class="row"><b>${h(t.name)}</b>${status(t.id)}</div>
         <p>${countLabel(repos.length,"repository","repositories")}${data.admin ? " · "+countLabel(t.owners.length,"owner")+" · "+countLabel(t.members.length,"member") : ""}</p>
-        <div class="actions">${button("team-filter","View repositories",t.id)}${controls}</div></div>`;
+        <div class="actions">${button("team-filter","View repositories",t.id)}${controls}${data.admin ? deleteTeam(t.id) : ""}</div></div>`;
     });
     const empty = query ? "No matching teams." : "Add the teams that maintain your software before registering repositories.";
     return group("Team directory", filter + (items.join("") || "<p>"+empty+"</p>"),
@@ -266,6 +269,7 @@ const DirectoryUI = (() => {
       if (!jobs && data.admin && data.teams.length) controls.push(button("repo",r.registered?"Edit repository":"Register",r.name));
       if (!jobs && operator && filter.startsWith("team:") && [r.primary,...r.contributors].includes(filter.slice(5)))
         controls.push(button("detach","Remove from team",r.name));
+      if (!jobs && operator && data.admin && r.registered) controls.push(deleteRegistration(r.name));
       if (jobs && job && r.operate && !["running","paused"].includes(job.phase)) {
         if (["queued","retry"].includes(job.phase)) controls.push(button("cancel","Cancel job",r.name));
         if (job.phase!=="queued") controls.push(button("queue",["failed","retry"].includes(job.phase)?"Retry now":"Index now",r.name));
@@ -602,7 +606,12 @@ const DirectoryUI = (() => {
         return save("repositories",{repositories:[{name:value,...edit}]},"repositories");
       }
       if(name==="remove-team") {
-        if (confirm("Remove this unassigned team from the directory?")) return save("remove_team",{id:value},"teams");
+        const linked=data.repositories.filter(r=>r.primary===value || r.contributors.includes(value) ||
+          Object.values(r.paths).includes(value) || r.access?.includes(value));
+        if (linked.length) throw Error(`Before deleting ${value}, clear its ownership, path and access assignments in Repositories (${linked.map(r=>r.name).slice(0,5).join(", ")}${linked.length>5?"…":""}).`);
+        if (data.teams.length===1 && data.counts.registered)
+          throw Error("Keep at least one team while repositories are registered. Add another team first.");
+        if (confirm(`Delete team ${value} and its membership list from the directory?`)) return save("remove_team",{id:value},"teams");
         return;
       }
       if(["all","toggle","clear"].includes(name)) {

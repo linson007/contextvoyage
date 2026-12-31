@@ -211,6 +211,10 @@ async function check(browser) {
       await page.locator("#results").getByText("orders/api.py",{exact:true}).waitFor();
       await page.click('nav [data-page="directory"]');
       await action("tab","teams");
+      await page.setViewportSize({width:390,height:840});
+      await action("remove-team","orders");
+      await page.locator(".dir-error").getByText(/Before deleting orders/).waitFor();
+      assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1));
       await action("team-filter","orders");
       page.once("dialog",d=>d.accept());
       await action("detach","orders");
@@ -219,7 +223,8 @@ async function check(browser) {
       await page.selectOption("[data-task=repositories] [name=primary]","orders");
       await submit("repositories");
       await page.locator(".dir-repo").getByText(/orders · Managed/).waitFor();
-      await action("repo","orders");
+      await page.locator(".dir-repo [data-do=remove-repository]").waitFor();
+      assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1));
       page.once("dialog",d=>d.accept("wrong"));
       await action("remove-repository","orders");
       await page.locator(".dir-error").getByText(/exact repository name/).waitFor();
@@ -229,8 +234,11 @@ async function check(browser) {
       await page.locator(".dir-repo").getByText(/Unregistered/).waitFor();
       assert.equal(inventory().counts.registered,0);
       assert(fs.existsSync(path.join(work,"orders","api.py")));
+      assert.equal(await page.locator("[data-do=remove-repository]").count(),0);
       await action("tab","teams");
-      await action("team","orders");
+      page.once("dialog",d=>d.dismiss());
+      await action("remove-team","orders");
+      assert.equal(inventory().counts.teams,1);
       page.once("dialog",d=>d.accept());
       await action("remove-team","orders");
       await page.locator("[data-task=teams] [name=id]:not([readonly])").waitFor();

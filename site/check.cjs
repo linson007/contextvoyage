@@ -1064,6 +1064,10 @@ async function checkEnterprise(page, base) {
     await frame.getByText("Index health",{exact:true}).first().waitFor();
     await click('[data-do=tab][data-value=teams]');
     assert.equal(await frame.locator("[data-deployment], [data-do=remove-repository], [data-do=detach], [data-do=remove-team]").count(),0);
+    await click('[data-do=tab][data-value=repositories]');
+    await frame.locator(".dir-repo").first().waitFor();
+    assert.equal(await frame.locator("[data-do=remove-repository], [data-do=detach]").count(),0);
+    await click('[data-do=tab][data-value=teams]');
     await frame.getByText("Team directory",{exact:true}).waitFor();
     await click('[data-do=team-links][data-value="team:shop/shipping"]');
     await frame.locator('[data-peer="team:shop/orders"]').waitFor();

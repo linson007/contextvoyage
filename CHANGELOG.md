@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.69 · Directory deletion controls · 31 December 2026
+
+- Administrators can choose **Delete team** on a team row. The local operator can choose **Delete registration** on a registered repository row. [Review what deletion retains](architecture/ORGANIZATION.md#remove-ownership-or-delete-a-registration). Restart the dashboard and reload the page after upgrading. Permissions and saved indexes are unchanged.
+
 ## v1.1.68 · Trace configured batch jobs and schema-qualified migrations · 31 December 2026
 
 - [Check a Spring Batch job name](architecture/BATCHES.md#check-a-configured-job-name) against its property citation in the dashboard, CLI or Full MCP. A unique setting can label an unnamed job without changing its graph ID or trigger. Explicit XML parents can resolve to a unique sibling module under the same top-level folder and source set.
