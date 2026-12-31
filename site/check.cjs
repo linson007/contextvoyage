@@ -106,7 +106,7 @@ const { chromium } = require("playwright-core"),
       }
       await page.setViewportSize(previous);
     }
-    assert.equal(await page.innerText(".hero h1"), "Know what breaks before you change code.");
+    assert.equal(await page.innerText(".hero h1"), "See who depends on your code.");
     await page.click('[data-phase="after"]');
     assert.match(await page.innerText(".caption"), /2 previous consumers · 0 current consumers/);
     await page.click(".wms");
@@ -114,10 +114,54 @@ const { chromium } = require("playwright-core"),
     await page.click('[data-phase="before"]');
     assert.match(await page.innerText(".caption"), /orders\/api.py:3/);
     await page.locator(".hero .cta").click();
+    await page.waitForURL("**/how-it-works.html");
+    const video = page.locator(".tour video");
+    assert.ok((await sitemap.text()).includes("/how-it-works.html</loc>"));
+    assert.equal(await page.locator("#steps section").count(), 6);
+    assert.match(await page.innerText("#steps"), /shipping\/listener.py:1/);
+    assert.match(await page.innerText("#steps"), /warehouse\/release.py:1/);
+    const warehouse = page.getByRole("checkbox", {name: "Include Warehouse in the index"});
+    await warehouse.uncheck();
+    assert.match(await page.innerText(".scope-demo"), /1 visible subscriber/);
+    assert.doesNotMatch(await page.innerText(".scope-demo"), /warehouse\/release.py/);
+    await warehouse.check();
+    assert.match(await page.innerText(".scope-demo"), /2 visible subscribers/);
+    assert.match(await page.innerText(".scope-demo"), /warehouse\/release.py:1/);
+    const commit = (await page.locator("footer .rev").getAttribute("href")).split("/").at(-1);
+    const sources = await page.locator("#steps small a").evaluateAll(links => links.map(a => a.href));
+    assert.equal(sources.length, 7);
+    for (const href of sources) {
+      assert.ok(href.includes("/blob/" + commit + "/depvoyage/"));
+      assert.match(href, /\.py#L[1-9]\d*$/);
+    }
+    await page.locator("#steps summary").click();
+    const request = JSON.parse(await page.locator("#steps details code").textContent());
+    assert.deepEqual(request.params, {name: "review_change", arguments: {paths: ["orders/api.py"]}});
+    for (const width of [1350, 390, 320]) {
+      await page.setViewportSize({ width, height: 850 });
+      await page.evaluate(() => scrollTo(0, 0));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (process.env.TOUR_SHOTS) await page.screenshot({path: `/tmp/depvoyage-tour-${width}.png`, fullPage:true});
+      for (const start of [32, 0, 8, 16, 24, 40]) {
+        await page.locator(`[data-seek="${start}"]`).click();
+        await page.waitForFunction(t => {
+          const movie = document.querySelector("video");
+          return movie.readyState >= 2 && !movie.paused && movie.currentTime > t && movie.currentTime < t + 8 &&
+            document.querySelector("[data-seek][aria-current=true]").dataset.seek === String(t);
+        }, start, {timeout: 6000});
+        await video.evaluate(el => el.pause());
+      }
+      assert.equal(await video.evaluate(el => el.duration), 48);
+      await page.goto(base);
+      if (process.env.TOUR_SHOTS) await page.screenshot({path: `/tmp/depvoyage-start-${width}.png`, fullPage:true});
+      await page.locator(".hero .cta").click();
+    }
+    await page.goto(base);
+    await page.locator(".hero .secondary").click();
     await page.waitForURL("**/dashboard.html?view=review");
     await page.frameLocator(".demo-page iframe").locator("#sample-result .consumer-row").first().waitFor();
     await page.goto(base);
-    await page.locator(".hero .secondary").click();
+    await page.locator('#setup a[href="docs.html#review-two-repositories"]').click();
     await page.waitForURL("**/docs.html#review-two-repositories");
     await page.locator("#review-two-repositories").waitFor();
     await page.goto(base);
@@ -136,6 +180,7 @@ const { chromium } = require("playwright-core"),
     for (const url of ["context.html", "docs.html#run-a-first-review", "shadow.html", "spring.html", "injection.html"]) {
       assert.equal(await page.locator(`.resource-list a[href="${url}"]`).count(), 1);
     }
+    await page.getByText("Guides and comparisons", {exact:true}).click();
     await page.click('.resource-list a[href="docs.html#run-a-first-review"]');
     assert.match(await page.locator("#run-a-first-review ~ pre code").first().innerText(), /depvoyage review --explain/);
     await page.goto(base);
@@ -180,9 +225,10 @@ const { chromium } = require("playwright-core"),
     await checkDemo(page);
     await checkEnterprise(page, base);
     await page.goto(base);
-    assert.equal(await page.locator(".hero .secondary").getAttribute("href"), "docs.html#review-two-repositories");
+    assert.equal(await page.locator(".hero .secondary").getAttribute("href"), "dashboard.html?view=review");
     for (const [view, title] of [["review","Team review"], ["planner","Change Planner"], ["map", "Dependency map"], ["files", "Files"], ["api", "API & events"], ["batches", "Batch & exports"], ["database", "Database"], ["connections", "Connections"]]) {
       await page.goto(base);
+      await page.getByText("More demos", {exact:true}).click();
       await page.click(`#review a[href="dashboard.html?view=${view}"]`);
       await page.waitForURL(`**/dashboard.html?view=${view}`);
       const frame = page.frameLocator(".demo-page iframe");
@@ -197,6 +243,7 @@ const { chromium } = require("playwright-core"),
     await page.locator('.results a[href="dashboard.html?view=api"]').click();
     await page.waitForURL("**/dashboard.html?view=api");
     await page.goto(base);
+    await page.getByText("More demos", {exact:true}).click();
     await page.click('#dashboard a[href="docs.html#open-the-local-dashboard"]');
     await page.waitForURL("**/docs.html#open-the-local-dashboard");
     assert.equal(await page.title(), "DepVoyage");
@@ -261,6 +308,7 @@ const { chromium } = require("playwright-core"),
     await page.waitForURL("**/docs.html#choose-what-to-index");
     assert.match(await page.locator("#change-a-saved-selection ~ .table table").first().innerText(), /--reconfigure/);
     await page.goto(base);
+    await openSetupOptions();
     await page.click('#setup a[href="setup.html"]');
     await page.waitForURL("**/setup.html");
     assert.equal(await page.locator('article a[href="enterprise.html#check-cucumber-steps"]').count(), 1);
@@ -268,6 +316,7 @@ const { chromium } = require("playwright-core"),
       assert.equal(await page.locator(`#directory a[href="${guide}.html"]`).count(), 1);
     }
     await page.goto(base);
+    await page.getByText("Guides and comparisons", {exact:true}).click();
     await page.click('.resource-list a[href="tools.html"]');
     await page.locator('article p a[href="#compact-mode"]').click();
     await page.waitForURL("**/tools.html#compact-mode");
@@ -303,6 +352,7 @@ const { chromium } = require("playwright-core"),
       "small-team.html#change-a-saved-workspace", "enterprise-dashboard.html?view=connections",
       "enterprise.html#choose-pr-gate-checks", "review-portal.html", "dashboard.html?view=review",
       "organization.html", "enterprise-dashboard.html?view=directory", "enterprise-dashboard.html?view=map", "dashboard.html?view=directory"]) {
+      await page.getByText("Teams and Enterprise", {exact:true}).click();
       await page.click(`#teams a[href="${target}"]`);
       await page.waitForURL(`**/${target}`);
       if (target.includes("#")) await page.locator("#" + target.split("#")[1]).waitFor();
@@ -328,6 +378,7 @@ const { chromium } = require("playwright-core"),
       }
       await page.goto(base);
     }
+    await page.getByText("Teams and Enterprise", {exact:true}).click();
     await page.click('#teams a[href="enterprise.html"]');
     await page.waitForURL("**/enterprise.html");
     assert.equal(await page.locator("h1").textContent(), "One service graph for many teams");
@@ -343,6 +394,7 @@ const { chromium } = require("playwright-core"),
     }
     await page.click(".carrier");
     assert.match(await page.textContent(".caption"), /Shipping/);
+    await page.getByText("Guides and comparisons", {exact:true}).click();
     await page.click('.resource-list a[href="compare.html"]');
     await page.waitForURL("**/compare.html");
     assert.equal(await page.locator("#scenarios h3").count(), 8);
@@ -402,8 +454,9 @@ const { chromium } = require("playwright-core"),
     await page.waitForFunction(() => Boolean(document.querySelector(".search").onclick));
     await page.keyboard.press("/");
     assert.equal(await page.locator(".search-status").textContent(), "Popular destinations");
-    assert.equal(await page.locator(".results a").count(), 5);
+    assert.equal(await page.locator(".results a").count(), 6);
     for (const [query, href] of [
+      ["how indexing works", "how-it-works.html"], ["MCP internals", "how-it-works.html"],
       ["Spring Batch","batches.html#batch-jobs-and-file-exchanges"], ["list_batches","tools.html#list_batches"],
       ["Batch & exports","dashboard.html?view=batches"],
       ["quickstart","docs.html#quick-start"], ["Codex","docs.html#connect-a-coding-agent"],
@@ -978,6 +1031,7 @@ async function checkEnterprise(page, base) {
   for (const width of [1280, 320]) {
     await page.setViewportSize({width, height:850});
     await page.goto(base);
+    await page.getByText("Teams and Enterprise", {exact:true}).click();
     await page.click('#teams a[href="enterprise-dashboard.html"]');
     await frame.getByRole("heading", {name:"Organization", exact:true}).waitFor();
     assert.equal(await frame.locator("progress").getAttribute("value"), "2");

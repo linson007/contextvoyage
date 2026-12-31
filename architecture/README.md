@@ -1,5 +1,7 @@
 # How DepVoyage works
 
+New to indexing? [Watch one Python call become an MCP answer](https://linson007.github.io/depvoyage/how-it-works.html) before exploring the multi-language example.
+
 ## Follow a customer request
 
 A customer buys three units and wants to cancel just one. A developer proposes sending an item quantity with the cancellation event. Where does that decision matter?

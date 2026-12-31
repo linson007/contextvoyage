@@ -4,7 +4,7 @@
 
 DepVoyage indexes local Git checkouts and shows callers, owners and suggested tests across repositories. Follow file and line citations in the CLI, dashboard or your coding agent.
 
-[Try the Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=review) · [User guide](https://linson007.github.io/depvoyage/docs.html) · [MCP reference](https://linson007.github.io/depvoyage/tools.html)
+[Watch how indexing works in 48 seconds](https://linson007.github.io/depvoyage/how-it-works.html) · [Try the Commerce demo](https://linson007.github.io/depvoyage/dashboard.html?view=review) · [User guide](https://linson007.github.io/depvoyage/docs.html) · [MCP reference](https://linson007.github.io/depvoyage/tools.html)
 
 For Spring Boot and Spring Batch, [trace a batch export](https://linson007.github.io/depvoyage/dashboard.html?view=batches) from its XML or Java definition to a file reader. [Run the local example](architecture/BATCHES.md) to check launchers, steps and cross-repository impact.
 

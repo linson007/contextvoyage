@@ -4,7 +4,7 @@
 
 DepVoyage indexes selected Git checkouts locally. API owners, platform engineers and coding agents can trace current and former consumers, verify cited source lines and choose tests to run. Check coverage before drawing conclusions from an empty result.
 
-[Try the Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review) · [Review two repositories locally](#review-two-repositories) · [Run a first review on your code](#run-a-first-review) · [Project site](https://linson007.github.io/depvoyage/)
+[Watch how indexing works in 48 seconds](https://linson007.github.io/depvoyage/how-it-works.html) · [Try the Commerce review](https://linson007.github.io/depvoyage/dashboard.html?view=review) · [Review two repositories locally](#review-two-repositories) · [Run a first review on your code](#run-a-first-review) · [Project site](https://linson007.github.io/depvoyage/)
 
 ## Quick start
 

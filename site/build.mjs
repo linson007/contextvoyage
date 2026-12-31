@@ -1,3 +1,4 @@
+import { tourPage } from "./tour.mjs";
 import { compare } from "./compare.mjs";
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -129,7 +130,7 @@ rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
 const copy = (file, name) => copyFileSync(file, "dist/" + name);
 copy("../setup.md", "setup.md");
-for (const name of ["style.css", "app.js", "mark.svg"]) copy(name, name);
+for (const name of ["style.css", "app.js", "mark.svg", "tour.mp4", "tour.png"]) copy(name, name);
 for (const font of ["manrope", "newsreader"]) {
   const folder = "node_modules/@fontsource-variable/" + font + "/";
   copy(folder + "LICENSE", font + "-license.txt");
@@ -346,6 +347,14 @@ function render(page) {
 for (const page of catalog) page.html = render(page);
 const common = { catalog, repo, rev, sourceRef, esc, groups: Object.keys(groups), siteUrl };
 const output = new Map();
+const tour = {
+  url: "how-it-works.html", title: "How DepVoyage works",
+  description: "Watch a Python publish call become a searchable SQLite relationship, then follow an MCP review to both subscribers in the Commerce sample.",
+};
+const sample = JSON.parse(execFileSync("python3", ["-m", "scripts.site_tour"], { cwd: ".." }));
+output.set(tour.url, layout(common, tour, tourPage(common, read, sample)));
+search.push(["How indexing works", "Video · Parsing, extraction and MCP commands", tour.url,
+  "how it works indexer internals parser extractors SQLite syntax tree tools/call review_change walkthrough tutorial"]);
 for (const page of catalog) {
   const deploymentsPage = page.base === "products"
     ? `<main id="main" class="deployments wrap"><article id="depvoyage-team-or-enterprise">${page.html}</article></main>`
@@ -525,6 +534,7 @@ output.set(
 );
 output.set(sourcegraph.url, layout(common, sourcegraph, sourcegraph.content));
 const suggested = [
+  ["How indexing works", "48-second video", tour.url],
   ["Install DepVoyage", "Quick start", "docs.html#install-it-yourself"],
   ["Connect a coding agent", "Quick start", "docs.html#connect-a-coding-agent"],
   ["Review an event removal", "Commerce demo", "dashboard.html?view=review"],

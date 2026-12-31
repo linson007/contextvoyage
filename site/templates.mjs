@@ -9,7 +9,7 @@ const branch = icon(
 const cube = icon('<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>');
 const wave = icon('<path d="M2 12h4l4-9 4 18 4-9h4"/>');
 const network = `<section class="network" aria-label="Interactive order cancellation example">
-  <div class="panelbar"><strong>Remove the publisher</strong><div role="group" aria-label="Event publication">
+  <div class="panelbar"><strong>Remove the event</strong><div role="group" aria-label="Event publication">
     <button data-phase="before" aria-pressed="true">Before</button>
     <button data-phase="after" aria-pressed="false">After</button>
   </div></div>
@@ -25,34 +25,36 @@ const network = `<section class="network" aria-label="Interactive order cancella
     <button class="stepnode carrier" data-after="Shipping subscribed at shipping/listener.py:1. Ask @shop/shipping to verify carrier cancellation." data-caption="Shipping owns shipping/listener.py:1. Ask @shop/shipping to verify that shipment cancellations still reach the carrier." aria-pressed="false">${cube} Shipping</button>
     <span class="state blocked">Subscriber</span><span class="state unknown">Subscriber</span>
   </div>
-  <div class="caption" aria-live="polite">Removing order.cancelled leaves 2 previous consumers and 0 current consumers. Select a node to inspect the evidence.</div>
+  <div class="caption" aria-live="polite">Orders publishes order.cancelled. Shipping and Warehouse both subscribe. Select a box to see the source line.</div>
 </section>`;
 
 export function home({ esc }, latest) {
   return `<main id="main">
   <div class="hero wrap">
     <div class="pitch">
-      <h1>Know what breaks <em>before you change code.</em></h1>
-      <p>DepVoyage maps how services use APIs, events and databases across repositories. You and your coding agent can trace a proposed change to the teams it affects, check the source lines and find tests to run.</p>
-      <div class="actions"><a class="cta" href="dashboard.html?view=review">See who relies on this event ${arrow}</a><a class="secondary" href="docs.html#review-two-repositories">Run the sample locally ${arrow}</a></div>
+      <h1>See who depends <em>on your code.</em></h1>
+      <p>DepVoyage scans your local repositories and maps how services use APIs, events and databases. Before you change one, find the teams to ask and the tests to run.</p>
+      <div class="actions"><a class="cta" href="how-it-works.html">Watch how it works · 48s ${arrow}</a><a class="secondary" href="dashboard.html?view=review">Try the demo ${arrow}</a></div>
     </div>
     ${network}
   </div>
   <section class="wrap quick" id="setup" aria-labelledby="setup-title">
     <div>
-      <h2 id="setup-title">Set up DepVoyage</h2>
-      <p>DepVoyage is open source under the MIT license. Run reviews locally without an LLM. DepVoyage stores searchable source in a private SQLite index. A connected local agent can read the whole selection.</p>
-      <p>Install with uv and run <code>depvoyage init</code> to choose Teams, or paste the prompt into your agent in a trusted repository.</p>
-      <p>For <a href="context.html#retrieve-method-context">method context</a>, choose compact or full MCP. <a href="context.html#plan-a-multi-part-lookup">Try a multi-part question</a>.</p>
+      <h2 id="setup-title">Try it locally</h2>
+      <p>Run a review without an LLM. Install with uv and run <code>depvoyage init</code>, or paste the prompt into your coding agent in a trusted repository.</p>
+      <p>Choose folders carefully. DepVoyage saves searchable source in a local SQLite index. A connected agent can read everything you select.</p>
       <div class="setup-links">
-        <a href="setup.html">Read the setup prompt ${arrow}</a>
         <a href="docs.html#install-it-yourself">Install with uv ${arrow}</a>
+        <a href="docs.html#review-two-repositories">Run the sample ${arrow}</a>
       </div>
     </div>
     <div class="terminal"><div class="terminalbar">Ask my agent</div><pre><code>Read https://linson007.github.io/depvoyage/setup.md and set up DepVoyage in this repository.</code></pre></div>
     <details class="setup-options">
       <summary>More setup options</summary>
       <div class="setup-links">
+        <a href="setup.html">Read the setup prompt ${arrow}</a>
+        <a href="context.html#retrieve-method-context">Find method context ${arrow}</a>
+        <a href="context.html#plan-a-multi-part-lookup">Try a multi-part question ${arrow}</a>
         <a href="organization.html#interactive-enterprise-setup">Set up the Enterprise pilot ${arrow}</a>
         <a href="docs.html#connect-a-coding-agent">Connect an agent ${arrow}</a>
         <a href="docs.html#run-a-first-review">Run your first review ${arrow}</a>
@@ -65,10 +67,13 @@ export function home({ esc }, latest) {
       </div>
     </details>
   </section>
-  <section class="wrap quick" id="dashboard" aria-labelledby="dashboard-title">
+  <section class="wrap explore">
+    <h2>Explore DepVoyage</h2>
+    <details><summary>More demos</summary>
+  <section class="quick" id="dashboard" aria-labelledby="dashboard-title">
     <div>
       <h2 id="dashboard-title">Try it with sample code</h2>
-      <p>Compare a removed publisher with a broken file in the read-only Commerce example. See who still subscribes and when the current count is unknown.</p>
+      <p>Try the read-only Commerce sample. Compare removing the publish call with introducing a syntax error. A broken file leaves the current subscriber count unknown.</p>
       <p>Use the source links to choose reviewers. Run independent contract tests to check actual API responses and event payloads.</p>
       <a href="docs.html#open-the-local-dashboard">Open the dashboard on your code ${arrow}</a>
     </div>
@@ -83,7 +88,9 @@ export function home({ esc }, latest) {
       <a href="dashboard.html?view=connections">${branch}<span>Compare service connections<small>Expand the API call and event between Orders and Shipping</small></span>${arrow}</a>
     </div>
   </section>
-  <section class="wrap home-section" id="teams" aria-labelledby="teams-title">
+    </details>
+    <details><summary>Teams and Enterprise</summary>
+  <section class="home-section" id="teams" aria-labelledby="teams-title">
     <div class="section-heading">
       <h2 id="teams-title">Choose a deployment</h2>
       <a href="products.html">Compare Teams and Enterprise ${arrow}</a>
@@ -112,7 +119,9 @@ export function home({ esc }, latest) {
       </div>
     </div>
   </section>
-  <section class="wrap home-section" aria-labelledby="guides-title">
+    </details>
+    <details><summary>Guides and comparisons</summary>
+  <section class="home-section" aria-labelledby="guides-title">
     <div class="section-heading">
       <h2 id="guides-title">Documentation and reference</h2>
       <a href="walkthrough.html">Read the product walkthrough ${arrow}</a>
@@ -135,6 +144,8 @@ export function home({ esc }, latest) {
         : `<details><summary>Frameworks, architecture and evaluations</summary><ul class="resource-list">${links}</ul></details>`;
     }).join("")}
   </section>
+    </details>
+  </section>
   <div class="news"><div class="wrap"><strong>Latest update</strong><a href="changelog.html#${latest.id}">${esc(latest.label)} ${arrow}</a></div></div>
 </main>`;
 }
@@ -154,7 +165,7 @@ export function layout({ catalog, repo, rev, sourceRef, esc, groups, siteUrl }, 
     '<a class="brand" href="index.html"><img src="mark.svg" width="33" height="33" alt="">DepVoyage</a>';
   const title = esc(page
     ? page.title === "DepVoyage" ? page.title : page.title + " · DepVoyage"
-    : "DepVoyage · Know what breaks before you change code");
+    : "DepVoyage · See who depends on your code");
   const nav = groups
     .map(
       (name) =>
@@ -191,7 +202,7 @@ ${page?.unlisted ? '<meta name="robots" content="noindex">' : ""}
 <header><div class="wrap top">${brand}
 <button class="toggle" aria-label="Main menu" aria-expanded="false" aria-controls="primary">${icon('<path d="M3 5h18M3 12h18M3 19h18"/>', 22)}</button>
 <nav id="primary" aria-label="Main">
-${primaryLink("docs.html", "Docs", onGuide)}${link("dashboard.html?view=review", "Try a review")}${link("docs.html#install-it-yourself","Install")}${link("docs.html#connect-a-coding-agent","Connect an agent")}${primaryLink("dashboard.html", "Demos", onDemo)}${link("products.html", "Deployments")}${link("compare.html", "Compare tools")}
+${primaryLink("docs.html", "Docs", onGuide)}${link("how-it-works.html", "How it works")}${primaryLink("dashboard.html", "Demos", onDemo)}${link("docs.html#install-it-yourself","Install")}${link("products.html", "Deployments")}
 </nav><button class="search" aria-label="Search documentation" aria-keyshortcuts="/">${lens}<span>Search</span><kbd aria-hidden="true">/</kbd></button>
 </div></header>
 ${

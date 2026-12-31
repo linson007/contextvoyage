@@ -278,3 +278,48 @@ for (const button of all("[data-metric]")) {
     for (const panel of all("[data-scores]")) panel.hidden = panel.dataset.scores !== button.dataset.metric;
   };
 }
+
+const movie = one(".tour video");
+if (movie) {
+  const buttons = [...all("[data-seek]")];
+  const sync = () => {
+    const current = buttons.filter(button => Number(button.dataset.seek) <= movie.currentTime).at(-1);
+    for (const button of buttons) button.setAttribute("aria-current", String(button === current));
+  };
+  // Simple static preview servers may omit HTTP range support. A local
+  // object URL makes even the first chapter jump seekable on those hosts.
+  let localMovie;
+  for (const button of buttons) {
+    button.onclick = async () => {
+      const start = Number(button.dataset.seek);
+      if (!movie.seekable.length || movie.seekable.end(0) < start) {
+        localMovie ??= fetch(movie.src).then(response => {
+          if (!response.ok) throw Error("Video unavailable");
+          return response.blob();
+        }).then(blob => { movie.src = URL.createObjectURL(blob); });
+        try {
+          await localMovie;
+        } catch {
+          localMovie = null; // Fall back to the native player.
+        }
+      }
+      movie.currentTime = start;
+      movie.play().catch(() => movie.focus());
+      movie.scrollIntoView({ block: "nearest" });
+    };
+  }
+  one(".chapters").hidden = false;
+  movie.addEventListener("timeupdate", sync);
+  sync();
+}
+
+const warehouse = one(".scope-demo input");
+if (warehouse) {
+  warehouse.parentElement.hidden = false;
+  const [full, limited] = all(".scope-demo [aria-live] > div");
+  warehouse.onchange = () => {
+    full.hidden = !warehouse.checked;
+    limited.hidden = warehouse.checked;
+  };
+  warehouse.onchange();
+}

@@ -1,5 +1,7 @@
 # From source snapshots to agent answers
 
+[Watch a 48-second walkthrough](https://linson007.github.io/depvoyage/how-it-works.html) or read the steps alongside it. Follow a Python publish call through parsing, relationship extraction and SQLite to a local MCP `review_change` request. The example reads the indexed state before an edit.
+
 Follow a removal from Git to the review. The index records the Orders publication and the Shipping subscription. A Git comparison reads the selected edit and checks the saved relationships. Open the previous subscriber at `shipping/listener.py:1` and verify the revision before contacting its owner.
 
 ## The two paths through DepVoyage

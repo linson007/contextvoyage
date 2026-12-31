@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.67 · Follow a Python call from source to an MCP review · 31 December 2026
+
+- [Watch how DepVoyage works](https://linson007.github.io/depvoyage/how-it-works.html) in 48 seconds or read the six steps. Follow a cancellation event from source code to an MCP review. The homepage groups additional demos, deployments and guides under Explore DepVoyage. No index refresh or setup changes are needed.
+
 ## v1.1.66 · Explore change impact across repositories · 30 December 2026
 
 - The homepage introduces local change reviews for developers and coding agents. Try removing an event publisher to see which teams still need to check their consumers. A separate comparison covers DepVoyage and Sourcegraph workflows. No index refresh or configuration changes are needed.

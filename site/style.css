@@ -1596,3 +1596,40 @@ article details.chapter { padding: 0; margin: 0; border: 0; border-top: 1px soli
 .chapter > summary h2 { display: inline; border: 0; padding: 0; font: 750 18px/1.5 Manrope, sans-serif; letter-spacing: -.35px; }
 .chapter[open] > summary { margin-bottom: 8px; }
 .chapter[open] > summary h2 { color: var(--ink); }
+
+.explore { border-top: 1px solid var(--rule); padding-block: 44px; }
+.explore h2 { margin-bottom: 20px; }
+.explore > details { border: 0; border-bottom: 1px solid var(--rule); padding: 0; }
+.explore > details > summary { padding: 18px 0; margin: 0; font-size: 19px; }
+.explore section { border: 0; padding-block: 16px 32px; }
+.explore section h2 { font-size: 32px; margin: 0; }
+.tour { padding-block: clamp(32px,5vw,72px); max-width: 1100px; }
+.tour h1 { font-size: clamp(38px,5vw,62px); text-wrap: balance; }
+.tour p { margin-block: 12px; color: var(--muted); }
+.tour > p { max-width: 65ch; font-size: 18px; }
+.tour a { color: var(--brand); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.player { display: grid; grid-template-columns: minmax(0,1fr) 294px; gap: 28px; align-items: center; margin: 32px 0 52px; font-size: 14px; }
+.player video { background: var(--ink); width: 100%; aspect-ratio: 16/9; border-radius: 16px; }
+.player p { margin-top: 0; }
+.chapters { margin-bottom: 14px; }
+.chapters button { display: flex; width: 100%; padding: 10px 14px; gap: 18px; align-items: center; text-align: left; border-radius: 8px; font-weight: 750; }
+.chapters span { font: 14px var(--mono); color: var(--brand); }
+.chapters button:hover, .chapters [aria-current=true] { background: #ebe7ff; color: var(--brand); }
+#steps { max-width: 740px; margin: auto; overflow-wrap: anywhere; }
+#steps h2 { font-size: clamp(34px,4vw,44px); }
+#steps section { padding-block: 24px; border-bottom: 1px solid var(--rule); }
+#steps h3 { font-size: 22px; }
+#steps small { display: block; margin-top: 16px; }
+#steps pre { margin: 16px 0; }
+#steps details summary { margin: 0; }
+#steps section + h2 { margin-top: 44px; }
+@media (max-width: 900px) {
+  .player { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .chapters:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr)); }
+}
+.scope-demo { background: #efedff; padding: 18px; border-radius: 12px; }
+.scope-demo label { cursor: pointer; font-weight: 750; }
+.scope-demo input { accent-color: var(--brand); width: 18px; height: 18px; vertical-align: middle; }
+.scope-demo code, .scope-demo strong { display: block; }
+.scope-demo strong { margin-block: 12px 4px; }
+.scope-demo p { margin-bottom: 0; }
