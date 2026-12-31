@@ -103,8 +103,14 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
 """,
         )
         commands = (
-            "contextvoyage", "ctxv", "contextvoyage-web", "contextvoyage-sync",
-            "contextvoyage-gateway", "contextvoyage-hub", "contextvoyage-pr", "contextvoyage-governance",
+            "contextvoyage",
+            "ctxv",
+            "contextvoyage-web",
+            "contextvoyage-sync",
+            "contextvoyage-gateway",
+            "contextvoyage-hub",
+            "contextvoyage-pr",
+            "contextvoyage-governance",
         )
         assert not list(binary.glob("depvoyage*")), "Unexpected legacy entry point"
         for cmd in commands:
@@ -131,7 +137,9 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
             '<step id="deliver"><tasklet ref="send"/></step></job>'
         )
         run("contextvoyage", "--db", "batch.sqlite", "index", "workflow")
-        jobs = json.loads(run("contextvoyage", "--db", "batch.sqlite", "list_batches", "--status", "unresolved"))
+        jobs = json.loads(
+            run("contextvoyage", "--db", "batch.sqlite", "list_batches", "--status", "unresolved")
+        )
         if jobs["total"] != 1 or jobs["items"][0]["name"] != "nightly":
             raise ValueError("Installed CLI lost Spring XML job evidence")
         request = {
@@ -150,7 +158,9 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
             "method": "tools/call",
             "params": {"name": "list_batches", "arguments": {"status": "unresolved"}},
         }
-        reply = json.loads(run("contextvoyage", "--db", "batch.sqlite", "serve", data=json.dumps(request) + "\n"))
+        reply = json.loads(
+            run("contextvoyage", "--db", "batch.sqlite", "serve", data=json.dumps(request) + "\n")
+        )
         if json.loads(reply["result"]["content"][0]["text"])["items"] != jobs["items"]:
             raise ValueError("Installed CLI and Full MCP disagree on Spring XML jobs")
         run("contextvoyage", "sample", "commerce")
@@ -221,18 +231,33 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
         run("contextvoyage", "init", "example", "--home", "state", "--yes", "--client", "codex")
         run("contextvoyage", "refresh", "example", "--home", "state")
         run("contextvoyage", "doctor", "example", "--home", "state")
-        config = json.loads(run("contextvoyage", "connect", "--root", "example", "--home", "state", "--print"))
+        config = json.loads(
+            run("contextvoyage", "connect", "--root", "example", "--home", "state", "--print")
+        )
         assert config["mcpServers"]["contextvoyage"]["args"][-1] == "serve"
         for expected in (4, 0):
             result = json.loads(run("contextvoyage", "--db", "check.sqlite", "index", "example"))
             if result["errors"] or result["reindexed"] != expected:
                 raise ValueError(result)
         overview = json.loads(
-            run("contextvoyage", "--db", "check.sqlite", "--organization", "directory.sqlite", "dependency_map")
+            run(
+                "contextvoyage",
+                "--db",
+                "check.sqlite",
+                "--organization",
+                "directory.sqlite",
+                "dependency_map",
+            )
         )
         assert overview["counts"]["repositories"] >= 2
         result = run(
-            "contextvoyage-pr", "check.sqlite", "check.sqlite", "--graph", "check.sqlite", "--junit", "gate.xml"
+            "contextvoyage-pr",
+            "check.sqlite",
+            "check.sqlite",
+            "--graph",
+            "check.sqlite",
+            "--junit",
+            "gate.xml",
         )
         if (
             "Selected evidence checks passed" not in result
@@ -247,13 +272,17 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
             "method": "tools/call",
             "params": {"name": "analyze_impact", "arguments": {"intent": "partial order cancellation"}},
         }
-        reply = json.loads(run("contextvoyage", "--db", "check.sqlite", "serve", data=json.dumps(request) + "\n"))
+        reply = json.loads(
+            run("contextvoyage", "--db", "check.sqlite", "serve", data=json.dumps(request) + "\n")
+        )
         impact = json.loads(reply["result"]["content"][0]["text"])
         if sum(f["relation"] == "consumes" for f in impact["evidence"]) != 2:
             raise ValueError("Missing consumers in installed wheel")
         request["params"] = {"name": "review_change", "arguments": {"paths": ["orders/api.py"]}}
         reply = json.loads(
-            run("contextvoyage", "--db", "check.sqlite", "serve", "--compact", data=json.dumps(request) + "\n")
+            run(
+                "contextvoyage", "--db", "check.sqlite", "serve", "--compact", data=json.dumps(request) + "\n"
+            )
         )
         report = json.loads(reply["result"]["content"][0]["text"])
         cli = json.loads(run("contextvoyage", "--db", "check.sqlite", "review_change", "orders/api.py"))
