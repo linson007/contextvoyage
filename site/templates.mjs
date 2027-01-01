@@ -31,7 +31,7 @@ export function home({ esc, explorePrompt, question }, latest) {
       <h1>A context engine <em>for your codebase.</em></h1>
       <p>ContextVoyage connects code, APIs, events and databases across your repositories in a searchable graph. You and your coding agent can trace a change from one service to the next, with file and line citations.</p>
       <div class="actions"><a class="cta" href="how-it-works.html">Watch how it works · 48s ${arrow}</a><a class="secondary" href="dashboard.html?view=review">Try the demo ${arrow}</a></div>
-      <a class="engine-link" href="system.html">Explore the four index layers ${arrow}</a>
+      <a class="engine-link" href="system.html">Explore the five capabilities ${arrow}</a>
     </div>
   </div>
   <nav class="wrap workflows" aria-label="Explore code context by task">
@@ -115,7 +115,7 @@ export function home({ esc, explorePrompt, question }, latest) {
       ["Framework dependency resolution", "Trace FastAPI, NestJS and .NET providers, ASP.NET Core routes and outbox saves.", "injection.html"],
       ["Runtime validation", "Check five applications and compare default, closed-world and factory-assisted Spring results.", "accuracy.html#application-container-validation"],
       ["Spring dependency injection", "Trace a Java call to its bean and compare deployment settings.", "spring.html"],
-      ["System architecture", "Explore the four index layers behind ContextVoyage’s agent tools.", "system.html"],
+      ["System architecture", "Explore five capabilities available through CLI and MCP.", "system.html"],
       ["Agent evaluation", "Review the Spring PetClinic results and their limits.", "shadow.html"],
     ]].map((items, index) => {
       const links = items.map(([title, body, url]) => `<li><a href="${url}"><strong>${title}</strong><small>${body}</small>${arrow}</a></li>`).join("");
@@ -207,20 +207,32 @@ ${
 </body></html>`;
 }
 
-export const indexLayers = `<figure class="context-stack" aria-label="Agents query four layers through MCP. Source files and optional inputs feed the same SQLite index.">
+export const indexLayers = `<figure class="context-stack" aria-label="Agents use five capabilities through the CLI or MCP. SQLite serves queries. Shared deployments can sync publications from PostgreSQL.">
   <div class="stack-agents">
     <div><b>Review agent</b><small>review_change</small></div>
     <div><b>Incident agent</b><small>diagnose_incident</small></div>
     <div><b>Coding agent</b><small>contextvoyage_explore</small></div>
   </div>
-  <div class="stack-tools"><b>Read-only tools over MCP</b><span>Local workspace or shared gateway with folder permissions</span></div>
+  <div class="stack-tools">
+    <div class="stack-access">
+      <div><b>CLI</b><span>Local workspace</span><small>ctxv explore</small></div>
+      <div><b>MCP</b><span>Local server or shared gateway</span><small>contextvoyage_explore</small></div>
+    </div>
+  </div>
   <div class="stack-layers">
     <a href="#lexical-search"><b>1 · Lexical</b><span>BM25 and literal search</span><small>search_code</small></a>
     <a href="#symbol-graph"><b>2 · Symbol graph</b><span>AST, compiler and SCIP</span><small>find_symbol</small></a>
     <a href="#service-contracts"><b>3 · Contracts</b><span>Routes, topics and consumers</span><small>references</small></a>
     <a href="#semantic-search"><b>4 · Semantic</b><span>Embeddings and hybrid retrieval</span><small>locate_code</small></a>
+    <a href="#specialized-analysis"><b>5 · Specialized analysis</b><span>Injection, jobs, data and incidents</span><small>list_batches</small></a>
   </div>
-  <div class="stack-base"><b>One SQLite snapshot per query</b><span>Refresh from working files or index a specific Git revision.</span></div>
+  <div class="stack-base">
+    <b>One SQLite snapshot per query</b>
+    <div class="stack-storage">
+      <div><b>Local indexing</b><span>Build from working files or a Git revision.</span></div>
+      <div><b>Shared PostgreSQL store</b><span>Query hosts sync published facts into SQLite.</span></div>
+    </div>
+  </div>
   <div class="stack-inputs">
     <div><b>Source files</b><span>Code and text</span></div>
     <div><b>Symbols</b><span>Parsers and optional symbol imports</span></div>

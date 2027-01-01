@@ -2,7 +2,7 @@
 
 [Find the implementation](#code-map) · [Trace a request](#one-query-step-by-step) · [Follow a refresh](#the-two-paths-through-contextvoyage)
 
-The [architecture overview](SYSTEM.md) explains the four layers. The inventory below describes index format 35. Use the page’s source link to check the matching implementation revision.
+The [architecture overview](SYSTEM.md) explains the five capabilities. The inventory below describes index format 35. Use the page’s source link to check the matching implementation revision.
 
 ## SQLite tables
 

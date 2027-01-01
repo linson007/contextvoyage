@@ -562,7 +562,7 @@ const comparison = {
 for (const [anchor, terms, preferred] of [
   ["developer.html#sqlite-tables", "SQLite table inventory index schema bindings edges files"],
   ["developer.html#code-map", "source code map implementation files"],
-  ["system.html#four-index-layers-served-to-agents-as-tools", "context engine context graph local-first code intelligence"],
+  ["system.html#five-capabilities-served-to-agents-through-cli-and-mcp", "context engine context graph local-first code intelligence"],
   ["tools.html#review-tools", "--review-tools", "--review-tools"],
   ["agent-context.html#install-the-cli-skill", "CLI + Skills --skill --both", "cli skill"],
   ["setup.html#choose-a-profile", "MCP profiles Explore Review Compact Full", "mcp profiles"],

@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.83 · Five capabilities in the architecture diagram · 1 January 2027
+
+- The [architecture diagram](architecture/SYSTEM.md#five-capabilities-served-to-agents-through-cli-and-mcp) shows specialized analysis alongside lexical search, the symbol graph, contracts and semantic search. It also shows CLI and MCP access and how query hosts sync PostgreSQL publications into SQLite.
+
 ## v1.1.81 · CLI skills for coding agents · 1 January 2027
 
 - [Install the ContextVoyage skill](architecture/AGENT_CONTEXT.md#install-the-cli-skill) for Codex, Claude Code or Cursor with `ctxv connect codex --skill`. Use `--both` to include MCP. Upgrade the CLI to get the bundled instructions. Existing indexes and MCP entries need no migration.

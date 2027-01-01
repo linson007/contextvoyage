@@ -1,10 +1,10 @@
 # ContextVoyage architecture
 
-ContextVoyage reads the repositories you select, connects related code and saves those links in a local SQLite index. Developers and coding agents can use the same evidence to answer questions across services.
+ContextVoyage connects related code across the repositories you select. Developers and agents can query those links through the CLI or MCP. Each query reads a SQLite snapshot, built from local files or synchronized from a [shared publication store](DEPLOYMENTS.md) such as PostgreSQL.
 
-## Four index layers, served to agents as tools
+## Five capabilities, served to agents through CLI and MCP
 
-These layers work together in one index. Select a layer to see how it helps. Compiler analysis, SCIP imports and local embeddings are optional.
+Select a capability to see how it uses the shared index. Compiler analysis, SCIP imports and local embeddings are optional.
 
 <!-- index layers -->
 
@@ -68,6 +68,25 @@ In retrieval-augmented generation (RAG), ContextVoyage handles retrieval. The ag
 
 </details>
 
+<!-- next layer -->
+
+### Specialized analysis
+
+**Why follow domain-specific links?** A search for the column `total_amount` can miss code that calls it `totalAmount`. Database impact analysis follows the mapping from the SQL query to the property so you can check both before renaming the column.
+
+<details>
+<summary>Which tool should I use?</summary>
+
+Use `expand_node` for dependency injection, `list_batches` for jobs, `database_schema` for columns and `diagnose_incident` for failures.
+
+- [Spring injection](SPRING.md) — Which bean could handle this call under the selected profiles?
+- [Batch jobs and file exchanges](BATCHES.md) — Which job writes this file and which service reads it?
+- [Framework dependencies](INJECTION.md) — How do FastAPI, NestJS and .NET connect consumers to providers?
+- [Database impact](DATABASE.md) — Which queries and mappings use a column?
+- [Incident investigation](INVESTIGATION.md) — Which source locations help explain an observed failure?
+
+</details>
+
 <!-- end layers -->
 
 ## How indexing works
@@ -85,7 +104,8 @@ In retrieval-augmented generation (RAG), ContextVoyage handles retrieval. The ag
 
 ## How agents use context
 
-A [coding agent](../GUIDE.md#connect-a-coding-agent) calls read-only tools through the Model Context Protocol (MCP). The diagram shows tools in the Full profile. For a coding question, [Explore](AGENT_CONTEXT.md) exposes just `contextvoyage_explore`.
+- **CLI.** In a trusted local Commerce workspace, an agent with shell access can run `ctxv explore 'Who calls cancel_order?'`. The [CLI skill](AGENT_CONTEXT.md#install-the-cli-skill) teaches the agent which commands to use.
+- **MCP.** A [coding agent](../GUIDE.md#connect-a-coding-agent) can call read-only tools through the Model Context Protocol locally or through a shared gateway. The diagram shows tools from the Full profile. The [Explore profile](AGENT_CONTEXT.md) exposes only `contextvoyage_explore`.
 
 **Who calls `cancel_order`?** The [Commerce example](https://linson007.github.io/contextvoyage/how-it-works.html#ask-an-agent) uses one request to find the handler, its caller at `orders/tests/test_cancel.py:4` and a suggested test. The answer comes from one read snapshot. Check `gaps`, `truncated` and `analysis.working_tree` before editing. With a shared snapshot, verify the published revision.
 
@@ -109,14 +129,6 @@ To see what disappeared, [compare the change with its base](SMALL_TEAM.md#review
 
 - **Local workspace.** The CLI, dashboard and local agent use the selected repositories. A connected agent can read everything in that selection. Protect the SQLite file like the source it contains.
 - **Shared access.** The [gateway](../GATEWAY.md#limit-tools-and-check-service-health) checks permissions on each request. A smaller tool profile does not restrict repository access. Grant `contextvoyage_explore` for visible citations. Excerpts also require `file_at`, which allows direct file reads. Use separate indexes when even a reference to another service would disclose sensitive information.
-- **Enterprise.** Teams can share ownership of a repository. In a [distributed deployment](ENTERPRISE.md), CI publishes signed repository facts and query hosts combine them into a local graph. Direct database access bypasses gateway checks.
-
-## Specialized analysis
-
-- [Spring injection](SPRING.md) — Which bean could handle this call under the selected profiles?
-- [Batch jobs and file exchanges](BATCHES.md) — Which job writes this file and which service reads it?
-- [Framework dependencies](INJECTION.md) — How do FastAPI, NestJS and .NET connect consumers to providers?
-- [Database impact](DATABASE.md) — Which queries and mappings use a column?
-- [Incident investigation](INVESTIGATION.md) — Which source locations help explain an observed failure?
+- **Enterprise.** Teams can share ownership of a repository. In a [distributed deployment](ENTERPRISE.md), CI publishes signed repository facts to a shared store such as PostgreSQL. Each query host syncs those facts into its own SQLite graph. Direct database access bypasses gateway checks.
 
 For implementation details, open the [developer reference](DEVELOPER.md), [SQLite table inventory](DEVELOPER.md#sqlite-tables) or [source code map](DEVELOPER.md#code-map).

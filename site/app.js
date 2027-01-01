@@ -190,6 +190,7 @@ function reveal() {
     // Preserve links to sections moved out of the original system guide.
     if (one("article#from-source-snapshots-to-agent-answers")) {
       const moved = new Map([
+        ["four-index-layers-served-to-agents-as-tools", "system.html#five-capabilities-served-to-agents-through-cli-and-mcp"],
         ["batch-workflows-and-file-exchanges", "batches.html#how-the-index-connects-batch-jobs"],
         ["spring-injection-evidence", "spring.html#how-the-index-stores-spring-decisions"],
         ["framework-injection-links", "injection.html#how-the-index-rebuilds-framework-links"],

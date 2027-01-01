@@ -594,7 +594,7 @@ const { chromium } = require("playwright-core"),
       ["Planner replay", "shadow.html#evaluate-planned-lookup"],
       ["route_hint", "context.html#find-write-handlers-from-a-question"],
       ["SQLite tables", "developer.html#sqlite-tables"],
-      ["context engine", "system.html#four-index-layers-served-to-agents-as-tools"],
+      ["context engine", "system.html#five-capabilities-served-to-agents-through-cli-and-mcp"],
       ["code RAG", "context.html#retrieve-method-context"],
       ["VS Code extension", "vscode.html#contextvoyage-for-visual-studio-code"],
       ["compare saved reviews", "small-team.html#compare-saved-reviews"],
@@ -660,27 +660,36 @@ const { chromium } = require("playwright-core"),
     await page.waitForURL("**/tools.html#locate_code", { timeout: 5000 });
     await page.goto(base + "system.html");
     const layers = page.locator(".stack-layers a");
-    assert.equal(await layers.count(), 4);
+    assert.deepEqual(await page.locator(".stack-access b").allTextContents(), ["CLI", "MCP"]);
+    assert.match(await page.locator(".stack-base").innerText(), /SQLite.*PostgreSQL/s);
+    assert.equal(await layers.count(), 5);
     assert.deepEqual(await layers.evaluateAll(items => items.map(a => a.hash.slice(1))),
       await page.locator(".layer-notes h3").evaluateAll(items => items.map(h => h.id)));
     for (const width of [1350, 320]) {
       await page.setViewportSize({ width, height: 850 });
+      assert.ok(await page.locator(".context-stack").evaluate(a => a.scrollWidth <= a.clientWidth));
       assert.ok(await layers.evaluateAll(items => items.every(a => a.scrollWidth <= a.clientWidth)));
+      const widths = await page.locator(".layer-notes > div").evaluateAll(cards => cards.map(c => c.offsetWidth));
+      assert.equal(new Set(widths).size, 1, "All five explanations should have the same width");
     }
     const notes = page.locator(".layer-notes details");
-    assert.equal(await notes.count(), 4);
+    assert.equal(await notes.count(), 5);
     for (const note of await notes.all()) {
       await note.locator("summary").click();
       assert.ok(await note.locator("p").first().isVisible());
       assert.ok(await note.evaluate(el => el.scrollWidth <= el.clientWidth));
     }
     await layers.last().click();
+    await page.waitForURL("**/system.html#specialized-analysis");
+    await page.locator("h3#specialized-analysis").waitFor();
+    await layers.nth(3).click();
     await page.waitForURL("**/system.html#semantic-search");
-    assert.equal(await page.locator("article h2").count(), 8);
+    assert.equal(await page.locator("article h2").count(), 7);
     await page.locator('article a[href="developer.html#sqlite-tables"]').click();
     await page.waitForURL("**/developer.html#sqlite-tables");
     await page.locator("#sqlite-tables + p + .table").waitFor();
     for (const [old, target] of [
+      ["four-index-layers-served-to-agents-as-tools", "system.html#five-capabilities-served-to-agents-through-cli-and-mcp"],
       ["batch-workflows-and-file-exchanges", "batches.html#how-the-index-connects-batch-jobs"],
       ["spring-injection-evidence", "spring.html#how-the-index-stores-spring-decisions"],
       ["framework-injection-links", "injection.html#how-the-index-rebuilds-framework-links"],

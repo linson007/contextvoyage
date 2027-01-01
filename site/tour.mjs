@@ -5,7 +5,7 @@ export const tourChapters = ({explore, caller}) => [
     rows: [["Orders", "orders/api.py"], ["Shipping", "shipping/listener.py"], ["Warehouse", "warehouse/release.py"]],
     caption: "ContextVoyage reads the files you select and saves code relationships in a local SQLite index.",
     text: "Select Orders, Shipping and Warehouse from the Commerce sample. ContextVoyage parses the files without starting the services. It saves relationships and source locations in SQLite. The sample also retains searchable code. Refresh after edits and check `contextvoyage doctor` for gaps.",
-    file: "engine.py", fn: "store_edge", link: ["Explore the four index layers", "system.html"],
+    file: "engine.py", fn: "store_edge", link: ["Explore the five capabilities", "system.html"],
   },
   {
     name: "Find code", title: "Where do we cancel an order?",
