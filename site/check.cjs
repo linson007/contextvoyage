@@ -131,6 +131,10 @@ const { chromium } = require("playwright-core"),
     await page.getByText("Install ContextVoyage from PyPI", {exact:false}).first().waitFor();
     await page.getByRole("link", {name:"Connect my agent", exact:true}).click();
     await page.waitForURL("**/setup.html#choose-a-profile");
+    const skill = page.locator(".agent-choices details").filter({hasText:"CLI + Skills"});
+    await skill.locator("summary").click();
+    assert.match(await skill.locator("pre code").innerText(), /--skill/);
+    assert.ok(await skill.locator(".copy").isVisible());
     let explorePrompt;
     for (const [name, flag, tool] of [["Explore","use --explore","contextvoyage_explore"],
       ["Review","use --review-tools","get_evidence"],
@@ -332,7 +336,7 @@ const { chromium } = require("playwright-core"),
     assert.equal(await page.locator("details:has(> summary > #open-the-local-dashboard) > pre code").first().textContent().then((text) => text.trim()), "contextvoyage web");
     assert.equal(await page.locator('article img[src="dashboard.png"]').count(), 1);
     await page.goto(base);
-    assert.deepEqual(await page.locator("#setup p code").allTextContents(), ["contextvoyage init", "contextvoyage_explore"]);
+    assert.deepEqual(await page.locator("#setup p code").allTextContents(), ["contextvoyage init", "ctxv connect codex --skill", "contextvoyage_explore"]);
     assert.match(await page.locator("#setup pre code").textContent(), /contextvoyage\/setup\.md/);
     const guide = await page.request.get(base + "setup.md");
     assert.equal(guide.status(), 200);
@@ -561,6 +565,7 @@ const { chromium } = require("playwright-core"),
       ["contextvoyage explore","agent-context.html#try-the-commerce-example"],
       ["Who calls cancel_order?", "how-it-works.html#ask-an-agent"],
       ["--watch-interval","agent-context.html#refresh-during-an-edit"],
+      ["CLI skill","agent-context.html#install-the-cli-skill"],
       ["MCP profiles","setup.html#choose-a-profile"], ["privacy","security.html#security-policy"],
       ["MyBatis","database.html#mybatis-coverage"], ["SQLAlchemy","database.html#orm-coverage"],
       ["pricing","products.html#teams-vs-enterprise"], ["who calls","agent-context.html#ask-and-verify"],

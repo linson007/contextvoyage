@@ -44,7 +44,7 @@ export function home({ esc, explorePrompt, question }, latest) {
     <div>
       <h2 id="setup-title">Try it locally</h2>
       <p>Run <code>contextvoyage init</code> to save searchable code in a local SQLite index. No LLM is required. A connected agent can read every folder you select.</p>
-      <p>Paste the Explore prompt into your coding agent to get one MCP tool, <a href="agent-context.html"><code>contextvoyage_explore</code></a>. For reviews or direct file reads, <a href="setup.html#choose-a-profile">compare profiles</a>.</p>
+      <p>For <a href="agent-context.html#install-the-cli-skill">CLI + Skills</a>, run <code>ctxv connect codex --skill</code>. For MCP, paste the Explore prompt to get <a href="agent-context.html"><code>contextvoyage_explore</code></a>. For reviews or direct file reads, <a href="setup.html#choose-a-profile">compare profiles</a>.</p>
       <div class="setup-links">
         <a href="docs.html#connect-a-coding-agent">Connect an agent ${arrow}</a>
         <a href="docs.html#install-it-yourself">Install with uv ${arrow}</a>

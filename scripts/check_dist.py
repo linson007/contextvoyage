@@ -19,6 +19,7 @@ def check(directory):
         files = {name.partition("/")[2] for name in archive.getnames()}
         for name in (
             "setup.md",
+            "contextvoyage/skills/contextvoyage/SKILL.md",
             "scripts/organization_demo.py",
             "scripts/compose_setup.py",
             "architecture/DEPLOYMENTS.md",
@@ -94,6 +95,8 @@ def check(directory):
             ).stdout
 
         run("python", "-I", "-m", "pip", "install", "--no-index", "--no-deps", str(wheel.resolve()))
+        if "name: contextvoyage" not in run("ctxv", "connect", "--skill", "--print"):
+            raise ValueError("Missing CLI skill in installed wheel")
         run(
             "python",
             "-I",

@@ -1,5 +1,7 @@
 # Shared access on Linux and macOS
 
+The [CLI skill](architecture/AGENT_CONTEXT.md#install-the-cli-skill) uses a local index under the shell account. Keep gateway-only agents on the authorized MCP connection without local index access.
+
 For the ContextVoyage rename, use the MCP server name `contextvoyage` and update explicit Explore grants to `contextvoyage_explore`. Configure the issuer and gateway together using the `contextvoyage:` scope names.
 
 | Client | Transport | Identity and requirements |

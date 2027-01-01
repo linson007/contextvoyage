@@ -39,6 +39,47 @@ class SetupTests(unittest.TestCase):
             engine.main()
             return out.getvalue()
 
+    def test_cli_skill_without_mcp(self):
+        preview = self.cli("connect", "--skill", "--print")
+        self.assertTrue(preview.startswith("---\nname: contextvoyage\n"))
+        self.cli("init", "--yes", "--client", "none")
+        with patch.object(onboarding, "probe", side_effect=AssertionError):
+            self.assertEqual(self.cli("connect", "--skill", "--status").count("Missing"), 3)
+            self.cli("connect", "codex", "claude", "cursor", "--skill")
+            for folder in (".agents", ".claude", ".cursor"):
+                path = self.root / folder / "skills/contextvoyage/SKILL.md"
+                self.assertEqual(path.read_text(), preview)
+                self.assertNotIn(str(self.root), preview)
+            self.assertFalse(any((self.root / name).exists() for name in onboarding.CLIENTS.values()))
+            self.assertEqual(self.cli("connect", "--skill", "--status").count("Installed"), 3)
+            self.cli("connect", "cursor", "--skill")
+            path.write_text("custom")
+            self.assertIn("Different", self.cli("connect", "--skill", "--status"))
+            with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
+                self.cli("connect", "cursor", "--skill")
+            self.assertEqual(path.read_text(), "custom")
+        answer = json.loads(self.managed("explore", "buy", "--workspace", str(self.root), "--source", "none"))
+        self.assertIn("generation", answer["snapshot_info"])
+
+    def test_both_preflight_and_profile_preservation(self):
+        self.cli("init", "--yes", "--client", "none")
+        link = self.root / ".agents"
+        link.symlink_to(self.home, target_is_directory=True)
+        for flags in (("claude", "codex", "--both"), ("claude", "--skill", "--compact"), ("--skill",)):
+            with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
+                self.cli("connect", *flags)
+        self.assertFalse((self.home / "skills").exists())
+        self.assertFalse((self.root / ".claude").exists())
+        config = self.root / ".mcp.json"
+        self.assertFalse(config.exists())
+        self.cli("connect", "claude", "--both")
+        self.assertTrue((self.root / ".claude/skills/contextvoyage/SKILL.md").is_file())
+        original = config.read_text()
+        self.assertEqual(json.loads(original)["mcpServers"]["contextvoyage"]["args"][-1], "--explore")
+        self.cli("connect", "claude", "cursor", "--both", "--compact")
+        self.assertEqual(original, config.read_text())
+        self.assertIn("--compact", (self.root / ".cursor/mcp.json").read_text())
+
     @unittest.skipUnless(
         shutil.which("javac") and shutil.which("java") and importlib.util.find_spec("tree_sitter_java"),
         "Requires JDK 17+ and Java grammar",

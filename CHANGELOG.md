@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.81 · CLI skills for coding agents · 1 January 2027
+
+- [Install the ContextVoyage skill](architecture/AGENT_CONTEXT.md#install-the-cli-skill) for Codex, Claude Code or Cursor with `ctxv connect codex --skill`. Use `--both` to include MCP. Upgrade the CLI to get the bundled instructions. Existing indexes and MCP entries need no migration.
+
 ## v1.1.80 · Simpler homepage · 1 January 2027
 
 - Open [Teams and Enterprise](architecture/PRODUCTS.md) from **Deployments** in the main menu. The homepage no longer repeats the comparison under Explore.

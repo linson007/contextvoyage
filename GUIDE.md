@@ -784,6 +784,10 @@ For an initialized project, use `contextvoyage ticket --workspace "$PWD" - < tic
 
 ## Connect a coding agent
 
+For **CLI + Skills**, run `ctxv connect codex --skill` in a saved local workspace. Reload the agent and ask it to trace a known caller. Use `ctxv connect codex --both` to add MCP as well. [Preview the instructions, check project paths and update the skill](architecture/AGENT_CONTEXT.md#install-the-cli-skill). For terminal use alone, run `ctxv explore 'Who calls checkout?' --workspace "$PWD"` to get JSON.
+
+### MCP profiles
+
 Choose the task before configuring a new client. [Copy a prompt for your profile](https://linson007.github.io/contextvoyage/setup.html) or use the CLI from an initialized workspace. Replace `codex` with `claude` or `cursor` as needed.
 
 | Goal | Profile | Command for a new entry |

@@ -248,6 +248,11 @@ function setupPromptHTML(name) {
 function profileChoices() {
   return `<div class="agent-choices"><h2 id="choose-a-profile">Choose a profile</h2>
     <p>Open a task and copy its prompt into your coding agent in a trusted repository. The agent can read the entire selected index. <a href="security.html#what-stays-on-disk">Check what gets saved</a>.</p>
+    <details class="chapter" name="agent-profile">
+      <summary>Use the terminal from your agent<span>CLI + Skills</span></summary>
+      <pre><code>Read ${siteUrl}setup.md and set up ContextVoyage in this repository with the CLI skill only. Use --skill and preserve existing MCP settings.</code></pre>
+      <p>Reload your agent and ask it to verify a known caller. <a href="agent-context.html#install-the-cli-skill">Check the installed skill</a> or use <code>--both</code> to include MCP.</p>
+    </details>
     ${Object.entries(profiles).map(([name, {count, task, verify}]) => `<details class="chapter" name="agent-profile">
       <summary>${task}<span>${name} · ${count} ${count === 1 ? "tool" : "tools"}</span></summary>
       <pre><code>${setupPromptHTML(name)}</code></pre>
@@ -559,6 +564,7 @@ for (const [anchor, terms, preferred] of [
   ["developer.html#code-map", "source code map implementation files"],
   ["system.html#four-index-layers-served-to-agents-as-tools", "context engine context graph local-first code intelligence"],
   ["tools.html#review-tools", "--review-tools", "--review-tools"],
+  ["agent-context.html#install-the-cli-skill", "CLI + Skills --skill --both", "cli skill"],
   ["setup.html#choose-a-profile", "MCP profiles Explore Review Compact Full", "mcp profiles"],
   ["tools.html#explore-mode", "--explore one tool", "--explore"],
   ["agent-context.html#explore-for-coding-agents", "one coding tool", "explore"],

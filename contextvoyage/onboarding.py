@@ -283,6 +283,45 @@ def show_clients(root, states):
         print("Conflicting files were left unchanged. Compare with contextvoyage connect --print.")
 
 
+SKILL_DIRS = {"codex": ".agents", "claude": ".claude", "cursor": ".cursor"}
+SKILL = Path(__file__).parent / "skills/contextvoyage/SKILL.md"
+
+
+def project_skills(root, clients, *, status=False):
+    content = SKILL.read_bytes()
+    pending = []
+    for client in dict.fromkeys(clients or SKILL_DIRS):
+        folder = root
+        for part in (SKILL_DIRS[client], "skills", "contextvoyage"):
+            folder /= part
+            if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
+                raise ValueError(f"Refusing unsafe skill directory {folder}")
+        path = folder / "SKILL.md"
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise ValueError(f"Refusing unsafe skill path {path}")
+        if not path.exists():
+            state = "Missing"
+            pending.append(path)
+        elif path.stat().st_size == len(content) and path.read_bytes() == content:
+            state = "Installed"
+        elif status:
+            state = "Different"
+        else:
+            raise ValueError(
+                f"Preserved different skill at {path}. Compare with ctxv connect --skill --print."
+            )
+        if status or state == "Installed":
+            print(f"{CLIENT_NAMES[client]} · {state} · {path}")
+    if status:
+        return
+    for path in pending:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as output:
+            output.write(content)
+        print(f"Installed {path}")
+    print("Open the saved workspace root in your assistant with ctxv on PATH. Reload to discover the skill.")
+
+
 def manage_clients(root, config, args, profiles=None):
     states = client_states(root, config, profiles)
     clients = list(dict.fromkeys(args.client or []))
@@ -311,6 +350,8 @@ def manage_clients(root, config, args, profiles=None):
     for name in pending:
         if states[name].startswith("Conflict"):
             raise ValueError(f"{CLIENT_NAMES[name]}: {states[name]}")
+    if args.action == "connect" and args.both:
+        project_skills(root, clients)
     if pending:
         print("Selected assistants can read the entire indexed workspace.")
         for name in pending:
@@ -540,13 +581,22 @@ def register(actions):
             cmd.add_argument(
                 "client", nargs="*", metavar="CLIENT", help="claude, codex or cursor (multiple allowed)"
             )
+            integration = cmd.add_mutually_exclusive_group()
+            integration.add_argument(
+                "--skill", action="store_true", help="Install the project CLI skill only"
+            )
+            integration.add_argument(
+                "--both", action="store_true", help="Install the skill and MCP (default Explore)"
+            )
             group = cmd.add_mutually_exclusive_group()
             group.add_argument(
                 "--instructions",
                 choices=INSTRUCTIONS,
                 help="Print a project review prompt without editing settings",
             )
-            group.add_argument("--print", action="store_true", help="Print manual MCP configuration as JSON")
+            group.add_argument(
+                "--print", action="store_true", help="Print manual MCP JSON or preview --skill"
+            )
             group.add_argument(
                 "--status", action="store_true", help="Check project settings without writing files"
             )
@@ -810,6 +860,18 @@ def run(args):
     from contextvoyage import web
 
     if args.action == "connect":
+        if args.skill or args.both:
+            if args.instructions or (args.both and (args.status or args.print)):
+                raise ValueError("Preview or check the skill and MCP separately with --print or --status.")
+            if args.skill and (args.explore or args.compact or args.review_tools):
+                raise ValueError("MCP profiles require --both or MCP alone.")
+            if not args.client and not (args.print or args.status):
+                raise ValueError("Specify assistants, e.g. ctxv connect codex --skill.")
+            if args.skill and args.print and not args.client:
+                print(SKILL.read_text(encoding="utf-8"), end="")
+                return
+            if args.both and not (args.compact or args.review_tools):
+                args.explore = True
         if args.instructions:
             if args.client:
                 raise ValueError("Use --instructions without positional client names.")
@@ -997,6 +1059,8 @@ Obtain permission before refreshing an index or sharing any draft.""")
             print("Skipped refresh:", exc, flush=True)
     if not path.is_file():
         raise ValueError("Index missing. Run contextvoyage refresh.")
+    if args.action == "connect" and args.skill:
+        return project_skills(root, args.client, status=args.status)
     config = server(
         path,
         compact=getattr(args, "compact", False),

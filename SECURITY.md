@@ -6,6 +6,8 @@ Include the commit or version, platform, affected entry point, expected access b
 
 Before connecting an agent, check [what stays on disk](#what-stays-on-disk), [who can read source](#who-can-read-source) and [what can leave the host](#what-can-leave-the-host).
 
+Review project skills before trusting them. Preview the bundled instructions with `ctxv connect --skill --print`. A shell agent can use its local account’s file and index access independently of MCP profiles or gateway grants. Keep private indexes off accounts intended for gateway-only access.
+
 The 1.x compatibility policy covers [local review workflows and MCP inputs](architecture/READINESS.md#compatibility-in-1x). Shared deployments remain controlled pilots. Security fixes target the main branch. There is currently no maintained backport series or guaranteed response time.
 
 ## What stays on disk?

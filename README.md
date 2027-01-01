@@ -27,6 +27,8 @@ ContextVoyage stores searchable source in a local SQLite index. Keep the dashboa
 
 ## Ask a coding agent
 
+Choose how to work from the saved workspace root. For **CLI + Skills**, run `ctxv connect codex --skill` and reload your agent. For **MCP**, run `ctxv connect codex --explore`. Use `--both` to install the skill alongside MCP. Substitute `claude` or `cursor` for Codex. [Preview the skill and check installation](architecture/AGENT_CONTEXT.md#install-the-cli-skill).
+
 From an indexed workspace, use a symbol, a path or a question. Replace the example names with ones in your project.
 
 ```sh

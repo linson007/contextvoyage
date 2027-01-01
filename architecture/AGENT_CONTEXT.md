@@ -26,6 +26,35 @@ contextvoyage explore 'Who calls cancel_order?' --source none --workspace "$PWD"
 
 The sample deliberately excludes Partners. A clean response says nothing about excluded repositories or deployments. The [CodeGraph comparison](CODEGRAPH.md) includes the results for a deleted event, a column rename and a moved batch export.
 
+## Install the CLI skill
+
+Use the skill when your agent can run shell commands against a trusted local Teams index. For a shared gateway, use the granted MCP tools. A skill gives instructions to the agent and uses its existing shell permissions. It cannot grant access to a workspace.
+
+From the saved workspace root, preview the bundled instructions and install for your client. For the Commerce example, stay in the parent `commerce` directory.
+
+```sh
+ctxv connect --skill --print
+ctxv connect codex --skill
+ctxv connect --skill --status
+ctxv explore 'Who calls cancel_order?' --workspace "$PWD" --source none
+```
+
+| Client | Project file |
+| --- | --- |
+| Codex | `.agents/skills/contextvoyage/SKILL.md` |
+| Claude Code | `.claude/skills/contextvoyage/SKILL.md` |
+| Cursor | `.cursor/skills/contextvoyage/SKILL.md` |
+
+Pass several names together with `ctxv connect claude cursor --skill`. Open the saved root as your project, make sure the agent can find `ctxv` on PATH and reload it. Ask “Use the ContextVoyage skill to find who calls cancel_order and verify the line.” Check that the agent ran Explore and verified `orders/tests/test_cancel.py:4` in Commerce. Status compares files on disk. It cannot confirm discovery by a running client.
+
+Explore writes JSON by default. For Git review use `ctxv review --staged --json --workspace "$PWD"`. When using a custom private home, pass the same `--home` on installation and queries. The skill contains no machine paths or credentials.
+
+To add MCP too, run `ctxv connect codex --both`. New entries default to Explore. Add `--compact` or `--review-tools` for those profiles. To pair Full with the skill, run `ctxv connect codex` and then `ctxv connect codex --skill`. Existing matching entries keep their profile. Check MCP separately with `ctxv connect --status`.
+
+After a CLI upgrade, compare any **Different** file with the preview. Back up local edits and move the old file aside before reinstalling. Identical files stay untouched. To uninstall, remove only the installed skill file after reviewing it. MCP settings and saved indexes are independent.
+
+From a source checkout, run `python3 -m benchmarks.benchmark_interfaces` to verify caller and subscriber citations across CLI, Explore MCP and Full MCP. It installs the skill in a disposable Commerce project and reports answer bytes and elapsed time for one fresh process per query, including startup and shutdown. It uses fixed queries and does not measure skill discovery, model accuracy, tokens or cost.
+
 ## Connect a client
 
 From the saved workspace root, preview a configuration and matching prompt. Use `--workspace` with a name or path to select another saved index.
