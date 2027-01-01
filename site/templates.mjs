@@ -97,38 +97,6 @@ export function home({ esc, explorePrompt, question }, latest) {
     </div>
   </section>
     </details>
-    <details><summary>Teams and Enterprise</summary>
-  <section class="home-section" id="teams" aria-labelledby="teams-title">
-    <div class="section-heading">
-      <h2 id="teams-title">Choose a deployment</h2>
-      <a href="products.html">Compare Teams and Enterprise ${arrow}</a>
-    </div>
-    <div class="deployment-cards">
-      <div>
-        <h3>Teams</h3>
-        <p>Select repositories for one team. Trace callers across local checkouts, verify source lines and find tests to run before merging.</p>
-        <a href="dashboard.html?view=directory">Explore a team workspace ${arrow}</a>
-        <a href="dashboard.html?view=review">Try Team review ${arrow}</a>
-        <a href="small-team.html#change-a-saved-workspace">Add or remove repositories ${arrow}</a>
-        <a href="small-team.html#draft-a-team-review">Review your own code ${arrow}</a>
-        <a href="vscode.html">Review in VS Code ${arrow}</a>
-      </div>
-      <div>
-        <h3>Enterprise pilot</h3>
-        <p>Manage several teams on one computer, or run a shared release pilot on a VM or Kubernetes.</p>
-        <a href="products.html#where-to-run-enterprise">Compare local and cloud options ${arrow}</a>
-        <a href="organization.html">Onboard teams and repositories ${arrow}</a>
-        <a href="enterprise-dashboard.html?view=directory">Explore team ownership ${arrow}</a>
-        <a href="enterprise-dashboard.html?view=map">Trace cross-team dependencies ${arrow}</a>
-        <a href="enterprise-dashboard.html?view=connections">Compare team connections ${arrow}</a>
-        <a href="enterprise-dashboard.html">Try the release dashboard ${arrow}</a>
-        <a href="review-portal.html">Try the migration review portal ${arrow}</a>
-        <a href="enterprise.html">Set up a shared graph ${arrow}</a>
-        <a href="enterprise.html#choose-pr-gate-checks">Choose PR gate checks ${arrow}</a>
-      </div>
-    </div>
-  </section>
-    </details>
     <details><summary>Guides and comparisons</summary>
   <section class="home-section" aria-labelledby="guides-title">
     <div class="section-heading">

@@ -439,14 +439,11 @@ const { chromium } = require("playwright-core"),
     await page.locator('article p a[href="#impact_summary"]').click();
     await page.waitForURL("**/tools.html#impact_summary");
     assert.match(await page.locator("#impact_summary + p + ul").innerText(), /paths · array of strings · 1–100 items/);
-    await page.goto(base);
-    for (const target of ["products.html", "products.html#where-to-run-enterprise", "small-team.html#draft-a-team-review", "vscode.html",
+    for (const target of ["products.html#where-to-run-enterprise", "small-team.html#draft-a-team-review", "vscode.html",
       "small-team.html#change-a-saved-workspace", "enterprise-dashboard.html?view=connections",
       "enterprise.html#choose-pr-gate-checks", "review-portal.html", "dashboard.html?view=review",
       "organization.html", "enterprise-dashboard.html?view=directory", "enterprise-dashboard.html?view=map", "dashboard.html?view=directory"]) {
-      await page.getByText("Teams and Enterprise", {exact:true}).click();
-      await page.click(`#teams a[href="${target}"]`);
-      await page.waitForURL(`**/${target}`);
+      await page.goto(base + target);
       if (target.includes("#")) await page.locator("#" + target.split("#")[1]).waitFor();
       if (target === "vscode.html") {
         const extension = require("../editors/vscode/package.json");
@@ -475,11 +472,8 @@ const { chromium } = require("playwright-core"),
         assert.equal(await page.locator("#resume-queued-indexing").innerText(), "Resume queued indexing");
         assert.match(await page.locator(".byline a").getAttribute("href"), /\/architecture\/ORGANIZATION\.md$/);
       }
-      await page.goto(base);
     }
-    await page.getByText("Teams and Enterprise", {exact:true}).click();
-    await page.click('#teams a[href="enterprise.html"]');
-    await page.waitForURL("**/enterprise.html");
+    await page.goto(base + "enterprise.html");
     assert.equal(await page.locator("h1").textContent(), "One service graph for many teams");
     await page.goto(base);
     await page.getByText("Guides and comparisons", {exact:true}).click();
@@ -1220,8 +1214,11 @@ async function checkEnterprise(page, base) {
   for (const width of [1280, 320]) {
     await page.setViewportSize({width, height:850});
     await page.goto(base);
-    await page.getByText("Teams and Enterprise", {exact:true}).click();
-    await page.click('#teams a[href="enterprise-dashboard.html"]');
+    assert.equal(await page.getByText("Teams and Enterprise", {exact:true}).count(), 0);
+    if (await page.locator(".toggle").isVisible()) await page.click(".toggle");
+    await page.getByRole("link", {name:"Deployments", exact:true}).click();
+    await page.waitForURL("**/products.html");
+    await page.click('.product-options a[href="enterprise-dashboard.html"]');
     await frame.getByRole("heading", {name:"Organization", exact:true}).waitFor();
     assert.equal(await frame.locator("progress").getAttribute("value"), "2");
     assert.match(await frame.locator("#view").innerText(), /Deployment · staging/);

@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.80 · Simpler homepage · 1 January 2027
+
+- Open [Teams and Enterprise](architecture/PRODUCTS.md) from **Deployments** in the main menu. The homepage no longer repeats the comparison under Explore.
+
 ## v1.1.79 · Compare Teams and Enterprise · 1 January 2027
 
 - [Compare local and cloud deployments](architecture/PRODUCTS.md#where-to-run-enterprise) and open the setup guide for native Enterprise, Docker Compose or Kubernetes. The comparison now keeps setup instructions, the Commerce walkthrough and pilot limits in expandable sections. No installation or index changes are required.
