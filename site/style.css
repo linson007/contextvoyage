@@ -206,7 +206,7 @@ em {
   line-height: 1.65;
 }
 .actions {
-  gap: 12px 22px;
+  gap: 14px;
   flex-wrap: wrap;
   font-size: 15px;
   font-weight: 750;
@@ -216,9 +216,13 @@ em {
 .quick a {
   gap: 10px;
 }
-.cta {
-  padding: 14px 23px;
+.actions a {
+  justify-content: center;
+  padding: 13px 22px;
+  border: 1px solid transparent;
   border-radius: 9px;
+}
+.cta {
   background: var(--brand);
   color: white;
   box-shadow: 0 3px 7px #4432a81a;
@@ -227,6 +231,8 @@ em {
   color: white;
   background: #422cb9;
 }
+.actions .secondary { background: white; border-color: var(--rule); }
+.actions .secondary:hover { border-color: var(--brand); }
 .engine-link, .workflows strong {
   display: inline-flex;
   align-items: center;
@@ -707,10 +713,7 @@ dialog button {
   .pitch h1 {
     font-size: clamp(46px, 6.1vw, 66px);
   }
-  .actions {
-    gap: 16px;
-    font-size: 14px;
-  }
+  .actions { font-size: 14px; }
 }
 @media (max-width: 1050px) {
   :root {
@@ -821,14 +824,11 @@ dialog button {
     font-size: 10px;
   }
   .actions {
-    flex-wrap: wrap;
-    gap: 16px;
+    gap: 10px;
     font-size: 13px;
   }
-  .cta {
-    padding: 12px 16px;
-  }
   .actions a {
+    padding: 11px 15px;
     gap: 5px;
   }
   .news .wrap {
@@ -892,10 +892,9 @@ dialog button {
   margin: 0;
 }
 
-@media (max-width: 1100px) {
-  .actions {
-    flex-wrap: wrap;
-  }
+@media (max-width: 359px) {
+  .actions a { padding-inline: 12px; }
+  .actions svg { display: none; }
 }
 
 #review {
@@ -1436,6 +1435,16 @@ body:has(.demo-page) {
   color: white;
 }
 .demo-bar nav a:hover { text-decoration: underline; }
+@media (min-width: 801px) and (max-width: 1120px) {
+  .demo-bar { gap: 10px; padding-inline: 1.5%; }
+  .demo-bar nav a { padding-inline: 6px; }
+  .demo-bar h1 { font-size: 22px; }
+  .demo-bar p { white-space: nowrap; }
+}
+@media (min-width: 801px) and (max-width: 940px) {
+  .demo-bar a, .demo-bar p { font-size: 12px; }
+  .demo-bar h1 { font-size: 18px; }
+}
 @media (max-width: 800px) {
   .demo-bar {
     flex-wrap: wrap;
@@ -1452,6 +1461,11 @@ body:has(.demo-page) {
   }
   .demo-bar nav { order: 3; width: 100%; }
   .demo-bar nav a { flex: 1; text-align: center; padding: 7px 3px; }
+}
+@media (max-width: 460px) {
+  .demo-bar h1 { width: 100%; }
+  .demo-bar nav { display: grid; grid-template-columns: 1fr 1fr; }
+  .demo-bar nav a { font-size: 13px; }
 }
 
 .source-group {
@@ -1563,7 +1577,7 @@ article details.chapter { padding: 0; margin: 0; border: 0; border-top: 1px soli
 .caller-example code a { color: inherit; }
 .caller-example > code:last-child { color: #9ceec5; }
 #steps :is(section, p) + h2 { margin-top: 44px; }
-#steps section > a { display: inline-block; margin-top: 12px; }
+#steps section > a { display: inline-block; margin: 12px 20px 0 0; }
 #steps ul { padding-left: 20px; margin-top: 16px; }
 #steps li + li { margin-top: 8px; }
 @media (max-width: 900px) {

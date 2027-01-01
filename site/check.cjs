@@ -36,6 +36,8 @@ const { chromium } = require("playwright-core"),
         assert.match(policy, /connect-src 'none'/);
         if (file === "commerce-portal.html") assert.match(policy, /form-action 'none'/);
       } else {
+        assert.deepEqual(await page.locator("#primary a").allTextContents(),
+          ["Docs", "Live demo", "Architecture", "Deployments"], file);
         const canonical = file === "index.html" ? "" : file;
         assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),
           "https://linson007.github.io/contextvoyage/" + canonical);
@@ -164,9 +166,14 @@ const { chromium } = require("playwright-core"),
     }
     assert.equal(await page.innerText(".hero h1"), "A context engine for your codebase.");
     assert.match(await page.innerText(".pitch p"), /coding agent/);
+    assert.equal(await page.locator('video, a[href*="how-it-works.html"], a[href*="tour.mp4"]').count(), 0);
+    assert.deepEqual(await page.locator(".hero .actions a").evaluateAll(links =>
+      links.map(a => [a.className, a.textContent.trim(), a.getAttribute("href")])), [
+        ["cta", "Try the agent demo", "playground.html"],
+        ["secondary", "Get started", "docs.html#quick-start"],
+      ]);
     assert.deepEqual(await page.locator(".workflows a").evaluateAll(links => links.map(a => a.getAttribute("href"))),
-      ["how-it-works.html#ask-an-agent", "dashboard.html?view=map", "dashboard.html?view=review",
-        "investigation.html#automated-root-cause-analysis"]);
+      ["caller", "subscribers", "event", "timeout"].map(id => "playground.html#" + id));
     assert.equal(await page.locator("#setup pre code").textContent(), explorePrompt);
     assert.ok(explorePrompt.includes("https://linson007.github.io/contextvoyage/setup.md"));
     assert.ok(fs.readFileSync(__dirname + "/../README.md", "utf8").includes(explorePrompt));
@@ -185,14 +192,20 @@ const { chromium } = require("playwright-core"),
     await page.waitForURL("**/agent-context.html");
     await page.goto(base);
     assert.equal(await page.locator(".hero .network, .hero [data-phase]").count(), 0);
-    await page.locator(".hero .cta").click();
-    await page.waitForURL("**/how-it-works.html");
+    await page.locator(".hero .secondary").click();
+    await page.waitForURL("**/docs.html#quick-start");
+    await page.locator("#quick-start").waitFor();
+    // The standalone walkthrough and its original chapter links still work.
+    await page.goto(base + "how-it-works.html#ask-an-agent");
+    await page.locator("#ask-an-agent .caller-example").waitFor();
     const video = page.locator(".tour video");
     assert.ok((await sitemap.text()).includes("/how-it-works.html</loc>"));
     const tourLinks = ["system.html", "context.html#retrieve-method-context", "dashboard.html?view=connections",
       "dashboard.html?view=review", "dashboard.html?view=traces", "agent-context.html#connect-a-client"];
-    assert.deepEqual(await page.locator("#steps section > a").evaluateAll(links => links.map(a => a.getAttribute("href"))), tourLinks);
+    assert.deepEqual(await page.locator("#steps section > a:not(.replay-link)").evaluateAll(links => links.map(a => a.getAttribute("href"))), tourLinks);
     assert.equal(await page.locator(".chapters button").count(), tourLinks.length);
+    assert.deepEqual(await page.locator("#steps .replay-link").evaluateAll(links => links.map(a => a.getAttribute("href"))),
+      ["index","route","subscribers","event","timeout","caller","column","batch","rename"].map(id => "playground.html#" + id));
     assert.match(await page.innerText("#steps"), /HTTP 504/);
     assert.match(await page.innerText("#steps"), /shipping\/listener.py:1/);
     assert.match(await page.innerText("#steps"), /warehouse\/release.py:1/);
@@ -230,6 +243,7 @@ const { chromium } = require("playwright-core"),
     assert.match(await page.innerText("#run-locally ~ pre"), /contextvoyage explore 'Who calls cancel_order\?' --workspace "\$PWD"/);
     for (const width of [1350, 390, 320]) {
       await page.setViewportSize({ width, height: 850 });
+      await page.goto(base + "how-it-works.html");
       await page.evaluate(() => scrollTo(0, 0));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (process.env.TOUR_SHOTS) await page.screenshot({path: `/tmp/contextvoyage-tour-${width}.png`, fullPage:true});
@@ -244,19 +258,25 @@ const { chromium } = require("playwright-core"),
       }
       assert.equal(await video.evaluate(el => el.duration), 48);
       await page.goto(base);
+      await page.evaluate(() => document.fonts.ready);
+      assert.ok(await page.locator(".actions a").evaluateAll(links => {
+        const [demo, start] = links.map(link => link.getBoundingClientRect());
+        return demo.height >= 44 && demo.height === start.height && demo.top === start.top && demo.right < start.left;
+      }), "Homepage buttons at " + width);
       if (process.env.TOUR_SHOTS) await page.screenshot({path: `/tmp/contextvoyage-start-${width}.png`, fullPage:true});
       assert.ok(await exploreLink.isVisible());
       await page.locator(width === 390 ? ".workflows a:first-child" : ".sample-answer").click();
-      await page.waitForURL("**/how-it-works.html#ask-an-agent");
-      await page.locator("#ask-an-agent .caller-example").waitFor();
-      assert.ok(await page.locator("#ask-an-agent .caller-example").evaluate(el =>
+      await page.waitForURL("**/playground.html#caller");
+      const target = page.locator("#caller h2");
+      await target.waitFor();
+      assert.ok(await target.evaluate(el =>
         el.getBoundingClientRect().top >= document.querySelector("header").getBoundingClientRect().bottom &&
         el.getBoundingClientRect().bottom < innerHeight));
     }
     await page.goto(base);
-    await page.locator(".hero .secondary").click();
-    await page.waitForURL("**/dashboard.html?view=review");
-    await page.frameLocator(".demo-page iframe").locator("#sample-result .consumer-row").first().waitFor();
+    await page.locator(".hero .cta").click();
+    await page.waitForURL("**/playground.html");
+    await checkPlayground(page, base);
     await page.goto(base);
     await page.locator('#setup a[href="docs.html#review-two-repositories"]').click();
     await page.waitForURL("**/docs.html#review-two-repositories");
@@ -306,12 +326,14 @@ const { chromium } = require("playwright-core"),
     await page.locator('.results a[href="products.html#teams-vs-enterprise"]').click();
     await page.waitForURL("**/products.html#teams-vs-enterprise");
     await page.click(".toggle");
-    await page.click('#primary a[href="dashboard.html"]');
+    assert.equal(await page.locator('#primary a[href="playground.html"]').innerText(), "Live demo");
+    await page.click('#primary a[href="playground.html"]');
+    await page.waitForURL("**/playground.html");
+    await page.click('.demo-bar a[href="dashboard.html"]');
     await page.waitForURL("**/dashboard.html");
     await checkDemo(page);
     await checkEnterprise(page, base);
     await page.goto(base);
-    assert.equal(await page.locator(".hero .secondary").getAttribute("href"), "dashboard.html?view=review");
     for (const [view, title] of [["review","Team review"], ["planner","Change Planner"], ["map", "Dependency map"], ["files", "Files"], ["api", "API & events"], ["batches", "Batch & exports"], ["database", "Database"], ["connections", "Connections"]]) {
       await page.goto(base);
       await page.getByText("More demos", {exact:true}).click();
@@ -540,9 +562,13 @@ const { chromium } = require("playwright-core"),
     await page.waitForFunction(() => Boolean(document.querySelector(".search").onclick));
     await page.keyboard.press("/");
     assert.equal(await page.locator(".search-status").textContent(), "Popular destinations");
-    assert.equal(await page.locator(".results a").count(), 7);
+    assert.equal(await page.locator(".results a").count(), 8);
+    assert.deepEqual(await page.locator(".results a").evaluateAll(links =>
+      links.slice(0, 2).map(a => a.getAttribute("href"))), ["playground.html", "docs.html#quick-start"]);
+    assert.equal(await page.locator('.results a[href^="how-it-works.html"]').count(), 0);
     assert.equal(await page.locator('.results a[href="agent-context.html"]').count(), 1);
     for (const [query, href] of [
+      ["live demo","playground.html"], ["agent playground","playground.html"],
       ["find code","docs.html#find-code"], ["find a method","context.html#retrieve-method-context"],
       ["get started","docs.html#quick-start"], ["connect an agent","docs.html#connect-a-coding-agent"],
       ["trace dependencies","docs.html#map-dependencies-across-repositories"], ["plan a change","docs.html#plan-a-change-from-a-ticket"], ["review changes","docs.html#run-a-first-review"],
@@ -563,7 +589,9 @@ const { chromium } = require("playwright-core"),
       ["contextvoyage_explore source","tools.html#contextvoyage_explore"],
       ["Explore","agent-context.html#explore-for-coding-agents"],
       ["contextvoyage explore","agent-context.html#try-the-commerce-example"],
-      ["Who calls cancel_order?", "how-it-works.html#ask-an-agent"],
+      ["Who calls cancel_order?", "playground.html#caller"],
+      ["Where is total_amount used?", "playground.html#column"],
+      ["Who writes stock.csv and who reads it?", "playground.html#batch"],
       ["--watch-interval","agent-context.html#refresh-during-an-edit"],
       ["CLI skill","agent-context.html#install-the-cli-skill"],
       ["MCP profiles","setup.html#choose-a-profile"], ["privacy","security.html#security-policy"],
@@ -716,6 +744,118 @@ const { chromium } = require("playwright-core"),
   }
 })();
 
+async function checkPlayground(page, base) {
+  const playback = page.locator(".playback");
+  const current = page.locator(".session:visible");
+  const tabs = page.locator(".demo-bar nav a");
+  assert.deepEqual(await tabs.allTextContents(), ["Agent playground", "Teams", "Enterprise", "Review portal"]);
+  assert.equal(await tabs.first().getAttribute("aria-current"), "page");
+  assert.equal(await page.locator("iframe, main form, main input").count(), 0);
+  assert.match(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content"), /connect-src 'none'/);
+  assert.equal(await page.locator(".questions a").count(), 9);
+  const requests = [];
+  // Chrome may revalidate the site icon on fragment changes.
+  const record = r => {
+    if (r.url() !== new URL("mark.svg", base).href) requests.push(r.url());
+  };
+  page.on("request", record);
+  await page.getByRole("button", {name:"Replay"}).waitFor({timeout:6000});
+  await playback.click();
+  await page.waitForFunction(() => {
+    const text = document.querySelector("#caller .question").textContent;
+    return text.length > 1 && text.length < "Who calls cancel_order?".length;
+  }, null, {timeout:3000});
+  assert.ok(await current.locator(".response").isHidden());
+  await playback.click();
+  assert.equal(await current.locator(".question").innerText(), "Who calls cancel_order?");
+  assert.match(await current.locator(".response").innerText(), /test_cancel/);
+  await page.locator('.questions a[href="#event"]').click();
+  await page.locator('#event[data-stage="typing"]').waitFor({timeout:3000});
+  await page.locator('.questions a[href="#column"]').click();
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await playback.waitFor({state:"hidden"});
+  const commit = (await page.locator("footer .rev").getAttribute("href")).split("/").at(-1);
+  const variants = {
+    event: [/2 previous consumers → 0 current/, /2 previous consumers → unknown current/],
+    subscribers: [/2 visible subscribers/, /1 visible subscriber/],
+    column: [/1 read, 1 write and 1 possible read/, /2 mapped fields/],
+  };
+  for (const [id, name, args, count, view] of [
+    ["caller","contextvoyage_explore",{query:"Who calls cancel_order?"},2,"files"],
+    ["index","index_status",{},3,"directory"],
+    ["route","locate_code",{query:"POST /v1/orders/cancel",kind:"implementations"},3,"api"],
+    ["subscribers","references",{node:"topic:order.cancelled",kind:"consumers"},2,"connections"],
+    ["event","review_change",{paths:["orders/api.py"]},4,"review"],
+    ["batch","list_batches",{section:"files",query:"stock.csv"},4,"batches"],
+    ["rename","simulate_proposal",{operation:"rename_event",node:"topic:order.cancelled",replacement:"topic:order.revoked"},3,"planner"],
+    ["column","database_schema",{table:"table:~orders/sales.orders",column:"total_amount"},3,"database"],
+    ["timeout","diagnose_incident",{trace:"a".repeat(32),environment:"staging"},3,"traces"],
+  ]) {
+    await page.locator(`.questions a[href="#${id}"]`).click();
+    await page.locator(`#${id} .response:visible`).waitFor({timeout:3000});
+    assert.equal(await current.getAttribute("id"), id);
+    assert.equal(await current.getAttribute("data-stage"), null);
+    assert.equal(await page.locator(".questions a[aria-current]").getAttribute("href"), "#" + id);
+    assert.equal(await current.locator(".follow-up a").last().getAttribute("href"), "dashboard.html?view=" + view);
+    if (variants[id]) {
+      const scope = current.locator(".variant select");
+      const result = current.locator(".evidence:visible");
+      assert.match(await result.innerText(), variants[id][0]);
+      await scope.selectOption({index:1});
+      assert.match(await result.innerText(), variants[id][1]);
+      if (id === "subscribers") assert.doesNotMatch(await result.innerText(), /warehouse\/release/);
+      if (id === "column") {
+        assert.match(await result.innerText(), /orders\/OrderMapper.xml:4/);
+        assert.match(await result.innerText(), /orders\/model.py:4/);
+        assert.match(await current.locator(".response:visible").innerText(), /OrderSummary.totalAmount.*Order.total/);
+      }
+      await scope.selectOption({index:0});
+    }
+    assert.equal(await current.locator(".evidence a:visible").count(), count);
+    const links = await current.locator(".evidence a").evaluateAll(nodes =>
+      nodes.map(a => [a.href, a.querySelector("samp").textContent]));
+    for (const [href, excerpt] of links) {
+      const {pathname, hash} = new URL(href);
+      const file = pathname.split("/").at(-1);
+      assert.ok(["web.py","sample.incident.jsonl"].includes(file));
+      assert.equal(pathname, `/linson007/contextvoyage/blob/${commit}/contextvoyage/${file}`);
+      const line = fs.readFileSync(__dirname + "/../contextvoyage/" + file,"utf8").split("\n")[Number(hash.slice(2))-1];
+      if (file === "web.py") assert.ok(line.includes(excerpt), href);
+      else assert.equal(JSON.parse(line).service, "warehouse");
+    }
+    for (const mode of ["cli","mcp"]) {
+      await page.locator(`[data-mode=${mode}]`).click();
+      const code = await current.locator("pre:visible code").textContent();
+      if (mode === "cli" && id === "index") assert.match(code, /ctxv index commerce --exclude partners --code\nctxv index_status$/);
+      else if (mode === "cli") {
+        const db = ["timeout","batch","column"].includes(id) ? "--db extended.sqlite " : "";
+        assert.ok(code.startsWith("ctxv " + db + (id === "caller" ? "explore" : name) + " "));
+      }
+      else assert.deepEqual(JSON.parse(code), {jsonrpc:"2.0",id:1,method:"tools/call",params:{name,arguments:args}});
+      assert.ok(await current.locator("pre:visible").evaluate(pre => {
+        const copy = pre.querySelector(".copy").getBoundingClientRect();
+        const title = document.createRange();
+        title.selectNodeContents(pre.previousElementSibling);
+        return pre.scrollWidth <= pre.clientWidth + 1 &&
+          [...title.getClientRects()].every(rect => rect.bottom <= copy.top || rect.right < copy.left);
+      }), id + " · " + mode);
+    }
+  }
+  page.off("request", record);
+  assert.deepEqual(requests, [], "A replay must only use embedded evidence");
+  await page.goBack();
+  await page.locator("#column .response:visible").waitFor();
+  await page.goto(base + "playground.html#event");
+  await page.locator("#event .response:visible").waitFor();
+  assert.ok(await playback.isHidden());
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.locator("#event .follow-up a").last().click();
+  await page.waitForURL("**/dashboard.html?view=review");
+  await page.frameLocator(".demo-page iframe").locator("#sample-result .consumer-row").first().waitFor();
+  await page.click('.demo-bar a[href="playground.html"]');
+  await page.waitForURL("**/playground.html");
+}
+
 async function checkProducts(page, base) {
   assert.equal(await page.locator(".deployments h1").innerText(), "Teams vs Enterprise");
   assert.equal(await page.title(), "Teams vs Enterprise · ContextVoyage");
@@ -766,6 +906,7 @@ async function checkProducts(page, base) {
 // an indexed JDK workspace and are exercised by benchmarks/check-enterprise.cjs.
 async function checkDemo(page) {
   page.setDefaultTimeout(6000);
+  assert.match(await page.locator(".demo-bar h1").innerText(), /^Interactive dashboard demo/);
   const demo = page.frameLocator(".demo-page iframe");
   const click = selector => demo.locator(selector).first().click();
   const visited = new Set();

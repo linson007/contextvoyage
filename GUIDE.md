@@ -2,7 +2,7 @@
 
 **ContextVoyage is a local-first context engine for your codebase.** Follow a request across repositories and verify each connection in source. Use the dashboard, CLI or a coding agent connected through MCP.
 
-- [Try the sample](https://linson007.github.io/contextvoyage/dashboard.html?view=review)
+- [Try the sample](https://linson007.github.io/contextvoyage/playground.html)
 - [Use my repositories](#install-it-yourself)
 - [Connect my agent](https://linson007.github.io/contextvoyage/setup.html#choose-a-profile)
 
@@ -251,7 +251,7 @@ Open `contextvoyage web --workspace shop`. Choose **Manage workspaces** at the t
 
 In v1.1.18 and later, **Manage → Workspaces** in the private Enterprise dashboard shows the current organization and its repositories, including registrations waiting for an index. The **Workspace** picker uses the organization name. Choose **Manage repositories** to open the organization’s repository inventory. [Set up an Enterprise organization](architecture/ORGANIZATION.md#interactive-enterprise-setup).
 
-Missing the buttons? Run `contextvoyage --version` in the shell that starts the dashboard. The local workspace controls require v1.1.11 or later. [Upgrade the installation](#upgrade-contextvoyage), stop the old server and reopen the link from a fresh `contextvoyage web` process. Check the running version under **Workspaces** in v1.1.12 or later. The public Commerce demo is read-only.
+Missing the buttons? Run `contextvoyage --version` in the shell that starts the dashboard. The local workspace controls require v1.1.11 or later. [Upgrade the installation](#upgrade-contextvoyage), stop the old server and reopen the link from a fresh `contextvoyage web` process. Check the running version under **Workspaces** in v1.1.12 or later. On the public site, **Live demo** opens the [agent playground](https://linson007.github.io/contextvoyage/playground.html). Choose **Teams**, **Enterprise** or **Review portal** to explore the same read-only Commerce sample.
 
 To run the code in a ContextVoyage source checkout while an older executable is on your path, run `python3 -m contextvoyage --version` and `python3 -m contextvoyage web --port 0` from the checkout root. Use an interpreter with the same optional parsers as the workspace before reindexing.
 
@@ -316,7 +316,7 @@ Keep the private dashboard directory on a local disk. Managed indexes use SQLite
 
 **Where does an order cancellation start?** In the [local dashboard](#open-the-local-dashboard), open **Code search** and choose **Text**. Search for `cancel_order` in the `orders` directory. Open the match in `orders/api.py` and follow the handler to the line that publishes `order.cancelled`.
 
-**Which test calls that handler?** In Explore or Full, ask `contextvoyage_explore` “Who calls `cancel_order`?” In the [Commerce example](https://linson007.github.io/contextvoyage/how-it-works.html#ask-an-agent), follow the `py_calls` citation to `orders/tests/test_cancel.py:4`. Run the suggested test after editing.
+**Which test calls that handler?** In Explore or Full, ask `contextvoyage_explore` “Who calls `cancel_order`?” In the [Commerce example](https://linson007.github.io/contextvoyage/playground.html#caller), follow the citation to `orders/tests/test_cancel.py:4`. Run the suggested test after editing.
 
 If you only know the behavior, try **Ranked keywords** with `cancel order`. Check the source before following a match. [Try the Commerce search demo](https://linson007.github.io/contextvoyage/dashboard.html?view=search), [refine a text search](#find-text-in-indexed-files) or [find a method with a coding agent](architecture/CONTEXT.md#retrieve-method-context).
 

@@ -18,6 +18,28 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class AutomationTests(unittest.TestCase):
+    def test_playground_checks_column_queries_and_mappings(self):
+        with tempfile.TemporaryDirectory() as tmp, closing(sqlite3.connect(":memory:")) as db:
+            root = Path(tmp)
+            web.sample(root, dashboard=True)
+            engine.index(db, root, code=True)
+            lookup = site_tour.request(
+                "database_schema", table="table:~orders/sales.orders", column="total_amount"
+            )
+            result = site_tour.dispatch(db, lookup)
+            uses = site_tour.column_evidence(result)
+            self.assertEqual(uses["queries"], [("orders/OrderMapper.xml", line) for line in (7, 12, 15)])
+            self.assertEqual(uses["mappings"], [("orders/OrderMapper.xml", 4), ("orders/model.py", 4)])
+            wildcard = next(row for row in result["items"] if row["relation"] == "reads_all_columns")
+            wildcard["possible"] = False
+            with self.assertRaisesRegex(ValueError, "column uses"):
+                site_tour.column_evidence(result)
+            wildcard["possible"] = True
+            mapping = next(row for row in result["items"] if row["relation"] == "maps_column")
+            mapping["detail"] = "OrderSummary.otherField"
+            with self.assertRaisesRegex(ValueError, "column mappings"):
+                site_tour.column_evidence(result)
+
     def test_tour_publishes_only_a_verified_caller(self):
         with tempfile.TemporaryDirectory() as tmp, closing(sqlite3.connect(":memory:")) as db:
             root = Path(tmp)

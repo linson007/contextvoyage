@@ -1,5 +1,10 @@
 # Project updates
 
+## v1.1.84 · Agent playground · 1 January 2027
+
+- The homepage leads with **Try the agent demo** and **Get started**. The four task shortcuts open the matching terminal examples. The [video walkthrough](https://linson007.github.io/contextvoyage/how-it-works.html) remains available by direct link or search.
+- **Live demo** now opens the [agent playground](https://linson007.github.io/contextvoyage/playground.html). Replay all six walkthrough chapters, plus column impact, batch exports and a topic rename. Switch between CLI and MCP, change the index scope and compare a removed publisher with a parse error. The Teams dashboard, Enterprise dashboard and review portal remain available in the demo tabs. [Run the examples locally](architecture/AGENT_CONTEXT.md#replay-an-agent-lookup).
+
 ## v1.1.83 · Five capabilities in the architecture diagram · 1 January 2027
 
 - The [architecture diagram](architecture/SYSTEM.md#five-capabilities-served-to-agents-through-cli-and-mcp) shows specialized analysis alongside lexical search, the symbol graph, contracts and semantic search. It also shows CLI and MCP access and how query hosts sync PostgreSQL publications into SQLite.

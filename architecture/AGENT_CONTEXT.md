@@ -4,7 +4,7 @@ Start with one question. `contextvoyage_explore` returns visible declarations, c
 
 ## Try the Commerce example
 
-[See the caller and its MCP request](https://linson007.github.io/contextvoyage/how-it-works.html#ask-an-agent) in the browser. The walkthrough shows the indexed line. The last command below uses `--source none` to return the citation without the excerpt.
+[Replay the caller lookup](https://linson007.github.io/contextvoyage/playground.html#caller) in the browser. Choose **MCP** to see the request, then open the cited line. The last command below uses `--source none` to return the citation without the excerpt.
 
 [Install ContextVoyage](../GUIDE.md#install-it-yourself) on macOS or Linux. Choose a trusted directory with no `commerce` child. This sample needs Git 2.28+ and the core CLI. It creates local checkouts. No model, server account or compiler is needed.
 
@@ -25,6 +25,70 @@ contextvoyage explore 'Who calls cancel_order?' --source none --workspace "$PWD"
 | Who calls the Python function? | `py_calls` at `orders/tests/test_cancel.py:4`. That test is a candidate to run. The command omitted source text. |
 
 The sample deliberately excludes Partners. A clean response says nothing about excluded repositories or deployments. The [CodeGraph comparison](CODEGRAPH.md) includes the results for a deleted event, a column rename and a moved batch export.
+
+## Replay an agent lookup
+
+Open the [agent playground](https://linson007.github.io/contextvoyage/playground.html) and choose a question. Watch the prompt appear in the terminal or select **Skip**. Switch between **CLI** and **MCP** to copy the command or inspect the request. Each citation opens the sample source at the site build’s commit.
+
+The browser replays nine examples with written answers and evidence checked during the site build. It cannot run your commands, contact a model or inspect your workspace. Each chapter of [How it works](https://linson007.github.io/contextvoyage/how-it-works.html#steps) links to its own replay.
+
+| Playground example | What to check |
+| --- | --- |
+| [Find a caller](https://linson007.github.io/contextvoyage/playground.html#caller) | Follow the suggested test to the line that calls the handler. |
+| [Build the index](https://linson007.github.io/contextvoyage/playground.html#index) | The CLI selects three repositories and retains code. MCP can check the resulting snapshot with `index_status`. |
+| [Find a route](https://linson007.github.io/contextvoyage/playground.html#route) | Follow the HTTP route to `cancel_order` and its publish call. |
+| [Trace an event](https://linson007.github.io/contextvoyage/playground.html#subscribers) | Exclude Warehouse with **Index scope**. Its subscription still exists outside the selection. |
+| [Review a change](https://linson007.github.io/contextvoyage/playground.html#event) | The lookup reads the original index. In the separate **Git comparison**, switch from publisher removal to a parse error. The current count changes from zero to unknown. |
+| [Investigate a timeout](https://linson007.github.io/contextvoyage/playground.html#timeout) | Compare the synthetic staging trace and log with the possible release call. Verify the deployed revision. |
+| [Check a column](https://linson007.github.io/contextvoyage/playground.html#column) | Distinguish named reads and writes from a possible wildcard use. Switch **Column uses** to **Application mappings** to see the MyBatis and Python fields. |
+| [Trace a batch export](https://linson007.github.io/contextvoyage/playground.html#batch) | Trace the stock file from the job to the declared importer. |
+| [Plan a topic rename](https://linson007.github.io/contextvoyage/playground.html#rename) | Verify which subscribers have a visible replacement. |
+
+The timeout, column and batch examples use an extended Commerce index with the Partners repository, SQL and Spring Batch files. The commands below create it as `extended.sqlite`.
+
+<details>
+<summary>Reproduce the lookups from a ContextVoyage checkout</summary>
+
+Run this from the repository root with Python 3.9+, Git 2.28+ and SQLite FTS5. The examples use a temporary directory and a standalone `dependencies.sqlite`. With the CLI installed, `ctxv` is equivalent to `python3 -m contextvoyage`.
+
+```sh
+(
+  set -e
+  export PYTHONPATH="$PWD"
+  trial=$(mktemp -d)
+  cd "$trial"
+  python3 -m contextvoyage sample commerce
+  python3 -m contextvoyage index commerce --exclude partners --code
+  python3 -m contextvoyage index_status
+  python3 -m contextvoyage explore 'Who calls cancel_order?'
+  python3 -m contextvoyage locate_code 'POST /v1/orders/cancel' --kind implementations
+  python3 -m contextvoyage references topic:order.cancelled --kind consumers
+  python3 -m contextvoyage review_change orders/api.py
+  python3 -m contextvoyage simulate_proposal rename_event topic:order.cancelled --replacement topic:order.revoked
+
+  # Restrict the index to two repositories without editing their files.
+  python3 -m contextvoyage index commerce --exclude partners --exclude warehouse --code
+  python3 -m contextvoyage references topic:order.cancelled --kind consumers
+
+  # The extended fixture includes telemetry, XML, SQL and a file importer.
+  mkdir extended
+  python3 - <<'SAMPLE'
+from pathlib import Path
+from contextvoyage.web import sample
+sample(Path("extended"), dashboard=True)
+SAMPLE
+  python3 -m contextvoyage --db extended.sqlite index extended --code
+  python3 -m contextvoyage --db extended.sqlite diagnose_incident aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa staging
+  python3 -m contextvoyage --db extended.sqlite database_schema --table table:~orders/sales.orders --column total_amount
+  python3 -m contextvoyage --db extended.sqlite list_batches --section files --query stock.csv
+)
+```
+
+For an actual [Git comparison](SMALL_TEAM.md#review-git-edits), use a managed workspace and run `ctxv review --file orders/api.py --mode compare` after editing the publisher. The standalone lookup above only inspects the saved relationships.
+
+For MCP, choose a profile that exposes the requested tool. Explore only offers `contextvoyage_explore`. The [full registry](../GUIDE.md#connect-a-coding-agent) includes the nine read-only tools shown here.
+
+</details>
 
 ## Install the CLI skill
 

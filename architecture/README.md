@@ -1,6 +1,6 @@
 # Trace a partial cancellation across languages
 
-[Watch the 48-second product tour](https://linson007.github.io/contextvoyage/how-it-works.html) for the main workflows. This exercise follows a single requirement through an API, an event and two external services.
+[Try the agent demo](https://linson007.github.io/contextvoyage/playground.html) for the main workflows. This exercise follows a single requirement through an API, an event and two external services.
 
 ## Which example should I run?
 

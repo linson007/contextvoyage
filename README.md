@@ -4,7 +4,7 @@
 
 In the [Commerce review](https://linson007.github.io/contextvoyage/dashboard.html?view=review), removing an event publisher leaves zero linked consumers in the new revision. Compare revisions to find both former subscribers, their owners and suggested tests.
 
-[Tour ContextVoyage in 48 seconds](https://linson007.github.io/contextvoyage/how-it-works.html) · [Try the Commerce demo](https://linson007.github.io/contextvoyage/dashboard.html?view=review) · [User guide](https://linson007.github.io/contextvoyage/docs.html) · [MCP reference](https://linson007.github.io/contextvoyage/tools.html)
+[Try the agent demo](https://linson007.github.io/contextvoyage/playground.html) · [Get started](https://linson007.github.io/contextvoyage/docs.html#quick-start) · [MCP reference](https://linson007.github.io/contextvoyage/tools.html)
 
 For Spring Boot and Spring Batch, [trace a batch export](https://linson007.github.io/contextvoyage/dashboard.html?view=batches) from its XML or Java definition to a file reader. [Run the local example](architecture/BATCHES.md) to check launchers, steps and cross-repository impact, or [find a job by its configured name](architecture/BATCHES.md#check-a-configured-job-name).
 
@@ -35,7 +35,7 @@ contextvoyage explore handleUpload --to checkQuota --workspace "$PWD"
 contextvoyage connect --explore --print
 ```
 
-[Explore](architecture/AGENT_CONTEXT.md) gives an agent one MCP tool, `contextvoyage_explore`. [See the Commerce answer](https://linson007.github.io/contextvoyage/how-it-works.html#ask-an-agent) to “Who calls `cancel_order`?” and check the suggested test at `orders/tests/test_cancel.py:4`. Existing MCP entries keep their profile.
+[Explore](architecture/AGENT_CONTEXT.md) gives an agent one MCP tool, `contextvoyage_explore`. [See the Commerce answer](https://linson007.github.io/contextvoyage/playground.html#caller) to “Who calls `cancel_order`?” and check the suggested test at `orders/tests/test_cancel.py:4`. Existing MCP entries keep their profile.
 
 [Compare first answers with CodeGraph](architecture/CODEGRAPH.md) or [try a two-repository example](#review-two-repositories).
 

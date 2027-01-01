@@ -1,3 +1,4 @@
+import { playground, playgroundExamples } from "./playground.mjs";
 import { tourPage } from "./tour.mjs";
 import { compare } from "./compare.mjs";
 import { execFileSync } from "node:child_process";
@@ -480,8 +481,6 @@ const sample = JSON.parse(execFileSync("python3", ["-m", "scripts.site_tour"], {
 output.set(tour.url, layout(common, tour, tourPage(common, read, sample)));
 search.push(["How ContextVoyage works", "Video · Code search, dependencies, reviews, incidents and MCP", tour.url,
   "how it works how indexing works indexer internals SQLite tools/call review_change walkthrough tutorial product tour"]);
-search.push([sample.explore.params.arguments.query, "Commerce example · Explore with MCP",
-  tour.url + "#ask-an-agent", "contextvoyage_explore caller suggested test"]);
 for (const page of catalog) {
   const deploymentsPage = page.base === "products"
     ? `<main id="main" class="deployments wrap"><article id="contextvoyage-team-or-enterprise">${page.html}</article></main>`
@@ -520,15 +519,37 @@ const portal = read("contextvoyage/web.portal.html")
   .replace(/<form id="login"[\s\S]*?<\/form>/, "");
 if (portal.includes("password") || portal.includes("/review/")) throw Error("Unexpected live portal markup");
 output.set("commerce-portal.html", portal);
-const demos = [
+const dashboards = [
   ["dashboard.html", "Teams", "Teams dashboard", "commerce.html", "docs.html#review-two-repositories"],
   ["enterprise-dashboard.html", "Enterprise", "Enterprise dashboard", "commerce-enterprise.html", "organization.html"],
   ["review-portal.html", "Review portal", "Enterprise review portal", "commerce-portal.html", "enterprise.html#start-the-shared-portal"],
 ];
-for (const [url, label, title, frame, guide] of demos) {
-  const tabs = demos.map(([path, name]) =>
+const agentDemo = {
+  url: "playground.html", title: "Agent playground",
+  description: "Replay a coding agent’s CLI commands and MCP requests. Check the indexed code behind routes, subscribers, reviews, failures, database queries and batch exports.",
+};
+const demoBar = (url, guide, title) => {
+  const tabs = [[agentDemo.url, agentDemo.title], ...dashboards].map(([path, name]) =>
     `<a href="${path}"${path === url ? ' aria-current="page"' : ""}>${name}</a>`).join("");
-  search.push([title, "Interactive dashboard · Commerce demo", url]);
+  return `<div class="demo-bar">
+    ${title ? `<h1>Interactive dashboard demo<span class="visually-hidden"> · ${title}</span></h1>` : ""}
+    <nav aria-label="Switch demo">${tabs}</nav>
+    <p>Read-only sample</p>
+    <a href="${guide}">Setup guide →</a>
+  </div>`;
+};
+copy("playground.js", "playground.js");
+copy("playground.css", "playground.css");
+const examples = playgroundExamples(common, read, sample, JSON.parse(demo).scenarios);
+output.set(agentDemo.url, layout(common, agentDemo, playground(common, examples,
+  demoBar(agentDemo.url, "setup.html#choose-a-profile"))));
+search.push([agentDemo.title, "Live demo · Commerce", agentDemo.url, "terminal CLI MCP replay", ["live demo", "agent demo"]]);
+for (const {id, question, label, request} of examples) {
+  const keywords = `terminal CLI MCP ${request.params.name}` + (id === "caller" ? " suggested test" : "");
+  search.push([question, "Agent playground · " + label, agentDemo.url + "#" + id, keywords, [question.toLowerCase()]]);
+}
+for (const [url, , title, frame, guide] of dashboards) {
+  search.push([title, "Interactive dashboard demo · Commerce", url]);
   if (url !== "review-portal.html") {
     search.push(["Batch & exports", "Spring Batch jobs, XML steps, schedules and file exchanges · " + title, url + "?view=batches"]);
     search.push(["Database", "SQL tables, MyBatis mappings and column impact · " + title, url + "?view=database"]);
@@ -536,11 +557,7 @@ for (const [url, label, title, frame, guide] of demos) {
   }
   output.set(url, layout(common, {url, title, description: `Explore the ${title} with synthetic data from the read-only Commerce sample.`}, `
     <main id="main" class="demo-page">
-      <div class="demo-bar"><h1>Commerce demo<span class="visually-hidden"> · ${title}</span></h1>
-        <nav aria-label="Switch demo">${tabs}</nav>
-        <p>Read-only sample</p>
-        <a href="${guide}">Setup guide →</a>
-      </div>
+      ${demoBar(url, guide, title)}
       <div class="sample-task">${{
         "dashboard.html": '<a href="dashboard.html?view=review">Review the event removal</a> · Check both former subscribers in the selected repositories.',
         "enterprise-dashboard.html": 'Which Warehouse revision is holding up staging? <a href="enterprise-dashboard.html?view=freshness">Publication details</a> · <a href="review-portal.html">Owner decision</a>',
@@ -666,6 +683,7 @@ search.push(
 // Route common task phrases to a canonical result without hiding other matches.
 for (const [url, phrases] of [
   ["dashboard.html?view=impact", ["partial cancellation"]],
+  ["dashboard.html?view=review", ["order.cancelled"]],
   ["docs.html#quick-start", ["get started"]],
   ["docs.html#connect-a-coding-agent", ["connect an agent"]],
   ...workflows.map(([id, label]) => ["docs.html#" + id, [label.toLowerCase()]]),
@@ -702,7 +720,8 @@ output.set(
 );
 output.set(sourcegraph.url, layout(common, sourcegraph, sourcegraph.content));
 const suggested = [
-  ["How ContextVoyage works", "48-second video", tour.url],
+  [agentDemo.title, "Live demo · CLI and MCP", agentDemo.url],
+  ["Get started", "Quick start · Setup and samples", "docs.html#quick-start"],
   ["Install ContextVoyage", "Quick start", "docs.html#install-it-yourself"],
   ["Connect a coding agent", "Quick start", "docs.html#connect-a-coding-agent"],
   ["Explore for coding agents", "Caller and path examples", "agent-context.html"],

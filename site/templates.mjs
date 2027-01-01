@@ -30,15 +30,18 @@ export function home({ esc, explorePrompt, question }, latest) {
       <div class="eyebrow">Local-first code intelligence</div>
       <h1>A context engine <em>for your codebase.</em></h1>
       <p>ContextVoyage connects code, APIs, events and databases across your repositories in a searchable graph. You and your coding agent can trace a change from one service to the next, with file and line citations.</p>
-      <div class="actions"><a class="cta" href="how-it-works.html">Watch how it works · 48s ${arrow}</a><a class="secondary" href="dashboard.html?view=review">Try the demo ${arrow}</a></div>
+      <div class="actions">
+        <a class="cta" href="playground.html">Try the agent demo ${arrow}</a>
+        <a class="secondary" href="docs.html#quick-start">Get started ${arrow}</a>
+      </div>
       <a class="engine-link" href="system.html">Explore the five capabilities ${arrow}</a>
     </div>
   </div>
   <nav class="wrap workflows" aria-label="Explore code context by task">
-    <a href="how-it-works.html#ask-an-agent"><strong>Find code ${arrow}</strong>Which test calls the order cancellation handler?</a>
-    <a href="dashboard.html?view=map"><strong>Trace dependencies ${arrow}</strong>Which services listen for the cancellation event?</a>
-    <a href="dashboard.html?view=review"><strong>Review changes ${arrow}</strong>Who needs to review the change, and which tests should run?</a>
-    <a href="investigation.html#automated-root-cause-analysis"><strong>Investigate incidents ${arrow}</strong>Which service failed in the imported trace?</a>
+    <a href="playground.html#caller"><strong>Find code ${arrow}</strong>Which test calls the order cancellation handler?</a>
+    <a href="playground.html#subscribers"><strong>Trace dependencies ${arrow}</strong>Which services listen for the cancellation event?</a>
+    <a href="playground.html#event"><strong>Review changes ${arrow}</strong>Who should review the change and which tests should run?</a>
+    <a href="playground.html#timeout"><strong>Investigate incidents ${arrow}</strong>Which service reported the timeout?</a>
   </nav>
   <section class="wrap quick" id="setup" aria-labelledby="setup-title">
     <div>
@@ -54,7 +57,7 @@ export function home({ esc, explorePrompt, question }, latest) {
     <div class="terminal">
       <div class="terminalbar">Agent setup · Explore</div>
       <pre><code>${explorePrompt}</code></pre>
-      <a class="sample-answer" href="how-it-works.html#ask-an-agent">See the answer to “${esc(question)}” ${arrow}</a>
+      <a class="sample-answer" href="playground.html#caller">See the answer to “${esc(question)}” ${arrow}</a>
     </div>
     <details class="setup-options">
       <summary>More setup options</summary>
@@ -142,7 +145,7 @@ export function layout({ workflows, catalog, repo, rev, sourceRef, esc, groups, 
     "small-team.html": "from-one-repository-to-a-team-of-five-to-ten",
   }[page?.url];
   const onGuide = page?.group && !["products.html", "system.html"].includes(page.url);
-  const onDemo = ["dashboard.html", "enterprise-dashboard.html", "review-portal.html"].includes(page?.url);
+  const onDemo = ["playground.html", "dashboard.html", "enterprise-dashboard.html", "review-portal.html"].includes(page?.url);
   const primaryLink = (url, label, active) =>
     `<a ${current(url)}${active ? ' class="section-current"' : ""} href="${url}">${esc(label)}</a>`;
   const brand =
@@ -183,6 +186,8 @@ ${page?.unlisted ? '<meta name="robots" content="noindex">' : ""}
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${description}">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=${rev}">
+${page?.url === "playground.html" ? `<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+<link rel="stylesheet" href="playground.css?v=${rev}">` : ""}
 <script defer src="search.js?v=${rev}"></script>${page?.diagrams ? '<script defer src="mermaid.min.js"></script>' : ""}
 <script defer src="app.js?v=${rev}"></script></head>
 <body>
@@ -190,7 +195,7 @@ ${page?.unlisted ? '<meta name="robots" content="noindex">' : ""}
 <header><div class="wrap top">${brand}
 <button class="toggle" aria-label="Main menu" aria-expanded="false" aria-controls="primary">${icon('<path d="M3 5h18M3 12h18M3 19h18"/>', 22)}</button>
 <nav id="primary" aria-label="Main">
-${primaryLink("docs.html", "Docs", onGuide)}${link("how-it-works.html", "How it works")}${primaryLink("dashboard.html", "Demos", onDemo)}${link("system.html", "Architecture")}${link("products.html", "Deployments")}
+${primaryLink("docs.html", "Docs", onGuide)}${primaryLink("playground.html", "Live demo", onDemo)}${link("system.html", "Architecture")}${link("products.html", "Deployments")}
 </nav><button class="search" aria-label="Search documentation" aria-keyshortcuts="/">${lens}<span>Search</span><kbd aria-hidden="true">/</kbd></button>
 </div></header>
 ${

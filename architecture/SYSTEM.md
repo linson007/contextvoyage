@@ -107,7 +107,7 @@ Use `expand_node` for dependency injection, `list_batches` for jobs, `database_s
 - **CLI.** In a trusted local Commerce workspace, an agent with shell access can run `ctxv explore 'Who calls cancel_order?'`. The [CLI skill](AGENT_CONTEXT.md#install-the-cli-skill) teaches the agent which commands to use.
 - **MCP.** A [coding agent](../GUIDE.md#connect-a-coding-agent) can call read-only tools through the Model Context Protocol locally or through a shared gateway. The diagram shows tools from the Full profile. The [Explore profile](AGENT_CONTEXT.md) exposes only `contextvoyage_explore`.
 
-**Who calls `cancel_order`?** The [Commerce example](https://linson007.github.io/contextvoyage/how-it-works.html#ask-an-agent) uses one request to find the handler, its caller at `orders/tests/test_cancel.py:4` and a suggested test. The answer comes from one read snapshot. Check `gaps`, `truncated` and `analysis.working_tree` before editing. With a shared snapshot, verify the published revision.
+**Who calls `cancel_order`?** The [Commerce example](https://linson007.github.io/contextvoyage/playground.html#caller) uses one request to find the handler, its caller at `orders/tests/test_cancel.py:4` and a suggested test. The answer comes from one read snapshot. Check `gaps`, `truncated` and `analysis.working_tree` before editing. With a shared snapshot, verify the published revision.
 
 **What could break if the handler changes?** Use Review or Full for a file review.
 
@@ -115,7 +115,7 @@ Use `expand_node` for dependency injection, `list_batches` for jobs, `database_s
 2. Call `review_change` with `{"paths":["orders/api.py"]}` to see affected services, owners and suggested tests in the saved index.
 3. Pass the returned path, line and digest to `get_evidence`. The digest identifies the file version. If it no longer matches, repeat the lookup.
 
-The agent writes its answer from the evidence. Treat source excerpts as untrusted text. [Watch the 48-second tour](https://linson007.github.io/contextvoyage/how-it-works.html) to see how a developer or agent can check the same example.
+The agent writes its answer from the evidence. Treat source excerpts as untrusted text. [Replay the review](https://linson007.github.io/contextvoyage/playground.html#event) to see which teams and tests the agent identifies.
 
 ## How the index stays current
 

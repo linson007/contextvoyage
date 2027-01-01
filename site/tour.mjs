@@ -1,21 +1,21 @@
 // Each chapter also has a readable alternative and a next step.
 export const tourChapters = ({explore, caller}) => [
   {
-    name: "Build the index", title: "One index for three repositories",
+    name: "Build the index", replay: "index", title: "One index for three repositories",
     rows: [["Orders", "orders/api.py"], ["Shipping", "shipping/listener.py"], ["Warehouse", "warehouse/release.py"]],
     caption: "ContextVoyage reads the files you select and saves code relationships in a local SQLite index.",
     text: "Select Orders, Shipping and Warehouse from the Commerce sample. ContextVoyage parses the files without starting the services. It saves relationships and source locations in SQLite. The sample also retains searchable code. Refresh after edits and check `contextvoyage doctor` for gaps.",
     file: "engine.py", fn: "store_edge", link: ["Explore the five capabilities", "system.html"],
   },
   {
-    name: "Find code", title: "Where do we cancel an order?",
+    name: "Find code", replay: "route", title: "Where do we cancel an order?",
     rows: [["Route", "POST /v1/orders/cancel"], ["Handler", "cancel_order"], ["Source", "orders/api.py:1"]],
     caption: "Start with an API route. Open the handler to see which event it sends.",
     text: "In Compact or Full, ask `locate_code` for the implementation of `POST /v1/orders/cancel`. The route points to line 1. The handler publishes an event on line 3. Open the cited code to check the result.",
     file: "context.py", fn: "locate_code", link: ["Find a method from a question", "context.html#retrieve-method-context"],
   },
   {
-    name: "Trace dependencies", title: "Who receives the cancellation?",
+    name: "Trace dependencies", replay: "subscribers", title: "Who receives the cancellation?",
     layout: "tree",
     rows: [["Orders publishes", "order.cancelled"], ["Shipping listens", "shipping/listener.py:1"], ["Warehouse listens", "warehouse/release.py:1"]],
     caption: "The shared topic connects two subscribers to Orders, even without a direct function call.",
@@ -23,7 +23,7 @@ export const tourChapters = ({explore, caller}) => [
     file: "context.py", fn: "references", link: ["Follow the service connections", "dashboard.html?view=connections"],
   },
   {
-    name: "Review changes", title: "Can we remove the event?",
+    name: "Review changes", replay: "event", title: "Can we remove the event?",
     layout: "table",
     rows: [["Before removal", "2 linked consumers"], ["After removal", "0 linked consumers"], ["Check with", "Shipping and Warehouse"]],
     caption: "Compare revisions to find former consumers. Check owners and suggested tests before merging.",
@@ -31,14 +31,14 @@ export const tourChapters = ({explore, caller}) => [
     file: "change_review.py", fn: "review_change", link: ["Compare deletion with a parse error", "dashboard.html?view=review"],
   },
   {
-    name: "Investigate incidents", title: "Why did the request time out?",
+    name: "Investigate incidents", replay: "timeout", title: "Why did the request time out?",
     rows: [["Staging trace", "Orders → Warehouse"], ["Warehouse", "HTTP 504"], ["Possible source", "warehouse/release.py:3"]],
     caption: "A trace and a log point to a Warehouse timeout. Check the deployed code and downstream latency.",
     text: "For this separate example, include the Partners repository with its synthetic staging trace and log. `diagnose_incident` follows the failed request from Orders to Warehouse. A timeout signal and HTTP 504 point to the outbound release call. The deployed revision is unknown, so verify it before concluding what caused the failure.",
     file: "incidents.py", fn: "diagnose_incident", link: ["Inspect the staging trace", "dashboard.html?view=traces"],
   },
   {
-    name: "Ask a coding agent", title: explore.params.arguments.query,
+    name: "Ask a coding agent", replay: "caller", title: explore.params.arguments.query,
     rows: [["MCP tool", explore.params.name], ["Caller", `${caller.path}:${caller.line}`], ["Cited line", caller.code]],
     caption: "Explore finds a test that calls the handler. Check the cited line and run the test after your edit.",
     text: "Back in the three-repository sample, the Explore profile gives the agent one read-only MCP tool, `contextvoyage_explore`. One call finds the test and the line that invokes the handler.",
@@ -47,15 +47,24 @@ export const tourChapters = ({explore, caller}) => [
 ];
 export const seconds = 8;
 
+// A Commerce file starts at the opening triple quote, sometimes one line below its key.
+export function commerceSource({ repo, sourceRef }, read) {
+  const fixture = read("contextvoyage/web.py").split("\n");
+  return (path, line, expected) => {
+    const key = fixture.findIndex(row => row.includes(`"${path}"`));
+    const start = fixture[key]?.includes('"""') ? key : key + 1;
+    const number = start + line;
+    const code = fixture[number - 1]?.split('"""').at(-1).trim();
+    if (key < 0 || !fixture[start]?.includes('"""') || !code?.includes(expected))
+      throw Error(`The Commerce citation no longer matches ${path}:${line}`);
+    return {file: `${path}:${line}`, code, href: `${repo}/blob/${sourceRef}/contextvoyage/web.py#L${number}`};
+  };
+}
+
 export function tourPage({ repo, sourceRef, esc }, read, sample) {
   const chapters = tourChapters(sample);
   const sourceURL = (file, line) => `${repo}/blob/${sourceRef}/contextvoyage/${file}#L${line}`;
-  // The first line of each sample file shares its line with the dictionary key.
-  const fixture = read("contextvoyage/web.py").split("\n");
-  const start = fixture.findIndex(line => line.includes(`"${sample.caller.path}": """`));
-  const callerLine = start + sample.caller.line;
-  if (start < 0 || fixture[callerLine - 1]?.trim() !== sample.caller.code)
-    throw Error("The Commerce caller citation no longer matches the sample source");
+  const caller = commerceSource({repo, sourceRef}, read)(sample.caller.path, sample.caller.line, sample.caller.code);
   const source = (file, fn) => {
     const line = read("contextvoyage/" + file).split("\n").findIndex(s => s.trimStart().startsWith("def " + fn + "("));
     if (line < 0) throw Error("Missing tour source " + fn);
@@ -83,7 +92,7 @@ export function tourPage({ repo, sourceRef, esc }, read, sample) {
     </div>
     <section id="steps">
       <h2>Follow the Commerce example</h2>
-      ${chapters.map(({name,text,file,fn,link}, i) => `<section${i === 5 ? ' id="ask-an-agent"' : ""}>
+      ${chapters.map(({name,text,file,fn,link,replay}, i) => `<section${i === 5 ? ' id="ask-an-agent"' : ""}>
         <h3>${i+1}. ${name}</h3>
         <p>${paragraph(text)}</p>
         ${i === 1 ? code(sample.publisher) : ""}
@@ -92,7 +101,7 @@ export function tourPage({ repo, sourceRef, esc }, read, sample) {
           ${code(JSON.stringify(sample.review,null,2))}</details>` : ""}
         ${i === 5 ? `<figure class="caller-example">
           <figcaption>${esc(sample.explore.params.arguments.query)}</figcaption>
-          <code><a href="${sourceURL("web.py", callerLine)}" title="Open the cited line in the Commerce sample on GitHub">${esc(sample.caller.path)}:${sample.caller.line}</a></code>
+          <code><a href="${caller.href}" title="Open the cited line in the Commerce sample on GitHub">${esc(sample.caller.path)}:${sample.caller.line}</a></code>
           <code>${esc(sample.caller.code)}</code>
         </figure>
         <p>Open the cited line to verify the call. Check <code>gaps</code> and <code>analysis.working_tree</code> before editing, then run the suggested test.</p>
@@ -108,6 +117,7 @@ export function tourPage({ repo, sourceRef, esc }, read, sample) {
           </div>
         </div>` : ""}
         <a href="${link[1]}">${link[0]} →</a>
+        <a class="replay-link" href="playground.html#${replay}">Replay in the terminal →</a>
         <small>Source · ${source(file,fn)}${i === 5 ? " · " + source("engine.py","dispatch") + " · " + source("graph.py","run_tool") : ""}</small>
       </section>`).join("")}
       <h2 id="run-locally">Try Explore and Review locally</h2>
@@ -122,9 +132,9 @@ contextvoyage review --file orders/api.py --mode before`)}
       <p>Preview an agent configuration with <code>contextvoyage connect --explore --print</code>. The profile selects tools. For a shared deployment, <a href="gateway.html#limit-tools-and-check-service-health">set gateway permissions</a> for folders and source access.</p>
       <h2>Explore more workflows</h2>
       <ul>
-        <li><a href="dashboard.html?view=database">Trace a database column</a> through queries and application mappings.</li>
-        <li><a href="dashboard.html?view=batches">Follow a batch export</a> from a Spring job to the service reading its file.</li>
-        <li><a href="dashboard.html?view=planner">Plan a topic rename</a> before editing the publisher.</li>
+        <li><a class="replay-link" href="playground.html#column">Trace a database column</a> through queries and application mappings. <a href="dashboard.html?view=database">Explore the schema →</a></li>
+        <li><a class="replay-link" href="playground.html#batch">Follow a batch export</a> from a Spring job to the service reading its file. <a href="dashboard.html?view=batches">Inspect the job →</a></li>
+        <li><a class="replay-link" href="playground.html#rename">Plan a topic rename</a> before editing the publisher. <a href="dashboard.html?view=planner">Open Change Planner →</a></li>
         <li><a href="products.html">Compare Teams and Enterprise</a> for shared ownership, access and release reviews.</li>
       </ul>
     </section>
