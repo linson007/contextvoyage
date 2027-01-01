@@ -10,8 +10,6 @@ For Spring Boot and Spring Batch, [trace a batch export](https://linson007.githu
 
 ## Quick start
 
-Until the first official ContextVoyage release, [install from a trusted checkout](GUIDE.md#install-from-this-checkout). For an existing installation, [migrate the CLI and MCP server](GUIDE.md#upgrade-contextvoyage). Use `ctxv` as a shortcut for `contextvoyage`.
-
 [Try the sample](GUIDE.md#review-two-repositories), [use your own repositories](GUIDE.md#install-it-yourself) or [choose a coding agent profile](https://linson007.github.io/contextvoyage/setup.html). [Explore](architecture/AGENT_CONTEXT.md) returns callers, paths and owners in one answer. Compact supports method lookup and retained source reads. Review focuses on changes and evidence. Full includes the entire tool registry.
 
 On macOS or Linux, run these commands in a trusted repository or the parent folder of several checkouts. The core CLI needs Python 3.9+ and SQLite with FTS5. No API key, hosted database or LLM is required.
