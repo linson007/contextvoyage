@@ -1,5 +1,9 @@
 # Project updates
 
+## v1.1.79 · Compare Teams and Enterprise · 1 January 2027
+
+- [Compare local and cloud deployments](architecture/PRODUCTS.md#where-to-run-enterprise) and open the setup guide for native Enterprise, Docker Compose or Kubernetes. The comparison now keeps setup instructions, the Commerce walkthrough and pilot limits in expandable sections. No installation or index changes are required.
+
 ## v1.1.78 · Run Enterprise locally or in the cloud · 1 January 2027
 
 - Choose native setup, [Docker Compose on one computer or Helm on Kubernetes](architecture/DEPLOYMENTS.md). The default local workflow still needs only the core CLI and Git. Follow the [ContextVoyage upgrade steps](GUIDE.md#upgrade-contextvoyage) first when moving from an older package.

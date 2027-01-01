@@ -1,115 +1,118 @@
 # Teams vs Enterprise
 
-**Both deployments are free and open source.** Choose Teams for one developer or team. Pilot Enterprise when multiple teams need to coordinate a release. Run `contextvoyage init` to choose Teams or Enterprise in your browser. Use `contextvoyage init --terminal` for a text menu. You can use both deployments together.
+Both are free and open source. Run either locally or host Enterprise in your own cloud.
 
-[Set up a local team](SMALL_TEAM.md#check-one-real-checkout) · [Manage several teams from local Git](ORGANIZATION.md#start-with-existing-git-checkouts) · [Publish from CI](ENTERPRISE.md#publish-from-each-repository)
+- **Teams**
 
-- **ContextVoyage Teams**
+  Trace callers across your team’s repositories and choose tests for a pull request.
 
-  Connect one team’s local repositories. Trace callers across checkouts, check source lines and choose tests for a pull request.
+  [Set up Teams](#review-a-change-with-teams) [Review demo](https://linson007.github.io/contextvoyage/dashboard.html?view=review)
 
-  [Set up Teams](#review-a-change-with-teams) [Try the demo](https://linson007.github.io/contextvoyage/dashboard.html?view=review)
+- **Enterprise**
 
-- **ContextVoyage Enterprise**
+  Map dependencies across teams, assign owners and see what’s blocking a release.
 
-  Onboard teams, assign repositories and map dependencies across the organization. Track indexing coverage, compare commits and collect owner evidence before a release.
+  [Set up Enterprise](#coordinate-a-release-with-enterprise) [Release demo](https://linson007.github.io/contextvoyage/enterprise-dashboard.html)
 
-  [Set up Enterprise](#coordinate-a-release-with-enterprise) [Try the dashboard](https://linson007.github.io/contextvoyage/enterprise-dashboard.html)
+## Where to run Enterprise
 
-Explore [the repository map](https://linson007.github.io/contextvoyage/dashboard.html?view=map) or [the Enterprise team directory](https://linson007.github.io/contextvoyage/enterprise-dashboard.html?view=directory). To edit assignments and run Git indexing yourself, [start the disposable pilot](ORGANIZATION.md#try-the-commerce-pilot).
+[Deployment guide](DEPLOYMENTS.md)
 
-## Follow one Commerce release
+- [**Native** Run on one computer with Git and SQLite. No Docker required.](DEPLOYMENTS.md#native-enterprise)
+- [**Docker Compose** Run a shared PostgreSQL hub on a laptop or virtual machine.](DEPLOYMENTS.md#docker-compose-on-a-laptop)
+- [**Kubernetes** Use Helm with external PostgreSQL in the cloud or on premises.](DEPLOYMENTS.md#kubernetes-with-helm)
 
-Use the demo switcher to see how the same change looks to three people. All data is synthetic. No login, uploads or live services are required.
-
-1. **Developer** — In the [Teams dashboard](https://linson007.github.io/contextvoyage/dashboard.html?view=review), choose **Build review draft** for `orders/api.py`. Follow the cancellation event to Shipping and Warehouse under **Who to involve**, then use **Preview draft** to see the Markdown.
-2. **Release operator** — In the [Enterprise dashboard](https://linson007.github.io/contextvoyage/enterprise-dashboard.html), check why the staging release is on hold. Open **Publication details** to see which Warehouse revision is pending. In **Enterprise review**, choose **Check coverage** and filter to repositories needing attention.
-3. **Service owner** — In the [review portal](https://linson007.github.io/contextvoyage/review-portal.html), filter the registry by `blocked`. Expand **Migration history** to read the Warehouse decision. In **Incident timeline**, enter 21 September 2026 at 14:13 UTC to see the artifacts observed during the sample incident.
-
-The read-only sample replays synthetic results. Recording decisions is available to authorized reviewers in a [configured Enterprise portal](ENTERPRISE.md#start-the-shared-portal). In that portal, use the timeline to display and filter operator-supplied artifact windows from the release plan. Verify them separately against live telemetry.
-
-## One open-source project
-
-Both deployments use the same [MIT-licensed package](../LICENSE). Every feature, including access controls and release governance, is available without a subscription or license key. The license places no limits on users or repositories. Capacity depends on your infrastructure and workload.
-
-You run the services and cover their operating costs. The shared Enterprise portal is a self-hosted pilot. ContextVoyage does not provide managed hosting or a production support SLA.
+**Hybrid setup** · Keep your code local and [publish signed dependency data](DEPLOYMENTS.md#publish-from-local-git) from selected repositories.
 
 ## Compare features
 
 | Capability | Teams | Enterprise |
 | --- | --- | --- |
-| Primary users | Developers and reviewers | Platform engineers and service owners |
-| Ownership | One local team with file and service owner labels | Multiple teams, primary and contributing teams and path assignments |
-| Repository coverage | Add or remove local Git checkouts in a private workspace | Registered inventory with managed Git jobs or signed CI publishers |
-| Connections | Expand a pair of services or owner labels to inspect source | Compare assigned teams by API, event, database, package or code link |
-| Dependency map | Trace repository, service and owner relationships | Compare links across teams and check missing or stale publications |
-| Deployment | Local computer | [Native, Docker Compose on one machine or Helm in a Kubernetes cluster](DEPLOYMENTS.md) |
-| Storage | Private SQLite index | Local SQLite or shared PostgreSQL publications with SQLite query graphs, directory and review state |
-| Agent access | Local MCP reads the selected index | Gateway grants limit each caller’s access |
-| Change review | Caller citations, owners, suggested tests and Markdown export | Adds expected commits, publication gaps and sync age |
-| Collaboration | Share a checkout list and an edited draft | Register reviewers and track migration evidence by release |
-| Release decision | Advisory report | Optional policy gate in protected CI |
+| Deployment | Local computer | [Local computer, VM or Kubernetes](#where-to-run-enterprise) |
+| Ownership | File and service owners within one team | Primary and contributing teams by path |
+| Indexing | Selected local checkouts | Managed Git jobs or signed publications from CI |
+| Dependencies | Trace callers and services across repositories | Map cross-team links and spot gaps in coverage |
+| Agent access | Local MCP server for your workspace | Gateway permissions for each user |
+| Review | Source citations, tests and a Markdown draft | Expected commits and owner decisions |
+| Release checks | Advisory review | Optional release gate in protected CI |
 
-Both workflows depend on the quality of the indexed evidence. The shared graph omits source text by default. [Enable source sharing](ENTERPRISE.md#share-searchable-source) only for approved repositories.
+In the [shared Enterprise pilot](#enterprise-pilot-limits), PostgreSQL stores signed publications. Graphs, team assignments and reviews use SQLite.
 
 ## Review a change with Teams
 
-Suppose Orders changes how it calculates prices. On macOS or Linux with uv installed, put the Orders, Cart and Support Git checkouts under `~/shop`. Substitute your own checkout names and indexed path.
+[Install ContextVoyage from a trusted checkout](../GUIDE.md#install-from-this-checkout). Run `contextvoyage init` in your project and choose **Teams**. Use `contextvoyage init --terminal` for the text menu.
+
+For example, to check who uses the pricing code in Orders, put the Orders, Cart and Support checkouts under `~/shop`. Replace the names and file path with your own. These commands leave your agent settings alone.
 
 ```sh
-uv tool install contextvoyage
 contextvoyage init --teams ~/shop --yes --only orders --only cart --only support --client none
 contextvoyage doctor ~/shop
 contextvoyage team-review --workspace shop orders/src/pricing.py
 contextvoyage web --workspace shop
 ```
 
-Choose **Team workspace** to see the selected repositories. [Add or remove checkouts](SMALL_TEAM.md#change-a-saved-workspace), then expand a pair under **Connections** to inspect the API or event behind it. Open **Dependency map** to follow consumer and provider links. Open **Team review** and build a draft from your changed files. Use the owner and test sections to inspect callers in Cart and Support and decide what to verify. Select citations and tests, then download the edited draft. Run those tests separately. Check for missing repositories and remove private details before sharing. After edits, run `contextvoyage refresh --workspace shop`.
+Use **Connections** to inspect a caller in Cart or Support. Open **Team review**, check the source citations and choose tests to run. Review the Markdown draft for private details before sharing it. Draft history stays in your browser.
 
-These commands leave agent settings alone. [Connect an assistant](../GUIDE.md#connect-a-coding-agent) or [share a portable team.json](SMALL_TEAM.md#share-a-portable-workspace) so colleagues can index their own checkouts.
+After edits, run `contextvoyage refresh --workspace shop`. To review deleted code against the previous index, [review the Git changes before refreshing](SMALL_TEAM.md#review-git-edits).
 
-Indexed drafts show the snapshot generation when available. In the private dashboard you can include indexed branches, commits and file digests in Markdown and [compare up to five saved drafts](SMALL_TEAM.md#compare-saved-reviews) two at a time. A checkout commit can differ from the indexed working files. A [scoped Enterprise baseline](ENTERPRISE.md#compare-a-local-change-with-the-shared-graph) compares the last indexed local commits with release pins.
-
-Teammates exchange Markdown manually. Draft history stays in the browser. The separate [PR reporting command](ENTERPRISE.md#report-on-pull-requests) can publish a detailed GitHub comment or count-only results in trusted CI. A team configuration uses exact checkout names and has no schema version or checkout aliases.
+[Start with one checkout](SMALL_TEAM.md#check-one-real-checkout) · [Change the selection](SMALL_TEAM.md#change-a-saved-workspace) · [Share a team configuration](SMALL_TEAM.md#share-a-portable-workspace) · [Connect an assistant](../GUIDE.md#connect-a-coding-agent)
 
 ### Evaluate Teams
 
-Time how long it takes reviewers to verify the first caller with their usual workflow and with Teams. Replay known changes, including one with an omitted checkout. Agree on pilot thresholds for missed callers, incorrect suggestions and review time before the trial. Check whether a teammate can repeat the review after independently confirming the checkout selection and revisions.
+Try a change with known callers, then repeat it with a checkout missing. Compare review time, missed callers and incorrect suggestions. Have a teammate confirm the selected repositories and revisions before repeating the review. You can [compare saved drafts](SMALL_TEAM.md#compare-saved-reviews) in the private dashboard.
 
 ## Coordinate a release with Enterprise
 
-Run `contextvoyage init ~/shop` and choose **Enterprise** to [create an organization](ORGANIZATION.md#interactive-enterprise-setup) and onboard the Orders, Cart and Support teams. Register each repository once. Assign its primary team, other contributors and any path overrides. Use **Teams & repositories → Indexing** to check for missing revisions. A [managed worker](ORGANIZATION.md#index-and-refresh-repositories) can index reviewed Git sources on one trusted host.
-
-For independent releases, check which commits each owner verified. A platform operator sets up the signed hub once. Developers can keep using Teams.
-
-1. [Install the hub extra](ENTERPRISE.md#publish-from-each-repository) in a dedicated Python 3.12 environment, as used by the deployment image and CI examples.
-2. [Configure repository signing](ENTERPRISE.md#publish-from-each-repository) and [start the shared service](ENTERPRISE.md#run-the-shared-service). Publish each repository from trusted CI and synchronize the query host.
-3. Prepare [expected.json](ENTERPRISE.md#check-expected-revisions) from independent release records. On the trusted host with the synchronized graph, run the checks below.
+**On one computer**, [install the CLI](../GUIDE.md#install-from-this-checkout) and replace `~/shop` with the trusted folder containing your Git checkouts.
 
 ```sh
-contextvoyage --db graph.sqlite enterprise-review --expect expected.json orders/api.py
-contextvoyage web --organization org.sqlite --graph graph.sqlite
+contextvoyage init ~/shop
 ```
 
-Open **Enterprise review** and check missing or stale commits. A local workspace alone shows **Team review**. Keep the operator dashboard private. Its notes stay local.
+Choose **Enterprise** and **This computer without Docker**. [Create the organization](ORGANIZATION.md#interactive-enterprise-setup), register each repository once and assign its primary team. Check **Teams & repositories → Indexing** for missing revisions. You can [try the disposable Commerce pilot](ORGANIZATION.md#try-the-commerce-pilot) first.
 
-**Organization** shows the current query host's graph. Its policy panel requires both a synchronized hub graph and `--review-state reviews.sqlite` with the registered release state. Check each deployment environment on its corresponding query host.
+**For a shared service**, [choose a host](#where-to-run-enterprise). The commands below print setup steps. They leave your infrastructure unchanged.
 
-For shared decisions, [register a release](ENTERPRISE.md#register-a-release) and [enable the authenticated portal](ENTERPRISE.md#start-the-shared-portal). Repository access and review permission are separate.
+```sh
+contextvoyage init --enterprise --deployment compose
+contextvoyage init --enterprise --deployment helm
+```
 
-### Enterprise pilot limits
+1. [Configure signing](ENTERPRISE.md#publish-from-each-repository) and [start the shared service](ENTERPRISE.md#run-the-shared-service). Publish approved revisions from trusted CI or local Git. Source text [stays local by default](ENTERPRISE.md#share-searchable-source).
+2. [Check the expected revisions](ENTERPRISE.md#check-expected-revisions) against independent release records. Use **Enterprise review** to investigate missing or stale commits.
+3. [Register the release](ENTERPRISE.md#register-a-release) and [enable the authenticated portal](ENTERPRISE.md#start-the-shared-portal) to collect owner decisions. A repository grant alone does not permit a review.
 
-- **Release and deployment scope.** One active release per portal and SQLite state file. The hub tracks one deployed revision per repository and environment, including monorepos. Service-level approvals, regions, clusters, canaries and append-only deployment history are outside the pilot.
-- **Administration and access.** [Directory administrators and team operators](ORGANIZATION.md#control-access-and-delegated-administration) use separate scopes. Operators register JSON plans and reviewer IDs through the CLI. The gate evaluates the newest decision for each repository and holds if that decision fails verification, evidence, reviewer or bundle checks. The portal accepts a pasted bearer token from one issuer and audience. Writes require repository access, reviewer registration and the `contextvoyage:review` scope. Follow the [portal setup guide](ENTERPRISE.md#start-the-shared-portal) for access limits.
-- **Release gate.** Protected CI reads local graph and state files on a trusted query host. It checks declared paths and repositories and flags extra repositories in the graph. The result is unsigned and local. Independently verify the plan covers the full diff and all affected services.
-- **Operations.** Compose runs the shared services on one host. Helm supports independent query replicas with their own SQLite graphs. The directory and optional review portal each require one authoritative query replica. Back up [PostgreSQL and private state](DEPLOYMENTS.md#check-readiness-and-recovery). A highly available portal is outside the pilot.
+## Follow one Commerce release
+
+Follow a single order cancellation through three read-only demos. They use synthetic data and require no login.
+
+1. **Developer** · In the [Teams dashboard](https://linson007.github.io/contextvoyage/dashboard.html?view=review), choose **Build review draft** for `orders/api.py`. Find Shipping and Warehouse under **Who to involve**.
+2. **Release operator** · In the [Enterprise dashboard](https://linson007.github.io/contextvoyage/enterprise-dashboard.html), open **Publication details** to find the pending Warehouse revision.
+3. **Service owner** · In the [review portal](https://linson007.github.io/contextvoyage/review-portal.html), filter by `blocked` and expand **Migration history** to read the decision. In **Incident timeline**, try 21 September 2026 at 14:13 UTC.
+
+[Explore the repository map](https://linson007.github.io/contextvoyage/dashboard.html?view=map) · [Check team ownership](https://linson007.github.io/contextvoyage/enterprise-dashboard.html?view=directory)
 
 ## When should we use both?
 
-Keep Teams for day-to-day work. Add Enterprise when another service owner must verify compatibility before you ship. Developers can [compare local commits with permitted release revisions](ENTERPRISE.md#compare-a-local-change-with-the-shared-graph) without giving their workspace to the operator.
+Keep Teams for daily reviews. Add Enterprise when another service owner needs to confirm compatibility. A developer can [compare local commits with permitted release revisions](ENTERPRISE.md#compare-a-local-change-with-the-shared-graph) while keeping the workspace private.
 
 Both review commands can succeed while reporting gaps. To hold a release, [run the separate gate in protected CI](ENTERPRISE.md#enforce-the-release-policy). Require independent tests and owner approval.
 
+## Enterprise pilot limits
+
+- **Release scope.** Each portal has one active release. The hub tracks one deployed revision per repository and environment. Service-level approvals, canary rollouts and a complete deployment history are outside the pilot.
+- **Access.** [Administrators and team operators](ORGANIZATION.md#control-access-and-delegated-administration) have separate permissions. The portal accepts one issuer and audience. Writes require repository access, reviewer registration and the `contextvoyage:review` scope.
+- **Release gate.** Protected CI checks the approved plan and the latest decision for each repository on a trusted query host. The result is local and unsigned. Independently verify that the plan covers the full change and all affected services.
+- **Operations.** Shared deployments need one writable replica for the directory and reviews. Independent read replicas use separate graphs. [Back up PostgreSQL and private state](DEPLOYMENTS.md#check-readiness-and-recovery). The pilot does not provide a highly available portal.
+
+## One open-source project
+
+Teams and Enterprise use the same [MIT-licensed package](../LICENSE). All features are available without a subscription, license key or per-seat fee. Capacity depends on your infrastructure and workload.
+
+You run the services and pay for the infrastructure. ContextVoyage does not offer managed hosting or a production support SLA.
+
 ## Upgrade an existing installation
 
-[Upgrade to the latest release](../GUIDE.md#upgrade-contextvoyage). Team reviews and shared release governance require v0.10.4 or later. The Enterprise **Organization** view requires v0.10.5 or later. The [team directory, repository selection and dependency maps](ORGANIZATION.md) require v1.1.9 or later. See [release compatibility](../CHANGELOG.md#release-compatibility) for details. Preserve installed extras, refresh the workspace and restart running processes. Existing indexes at the current format need no migration. The new directory, authenticated portals and team access checks stay disabled until configured. [Back up an existing directory](ORGANIZATION.md#upgrade-and-recover) before changing serving versions. [Back up the review database](ENTERPRISE.md#back-up-and-upgrade) before upgrades.
+[Follow the upgrade guide](../GUIDE.md#upgrade-contextvoyage) before switching from an older package. Preserve installed extras, refresh the workspace and restart running processes. See [release compatibility](../CHANGELOG.md#release-compatibility) for minimum versions.
+
+Back up the [directory](ORGANIZATION.md#upgrade-and-recover) and [review database](ENTERPRISE.md#back-up-and-upgrade). To change hosts, [transfer the installation and verify the rebuilt graph](DEPLOYMENTS.md#move-an-enterprise-installation) before switching clients.

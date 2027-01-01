@@ -7,6 +7,22 @@ const branch = icon(
   '<circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2q0 3 3 3h6q3 0 3-3V7m-6 5v5"/>',
 );
 const cube = icon('<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>');
+
+// Keep the comparison copy and link destinations in PRODUCTS.md.
+export function productChoices(intro, hosts) {
+  const symbols = new Map([
+    ["Teams", icon('<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 5a3.5 3.5 0 0 1 0 6.6M18 14.5a5 5 0 0 1 4 5.5"/>', 23)],
+    ["Enterprise", icon('<rect x="8.5" y="2" width="7" height="5.5" rx="1.3"/><path d="M12 8v4m-7 4v-4h14v4"/><rect x="2" y="16" width="6" height="5.5" rx="1.3"/><rect x="16" y="16" width="6" height="5.5" rx="1.3"/>', 23)],
+    ["Native", icon('<rect x="4" y="4" width="16" height="12" rx="1.5"/><path d="M2 19.5h20"/>')],
+    ["Docker Compose", cube],
+    ["Kubernetes", icon('<path d="M6 18a4.5 4.5 0 0 1-.5-9 6.5 6.5 0 0 1 12.7 1A4 4 0 0 1 18 18Z"/>')],
+  ]);
+  const decorate = html => html.replace(/<strong>([^<]+)<\/strong>/g, (original, label) =>
+    symbols.has(label) ? `<strong>${symbols.get(label)}${label}</strong>` : original);
+  return `<div class="product-options">${decorate(intro)}</div>
+    <section class="deployment-choices" aria-labelledby="where-to-run-enterprise">${decorate(hosts)}</section>`;
+}
+
 export function home({ esc, explorePrompt, question }, latest) {
   return `<main id="main">
   <div class="hero wrap">
@@ -99,7 +115,8 @@ export function home({ esc, explorePrompt, question }, latest) {
       </div>
       <div>
         <h3>Enterprise pilot</h3>
-        <p>Try shared repository coverage, ownership and release review in a self-hosted pilot.</p>
+        <p>Manage several teams on one computer, or run a shared release pilot on a VM or Kubernetes.</p>
+        <a href="products.html#where-to-run-enterprise">Compare local and cloud options ${arrow}</a>
         <a href="organization.html">Onboard teams and repositories ${arrow}</a>
         <a href="enterprise-dashboard.html?view=directory">Explore team ownership ${arrow}</a>
         <a href="enterprise-dashboard.html?view=map">Trace cross-team dependencies ${arrow}</a>

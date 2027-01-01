@@ -296,28 +296,7 @@ const { chromium } = require("playwright-core"),
     await page.click(".toggle");
     await page.click('#primary a[href="products.html"]');
     await page.waitForURL("**/products.html");
-    assert.equal(await page.locator(".deployments h1").innerText(), "Teams vs Enterprise");
-    assert.equal(await page.title(), "Teams vs Enterprise · ContextVoyage");
-    assert.match(await page.locator('meta[name="description"]').getAttribute("content"), /shared release readiness/);
-    for (const width of [1350, 380]) {
-      await page.setViewportSize({ width, height: 800 });
-      const readList = selector => page.locator(selector).evaluateAll(items =>
-        items.map(item => [getComputedStyle(item).display, getComputedStyle(item).backgroundColor]));
-      assert.deepEqual(await readList(".deployments article > ul:first-of-type > li"),
-        [["flex", "rgb(255, 255, 255)"], ["flex", "rgb(239, 237, 255)"]]);
-      assert.deepEqual(await readList("#enterprise-pilot-limits + ul > li"),
-        Array.from({ length: 4 }, () => ["list-item", "rgba(0, 0, 0, 0)"]));
-    }
-    assert.match(await page.locator(".deployments h1 + p").innerText(), /both deployments are free and open source/i);
-    assert.equal(await page.locator('.deployments a[href$="/LICENSE"]').count(), 1);
-    assert.deepEqual(await page.locator(".deployments th").allTextContents(), ["Capability", "Teams", "Enterprise"]);
-    for (const section of ["review-a-change-with-teams", "coordinate-a-release-with-enterprise"]) {
-      await page.click(`.deployments a[href="#${section}"]`);
-      await page.waitForURL(`**/products.html#${section}`);
-      await page.locator("#" + section).waitFor();
-    }
-    await page.click('.deployments a[href="enterprise.html#start-the-shared-portal"]');
-    await page.waitForURL("**/enterprise.html#start-the-shared-portal");
+    await checkProducts(page, base);
     await page.click(".search");
     await page.fill("dialog input", "teams vs enterprise");
     await page.locator('.results a[href="products.html#teams-vs-enterprise"]').click();
@@ -461,7 +440,7 @@ const { chromium } = require("playwright-core"),
     await page.waitForURL("**/tools.html#impact_summary");
     assert.match(await page.locator("#impact_summary + p + ul").innerText(), /paths · array of strings · 1–100 items/);
     await page.goto(base);
-    for (const target of ["products.html", "small-team.html#draft-a-team-review", "vscode.html",
+    for (const target of ["products.html", "products.html#where-to-run-enterprise", "small-team.html#draft-a-team-review", "vscode.html",
       "small-team.html#change-a-saved-workspace", "enterprise-dashboard.html?view=connections",
       "enterprise.html#choose-pr-gate-checks", "review-portal.html", "dashboard.html?view=review",
       "organization.html", "enterprise-dashboard.html?view=directory", "enterprise-dashboard.html?view=map", "dashboard.html?view=directory"]) {
@@ -591,6 +570,7 @@ const { chromium } = require("playwright-core"),
       ["MCP profiles","setup.html#choose-a-profile"], ["privacy","security.html#security-policy"],
       ["MyBatis","database.html#mybatis-coverage"], ["SQLAlchemy","database.html#orm-coverage"],
       ["pricing","products.html#teams-vs-enterprise"], ["who calls","agent-context.html#ask-and-verify"],
+      ["enterprise hosting","products.html#where-to-run-enterprise"],
       ["docker compose","deployments.html#docker-compose-on-a-laptop"],
       ["kubernetes","deployments.html#kubernetes-with-helm"],
       ["migrate organization","deployments.html#move-an-enterprise-installation"],
@@ -727,6 +707,52 @@ const { chromium } = require("playwright-core"),
     await browser.close();
   }
 })();
+
+async function checkProducts(page, base) {
+  assert.equal(await page.locator(".deployments h1").innerText(), "Teams vs Enterprise");
+  assert.equal(await page.title(), "Teams vs Enterprise · ContextVoyage");
+  assert.match(await page.locator('meta[name="description"]').getAttribute("content"), /Docker Compose.*Kubernetes/);
+  assert.match(await page.locator(".deployments h1 + p").innerText(), /free and open source.*locally.*cloud/i);
+  assert.deepEqual(await page.locator(".product-options li strong").allTextContents(), ["Teams", "Enterprise"]);
+  assert.deepEqual(await page.locator(".product-options a + a").evaluateAll(links => links.map(a => a.getAttribute("href"))),
+    ["dashboard.html?view=review", "enterprise-dashboard.html"]);
+  assert.equal(await page.locator('.deployments a[href$="/LICENSE"]').count(), 1);
+  assert.deepEqual(await page.locator(".comparison-table thead th").allTextContents(), ["Capability", "Teams", "Enterprise"]);
+  assert.deepEqual(await page.locator(".deployment-choices li strong").allTextContents(), ["Native", "Docker Compose", "Kubernetes"]);
+  assert.equal(await page.locator(".product-guides details[open]").count(), 0);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1350, 820, 661, 660, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const cards = await page.locator(".product-options li").evaluateAll(items => items.map(item => item.getBoundingClientRect().top));
+    assert.equal(cards[0] === cards[1], width > 800, "Product layout at " + width);
+    assert.ok(await page.locator(".product-options a").evaluateAll(links =>
+      links.every(link => link.getBoundingClientRect().bottom <= innerHeight)), "Setup actions at " + width);
+    assert.ok(await page.locator(".comparison-table .table").evaluate(table => table.scrollWidth <= table.clientWidth + 1));
+    const capability = page.locator(".comparison-table tbody tr").first();
+    assert.equal(await capability.evaluate(row => row.querySelector("th").offsetWidth > row.querySelector("td").offsetWidth), width <= 660);
+  }
+  for (const id of ["native-enterprise", "docker-compose-on-a-laptop", "kubernetes-with-helm", "publish-from-local-git"]) {
+    await page.click(`.deployment-choices a[href="deployments.html#${id}"]`);
+    await page.waitForURL(`**/deployments.html#${id}`);
+    await page.locator("#" + id).waitFor();
+    await page.goto(base + "products.html");
+  }
+  await page.click('.comparison-table a[href="#enterprise-pilot-limits"]');
+  await page.locator('details[open] #enterprise-pilot-limits').waitFor();
+  assert.equal(await page.locator('details:has(#enterprise-pilot-limits) li').count(), 4);
+  await page.goto(base + "products.html#follow-one-commerce-release");
+  await page.reload();
+  await page.locator('details[open] #follow-one-commerce-release').waitFor();
+  for (const section of ["review-a-change-with-teams", "coordinate-a-release-with-enterprise"]) {
+    await page.click(`.product-options a[href="#${section}"]`);
+    await page.waitForURL(`**/products.html#${section}`);
+    const examples = page.locator(`details[open]:has(#${section}) pre`);
+    await examples.first().waitFor();
+    assert.ok(await examples.evaluateAll(blocks => blocks.every(block => block.scrollWidth <= block.clientWidth + 1)), section);
+  }
+  await page.click('.deployments a[href="enterprise.html#start-the-shared-portal"]');
+  await page.waitForURL("**/enterprise.html#start-the-shared-portal");
+}
 
 // The Commerce fixture uses Python. Java compiler retries and failures require
 // an indexed JDK workspace and are exercised by benchmarks/check-enterprise.cjs.

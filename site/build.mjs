@@ -6,7 +6,7 @@ import { posix as path } from "node:path";
 import { Marked } from "marked";
 import GithubSlugger from "github-slugger";
 import { sourcegraph } from "./sourcegraph.mjs";
-import { home, indexLayers, layout } from "./templates.mjs";
+import { home, indexLayers, layout, productChoices } from "./templates.mjs";
 
 process.chdir(import.meta.dirname);
 const repo = "https://github.com/linson007/contextvoyage";
@@ -99,7 +99,7 @@ function register(group, key, label) {
 for (const [group, items] of Object.entries(groups))
   for (const [key, label] of Object.entries(items)) register(group, key, label);
 Object.assign(pages.get("architecture/PRODUCTS.md"), {
-  description: "Compare one team’s local repository map with multi-team ownership, indexing and shared release readiness in Enterprise.",
+  description: "Compare Teams and Enterprise for local code review and shared release readiness. Run Enterprise on one computer, with Docker Compose or on Kubernetes.",
 });
 pages.get("architecture/ORGANIZATION.md").description = "Onboard teams, assign repositories, index Git projects and trace dependencies in a private or shared ContextVoyage installation.";
 pages.get("architecture/INJECTION.md").description = "Trace FastAPI, NestJS and .NET providers, follow ASP.NET Core routes and compare Spring predictions with running Boot applications.";
@@ -261,6 +261,12 @@ function profileChoices() {
 
 function organizeSections(page, html) {
   const sections = html.split(/(?=<h2 id=")/);
+  if (page.base === "products") {
+    const [intro, hosts, features, ...guides] = sections;
+    return productChoices(intro, hosts) +
+      `<section class="comparison-table" aria-labelledby="compare-features">${features}</section>
+       <div class="product-guides">${guides.map(section => chapter(section)).join("")}</div>`;
+  }
   if (page.base === "changelog") {
     const recent = sections.splice(0, 6);
     const archive = new Map();
@@ -300,6 +306,9 @@ function render(page) {
   let section;
   const md = new Marked({
     walkTokens(token) {
+      if (page.base === "products" && token.type === "table") {
+        for (const [capability] of token.rows) capability.header = true;
+      }
       if (!["link", "image"].includes(token.type)) return;
       if (token.href.startsWith("https://linson007.github.io/contextvoyage/")) {
         const local = token.href.slice("https://linson007.github.io/contextvoyage/".length);
@@ -357,7 +366,11 @@ function render(page) {
           const flags = text.match(/--[a-z][\w-]*/g) ?? [];
           section[3] += " " + [...new Set(flags)].join(" ");
         }
-        return "<pre><code>" + esc(text) + "</code></pre>";
+        // Keep each option together when the setup examples wrap on phones.
+        const example = page.base === "products"
+          ? esc(text).replace(/--[a-z][\w-]*/g, '<span class="flag">$&</span>')
+          : esc(text);
+        return "<pre><code>" + example + "</code></pre>";
       },
       html({ text }) {
         if (page.base === "system") {
@@ -563,6 +576,7 @@ for (const [anchor, terms, preferred] of [
   ["database.html#orm-coverage", "JPA Hibernate SQLAlchemy Django Prisma TypeORM EF Core"],
   ["database.html#sql-coverage", "DDL SQL ALTER TABLE foreign key impact remove_column SET search_path schema"],
   ["products.html#teams-vs-enterprise", "pricing cost free"],
+  ["products.html#where-to-run-enterprise", "enterprise hosting local cloud native hybrid deployment options", "enterprise hosting"],
   ["deployments.html#docker-compose-on-a-laptop", "docker compose postgresql laptop local --deployment", "docker compose"],
   ["deployments.html#kubernetes-with-helm", "helm kubernetes cloud postgres on premises", "kubernetes"],
   ["deployments.html#move-an-enterprise-installation", "migrate organization transfer enterprise restore", "migrate organization"],
