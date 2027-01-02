@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Any, Callable
@@ -146,6 +147,268 @@ def citation_view(answer: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
+def _stable(answer):
+    info = {k: v for k, v in answer["snapshot_info"].items() if k != "analyzed_at"}
+    return _digest(dict(answer, snapshot_info=info))
+
+
+_SITE_ACTIONS = {
+    "callers": "Invocations. Supply the declaration as file:line if given, else the function name.",
+    "publishers": "Lines sending an event. Supply the original topic.",
+    "consumers": "Lines subscribing to an event. Supply the original topic.",
+    "readers": "SQL reads. Supply table.column, or column:database/table.column when the database is known.",
+    "writers": "SQL writes. Supply table.column, or column:database/table.column when the database is known.",
+}
+
+
+class SiteForm:
+    """Offer only known relationships advertised by this session's Explore tool.
+
+    The model may supply an identifier and a role. The host retains control of
+    the actual tool, permissions, budget and snippet policy. No I/O occurs here.
+    """
+
+    def __init__(self, tool: dict[str, Any]):
+        fields = {"query", "source", "sites", "max_bytes", "limit"}
+        try:
+            schema = tool["inputSchema"]
+            props = schema["properties"]
+            advertised = props["sites"]["enum"]
+            sources = props["source"]["enum"]
+            supported = (
+                tool["name"] == "contextvoyage_explore"
+                and schema["type"] == "object"
+                and isinstance(advertised, list)
+                and isinstance(sources, list)
+                and "none" in sources
+                and isinstance(schema["required"], list)
+                and set(schema["required"]) <= fields
+                and all(props[k]["type"] == "string" for k in ("query", "source", "sites"))
+                and props["query"].get("maxLength", 180) >= 180
+                and all(
+                    props[k]["type"] == "integer"
+                    and props[k].get("minimum", n) <= n <= props[k].get("maximum", n)
+                    for k, n in (("limit", 8), ("max_bytes", 16384))
+                )
+            )
+        except (KeyError, TypeError, AttributeError):
+            supported = False
+        if not supported:
+            raise ValueError("This Explore tool does not support exact relationship requests.")
+        self._roles = tuple(role for role in _SITE_ACTIONS if role in advertised)
+        self._sources = tuple(value for value in ("none", "auto") if value in sources)
+        if not self._roles:
+            raise ValueError("No supported relationships were advertised.")
+
+    @property
+    def actions(self) -> dict[str, str]:
+        return {role: _SITE_ACTIONS[role] for role in self._roles}
+
+    @property
+    def schema(self) -> dict[str, Any]:
+        return {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "enum": list(self._roles)},
+                "query": {"type": "string", "minLength": 1, "maxLength": 180},
+            },
+            "required": ["action", "query"],
+            "additionalProperties": False,
+        }
+
+    def arguments(self, request: dict[str, Any], *, source: str = "none") -> dict[str, Any]:
+        from contextvoyage.agent_sites import check_target
+
+        if not isinstance(request, dict) or request.keys() != {"action", "query"}:
+            raise ValueError("Expected one action and one query.")
+        role, literal = request["action"], request["query"]
+        if role not in self._roles or source not in self._sources:
+            raise ValueError("Check the advertised relationship and source policy.")
+        if (
+            not isinstance(literal, str)
+            or not re.fullmatch(r"[\w$][\w.$#:/-]{0,179}", literal)
+            or ".." in literal
+        ):
+            raise ValueError("Use a single identifier.")
+        check_target(literal, role)
+        return dict(query=literal, sites=role, source=source, limit=8, max_bytes=16384)
+
+
+@dataclass(frozen=True)
+class EditScope:
+    """Local review preference, applied only *after* the server has authorized a read."""
+
+    protected: tuple[str, ...]
+
+    def __post_init__(self):
+        if not isinstance(self.protected, (tuple, list)) or not self.protected:
+            raise ValueError("Supply a nonempty list of indexed files or folders.")
+        paths = set()
+        for raw in self.protected:
+            if not isinstance(raw, str) or any(c in raw for c in "*?[]"):
+                raise ValueError("Use literal files or folders, without patterns.")
+            path = raw.removesuffix("/")
+            self._validate(path)
+            paths.add(path)
+        object.__setattr__(self, "protected", tuple(sorted(paths)))
+
+    @staticmethod
+    def _validate(path):
+        if (
+            not isinstance(path, str)
+            or not path.isprintable()
+            or "\\" in path
+            or re.match(r"^(?:[a-zA-Z]:|~)", path)
+            or any(part in ("", ".", "..") for part in path.split("/"))
+        ):
+            raise ValueError("Use an exact, relative indexed path.")
+
+    def allows(self, path: str) -> bool:
+        self._validate(path)
+        return not any(path == p or path.startswith(p + "/") for p in self.protected)
+
+
+@dataclass(frozen=True)
+class SiteChoices:
+    """Keep the authorized answer on the host. Give a model only numbered relationship lines."""
+
+    message: dict[str, Any]
+    _signature: bytes
+    _positions: tuple[int, ...]
+    _scope: EditScope | None
+
+    @classmethod
+    def from_answer(cls, answer: dict[str, Any], *, scope: EditScope | None = None) -> SiteChoices:
+        if scope is not None and not isinstance(scope, EditScope):
+            raise ValueError("Use a host-provided EditScope.")
+        try:
+            return cls._parse(answer, scope)
+        except (KeyError, TypeError, AttributeError, IndexError) as exc:
+            raise ValueError("Invalid relationship answer.") from exc
+
+    @classmethod
+    def _parse(cls, answer, scope):
+        info = answer["snapshot_info"]
+        if (
+            answer["intent"] not in _SITE_ACTIONS
+            or not isinstance(answer["sites"], list)
+            or not isinstance(answer["evidence"], list)
+            or not isinstance(answer["gaps"], list)
+            or "generation" not in info
+            or not isinstance(info["coverage"], dict)
+        ):
+            raise ValueError("Request Explore with an exact sites role and snapshot information.")
+        message = {
+            k: answer[k]
+            for k in ("intent", "status", "scope", "truncated", "gaps", "source", "next_step")
+            if k in answer
+        }
+        message["coverage"] = info["coverage"]
+        message["working_tree"] = info["working_tree"]
+        message["limitations"] = info.get("limitations", [])
+        message["rows"] = []
+        if (
+            answer["status"] != "matched"
+            or answer["truncated"] is not False
+            or answer.get("budget_limited")
+            or not info["generation"]
+            or not isinstance(info["generation"], str)
+            or info["working_tree"] not in ("cited_files_checked", "unchecked")
+            or answer["source"] not in ("indexed", "omitted", "not_retained")
+            or set(answer["gaps"]).intersection(
+                {"working_tree_changed", "stale_repositories", "uncertain_repositories", "budget_limited"}
+            )
+        ):
+            return cls(message, b"", (), scope)
+        if not 1 <= len(answer["sites"]) <= 8:
+            raise ValueError("Invalid site count.")
+        positions = []
+        seen = set()
+        used = set()
+        lines = {}
+        if answer["source"] == "indexed":
+            for snippet in answer["snippets"]:
+                for line, text in enumerate(snippet["untrusted_lines"], snippet["line"]):
+                    lines[snippet["path"], line, snippet["digest"]] = text
+        for index, site in enumerate(answer["sites"], 1):
+            refs = site["evidence"]
+            if (
+                type(site["id"]) is not int
+                or site["id"] != index
+                or type(site["test_hint"]) is not bool
+                or not isinstance(refs, list)
+                or not refs
+                or any(type(i) is not int or not 0 <= i < len(answer["evidence"]) for i in refs)
+                or len(set(refs)) != len(refs)
+                or used.intersection(refs)
+            ):
+                raise ValueError("Invalid site reference.")
+            used.update(refs)
+            edges = [answer["evidence"][i] for i in refs]
+            citations = {(e["path"], e["line"], e["digest"]) for e in edges}
+            if len(citations) != 1 or any(type(e["line"]) is not int or e["line"] < 1 for e in edges):
+                raise ValueError("Inconsistent site evidence.")
+            key = citations.pop()
+            EditScope._validate(key[0])
+            if (
+                site["at"] != f"{key[0]}:{key[1]}"
+                or site["at"] in seen
+                or not re.fullmatch("[a-f0-9]{64}", key[2])
+            ):
+                raise ValueError("Inconsistent site reference.")
+            seen.add(site["at"])
+            if scope is not None and not scope.allows(key[0]):
+                continue
+            positions.append(index - 1)
+            row = dict(id=len(positions), at=site["at"], test_hint=site["test_hint"])
+            row["relations"] = sorted({e["relation"] for e in edges})
+            row["quality"] = sorted({e["quality"] for e in edges})
+            if any(e.get("conditional") for e in edges):
+                row["conditional"] = True
+            if key in lines:
+                row["untrusted_line"] = lines[key]
+            message["rows"].append(row)
+        if len(used) != len(answer["evidence"]):
+            raise ValueError("Incomplete site references.")
+        if scope is not None:
+            message["protected_omitted"] = len(answer["sites"]) - len(positions)
+            if not positions and message["protected_omitted"]:
+                message.update(
+                    status="protected_only",
+                    next_step="No eligible lines. Ask the developer to review the protected paths.",
+                )
+        return cls(message, _stable(answer), tuple(positions), scope)
+
+    def resolve(
+        self,
+        selected: list[int],
+        read: Callable[[], dict[str, Any]],
+        *,
+        scope: EditScope | None = None,
+    ) -> list[dict[str, Any]]:
+        """Reauthorize on every selection. Return fresh evidence only, never a write action."""
+        if self._scope != scope:
+            raise ValueError("Edit scope changed. Request fresh choices.")
+        if not self._signature or not isinstance(selected, list) or not 1 <= len(selected) <= 8:
+            raise ValueError("Choose one or more visible sites.")
+        if any(type(i) is not int for i in selected) or len(set(selected)) != len(selected):
+            raise ValueError("Choose unique integer row IDs.")
+        fresh = read()
+        if (
+            not isinstance(fresh, dict)
+            or not isinstance(fresh.get("snapshot_info"), dict)
+            or _stable(fresh) != self._signature
+        ):
+            raise ValueError("Evidence changed. Request fresh choices.")
+        if any(not 1 <= i <= len(self._positions) for i in selected):
+            raise ValueError("Unknown row ID.")
+        return [
+            fresh["evidence"][ref]
+            for i in selected
+            for ref in fresh["sites"][self._positions[i - 1]]["evidence"]
+        ]
+
+
 class ExploreSession:
     """Own one instance per conversation. Reset when earlier messages leave the active context.
 
@@ -202,8 +465,7 @@ class ExploreSession:
             self._boundary = boundary
         key = _digest(arguments)
         # Only the evaluation time varies between otherwise identical snapshots.
-        stable = {k: v for k, v in info.items() if k != "analyzed_at"}
-        digest = _digest(dict(answer, snapshot_info=stable))
+        digest = _stable(answer)
         previous = self._seen.pop(key, None)
         if previous and digest == previous[0]:
             self._seen[key] = previous

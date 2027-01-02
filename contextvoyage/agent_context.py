@@ -6,11 +6,21 @@ from itertools import chain
 
 from contextvoyage import change_evidence, context, locations, retrieval, test_selection, ts_analysis
 from contextvoyage.impact import stale_repositories, uncertain_repositories
-from contextvoyage.relations import FILES_IN, FILES_OUT, TABLE_READS, TABLE_WRITES
+from contextvoyage.relations import FILES_IN, FILES_OUT, TABLE_READS, TABLE_WRITES, path_bindings
 
 # Do not turn an import, type reference or data-flow fact into a function call.
 CALLS = frozenset(
-    {"calls", "py_calls", "py_receiver", "ts_calls", "java_calls", "go_calls", "rust_calls", "cs_calls"}
+    {
+        "calls",
+        "py_calls",
+        "py_receiver",
+        "ts_calls",
+        "java_calls",
+        "go_calls",
+        "rust_calls",
+        "cs_calls",
+        "kotlin_calls",
+    }
 )
 FLOW = CALLS | {
     "publishes",
@@ -114,12 +124,18 @@ def storage(db, term, kind, limit):
     )
 
 
-def exact(db, term, limit):
+def endpoint(term):
+    """Validate a caller target without opening an index."""
     if not locations.parse(term):
         name = term.removeprefix("symbol:")
         if not re.fullmatch(NAME, name):
             raise ValueError("Use a symbol, Class#method or indexed file:line for each endpoint.")
         term = "symbol:" + name
+    return term
+
+
+def exact(db, term, limit):
+    term = endpoint(term)
     anchors = locations.direct(db, term, 25)
     rows = locations.functions(db, term, dict(anchors, mode="native"), limit)
     rows["ambiguous"] = (
@@ -265,7 +281,7 @@ def ownership(db, result):
     paths = list(dict.fromkeys(item["path"] for item in citations(result)))
     if not paths or not (
         db.execute(
-            """SELECT 1 FROM bindings WHERE role GLOB 'svc_*'
+            f"""SELECT 1 FROM {path_bindings(db)} WHERE role GLOB 'svc_*'
                AND role IN ('svc_declared','svc_defaults','svc_codeowner','svc_catalog') LIMIT 1"""
         ).fetchone()
         or db.execute("SELECT 1 FROM sqlite_temp_master WHERE name='org_owners'").fetchone()
@@ -358,8 +374,11 @@ def coverage(db, result, root):
         paths = [hit["path"] for hit in result["matches"]]
         unlinked = result["status"] in ("unresolved", "no_visible_callers", "no_path")
         if any(p.endswith(".kt") for p in paths):
-            checks["kotlin"] = "syntax_only"
-            gaps.append("kotlin_typed_calls_unavailable")
+            if ".kt" in json.loads(metadata.get("compilers", "[]")):
+                checks["kotlin"] = "jvm_direct_subset"
+            else:
+                checks["kotlin"] = "syntax_only"
+                gaps.append("kotlin_typed_calls_unavailable")
         if any(p.endswith(".cs") for p in paths):
             checks["csharp"] = "inferred_subset"
             if unlinked:
@@ -378,6 +397,7 @@ def coverage(db, result, root):
             for suffixes, compiler, option in (
                 (ts_analysis.SUFFIXES, ".ts", "--typescript"),
                 (".go", ".go", "--go"),
+                (".kt", ".kt", "--kotlin"),
                 (".java", ".java", "--java-modules" if root is not None else "--java"),
             ):
                 if hit["path"].endswith(suffixes) and compiler not in checks["compilers"]:
@@ -422,8 +442,16 @@ def coverage(db, result, root):
     result["analysis"] = checks
 
 
-def contextvoyage_explore(db, query, to=None, limit=5, source="auto", max_bytes=8192, *, root=None):
+def contextvoyage_explore(
+    db, query, to=None, limit=5, source="auto", max_bytes=8192, *, root=None, sites=None
+):
     """Resolve a question without making a client-supplied path a filesystem read."""
+    if sites is not None:
+        from contextvoyage.agent_sites import select
+
+        if to is not None:
+            raise ValueError("Choose either exact relationship sites or a path to a second symbol.")
+        return select(db, query, sites, limit, source, root)
     kind, terms = intent(query, to)
     result = dict(
         intent=kind,
@@ -497,7 +525,7 @@ def contextvoyage_explore(db, query, to=None, limit=5, source="auto", max_bytes=
         result["next_step"] = "Refresh the workspace and repeat this question before editing."
     elif "kotlin_typed_calls_unavailable" in result["gaps"]:
         result["next_step"] = (
-            "Search for the exact Kotlin symbol in authorized source and verify the receiver in the IDE."
+            "For trusted self-contained JVM sources enable --kotlin. Otherwise verify the receiver in the IDE."
         )
     elif "csharp_receiver_unverified" in result["gaps"]:
         result["next_step"] = "Check C# receiver types, overloads and project references in the IDE."
@@ -533,6 +561,9 @@ def fit(result, budget):
     if fits():
         return
     result.update(truncated=True, budget_limited=True)
+    if "sites" in result:
+        # References to evidence positions are valid only in a complete answer.
+        result.update(sites=[], status="incomplete", next_step="Increase max_bytes and recheck the scope.")
     info = result["snapshot_info"]
     info["limitations"].append("budget_limited")
     if info["revisions"] and len(json.dumps(info["revisions"])) > budget // 4:

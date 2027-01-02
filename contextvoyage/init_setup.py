@@ -123,6 +123,7 @@ def use_teams(args):
         or args.java_modules is not None
         or args.typescript is not None
         or args.go is not None
+        or args.kotlin is not None
         or args.java_group
         or args.parallel is not None
         or args.watch

@@ -1,0 +1,34 @@
+[
+  {
+    "generation": 1,
+    "grants": 30,
+    "queries": 24,
+    "postings": 1068,
+    "ordinary": {
+      "reads": 720,
+      "empty": 102,
+      "answers_sha256": "991469659ad263540b318b8db4014853291953a45f8b44ae1483866012323866"
+    },
+    "compact": {
+      "reads": 720,
+      "empty": 102,
+      "answers_sha256": "991469659ad263540b318b8db4014853291953a45f8b44ae1483866012323866"
+    }
+  },
+  {
+    "generation": 2,
+    "grants": 30,
+    "queries": 24,
+    "postings": 1188,
+    "ordinary": {
+      "reads": 720,
+      "empty": 124,
+      "answers_sha256": "c715a88acbb7f4eaba4023531587a062c68c8900e2aa48c9845ad004f381bde0"
+    },
+    "compact": {
+      "reads": 720,
+      "empty": 124,
+      "answers_sha256": "c715a88acbb7f4eaba4023531587a062c68c8900e2aa48c9845ad004f381bde0"
+    }
+  }
+]

@@ -1,0 +1,238 @@
+{
+  "cluster": "v1.37.0",
+  "kind": "v0.33.0",
+  "helm": "v4.2.3",
+  "kubectl": "v1.36.1",
+  "nodes": 1,
+  "versions": [
+    {
+      "operation": "install",
+      "version": "1.1.85",
+      "mode": "init",
+      "ready_seconds": 8.94,
+      "restarts": 0,
+      "directory": true,
+      "dependencies": [
+        2,
+        0
+      ],
+      "tools": 45
+    },
+    {
+      "operation": "upgrade",
+      "version": "1.1.85",
+      "mode": "disabled",
+      "ready_seconds": 34.94,
+      "restarts": 0,
+      "directory": true,
+      "dependencies": [
+        2,
+        0
+      ],
+      "tools": 45,
+      "review": {
+        "live_portal": true,
+        "download": false
+      }
+    },
+    {
+      "operation": "upgrade",
+      "version": "1.1.86",
+      "mode": "disabled",
+      "ready_seconds": 34.97,
+      "restarts": 0,
+      "directory": true,
+      "dependencies": [
+        2,
+        0
+      ],
+      "tools": 45,
+      "review": {
+        "live_portal": true,
+        "download": false,
+        "topics": false
+      }
+    },
+    {
+      "operation": "upgrade",
+      "version": "1.1.86",
+      "mode": "topics",
+      "ready_seconds": 34.96,
+      "restarts": 0,
+      "directory": true,
+      "dependencies": [
+        2,
+        0
+      ],
+      "tools": 45,
+      "review": {
+        "transport": "HTTPS",
+        "missing_scope_rejected": true,
+        "rows": [
+          {
+            "authorized": 3,
+            "previous": 2,
+            "proposed": 0
+          },
+          {
+            "authorized": 1,
+            "previous": 0,
+            "proposed": 0
+          }
+        ]
+      }
+    },
+    {
+      "operation": "restart",
+      "version": "1.1.86",
+      "mode": "topics",
+      "restarts": 0,
+      "directory": true,
+      "dependencies": [
+        2,
+        0
+      ],
+      "tools": 45,
+      "review": {
+        "transport": "HTTPS",
+        "missing_scope_rejected": true,
+        "rows": [
+          {
+            "authorized": 3,
+            "previous": 2,
+            "proposed": 0
+          },
+          {
+            "authorized": 1,
+            "previous": 0,
+            "proposed": 0
+          }
+        ]
+      }
+    },
+    {
+      "operation": "rollback",
+      "version": "1.1.86",
+      "mode": "disabled",
+      "ready_seconds": 34.81,
+      "restarts": 0,
+      "directory": true,
+      "dependencies": [
+        2,
+        0
+      ],
+      "tools": 45,
+      "review": {
+        "live_portal": true,
+        "download": false,
+        "topics": false
+      }
+    },
+    {
+      "operation": "rollback",
+      "version": "1.1.85",
+      "mode": "disabled",
+      "ready_seconds": 34.82,
+      "restarts": 0,
+      "directory": true,
+      "dependencies": [
+        2,
+        0
+      ],
+      "tools": 45,
+      "review": {
+        "live_portal": true,
+        "download": false
+      }
+    },
+    {
+      "operation": "upgrade",
+      "version": "1.1.86",
+      "mode": "enabled",
+      "ready_seconds": 34.91,
+      "restarts": 0,
+      "directory": true,
+      "dependencies": [
+        2,
+        0
+      ],
+      "tools": 45,
+      "review": {
+        "transport": "HTTPS",
+        "cross_grant_pin_rejected": true,
+        "anonymous_rejected": true,
+        "rows": [
+          {
+            "authorized": 3,
+            "published_citations": 2,
+            "local": 0,
+            "base": "matched_base"
+          },
+          {
+            "authorized": 1,
+            "published_citations": 0,
+            "local": 0,
+            "base": "matched_base"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "upgrade",
+      "version": "1.1.86",
+      "mode": "disabled",
+      "ready_seconds": 34.93,
+      "restarts": 0,
+      "directory": true,
+      "dependencies": [
+        2,
+        0
+      ],
+      "tools": 45,
+      "review": {
+        "live_portal": true,
+        "download": false,
+        "topics": false
+      }
+    }
+  ],
+  "postgres": "16.16",
+  "non_superuser": true,
+  "verify_full": true,
+  "revocation": {
+    "prior": 200,
+    "after": 403,
+    "seconds": 70.96,
+    "unrelated_grant_ok": true,
+    "allowed_reads": 36,
+    "denied_reads": 2
+  },
+  "interruption": {
+    "ingest_unready": 29.11,
+    "query_unready": 89.27,
+    "max_age": 50,
+    "ready_again": 14.86,
+    "restarts": 0
+  },
+  "persistent_volume": true,
+  "query_pod_replaced": true,
+  "review_audits": {
+    "registry.ok": 7,
+    "published_evidence.denied": 6,
+    "topic_snapshot.denied": 7,
+    "topic_snapshot.ok": 44,
+    "published_evidence.ok": 2,
+    "published_evidence.error": 1
+  },
+  "revisions": [
+    "1.1.85",
+    "1.1.85",
+    "1.1.86",
+    "1.1.86",
+    "1.1.86",
+    "1.1.85",
+    "1.1.86",
+    "1.1.86"
+  ],
+  "cleanup": true
+}

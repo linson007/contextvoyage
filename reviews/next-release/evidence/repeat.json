@@ -1,0 +1,1037 @@
+{
+  "manifest_sha256": "04b730416c72ff48882b44191e30f19a909bb4c57a250eb67f490bac434490a7",
+  "results": {
+    "native": {
+      "total": 36,
+      "passed": 11,
+      "by_family": {
+        "absent": 3,
+        "staged": 1,
+        "subscriber": 2,
+        "runtime": 2,
+        "caller": 2,
+        "publisher": 1
+      },
+      "by_project": {
+        "tram": 2,
+        "viaduct": 2,
+        "cafe": 1,
+        "glider": 1,
+        "archive": 1,
+        "orchard": 1,
+        "ferry": 1,
+        "studio": 1,
+        "rover": 1
+      },
+      "verified_edits": 5,
+      "edits_supported": 8,
+      "controls_passed": 6,
+      "positive_claims_on_controls": 5,
+      "errors": {},
+      "actions": {
+        "read": 34,
+        "grep": 31,
+        "finish": 3,
+        "staged": 2,
+        "invalid": 2
+      },
+      "first": {
+        "read": 25,
+        "grep": 9,
+        "staged": 2
+      },
+      "sites": {},
+      "median_tokens": 937.5,
+      "total_tokens": 35359,
+      "input_tokens": 33689,
+      "median_setup_s": 0.1065,
+      "median_wall_s": 12.8255,
+      "total_wall_s": 470.507,
+      "versus_native": {
+        "gained": 0,
+        "lost": 0,
+        "delta_points": 0,
+        "sign_test_p": 1,
+        "median_token_reduction_percent": 0
+      },
+      "by_project_sign_test": {
+        "net_wins": {
+          "ferry": 0,
+          "glider": 0,
+          "tram": 0,
+          "viaduct": 0,
+          "rover": 0,
+          "orchard": 0,
+          "cafe": 0,
+          "bakery": 0,
+          "archive": 0,
+          "ranch": 0,
+          "studio": 0,
+          "lagoon": 0
+        },
+        "paired_sign_flip_p": 1
+      },
+      "paired_interval": [
+        0,
+        0
+      ]
+    },
+    "cli": {
+      "total": 36,
+      "passed": 6,
+      "by_family": {
+        "subscriber": 1,
+        "absent": 3,
+        "staged": 1,
+        "publisher": 1
+      },
+      "by_project": {
+        "ferry": 1,
+        "tram": 1,
+        "viaduct": 2,
+        "archive": 1,
+        "rover": 1
+      },
+      "verified_edits": 2,
+      "edits_supported": 9,
+      "controls_passed": 4,
+      "positive_claims_on_controls": 1,
+      "errors": {},
+      "actions": {
+        "cli.contextvoyage_explore": 13,
+        "tool_error": 30,
+        "grep": 7,
+        "finish": 1,
+        "read": 15,
+        "staged": 4,
+        "invalid": 2
+      },
+      "first": {
+        "cli.contextvoyage_explore": 17,
+        "grep": 3,
+        "read": 11,
+        "staged": 2,
+        "cli.code_slice": 1,
+        "cli.diagnose_incident": 2
+      },
+      "sites": {
+        "publishers": 6,
+        "consumers": 3,
+        "readers": 2,
+        "callers": 1,
+        "writers": 1
+      },
+      "median_tokens": 1768.5,
+      "total_tokens": 74353,
+      "input_tokens": 72256,
+      "median_setup_s": 0.9644999999999999,
+      "median_wall_s": 22.8425,
+      "total_wall_s": 911.376,
+      "versus_native": {
+        "gained": 1,
+        "lost": 6,
+        "delta_points": -13.89,
+        "sign_test_p": 0.125,
+        "median_token_reduction_percent": -88.64
+      },
+      "by_project_sign_test": {
+        "net_wins": {
+          "ferry": 0,
+          "glider": -1,
+          "tram": -1,
+          "viaduct": 0,
+          "rover": 0,
+          "orchard": -1,
+          "cafe": -1,
+          "bakery": 0,
+          "archive": 0,
+          "ranch": 0,
+          "studio": -1,
+          "lagoon": 0
+        },
+        "paired_sign_flip_p": 0.0625
+      },
+      "paired_interval": [
+        -22.22,
+        -5.56
+      ]
+    },
+    "skill": {
+      "total": 36,
+      "passed": 9,
+      "by_family": {
+        "absent": 3,
+        "reader": 3,
+        "runtime": 2,
+        "caller": 1
+      },
+      "by_project": {
+        "tram": 1,
+        "rover": 2,
+        "archive": 2,
+        "studio": 1,
+        "orchard": 1,
+        "ferry": 2
+      },
+      "verified_edits": 4,
+      "edits_supported": 17,
+      "controls_passed": 5,
+      "positive_claims_on_controls": 6,
+      "errors": {},
+      "actions": {
+        "cli.contextvoyage_explore": 25,
+        "read": 13,
+        "grep": 14,
+        "tool_error": 15,
+        "staged": 4,
+        "invalid": 1
+      },
+      "first": {
+        "cli.contextvoyage_explore": 25,
+        "grep": 7,
+        "staged": 2,
+        "cli.diagnose_incident": 2
+      },
+      "sites": {
+        "publishers": 6,
+        "consumers": 8,
+        "readers": 4,
+        "callers": 7
+      },
+      "median_tokens": 4222.5,
+      "total_tokens": 146499,
+      "input_tokens": 144421,
+      "median_setup_s": 0.9225,
+      "median_wall_s": 31.955,
+      "total_wall_s": 1226.08,
+      "versus_native": {
+        "gained": 4,
+        "lost": 6,
+        "delta_points": -5.56,
+        "sign_test_p": 0.75391,
+        "median_token_reduction_percent": -350.4
+      },
+      "by_project_sign_test": {
+        "net_wins": {
+          "ferry": 1,
+          "glider": -1,
+          "tram": -1,
+          "viaduct": -2,
+          "rover": 1,
+          "orchard": 0,
+          "cafe": -1,
+          "bakery": 0,
+          "archive": 1,
+          "ranch": 0,
+          "studio": 0,
+          "lagoon": 0
+        },
+        "paired_sign_flip_p": 0.76562
+      },
+      "paired_interval": [
+        -22.22,
+        11.11
+      ]
+    },
+    "explore": {
+      "total": 36,
+      "passed": 7,
+      "by_family": {
+        "absent": 3,
+        "reader": 1,
+        "runtime": 2,
+        "caller": 1
+      },
+      "by_project": {
+        "tram": 2,
+        "archive": 2,
+        "orchard": 1,
+        "ferry": 1,
+        "rover": 1
+      },
+      "verified_edits": 2,
+      "edits_supported": 8,
+      "controls_passed": 5,
+      "positive_claims_on_controls": 4,
+      "errors": {},
+      "actions": {
+        "tool_error": 24,
+        "grep": 12,
+        "read": 22,
+        "mcp.contextvoyage_explore": 9,
+        "staged": 4,
+        "invalid": 1
+      },
+      "first": {
+        "mcp.contextvoyage_explore": 19,
+        "grep": 6,
+        "read": 9,
+        "staged": 2
+      },
+      "sites": {
+        "publishers": 4,
+        "readers": 1,
+        "callers": 2,
+        "writers": 2
+      },
+      "median_tokens": 1185.5,
+      "total_tokens": 51308,
+      "input_tokens": 48970,
+      "median_setup_s": 1.7715,
+      "median_wall_s": 17.6685,
+      "total_wall_s": 702.417,
+      "versus_native": {
+        "gained": 1,
+        "lost": 5,
+        "delta_points": -11.11,
+        "sign_test_p": 0.21875,
+        "median_token_reduction_percent": -26.45
+      },
+      "by_project_sign_test": {
+        "net_wins": {
+          "ferry": 0,
+          "glider": -1,
+          "tram": 0,
+          "viaduct": -2,
+          "rover": 0,
+          "orchard": 0,
+          "cafe": -1,
+          "bakery": 0,
+          "archive": 1,
+          "ranch": 0,
+          "studio": -1,
+          "lagoon": 0
+        },
+        "paired_sign_flip_p": 0.3125
+      },
+      "paired_interval": [
+        -25,
+        2.78
+      ]
+    },
+    "review": {
+      "total": 36,
+      "passed": 10,
+      "by_family": {
+        "absent": 3,
+        "staged": 2,
+        "runtime": 2,
+        "caller": 2,
+        "publisher": 1
+      },
+      "by_project": {
+        "tram": 2,
+        "viaduct": 2,
+        "archive": 1,
+        "cafe": 1,
+        "orchard": 1,
+        "ferry": 1,
+        "studio": 1,
+        "rover": 1
+      },
+      "verified_edits": 3,
+      "edits_supported": 9,
+      "controls_passed": 7,
+      "positive_claims_on_controls": 5,
+      "errors": {},
+      "actions": {
+        "mcp.search_code": 7,
+        "read": 32,
+        "grep": 22,
+        "finish": 3,
+        "staged": 4,
+        "tool_error": 4
+      },
+      "first": {
+        "mcp.search_code": 4,
+        "read": 21,
+        "grep": 7,
+        "staged": 2,
+        "mcp.diagnose_incident": 2
+      },
+      "sites": {},
+      "median_tokens": 1077.5,
+      "total_tokens": 45717,
+      "input_tokens": 44245,
+      "median_setup_s": 1.4095,
+      "median_wall_s": 14.966000000000001,
+      "total_wall_s": 595.629,
+      "versus_native": {
+        "gained": 1,
+        "lost": 2,
+        "delta_points": -2.78,
+        "sign_test_p": 1,
+        "median_token_reduction_percent": -14.93
+      },
+      "by_project_sign_test": {
+        "net_wins": {
+          "ferry": 0,
+          "glider": -1,
+          "tram": 0,
+          "viaduct": 0,
+          "rover": 0,
+          "orchard": 0,
+          "cafe": 0,
+          "bakery": 0,
+          "archive": 0,
+          "ranch": 0,
+          "studio": 0,
+          "lagoon": 0
+        },
+        "paired_sign_flip_p": 1
+      },
+      "paired_interval": [
+        -8.33,
+        0
+      ]
+    },
+    "compact": {
+      "total": 36,
+      "passed": 9,
+      "by_family": {
+        "absent": 3,
+        "staged": 2,
+        "runtime": 2,
+        "publisher": 1,
+        "caller": 1
+      },
+      "by_project": {
+        "tram": 2,
+        "viaduct": 2,
+        "archive": 1,
+        "cafe": 1,
+        "orchard": 1,
+        "ferry": 1,
+        "rover": 1
+      },
+      "verified_edits": 2,
+      "edits_supported": 4,
+      "controls_passed": 7,
+      "positive_claims_on_controls": 5,
+      "errors": {},
+      "actions": {
+        "read": 36,
+        "grep": 25,
+        "finish": 3,
+        "staged": 4,
+        "tool_error": 4
+      },
+      "first": {
+        "read": 21,
+        "grep": 11,
+        "staged": 2,
+        "mcp.diagnose_incident": 2
+      },
+      "sites": {},
+      "median_tokens": 1103.5,
+      "total_tokens": 41697,
+      "input_tokens": 40171,
+      "median_setup_s": 1.876,
+      "median_wall_s": 15.3905,
+      "total_wall_s": 582.346,
+      "versus_native": {
+        "gained": 1,
+        "lost": 3,
+        "delta_points": -5.56,
+        "sign_test_p": 0.625,
+        "median_token_reduction_percent": -17.71
+      },
+      "by_project_sign_test": {
+        "net_wins": {
+          "ferry": 0,
+          "glider": -1,
+          "tram": 0,
+          "viaduct": 0,
+          "rover": 0,
+          "orchard": 0,
+          "cafe": 0,
+          "bakery": 0,
+          "archive": 0,
+          "ranch": 0,
+          "studio": -1,
+          "lagoon": 0
+        },
+        "paired_sign_flip_p": 0.5
+      },
+      "paired_interval": [
+        -13.89,
+        0
+      ]
+    },
+    "full": {
+      "total": 36,
+      "passed": 6,
+      "by_family": {
+        "absent": 3,
+        "caller": 2,
+        "publisher": 1
+      },
+      "by_project": {
+        "tram": 1,
+        "archive": 2,
+        "studio": 1,
+        "viaduct": 1,
+        "rover": 1
+      },
+      "verified_edits": 3,
+      "edits_supported": 11,
+      "controls_passed": 3,
+      "positive_claims_on_controls": 4,
+      "errors": {},
+      "actions": {
+        "mcp.contextvoyage_explore": 18,
+        "tool_error": 24,
+        "grep": 12,
+        "finish": 1,
+        "invalid": 1,
+        "read": 12,
+        "staged": 4
+      },
+      "first": {
+        "mcp.contextvoyage_explore": 21,
+        "grep": 5,
+        "read": 6,
+        "staged": 2,
+        "mcp.diagnose_incident": 2
+      },
+      "sites": {
+        "publishers": 7,
+        "consumers": 2,
+        "writers": 2,
+        "readers": 3,
+        "callers": 4
+      },
+      "median_tokens": 1936,
+      "total_tokens": 84567,
+      "input_tokens": 82384,
+      "median_setup_s": 1.939,
+      "median_wall_s": 24.2925,
+      "total_wall_s": 993.318,
+      "versus_native": {
+        "gained": 1,
+        "lost": 6,
+        "delta_points": -13.89,
+        "sign_test_p": 0.125,
+        "median_token_reduction_percent": -106.51
+      },
+      "by_project_sign_test": {
+        "net_wins": {
+          "ferry": -1,
+          "glider": -1,
+          "tram": -1,
+          "viaduct": -1,
+          "rover": 0,
+          "orchard": -1,
+          "cafe": -1,
+          "bakery": 0,
+          "archive": 1,
+          "ranch": 0,
+          "studio": 0,
+          "lagoon": 0
+        },
+        "paired_sign_flip_p": 0.125
+      },
+      "paired_interval": [
+        -25,
+        0
+      ]
+    },
+    "both": {
+      "total": 36,
+      "passed": 12,
+      "by_family": {
+        "absent": 3,
+        "reader": 3,
+        "staged": 1,
+        "runtime": 2,
+        "subscriber": 1,
+        "writer": 1,
+        "ambiguous": 1
+      },
+      "by_project": {
+        "tram": 1,
+        "rover": 2,
+        "viaduct": 1,
+        "archive": 2,
+        "studio": 1,
+        "orchard": 1,
+        "ferry": 1,
+        "ranch": 1,
+        "cafe": 1,
+        "lagoon": 1
+      },
+      "verified_edits": 5,
+      "edits_supported": 14,
+      "controls_passed": 7,
+      "positive_claims_on_controls": 4,
+      "errors": {},
+      "actions": {
+        "mcp.contextvoyage_explore": 24,
+        "read": 13,
+        "grep": 12,
+        "staged": 4,
+        "tool_error": 19
+      },
+      "first": {
+        "mcp.contextvoyage_explore": 24,
+        "grep": 6,
+        "staged": 2,
+        "cli.diagnose_incident": 2,
+        "cli.contextvoyage_explore": 1,
+        "read": 1
+      },
+      "sites": {
+        "consumers": 9,
+        "readers": 4,
+        "callers": 8,
+        "publishers": 3
+      },
+      "median_tokens": 3546.5,
+      "total_tokens": 150721,
+      "input_tokens": 148563,
+      "median_setup_s": 1.946,
+      "median_wall_s": 32.553,
+      "total_wall_s": 1311.774,
+      "versus_native": {
+        "gained": 6,
+        "lost": 5,
+        "delta_points": 2.78,
+        "sign_test_p": 1,
+        "median_token_reduction_percent": -278.29
+      },
+      "by_project_sign_test": {
+        "net_wins": {
+          "ferry": 0,
+          "glider": -1,
+          "tram": -1,
+          "viaduct": -1,
+          "rover": 1,
+          "orchard": 0,
+          "cafe": 0,
+          "bakery": 0,
+          "archive": 1,
+          "ranch": 1,
+          "studio": 0,
+          "lagoon": 1
+        },
+        "paired_sign_flip_p": 1
+      },
+      "paired_interval": [
+        -11.11,
+        16.67
+      ]
+    },
+    "legacy": {
+      "total": 36,
+      "passed": 12,
+      "by_family": {
+        "subscriber": 3,
+        "absent": 3,
+        "reader": 1,
+        "caller": 2,
+        "runtime": 2,
+        "publisher": 1
+      },
+      "by_project": {
+        "ferry": 2,
+        "tram": 2,
+        "studio": 1,
+        "archive": 2,
+        "orchard": 2,
+        "ranch": 1,
+        "viaduct": 1,
+        "rover": 1
+      },
+      "verified_edits": 7,
+      "edits_supported": 16,
+      "controls_passed": 5,
+      "positive_claims_on_controls": 6,
+      "errors": {},
+      "actions": {
+        "mcp.contextvoyage_explore": 21,
+        "read": 26,
+        "grep": 20,
+        "finish": 3,
+        "invalid": 1,
+        "staged": 1
+      },
+      "first": {
+        "mcp.contextvoyage_explore": 14,
+        "grep": 8,
+        "read": 12,
+        "staged": 2
+      },
+      "sites": {},
+      "median_tokens": 1790.5,
+      "total_tokens": 101709,
+      "input_tokens": 99616,
+      "median_setup_s": 1.814,
+      "median_wall_s": 25.2655,
+      "total_wall_s": 1226.957,
+      "versus_native": {
+        "gained": 5,
+        "lost": 4,
+        "delta_points": 2.78,
+        "sign_test_p": 1,
+        "median_token_reduction_percent": -90.99
+      },
+      "by_project_sign_test": {
+        "net_wins": {
+          "ferry": 1,
+          "glider": -1,
+          "tram": 0,
+          "viaduct": -1,
+          "rover": 0,
+          "orchard": 1,
+          "cafe": -1,
+          "bakery": 0,
+          "archive": 1,
+          "ranch": 1,
+          "studio": 0,
+          "lagoon": 0
+        },
+        "paired_sign_flip_p": 1
+      },
+      "paired_interval": [
+        -11.11,
+        16.67
+      ]
+    }
+  },
+  "preflight": {
+    "checks": {
+      "caller": 6,
+      "subscriber": 6,
+      "runtime": 2,
+      "paired_reads": 120,
+      "writer": 4,
+      "publisher": 4,
+      "ambiguous": 3,
+      "reader": 4,
+      "absent": 3,
+      "missing": 2,
+      "staged": 2,
+      "reloads": 9
+    },
+    "sha256": "04b730416c72ff48882b44191e30f19a909bb4c57a250eb67f490bac434490a7",
+    "attempts": 324
+  },
+  "run": {
+    "model": "Qwen3.5-9B-Q4_K_M.gguf",
+    "model_sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+    "engine": "version: 0.4.1 (build 10964, commit b29c606e2)",
+    "python": "3.13.7",
+    "classifier_seed": 270101,
+    "schedule_seed": 102379,
+    "codex": "codex-cli 0.179.0",
+    "manifest_sha256": "9e8ddba3fe322b87fb41dfcf9b0cfe41136448b1e5d915298273ab1e95a52f92",
+    "measured_sha256": "0b85bfb1fcc23b2f0481ef123f1a23290cfee611dbe38f79ef6c5eee87942413",
+    "attempts": 324,
+    "frozen_inputs": {
+      "contextvoyage/__init__.py": "fc041ec722d54a004a82f16854510bb0fc9c893e747bc4c355c821a57a8c8f54",
+      "contextvoyage/explore_session.py": "d3b5447309bd42e2e190ff3ab4f0c674e018b736da9bbf7de71cd4f6795045b6",
+      "contextvoyage/engine.py": "c247a641b6f29e4db1e0a859a55797d1c45f1ff99f7f23fb21d06a893f602b7d",
+      "contextvoyage/test_selection.py": "b0640fec2e6341a2f0c87f6160aa2d679959a08e4571453fc31c6b0a2396f6b5",
+      "contextvoyage/change_review.py": "49b1512cb8ba90444672e8c41a93223a01f9b8ad9034c304cd687e8a4d9edb42",
+      "contextvoyage/word_index.py": "1c2e2460b2819a3fb8b1ad1c10e841352a1137a0f3e5cc2ba39c0a5a8cebd9cb",
+      "contextvoyage/refresh.py": "e8ebb680969b37c8817baff922a00f33bf049cd135a5365f00bb862b51407c69",
+      "contextvoyage/graph.py": "fa019dafcae6053bf15103f583a85587c8adffb5c695d238f9f7832357dbf150",
+      "contextvoyage/client_lifecycle.py": "a961a7405379c827f690c6ba100972703614709d1f22498c0cc25badcdfae3ce",
+      "contextvoyage/agent_context.py": "e772d7496ef62f619ddee99d7da1f16da806a3d2bd8011b20c900462b0102784",
+      "contextvoyage/agent_sites.py": "120cacc9ee8a9b11e17a93acacdb34473fdbb7cd57112dcb39eff8a50402adbb",
+      "contextvoyage/skills/contextvoyage/SKILL.md": "4f998efbd566dbe0ff379b3f09a87ab714cbf8d7353d1951b0b5d63b7a88fc8d",
+      "benchmarks/benchmark_relationships.py": "1f90286a4c592bbb99821386756dd2757dded0adacbafcca61c352d20d8efdbf",
+      "benchmarks/relationship_tasks.py": "be356571c8d34a3517e404a18a8878026263de6018583951ab1f0e2fd64ff753",
+      "benchmarks/benchmark_guided_tasks.py": "bf0b352f68f2b9bacc065943f96955db75b85e98ea1342e55e16153dc6ef7650",
+      "benchmarks/benchmark_coding_tasks.py": "dbe47d698460d18855c36f5d14e4875e461d76d273c925c0db4867133e4066a2",
+      "benchmarks/benchmark_client_setup.py": "b8561bf0d5bc79a60c8a2e21ca3e4b9a8fee187847c9b53a46053d67bf83d1ee"
+    }
+  },
+  "meter": {
+    "native": {
+      "statuses": {
+        "found": 19,
+        "no_match": 11,
+        "unknown": 6
+      },
+      "not_grounded": 1,
+      "unmetered": 0,
+      "input_tokens": 33689,
+      "output_tokens": 1670,
+      "passes_per_project": {
+        "ferry": 1,
+        "glider": 1,
+        "tram": 2,
+        "viaduct": 2,
+        "rover": 1,
+        "orchard": 1,
+        "cafe": 1,
+        "bakery": 0,
+        "archive": 1,
+        "ranch": 0,
+        "studio": 1,
+        "lagoon": 0
+      },
+      "misses_by_status": {
+        "found": 14,
+        "no_match": 7,
+        "unknown": 4
+      }
+    },
+    "cli": {
+      "statuses": {
+        "found": 9,
+        "unknown": 21,
+        "no_match": 6
+      },
+      "not_grounded": 6,
+      "unmetered": 0,
+      "input_tokens": 72256,
+      "output_tokens": 2097,
+      "passes_per_project": {
+        "ferry": 1,
+        "glider": 0,
+        "tram": 1,
+        "viaduct": 2,
+        "rover": 1,
+        "orchard": 0,
+        "cafe": 0,
+        "bakery": 0,
+        "archive": 1,
+        "ranch": 0,
+        "studio": 0,
+        "lagoon": 0
+      },
+      "misses_by_status": {
+        "unknown": 21,
+        "found": 7,
+        "no_match": 2
+      }
+    },
+    "skill": {
+      "statuses": {
+        "found": 19,
+        "no_match": 4,
+        "unknown": 13
+      },
+      "not_grounded": 3,
+      "unmetered": 0,
+      "input_tokens": 144421,
+      "output_tokens": 2078,
+      "passes_per_project": {
+        "ferry": 2,
+        "glider": 0,
+        "tram": 1,
+        "viaduct": 0,
+        "rover": 2,
+        "orchard": 1,
+        "cafe": 0,
+        "bakery": 0,
+        "archive": 2,
+        "ranch": 0,
+        "studio": 1,
+        "lagoon": 0
+      },
+      "misses_by_status": {
+        "found": 15,
+        "unknown": 11,
+        "no_match": 1
+      }
+    },
+    "explore": {
+      "statuses": {
+        "unknown": 17,
+        "no_match": 5,
+        "found": 14
+      },
+      "not_grounded": 6,
+      "unmetered": 0,
+      "input_tokens": 48970,
+      "output_tokens": 2338,
+      "passes_per_project": {
+        "ferry": 1,
+        "glider": 0,
+        "tram": 2,
+        "viaduct": 0,
+        "rover": 1,
+        "orchard": 1,
+        "cafe": 0,
+        "bakery": 0,
+        "archive": 2,
+        "ranch": 0,
+        "studio": 0,
+        "lagoon": 0
+      },
+      "misses_by_status": {
+        "unknown": 15,
+        "found": 12,
+        "no_match": 2
+      }
+    },
+    "review": {
+      "statuses": {
+        "unknown": 10,
+        "no_match": 10,
+        "found": 16
+      },
+      "not_grounded": 1,
+      "unmetered": 0,
+      "input_tokens": 44245,
+      "output_tokens": 1472,
+      "passes_per_project": {
+        "ferry": 1,
+        "glider": 0,
+        "tram": 2,
+        "viaduct": 2,
+        "rover": 1,
+        "orchard": 1,
+        "cafe": 1,
+        "bakery": 0,
+        "archive": 1,
+        "ranch": 0,
+        "studio": 1,
+        "lagoon": 0
+      },
+      "misses_by_status": {
+        "unknown": 8,
+        "no_match": 5,
+        "found": 13
+      }
+    },
+    "compact": {
+      "statuses": {
+        "found": 19,
+        "no_match": 10,
+        "unknown": 7
+      },
+      "not_grounded": 1,
+      "unmetered": 0,
+      "input_tokens": 40171,
+      "output_tokens": 1526,
+      "passes_per_project": {
+        "ferry": 1,
+        "glider": 0,
+        "tram": 2,
+        "viaduct": 2,
+        "rover": 1,
+        "orchard": 1,
+        "cafe": 1,
+        "bakery": 0,
+        "archive": 1,
+        "ranch": 0,
+        "studio": 0,
+        "lagoon": 0
+      },
+      "misses_by_status": {
+        "found": 17,
+        "no_match": 5,
+        "unknown": 5
+      }
+    },
+    "full": {
+      "statuses": {
+        "found": 14,
+        "unknown": 18,
+        "no_match": 4
+      },
+      "not_grounded": 5,
+      "unmetered": 0,
+      "input_tokens": 82384,
+      "output_tokens": 2183,
+      "passes_per_project": {
+        "ferry": 0,
+        "glider": 0,
+        "tram": 1,
+        "viaduct": 1,
+        "rover": 1,
+        "orchard": 0,
+        "cafe": 0,
+        "bakery": 0,
+        "archive": 2,
+        "ranch": 0,
+        "studio": 1,
+        "lagoon": 0
+      },
+      "misses_by_status": {
+        "found": 11,
+        "unknown": 18,
+        "no_match": 1
+      }
+    },
+    "both": {
+      "statuses": {
+        "found": 14,
+        "no_match": 5,
+        "unknown": 17
+      },
+      "not_grounded": 1,
+      "unmetered": 0,
+      "input_tokens": 148563,
+      "output_tokens": 2158,
+      "passes_per_project": {
+        "ferry": 1,
+        "glider": 0,
+        "tram": 1,
+        "viaduct": 1,
+        "rover": 2,
+        "orchard": 1,
+        "cafe": 1,
+        "bakery": 0,
+        "archive": 2,
+        "ranch": 1,
+        "studio": 1,
+        "lagoon": 1
+      },
+      "misses_by_status": {
+        "found": 9,
+        "unknown": 14,
+        "no_match": 1
+      }
+    },
+    "legacy": {
+      "statuses": {
+        "found": 18,
+        "no_match": 8,
+        "unknown": 10
+      },
+      "not_grounded": 0,
+      "unmetered": 0,
+      "input_tokens": 99616,
+      "output_tokens": 2093,
+      "passes_per_project": {
+        "ferry": 2,
+        "glider": 0,
+        "tram": 2,
+        "viaduct": 1,
+        "rover": 1,
+        "orchard": 2,
+        "cafe": 0,
+        "bakery": 0,
+        "archive": 2,
+        "ranch": 1,
+        "studio": 1,
+        "lagoon": 0
+      },
+      "misses_by_status": {
+        "found": 11,
+        "unknown": 8,
+        "no_match": 5
+      }
+    }
+  },
+  "continuation": {
+    "first": 136,
+    "resumed": 137,
+    "remaining": 188,
+    "aborted_requests": 1,
+    "first_sha256": "2a1fd4222f554d639df61656e6b4db350c7010180cd2de8d650c812e36afb617",
+    "second_sha256": "661a2d36936ab6e0c848f2a5c1e3c944de49f3b25231e66b2be7851cc09a66e6",
+    "manifest_sha256": "56fb10cd9f62b0acf290724dc932d4330cec0882b422530f94fd6f731a547fd9",
+    "extra_parameters": [
+      "--cache-ram",
+      "512",
+      "--ctx-checkpoints",
+      "2"
+    ]
+  }
+}

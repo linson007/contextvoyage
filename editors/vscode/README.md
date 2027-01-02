@@ -18,6 +18,12 @@ Run a private CLI review from a trusted local VS Code workspace. This developmen
 5. Inspect the **ContextVoyage** output channel. Check the selected files, warnings, owners and tests before sharing any output.
 6. From a saved local file, run **ContextVoyage: Open Review Citation** and pick a current external caller. The extension checks the file digest against the citation and selects its line in the editor. A missing file, symlink, unsaved buffer or changed digest requires a fresh review. The output channel now shows the current scope, limitations and candidate sites, including when the list is empty. Run **Review Active File** again for previous callers, owners and tests. For a removed contract, inspect them before assuming the change has no effect.
 
+## Find a caller or subscriber
+
+With the current CLI installed, highlight a symbol, a literal event name or a qualified column in a saved local file. Run **ContextVoyage: Find Relationship Sites**, choose the role, confirm the target and pick a line. In Commerce, select `order.cancelled` and **Subscribers**, then open `shipping/listener.py:1`. A caller can also be identified by a declaration such as `orders/api.py:2`. The CLI receives the target as a literal process argument, so keep sensitive values out of it.
+
+The picker requests [exact relationship lines](../../architecture/AGENT_CONTEXT.md#check-exact-relationship-lines) with source snippets disabled. It requires checked citations and reruns the lookup against the same generation before opening a result. A different scope, claim, limitation or digest cancels the selection. Only the analysis timestamp can change. A possible test is a hint. For an empty list, check scope, coverage and any needed next step in Output. Resolve an ambiguous target or refresh the workspace before retrying. A new or unsupported caller can still be missing.
+
 ## Try two repositories
 
 Use Git 2.28+ and a new directory name in a trusted folder.

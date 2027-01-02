@@ -76,6 +76,8 @@ Protect [snapshot deltas](architecture/SHADOW.md#rounds-21-through-40) like full
 
 ## Operating boundaries
 
+Enable [Kotlin compilation](architecture/COMPILER.md#kotlin-jvm-calls) only on a trusted indexer and trusted source sets. Control the JDK, PATH, standalone Kotlin distribution and its JARs. The helper compiles private copies without project scripts, plugins or dependency downloads and reads the output as data. Treat the temporary volume as source-bearing and limit resources on the indexer. Older readers reject these snapshots to protect nested folder grants.
+
 Use `contextvoyage-pr --summary-only` in jobs whose readers should see only counts. `--job-summary` and `--junit` also limit standard output to counts and fixed guidance. `--summary-only` rejects `--post`. The `--job-summary` and `--junit` options alone still allow a detailed `--post` comment. Explicit Markdown and JSON files retain full details. Keep detailed artifacts under the same access policy as the graph. Choose trusted output paths separate from worktrees and databases.
 
 Use trusted jobs and explicit destinations for [GitHub checks and GitLab notes](architecture/ENTERPRISE.md#publish-checks-and-merge-request-notes). Protect token and API URL settings from proposed code. Never expose write tokens to an untrusted branch. The last managed comparison retains bounded historical contract facts in SQLite. Treat previous source identifiers and digests as private.
@@ -118,6 +120,7 @@ Opting into `contextvoyage-pr --cucumber-repo` reads changed tracked feature blo
 - Import SCIP and provider artifacts only from trusted jobs for the exact checkout revisions and access scope. Review reports and live provider CLI queries run with the operator’s full access.
 
 - Treat the SQLite index, replicas, backups, reports and MCP output as sensitive as the source they contain. Restrict file access and define retention before indexing.
+- [Compact replicas](architecture/OPERATIONS.md#compact-a-read-only-replica) retain the complete searchable text, dictionaries and any configured source. Protect temporary files as well as the published database. Apply grants on a new reader for each authorization scope. Anyone with direct SQLite access can read all rows.
 - Local CLI access assumes a trusted operator. A reader who can open the database directly can bypass gateway restrictions. Use the [gateway](GATEWAY.md) and [identity guide](architecture/IDENTITY.md) for shared access.
 - The [shared graph](architecture/ENTERPRISE.md) trusts each publishing key for the repositories listed beside it. A stolen key can publish false facts for those repositories. Restrict keys to protected branches and remove a compromised key from the policy. Bundles omit source text unless you pass `--excerpts` or `--source`, but they contain paths, routes, topics and service names.
 - `--source` copies complete indexed files into the central store, its backups and every query host. Credential redaction covers recognizable values in configuration files and is best effort. Program code is not redacted. Scan repositories for secrets before you publish source. Stored revisions keep old source until they are replaced by newer ones.
@@ -126,6 +129,8 @@ Opting into `contextvoyage-pr --cucumber-repo` reads changed tracked feature blo
 - Treat indexed documents and code as untrusted input to agents. Review citations before acting on recommendations. Keep write credentials away from read-only query processes.
 
 ### Shared release reviews
+
+The optional [online topic comparison](architecture/ENTERPRISE.md#compare-live-topics-with-private-changes) sends a bearer token and a fixed request to the configured HTTPS origin twice. Use a trusted, owner-only configuration and token outside all checkouts. It accepts no redirect and uploads no local edit or identifier. The response discloses all granted release repositories, pins, publication digests, topic site paths, roles, lines, file digests and equality tags. Known topic names can be tested against tags. Enable the server switch and the additional `contextvoyage:topics` scope only for readers approved for all these fields. Keep it off when policy forbids a client keeping a copy. Revoke the token and remove the setting to stop future reads. Protect terminal output and JSON reports as private material.
 
 Keep detailed PR diagnostics private. Missing contract names come from the supplied revisions and can reveal routes absent from the shared view. Use count-only publication for broader audiences. The [PR coverage gate](architecture/ENTERPRISE.md#choose-pr-gate-checks) can hold on gaps in the visible graph. A passing check with limited grants cannot attest to repositories outside that view. Inferred TypeScript links use only the caller’s visible declarations and requests. Verify the same grant scope on both revisions when investigating a missing caller.
 

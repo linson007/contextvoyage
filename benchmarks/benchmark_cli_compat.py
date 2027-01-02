@@ -14,10 +14,12 @@ from contextvoyage import engine
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDED = {
-    "contextvoyage_explore": ["--brief"],
-    "review": ["--published-evidence", "--evidence-sha256"],
+    "contextvoyage_explore": ["--brief", "--sites"],
+    "review": ["--published-evidence", "--evidence-sha256", "--live-topics"],
     "doctor": ["--verify-caller"],
-    "index": ["--timings"],
+    "index": ["--timings", "--kotlin"],
+    "init": ["--no-kotlin"],
+    "refresh": ["--no-kotlin"],
     "connect": ["--verify", "--remove", "--upgrade"],
 }
 
@@ -68,7 +70,7 @@ def inventory():
         commands[path] = settings
 
     visit(top, "")
-    profiles = {}
+    profiles, menus = {}, {}
     for name, flags in (
         ("Full", {}),
         ("Explore", dict(explore=True)),
@@ -77,13 +79,18 @@ def inventory():
     ):
         answer = engine.dispatch(None, dict(jsonrpc="2.0", method="tools/list", id=1), **flags)
         payload = json.dumps(answer, separators=(",", ":")).encode()
+        menus[name] = answer["result"]["tools"]
         profiles[name] = dict(
             count=len(answer["result"]["tools"]),
             bytes=len(payload),
             sha256=hashlib.sha256(payload).hexdigest(),
         )
     return dict(
-        commands=commands, aliases=aliases, profiles=profiles, help_lines=len(top.format_help().splitlines())
+        commands=commands,
+        aliases=aliases,
+        profiles=profiles,
+        menus=menus,
+        help_lines=len(top.format_help().splitlines()),
     )
 
 
@@ -114,13 +121,34 @@ def compare(base, work):
 
     script = Path(__file__).resolve()
     old, new = [json.loads(run(tree, [script, "--inventory"])) for tree in (base, ROOT)]
-    assert old["profiles"] == new["profiles"]
+    assert old["profiles"].keys() == new["profiles"].keys()
+    unchanged = {}
+    for name, tools in old["menus"].items():
+        if name in ("Compact", "Review"):
+            assert old["profiles"][name] == new["profiles"][name]
+            unchanged[name] = new["profiles"][name]
+            continue
+        updated = new["menus"][name]
+        query = "contextvoyage_explore"
+        old_tool, new_tool = (next(t for t in group if t["name"] == query) for group in (tools, updated))
+        assert new_tool["inputSchema"]["properties"].pop("sites") == {
+            "type": "string",
+            "enum": ["callers", "consumers", "publishers", "readers", "writers"],
+        }
+        assert "sites" in new_tool["description"]
+        new_tool["description"] = old_tool["description"]
+        assert updated == tools, name
     assert old["aliases"] == new["aliases"]
     assert old["commands"].keys() == new["commands"].keys()
+    added = {}
     for path, actions in old["commands"].items():
         updated = new["commands"][path].copy()
         for option in ADDED.get(path, []):
-            assert not updated.pop(option)["required"]
+            if option in actions:
+                continue
+            extra = updated.pop(option)
+            assert not extra["required"]
+            added.setdefault(path, []).extend(extra["flags"])
         assert actions == updated, (
             path,
             [name for name, action in actions.items() if action != updated.get(name)],
@@ -181,9 +209,12 @@ def compare(base, work):
         aliases=old["aliases"],
         nested=sum(" " in k for k in keys),
         help_lines=[old["help_lines"], new["help_lines"]],
-        profiles_byte_identical=new["profiles"],
+        profiles_byte_identical=unchanged,
+        profiles_before=old["profiles"],
+        profiles_after=new["profiles"],
+        mcp_addition="Explore and Full add only the optional sites input and usage description.",
         existing_arguments_preserved=True,
-        additive_flags=ADDED,
+        additive_flags=added,
         verified_exits=checks,
         default_output_comparisons=sum(status == 0 for status in checks.values()),
         excluded_fields=["snapshot_info.analyzed_at", "snapshot_info.coverage"],

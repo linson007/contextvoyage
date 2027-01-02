@@ -135,6 +135,7 @@ def refresh(
     spring_factories=None,
     spring_closed_world=False,
     go=False,
+    kotlin=False,
     embeddings=False,
     code=False,
     region_chunks=False,
@@ -175,6 +176,7 @@ def refresh(
         spring_factories=spring_factories,
         spring_closed_world=spring_closed_world,
         go=go,
+        kotlin=kotlin,
         embeddings=embeddings,
         code=code,
         region_chunks=region_chunks,
@@ -234,6 +236,7 @@ def main():
     )
     parser.add_argument("--semantic", action="store_true")
     parser.add_argument("--go", action="store_true")
+    parser.add_argument("--kotlin", action="store_true", help="Compile trusted standalone Kotlin/JVM sources")
     parser.add_argument("--java-modules", action="store_true")
     parser.add_argument("--java-group", action="append", default=[], help="Comma-separated Java source roots")
     parser.add_argument(
@@ -308,6 +311,7 @@ def main():
                     java_groups=args.java_group,
                     java_classpath=args.java_classpath,
                     go=args.go,
+                    kotlin=args.kotlin,
                     embeddings=args.semantic,
                     code=args.code,
                     region_chunks=args.region_chunks,

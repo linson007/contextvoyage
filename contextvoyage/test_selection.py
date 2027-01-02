@@ -148,7 +148,16 @@ def recommendations(db, catalog, paths, rows, limit=20):
             link = (
                 "Calls the changed code"
                 if rel
-                in {"java_calls", "py_calls", "calls", "cs_calls", "ts_calls", "go_calls", "rust_calls"}
+                in {
+                    "java_calls",
+                    "py_calls",
+                    "calls",
+                    "cs_calls",
+                    "ts_calls",
+                    "go_calls",
+                    "rust_calls",
+                    "kotlin_calls",
+                }
                 and hops == 1
                 else "Linked to the change"
             )

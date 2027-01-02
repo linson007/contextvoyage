@@ -140,6 +140,8 @@ Run `contextvoyage review --workspace shop --repo orders --base main --explain` 
 
 In **Team review → Local Changes**, choose whether to compare HEAD with the working tree or the staging area. Files outside your selection come from the saved index. If your team allows offline downloads, you can also [compare with published callers](ENTERPRISE.md#use-the-private-dashboard).
 
+Teams with a separate release service can also [compare event changes online](ENTERPRISE.md#compare-live-topics-with-private-changes) from the CLI. A developer can keep a single checkout and see affected published subscriber lines without uploading the local change. When two services change together, list each branch and published base in the same private configuration. Configure this only with the release owner's approval.
+
 Each side reparses up to 100 selected paths in a temporary copy without compiler enrichment. Remaining files come from the saved index and can differ from either revision. The comparison needs disk space for a copy. File reads are sequential, so pause concurrent edits. Check `before`, `changes`, `impact`, `deleted_paths` and `gaps` together. For a single checkout, look under **Within changed services** in the base section for earlier local caller citations. A deletion can appear as an unknown current path. Moves may look like a removal and addition. An empty selection reports only input metadata. No tests run and an advisory report can exit zero with gaps. Use branch comparison for two full revisions or Team review for non-Git folders.
 
 ### Review a changed servlet prefix

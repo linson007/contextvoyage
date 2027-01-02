@@ -234,6 +234,18 @@ Keep downloads disabled when current access must be confirmed on every read. For
 
 Confirm the live portal still opens. With an authorized read-only test identity, compare the downloaded citations to the granted release and reconcile the audit entry. With a narrower grant, check that the old generation no longer works and that the new download includes only the permitted repositories. After rollback, verify that the download action is unavailable. The setting cannot recall copies already saved. Expiry limits use by the CLI and leaves the underlying files readable. Follow the approved retention and deletion policy.
 
+### Optional live topic comparisons
+
+The [live CLI comparison](ENTERPRISE.md#compare-live-topics-with-private-changes) is disabled by default. It needs a registered review plan, the same release on the publisher's sync worker, the HTTPS gateway and the CLI, and explicit approval to send the granted topic metadata. The offline evidence switch is independent. No database migration is required.
+
+| Deployment | Enable after approval | Roll back |
+| --- | --- | --- |
+| Compose | Set `CONTEXTVOYAGE_REVIEWS=true` and `CONTEXTVOYAGE_REVIEW_TOPICS=true`. Recreate the gateway with `docker compose up -d --wait gateway`. | Set `CONTEXTVOYAGE_REVIEW_TOPICS=false` and recreate the gateway. |
+| Helm | Set `query.replicas: 1`, `query.reviews: true` and `query.reviewTopics: true`. Check the rendered arguments before applying. | Set `query.reviewTopics: false` and reapply. |
+| Standalone | Add `--review-topics` alongside `--review-state`. | Remove `--review-topics` and restart the gateway. |
+
+Grant both `contextvoyage:read` and `contextvoyage:topics`, whole-repository visibility including the registered change, and both `impact_summary` and `explore_dependencies`. Confirm the live result against a known subscriber, check a narrower grant and verify two successful `topic_snapshot` audit records. Test a missing scope and rollback with a fresh CLI request. Each must withhold all remote evidence. Leave this off when the recipient cannot retain the metadata.
+
 ### Verify and roll back
 
 Require `verified: true` and compare team, repository, plan and decision counts. A verified transfer can still have a release decision of `hold`. Check the [release gate](ENTERPRISE.md#enforce-the-release-policy) independently. Recheck grants, indexing coverage, one expected dependency and its citation with both a full and a restricted reader. Confirm an excluded repository stays hidden. Verify administrator and reviewer IDs against the real issuer. An operator can add an administrator with `org --state PATH settings NAME --administrator ID` after verification. Repeat the flag for every administrator to retain.

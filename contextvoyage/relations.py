@@ -2,6 +2,16 @@
 
 from contextvoyage.batch import DECLARATIONS, FILES_IN, FILES_OUT, LINKS
 
+
+def path_bindings(db):
+    """Table for the specific definition, Python and ownership roles in graph.restrict."""
+    # A missing fast view falls back to the ordinary bindings view, including its
+    # full grant checks. Never qualify the fallback with the main schema.
+    if db.execute("SELECT 1 FROM sqlite_temp_master WHERE type='view' AND name='path_bindings'").fetchone():
+        return "temp.path_bindings"
+    return "bindings"
+
+
 PUBLISHERS = {"publishes", "declared_publish", "observed_publish"}
 SUBSCRIBERS = {"consumes", "declared_consume", "observed_consume"}
 TABLE_READS = {"reads_table", "declared_read", "observed_read"}
@@ -60,6 +70,7 @@ PROVENANCE = {
     "scip_implemented_by": "compiler",
     "injects": "inferred",
     "cs_calls": "inferred",
+    "kotlin_calls": "compiler",
     "queues_event": "inferred",
     "may_publish": "inferred",
     "py_receiver": "inferred",
@@ -143,6 +154,7 @@ SOURCE_DEPENDS = {
     *FILES_IN,
     "injects",
     "cs_calls",
+    "kotlin_calls",
     "calls",
     "py_calls",
     "py_receiver",

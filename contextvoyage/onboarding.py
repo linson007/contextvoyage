@@ -415,10 +415,10 @@ def analysis_preflight(status):
         "JavaScript": (".ts", "--typescript", ("node",)),
         "Java": (".java", "--java-modules", ("java", "javac")),
         "Go": (".go", "--go", ("go",)),
+        "Kotlin": (".kt", "--kotlin", ("java", "kotlinc")),
     }
     notes = {
         "C#": "inferred calls only · verify receivers and overloads",
-        "Kotlin": "syntax only · verify callers with the IDE",
         "Python": "native parser · static import and receiver analysis",
         "Rust": "inferred calls · check modules and macros",
     }
@@ -791,7 +791,11 @@ def register(actions):
                 help="Refresh an indexed checkout by relative path (repeatable, . for root)",
             )
         if name in ("init", "refresh"):
-            for language, label in (("typescript", "TypeScript"), ("go", "Go")):
+            for language, label in (
+                ("typescript", "TypeScript"),
+                ("go", "Go"),
+                ("kotlin", "trusted standalone Kotlin/JVM"),
+            ):
                 cmd.add_argument(
                     "--" + language,
                     action=argparse.BooleanOptionalAction,
@@ -1055,7 +1059,9 @@ Obtain permission before refreshing an index or sharing any draft.""")
     workspace = web.Workspace(args.home, demo=False)
     if args.action in ("init", "refresh"):
         workspace.compiler_options = {
-            name: getattr(args, name) for name in ("typescript", "go") if getattr(args, name) is not None
+            name: getattr(args, name)
+            for name in ("typescript", "go", "kotlin")
+            if getattr(args, name) is not None
         }
     if args.action == "web" and (args.graph or (args.organization and args.workspace is None)):
         return web.start(args)
@@ -1136,7 +1142,7 @@ Obtain permission before refreshing an index or sharing any draft.""")
         selection = folders.choose(root, args, previous)
         # Changing the set of folders must not silently turn off an enabled
         # checker. Explicit command options override these saved settings.
-        for name in ("typescript", "go"):
+        for name in ("typescript", "go", "kotlin"):
             if previous and name in previous:
                 selection.setdefault(name, previous[name])
         if getattr(args, "team_name", None) is not None:

@@ -1,0 +1,738 @@
+{
+  "suites": {
+    "expanded": {
+      "platform": "macOS arm64",
+      "python": "3.13.7",
+      "run": 1401,
+      "passed": 1401,
+      "skipped": 0,
+      "elapsed": 566.846,
+      "failures": 0,
+      "errors": 0
+    },
+    "linux_sdist": {
+      "platform": "Linux arm64",
+      "python": "3.13.18",
+      "run": 1401,
+      "passed": 1387,
+      "skipped": 14,
+      "elapsed": 442.498,
+      "failures": 0,
+      "errors": 0
+    },
+    "minimum": {
+      "platform": "macOS arm64",
+      "python": "3.9.6",
+      "run": 1401,
+      "passed": 927,
+      "skipped": 474,
+      "elapsed": 164.534,
+      "failures": 0,
+      "errors": 0
+    },
+    "core_sdist": {
+      "platform": "macOS arm64",
+      "python": "3.13.7",
+      "run": 1401,
+      "passed": 928,
+      "skipped": 473,
+      "elapsed": 142.542,
+      "failures": 0,
+      "errors": 0
+    },
+    "postgres": {
+      "platform": "macOS, PostgreSQL 16 container",
+      "python": "3.13.7",
+      "run": 47,
+      "passed": 47,
+      "skipped": 0,
+      "elapsed": 16.963,
+      "failures": 0,
+      "errors": 0
+    },
+    "chart": {
+      "platform": "macOS arm64",
+      "python": "3.13.7",
+      "run": 3,
+      "passed": 3,
+      "skipped": 0,
+      "elapsed": 0.586,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "coverage": {
+    "agent_sites": {
+      "statements": 150,
+      "missed": 6,
+      "percent": 96
+    },
+    "kotlin_analysis": {
+      "statements": 172,
+      "missed": 10,
+      "percent": 94
+    },
+    "live_topics": {
+      "statements": 213,
+      "missed": 11,
+      "percent": 95
+    },
+    "site_review": {
+      "statements": 33,
+      "missed": 0,
+      "percent": 100
+    },
+    "topic_projection": {
+      "statements": 67,
+      "missed": 0,
+      "percent": 100
+    },
+    "word_index": {
+      "statements": 57,
+      "missed": 2,
+      "percent": 96
+    },
+    "TOTAL": {
+      "statements": 31027,
+      "missed": 3131,
+      "percent": 90
+    }
+  },
+  "release_checks": {
+    "automation": 9,
+    "mypy": 15,
+    "editor_unit": 8,
+    "helm_lint": true,
+    "linux_kotlin": true
+  },
+  "browsers": {
+    "Chrome": {
+      "pages": 51,
+      "diagram_count": 15,
+      "problems": 0
+    },
+    "WebKit": {
+      "pages": 51,
+      "diagram_count": 15,
+      "problems": 0
+    },
+    "Firefox Linux": {
+      "pages": 51,
+      "diagram_count": 15,
+      "problems": 0
+    }
+  },
+  "search_entries": 880,
+  "commerce_images": 14,
+  "compiled_widths": [
+    320,
+    380,
+    390,
+    1350
+  ],
+  "compiled_modes": [
+    "syntax",
+    "kotlin"
+  ],
+  "first_use": {
+    "uv": "0.8.13",
+    "python": "3.13.7",
+    "offline": true,
+    "first_ms": 1532.75,
+    "first_ms_includes": [
+      "wheel_install",
+      "four_commands"
+    ],
+    "scripted": true,
+    "times_ms": {
+      "install": 117.22,
+      "sample": 859.75,
+      "select": 286.79,
+      "doctor": 177.61,
+      "subscriber": 91.38,
+      "narrow_review": 89.35,
+      "expand": 302.21,
+      "expanded_review": 174.7,
+      "delete_publisher": 230.14,
+      "parse_error": 264.39
+    },
+    "caller": "orders/tests/test_cancel.py:4",
+    "first_subscriber": "shipping/listener.py:1",
+    "added_subscriber": "warehouse/release.py:1",
+    "visible_consumers": [
+      1,
+      2,
+      0,
+      null
+    ],
+    "previous_on_removal": 2,
+    "no_agent_configured": true,
+    "verified_copy": true
+  },
+  "axe": {
+    "version": "4.10.3",
+    "reports": {
+      "site-accessibility": {
+        "states": 102,
+        "unique": 102,
+        "widths": {
+          "360": 51,
+          "1366": 51
+        },
+        "passes": 2681,
+        "violations": 0,
+        "manual": {
+          "color-contrast": 28,
+          "video-caption": 2
+        },
+        "nodes": {
+          "color-contrast": 604,
+          "video-caption": 2
+        }
+      },
+      "dashboard": {
+        "states": 11,
+        "unique": 10,
+        "widths": {
+          "390": 7,
+          "1350": 4
+        },
+        "passes": 260,
+        "violations": 0,
+        "manual": {
+          "color-contrast": 4
+        },
+        "nodes": {
+          "color-contrast": 28
+        }
+      },
+      "portal": {
+        "states": 6,
+        "unique": 6,
+        "widths": {
+          "360": 2,
+          "1250": 4
+        },
+        "passes": 106,
+        "violations": 0,
+        "manual": {
+          "color-contrast": 1
+        },
+        "nodes": {
+          "color-contrast": 1
+        }
+      }
+    }
+  },
+  "diagrams": [
+    {
+      "file": "compiler.html",
+      "width": 1366,
+      "n": 0,
+      "labels": 11,
+      "missing": 0,
+      "pixels": 3977,
+      "minimum": 12.974
+    },
+    {
+      "file": "compiler.html",
+      "width": 1366,
+      "n": 1,
+      "labels": 9,
+      "missing": 0,
+      "pixels": 2075,
+      "minimum": 12.974
+    },
+    {
+      "file": "compiler.html",
+      "width": 360,
+      "n": 0,
+      "labels": 11,
+      "missing": 0,
+      "pixels": 2130,
+      "minimum": 12.974
+    },
+    {
+      "file": "compiler.html",
+      "width": 360,
+      "n": 1,
+      "labels": 9,
+      "missing": 0,
+      "pixels": 1122,
+      "minimum": 12.974
+    },
+    {
+      "file": "developer.html",
+      "width": 1366,
+      "n": 0,
+      "labels": 48,
+      "missing": 0,
+      "pixels": 7545,
+      "minimum": 12.974
+    },
+    {
+      "file": "developer.html",
+      "width": 1366,
+      "n": 1,
+      "labels": 15,
+      "missing": 0,
+      "pixels": 1721,
+      "minimum": 12.974
+    },
+    {
+      "file": "developer.html",
+      "width": 1366,
+      "n": 2,
+      "labels": 21,
+      "missing": 0,
+      "pixels": 6973,
+      "minimum": 4.784
+    },
+    {
+      "file": "developer.html",
+      "width": 360,
+      "n": 0,
+      "labels": 48,
+      "missing": 0,
+      "pixels": 3812,
+      "minimum": 12.974
+    },
+    {
+      "file": "developer.html",
+      "width": 360,
+      "n": 1,
+      "labels": 15,
+      "missing": 0,
+      "pixels": 1009,
+      "minimum": 12.974
+    },
+    {
+      "file": "developer.html",
+      "width": 360,
+      "n": 2,
+      "labels": 21,
+      "missing": 0,
+      "pixels": 4319,
+      "minimum": 7.037
+    },
+    {
+      "file": "enterprise.html",
+      "width": 1366,
+      "n": 0,
+      "labels": 11,
+      "missing": 0,
+      "pixels": 2851,
+      "minimum": 12.974
+    },
+    {
+      "file": "enterprise.html",
+      "width": 360,
+      "n": 0,
+      "labels": 11,
+      "missing": 0,
+      "pixels": 1493,
+      "minimum": 12.974
+    },
+    {
+      "file": "evaluation.html",
+      "width": 1366,
+      "n": 0,
+      "labels": 9,
+      "missing": 0,
+      "pixels": 2223,
+      "minimum": 12.974
+    },
+    {
+      "file": "evaluation.html",
+      "width": 360,
+      "n": 0,
+      "labels": 9,
+      "missing": 0,
+      "pixels": 1199,
+      "minimum": 12.974
+    },
+    {
+      "file": "identity.html",
+      "width": 1366,
+      "n": 0,
+      "labels": 18,
+      "missing": 0,
+      "pixels": 7483,
+      "minimum": 5.034
+    },
+    {
+      "file": "identity.html",
+      "width": 360,
+      "n": 0,
+      "labels": 18,
+      "missing": 0,
+      "pixels": 3941,
+      "minimum": 8.856
+    },
+    {
+      "file": "injection.html",
+      "width": 1366,
+      "n": 0,
+      "labels": 11,
+      "missing": 0,
+      "pixels": 7362,
+      "minimum": 12.974
+    },
+    {
+      "file": "injection.html",
+      "width": 360,
+      "n": 0,
+      "labels": 11,
+      "missing": 0,
+      "pixels": 4708,
+      "minimum": 12.974
+    },
+    {
+      "file": "playground.html",
+      "width": 1366,
+      "n": 0,
+      "labels": 1,
+      "missing": 0,
+      "pixels": 68,
+      "minimum": 12.782
+    },
+    {
+      "file": "playground.html",
+      "width": 360,
+      "n": 0,
+      "labels": 1,
+      "missing": 0,
+      "pixels": 53,
+      "minimum": 12.782
+    },
+    {
+      "file": "providers.html",
+      "width": 1366,
+      "n": 0,
+      "labels": 36,
+      "missing": 0,
+      "pixels": 5331,
+      "minimum": 12.974
+    },
+    {
+      "file": "providers.html",
+      "width": 360,
+      "n": 0,
+      "labels": 36,
+      "missing": 0,
+      "pixels": 2696,
+      "minimum": 12.974
+    },
+    {
+      "file": "slices.html",
+      "width": 1366,
+      "n": 0,
+      "labels": 7,
+      "missing": 0,
+      "pixels": 9507,
+      "minimum": 4.506
+    },
+    {
+      "file": "slices.html",
+      "width": 360,
+      "n": 0,
+      "labels": 7,
+      "missing": 0,
+      "pixels": 9507,
+      "minimum": 4.506
+    },
+    {
+      "file": "small-team.html",
+      "width": 1366,
+      "n": 0,
+      "labels": 9,
+      "missing": 0,
+      "pixels": 3863,
+      "minimum": 12.974
+    },
+    {
+      "file": "small-team.html",
+      "width": 360,
+      "n": 0,
+      "labels": 9,
+      "missing": 0,
+      "pixels": 2524,
+      "minimum": 12.974
+    },
+    {
+      "file": "spring.html",
+      "width": 1366,
+      "n": 0,
+      "labels": 35,
+      "missing": 0,
+      "pixels": 15479,
+      "minimum": 12.974
+    },
+    {
+      "file": "spring.html",
+      "width": 360,
+      "n": 0,
+      "labels": 35,
+      "missing": 0,
+      "pixels": 8346,
+      "minimum": 12.974
+    },
+    {
+      "file": "walkthrough.html",
+      "width": 1366,
+      "n": 0,
+      "labels": 7,
+      "missing": 0,
+      "pixels": 22477,
+      "minimum": 12.974
+    },
+    {
+      "file": "walkthrough.html",
+      "width": 1366,
+      "n": 1,
+      "labels": 17,
+      "missing": 0,
+      "pixels": 10219,
+      "minimum": 12.974
+    },
+    {
+      "file": "walkthrough.html",
+      "width": 360,
+      "n": 0,
+      "labels": 7,
+      "missing": 0,
+      "pixels": 22477,
+      "minimum": 12.974
+    },
+    {
+      "file": "walkthrough.html",
+      "width": 360,
+      "n": 1,
+      "labels": 17,
+      "missing": 0,
+      "pixels": 10219,
+      "minimum": 12.974
+    }
+  ],
+  "walkthrough": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "duration": "48.000000"
+    }
+  ],
+  "simulator": {
+    "simulator": "@guidepup/virtual-screen-reader",
+    "version": "0.38.0",
+    "width": 360,
+    "rows": [
+      {
+        "id": "caller",
+        "index": 0,
+        "result": "calls",
+        "citations": 2,
+        "first": "orders/tests/test_cancel.py:4"
+      },
+      {
+        "id": "event",
+        "index": 0,
+        "result": "0 current consumers",
+        "citations": 4,
+        "first": "orders/api.py:3"
+      },
+      {
+        "id": "event",
+        "index": 1,
+        "result": "unknown current consumers",
+        "citations": 4,
+        "first": "orders/api.py:3"
+      },
+      {
+        "id": "subscribers",
+        "index": 0,
+        "result": "2 visible subscribers",
+        "citations": 2,
+        "first": "shipping/listener.py:1"
+      },
+      {
+        "id": "subscribers",
+        "index": 1,
+        "result": "1 visible subscriber",
+        "citations": 1,
+        "first": "shipping/listener.py:1"
+      }
+    ]
+  },
+  "offline_review": {
+    "checkout_count": 1,
+    "published_count": 3,
+    "no_private_publications": true,
+    "audit_count": 15,
+    "browser": {
+      "visible": [
+        2,
+        1,
+        0
+      ],
+      "private": 0,
+      "portal_calls": [
+        "registry",
+        "published_evidence",
+        "registry",
+        "published_evidence",
+        "registry",
+        "published_evidence"
+      ],
+      "local_requests_only": true
+    },
+    "disabled_by_default": true,
+    "old_scope_pin_rejected": true,
+    "fresh_export_denied_after_revocation": true,
+    "local_index_unchanged": true,
+    "rows": [
+      {
+        "action": "private rename",
+        "local": 0,
+        "partial": false,
+        "relevant_gap": null,
+        "prior": [
+          "shipping",
+          "warehouse"
+        ],
+        "exact_citations": 2,
+        "status": "matched_base",
+        "summary": "REVIEW",
+        "offline": true,
+        "mode": "working",
+        "removed": false
+      },
+      {
+        "action": "restricted view",
+        "local": 0,
+        "partial": false,
+        "relevant_gap": null,
+        "prior": [
+          "shipping"
+        ],
+        "exact_citations": 1,
+        "status": "matched_base",
+        "summary": "REVIEW",
+        "offline": true,
+        "mode": "working",
+        "removed": false
+      },
+      {
+        "action": "own repository",
+        "local": 0,
+        "partial": false,
+        "relevant_gap": null,
+        "prior": [],
+        "exact_citations": 0,
+        "status": "matched_base",
+        "summary": "REVIEW",
+        "offline": true,
+        "mode": "working",
+        "removed": false
+      },
+      {
+        "action": "additional untracked proposal",
+        "local": 0,
+        "partial": false,
+        "relevant_gap": "published_scope_differs",
+        "prior": [
+          "shipping"
+        ],
+        "exact_citations": 1,
+        "status": "matched_base",
+        "summary": "UNKNOWN",
+        "offline": true,
+        "mode": "working",
+        "removed": false
+      },
+      {
+        "action": "failed parse",
+        "local": null,
+        "partial": true,
+        "relevant_gap": "parse_errors",
+        "prior": [
+          "shipping"
+        ],
+        "exact_citations": 1,
+        "status": "matched_base",
+        "summary": "UNKNOWN",
+        "offline": true,
+        "mode": "working",
+        "removed": false
+      },
+      {
+        "action": "offline deletion with earlier narrow copy",
+        "local": 0,
+        "partial": false,
+        "relevant_gap": null,
+        "prior": [
+          "shipping"
+        ],
+        "exact_citations": 1,
+        "status": "matched_base",
+        "summary": "UNKNOWN",
+        "offline": true,
+        "mode": "working",
+        "removed": true
+      },
+      {
+        "action": "staged deletion despite restored working copy",
+        "local": 0,
+        "partial": false,
+        "relevant_gap": null,
+        "prior": [
+          "shipping"
+        ],
+        "exact_citations": 1,
+        "status": "matched_base",
+        "summary": "UNKNOWN",
+        "offline": true,
+        "mode": "staged",
+        "removed": true
+      },
+      {
+        "action": "private HEAD moved",
+        "local": 0,
+        "partial": false,
+        "relevant_gap": "published_different_base",
+        "prior": [
+          "shipping"
+        ],
+        "exact_citations": 1,
+        "status": "different_base",
+        "summary": "UNKNOWN",
+        "offline": true,
+        "mode": "working",
+        "removed": false
+      },
+      {
+        "action": "explicit release base",
+        "local": 0,
+        "partial": false,
+        "relevant_gap": null,
+        "prior": [
+          "shipping"
+        ],
+        "exact_citations": 1,
+        "status": "matched_base",
+        "summary": "REVIEW",
+        "offline": true,
+        "mode": "working",
+        "removed": false
+      }
+    ]
+  },
+  "vscode": {
+    "version": "1.151.1",
+    "extension": "0.2.0",
+    "scope": true,
+    "unsaved": true,
+    "staged_multi_root": true,
+    "missing_cli": true,
+    "subscriber": "shipping/listener.py:1"
+  }
+}

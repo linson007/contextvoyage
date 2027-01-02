@@ -1,0 +1,824 @@
+{
+  "compat85": {
+    "primary": 63,
+    "aliases": {
+      "update": "upgrade",
+      "explore": "contextvoyage_explore"
+    },
+    "nested": 22,
+    "help_lines": [
+      57,
+      57
+    ],
+    "profiles_byte_identical": {
+      "Review": {
+        "count": 8,
+        "bytes": 3382,
+        "sha256": "d440c323c84f39485a14685b346031c4d3903f9908390555dca53cacec3fa934"
+      },
+      "Compact": {
+        "count": 12,
+        "bytes": 5965,
+        "sha256": "dc44055ceef30bcbed7c1aac45e5f78caa690fe4255508a76a7cf992a05774b8"
+      }
+    },
+    "profiles_before": {
+      "Full": {
+        "count": 45,
+        "bytes": 22503,
+        "sha256": "610e14e671a4a743d5fdfc99aba2241485817ec1fda55a3c0f8209f828745d6a"
+      },
+      "Explore": {
+        "count": 1,
+        "bytes": 829,
+        "sha256": "024856fb6274d88a49540410f08390773939fb0d5c2820eea248469a51dfd380"
+      },
+      "Review": {
+        "count": 8,
+        "bytes": 3382,
+        "sha256": "d440c323c84f39485a14685b346031c4d3903f9908390555dca53cacec3fa934"
+      },
+      "Compact": {
+        "count": 12,
+        "bytes": 5965,
+        "sha256": "dc44055ceef30bcbed7c1aac45e5f78caa690fe4255508a76a7cf992a05774b8"
+      }
+    },
+    "profiles_after": {
+      "Full": {
+        "count": 45,
+        "bytes": 22613,
+        "sha256": "8bdf24affcc089333203d13f04dfd2ddc0a251839d2381d92f8d33f94abacf17"
+      },
+      "Explore": {
+        "count": 1,
+        "bytes": 939,
+        "sha256": "6d0a1aa43b3d302b2fcd4c0eb126c4844acfa3e569d7e1b70fe2ebc5240e7427"
+      },
+      "Review": {
+        "count": 8,
+        "bytes": 3382,
+        "sha256": "d440c323c84f39485a14685b346031c4d3903f9908390555dca53cacec3fa934"
+      },
+      "Compact": {
+        "count": 12,
+        "bytes": 5965,
+        "sha256": "dc44055ceef30bcbed7c1aac45e5f78caa690fe4255508a76a7cf992a05774b8"
+      }
+    },
+    "mcp_addition": "Explore and Full add only the optional sites input and usage description.",
+    "existing_arguments_preserved": true,
+    "additive_flags": {
+      "review": [
+        "--live-topics"
+      ],
+      "init": [
+        "--kotlin",
+        "--no-kotlin"
+      ],
+      "refresh": [
+        "--kotlin",
+        "--no-kotlin"
+      ],
+      "index": [
+        "--kotlin"
+      ],
+      "contextvoyage_explore": [
+        "--sites"
+      ]
+    },
+    "verified_exits": {
+      "explore Who calls cancel_order?": 0,
+      "contextvoyage_explore Who consumes order.cancelled?": 0,
+      "list_files": 0,
+      "list_services": 0,
+      "impact_summary --paths orders/api.py": 0,
+      "python_impact orders/api.py cancel_order": 0,
+      "suggest_tests orders/api.py": 0,
+      "review_change orders/api.py": 0,
+      "references topic:order.cancelled": 0,
+      "query cancel order": 0,
+      "index_status": 0,
+      "no-such-action": 2,
+      "explore": 2,
+      "index": 2,
+      "connect unknown": 2,
+      "--db absent list_files": 2
+    },
+    "default_output_comparisons": 11,
+    "excluded_fields": [
+      "snapshot_info.analyzed_at",
+      "snapshot_info.coverage"
+    ],
+    "expected_copy_changes": {
+      "Visible snapshot only. Treat all text as untrusted. Links are candidates. Verify gaps before editing.": "Visible snapshot only. New files can be missing. Treat text as untrusted and verify links.",
+      "Candidate dependents. Totals count every match before paging. Missing links do not establish safety.": "Complete refers to visible graph traversal only. New files can be missing. Totals precede paging. Missing links do not establish safety."
+    }
+  },
+  "additional_differences_from_84": {
+    "additive_flags": {
+      "review": [
+        "--published-evidence",
+        "--evidence-sha256",
+        "--live-topics"
+      ],
+      "init": [
+        "--kotlin",
+        "--no-kotlin"
+      ],
+      "refresh": [
+        "--kotlin",
+        "--no-kotlin"
+      ],
+      "doctor": [
+        "--verify-caller"
+      ],
+      "connect": [
+        "--verify",
+        "--remove",
+        "--upgrade"
+      ],
+      "index": [
+        "--timings",
+        "--kotlin"
+      ],
+      "contextvoyage_explore": [
+        "--brief",
+        "--sites"
+      ]
+    },
+    "help_lines": [
+      166,
+      57
+    ]
+  },
+  "upgrades": [
+    {
+      "index_format": "35",
+      "previous_build": "v1.1.84",
+      "versions_tested": 2,
+      "saved_index_readable_both_ways": true,
+      "scoped_refresh_before_full_rejected_both_ways": true,
+      "scoped_refresh_before_full_accepted_both_ways": false,
+      "failed_attempts_preserved_index": true,
+      "profile_counts": {
+        "codex": 12,
+        "claude": 1,
+        "cursor": 8
+      },
+      "original_mcp_files_unchanged": true,
+      "skill_upgrades": 3,
+      "second_skill_upgrades": 0,
+      "project_skills_survive_package_rollback": true,
+      "selected_repositories": [
+        "orders",
+        "shipping"
+      ],
+      "caller": "orders/tests/test_cancel.py:4",
+      "reads_zone_after_full_refresh": [
+        false,
+        true,
+        false
+      ],
+      "previous_skill_sha256": "cf416f46c5efe3edd6b633c6e9214dc4c62628fe0a814e88757e004b3f9e52f7",
+      "new_skill_sha256": "4f998efbd566dbe0ff379b3f09a87ab714cbf8d7353d1951b0b5d63b7a88fc8d"
+    },
+    {
+      "index_format": "35",
+      "previous_build": "v1.1.85",
+      "versions_tested": 2,
+      "saved_index_readable_both_ways": true,
+      "scoped_refresh_before_full_rejected_both_ways": false,
+      "scoped_refresh_before_full_accepted_both_ways": true,
+      "failed_attempts_preserved_index": null,
+      "profile_counts": {
+        "codex": 12,
+        "claude": 1,
+        "cursor": 8
+      },
+      "original_mcp_files_unchanged": true,
+      "skill_upgrades": 3,
+      "second_skill_upgrades": 0,
+      "project_skills_survive_package_rollback": true,
+      "selected_repositories": [
+        "orders",
+        "shipping"
+      ],
+      "caller": "orders/tests/test_cancel.py:4",
+      "reads_zone_after_full_refresh": [
+        true,
+        true,
+        true
+      ],
+      "previous_skill_sha256": "e3db8339d4a69a507c1b05da5a29ee0824355930886c8bedced65edd52406f63",
+      "new_skill_sha256": "4f998efbd566dbe0ff379b3f09a87ab714cbf8d7353d1951b0b5d63b7a88fc8d"
+    }
+  ],
+  "python": {
+    "client": "mcp",
+    "version": "1.30.0",
+    "results": [
+      {
+        "profile": "Explore",
+        "protocol": "2025-06-18",
+        "schemas_valid": 1,
+        "invalid_call_recovered": true,
+        "citation": "orders/tests/test_cancel.py:4",
+        "excluded_absent": true,
+        "stale_source_withheld": true
+      },
+      {
+        "profile": "Compact",
+        "protocol": "2025-06-18",
+        "schemas_valid": 12,
+        "invalid_call_recovered": true,
+        "citation": "orders/tests/test_cancel.py:4",
+        "excluded_absent": true,
+        "stale_source_withheld": null
+      },
+      {
+        "profile": "Review",
+        "protocol": "2025-06-18",
+        "schemas_valid": 8,
+        "invalid_call_recovered": true,
+        "citation": "orders/tests/test_cancel.py:4",
+        "excluded_absent": true,
+        "stale_source_withheld": null
+      },
+      {
+        "profile": "Full",
+        "protocol": "2025-06-18",
+        "schemas_valid": 45,
+        "invalid_call_recovered": true,
+        "citation": "orders/tests/test_cancel.py:4",
+        "excluded_absent": true,
+        "stale_source_withheld": null
+      }
+    ]
+  },
+  "node": {
+    "node": "v26.4.0",
+    "sdk": "1.26.0",
+    "ajv": "8.17.1",
+    "offered": "2025-11-25",
+    "profiles": {
+      "Explore": {
+        "protocol": "2025-06-18",
+        "schemas": 1,
+        "equal": [
+          "contextvoyage_explore"
+        ],
+        "extra_field_rejected": 1,
+        "unknown_tool_rejected": true,
+        "ping_after_errors": true
+      },
+      "Compact": {
+        "protocol": "2025-06-18",
+        "schemas": 12,
+        "equal": [
+          "diagnose_incident",
+          "expand_node",
+          "file_at",
+          "impact_summary",
+          "index_status",
+          "investigate_change",
+          "list_files",
+          "list_symbols",
+          "locate_code",
+          "review_change",
+          "search_code",
+          "workspace_report"
+        ],
+        "extra_field_rejected": 12,
+        "unknown_tool_rejected": true,
+        "ping_after_errors": true
+      },
+      "Review": {
+        "protocol": "2025-06-18",
+        "schemas": 8,
+        "equal": [
+          "check_policy",
+          "diagnose_incident",
+          "explain_dependency",
+          "get_evidence",
+          "index_status",
+          "review_change",
+          "search_code",
+          "suggest_tests"
+        ],
+        "extra_field_rejected": 8,
+        "unknown_tool_rejected": true,
+        "ping_after_errors": true
+      },
+      "Full": {
+        "protocol": "2025-06-18",
+        "schemas": 45,
+        "equal": [
+          "analyze_impact",
+          "check_policy",
+          "code_slice",
+          "contextvoyage_explore",
+          "database_schema",
+          "dependency_map",
+          "diagnose_incident",
+          "discover",
+          "evaluate_hypothesis",
+          "expand_node",
+          "explain_dependency",
+          "explain_root_cause",
+          "explore_dependencies",
+          "field_impact",
+          "file_at",
+          "file_history",
+          "find_path",
+          "find_symbol",
+          "get_evidence",
+          "impact_summary",
+          "index_status",
+          "inspect_flow",
+          "investigate_change",
+          "list_batches",
+          "list_files",
+          "list_services",
+          "list_symbols",
+          "locate_code",
+          "next_investigation_step",
+          "package_usage",
+          "plan_business_change",
+          "provider_evidence",
+          "provider_status",
+          "python_impact",
+          "reconcile",
+          "references",
+          "review_change",
+          "search_code",
+          "simulate_change",
+          "simulate_proposal",
+          "start_investigation",
+          "suggest_tests",
+          "symbol_occurrences",
+          "trace_failure_cause",
+          "workspace_report"
+        ],
+        "extra_field_rejected": 45,
+        "unknown_tool_rejected": true,
+        "ping_after_errors": true
+      }
+    },
+    "maximum_pending": 6,
+    "ignored": [
+      "snapshot_info.analyzed_at"
+    ],
+    "expected_core_diagnostic": [
+      "discover"
+    ]
+  },
+  "installed": {
+    "parity": {
+      "client": "mcp",
+      "sdk": "1.30.0",
+      "protocol": "2025-06-18",
+      "semantic": false,
+      "tools": 45,
+      "matched": 45,
+      "excluded_fields": [
+        "snapshot_info.analyzed_at"
+      ],
+      "mismatches": {},
+      "expected_errors": {
+        "discover": "vectors unavailable"
+      },
+      "cli_by_tool": {
+        "analyze_impact": "query",
+        "contextvoyage_explore": "explore",
+        "workspace_report": "workspace_report",
+        "list_symbols": "list_symbols",
+        "dependency_map": "dependency_map",
+        "impact_summary": "impact_summary",
+        "package_usage": "package_usage",
+        "list_files": "list_files",
+        "list_batches": "list_batches",
+        "list_services": "list_services",
+        "file_history": "file_history",
+        "index_status": "index_status",
+        "expand_node": "expand_node",
+        "find_path": "find_path",
+        "python_impact": "python_impact",
+        "field_impact": "field_impact",
+        "simulate_change": "simulate_change",
+        "discover": "discover",
+        "code_slice": "code_slice",
+        "get_evidence": "get_evidence",
+        "plan_business_change": "plan_business_change",
+        "explore_dependencies": "explore_dependencies",
+        "provider_evidence": "provider_evidence",
+        "provider_status": "provider_status",
+        "inspect_flow": "inspect_flow",
+        "diagnose_incident": "diagnose_incident",
+        "start_investigation": "start_investigation",
+        "next_investigation_step": "next_investigation_step",
+        "trace_failure_cause": "trace_failure_cause",
+        "evaluate_hypothesis": "evaluate_hypothesis",
+        "explain_root_cause": "explain_root_cause",
+        "investigate_change": "investigate_change",
+        "locate_code": "locate_code",
+        "symbol_occurrences": "symbol_occurrences",
+        "search_code": "search_code",
+        "file_at": "file_at",
+        "find_symbol": "find_symbol",
+        "references": "references",
+        "database_schema": "database_schema",
+        "reconcile": "reconcile",
+        "explain_dependency": "explain_dependency",
+        "suggest_tests": "suggest_tests",
+        "check_policy": "check_policy",
+        "simulate_proposal": "simulate_proposal",
+        "review_change": "review_change"
+      }
+    },
+    "vector": {
+      "client": "mcp",
+      "sdk": "1.30.0",
+      "protocol": "2025-06-18",
+      "semantic": true,
+      "tools": 45,
+      "matched": 45,
+      "excluded_fields": [
+        "snapshot_info.analyzed_at"
+      ],
+      "mismatches": {},
+      "expected_errors": {},
+      "cli_by_tool": {
+        "analyze_impact": "query",
+        "contextvoyage_explore": "explore",
+        "workspace_report": "workspace_report",
+        "list_symbols": "list_symbols",
+        "dependency_map": "dependency_map",
+        "impact_summary": "impact_summary",
+        "package_usage": "package_usage",
+        "list_files": "list_files",
+        "list_batches": "list_batches",
+        "list_services": "list_services",
+        "file_history": "file_history",
+        "index_status": "index_status",
+        "expand_node": "expand_node",
+        "find_path": "find_path",
+        "python_impact": "python_impact",
+        "field_impact": "field_impact",
+        "simulate_change": "simulate_change",
+        "discover": "discover",
+        "code_slice": "code_slice",
+        "get_evidence": "get_evidence",
+        "plan_business_change": "plan_business_change",
+        "explore_dependencies": "explore_dependencies",
+        "provider_evidence": "provider_evidence",
+        "provider_status": "provider_status",
+        "inspect_flow": "inspect_flow",
+        "diagnose_incident": "diagnose_incident",
+        "start_investigation": "start_investigation",
+        "next_investigation_step": "next_investigation_step",
+        "trace_failure_cause": "trace_failure_cause",
+        "evaluate_hypothesis": "evaluate_hypothesis",
+        "explain_root_cause": "explain_root_cause",
+        "investigate_change": "investigate_change",
+        "locate_code": "locate_code",
+        "symbol_occurrences": "symbol_occurrences",
+        "search_code": "search_code",
+        "file_at": "file_at",
+        "find_symbol": "find_symbol",
+        "references": "references",
+        "database_schema": "database_schema",
+        "reconcile": "reconcile",
+        "explain_dependency": "explain_dependency",
+        "suggest_tests": "suggest_tests",
+        "check_policy": "check_policy",
+        "simulate_proposal": "simulate_proposal",
+        "review_change": "review_change"
+      }
+    }
+  },
+  "clients": [
+    {
+      "profile": "Explore",
+      "tool": "contextvoyage_explore",
+      "setup_ms": 7407,
+      "local_caller": "orders/tests/test_cancel.py:4",
+      "versions": {
+        "codex": "codex-cli 0.179.0",
+        "claude": "2.1.323 (Claude Code)",
+        "cursor-agent": "2026.07.08-0c04a8a"
+      },
+      "codex": {
+        "tools": [
+          "contextvoyage_explore"
+        ],
+        "caller": "orders/tests/test_cancel.py:4"
+      },
+      "claude": {
+        "connected": true,
+        "tools": [
+          "contextvoyage_explore"
+        ],
+        "caller": "orders/tests/test_cancel.py:4",
+        "transport": "local deterministic fixture",
+        "model_turn": false
+      },
+      "cursor": {
+        "tools": [
+          "contextvoyage_explore"
+        ],
+        "caller": null
+      },
+      "reload_after_removal": true,
+      "index_survived": true
+    },
+    {
+      "profile": "Compact",
+      "tool": "review_change",
+      "setup_ms": 10613,
+      "local_caller": "orders/tests/test_cancel.py:4",
+      "versions": {
+        "codex": "codex-cli 0.179.0",
+        "claude": "2.1.323 (Claude Code)",
+        "cursor-agent": "2026.07.08-0c04a8a"
+      },
+      "codex": {
+        "tools": [
+          "diagnose_incident",
+          "expand_node",
+          "file_at",
+          "impact_summary",
+          "index_status",
+          "investigate_change",
+          "list_files",
+          "list_symbols",
+          "locate_code",
+          "review_change",
+          "search_code",
+          "workspace_report"
+        ],
+        "caller": "orders/tests/test_cancel.py:4"
+      },
+      "claude": {
+        "connected": true,
+        "tools": [
+          "diagnose_incident",
+          "expand_node",
+          "file_at",
+          "impact_summary",
+          "index_status",
+          "investigate_change",
+          "list_files",
+          "list_symbols",
+          "locate_code",
+          "review_change",
+          "search_code",
+          "workspace_report"
+        ],
+        "caller": "orders/tests/test_cancel.py:4",
+        "transport": "local deterministic fixture",
+        "model_turn": false
+      },
+      "cursor": {
+        "tools": [
+          "diagnose_incident",
+          "expand_node",
+          "file_at",
+          "impact_summary",
+          "index_status",
+          "investigate_change",
+          "list_files",
+          "list_symbols",
+          "locate_code",
+          "review_change",
+          "search_code",
+          "workspace_report"
+        ],
+        "caller": null
+      },
+      "reload_after_removal": true,
+      "index_survived": true
+    },
+    {
+      "profile": "Review",
+      "tool": "review_change",
+      "setup_ms": 6662,
+      "local_caller": "orders/tests/test_cancel.py:4",
+      "versions": {
+        "codex": "codex-cli 0.179.0",
+        "claude": "2.1.323 (Claude Code)",
+        "cursor-agent": "2026.07.08-0c04a8a"
+      },
+      "codex": {
+        "tools": [
+          "check_policy",
+          "diagnose_incident",
+          "explain_dependency",
+          "get_evidence",
+          "index_status",
+          "review_change",
+          "search_code",
+          "suggest_tests"
+        ],
+        "caller": "orders/tests/test_cancel.py:4"
+      },
+      "claude": {
+        "connected": true,
+        "tools": [
+          "check_policy",
+          "diagnose_incident",
+          "explain_dependency",
+          "get_evidence",
+          "index_status",
+          "review_change",
+          "search_code",
+          "suggest_tests"
+        ],
+        "caller": "orders/tests/test_cancel.py:4",
+        "transport": "local deterministic fixture",
+        "model_turn": false
+      },
+      "cursor": {
+        "tools": [
+          "check_policy",
+          "diagnose_incident",
+          "explain_dependency",
+          "get_evidence",
+          "index_status",
+          "review_change",
+          "search_code",
+          "suggest_tests"
+        ],
+        "caller": null
+      },
+      "reload_after_removal": true,
+      "index_survived": true
+    },
+    {
+      "profile": "Full",
+      "tool": "review_change",
+      "setup_ms": 5886,
+      "local_caller": "orders/tests/test_cancel.py:4",
+      "versions": {
+        "codex": "codex-cli 0.179.0",
+        "claude": "2.1.323 (Claude Code)",
+        "cursor-agent": "2026.07.08-0c04a8a"
+      },
+      "codex": {
+        "tools": [
+          "analyze_impact",
+          "check_policy",
+          "code_slice",
+          "contextvoyage_explore",
+          "database_schema",
+          "dependency_map",
+          "diagnose_incident",
+          "discover",
+          "evaluate_hypothesis",
+          "expand_node",
+          "explain_dependency",
+          "explain_root_cause",
+          "explore_dependencies",
+          "field_impact",
+          "file_at",
+          "file_history",
+          "find_path",
+          "find_symbol",
+          "get_evidence",
+          "impact_summary",
+          "index_status",
+          "inspect_flow",
+          "investigate_change",
+          "list_batches",
+          "list_files",
+          "list_services",
+          "list_symbols",
+          "locate_code",
+          "next_investigation_step",
+          "package_usage",
+          "plan_business_change",
+          "provider_evidence",
+          "provider_status",
+          "python_impact",
+          "reconcile",
+          "references",
+          "review_change",
+          "search_code",
+          "simulate_change",
+          "simulate_proposal",
+          "start_investigation",
+          "suggest_tests",
+          "symbol_occurrences",
+          "trace_failure_cause",
+          "workspace_report"
+        ],
+        "caller": "orders/tests/test_cancel.py:4"
+      },
+      "claude": {
+        "connected": true,
+        "tools": [
+          "analyze_impact",
+          "check_policy",
+          "code_slice",
+          "contextvoyage_explore",
+          "database_schema",
+          "dependency_map",
+          "diagnose_incident",
+          "discover",
+          "evaluate_hypothesis",
+          "expand_node",
+          "explain_dependency",
+          "explain_root_cause",
+          "explore_dependencies",
+          "field_impact",
+          "file_at",
+          "file_history",
+          "find_path",
+          "find_symbol",
+          "get_evidence",
+          "impact_summary",
+          "index_status",
+          "inspect_flow",
+          "investigate_change",
+          "list_batches",
+          "list_files",
+          "list_services",
+          "list_symbols",
+          "locate_code",
+          "next_investigation_step",
+          "package_usage",
+          "plan_business_change",
+          "provider_evidence",
+          "provider_status",
+          "python_impact",
+          "reconcile",
+          "references",
+          "review_change",
+          "search_code",
+          "simulate_change",
+          "simulate_proposal",
+          "start_investigation",
+          "suggest_tests",
+          "symbol_occurrences",
+          "trace_failure_cause",
+          "workspace_report"
+        ],
+        "caller": "orders/tests/test_cancel.py:4",
+        "transport": "local deterministic fixture",
+        "model_turn": false
+      },
+      "cursor": {
+        "tools": [
+          "analyze_impact",
+          "check_policy",
+          "code_slice",
+          "contextvoyage_explore",
+          "database_schema",
+          "dependency_map",
+          "diagnose_incident",
+          "discover",
+          "evaluate_hypothesis",
+          "expand_node",
+          "explain_dependency",
+          "explain_root_cause",
+          "explore_dependencies",
+          "field_impact",
+          "file_at",
+          "file_history",
+          "find_path",
+          "find_symbol",
+          "get_evidence",
+          "impact_summary",
+          "index_status",
+          "inspect_flow",
+          "investigate_change",
+          "list_batches",
+          "list_files",
+          "list_services",
+          "list_symbols",
+          "locate_code",
+          "next_investigation_step",
+          "package_usage",
+          "plan_business_change",
+          "provider_evidence",
+          "provider_status",
+          "python_impact",
+          "reconcile",
+          "references",
+          "review_change",
+          "search_code",
+          "simulate_change",
+          "simulate_proposal",
+          "start_investigation",
+          "suggest_tests",
+          "symbol_occurrences",
+          "trace_failure_cause",
+          "workspace_report"
+        ],
+        "caller": null
+      },
+      "reload_after_removal": true,
+      "index_survived": true
+    }
+  ]
+}

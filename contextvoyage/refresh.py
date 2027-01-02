@@ -1,5 +1,6 @@
 """Filesystem refresh helpers. Preserve the full linking path unless the delta is proven local."""
 
+import io
 import os
 import stat
 from collections import Counter
@@ -18,10 +19,18 @@ def regular_file(directory, name):
 def read_source(directory, name):
     """Open relative to the directory walked, rejecting links even after a rename."""
     fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
-    with os.fdopen(fd, "rb") as stream:
+    try:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
             raise ValueError("Source type changed during indexing. Retry the refresh.")
-        return stream.read()
+        # One whole-file read per descriptor. FileIO reads to EOF without
+        # allocating an extra buffered reader for every unchanged file.
+        with io.FileIO(fd, "rb", closefd=False) as stream:
+            data = stream.readall()
+            if data is None:
+                raise BlockingIOError("Source was not ready to read")
+            return data
+    finally:
+        os.close(fd)
 
 
 def local_edit(db, path, parsed):

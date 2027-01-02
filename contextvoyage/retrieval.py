@@ -66,11 +66,12 @@ def attach_symbol(db, hit):
         node.startswith(f"rust:{path}.")
         or node.startswith(f"csharp:{path}.")
         or node.startswith(f"go:{path}.")
+        or node.startswith(f"kotlin:{path}.")
         or (node.startswith(f"python:{path}.") and "." in node.partition(path + ".")[2])
     ):
         lines = db.execute(
             """SELECT DISTINCT line FROM bindings WHERE path=? AND node=?
-               AND role IN ('definition','rust_definition','cs_definition','compiler_member') LIMIT 2""",
+               AND role IN ('definition','rust_definition','cs_definition','compiler_member','kotlin_definition') LIMIT 2""",
             (path, node),
         ).fetchall()
         if lines == [(start,)]:

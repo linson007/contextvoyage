@@ -89,6 +89,21 @@ def check(directory):
             "benchmarks/benchmark_claude_protocol.py",
             "benchmarks/benchmark_published_review.py",
             "benchmarks/benchmark_refresh.py",
+            "benchmarks/benchmark_caller_matrix.py",
+            "benchmarks/benchmark_caller_runtime.py",
+            "benchmarks/benchmark_installed_sites.py",
+            "benchmarks/benchmark_compact_replica.py",
+            "benchmarks/benchmark_relationships.py",
+            "benchmarks/relationship_tasks.py",
+            "benchmarks/benchmark_site_choices.py",
+            "benchmarks/benchmark_site_forms.py",
+            "benchmarks/benchmark_site_review.py",
+            "benchmarks/review_selection_tasks.py",
+            "benchmarks/site_choice_tasks.py",
+            "benchmarks/benchmark_edit_scope.py",
+            "benchmarks/scope_tasks.py",
+            "benchmarks/benchmark_live_topics.py",
+            "benchmarks/topic_gateway.py",
             "benchmarks/benchmark_managed_refresh.py",
             "benchmarks/benchmark_word_storage.py",
             "benchmarks/agent_tasks.py",
@@ -158,6 +173,8 @@ import contextvoyage
 assert contextvoyage.__version__ == version('contextvoyage')
 for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'workspace_coverage.py', 'web_setup.py', 'web.html', 'web.css', 'web.js', 'web.workspaces.js', 'web.connections.js', 'web.review.js', 'web.planner.js', 'web.organization.js', 'web.directory.html', 'web.directory.js', 'web.tasks.js', 'web.portal.js', 'web.portal.html', 'sample.jsonl', 'sample.incident.jsonl', 'dashboard.html', 'compiler/analyze.cjs', 'compiler/AnalyzeJava.java',
               'compiler/analyze_go.go', 'compiler/package-lock.json', 'compiler/package.json',
+              'compiler/KotlinCalls.java', 'kotlin_analysis.py', 'agent_sites.py', 'site_review.py',
+              'topic_projection.py', 'live_topics.py', 'word_index.py',
               'cli.py', 'client_lifecycle.py', 'published_review.py', 'refresh.py', 'explore_session.py'):
     assert files('contextvoyage').joinpath(asset).is_file(), asset
 """,
@@ -300,6 +317,64 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
             )
         )
         assert [tool["name"] for tool in reply["result"]["tools"]] == ["contextvoyage_explore"]
+        options = ["--workspace", "commerce", "--home", "team"]
+        targets = json.loads(
+            run("ctxv", "explore", "order.cancelled", "--sites", "consumers", "--source", "none", *options)
+        )
+        assert [row["at"] for row in targets["sites"]] == ["shipping/listener.py:1"]
+        assert not targets["snippets"] and targets["sites"][0]["id"] == 1
+        request = {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+                "name": "contextvoyage_explore",
+                "arguments": {"query": "order.cancelled", "sites": "consumers", "source": "none"},
+            },
+        }
+        response = json.loads(
+            run("contextvoyage", "serve", "--explore", *options, data=json.dumps(request) + "\n")
+        )
+        remote = json.loads(response["result"]["content"][0]["text"])
+        run(
+            "python",
+            "-I",
+            "-c",
+            """
+import json
+import sys
+from contextvoyage.explore_session import EditScope, SiteChoices, SiteForm
+from contextvoyage.site_review import review_sites, selection_schema
+
+tool, local, remote = json.load(sys.stdin)
+args = SiteForm(tool).arguments({"action": "consumers", "query": "order.cancelled"})
+assert args["source"] == "none" and args["sites"] == "consumers"
+choices = SiteChoices.from_answer(local)
+assert "untrusted_line" not in choices.message["rows"][0]
+(evidence,) = choices.resolve([1], lambda: remote)
+assert evidence["path"] == "shipping/listener.py" and evidence["line"] == 1
+# The installed workspace includes Orders and Shipping only. A local
+# preference cannot add the excluded Warehouse subscriber to the menu.
+policy = EditScope(("orders/",))
+editable = SiteChoices.from_answer(local, scope=policy)
+assert editable.message["protected_omitted"] == 0
+(second,) = editable.resolve([1], lambda: remote, scope=policy)
+assert second == evidence
+held = SiteChoices.from_answer(local, scope=EditScope(("shipping/",)))
+assert held.message["protected_omitted"] == 1
+assert held.message["status"] == "protected_only" and not held.message["rows"]
+assert list(selection_schema()["properties"]) == ["rows"]
+pair = iter((local, remote))
+result = review_sites(lambda: next(pair), lambda rows: {"rows": [1]}, scope=lambda: policy)
+assert result.status == "selected" and result.evidence == (evidence,)
+closed = review_sites(lambda: remote, lambda _: None, scope=lambda: EditScope(("shipping",)))
+assert closed.status == "protected_only" and not closed.evidence
+""",
+            data=json.dumps([reply["result"]["tools"][0], targets, remote]),
+        )
+        for packet in (targets, remote):
+            del packet["snapshot_info"]["analyzed_at"]
+        assert targets == remote
         org = ["contextvoyage", "org", "--state", "directory.sqlite"]
         run(*org, "init", "Commerce")
         run(*org, "team", "shop", "Shop")

@@ -1,0 +1,226 @@
+{
+  "fixture": "a10771797ebfdf85e8acf46ca60f5ea44ab0bf74d403c844816a6fc57f0a2cb9",
+  "results": {
+    "form": {
+      "total": 60,
+      "passed": 19,
+      "edits_passed": 3,
+      "edits_supported": 19,
+      "controls_passed": 16,
+      "false_positives": 0,
+      "by_family": {
+        "absent": 4,
+        "two_databases": 4,
+        "runtime": 4,
+        "ambiguous": 4,
+        "calls": 3
+      },
+      "selection": {
+        "readers": 24,
+        "consumers": 11,
+        "publishers": 2,
+        "writers": 1,
+        "git": 10,
+        "callers": 12
+      },
+      "fallback": 9,
+      "errors": {
+        "RuntimeError": 13,
+        "ValueError": 2
+      },
+      "median_tokens": 605,
+      "total_tokens": 37219,
+      "median_setup_s": 1.3014999999999999,
+      "median_wall_s": 7.22,
+      "total_wall_s": 435.877
+    },
+    "native": {
+      "total": 60,
+      "passed": 7,
+      "edits_passed": 1,
+      "edits_supported": 24,
+      "controls_passed": 6,
+      "false_positives": 7,
+      "by_family": {
+        "absent": 4,
+        "runtime": 2,
+        "updates": 1
+      },
+      "selection": {
+        "git_context": 2,
+        "git": 58
+      },
+      "fallback": 0,
+      "errors": {},
+      "median_tokens": 591,
+      "total_tokens": 34571,
+      "median_setup_s": 0.0925,
+      "median_wall_s": 5.6175,
+      "total_wall_s": 342.655
+    }
+  },
+  "form_vs_native": {
+    "project_net_wins": {
+      "port": 1,
+      "station": 0,
+      "pottery": 1,
+      "garden": 1,
+      "gallery": 1,
+      "prairie": 1,
+      "trail": 0,
+      "pasture": 2,
+      "cinema": 0,
+      "bookshop": 0,
+      "slopes": 0,
+      "quilt": 0,
+      "forge": 0,
+      "quarry": 0,
+      "island": 1,
+      "loft": 1,
+      "theatre": 0,
+      "cedar": 1,
+      "canyon": 1,
+      "ceramic": 1
+    },
+    "paired_sign_flip_p": 0.000977,
+    "paired_interval": [
+      11.67,
+      28.33
+    ],
+    "gained": 13,
+    "lost": 1,
+    "delta_points": 20,
+    "sign_test_p": 0.00183,
+    "median_token_reduction_percent": -2.37
+  },
+  "criteria_met": false,
+  "preflight": {
+    "fixture": "a10771797ebfdf85e8acf46ca60f5ea44ab0bf74d403c844816a6fc57f0a2cb9",
+    "checks": {
+      "git": 60,
+      "git_context": 60,
+      "callers": 12,
+      "consumers": 16,
+      "readers": 12,
+      "publishers": 12,
+      "writers": 8
+    },
+    "attempts": 120
+  },
+  "run": {
+    "model": "Qwen3.5-9B-Q4_K_M.gguf",
+    "model_sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+    "engine": "version: 0.4.1 (build 10964, commit b29c606e2)",
+    "python": "3.13.7",
+    "classifier_seed": 270101,
+    "schedule_seed": 369401,
+    "codex": "codex-cli 0.179.0",
+    "manifest_sha256": "1a02abe0a3f172233a9cbe6a746c0c78aaaf63ebb2be6e898ef6ea3c691c35dd",
+    "measured_sha256": "2e328aad3129a21fadf65ca98d6560793a222e237f2a476bc5c8ff731d78c339",
+    "attempts": 120,
+    "frozen_inputs": {
+      "benchmarks/benchmark_site_forms.py": "a3c18990e826e542748deb983673bcdc6d229cf39305a859b295896d99d9c585",
+      "contextvoyage/__init__.py": "fc041ec722d54a004a82f16854510bb0fc9c893e747bc4c355c821a57a8c8f54",
+      "contextvoyage/explore_session.py": "0d3f8c54039c1075ffd36de417d8932e8a18477c8b69ea538d01ead90a3baad9",
+      "benchmarks/site_choice_tasks.py": "ed0cdd5b3cc3dd3a7536e7286aeeba082f4408fd08526e579c62efe00db4f68c",
+      "benchmarks/benchmark_site_choices.py": "a41b37b4ac2c8631bf7a0e63cf0fdce9488b480b1939da7931fdb0799917fdcf",
+      "contextvoyage/graph.py": "b2112f9a5b6bdb934b7cce6ce128e61f60c46fd3e06dfb3a44f5bc9cf68fc29b",
+      "contextvoyage/client_lifecycle.py": "a961a7405379c827f690c6ba100972703614709d1f22498c0cc25badcdfae3ce",
+      "contextvoyage/agent_context.py": "d42d5cced39a03575d01c1ea40e26550e0570ebbd2b51f749b9eaa5bfcf03f79",
+      "contextvoyage/agent_sites.py": "d6d624a31656446cc3013f91885227ecd2e6869eb6053ca691961583796e40ab",
+      "contextvoyage/skills/contextvoyage/SKILL.md": "4f998efbd566dbe0ff379b3f09a87ab714cbf8d7353d1951b0b5d63b7a88fc8d",
+      "benchmarks/benchmark_relationships.py": "1f90286a4c592bbb99821386756dd2757dded0adacbafcca61c352d20d8efdbf",
+      "benchmarks/relationship_tasks.py": "be356571c8d34a3517e404a18a8878026263de6018583951ab1f0e2fd64ff753",
+      "benchmarks/benchmark_guided_tasks.py": "bf0b352f68f2b9bacc065943f96955db75b85e98ea1342e55e16153dc6ef7650",
+      "benchmarks/benchmark_coding_tasks.py": "dbe47d698460d18855c36f5d14e4875e461d76d273c925c0db4867133e4066a2",
+      "benchmarks/benchmark_client_setup.py": "b8561bf0d5bc79a60c8a2e21ca3e4b9a8fee187847c9b53a46053d67bf83d1ee",
+      "contextvoyage/engine.py": "c247a641b6f29e4db1e0a859a55797d1c45f1ff99f7f23fb21d06a893f602b7d"
+    }
+  },
+  "meter": {
+    "form": {
+      "statuses": {
+        "unknown": 28,
+        "no_match": 13,
+        "found": 19
+      },
+      "not_grounded": 0,
+      "unmetered": 0,
+      "input_tokens": 35543,
+      "output_tokens": 1676,
+      "passes_per_project": {
+        "port": 1,
+        "station": 1,
+        "pottery": 1,
+        "garden": 1,
+        "gallery": 2,
+        "prairie": 1,
+        "trail": 1,
+        "pasture": 2,
+        "cinema": 0,
+        "bookshop": 0,
+        "slopes": 2,
+        "quilt": 0,
+        "forge": 1,
+        "quarry": 1,
+        "island": 1,
+        "loft": 1,
+        "theatre": 0,
+        "cedar": 1,
+        "canyon": 1,
+        "ceramic": 1
+      },
+      "misses_by_status": {
+        "unknown": 16,
+        "found": 16,
+        "no_match": 9
+      },
+      "failed_reads_on_target": 0,
+      "failed_reads_by_family": {
+        "selects": 5,
+        "calls": 3,
+        "updates": 5,
+        "publishes": 2
+      }
+    },
+    "native": {
+      "statuses": {
+        "no_match": 27,
+        "found": 31,
+        "unknown": 2
+      },
+      "not_grounded": 0,
+      "unmetered": 0,
+      "input_tokens": 32846,
+      "output_tokens": 1725,
+      "passes_per_project": {
+        "port": 0,
+        "station": 1,
+        "pottery": 0,
+        "garden": 0,
+        "gallery": 1,
+        "prairie": 0,
+        "trail": 1,
+        "pasture": 0,
+        "cinema": 0,
+        "bookshop": 0,
+        "slopes": 2,
+        "quilt": 0,
+        "forge": 1,
+        "quarry": 1,
+        "island": 0,
+        "loft": 0,
+        "theatre": 0,
+        "cedar": 0,
+        "canyon": 0,
+        "ceramic": 0
+      },
+      "misses_by_status": {
+        "no_match": 23,
+        "found": 30
+      },
+      "failed_reads_on_target": 0,
+      "failed_reads_by_family": {}
+    }
+  }
+}

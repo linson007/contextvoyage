@@ -1,0 +1,25 @@
+{
+  "1": {
+    "counts": {
+      "no_topic_sites": 1,
+      "compared": 48
+    },
+    "sha256": "7747e3ef14e7e2a45192f8a2940a1a1643375e37f8773d743817003154daefa1"
+  },
+  "2": {
+    "counts": {
+      "no_topic_sites": 1,
+      "compared": 1935,
+      "ambiguous_publisher": 465
+    },
+    "sha256": "d9a2c01a800b13bc446fe00463c9636d31d06eb1e2afe49d0a09ade42e2f34d7"
+  },
+  "3": {
+    "counts": {
+      "no_topic_sites": 1,
+      "compared": 1935,
+      "ambiguous_publisher": 465
+    },
+    "sha256": "1d6a8dbc49fcc5ed1297b4cc4e324fd5767bbc5ca9014959a8111fc14a6b7cfb"
+  }
+}

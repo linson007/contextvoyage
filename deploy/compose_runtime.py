@@ -101,6 +101,9 @@ def gateway():
     evidence = flag("REVIEW_EVIDENCE")
     if evidence and not portal:
         raise ValueError("Enable REVIEW_PORTAL with a registered release before REVIEW_EVIDENCE")
+    topics = flag("REVIEW_TOPICS")
+    if topics and not portal:
+        raise ValueError("Enable REVIEW_PORTAL with a registered release before REVIEW_TOPICS")
     policy = document("issuer.json")
     if not policy["audience"].endswith("/mcp"):
         raise ValueError("The issuer audience must be the public HTTPS MCP resource")
@@ -123,6 +126,8 @@ def gateway():
         extra.extend(["--review-state", reviews])
         if evidence:
             extra.append("--review-evidence")
+        if topics:
+            extra.append("--review-topics")
     if (SETTINGS / "tls.crt").exists() or (SETTINGS / "tls.key").exists():
         extra.extend(["--tls-directory", SETTINGS])
     launch(

@@ -41,6 +41,8 @@ python -m benchmarks.benchmark_incidents
 
 The [compiler regression appendix](architecture/REGRESSIONS.md) records source cases and refresh coverage.
 
+For [Kotlin JVM calls](architecture/COMPILER.md#kotlin-jvm-calls), install the standalone Kotlin compiler and a JDK. Run `python3 -m unittest tests.test_kotlin_calls tests.test_agent_sites` and `CHECK_KOTLIN=1 node site/check-compiled.cjs` with those tools on PATH. Repeat with `CHECK_KOTLIN=syntax` to verify the compiler-off badges on a normal replica. The enabled run also checks compact word storage. For [compact replica changes](architecture/OPERATIONS.md#compact-a-read-only-replica) run `python3 -m unittest tests.test_compact_replica` and the [paired storage benchmark](architecture/READINESS.md#compare-refresh-and-storage). Check permissions, sort order, publication failure and recovery before comparing speed.
+
 See the [compiler](architecture/COMPILER.md), [semantic search](architecture/DISCOVERY.md) and [provider](architecture/PROVIDERS.md) guides for optional setup.
 
 For deployment changes run `python3 -m unittest tests.test_enterprise_deployment tests.test_enterprise_transfer`. Install the identity extra for signed fixtures. With Compose and Helm available, these tests render manifests without contacting a cluster. Follow the [disposable Commerce rehearsal](architecture/DEPLOYMENTS.md#docker-compose-on-a-laptop) for real PostgreSQL, HTTPS and grants. Use a unique project name, ports, image tag and private configuration outside Git. Only set `CONTEXTVOYAGE_TEST_POSTGRES` to a disposable database dedicated to tests. The hub suite clears its tables.
@@ -111,10 +113,13 @@ audit=$(mktemp -d)
 npm install --prefix "$audit" --ignore-scripts --no-audit --no-fund \
   axe-core@4.10.3 @guidepup/virtual-screen-reader@0.38.0
 NODE_PATH="$audit/node_modules" node site/check-accessibility.cjs http://127.0.0.1:8000/
+node site/check-diagram-contrast.cjs http://127.0.0.1:8000/
 NODE_PATH="$audit/node_modules" node site/check-speech.cjs http://127.0.0.1:8000/
 NODE_PATH="$audit/node_modules" AUDIT_COMMERCE=1 node site/check-dashboard.cjs
 NODE_PATH="$audit/node_modules" AUDIT_COMMERCE=1 node site/check-portal.cjs
 ```
+
+The diagram check uses Chrome software rendering at 1,366 and 360 pixels. It expands scroll areas for capture and compares label fill and opacity with the background where pixels change as the ink is hidden. It checks the guide diagrams and the Playground prompt mark. Inspect any missing samples or ratio below 4.5. Layout, reading order, captions and other manual findings still need separate review.
 
 The last two commands add axe checks to [private Commerce states](#dashboard-and-release-checks). Install the identity and language extras first. These fixtures provide their own loopback servers. They do not read the published demo.
 
@@ -262,16 +267,20 @@ git archive 6e363ea contextvoyage | tar -x -C "$trial/base"
 python3 -m benchmarks.benchmark_cli_compat --baseline "$trial/base"
 python3 -m benchmarks.benchmark_caller_matrix
 python3 -m benchmarks.benchmark_caller_matrix --syntax
+python3 -m benchmarks.benchmark_caller_matrix --kotlin
+python3 -m benchmarks.benchmark_caller_runtime --run
 python3 -m benchmarks.benchmark_csharp_static
 python3 -m unittest tests.test_published_review tests.test_refresh tests.test_explore_session
 python3 -m benchmarks.benchmark_client_setup --all-profiles
 ```
 
+For the last two caller checks, add the [standalone Kotlin compiler](architecture/COMPILER.md#kotlin-jvm-calls). The runtime replay also needs Rust, Node, Python and the cached .NET image. It runs only the fixed, checksum-checked synthetic sources with instrumentation and compares the traces to the index of the original files. Use `--languages py kt` on either command for a subset. The baseline and `--syntax` matrix checks still exercise the Kotlin fallback.
+
 Run [client checks](architecture/AGENT_CONTEXT.md#check-a-project-after-reloading) in a fresh home per profile. Install the identity extra for [one checkout against a signed release](architecture/ENTERPRISE.md#evidence-exchange-v1). The [refresh and storage instructions](architecture/READINESS.md#compare-refresh-and-storage) give the large fixtures and the [recovery rehearsal](architecture/READINESS.md#rehearse-access-and-recovery) covers the SQLite and PostgreSQL stores.
 
 With the three client CLIs installed and approved for the disposable Commerce project, run `python3 -m benchmarks.benchmark_client_setup --clients --all-profiles --claude-loopback`. It exercises the Codex app server directly, scripts one Claude Code MCP request per profile with a local responder and checks Cursor's tool list. This test uses no vendor model to choose tools or answer questions.
 
-For an upgrade and rollback rehearsal, build one wheel from each trusted tree. Use a clean output folder for each because a local candidate can have the same version as the previous package. The runner creates its own virtual environment and performs all installs offline. It checks index reads, selective refresh refusal until a full refresh, the SQL extractor change, three different client profiles and the separate project skill upgrade. It leaves existing installations alone.
+For an upgrade and rollback rehearsal, build one wheel from each trusted tree. Use a clean output folder for each because a local candidate can have the same version as the previous package. The runner creates its own virtual environment and performs all installs offline. It checks index reads, three client profiles and the separate project skill upgrade. Use `6e363ea` to test the SQL extractor change and verify that selective refresh waits for a full refresh. Repeat in a fresh directory with `v1.1.85` in place of that revision to check that ordinary indexes still accept a selective refresh in both directions. The rehearsal leaves existing installations alone.
 
 ```sh
 trial=$(mktemp -d)
@@ -294,15 +303,21 @@ python3.13 -m venv "$trial/client"
 "$trial/client/bin/python" -m benchmarks.benchmark_tool_parity "$trial/core/bin/contextvoyage"
 ```
 
-The second command against the wheel compares every Full tool to its CLI equivalent using disposable Commerce checkouts, a synthetic provider export and a timeout trace. Only `snapshot_info.analyzed_at` is excluded from equality. The core run requires both transports to reject `discover` with the missing-vector diagnostic. Every other call must succeed. To compare 45 successful calls too, use a separate test environment with the semantic extra and the [cached model](architecture/DISCOVERY.md#try-a-paraphrase).
+The second command against the wheel compares every Full tool to its CLI equivalent using disposable Commerce checkouts, a synthetic provider export and a timeout trace. Only `snapshot_info.analyzed_at` is excluded from equality. The core run requires both transports to reject `discover` with the missing-vector diagnostic. Every other call must succeed.
+
+For a language check, install the wheel with the [language dependencies](GUIDE.md#install-it-yourself) and the [compiler helpers](architecture/COMPILER.md) in another environment. Run `"$trial/client/bin/python" -m benchmarks.benchmark_installed_sites /absolute/path/to/ctxv`. It keeps one Explore session open per language through a local edit, refresh, stale-generation request and restore. Add `--older /absolute/path/to/v1.1.85/bin/ctxv` to check that the previous CLI rejects the Kotlin snapshot until a current writer switches it back to syntax mode.
+
+To compare 45 successful calls too, use a separate test environment with the semantic extra and the [cached model](architecture/DISCOVERY.md#try-a-paraphrase).
 
 ```sh
 python3.13 -m venv "$trial/vector"
 "$trial/vector/bin/python" -m pip install -r requirements/semantic.txt dist/*.whl
+export CONTEXTVOYAGE_CACHE="$trial/model-cache"
+"$trial/vector/bin/python" -I -m contextvoyage.semantic fetch
 "$trial/client/bin/python" -m benchmarks.benchmark_tool_parity --semantic "$trial/vector/bin/contextvoyage"
 ```
 
-The runner passes the model cache location to the disposable processes. The wheel verifies the pinned files before indexing. This comparison concerns transport agreement. Validate the underlying answers independently with the task fixtures below.
+The fetch command downloads the two pinned model files into the temporary cache. If you already have a verified cache, export its parent directory containing `minilm` instead and skip the download. The runner checks the files offline and passes the same location to the disposable processes. The wheel verifies the pinned files again before indexing. This comparison concerns transport agreement. Validate the underlying answers independently with the task fixtures below.
 
 ### Check a disposable review gateway
 
@@ -318,19 +333,27 @@ docker compose exec -T gateway sh -ec '
     --organization /state/private/organization.sqlite register /tmp/commerce-registration.json
 ' < "$trial/plan.json"
 export CONTEXTVOYAGE_EXISTING_ONLY=true CONTEXTVOYAGE_REVIEWS=true
-export CONTEXTVOYAGE_REVIEW_EVIDENCE=false
+export CONTEXTVOYAGE_REVIEW_EVIDENCE=false CONTEXTVOYAGE_REVIEW_TOPICS=false
 docker compose up -d --no-deps --wait gateway
 python3 -m benchmarks.benchmark_deployed_review --disabled "$CONTEXTVOYAGE_CONFIG"
 export CONTEXTVOYAGE_REVIEW_EVIDENCE=true
 docker compose up -d --no-deps --wait gateway
 python3 -m benchmarks.benchmark_deployed_review --enabled "$CONTEXTVOYAGE_CONFIG" \
   --cli "$trial/core/bin/contextvoyage"
-export CONTEXTVOYAGE_REVIEW_EVIDENCE=false
+export CONTEXTVOYAGE_REVIEW_EVIDENCE=false CONTEXTVOYAGE_REVIEW_TOPICS=true
+docker compose up -d --no-deps --wait gateway
+python3 -m benchmarks.benchmark_deployed_review --topics "$CONTEXTVOYAGE_CONFIG" \
+  --cli "$trial/core/bin/contextvoyage"
+export CONTEXTVOYAGE_REVIEW_TOPICS=false
 docker compose up -d --no-deps --wait gateway
 python3 -m benchmarks.benchmark_deployed_review --disabled "$CONTEXTVOYAGE_CONFIG"
 ```
 
-Expect two committed citations for the broad grant, zero for Orders alone and zero current consumers in the private proposal. Reconcile four registry reads, two authorized downloads, three denials and one mismatched grant request in the gateway audit. The release has a synthetic parent pin. Do not use it for approval. Follow the pilot shutdown instructions after testing.
+Expect two committed citations for the broad grant, zero for Orders alone and zero current consumers in the private proposal. Reconcile four registry reads, two authorized downloads, three download denials and one mismatched grant request in the gateway audit. For live topics expect four successful reads using separate read-only test tokens and three denials including one for the usual pilot token. The release has a synthetic parent pin. Do not use it for approval. Follow the pilot shutdown instructions after testing.
+
+### Check online topic comparisons
+
+Run `python3 -m unittest tests.test_live_topics tests.test_enterprise_deployment`. Install the hub extra and Git. Run `python3 -m benchmarks.benchmark_live_topics` and repeat with `--postgres` when Docker has `postgres:16-alpine`. Use `--cli /absolute/path/to/contextvoyage` to check a matching installed build. The runner creates its own Git repositories, signs publications and starts two temporary HTTPS gateways and a separate recovery process on loopback. It holds an interrupted sync open during concurrent reads. It never uses the operator's registry. Compare each developer result to the independent full rebuild, check both multi-checkout proposals and their unpublished-base controls, account for expected denials and withhold all output during a failed audit write. Keep the small synthetic deadlines separate from a team's actual rollout criteria.
 
 ### Score coding tasks locally
 
@@ -370,6 +393,35 @@ The four recorded responses per question remain the primary comparison. The four
 The query study creates a new Git project and temporary home for every attempt. It measures two reads with model-selected arguments on 32 new tasks. Compare literal search and a single-file read with the same menu plus Explore. A third menu adds query examples. Require exact observed lines and verify 24 prescribed edits against Python syntax trees or SQLite rows. The eight remaining tasks require withholding an edit. Missing names require a search covering that literal across the checkout. Ambiguous definitions require both locations. The report retains query hashes and tool names. No generated code runs.
 
 Run `python3 -m unittest tests.test_benchmark_assessment` to check manifests and scoring offline. Report failed selections, abstentions, unsupported actions, model identity, setup, tokens and wall time. Group repeated templates when interpreting uncertainty. These studies cannot establish independent agent performance in a production account.
+
+### Compare discovery with a known target
+
+Run five separate studies with the local server above. In the first the model selects tools and arguments. In the second the editor supplies the target and relationship. The model selects numbered rows. A fresh read must still agree before the harness checks the prescribed edit. Git receives literal matches plus an alias search. Keep the complete response and surrounding-line controls. The third study reuses the same instructions but the model must select the target using [a focused form](architecture/AGENT_CONTEXT.md#let-the-model-choose-a-relationship).
+
+The fourth study supplies the target, role and [protected files](architecture/AGENT_CONTEXT.md#keep-protected-files-out-of-the-choices) for 30 further projects. Compare filtered sites with the unfiltered menu and with filtered Git, including aliases. Report whether the retrieved rows already give the exact answer and how often the model handles an additional exclusion. Preflight all adapters with known inputs. Do not pool the results or drop failed attempts.
+
+The fifth study compares the [host review helper](architecture/AGENT_CONTEXT.md#withhold-a-decision-without-asking-a-model) with the earlier protected menu, Git with protected rows removed, and accepting every eligible relationship. Use the same assigned target in all four approaches. In 60 of the 120 edits the developer asks to update a single job. Count the 60 controls too. Report how often the model ran, decisions the host withheld, costs per task and per model call, and per-project differences.
+
+```sh
+trial=$(mktemp -d)
+mkdir "$trial/legacy"
+git archive v1.1.85 contextvoyage engine.py pyproject.toml | tar -x -C "$trial/legacy"
+python3 -m benchmarks.benchmark_relationships --clients --legacy "$trial/legacy"
+python3 -m benchmarks.benchmark_site_choices --clients
+python3 -m benchmarks.benchmark_site_forms --clients
+python3 -m benchmarks.benchmark_edit_scope --clients
+python3 -m benchmarks.benchmark_site_review --clients
+python3 -m benchmarks.benchmark_relationships --model --legacy "$trial/legacy" > "$trial/discovery.jsonl"
+python3 -m benchmarks.benchmark_relationships --summary "$trial/discovery.jsonl"
+python3 -m benchmarks.benchmark_site_choices --model > "$trial/choices.jsonl"
+python3 -m benchmarks.benchmark_site_choices --summary "$trial/choices.jsonl"
+python3 -m benchmarks.benchmark_site_forms --model > "$trial/forms.jsonl"
+python3 -m benchmarks.benchmark_site_forms --summary "$trial/forms.jsonl"
+python3 -m benchmarks.benchmark_edit_scope --model > "$trial/scope.jsonl"
+python3 -m benchmarks.benchmark_edit_scope --summary "$trial/scope.jsonl"
+python3 -m benchmarks.benchmark_site_review --model > "$trial/review.jsonl"
+python3 -m benchmarks.benchmark_site_review --summary "$trial/review.jsonl"
+```
 
 ## Replay source comparisons
 

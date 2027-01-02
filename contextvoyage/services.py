@@ -12,7 +12,7 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
 from contextvoyage.json_util import unique
-from contextvoyage.relations import COLUMN_RELATIONS
+from contextvoyage.relations import COLUMN_RELATIONS, path_bindings
 
 FILE = "contextvoyage.services.json"
 CATALOG = {"catalog-info.yaml", "catalog-info.yml"}
@@ -212,8 +212,9 @@ class Catalog:
                 self.declared.append(row)
             else:
                 self.defaults[row["path"]] = row
+        table = path_bindings(db)
         for path, symbol, role, node, line in db.execute(
-            "SELECT path,symbol,role,node,line FROM bindings WHERE role GLOB 'svc_*' AND role IN "
+            f"SELECT path,symbol,role,node,line FROM {table} WHERE role GLOB 'svc_*' AND role IN "
             "('svc_declared','svc_defaults','svc_module','svc_catalog','svc_codeowner') ORDER BY path,line"
         ):
             folder = path.rpartition("/")[0]
@@ -252,7 +253,9 @@ class Catalog:
         if registry:
             self.declared = [row for row in self.declared if self.declared_paths[row["path"]] is row]
         self.cached = {}
-        for node, path in db.execute("SELECT node,path FROM bindings WHERE role='deploy_selector'"):
+        for node, path in db.execute(
+            f"SELECT node,path FROM {table} WHERE role GLOB 'deploy_*' AND role='deploy_selector'"
+        ):
             self.cluster[node.rpartition("/")[2]].add(self.module(path))
 
     def module(self, path):

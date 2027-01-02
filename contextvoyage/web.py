@@ -309,6 +309,7 @@ class Workspace:
                 job=job,
                 typescript=selection.get("typescript", False),
                 go=selection.get("go", False),
+                kotlin=selection.get("kotlin", False),
                 java_modules=bool(selection.get("java_modules")),
                 java_groups=selection.get("java_groups", ()),
                 java_classpath=manifest,

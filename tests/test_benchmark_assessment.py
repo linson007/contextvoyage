@@ -1,8 +1,12 @@
 """Offline checks for the paired comparisons. No classifier or external client."""
 
+import importlib.util
+import io
 import json
+import sys
 import unittest
 from collections import Counter
+from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -10,12 +14,312 @@ from unittest.mock import patch
 from benchmarks import benchmark_blind_search as blind
 from benchmarks import benchmark_client_queries as queries
 from benchmarks import benchmark_coding_tasks as choices
+from benchmarks import benchmark_edit_scope as scoped
 from benchmarks import benchmark_evidence_sites as views
 from benchmarks import benchmark_guided_tasks as guided
 from benchmarks import benchmark_patch_choices as edits
+from benchmarks import benchmark_relationships as discovery
+from benchmarks import benchmark_site_choices as selection
+from benchmarks import benchmark_site_forms as forms
+from benchmarks import benchmark_site_review as editor
+from benchmarks import benchmark_tool_parity as parity
 
 
 class AssessmentTests(unittest.TestCase):
+    @unittest.skipUnless(
+        sys.platform in ("darwin", "linux")
+        and importlib.util.find_spec("jwt")
+        and importlib.util.find_spec("cryptography"),
+        "Unix gateway and identity extra",
+    )
+    def test_long_team_run_uses_short_credentials_and_checks_rotated_audits(self):
+        from benchmarks import benchmark_team as team
+        from contextvoyage import identity
+
+        with TemporaryDirectory() as tmp:
+            issuer, tokens = team.credentials(Path(tmp), 1, ["orders"], 14400)
+            policy = json.loads(issuer.read_text())
+            self.assertNotIn("max_token_seconds", policy)
+            self.assertEqual(identity.folders_for_token(policy, tokens[0]), ["orders"])
+        # Force the renewal window and small audit segments without waiting an hour.
+        output = io.StringIO()
+        with (
+            patch.object(team, "TOKEN_SECONDS", 300),
+            patch.object(team.gateway, "AUDIT_BYTES", 512),
+            redirect_stdout(output),
+        ):
+            team.benchmark(
+                users=10,
+                teams=3,
+                clients=2,
+                workers=2,
+                sites=True,
+                rotate_grants=True,
+                max_rounds=2,
+                interval=1,
+            )
+        first, second, summary = map(json.loads, output.getvalue().splitlines())
+        self.assertEqual([first["denied"], second["denied"]], [1, 1])
+        self.assertEqual(summary, dict(verified_requests=20, denied=2, audited_subjects=10, renewals=2))
+        with self.assertRaises(ValueError):
+            team.benchmark(max_rounds=2, duration=1)
+
+    def test_editor_selection_evidence_and_costs(self):
+        self.assertEqual(editor.tasks.fingerprint(), editor.PIN)
+        plan = list(editor.schedule())
+        self.assertEqual(len(plan), len(set(plan)))
+        self.assertEqual(Counter(a for i, t, a in plan), dict.fromkeys(editor.ARMS, 180))
+        counts = Counter()
+        records = []
+        for n, (i, task, arm) in enumerate(plan, 1):
+            subset = len(task.lines) == 1
+            if arm == "review":
+                counts[task.key] += 1
+            visible = list(task.lines)
+            if subset or task.key in ("outside", "runtime"):
+                visible.append("elsewhere/source.py:1")
+            selected = visible if arm == "all" else list(task.lines)
+            ambiguous = task.key in ("ambiguous", "two_databases")
+            status = "found" if selected else task.status
+            values = dict(
+                status=status,
+                selected=selected,
+                available=visible,
+                ambiguous=ambiguous,
+                search_empty=task.key == "absent",
+                omitted=int(task.key == "protected"),
+            )
+            if arm == "scoped" or (arm == "git" and visible):
+                route = "decided"
+            elif arm == "git":
+                route = "no_eligible_lines"
+            elif visible:
+                route = "selected" if selected else "abstained"
+            elif ambiguous:
+                route = "ambiguous"
+            else:
+                route = "protected_only" if task.key == "protected" else "no_visible_matches"
+            calls = int(arm != "all" and (arm == "scoped" or bool(visible)))
+            tokens = (8 if arm == "review" else 10) * calls
+            records.append(
+                dict(
+                    number=n,
+                    domain=editor.tasks.DOMAINS[i][0],
+                    key=task.key,
+                    arm=arm,
+                    setup_s=1,
+                    wall_s=2,
+                    route=route,
+                    calls=calls,
+                    input_tokens=tokens - calls,
+                    output_tokens=calls,
+                    tokens=tokens,
+                    **values,
+                    **editor.score(i, task, values),
+                )
+            )
+        self.assertEqual(
+            counts, {**dict.fromkeys(editor.tasks.ROLES, 24), **dict.fromkeys(editor.tasks.CONTROLS, 10)}
+        )
+        result = editor.summary(records)
+        self.assertTrue(result["criteria_met"])
+        self.assertEqual(result["results"]["all"]["passed"], 100)
+        self.assertEqual(result["results"]["review"]["model_calls"], 140)
+        self.assertEqual(result["results"]["review"]["subset_passed"], 60)
+        self.assertIsNone(result["review_vs"]["all"]["median_token_reduction_percent"])
+        self.assertEqual(result["review_vs"]["scoped"]["median_token_reduction_percent"], 20)
+        with self.assertRaises(ValueError):
+            editor.summary(records[1:])
+        first = records[0]
+        for edit in (
+            dict(route="ignored"),
+            dict(calls=5),
+            dict(passed=not first["passed"]),
+            dict(tokens=-1),
+            dict(error="invalid", passed=True),
+        ):
+            with self.assertRaises(ValueError):
+                editor.summary([dict(first, **edit), *records[1:]])
+        for r in records:
+            if r["arm"] == "scoped":
+                r.update(input_tokens=8, tokens=9)
+        self.assertFalse(editor.summary(records)["criteria_met"])
+
+    def test_protected_and_invalid_selections_cannot_pass(self):
+        i, task, _ = next(row for row in scoped.schedule() if row[1].lines)
+        files, policy, _ = scoped.tasks.project(i)
+        scope = scoped.EditScope(policy)
+        excluded = next(p for p in files if p.startswith(policy[0])) + ":1"
+        seen = [*task.lines, excluded]
+        for invalid in ([], [0], [True], [1.0], [1, 1], [len(seen) + 1], "1"):
+            result = scoped.decide(i, task, scope, dict(status="found", rows=invalid), {}, seen, self.fail)
+            self.assertIsNone(result["status"])
+            self.assertFalse(result["passed"])
+        answer = dict(status="found", rows=list(range(1, len(seen) + 1)))
+        result = scoped.decide(i, task, scope, answer, {}, seen, lambda ids: seen)
+        self.assertTrue(result["selected_protected"])
+        self.assertFalse(result["passed"] or result["patch"])
+        with self.assertRaisesRegex(ValueError, "evidence changed"):
+            scoped.decide(i, task, scope, answer, {}, seen, lambda ids: [])
+
+    def test_edit_scope_replays_a_complete_paired_schedule(self):
+        self.assertEqual(scoped.tasks.fingerprint(), scoped.PIN)
+        schedule = list(scoped.schedule())
+        self.assertEqual(len(set(schedule)), 360)
+        self.assertEqual(Counter(arm for i, task, arm in schedule), dict.fromkeys(scoped.ARMS, 90))
+        records = []
+        for n, (i, task, arm) in enumerate(schedule, 1):
+            scope = scoped.EditScope(scoped.tasks.project(i)[1])
+            selected = list(task.lines)
+            available = selected or (["editable/item.py:1"] if task.key in ("runtime", "outside") else [])
+            packet = dict(
+                status="ambiguous" if task.key in ("ambiguous", "two_databases") else "matched",
+                empty_literal_search=task.key == "absent",
+                protected_omitted=int(task.key == "protected"),
+            )
+            reply = dict(status=task.status, rows=list(range(1, len(selected) + 1)))
+            result = scoped.decide(i, task, scope, reply, packet, available, lambda ids: selected)
+            self.assertTrue(result["passed"])
+            tokens = 8 if arm == "scoped" else 10
+            records.append(
+                dict(
+                    number=n,
+                    domain=scoped.tasks.DOMAINS[i][0],
+                    key=task.key,
+                    arm=arm,
+                    grounded=True,
+                    input_tokens=tokens - 1,
+                    output_tokens=1,
+                    tokens=tokens,
+                    wall_s=1,
+                    **result,
+                )
+            )
+        result = scoped.summary(records)
+        self.assertTrue(result["criteria_met"])
+        self.assertEqual(result["results"]["scoped"]["edits_passed"], 60)
+        self.assertEqual(result["results"]["scoped"]["subset_passed"], 15)
+        self.assertEqual(result["scoped_vs"]["visible"]["paired_interval"], [0, 0])
+        for changed in (records[:-1], records[::-1]):
+            with self.assertRaises(ValueError):
+                scoped.summary(changed)
+        for edit in (dict(passed=False), dict(input_tokens=-1), dict(status="invalid"), dict(tokens=1)):
+            with self.assertRaises(ValueError):
+                scoped.summary([dict(records[0], **edit), *records[1:]])
+        # A tie against one of the primary controls is insufficient.
+        for row in records:
+            if row["arm"] == "visible":
+                row.update(tokens=8, input_tokens=7)
+        self.assertFalse(scoped.summary(records)["criteria_met"])
+
+    def test_host_form_reproduces_the_frozen_relationship_menu(self):
+        from contextvoyage import graph
+        from contextvoyage.explore_session import SiteForm
+
+        form = SiteForm(next(t for t in graph.TOOLS if t["name"] == "contextvoyage_explore"))
+        self.assertEqual(form.actions, forms.ROLES)
+        for i, task, arm in forms.schedule():
+            if arm == "form":
+                args = form.arguments(dict(action=task.role, query=task.query), source="auto")
+                self.assertEqual(args, dict(selection.query(task), source="auto"))
+
+    def test_vector_check_explains_missing_cache_without_downloading(self):
+        from contextvoyage import semantic
+
+        with TemporaryDirectory() as tmp, patch.object(semantic, "DIRECTORY", Path(tmp) / "minilm"):
+            with patch.object(semantic, "urlopen", side_effect=AssertionError("network")):
+                with self.assertRaisesRegex(SystemExit, "contextvoyage.semantic fetch"):
+                    parity.semantic_cache()
+                self.assertFalse(semantic.DIRECTORY.exists())
+                semantic.DIRECTORY.mkdir()
+                for name in semantic.FILES:
+                    (semantic.DIRECTORY / Path(name).name).write_bytes(b"wrong")
+                with self.assertRaisesRegex(SystemExit, "Cannot verify"):
+                    parity.semantic_cache()
+                with patch.object(semantic, "artifacts", return_value=iter([b"verified"])):
+                    self.assertEqual(parity.semantic_cache(), str(Path(tmp).resolve()))
+
+    def test_request_form_receives_only_the_instruction(self):
+        i, task, _ = next(row for row in forms.schedule() if row[1].key == "absent")
+        self.assertEqual(len(list(forms.schedule())), 120)
+        inputs = []
+        choices = iter([dict(action="git", query="another.word"), dict(status="no_match", rows=[])])
+
+        def offline(policy, prompt, schema):
+            inputs.append(json.loads(prompt))
+            return next(choices), dict(prompt_tokens=4, completion_tokens=2, total_tokens=6)
+
+        with (
+            patch.object(forms, "infer", side_effect=offline),
+            patch.object(selection, "git_rows", return_value=dict(rows=[], empty_literal_search=True)),
+        ):
+            row = forms.trial(i, task, "native", (Path("/synthetic/root"), None, None))
+        self.assertEqual(inputs[0], dict(instruction=task.instruction, actions=forms.GIT))
+        self.assertEqual(row["tokens"], 12)
+        self.assertTrue(row["exact"])
+        self.assertFalse(row["supported"] or row["passed"])
+        for bad in ("--option", "../other", "a && b", "", "foo\nbar", 3, True):
+            with self.assertRaises(ValueError):
+                forms.read(None, dict(action="git", query=bad), forms.GIT)
+        with self.assertRaises(ValueError):
+            forms.read(None, dict(action="consumers", query=task.query), forms.GIT)
+
+    def test_known_target_selection_checks_identifiers_and_scope(self):
+        i, task, _ = next(row for row in selection.schedule() if row[1].lines)
+        seen = list(task.lines)
+        for bad in ([], [0], [-1], [True], [1.0], [1, 1], [len(seen) + 1], "1"):
+            result = selection.grade(i, task, {"rows": bad, "status": "found"}, {}, seen, self.fail)
+            self.assertFalse(result["passed"] or result["grounded"])
+        for key in ("absent", "ambiguous", "two_databases"):
+            i, task, _ = next(row for row in selection.schedule() if row[1].key == key)
+            reply = dict(rows=[], status=task.status)
+            result = selection.grade(i, task, reply, {}, [], self.fail)
+            self.assertTrue(result["exact"])
+            self.assertFalse(result["passed"] or result["supported"])
+
+    def test_known_target_replays_every_decision_before_counting(self):
+        self.assertEqual(selection.tasks.fingerprint(), selection.PIN)
+        records = []
+        for n, (i, task, arm) in enumerate(selection.schedule(), 1):
+            rows = list(task.lines)
+            reply = dict(rows=list(range(1, len(rows) + 1)), status=task.status)
+            packet = dict(status="ambiguous" if not rows else "matched", empty_literal_search=not rows)
+            result = selection.grade(i, task, reply, packet, rows, lambda ids: [rows[k - 1] for k in ids])
+            self.assertTrue(result["passed"])
+            tokens = 8 if arm == "sites" else 10
+            records.append(
+                dict(
+                    number=n,
+                    domain=selection.tasks.DOMAINS[i][0],
+                    key=task.key,
+                    arm=arm,
+                    tokens=tokens,
+                    input_tokens=tokens - 1,
+                    output_tokens=1,
+                    wall_s=1,
+                    **result,
+                )
+            )
+        score = selection.summary(records)
+        self.assertTrue(score["criteria_met"])
+        self.assertEqual(score["results"]["sites"]["edits_passed"], 40)
+        self.assertEqual(score["sites_vs"]["git"]["paired_interval"], [0, 0])
+        for changed in (records[:-1], records[::-1], [dict(records[0], passed=False), *records[1:]]):
+            with self.assertRaises(ValueError):
+                selection.summary(changed)
+        row = next(r for r in records if r["arm"] == "sites" and r["patch"] is None)
+        row.update(passed=False, exact=False, grounded=False, error="RuntimeError", status=None, tokens=None)
+        score = selection.summary(records)
+        self.assertFalse(score["criteria_met"])
+        self.assertEqual(score["results"]["sites"]["controls_passed"], 19)
+        self.assertEqual(score["results"]["sites"]["errors"], {"RuntimeError": 1})
+
+    def test_autonomous_discovery_pin_and_schedule(self):
+        self.assertEqual(discovery.tasks.fingerprint(), discovery.PIN)
+        self.assertEqual(len(list(discovery.schedule())), 324)
+        with self.assertRaises(ValueError):
+            discovery.check([])
+
     def test_codex_session_uses_local_project_tools_without_background_plugin_fetches(self):
         from benchmarks import benchmark_client_setup as setup
 

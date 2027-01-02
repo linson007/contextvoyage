@@ -5,6 +5,8 @@ from collections import Counter
 from itertools import chain
 from pathlib import PurePosixPath
 
+from contextvoyage.relations import path_bindings
+
 FOR_LOOPS = (ast.For, ast.AsyncFor)
 FUNCTION = (ast.FunctionDef, ast.AsyncFunctionDef)
 EAGER_COMPS = (ast.ListComp, ast.SetComp, ast.DictComp)
@@ -1178,10 +1180,11 @@ def resolve_exports(db):
 
 def neighbors(db, node):
     # Use two indexed scans rather than re-parsing transitive callers at refresh.
+    table = path_bindings(db)
     for side in ("r", "d"):
         rows = db.execute(
             f"""SELECT r.node,r.role,d.node,r.path,r.line,f.digest,d.path,d.line,g.digest
-                            FROM bindings r JOIN bindings d ON d.symbol=r.symbol
+                            FROM {table} r JOIN {table} d ON d.symbol=r.symbol
                             JOIN files f ON f.path=r.path JOIN files g ON g.path=d.path
                             WHERE (d.role IN ('definition','alias_definition') OR (d.role='package_definition'
                   AND substr(d.path,1,instr(d.path,'/')) != substr(r.path,1,instr(r.path,'/')))) AND r.role IN ('py_calls','py_receiver','py_argument','py_result') AND {side}.node=?

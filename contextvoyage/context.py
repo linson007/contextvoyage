@@ -9,7 +9,14 @@ from contextlib import ExitStack, closing
 from urllib.parse import urlsplit
 
 from contextvoyage import semantic, vector_cache
-from contextvoyage.relations import OBSERVATIONS, PUBLISHERS, SUBSCRIBERS, TABLE_READS, TABLE_WRITES
+from contextvoyage.relations import (
+    OBSERVATIONS,
+    PUBLISHERS,
+    SUBSCRIBERS,
+    TABLE_READS,
+    TABLE_WRITES,
+    path_bindings,
+)
 
 SIZE = 16
 SUFFIXES = (
@@ -511,9 +518,9 @@ def compiler_leaf(db, path, start, end, symbol):
 
 def symbol_nodes(db, path, start, end, symbol):
     nodes = db.execute(
-        """SELECT DISTINCT node FROM (
+        f"""SELECT DISTINCT node FROM (
            SELECT src AS node FROM edges WHERE path=? AND line BETWEEN ? AND ?
-           UNION SELECT node FROM bindings WHERE path=? AND line BETWEEN ? AND ? AND role IN ('definition','rust_definition','cs_definition')
+           UNION SELECT node FROM {path_bindings(db)} WHERE path=? AND line BETWEEN ? AND ? AND role IN ('definition','rust_definition','cs_definition','kotlin_definition')
         ) WHERE substr(node,-length(?))=? AND instr(node,?)>0 ORDER BY node LIMIT 6""",
         (path, start, end, path, start, end, "." + symbol, "." + symbol, path + "."),
     )
@@ -591,6 +598,7 @@ def references(db, node, kind="all", mode="native"):
                     "webclient_calls",
                     "feign_calls",
                     "java_calls",
+                    "kotlin_calls",
                     "cs_calls",
                     "ts_calls",
                     "go_calls",

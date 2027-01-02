@@ -24,6 +24,7 @@ exports.run = async function () {
   await within("activating ContextVoyage", ext.activate());
   const commands = await within("listing commands", vscode.commands.getCommands(true));
   assert(commands.includes("contextvoyage.openCitation"));
+  assert(commands.includes("contextvoyage.findSites"));
   const roots = vscode.workspace.workspaceFolders;
   assert.equal(roots.length, 2);
   assert(vscode.workspace.isTrusted);
@@ -54,7 +55,9 @@ exports.run = async function () {
       createOutputChannel:()=>({replace:text=>output=text, clear:()=>output="", show:()=>{}}),
       showErrorMessage:msg=>messages.push(msg), showWarningMessage:msg=>messages.push(msg),
       showWorkspaceFolderPick:async()=>roots[1],
+      showInputBox:async()=> "order.cancelled",
       showQuickPick:async(items)=>{
+        if (items.some(item=>item.role)) return items.find(item=>item.role==="consumers");
         selected.pick = items.find(item=>item.label==="shipping/listener.py:1");
         return selected.pick;
       },
@@ -90,9 +93,15 @@ exports.run = async function () {
   assert.match(output,/Input · compare · staged files/);
   assert.match(output,/orders\/api\.py/);
   assert.match(output,/order\.staged/);
+  const site = await within("checking a relationship site", handlers["contextvoyage.findSites"](), 80000);
+  assert(site, "No current site: " + messages.join(" "));
+  assert.match(output,/Subscribers · matched/);
+  assert.match(output,/cited_files_checked/);
+  assert.equal(site.document.uri.fsPath, path.join(root,"shipping/listener.py"));
+  assert.match(site.document.getText(site.selection), /order\.cancelled/);
   executable = path.join(root, "missing-cli", "contextvoyage");
   await within("handling a missing CLI", handlers["contextvoyage.reviewStaged"]());
   assert.equal(output,"");
   assert.match(messages.pop(),/CLI missing/);
-  console.log("ContextVoyage host verified", vscode.version, pick.label, "scope, unsaved, staged multi-root and missing CLI");
+  console.log("ContextVoyage host verified", vscode.version, pick.label, "scope, unsaved, staged multi-root, exact subscriber and missing CLI");
 };

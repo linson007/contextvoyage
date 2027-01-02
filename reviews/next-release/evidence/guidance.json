@@ -1,0 +1,131 @@
+{
+  "diagnostic_only": true,
+  "schedule_seed": 711237,
+  "fixture": "04b730416c72ff48882b44191e30f19a909bb4c57a250eb67f490bac434490a7",
+  "measurement_sha256": "ec138dff08da18c77a28cae3b885b3effe49b83d23c546f2c4abf9769342c082",
+  "manifest_sha256": "6f7d9da254b511d323ac8ced931c7715f35bd215f476d72a986615c4c6ba30c8",
+  "helper_sha256": "b48513324b8b527adf131b37a8f3a680498ffd466bcffeec843ae0c16b50fd2c",
+  "settings_as": "editor",
+  "results": {
+    "baseline": {
+      "passed": 7,
+      "edits": 2,
+      "controls": 5,
+      "failures": 0,
+      "evidence": 8,
+      "median_tokens": 1185.5,
+      "total_tokens": 51290,
+      "outcomes": {
+        "rejected_target": 24,
+        "grep": 12,
+        "read": 22,
+        "explore": 9,
+        "staged": 4,
+        "invalid": 1
+      },
+      "rejected": 24,
+      "rejected_roles": {
+        "consumers": 6,
+        "readers": 8,
+        "writers": 3,
+        "callers": 7
+      },
+      "second_after_rejection": {
+        "rejected_target": 10,
+        "read": 1
+      }
+    },
+    "retry": {
+      "passed": 9,
+      "edits": 4,
+      "controls": 5,
+      "failures": 0,
+      "evidence": 11,
+      "median_tokens": 1381,
+      "total_tokens": 55493,
+      "outcomes": {
+        "rejected_target": 19,
+        "explore": 15,
+        "grep": 12,
+        "read": 21,
+        "staged": 4,
+        "invalid": 1
+      },
+      "rejected": 19,
+      "rejected_roles": {
+        "consumers": 3,
+        "readers": 8,
+        "writers": 3,
+        "callers": 5
+      },
+      "second_after_rejection": {
+        "explore": 6,
+        "rejected_target": 5
+      },
+      "vs_baseline": {
+        "net_wins": {
+          "ferry": 1,
+          "glider": 1,
+          "tram": 0,
+          "viaduct": 0,
+          "rover": 0,
+          "orchard": 0,
+          "cafe": 0,
+          "bakery": 1,
+          "archive": -1,
+          "ranch": 0,
+          "studio": 0,
+          "lagoon": 0
+        },
+        "paired_sign_flip_p": 0.625
+      },
+      "diagnostic_met": false
+    },
+    "examples": {
+      "passed": 12,
+      "edits": 6,
+      "controls": 6,
+      "failures": 0,
+      "evidence": 14,
+      "median_tokens": 1987,
+      "total_tokens": 72795,
+      "outcomes": {
+        "explore": 24,
+        "read": 17,
+        "rejected_target": 17,
+        "grep": 7,
+        "staged": 4,
+        "invalid": 3
+      },
+      "rejected": 17,
+      "rejected_roles": {
+        "readers": 6,
+        "writers": 2,
+        "consumers": 3,
+        "callers": 6
+      },
+      "second_after_rejection": {
+        "rejected_target": 8,
+        "explore": 1
+      },
+      "vs_baseline": {
+        "net_wins": {
+          "ferry": 1,
+          "glider": 0,
+          "tram": 0,
+          "viaduct": 2,
+          "rover": 1,
+          "orchard": 0,
+          "cafe": 0,
+          "bakery": 0,
+          "archive": 0,
+          "ranch": 0,
+          "studio": 1,
+          "lagoon": 0
+        },
+        "paired_sign_flip_p": 0.125
+      },
+      "diagnostic_met": false
+    }
+  }
+}

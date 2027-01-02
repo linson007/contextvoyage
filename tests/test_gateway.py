@@ -81,6 +81,12 @@ class AccessTests(unittest.TestCase):
             self.assertNotIn("fulfilment", str(result))
             self.assertEqual(bool(result["snippets"]), "file_at" in tools)
             self.assertEqual("carrier.example" in str(result.get("snippets")), "file_at" in tools)
+            reply = self.invoke(tool, query="order.cancelled", sites="consumers")
+            exact = json.loads(reply["result"]["content"][0]["text"])
+            self.assertEqual([site["at"] for site in exact["sites"]], ["shipping/carrier.py:1"])
+            self.assertNotIn("fulfilment", json.dumps(exact))
+            self.assertEqual(bool(exact["snippets"]), "file_at" in tools)
+            self.assertNotIn("carrier.example", json.dumps(exact))
         self.grant({"folders": ["shipping"], "tools": ["file_at"]})
         self.assertIn("Access denied", str(self.invoke(tool, query=query)))
         self.assertNotIn(query, self.log.read_text())
@@ -123,7 +129,7 @@ class AccessTests(unittest.TestCase):
         self.assertEqual(changes["analyze_impact", "ok"], 0)
         self.log.chmod(0o600)
         self.assertNotIn("error", self.invoke(intent="cancel"))
-        self.assertEqual(json.loads(self.log.read_text().splitlines()[-1])["outcome"],"ok")
+        self.assertEqual(json.loads(self.log.read_text().splitlines()[-1])["outcome"], "ok")
 
     def test_outdated_snapshot_is_unavailable(self):
         db = sqlite3.connect(self.db)

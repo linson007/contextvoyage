@@ -88,6 +88,16 @@ Review `setup` separately from warm reads. On a new restricted connection the ex
 
 The default proof compares sets of triples in both directions. With `--grant-proof ranges`, the benchmark checks every dictionary path against the permitted prefixes, then counts packed and restricted rows inside the verified intervals. The restricted view can only remove rows from the same one-to-one decoding. Equal counts therefore establish that the ranges include no filtered rows. This reasoning depends on the immutable copy and that exact view definition. The benchmark still checks output against the original index on every query.
 
+For the [publisher option](OPERATIONS.md#compact-a-read-only-replica), use a separate comparison on synthetic Git checkouts. Supply the path to a trusted previous checkout to run its Python reader in a separate process.
+
+```sh
+python3 -m benchmarks.benchmark_compact_replica --files 3000 --repeats 150 --older /trusted/v1.1.85
+python3 -m benchmarks.benchmark_compact_replica --files 10000 --repeats 150
+python3 -m unittest tests.test_compact_replica
+```
+
+Both files are published from the same shard and vacuumed. Require every visible word triple, ranked result, revision and tool answer to match apart from publication IDs and analysis time. The benchmark checks controls separately, then times rare, mixed and common queries with three scopes. The local targets are at least 20% fewer whole-file bytes and at most 10% p95 slowdown in each warm class. Read `first_search` separately. It times 30 new connections per scope with a warm filesystem cache, including revision checks, authorization, one rare search and close. A short-lived CLI can spend more time proving grants than reading the results. Measure this cost, publication time, staging space and queries with many grants in your environment. A false permission result or stale revision blocks rollout regardless of the measurements.
+
 ### Rehearse access and recovery
 
 Install the identity extra in a checkout with Git. Run `python3 -m benchmarks.benchmark_operations --rto-seconds 60` for a disposable SQLite rehearsal. The target is an example. Replace it with an agreed recovery objective. The command fails if restored service exceeds the target, a published revision is missing, or any assertion about access, audit outcomes or returned services fails. Run with Python assertions enabled.

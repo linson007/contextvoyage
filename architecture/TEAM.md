@@ -43,7 +43,21 @@ Every team has a synthetic subscriber to the same topic, a different destination
 
 On one Apple Silicon host the first run verified 550 requests in 13.89 seconds, with 364 ms median and 611 ms p95. Four rotating rounds verified 240 requests including all 24 expected denials. These short runs cover a small synthetic repository on local storage. They do not size a production deployment or exercise a remote identity provider. See the [comparison and measurements](CODEGRAPH.md) for the setup. Test the intended repository sizes, request mix, gateway transport and peak concurrency before expanding access.
 
+### Verify a restricted subscriber lookup
+
+Use `--sites` to send the same [subscriber request](AGENT_CONTEXT.md#check-exact-relationship-lines) from every team. Each query should return one citation to its own file with the expected digest. Only identities allowed to call `file_at` should receive the corresponding source line. The following run uses three waves and 55 expected denials per wave.
+
+```sh
+.venv/bin/python -m benchmarks.benchmark_team --sites --users 550 --teams 55 --clients 16 --workers 16 --extra 10 --rotate-grants --synchronize --rounds 3 --interval 1
+```
+
+Expect 1,650 requests, 165 denials and 550 audited subjects. Compare the same run with `--explore` or `--mixed` in place of `--sites`. The first group of threads starts together in every wave with `--synchronize`. Select either `--rounds` or `--duration`. For a four-hour check replace `--rounds 3 --interval 1` with `--duration 14400 --interval 60`.
+
+Earlier versions could issue synthetic tokens longer than the gateway's one-hour default lifetime. The harness now renews its temporary credentials and signing key between waves before expiration. It checks each subject's allowed and denied counts across all rotated audit files. The final `renewals` value counts key replacements after startup. This exercises the local test issuer and leaves the gateway policy unchanged. For a deployment, check your own issuer, revocation and key overlap separately.
+
 ## Measured results
+
+For an upgrade, restart query hosts and check an imported Python caller, a visible owner and a hidden sibling folder with the same identity. Scoped readers now use a smaller SQLite view for selected declaration, Python and ownership records. The view applies the same path, compiler scope and nested destination checks as the general view. Other relationships still require their full proofs. This changes neither the stored index nor the grants. Repeat your workload with the same client limit and grant distribution before comparing timings.
 
 Four overlapping manual workloads on one host on 23 December 2026 exercised 342,400 requests. The operator checked results and reconciled gateway audit counts. There were 333,270 successful calls, 9,130 expected denials and no unexpected failures in these runs. The first workload began during development, before the relay retry change. The other workloads used admission retries. An earlier synchronized burst without retries hit connection refusals and is excluded from these totals.
 

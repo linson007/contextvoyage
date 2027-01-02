@@ -50,6 +50,9 @@ from contextvoyage.relations import COLUMN_RELATIONS
 from contextvoyage.test_selection import CANDIDATE_SQL
 
 INDEX_FORMAT = "35"
+# Pre-Kotlin readers cannot enforce nested grants on cross-file Kotlin nodes.
+# Make just these snapshots unreadable to them, without changing the base schema.
+KOTLIN_FORMAT = INDEX_FORMAT + "+kt"
 # A build manifest marks a separately deployed or published module.
 MODULES = MANIFESTS | {"go.mod", "pom.xml"}
 RUNTIME = "@runtime/observations.contextvoyage.jsonl"
@@ -156,6 +159,8 @@ def sources(
 
 
 def initialize_schema(db: sqlite3.Connection) -> None:
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='view' AND name='words'").fetchone():
+        raise ValueError("Published replicas are read-only. Refresh the original shards.")
     db.executescript("""
         CREATE TABLE IF NOT EXISTS spring_settings(path TEXT,src TEXT,rel TEXT,dst TEXT,line INTEGER);
         CREATE INDEX IF NOT EXISTS spring_setting_paths ON spring_settings(path);
@@ -313,6 +318,7 @@ def index(
     runtime_update=None,
     compiler_scope="auto",
     typescript=False,
+    kotlin=False,
     java=False,
     java_modules=False,
     java_groups=(),
@@ -379,7 +385,8 @@ def index(
             "tree_sitter_c_sharp",
             "tomllib" if sys.version_info >= (3, 11) else "tomli",
         )
-        version = INDEX_FORMAT + ":" + "".join(str(int(find_spec(mod) is not None)) for mod in parsers)
+        format_id = KOTLIN_FORMAT if kotlin else INDEX_FORMAT
+        version = format_id + ":" + "".join(str(int(find_spec(mod) is not None)) for mod in parsers)
         if find_spec("tree_sitter_rust") is not None:
             version += ":rust1"
         if find_spec("tree_sitter_c_sharp") is not None:
@@ -409,6 +416,14 @@ def index(
             version += ":code"
         compilers = {}
         compiler_versions = {}
+        if kotlin:
+            from contextvoyage import kotlin_analysis
+
+            if not find_spec("tree_sitter") or not find_spec("tree_sitter_kotlin"):
+                raise ValueError("Install the languages extra for --kotlin")
+            tools, marker = kotlin_analysis.toolchain()
+            compiler_versions[".kt"] = marker
+            compilers[".kt"] = partial(kotlin_analysis.compile_files, tools=tools)
         if typescript:
             if not find_spec("tree_sitter") or not find_spec("tree_sitter_typescript"):
                 raise ValueError("Install requirements/languages.txt for --typescript")
@@ -650,6 +665,10 @@ def index(
             "go_diagnostics": "enabled" if go else "disabled",
             "typescript_diagnostics": "enabled" if typescript else "disabled",
         }
+        if kotlin:
+            metadata["kotlin_diagnostics"] = "enabled"
+        else:
+            db.execute("DELETE FROM metadata WHERE key='kotlin_diagnostics'")
         if not git_mode:
             from contextvoyage import workspace_coverage
 
@@ -973,7 +992,7 @@ def compile_staged(db, root, compilers, java_modules, stage):
     """
     job = stage.job
     units = {}
-    labels = {".java": "Java", ".ts": "TypeScript", ".go": "Go"}
+    labels = {".java": "Java", ".ts": "TypeScript", ".go": "Go", ".kt": "Kotlin"}
     touched = {compilation_unit(path, java_modules) for path in stage.touched}
     for path, digest in db.execute("SELECT path,digest FROM files ORDER BY path"):
         unit = compilation_unit(path, java_modules)
@@ -1030,6 +1049,9 @@ def parse_file(path, data, extra=(), profile=None):
         if path.endswith(".incident.jsonl"):
             records = list(incidents.records(source))
         options = {"profile": profile} if profile else {}
+        if extra and path.endswith(".kt"):
+            ports.extend(edge for edge in extra if edge[1] == "kotlin_definition")
+            extra = [edge for edge in extra if edge[1] != "kotlin_definition"]
         if extra and path.endswith(".java"):
             metadata = {
                 "java_declaration",
@@ -1154,6 +1176,7 @@ def store_parsed(db, path, digest, parsed, gaps=None, *, empty=False):
             "mapper_statement",
             "sql_candidate",
             "rust_definition",
+            "kotlin_definition",
             "cs_definition",
             "rust_module",
             "compiler_member",
@@ -1321,7 +1344,7 @@ def require_current_index(db):
     if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='metadata'").fetchone():
         raise ValueError("Index missing or outdated. Run index again.")
     row = db.execute("SELECT value FROM metadata WHERE key='extractors'").fetchone()
-    if not row or not str(row[0]).startswith(INDEX_FORMAT + ":"):
+    if not row or not str(row[0]).startswith((INDEX_FORMAT + ":", KOTLIN_FORMAT + ":")):
         raise ValueError("Index format is outdated. Run index again.")
 
 
@@ -1444,6 +1467,7 @@ def main():
                 args.git,
                 compiler_scope=args.compiler_scope,
                 typescript=args.typescript,
+                kotlin=args.kotlin,
                 java=args.java,
                 java_modules=args.java_modules,
                 java_groups=args.java_group,
@@ -1467,6 +1491,7 @@ def main():
             )
             if (
                 args.typescript
+                or args.kotlin
                 or args.go
                 or args.java
                 or args.java_modules

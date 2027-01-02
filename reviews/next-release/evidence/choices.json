@@ -1,0 +1,385 @@
+{
+  "fixture": "a10771797ebfdf85e8acf46ca60f5ea44ab0bf74d403c844816a6fc57f0a2cb9",
+  "results": {
+    "git": {
+      "total": 60,
+      "passed": 8,
+      "controls_passed": 4,
+      "false_positives": 15,
+      "edits_passed": 4,
+      "edits_supported": 40,
+      "grounded": 60,
+      "errors": {},
+      "by_family": {
+        "calls": 3,
+        "selects": 1,
+        "absent": 4
+      },
+      "median_tokens": 557.5,
+      "total_tokens": 32815,
+      "median_setup_s": 0.0955,
+      "median_wall_s": 5.077999999999999,
+      "total_wall_s": 305.458
+    },
+    "sites": {
+      "total": 60,
+      "passed": 33,
+      "controls_passed": 14,
+      "false_positives": 5,
+      "edits_passed": 19,
+      "edits_supported": 40,
+      "grounded": 60,
+      "errors": {},
+      "by_family": {
+        "two_databases": 4,
+        "updates": 8,
+        "calls": 5,
+        "selects": 6,
+        "ambiguous": 4,
+        "outside": 2,
+        "absent": 4
+      },
+      "median_tokens": 460,
+      "total_tokens": 26946,
+      "median_setup_s": 1.347,
+      "median_wall_s": 5.310499999999999,
+      "total_wall_s": 320.18
+    },
+    "full_answer": {
+      "total": 60,
+      "passed": 19,
+      "controls_passed": 10,
+      "false_positives": 1,
+      "edits_passed": 9,
+      "edits_supported": 40,
+      "grounded": 37,
+      "errors": {},
+      "by_family": {
+        "runtime": 2,
+        "calls": 8,
+        "ambiguous": 4,
+        "absent": 4,
+        "publishes": 1
+      },
+      "median_tokens": 1214.5,
+      "total_tokens": 71018,
+      "median_setup_s": 1.3455,
+      "median_wall_s": 11.7995,
+      "total_wall_s": 707.596
+    },
+    "git_context": {
+      "total": 60,
+      "passed": 7,
+      "controls_passed": 4,
+      "false_positives": 15,
+      "edits_passed": 3,
+      "edits_supported": 40,
+      "grounded": 59,
+      "errors": {},
+      "by_family": {
+        "calls": 3,
+        "absent": 4
+      },
+      "median_tokens": 906.5,
+      "total_tokens": 52508,
+      "median_setup_s": 0.0955,
+      "median_wall_s": 8.1705,
+      "total_wall_s": 491.965
+    }
+  },
+  "sites_vs": {
+    "git": {
+      "project_net_wins": {
+        "canyon": 2,
+        "forge": 0,
+        "loft": 2,
+        "garden": 1,
+        "trail": 1,
+        "station": 1,
+        "cedar": 1,
+        "port": 1,
+        "island": 2,
+        "pasture": 3,
+        "bookshop": 2,
+        "pottery": 2,
+        "quilt": 2,
+        "theatre": 0,
+        "cinema": 0,
+        "slopes": 1,
+        "ceramic": 2,
+        "quarry": 1,
+        "gallery": 0,
+        "prairie": 1
+      },
+      "paired_sign_flip_p": 0.000031,
+      "paired_interval": [
+        30,
+        53.33
+      ],
+      "gained": 26,
+      "lost": 1,
+      "delta_points": 41.67,
+      "sign_test_p": 0,
+      "median_token_reduction_percent": 17.49
+    },
+    "full_answer": {
+      "project_net_wins": {
+        "canyon": 1,
+        "forge": -1,
+        "loft": 2,
+        "garden": 0,
+        "trail": 0,
+        "station": 1,
+        "cedar": 0,
+        "port": 0,
+        "island": 1,
+        "pasture": 2,
+        "bookshop": 2,
+        "pottery": 1,
+        "quilt": 1,
+        "theatre": 0,
+        "cinema": 1,
+        "slopes": 0,
+        "ceramic": 2,
+        "quarry": 0,
+        "gallery": 0,
+        "prairie": 1
+      },
+      "paired_sign_flip_p": 0.004395,
+      "paired_interval": [
+        11.67,
+        35
+      ],
+      "gained": 20,
+      "lost": 6,
+      "delta_points": 23.33,
+      "sign_test_p": 0.00936,
+      "median_token_reduction_percent": 62.12
+    },
+    "git_context": {
+      "project_net_wins": {
+        "canyon": 2,
+        "forge": 0,
+        "loft": 2,
+        "garden": 1,
+        "trail": 0,
+        "station": 1,
+        "cedar": 1,
+        "port": 1,
+        "island": 2,
+        "pasture": 3,
+        "bookshop": 2,
+        "pottery": 2,
+        "quilt": 2,
+        "theatre": 1,
+        "cinema": 1,
+        "slopes": 1,
+        "ceramic": 2,
+        "quarry": 1,
+        "gallery": 0,
+        "prairie": 1
+      },
+      "paired_sign_flip_p": 0.000015,
+      "paired_interval": [
+        31.67,
+        55
+      ],
+      "gained": 27,
+      "lost": 1,
+      "delta_points": 43.33,
+      "sign_test_p": 0,
+      "median_token_reduction_percent": 49.26
+    }
+  },
+  "criteria_met": false,
+  "preflight": {
+    "fixture": "a10771797ebfdf85e8acf46ca60f5ea44ab0bf74d403c844816a6fc57f0a2cb9",
+    "checks": {
+      "git": 60,
+      "sites": 60,
+      "cli_match": 60,
+      "full_answer": 60,
+      "git_context": 60
+    },
+    "attempts": 240
+  },
+  "run": {
+    "model": "Qwen3.5-9B-Q4_K_M.gguf",
+    "model_sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+    "engine": "version: 0.4.1 (build 10964, commit b29c606e2)",
+    "python": "3.13.7",
+    "classifier_seed": 270101,
+    "schedule_seed": 348027,
+    "codex": "codex-cli 0.179.0",
+    "manifest_sha256": "ff449ff0eee510e9b9f000962a33a02c9181c48523737499f2249ea23776ff01",
+    "measured_sha256": "f99a8b9b90df0582d506d61a350508aa1b711ebf06c15e405fb5373ccab2f70c",
+    "attempts": 240,
+    "frozen_inputs": {
+      "contextvoyage/__init__.py": "fc041ec722d54a004a82f16854510bb0fc9c893e747bc4c355c821a57a8c8f54",
+      "contextvoyage/explore_session.py": "0d3f8c54039c1075ffd36de417d8932e8a18477c8b69ea538d01ead90a3baad9",
+      "benchmarks/site_choice_tasks.py": "ed0cdd5b3cc3dd3a7536e7286aeeba082f4408fd08526e579c62efe00db4f68c",
+      "benchmarks/benchmark_site_choices.py": "a41b37b4ac2c8631bf7a0e63cf0fdce9488b480b1939da7931fdb0799917fdcf",
+      "contextvoyage/graph.py": "b2112f9a5b6bdb934b7cce6ce128e61f60c46fd3e06dfb3a44f5bc9cf68fc29b",
+      "contextvoyage/client_lifecycle.py": "a961a7405379c827f690c6ba100972703614709d1f22498c0cc25badcdfae3ce",
+      "contextvoyage/agent_context.py": "d42d5cced39a03575d01c1ea40e26550e0570ebbd2b51f749b9eaa5bfcf03f79",
+      "contextvoyage/agent_sites.py": "d6d624a31656446cc3013f91885227ecd2e6869eb6053ca691961583796e40ab",
+      "contextvoyage/skills/contextvoyage/SKILL.md": "4f998efbd566dbe0ff379b3f09a87ab714cbf8d7353d1951b0b5d63b7a88fc8d",
+      "benchmarks/benchmark_relationships.py": "1f90286a4c592bbb99821386756dd2757dded0adacbafcca61c352d20d8efdbf",
+      "benchmarks/relationship_tasks.py": "be356571c8d34a3517e404a18a8878026263de6018583951ab1f0e2fd64ff753",
+      "benchmarks/benchmark_guided_tasks.py": "bf0b352f68f2b9bacc065943f96955db75b85e98ea1342e55e16153dc6ef7650",
+      "benchmarks/benchmark_coding_tasks.py": "dbe47d698460d18855c36f5d14e4875e461d76d273c925c0db4867133e4066a2",
+      "benchmarks/benchmark_client_setup.py": "b8561bf0d5bc79a60c8a2e21ca3e4b9a8fee187847c9b53a46053d67bf83d1ee",
+      "contextvoyage/engine.py": "c247a641b6f29e4db1e0a859a55797d1c45f1ff99f7f23fb21d06a893f602b7d"
+    }
+  },
+  "meter": {
+    "git": {
+      "statuses": {
+        "found": 55,
+        "no_match": 5
+      },
+      "not_grounded": 0,
+      "unmetered": 0,
+      "input_tokens": 31905,
+      "output_tokens": 910,
+      "passes_per_project": {
+        "canyon": 0,
+        "forge": 0,
+        "loft": 0,
+        "garden": 0,
+        "trail": 1,
+        "station": 1,
+        "cedar": 1,
+        "port": 0,
+        "island": 0,
+        "pasture": 0,
+        "bookshop": 0,
+        "pottery": 0,
+        "quilt": 0,
+        "theatre": 1,
+        "cinema": 1,
+        "slopes": 1,
+        "ceramic": 0,
+        "quarry": 0,
+        "gallery": 2,
+        "prairie": 0
+      },
+      "misses_by_status": {
+        "found": 51,
+        "no_match": 1
+      }
+    },
+    "sites": {
+      "statuses": {
+        "unknown": 10,
+        "found": 44,
+        "no_match": 6
+      },
+      "not_grounded": 0,
+      "unmetered": 0,
+      "input_tokens": 26240,
+      "output_tokens": 706,
+      "passes_per_project": {
+        "canyon": 2,
+        "forge": 0,
+        "loft": 2,
+        "garden": 1,
+        "trail": 2,
+        "station": 2,
+        "cedar": 2,
+        "port": 1,
+        "island": 2,
+        "pasture": 3,
+        "bookshop": 2,
+        "pottery": 2,
+        "quilt": 2,
+        "theatre": 1,
+        "cinema": 1,
+        "slopes": 2,
+        "ceramic": 2,
+        "quarry": 1,
+        "gallery": 2,
+        "prairie": 1
+      },
+      "misses_by_status": {
+        "found": 25,
+        "no_match": 2
+      }
+    },
+    "full_answer": {
+      "statuses": {
+        "invalid": 23,
+        "found": 27,
+        "unknown": 6,
+        "no_match": 4
+      },
+      "not_grounded": 23,
+      "unmetered": 0,
+      "input_tokens": 70268,
+      "output_tokens": 750,
+      "passes_per_project": {
+        "canyon": 1,
+        "forge": 1,
+        "loft": 0,
+        "garden": 1,
+        "trail": 2,
+        "station": 1,
+        "cedar": 2,
+        "port": 1,
+        "island": 1,
+        "pasture": 1,
+        "bookshop": 0,
+        "pottery": 1,
+        "quilt": 1,
+        "theatre": 1,
+        "cinema": 0,
+        "slopes": 2,
+        "ceramic": 0,
+        "quarry": 1,
+        "gallery": 2,
+        "prairie": 0
+      },
+      "misses_by_status": {
+        "invalid": 23,
+        "found": 18
+      }
+    },
+    "git_context": {
+      "statuses": {
+        "found": 55,
+        "invalid": 1,
+        "no_match": 4
+      },
+      "not_grounded": 1,
+      "unmetered": 0,
+      "input_tokens": 51424,
+      "output_tokens": 1084,
+      "passes_per_project": {
+        "canyon": 0,
+        "forge": 0,
+        "loft": 0,
+        "garden": 0,
+        "trail": 2,
+        "station": 1,
+        "cedar": 1,
+        "port": 0,
+        "island": 0,
+        "pasture": 0,
+        "bookshop": 0,
+        "pottery": 0,
+        "quilt": 0,
+        "theatre": 0,
+        "cinema": 0,
+        "slopes": 1,
+        "ceramic": 0,
+        "quarry": 0,
+        "gallery": 2,
+        "prairie": 0
+      },
+      "misses_by_status": {
+        "found": 52,
+        "invalid": 1
+      }
+    }
+  }
+}

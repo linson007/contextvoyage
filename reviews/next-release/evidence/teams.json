@@ -1,0 +1,2090 @@
+{
+  "development": [
+    {
+      "store": "sqlite",
+      "clients": 9,
+      "developer_ms": 2805.036,
+      "load": {
+        "clients": 8,
+        "refreshes": 4,
+        "attempts": 32,
+        "status": {
+          "200": 20,
+          "403": 12
+        },
+        "p95_ms": 54.05,
+        "max_ms": 55.983,
+        "timeouts": 0,
+        "mixed_results": 0
+      },
+      "checks": {
+        "responses": false,
+        "cli": true,
+        "sync": true,
+        "restore": true
+      },
+      "restore_ms": 624.571,
+      "decision_count": 67,
+      "withheld": 1,
+      "passed": false
+    },
+    {
+      "store": "sqlite",
+      "clients": 9,
+      "developer_ms": 2310.028,
+      "load": {
+        "clients": 8,
+        "refreshes": 4,
+        "reads_during_pending_change": 128,
+        "attempts": 256,
+        "status": {
+          "200": 160,
+          "403": 96
+        },
+        "p95_ms": 70.464,
+        "max_ms": 75.075,
+        "timeouts": 0,
+        "mixed_results": 0
+      },
+      "checks": {
+        "responses": true,
+        "cli": true,
+        "sync": true,
+        "restore": true
+      },
+      "restore_ms": 579.861,
+      "decision_count": 292,
+      "withheld": 1,
+      "passed": true
+    },
+    {
+      "store": "postgresql",
+      "clients": 9,
+      "developer_ms": 2640.86,
+      "load": {
+        "clients": 8,
+        "refreshes": 4,
+        "reads_during_pending_change": 128,
+        "attempts": 256,
+        "status": {
+          "200": 160,
+          "403": 96
+        },
+        "p95_ms": 74.245,
+        "max_ms": 82.299,
+        "timeouts": 0,
+        "mixed_results": 0
+      },
+      "checks": {
+        "responses": true,
+        "cli": true,
+        "sync": true,
+        "restore": true
+      },
+      "restore_ms": 887.27,
+      "decision_count": 292,
+      "withheld": 1,
+      "passed": true
+    },
+    {
+      "store": "sqlite",
+      "clients": 11,
+      "developer_ms": 1660.647,
+      "load": {
+        "clients": 8,
+        "refreshes": 4,
+        "reads_during_pending_change": 128,
+        "attempts": 256,
+        "status": {
+          "200": 160,
+          "403": 96
+        },
+        "p95_ms": 53.973,
+        "max_ms": 65.754,
+        "timeouts": 0,
+        "mixed_results": 0
+      },
+      "checks": {
+        "responses": true,
+        "cli": true,
+        "sync": true,
+        "restore": true
+      },
+      "restore_ms": 712.427,
+      "decision_count": 298,
+      "withheld": 1,
+      "passed": true
+    }
+  ],
+  "earlier": {
+    "installed": [
+      {
+        "store": "sqlite",
+        "developers": {
+          "trials": [
+            {
+              "case": "retained",
+              "ms": 3763.411,
+              "grant": 3,
+              "local": 1,
+              "previous": 2,
+              "linked": 2,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "narrow",
+              "ms": 3731.781,
+              "grant": 2,
+              "local": 1,
+              "previous": 1,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "single",
+              "ms": 3758.533,
+              "grant": 1,
+              "local": 1,
+              "previous": 0,
+              "linked": 0,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "deletion",
+              "ms": 3451.679,
+              "grant": 3,
+              "local": 1,
+              "previous": 2,
+              "linked": 0,
+              "removed": 1,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "renamed",
+              "ms": 4033.379,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 0,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "updated_listener",
+              "ms": 3994.214,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "untracked",
+              "ms": 3994.96,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 2,
+              "removed": 1,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "staged",
+              "ms": 4031.871,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "committed",
+              "ms": 3627.296,
+              "grant": 3,
+              "local": 1,
+              "previous": 2,
+              "linked": 0,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "two_branches",
+              "ms": 4095.262,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": true,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "two_branches_staged",
+              "ms": 4276.769,
+              "grant": 2,
+              "local": 2,
+              "previous": 1,
+              "linked": 2,
+              "removed": 0,
+              "unpublished_base_rejected": true,
+              "full_rebuild_equal": true
+            }
+          ],
+          "concurrency": 11,
+          "p95_ms": 4276.769
+        },
+        "load": {
+          "clients": 8,
+          "refreshes": 4,
+          "reads_during_pending_change": 128,
+          "attempts": 256,
+          "status": {
+            "200": 160,
+            "403": 96
+          },
+          "p95_ms": 146.938,
+          "max_ms": 234.245,
+          "timeouts": 0,
+          "mixed_results": 0
+        },
+        "sync_ms": [
+          273.731,
+          219.293
+        ],
+        "interruption_rolled_back": true,
+        "revoked_denied": true,
+        "key_rollover": true,
+        "stale_rejected": true,
+        "converged": true,
+        "audit": [
+          {
+            "decisions": 150,
+            "logged": 149,
+            "withheld_without_log": 1,
+            "outcomes": {
+              "ok": 98,
+              "error": 1,
+              "denied": 50
+            },
+            "methods": {
+              "topic_snapshot": 149
+            },
+            "matched": true
+          },
+          {
+            "decisions": 146,
+            "logged": 146,
+            "withheld_without_log": 0,
+            "outcomes": {
+              "ok": 96,
+              "denied": 48,
+              "error": 2
+            },
+            "methods": {
+              "topic_snapshot": 145,
+              "record": 1
+            },
+            "matched": true
+          }
+        ],
+        "recovery": {
+          "restore_ms": 2414.279,
+          "data_loss_s": 0,
+          "audit": {
+            "decisions": 2,
+            "logged": 2,
+            "withheld_without_log": 0,
+            "outcomes": {
+              "ok": 1,
+              "denied": 1
+            },
+            "methods": {
+              "topic_snapshot": 2
+            },
+            "matched": true
+          }
+        },
+        "checks": {
+          "responses": true,
+          "cli": true,
+          "sync": true,
+          "restore": true
+        },
+        "passed": true
+      },
+      {
+        "store": "postgresql",
+        "developers": {
+          "trials": [
+            {
+              "case": "retained",
+              "ms": 1720.083,
+              "grant": 3,
+              "local": 1,
+              "previous": 2,
+              "linked": 2,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "narrow",
+              "ms": 1655.105,
+              "grant": 2,
+              "local": 1,
+              "previous": 1,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "single",
+              "ms": 1692.953,
+              "grant": 1,
+              "local": 1,
+              "previous": 0,
+              "linked": 0,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "deletion",
+              "ms": 1675.591,
+              "grant": 3,
+              "local": 1,
+              "previous": 2,
+              "linked": 0,
+              "removed": 1,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "renamed",
+              "ms": 2216.231,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 0,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "updated_listener",
+              "ms": 2257.715,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "untracked",
+              "ms": 2300.654,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 2,
+              "removed": 1,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "staged",
+              "ms": 2249.425,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "committed",
+              "ms": 1674.779,
+              "grant": 3,
+              "local": 1,
+              "previous": 2,
+              "linked": 0,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "two_branches",
+              "ms": 2288.381,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": true,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "two_branches_staged",
+              "ms": 2396.559,
+              "grant": 2,
+              "local": 2,
+              "previous": 1,
+              "linked": 2,
+              "removed": 0,
+              "unpublished_base_rejected": true,
+              "full_rebuild_equal": true
+            }
+          ],
+          "concurrency": 11,
+          "p95_ms": 2396.559
+        },
+        "load": {
+          "clients": 8,
+          "refreshes": 4,
+          "reads_during_pending_change": 128,
+          "attempts": 256,
+          "status": {
+            "200": 160,
+            "403": 96
+          },
+          "p95_ms": 129.324,
+          "max_ms": 205.822,
+          "timeouts": 0,
+          "mixed_results": 0
+        },
+        "sync_ms": [
+          373.053,
+          882.939
+        ],
+        "interruption_rolled_back": true,
+        "revoked_denied": true,
+        "key_rollover": true,
+        "stale_rejected": true,
+        "converged": true,
+        "audit": [
+          {
+            "decisions": 150,
+            "logged": 149,
+            "withheld_without_log": 1,
+            "outcomes": {
+              "ok": 98,
+              "error": 1,
+              "denied": 50
+            },
+            "methods": {
+              "topic_snapshot": 149
+            },
+            "matched": true
+          },
+          {
+            "decisions": 146,
+            "logged": 146,
+            "withheld_without_log": 0,
+            "outcomes": {
+              "ok": 96,
+              "denied": 48,
+              "error": 2
+            },
+            "methods": {
+              "topic_snapshot": 145,
+              "record": 1
+            },
+            "matched": true
+          }
+        ],
+        "recovery": {
+          "restore_ms": 2667.955,
+          "data_loss_s": 0,
+          "audit": {
+            "decisions": 2,
+            "logged": 2,
+            "withheld_without_log": 0,
+            "outcomes": {
+              "ok": 1,
+              "denied": 1
+            },
+            "methods": {
+              "topic_snapshot": 2
+            },
+            "matched": true
+          }
+        },
+        "checks": {
+          "responses": true,
+          "cli": true,
+          "sync": true,
+          "restore": true
+        },
+        "passed": true
+      },
+      {
+        "store": "sqlite",
+        "developers": {
+          "trials": [
+            {
+              "case": "retained",
+              "ms": 4602.036,
+              "grant": 3,
+              "local": 1,
+              "previous": 2,
+              "linked": 2,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "narrow",
+              "ms": 4630.381,
+              "grant": 2,
+              "local": 1,
+              "previous": 1,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "single",
+              "ms": 5009.937,
+              "grant": 1,
+              "local": 1,
+              "previous": 0,
+              "linked": 0,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "deletion",
+              "ms": 4999.974,
+              "grant": 3,
+              "local": 1,
+              "previous": 2,
+              "linked": 0,
+              "removed": 1,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "renamed",
+              "ms": 5755.558,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 0,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "updated_listener",
+              "ms": 5957.776,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "untracked",
+              "ms": 6039.31,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 2,
+              "removed": 1,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "staged",
+              "ms": 6350.881,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "committed",
+              "ms": 4963.608,
+              "grant": 3,
+              "local": 1,
+              "previous": 2,
+              "linked": 0,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "two_branches",
+              "ms": 5879.883,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": true,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "two_branches_staged",
+              "ms": 6413.369,
+              "grant": 2,
+              "local": 2,
+              "previous": 1,
+              "linked": 2,
+              "removed": 0,
+              "unpublished_base_rejected": true,
+              "full_rebuild_equal": true
+            }
+          ],
+          "concurrency": 11,
+          "p95_ms": 6413.369
+        },
+        "load": {
+          "clients": 8,
+          "refreshes": 4,
+          "reads_during_pending_change": 512,
+          "attempts": 1024,
+          "status": {
+            "200": 640,
+            "403": 384
+          },
+          "p95_ms": 241.447,
+          "max_ms": 558.506,
+          "timeouts": 0,
+          "mixed_results": 0
+        },
+        "sync_ms": [
+          356.826,
+          154.834
+        ],
+        "interruption_rolled_back": true,
+        "revoked_denied": true,
+        "key_rollover": true,
+        "stale_rejected": true,
+        "converged": true,
+        "audit": [
+          {
+            "decisions": 534,
+            "logged": 533,
+            "withheld_without_log": 1,
+            "outcomes": {
+              "ok": 338,
+              "error": 1,
+              "denied": 194
+            },
+            "methods": {
+              "topic_snapshot": 533
+            },
+            "matched": true
+          },
+          {
+            "decisions": 530,
+            "logged": 530,
+            "withheld_without_log": 0,
+            "outcomes": {
+              "ok": 336,
+              "denied": 192,
+              "error": 2
+            },
+            "methods": {
+              "topic_snapshot": 529,
+              "record": 1
+            },
+            "matched": true
+          }
+        ],
+        "recovery": {
+          "restore_ms": 1584.019,
+          "data_loss_s": 0,
+          "audit": {
+            "decisions": 2,
+            "logged": 2,
+            "withheld_without_log": 0,
+            "outcomes": {
+              "ok": 1,
+              "denied": 1
+            },
+            "methods": {
+              "topic_snapshot": 2
+            },
+            "matched": true
+          }
+        },
+        "checks": {
+          "responses": true,
+          "cli": true,
+          "sync": true,
+          "restore": true
+        },
+        "passed": true
+      },
+      {
+        "store": "postgresql",
+        "developers": {
+          "trials": [
+            {
+              "case": "retained",
+              "ms": 2001.772,
+              "grant": 3,
+              "local": 1,
+              "previous": 2,
+              "linked": 2,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "narrow",
+              "ms": 2083.599,
+              "grant": 2,
+              "local": 1,
+              "previous": 1,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "single",
+              "ms": 1633.362,
+              "grant": 1,
+              "local": 1,
+              "previous": 0,
+              "linked": 0,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "deletion",
+              "ms": 1855.325,
+              "grant": 3,
+              "local": 1,
+              "previous": 2,
+              "linked": 0,
+              "removed": 1,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "renamed",
+              "ms": 2146.78,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 0,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "updated_listener",
+              "ms": 2108.569,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "untracked",
+              "ms": 2229.2,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 2,
+              "removed": 1,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "staged",
+              "ms": 1995.414,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "committed",
+              "ms": 1979.527,
+              "grant": 3,
+              "local": 1,
+              "previous": 2,
+              "linked": 0,
+              "removed": 0,
+              "unpublished_base_rejected": false,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "two_branches",
+              "ms": 2156.296,
+              "grant": 3,
+              "local": 2,
+              "previous": 2,
+              "linked": 1,
+              "removed": 0,
+              "unpublished_base_rejected": true,
+              "full_rebuild_equal": true
+            },
+            {
+              "case": "two_branches_staged",
+              "ms": 2249.469,
+              "grant": 2,
+              "local": 2,
+              "previous": 1,
+              "linked": 2,
+              "removed": 0,
+              "unpublished_base_rejected": true,
+              "full_rebuild_equal": true
+            }
+          ],
+          "concurrency": 11,
+          "p95_ms": 2249.469
+        },
+        "load": {
+          "clients": 8,
+          "refreshes": 4,
+          "reads_during_pending_change": 512,
+          "attempts": 1024,
+          "status": {
+            "200": 640,
+            "403": 384
+          },
+          "p95_ms": 159.233,
+          "max_ms": 300.746,
+          "timeouts": 0,
+          "mixed_results": 0
+        },
+        "sync_ms": [
+          251.245,
+          583.527
+        ],
+        "interruption_rolled_back": true,
+        "revoked_denied": true,
+        "key_rollover": true,
+        "stale_rejected": true,
+        "converged": true,
+        "audit": [
+          {
+            "decisions": 534,
+            "logged": 533,
+            "withheld_without_log": 1,
+            "outcomes": {
+              "ok": 338,
+              "error": 1,
+              "denied": 194
+            },
+            "methods": {
+              "topic_snapshot": 533
+            },
+            "matched": true
+          },
+          {
+            "decisions": 530,
+            "logged": 530,
+            "withheld_without_log": 0,
+            "outcomes": {
+              "ok": 336,
+              "denied": 192,
+              "error": 2
+            },
+            "methods": {
+              "topic_snapshot": 529,
+              "record": 1
+            },
+            "matched": true
+          }
+        ],
+        "recovery": {
+          "restore_ms": 3567.078,
+          "data_loss_s": 0,
+          "audit": {
+            "decisions": 2,
+            "logged": 2,
+            "withheld_without_log": 0,
+            "outcomes": {
+              "ok": 1,
+              "denied": 1
+            },
+            "methods": {
+              "topic_snapshot": 2
+            },
+            "matched": true
+          }
+        },
+        "checks": {
+          "responses": true,
+          "cli": true,
+          "sync": true,
+          "restore": true
+        },
+        "passed": true
+      }
+    ],
+    "boundary": {
+      "sites": 2000,
+      "first_ms": 250.26,
+      "serialized_bytes": 463273,
+      "generated": {
+        "py": 334,
+        "java": 334,
+        "kt": 333,
+        "ts": 332,
+        "js": 332,
+        "go": 332
+      },
+      "checks": [
+        {
+          "version": 1,
+          "grant": 3,
+          "checked_out": 1,
+          "previous_expected": 1999,
+          "outcome": "compared",
+          "links_after": 0,
+          "saved_unchanged": true,
+          "review_ms": 1398.85
+        },
+        {
+          "version": 1,
+          "grant": 2,
+          "checked_out": 1,
+          "previous_expected": 1000,
+          "outcome": "compared",
+          "links_after": 0,
+          "saved_unchanged": true,
+          "review_ms": 999.3
+        },
+        {
+          "version": 1,
+          "grant": 1,
+          "checked_out": 1,
+          "previous_expected": 0,
+          "outcome": "compared",
+          "links_after": 0,
+          "saved_unchanged": true,
+          "review_ms": 1061.1
+        },
+        {
+          "version": 2,
+          "grant": 3,
+          "checked_out": 1,
+          "previous_expected": 2000,
+          "outcome": "local_only",
+          "links_after": null,
+          "saved_unchanged": true,
+          "review_ms": 1289.39
+        },
+        {
+          "version": 2,
+          "grant": 2,
+          "checked_out": 1,
+          "previous_expected": 1000,
+          "outcome": "compared",
+          "links_after": 0,
+          "saved_unchanged": true,
+          "review_ms": 1020.44
+        }
+      ],
+      "audit": {
+        "decisions": 11,
+        "logged": 11,
+        "withheld_without_log": 0,
+        "outcomes": {
+          "ok": 9,
+          "error": 2
+        },
+        "methods": {
+          "topic_snapshot": 11
+        },
+        "matched": true
+      }
+    },
+    "compose_failure": "snapshot_changed",
+    "after_fix": {
+      "sdk": {
+        "transport": "MCP over HTTPS",
+        "client": "1.30.0",
+        "rows": [
+          {
+            "protocol": "2025-06-18",
+            "tools": 45,
+            "dependencies": 2
+          },
+          {
+            "protocol": "2025-06-18",
+            "tools": 45,
+            "dependencies": 0
+          }
+        ]
+      },
+      "disabled": {
+        "live_portal": true,
+        "download": false,
+        "topics": false
+      },
+      "enabled": {
+        "transport": "HTTPS",
+        "cross_grant_pin_rejected": true,
+        "anonymous_rejected": true,
+        "rows": [
+          {
+            "authorized": 3,
+            "published_citations": 2,
+            "local": 0,
+            "base": "matched_base"
+          },
+          {
+            "authorized": 1,
+            "published_citations": 0,
+            "local": 0,
+            "base": "matched_base"
+          }
+        ]
+      },
+      "topics": {
+        "transport": "HTTPS",
+        "missing_scope_rejected": true,
+        "rows": [
+          {
+            "authorized": 3,
+            "previous": 2,
+            "proposed": 0
+          },
+          {
+            "authorized": 1,
+            "previous": 0,
+            "proposed": 0
+          }
+        ]
+      },
+      "rollback": {
+        "live_portal": true,
+        "download": false,
+        "topics": false
+      },
+      "audits": {
+        "registry.ok": 4,
+        "published_evidence.denied": 3,
+        "topic_snapshot.denied": 3,
+        "published_evidence.ok": 2,
+        "published_evidence.error": 1,
+        "topic_snapshot.ok": 4
+      },
+      "gateway": "contextvoyage 1.1.86"
+    }
+  },
+  "installed": [
+    {
+      "store": "sqlite",
+      "developers": {
+        "trials": [
+          {
+            "case": "retained",
+            "ms": 911.442,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "narrow",
+            "ms": 1009.338,
+            "grant": 2,
+            "local": 1,
+            "previous": 1,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "single",
+            "ms": 1014.098,
+            "grant": 1,
+            "local": 1,
+            "previous": 0,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "deletion",
+            "ms": 1021.758,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "renamed",
+            "ms": 1244.05,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "updated_listener",
+            "ms": 1395.523,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "untracked",
+            "ms": 1206.251,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 2,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "staged",
+            "ms": 1336.341,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "committed",
+            "ms": 1066.839,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches",
+            "ms": 1292.013,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches_staged",
+            "ms": 1412.072,
+            "grant": 2,
+            "local": 2,
+            "previous": 1,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          }
+        ],
+        "concurrency": 11,
+        "p95_ms": 1412.072
+      },
+      "load": {
+        "clients": 8,
+        "refreshes": 4,
+        "reads_during_pending_change": 128,
+        "attempts": 256,
+        "status": {
+          "200": 160,
+          "403": 96
+        },
+        "p95_ms": 48.559,
+        "max_ms": 54.146,
+        "timeouts": 0,
+        "mixed_results": 0
+      },
+      "sync_ms": [
+        85.593,
+        94.935
+      ],
+      "interruption_rolled_back": true,
+      "revoked_denied": true,
+      "key_rollover": true,
+      "stale_rejected": true,
+      "converged": true,
+      "audit": [
+        {
+          "decisions": 150,
+          "logged": 149,
+          "withheld_without_log": 1,
+          "outcomes": {
+            "ok": 98,
+            "error": 1,
+            "denied": 50
+          },
+          "methods": {
+            "topic_snapshot": 149
+          },
+          "matched": true
+        },
+        {
+          "decisions": 146,
+          "logged": 146,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 96,
+            "denied": 48,
+            "error": 2
+          },
+          "methods": {
+            "topic_snapshot": 145,
+            "record": 1
+          },
+          "matched": true
+        }
+      ],
+      "recovery": {
+        "restore_ms": 428.711,
+        "data_loss_s": 0,
+        "audit": {
+          "decisions": 2,
+          "logged": 2,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 1,
+            "denied": 1
+          },
+          "methods": {
+            "topic_snapshot": 2
+          },
+          "matched": true
+        }
+      },
+      "checks": {
+        "responses": true,
+        "cli": true,
+        "sync": true,
+        "restore": true
+      },
+      "passed": true
+    },
+    {
+      "store": "postgresql",
+      "developers": {
+        "trials": [
+          {
+            "case": "retained",
+            "ms": 962.803,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "narrow",
+            "ms": 984.677,
+            "grant": 2,
+            "local": 1,
+            "previous": 1,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "single",
+            "ms": 975.94,
+            "grant": 1,
+            "local": 1,
+            "previous": 0,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "deletion",
+            "ms": 984.102,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "renamed",
+            "ms": 1215.96,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "updated_listener",
+            "ms": 1262.032,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "untracked",
+            "ms": 1256.044,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 2,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "staged",
+            "ms": 1304.733,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "committed",
+            "ms": 959.908,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches",
+            "ms": 1306.17,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches_staged",
+            "ms": 1373.256,
+            "grant": 2,
+            "local": 2,
+            "previous": 1,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          }
+        ],
+        "concurrency": 11,
+        "p95_ms": 1373.256
+      },
+      "load": {
+        "clients": 8,
+        "refreshes": 4,
+        "reads_during_pending_change": 128,
+        "attempts": 256,
+        "status": {
+          "200": 160,
+          "403": 96
+        },
+        "p95_ms": 48.607,
+        "max_ms": 54.255,
+        "timeouts": 0,
+        "mixed_results": 0
+      },
+      "sync_ms": [
+        100.762,
+        133.36
+      ],
+      "interruption_rolled_back": true,
+      "revoked_denied": true,
+      "key_rollover": true,
+      "stale_rejected": true,
+      "converged": true,
+      "audit": [
+        {
+          "decisions": 150,
+          "logged": 149,
+          "withheld_without_log": 1,
+          "outcomes": {
+            "ok": 98,
+            "error": 1,
+            "denied": 50
+          },
+          "methods": {
+            "topic_snapshot": 149
+          },
+          "matched": true
+        },
+        {
+          "decisions": 146,
+          "logged": 146,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 96,
+            "denied": 48,
+            "error": 2
+          },
+          "methods": {
+            "topic_snapshot": 145,
+            "record": 1
+          },
+          "matched": true
+        }
+      ],
+      "recovery": {
+        "restore_ms": 644.01,
+        "data_loss_s": 0,
+        "audit": {
+          "decisions": 2,
+          "logged": 2,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 1,
+            "denied": 1
+          },
+          "methods": {
+            "topic_snapshot": 2
+          },
+          "matched": true
+        }
+      },
+      "checks": {
+        "responses": true,
+        "cli": true,
+        "sync": true,
+        "restore": true
+      },
+      "passed": true
+    },
+    {
+      "store": "sqlite",
+      "developers": {
+        "trials": [
+          {
+            "case": "retained",
+            "ms": 953.303,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "narrow",
+            "ms": 948.163,
+            "grant": 2,
+            "local": 1,
+            "previous": 1,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "single",
+            "ms": 950.778,
+            "grant": 1,
+            "local": 1,
+            "previous": 0,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "deletion",
+            "ms": 967.942,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "renamed",
+            "ms": 1201.853,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "updated_listener",
+            "ms": 1203.198,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "untracked",
+            "ms": 1205.846,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 2,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "staged",
+            "ms": 1174.96,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "committed",
+            "ms": 933.229,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches",
+            "ms": 1232.592,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches_staged",
+            "ms": 1316.967,
+            "grant": 2,
+            "local": 2,
+            "previous": 1,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          }
+        ],
+        "concurrency": 11,
+        "p95_ms": 1316.967
+      },
+      "load": {
+        "clients": 8,
+        "refreshes": 4,
+        "reads_during_pending_change": 512,
+        "attempts": 1024,
+        "status": {
+          "200": 640,
+          "403": 384
+        },
+        "p95_ms": 52.86,
+        "max_ms": 65.465,
+        "timeouts": 0,
+        "mixed_results": 0
+      },
+      "sync_ms": [
+        87.04,
+        94.623
+      ],
+      "interruption_rolled_back": true,
+      "revoked_denied": true,
+      "key_rollover": true,
+      "stale_rejected": true,
+      "converged": true,
+      "audit": [
+        {
+          "decisions": 534,
+          "logged": 533,
+          "withheld_without_log": 1,
+          "outcomes": {
+            "ok": 338,
+            "error": 1,
+            "denied": 194
+          },
+          "methods": {
+            "topic_snapshot": 533
+          },
+          "matched": true
+        },
+        {
+          "decisions": 530,
+          "logged": 530,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 336,
+            "denied": 192,
+            "error": 2
+          },
+          "methods": {
+            "topic_snapshot": 529,
+            "record": 1
+          },
+          "matched": true
+        }
+      ],
+      "recovery": {
+        "restore_ms": 459.609,
+        "data_loss_s": 0,
+        "audit": {
+          "decisions": 2,
+          "logged": 2,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 1,
+            "denied": 1
+          },
+          "methods": {
+            "topic_snapshot": 2
+          },
+          "matched": true
+        }
+      },
+      "checks": {
+        "responses": true,
+        "cli": true,
+        "sync": true,
+        "restore": true
+      },
+      "passed": true
+    },
+    {
+      "store": "postgresql",
+      "developers": {
+        "trials": [
+          {
+            "case": "retained",
+            "ms": 917.034,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "narrow",
+            "ms": 927.361,
+            "grant": 2,
+            "local": 1,
+            "previous": 1,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "single",
+            "ms": 1018.267,
+            "grant": 1,
+            "local": 1,
+            "previous": 0,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "deletion",
+            "ms": 920.694,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "renamed",
+            "ms": 1267.821,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "updated_listener",
+            "ms": 1276.74,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "untracked",
+            "ms": 1332.412,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 2,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "staged",
+            "ms": 1355.11,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "committed",
+            "ms": 1047.12,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches",
+            "ms": 1350.543,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches_staged",
+            "ms": 1401.329,
+            "grant": 2,
+            "local": 2,
+            "previous": 1,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          }
+        ],
+        "concurrency": 11,
+        "p95_ms": 1401.329
+      },
+      "load": {
+        "clients": 8,
+        "refreshes": 4,
+        "reads_during_pending_change": 512,
+        "attempts": 1024,
+        "status": {
+          "200": 640,
+          "403": 384
+        },
+        "p95_ms": 52.784,
+        "max_ms": 142.567,
+        "timeouts": 0,
+        "mixed_results": 0
+      },
+      "sync_ms": [
+        99.38,
+        157.084
+      ],
+      "interruption_rolled_back": true,
+      "revoked_denied": true,
+      "key_rollover": true,
+      "stale_rejected": true,
+      "converged": true,
+      "audit": [
+        {
+          "decisions": 534,
+          "logged": 533,
+          "withheld_without_log": 1,
+          "outcomes": {
+            "ok": 338,
+            "error": 1,
+            "denied": 194
+          },
+          "methods": {
+            "topic_snapshot": 533
+          },
+          "matched": true
+        },
+        {
+          "decisions": 530,
+          "logged": 530,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 336,
+            "denied": 192,
+            "error": 2
+          },
+          "methods": {
+            "topic_snapshot": 529,
+            "record": 1
+          },
+          "matched": true
+        }
+      ],
+      "recovery": {
+        "restore_ms": 3709.557,
+        "data_loss_s": 0,
+        "audit": {
+          "decisions": 2,
+          "logged": 2,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 1,
+            "denied": 1
+          },
+          "methods": {
+            "topic_snapshot": 2
+          },
+          "matched": true
+        }
+      },
+      "checks": {
+        "responses": true,
+        "cli": true,
+        "sync": true,
+        "restore": true
+      },
+      "passed": true
+    }
+  ],
+  "boundary": {
+    "sites": 2000,
+    "first_ms": 89.74,
+    "serialized_bytes": 463273,
+    "generated": {
+      "py": 334,
+      "java": 334,
+      "kt": 333,
+      "ts": 332,
+      "js": 332,
+      "go": 332
+    },
+    "checks": [
+      {
+        "version": 1,
+        "grant": 3,
+        "checked_out": 1,
+        "previous_expected": 1999,
+        "outcome": "compared",
+        "links_after": 0,
+        "saved_unchanged": true,
+        "review_ms": 415.16
+      },
+      {
+        "version": 1,
+        "grant": 2,
+        "checked_out": 1,
+        "previous_expected": 1000,
+        "outcome": "compared",
+        "links_after": 0,
+        "saved_unchanged": true,
+        "review_ms": 525.92
+      },
+      {
+        "version": 1,
+        "grant": 1,
+        "checked_out": 1,
+        "previous_expected": 0,
+        "outcome": "compared",
+        "links_after": 0,
+        "saved_unchanged": true,
+        "review_ms": 500
+      },
+      {
+        "version": 2,
+        "grant": 3,
+        "checked_out": 1,
+        "previous_expected": 2000,
+        "outcome": "local_only",
+        "links_after": null,
+        "saved_unchanged": true,
+        "review_ms": 356.17
+      },
+      {
+        "version": 2,
+        "grant": 2,
+        "checked_out": 1,
+        "previous_expected": 1000,
+        "outcome": "compared",
+        "links_after": 0,
+        "saved_unchanged": true,
+        "review_ms": 416.85
+      }
+    ],
+    "audit": {
+      "decisions": 11,
+      "logged": 11,
+      "withheld_without_log": 0,
+      "outcomes": {
+        "ok": 9,
+        "error": 2
+      },
+      "methods": {
+        "topic_snapshot": 11
+      },
+      "matched": true
+    }
+  },
+  "compose": {
+    "sdk": {
+      "transport": "MCP over HTTPS",
+      "client": "1.30.0",
+      "rows": [
+        {
+          "protocol": "2025-06-18",
+          "tools": 45,
+          "dependencies": 2
+        },
+        {
+          "protocol": "2025-06-18",
+          "tools": 45,
+          "dependencies": 0
+        }
+      ]
+    },
+    "disabled": {
+      "live_portal": true,
+      "download": false,
+      "topics": false
+    },
+    "enabled": {
+      "transport": "HTTPS",
+      "cross_grant_pin_rejected": true,
+      "anonymous_rejected": true,
+      "rows": [
+        {
+          "authorized": 3,
+          "published_citations": 2,
+          "local": 0,
+          "base": "matched_base"
+        },
+        {
+          "authorized": 1,
+          "published_citations": 0,
+          "local": 0,
+          "base": "matched_base"
+        }
+      ]
+    },
+    "topics": {
+      "transport": "HTTPS",
+      "missing_scope_rejected": true,
+      "rows": [
+        {
+          "authorized": 3,
+          "previous": 2,
+          "proposed": 0
+        },
+        {
+          "authorized": 1,
+          "previous": 0,
+          "proposed": 0
+        }
+      ]
+    },
+    "rollback": {
+      "live_portal": true,
+      "download": false,
+      "topics": false
+    },
+    "audits": {
+      "registry.ok": 4,
+      "published_evidence.denied": 3,
+      "topic_snapshot.denied": 3,
+      "published_evidence.ok": 2,
+      "published_evidence.error": 1,
+      "topic_snapshot.ok": 4
+    },
+    "gateway": "contextvoyage 1.1.86"
+  }
+}

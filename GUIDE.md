@@ -150,6 +150,8 @@ contextvoyage --version
 
 `contextvoyage update` is an alias for `contextvoyage upgrade`. Both use uv to upgrade the current tool installation. For pipx installations, use `pipx upgrade contextvoyage`.
 
+Operators publishing multiple Git checkout indexes can [compact the read-only replica](architecture/OPERATIONS.md#compact-a-read-only-replica). This optional step never changes local workspaces. Leave it off for the usual format or republish without the flag to switch back.
+
 Before upgrading from 0.x, [back up the workspace and record its configuration](architecture/READINESS.md#upgrade-and-rollback). Restart running dashboard, watch and MCP processes after upgrading. Run `contextvoyage refresh` from your project to refresh the index with the saved folder selection.
 
 When upgrading to 1.1.71, update readers and writers, review [tool grants](GATEWAY.md#limit-tools-and-check-service-health), install the updated languages extra if needed and perform one full refresh before selective refreshes. [Explore setup](architecture/AGENT_CONTEXT.md#upgrade-and-roll-back) covers new Rust source retention, mixed JavaScript and TypeScript compilation, and shared snapshots.
@@ -430,6 +432,8 @@ contextvoyage --db graph.sqlite enterprise-review --expect expected.json orders/
 In `contextvoyage web --workspace shop`, use **Team review → Local Changes** to select staged, unstaged or untracked files from the active Git checkouts. Use **Search all changes** to find a repository, path or Git status across pages. Choose **Build review draft** to see who to involve, follow source citations and check suggested tests. Under **Compare changes**, choose **HEAD to working files** or **HEAD to staged files**. The latter uses the same staged blobs as `contextvoyage review --staged`.
 
 For an approved [offline comparison](architecture/ENTERPRISE.md#compare-a-private-proposal-with-published-callers), open **Compare with published callers**. Choose the downloaded file and enter its portal checksum. Build the draft to see the two views side by side. The download stays separate from the draft. Check the portal again before using the evidence.
+
+If the team has enabled [online topic comparison](architecture/ENTERPRISE.md#compare-live-topics-with-private-changes), use `ctxv review --workspace "$PWD" --live-topics /private/access.json --json` in the CLI. On a matching, fresh release the result lists prior and proposed event links across the granted repositories. For separate feature branches set `bases` to each checkout’s published commit. Check `live_topics.status` before using the result. Omit the flag for a local review.
 
 The default **Indexed draft** builds Markdown from the saved index without an LLM. The dashboard checks selected indexed files against disk. For changed files, choose **Reindex and rebuild draft**. Other files may have changed since refresh. Use **Edit draft** and **Download Markdown** to prepare a pull request handoff. The [Commerce sample](https://linson007.github.io/contextvoyage/dashboard.html?view=review) offers preset changes and **Preview draft**. Open a synchronized hub with `contextvoyage web --graph graph.sqlite` for **Enterprise review** and private migration notes. Restart the dashboard after upgrading.
 
@@ -713,7 +717,7 @@ The [manifest](demo/partners/contracts.contextvoyage.jsonl) supplies the alias, 
 
 ### Resolve TypeScript calls across files
 
-The optional Java, Go and TypeScript compilers automatically group a fresh Git checkout as one repository. A workspace of sibling checkouts keeps them separate. For folder grants use `--compiler-scope restricted`. Existing indexes retain isolation until you [choose a compiler scope](architecture/COMPILER.md#choose-a-compiler-scope).
+The optional Java, Kotlin, Go and TypeScript compilers automatically group a fresh Git checkout as one repository. A workspace of sibling checkouts keeps them separate. For folder grants use `--compiler-scope restricted`. Existing indexes retain isolation until you [choose a compiler scope](architecture/COMPILER.md#choose-a-compiler-scope).
 
 The optional TypeScript compiler belongs beside the ContextVoyage installation that builds the index. Installing it in the application you are inspecting will not enable the helper. Use Node.js and npm. Pick one of the following setups.
 
@@ -744,7 +748,9 @@ With `--typescript`, the MCP tool `index_status` reports `typescript_unresolved_
 
 ### Java and Go
 
-Add `--java` with JDK 17+ on PATH for [Java method resolution](architecture/COMPILER.md#java-method-resolution). Add `--go` with Go on PATH for [Go package resolution](architecture/COMPILER.md#go-package-resolution). Both compilers work within top-level directories. Check [unresolved calls](architecture/COMPILER.md#unresolved-java-and-go-calls) before treating a missing path as evidence of no impact.
+Add `--java` with JDK 17+ on PATH for [Java method resolution](architecture/COMPILER.md#java-method-resolution). Add `--go` with Go on PATH for [Go package resolution](architecture/COMPILER.md#go-package-resolution). Check [unresolved calls](architecture/COMPILER.md#unresolved-java-and-go-calls) before interpreting a missing path.
+
+For trusted, self-contained Kotlin/JVM sources, [verify a Kotlin caller](architecture/COMPILER.md#kotlin-jvm-calls) using `--kotlin`. This needs a standalone Kotlin compiler and a JDK. Upgrade readers before enabling it. Older releases refuse these snapshots to protect nested folder grants. Run a full refresh with `--no-kotlin` in a saved workspace or rebuild a standalone index without the flag before reverting to an older reader.
 
 For [FastAPI, NestJS and .NET injection](architecture/INJECTION.md), open **Dependency graph** and follow `injects` from the consuming function or class. Check the provider and registration citations. The [three-language example](architecture/INJECTION.md#try-all-three-source-resolvers) also works with the CLI. FastAPI uses Python’s built-in AST. NestJS and C# require the language extra. Reinstall it to add the C# parser. Run a full refresh after upgrading, republish private replicas and restart readers. Source-enabled indexes now retain supported `.cs` files.
 
@@ -894,7 +900,7 @@ Filter the [generated MCP reference](https://linson007.github.io/contextvoyage/t
 
 | MCP tool | Inputs | Result |
 |---|---|---|
-| `contextvoyage_explore` | query, optional to, limit, source, max_bytes, expected_generation | [One coding answer](architecture/AGENT_CONTEXT.md) with matches, caller or path evidence, suggested tests, indexed snippets when permitted, coverage and freshness |
+| `contextvoyage_explore` | query, optional to, sites, limit, source, max_bytes, expected_generation | [One coding answer](architecture/AGENT_CONTEXT.md) or [exact relationship lines](architecture/AGENT_CONTEXT.md#check-exact-relationship-lines) with scope and freshness |
 | `locate_code` | query, optional task, kind, mode, limit and max_bytes | Use [method context](architecture/CONTEXT.md#retrieve-method-context) for ranked methods with caller and dependency citations. Locate code by route, topic or identifier. Use `task=auto` for stack frames, file locations and prose. `kind=functions` ranks individual methods |
 | `search_code` | query, optional strategy and limit | Ranked source pointers in an opt-in code index |
 | `file_history` | path, optional limit | Recent commits and optional cross-repository issue matches for a file. Subjects require `--code` |
@@ -1047,13 +1053,13 @@ Repeat `--exclude` to skip directory names anywhere in the tree. Use `--include`
 
 Direct dependency edges cover literal requirements, PEP 621 project dependencies, npm runtime, optional and peer declarations, Go requirements and common Gradle coordinates alongside Maven. JSON and TOML citations identify the manifest as a whole. Versions, build logic, transitive dependencies and environment markers need manual review. Python 3.9 and 3.10 need `tomli` for pyproject files. See [accuracy and limitations](architecture/ACCURACY.md).
 
-**Index upgrade** Run your usual index command once after upgrading to format 35. It rebuilds earlier indexes. Rebuild and republish replicas from matching shards. Install [language dependencies](CONTRIBUTING.md#run-locally) for Go, Java, JavaScript registration parsing and YAML.
+**Index upgrade** Run your usual index command once after upgrading to format 35. It rebuilds earlier indexes. Rebuild and republish replicas from matching shards. Install [language dependencies](CONTRIBUTING.md#run-locally) for additional parsers. The optional Kotlin compiler requires [a separate reader upgrade](architecture/COMPILER.md#kotlin-jvm-calls) before enabling `--kotlin` on format 35.
 
 - **Python** follows recognized routes, HTTP calls, topic publishers and subscribers, [imported functions](architecture/COMPILER.md#python-imports-and-argument-flow) and [local values and branch guards](architecture/SLICES.md#python-local-values).
 - **Rust** uses the optional grammar for declarations and [inferred calls](architecture/AGENT_CONTEXT.md#language-coverage). Cargo, procedural macros and dynamic dispatch are outside this analysis.
 - **Java** recognizes common Spring mapping annotations, KafkaListener, kafkaTemplate.send and selected restTemplate methods. **TypeScript** recognizes consumer.subscribe and producer.send with literal topic objects, fetch and axios verbs. **Go** recognizes http.Get, Post and PostForm. These syntax patterns do not resolve receiver types or overloads.
 - **Additional syntax patterns** include Python requests sessions and request methods, self.client, literal APIRouter prefixes, Flask blueprint routes, KafkaProducer and AIOKafkaConsumer. Python joins cover checkout/src layouts, explicit checkout.module.function imports and one level of function re-exports through __init__.py. Dynamic receivers, wildcard exports, mount prefixes and shadowed variables can produce missing or spurious matches.
-- **Messaging and clients** include RabbitListener, StreamBridge, named KafkaTemplate variables, restTemplate.exchange, axios objects in JS, MJS, TS and TSX, Go HandleFunc, NewRequest and selected kafka-go literals. Kotlin supports selected literal Spring annotations, client calls and publishers. These are syntax candidates. No Kotlin build or compiler runs.
+- **Messaging and clients** include RabbitListener, StreamBridge, named KafkaTemplate variables, restTemplate.exchange, axios objects in JS, MJS, TS and TSX, Go HandleFunc, NewRequest and selected kafka-go literals. Kotlin supports selected literal Spring annotations, client calls and publishers. These are syntax candidates even with [optional Kotlin JVM call analysis](architecture/COMPILER.md#kotlin-jvm-calls). The default runs no Kotlin compiler.
 - **Client configuration** includes TypeScript `{uri, verb}` calls, [endpoint tables and inline platform routes](architecture/ENTERPRISE.md#check-inferred-links). Spring settings can refer to a URL base in the same file, and selected Spring URI builders can carry that configuration to a client. Cloud Stream YAML can link a StreamBridge send to a destination. MyBatis mapper XML contributes literal SQL table references.
 - **HTTP joins** require a matching method, route template and service host. Hosts resolve through the [service registry](architecture/ENTERPRISE.md#name-your-services), application names, folders and Kubernetes services. An ambiguous host stays unresolved. A Go handler without a method accepts any supported verb. Duplicate route declarations receive file-qualified identities. Check for aliases, ports, proxy rewrites and dynamic path parameters. Spring mappings include a literal `server.servlet.context-path` in module settings or a [uniquely matched shared file](architecture/CONTEXT.md#spring-service-identity).
 - **Coverage** includes parse failures, unsupported file counts and excluded folder names in unrestricted filesystem indexes. Git and restricted results omit aggregate skip counts. The default exclusions include `build`, `dist`, `venv` and `.opencode`. Filesystem scans also skip `target` beside a Maven `pom.xml`. Python impact reports unknown paths and symbols separately from parsing failures.

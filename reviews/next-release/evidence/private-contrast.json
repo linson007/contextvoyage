@@ -1,0 +1,34 @@
+[
+  {
+    "surface": "dashboard-partial-review",
+    "width": 390,
+    "tag": "TEXTAREA",
+    "ink": "rgb(25, 35, 59)",
+    "back": "rgb(255, 255, 255)",
+    "contrast": 15.614
+  },
+  {
+    "surface": "dashboard-published-callers",
+    "width": 1350,
+    "tag": "TEXTAREA",
+    "ink": "rgb(25, 35, 59)",
+    "back": "rgb(255, 255, 255)",
+    "contrast": 15.614
+  },
+  {
+    "surface": "dashboard-published-callers",
+    "width": 390,
+    "tag": "TEXTAREA",
+    "ink": "rgb(25, 35, 59)",
+    "back": "rgb(255, 255, 255)",
+    "contrast": 15.614
+  },
+  {
+    "surface": "portal-citation",
+    "width": 1250,
+    "tag": "PRE",
+    "ink": "rgb(25, 35, 59)",
+    "back": "rgb(245, 247, 251)",
+    "contrast": 14.558
+  }
+]

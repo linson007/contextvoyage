@@ -141,7 +141,7 @@ def pilot(root, server):
     renew(root)
 
 
-def token(root, subject):
+def token(root, subject, *, topics=False):
     import jwt
 
     policy = json.loads(org_providers.private(root / "server" / "issuer.json", 1 << 20))
@@ -154,7 +154,9 @@ def token(root, subject):
         aud=policy["audience"],
         iat=issued,
         exp=issued + 900,
-        scope="contextvoyage:read contextvoyage:admin contextvoyage:review",
+        scope="contextvoyage:read contextvoyage:topics"
+        if topics
+        else "contextvoyage:read contextvoyage:admin contextvoyage:review",
         client_id="pilot",
         jti=secrets.token_hex(16),
     )

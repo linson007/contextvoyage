@@ -34,6 +34,10 @@ An authorized folder with no visible code chunks returns empty semantic matches 
 
 ## Method context permissions
 
+Upgrade all gateway and replica readers before enabling [Kotlin JVM analysis](architecture/COMPILER.md#kotlin-jvm-calls). Older gateways refuse snapshots with the `35+kt` marker. Use restricted compiler scope for folder grants. Verify that a caller inside the grant cannot expose a destination in another folder through search or graph traversal. Disable the option at the writer and republish before rolling the gateway back.
+
+For [compacted Git replicas](architecture/OPERATIONS.md#compact-a-read-only-replica), keep direct database access private. Reconnect on a grant change. Compare a known positive and a denied lookup on each host before directing traffic to it. Measure grant setup as well as warm queries.
+
 When a client selects [planned lookup](architecture/CONTEXT.md#plan-a-multi-part-lookup), the extra lexical search runs under the same grants and snapshot. The retry reuses a request-local scoped FTS index when it fits. Larger scopes may scan visible matches twice. MCP omits a `locate_code` next step outside the effective tool list.
 
 A grant for `locate_code` also permits [method context](architecture/CONTEXT.md#retrieve-method-context). Review that grant before upgrading. It can return visible method identifiers, neighboring relationships and citation metadata, and use retained Git subjects for ranking. Source reads still require `file_at`. Restart gateway readers and reconnect clients. Test a denied caller as well as an allowed method after refreshing region-aligned indexes. For a configured topic, verify that the setting citation disappears when its folder is excluded. A visible listener alone cannot establish the effective deployment value.
@@ -131,6 +135,8 @@ For an approved offline pilot, add `--review-evidence` alongside `--review-state
 
 For [Compose and Helm](architecture/DEPLOYMENTS.md#optional-evidence-downloads), use the explicit gateway switch in addition to the review portal setting. Both deployments default to disabled downloads.
 
+The independent [live topic option](architecture/DEPLOYMENTS.md#optional-live-topic-comparisons) uses the same HTTPS endpoint and an extra token scope. The CLI calls `/review/api` with `topic_snapshot` and empty parameters. Both the server switch and the scope are required. The response includes sensitive topic metadata within the whole-repository grant. No private proposal is accepted and no write permission is needed.
+
 Add `--review-state reviews.sqlite` to enable the optional [shared Enterprise portal](architecture/ENTERPRISE.md#start-the-shared-portal). Register a plan first. Serve `/review` and its assets and API on the gateway origin. Only registered whole-repository grants participate. Updates require the additional `contextvoyage:review` scope and the registered caller ID. Access to MCP stays read-only. The private `contextvoyage web` server and its Find in Files view are separate and must never be proxied.
 
 When the issuer policy alone should decide access, replace `--policy` with `--token-grants-only`. Every request still needs a valid token.
@@ -152,6 +158,8 @@ For a coding agent that needs locations, callers, test suggestions and owner cit
 ```
 
 This grant permits searches against indexed text and returns metadata including matched terms, paths, graph facts and owner identifiers. It omits source windows. To enable excerpts, grant `["contextvoyage_explore","file_at"]` to the same principal at every applicable policy layer. That also grants direct reads of retained files. `get_evidence` alone does not enable these windows. `source=none` is a per-call preference. Authorization comes from server-side grants. Folder arrays with no tool restrictions include new registry entries, so review them before upgrading.
+
+The optional [sites argument](architecture/AGENT_CONTEXT.md#check-exact-relationship-lines) uses the same grants. It can return a path, line and evidence without an excerpt. Verify the permitted folders and source policy with a known allowed and excluded target after a server upgrade.
 
 Use a gateway relay for shared accounts. `serve --explore` is a local profile with direct index access. Check `tools/list` and exercise a visible caller, an excluded caller, a request for excerpts and a revoked grant before rolling out. For follow-ups pin the visible `expected_generation`. Shared sessions rely on published revisions. A client cannot request a server-side comparison with a local checkout. See [team verification](architecture/TEAM.md#exercise-explore-under-load).
 

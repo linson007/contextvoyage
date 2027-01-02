@@ -65,9 +65,17 @@ class Deployment(unittest.TestCase):
         ):
             with self.assertRaisesRegex(ValueError, "REVIEW_PORTAL"):
                 compose_runtime.gateway()
-            os.environ.update(REVIEW_PORTAL="true", REVIEW_EVIDENCE="false")
+            os.environ.update(REVIEW_EVIDENCE="false", REVIEW_TOPICS="true")
+            with self.assertRaisesRegex(ValueError, "REVIEW_PORTAL"):
+                compose_runtime.gateway()
+            os.environ.update(REVIEW_PORTAL="true", REVIEW_TOPICS="false")
             compose_runtime.gateway()
             self.assertIn("--review-state", launch.call_args.args)
+            self.assertNotIn("--review-evidence", launch.call_args.args)
+            self.assertNotIn("--review-topics", launch.call_args.args)
+            os.environ.update(REVIEW_TOPICS="true")
+            compose_runtime.gateway()
+            self.assertIn("--review-topics", launch.call_args.args)
             self.assertNotIn("--review-evidence", launch.call_args.args)
             os.environ.update(REVIEW_EVIDENCE="true")
             compose_runtime.gateway()
@@ -93,6 +101,21 @@ class Deployment(unittest.TestCase):
             self.assertNotEqual(previous, (self.root / "token").read_bytes())
             issuer = json.loads((server / "issuer.json").read_text())
             self.assertEqual(issuer["audience"], "https://127.0.0.1:39997/mcp")
+            import jwt
+
+            key = jwt.PyJWK.from_dict(issuer["jwks"]["keys"][0])
+
+            def scopes(token):
+                claims = jwt.decode(
+                    token, key, algorithms=["RS256"], audience=issuer["audience"], issuer=issuer["issuer"]
+                )
+                return set(claims["scope"].split())
+
+            self.assertNotIn("contextvoyage:topics", scopes(previous))
+            self.assertEqual(
+                scopes(compose_setup.token(self.root, "limited", topics=True)),
+                {"contextvoyage:read", "contextvoyage:topics"},
+            )
         config = argparse.Namespace(
             command="configure",
             directory=self.home / "real",
@@ -121,12 +144,19 @@ class Deployment(unittest.TestCase):
         command = ["docker", "compose", "-f", str(ROOT / "deploy/compose.yaml"), "config", "--format", "json"]
         env = dict(os.environ, CONTEXTVOYAGE_CONFIG=str(self.root), COMPOSE_DISABLE_ENV_FILE="1")
         env.pop("CONTEXTVOYAGE_REVIEW_EVIDENCE", None)
+        env.pop("CONTEXTVOYAGE_REVIEW_TOPICS", None)
         config = json.loads(subprocess.check_output(command, cwd=self.home, env=env))
         services = config["services"]
         self.assertEqual(services["gateway"]["environment"]["REVIEW_EVIDENCE"], "false")
-        env.update(CONTEXTVOYAGE_REVIEWS="true", CONTEXTVOYAGE_REVIEW_EVIDENCE="true")
+        self.assertEqual(services["gateway"]["environment"]["REVIEW_TOPICS"], "false")
+        env.update(
+            CONTEXTVOYAGE_REVIEWS="true",
+            CONTEXTVOYAGE_REVIEW_EVIDENCE="true",
+            CONTEXTVOYAGE_REVIEW_TOPICS="true",
+        )
         pilot = json.loads(subprocess.check_output(command, cwd=self.home, env=env))["services"]
         self.assertEqual(pilot["gateway"]["environment"]["REVIEW_EVIDENCE"], "true")
+        self.assertEqual(pilot["gateway"]["environment"]["REVIEW_TOPICS"], "true")
         self.assertEqual(pilot["gateway"]["environment"]["REVIEW_PORTAL"], "true")
         self.assertTrue(config["networks"]["database"]["internal"])
         self.assertNotIn("ports", services["postgres"])
@@ -196,6 +226,12 @@ class Chart(unittest.TestCase):
         self.assertNotIn("--review-state=", default)
         self.assertNotIn("--review-evidence", normal)
         self.assertNotIn("--review-evidence", default)
+        self.assertNotIn("--review-topics", default)
+        live = self.render(*scoped, "query.reviews=true", "query.reviewTopics=true")
+        self.assertEqual(live.count("--review-topics"), 1)
+        self.assertNotIn("--review-evidence", live)
+        self.render(*scoped, "query.reviewTopics=true", error="Enable query.reviews")
+        self.render(*scoped, "query.reviews=true", "query.reviewTopics=unexpected", error="boolean")
         pilot = self.render(*scoped, "query.reviews=true", "query.reviewEvidence=true")
         self.assertEqual(pilot.count("--review-evidence"), 1)
         self.render(*scoped, "query.reviewEvidence=true", error="Enable query.reviews")

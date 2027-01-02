@@ -321,7 +321,7 @@ def code_links(db, paths):
         if source in paths and target in paths:
             yield source, target, line
     for path, dst, line in db.execute("""SELECT path,dst,min(line) FROM edges WHERE
-        rel IN ('java_calls','go_calls','rust_calls','ts_calls','cs_calls','calls') GROUP BY path,dst ORDER BY path,dst"""):
+        rel IN ('java_calls','go_calls','rust_calls','ts_calls','cs_calls','kotlin_calls','calls') GROUP BY path,dst ORDER BY path,dst"""):
         target = dst.partition(":")[2]
         while path in paths and "." in target:
             target = target.rpartition(".")[0]

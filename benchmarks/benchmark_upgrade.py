@@ -1,6 +1,6 @@
 """Rehearse an in-place wheel upgrade and downgrade with disposable client settings.
 
-Build the old wheel from 6e363ea and the new wheel from this trusted checkout.
+Build the old wheel from v1.1.84 or v1.1.85 and the new wheel from this trusted checkout.
 Each invocation creates its own environment, Git repositories and private home.
 The target is a local exercise only. Never pass untrusted archives to pip.
 """
@@ -73,6 +73,10 @@ def exercise(base, old, new):
 
     run(sys.executable, "-I", "-m", "venv", prefix)
     previous = install(old)
+    prior = run(cli, "--version").split()[-1]
+    if prior not in ("1.1.84", "1.1.85"):
+        raise ValueError("Use the v1.1.84 SQL control or v1.1.85 compatible-reader control")
+    same_extractors = prior == "1.1.85"
     run(cli, "sample", root)
     (root / "orders/zone.sql").write_text("SELECT zone FROM trips;\n")
     call("init", "--only", "orders", "--only", "shipping", "--yes", "--client", "none")
@@ -111,11 +115,19 @@ def exercise(base, old, new):
             marker = db.execute("SELECT value FROM metadata WHERE key='extractors'").fetchone()[0]
             return marker.split(":")[0]
 
-    index_format = verify(False)
+    def scoped(before):
+        if same_extractors:
+            call("refresh", "--repo", "orders")
+            assert verify(True) == index_format
+        else:
+            assert "full refresh" in call("refresh", "--repo", "orders", status=2).lower()
+            assert digest() == before
+
+    index_format = verify(same_extractors)
     old_bytes = digest()
     current = install(new)
     assert current != previous
-    assert verify(False) == index_format
+    assert verify(same_extractors) == index_format and digest() == old_bytes
     assert set(skills().values()) == {previous}
     checked = call("connect", *profiles, "--verify")
     for _, name, count in profiles.values():
@@ -123,8 +135,7 @@ def exercise(base, old, new):
     assert "Changed 3" in call("connect", *profiles, "--skill", "--upgrade")
     assert set(skills().values()) == {current}
     assert "Changed 0" in call("connect", *profiles, "--skill", "--upgrade")
-    assert "full refresh" in call("refresh", "--repo", "orders", status=2).lower()
-    assert digest() == old_bytes
+    scoped(old_bytes)
     call("refresh")
     assert verify(True) == index_format and digest() != old_bytes
     assert "Verified indexed caller" in call(
@@ -133,19 +144,19 @@ def exercise(base, old, new):
     refreshed = digest()
     assert install(old) == previous
     assert verify(True) == index_format and digest() == refreshed
-    assert "full refresh" in call("refresh", "--repo", "orders", status=2).lower()
-    assert digest() == refreshed
+    scoped(refreshed)
     call("refresh")
-    assert verify(False) == index_format
+    assert verify(same_extractors) == index_format
     # A package rollback cannot roll back separate project files.
     assert set(skills().values()) == {current}
     return dict(
         index_format=index_format,
-        previous_build="6e363ea",
+        previous_build="v" + prior,
         versions_tested=2,
         saved_index_readable_both_ways=True,
-        scoped_refresh_before_full_rejected_both_ways=True,
-        failed_attempts_preserved_index=True,
+        scoped_refresh_before_full_rejected_both_ways=not same_extractors,
+        scoped_refresh_before_full_accepted_both_ways=same_extractors,
+        failed_attempts_preserved_index=None if same_extractors else True,
         profile_counts={client: values[-1] for client, values in profiles.items()},
         original_mcp_files_unchanged=True,
         skill_upgrades=3,
@@ -153,7 +164,7 @@ def exercise(base, old, new):
         project_skills_survive_package_rollback=True,
         selected_repositories=["orders", "shipping"],
         caller="orders/tests/test_cancel.py:4",
-        reads_zone_after_full_refresh=[False, True, False],
+        reads_zone_after_full_refresh=[same_extractors, True, same_extractors],
         previous_skill_sha256=hashlib.sha256(previous).hexdigest(),
         new_skill_sha256=hashlib.sha256(current).hexdigest(),
     )

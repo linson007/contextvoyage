@@ -9,6 +9,10 @@ Use `ctxv` or `contextvoyage` on PATH. Replace the Commerce examples with projec
 
 ## Locate evidence before editing
 
+For a known relationship, use `ctxv explore TARGET --sites ROLE --workspace "$PWD"`. Choose `callers` for a function or its declaration at file:line, `consumers` or `publishers` for a topic, and `readers` or `writers` for table.column. In MCP supply the literal target as `query` and the role as `sites`. Keep native search available.
+
+Inspect every returned `sites[].at` and its linked evidence. `test_hint` is a heuristic. Use the exact declaration to disambiguate names. An empty shortlist, stale citation or truncated answer needs more evidence. Check authorized source before concluding an item is missing. Withhold changes that require a guess.
+
 Start with one focused query. Explore prints JSON. Use `--source none` for citations without excerpts. For a shorter CLI answer add `--brief`. Read `at` as path:line and get the digest from the row or `file_digests`. A declaration or import alone is insufficient evidence of a call.
 
 ```sh

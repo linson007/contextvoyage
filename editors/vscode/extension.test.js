@@ -25,6 +25,71 @@ const fs = require("node:fs/promises");
 const crypto = require("node:crypto");
 const os = require("node:os");
 
+function siteAnswer() {
+  return {intent:"consumers",status:"matched",source:"omitted",truncated:false, gaps:["uncited_files_unchecked"],
+    snapshot_info:{coverage:{scope:"visible_index"},generation:"current",working_tree:"cited_files_checked"},
+    sites:[{id:1, at:"cart/main.py:2", evidence:[0],test_hint:true}],
+    evidence:[{path:"cart/main.py",line:2,digest:"a".repeat(64),relation:"consumes"}]};
+}
+
+test("only complete role-matched groups with consistent files are selectable",()=>{
+  const {relationshipSites} = require("./extension");
+  const picks = answer=>relationshipSites(answer,"consumers");
+  const result = picks(siteAnswer());
+  assert.equal(result[0].label,"cart/main.py:2");
+  assert.match(result[0].description,/possible test/);
+  for (const fields of [{status:"ambiguous"},{truncated:true},{intent:"callers"},{snapshot_info:{}},
+    {budget_limited:true},{source:"indexed"},{gaps:["working_tree_changed"]},{gaps:["stale_repositories"]},
+    {sites:[{...siteAnswer().sites[0],evidence:[0,0]}]},{sites:[{id:1,at:"cart/main.py:2",evidence:[-1]}]}]) {
+    assert.deepEqual(picks({...siteAnswer(),...fields}),[]);
+  }
+  const inconsistent = siteAnswer();
+  inconsistent.evidence.push({...inconsistent.evidence[0],line:3});
+  assert.deepEqual(picks(inconsistent),[]);
+  inconsistent.sites[0].evidence.push(1);
+  assert.deepEqual(picks(inconsistent),[]);
+});
+
+test("select a literal, suppress source and refuse a changed generation before opening",async()=>{
+  const folder={uri:{scheme:"file",fsPath:"/home/shop"}}, calls=[], messages=[], commands={};
+  const doc={uri:{scheme:"file",fsPath:"/home/shop/main.py"},version:1,isDirty:false,getText:()=>"order.cancelled"};
+  let output="", input;
+  const workspace={isTrusted:true,getWorkspaceFolder:()=>folder,getConfiguration:()=>({get:()=>"contextvoyage"})};
+  const window={activeTextEditor:{document:doc,selection:{isEmpty:false,isSingleLine:true}},
+    createOutputChannel:()=>({replace:t=>output=t,clear:()=>output=""}),
+    showQuickPick:async items=>items.find(item=>item.role==="consumers") || items[0],
+    showInputBox:async options=>{assert.equal(options.value,"order.cancelled");return input || options.value;},
+    showWarningMessage:s=>messages.push(s)};
+  register({subscriptions:[]},{workspace,window,commands:{registerCommand:(id,f)=>commands[id]=f}},
+    async (executable,args,options)=>{
+      assert.equal(options.shell,false);
+      assert.equal(options.cwd,folder.uri.fsPath);
+      calls.push(args);
+      const data=siteAnswer();
+      if(calls.length===2) data.snapshot_info.generation="changed";
+      if(calls.length===4) data.snapshot_info.coverage.scope="changed";
+      return {stdout:JSON.stringify(data)};
+    });
+  await commands["contextvoyage.findSites"]();
+  assert.equal(calls.length,2);
+  assert.deepEqual(calls[0].slice(0,4),["explore","order.cancelled","--sites","consumers"]);
+  assert.equal(calls[0][calls[0].indexOf("--source")+1],"none");
+  assert.deepEqual(calls[1].slice(-2),["--expected_generation","current"]);
+  assert.equal(output,"");
+  assert.match(messages.pop(),/Cannot verify/);
+  await commands["contextvoyage.findSites"]();
+  assert.equal(calls.length,4);
+  assert.equal(output,"");
+  assert.match(messages.pop(),/Cannot verify/);
+  input="--help";
+  await commands["contextvoyage.findSites"]();
+  doc.isDirty=true;
+  await commands["contextvoyage.findSites"]();
+  workspace.isTrusted=false;
+  await commands["contextvoyage.findSites"]();
+  assert.equal(calls.length,4);
+});
+
 test("only current, distinct external sites are selectable", () => {
   const site={path:"cart/main.py",line:2,digest:"1".repeat(64),relation:"consumes"};
   const impact={groups:[{evidence:[site,site,{...site,line:0},{...site,digest:null}]}]};

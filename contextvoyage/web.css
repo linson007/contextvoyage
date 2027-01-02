@@ -556,6 +556,11 @@ dialog::backdrop {
     margin-inline: -16px;
   }
 }
+@media (max-width: 380px) {
+  aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 input[type="checkbox"] {
   width: auto;
   accent-color: var(--accent);
@@ -1049,7 +1054,7 @@ nav button { margin: 2px 0; padding-block: 8px; }
 #found button, .actions button, .pick-row button { overflow-wrap: anywhere; }
 .legend { flex-wrap: wrap; }
 @media (max-width: 600px) {
-  #files select, #filter select { flex: 1 1 120px; max-width: 100%; }
+  #files select, #filter select { flex: 1 1 140px; max-width: 100%; }
   .pick-row { margin-bottom: 8px; }
 }
 .map-choice { margin: 0; }

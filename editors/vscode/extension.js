@@ -4,7 +4,7 @@ const {execFile} = require("node:child_process");
 const {createHash} = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const {promisify} = require("node:util");
+const {isDeepStrictEqual, promisify} = require("node:util");
 const run = promisify(execFile);
 
 function reviewArgs(root, file) {
@@ -33,6 +33,45 @@ function citations(report) {
   return picks;
 }
 
+const roles = [
+  {label:"Callers", role:"callers", description:"Symbol or declaration at file:line"},
+  {label:"Subscribers", role:"consumers", description:"Exact topic"},
+  {label:"Publishers", role:"publishers", description:"Exact topic"},
+  {label:"Readers", role:"readers", description:"Table.column or storage ID"},
+  {label:"Writers", role:"writers", description:"Table.column or storage ID"},
+];
+
+function relationshipSites(answer, role) {
+  const info = answer?.snapshot_info;
+  if (answer?.intent !== role || answer.status !== "matched" || answer.truncated !== false ||
+      answer.budget_limited || answer.source !== "omitted" || !Array.isArray(answer.evidence) ||
+      !info?.generation || !info.coverage || info.working_tree !== "cited_files_checked" ||
+      !Array.isArray(answer.gaps) || answer.gaps.some(gap=>["working_tree_changed","stale_repositories",
+        "uncertain_repositories","budget_limited"].includes(gap)) ||
+      !Array.isArray(answer.sites) || answer.sites.length > 8) return [];
+  const result = [], used = new Set(), seen = new Set();
+  for (const site of answer.sites) {
+    if (site?.id !== result.length+1 || !Array.isArray(site.evidence) || !site.evidence.length ||
+        typeof site.test_hint !== "boolean" || seen.has(site.at)) return [];
+    seen.add(site.at);
+    for (const index of site.evidence) {
+      if (!Number.isSafeInteger(index) || index < 0 || !answer.evidence[index] || used.has(index)) return [];
+      used.add(index);
+    }
+    const evidence = site.evidence.map(i=>answer.evidence[i]);
+    const picks = citations({impact:{groups:[{evidence}]}});
+    if (picks.length !== 1 || picks[0].label !== site.at ||
+        !evidence.every(e=>e.digest === picks[0].digest && e.path === picks[0].file && e.line === picks[0].line)) return [];
+    result.push({...picks[0], description:role + (site.test_hint ? " · possible test" : "")});
+  }
+  return used.size === answer.evidence.length ? result : [];
+}
+
+function comparisonData(answer) {
+  const {analyzed_at, ...snapshot_info} = answer.snapshot_info;
+  return {...answer, snapshot_info};
+}
+
 function citationSummary(report, items) {
   const info = report.snapshot_info || {}, coverage = info.coverage || {};
   const gaps = [...new Set([...(report.gaps || []), ...(info.limitations || [])])];
@@ -50,7 +89,7 @@ function citationSummary(report, items) {
 
 async function openCitation(vscode, root, pick) {
   // Never open an arbitrary URI from the report or a path outside this workspace.
-  if (path.isAbsolute(pick.file) || pick.file.split("/").some(p => !p || p === ".." || p === ".")) {
+  if (path.isAbsolute(pick.file) || pick.file.includes("\\") || pick.file.split("/").some(p => !p || p === ".." || p === ".")) {
     throw Error("Invalid citation");
   }
   const folder = await fs.realpath(root);
@@ -70,6 +109,68 @@ function register(context, vscode, execute = run) {
   const {workspace, window} = vscode;
   const channel = window.createOutputChannel("ContextVoyage");
   context.subscriptions.push(channel);
+
+  async function findSites() {
+    if (!workspace.isTrusted) return void window.showWarningMessage("Choose a trusted workspace.");
+    const editor = window.activeTextEditor, doc = editor?.document;
+    const folder = doc?.uri.scheme === "file" && workspace.getWorkspaceFolder(doc.uri);
+    if (folder?.uri?.scheme !== "file" || doc.isDirty) {
+      return void window.showWarningMessage("Open and save a file in a local indexed folder.");
+    }
+    const version = doc.version, root = folder.uri.fsPath;
+    const ready = () => workspace.isTrusted && !doc.isClosed && !doc.isDirty &&
+      doc.version === version && workspace.getWorkspaceFolder(doc.uri)?.uri.fsPath === root;
+    const selection = editor.selection;
+    const value = !selection.isEmpty && selection.isSingleLine ? doc.getText(selection).trim() : "";
+    const invalid = text => !text.trim() || text.startsWith("-") || text.length>512 ||
+      /[\u0000-\u001f]/.test(text) ? "Enter one literal target, up to 512 characters." : undefined;
+    const kind = await window.showQuickPick(roles,{title:"Which relationship do you want to inspect?"});
+    if (!kind) return;
+    const query = await window.showInputBox({title:kind.description, value:invalid(value) ? "" : value,
+      prompt:"Check the target before sending it to your local CLI.", validateInput:invalid});
+    if (!query || invalid(query) || !ready()) return;
+    const executable = workspace.getConfiguration("contextvoyage").get("executable", "contextvoyage");
+    if (executable !== "contextvoyage" && !path.isAbsolute(executable)) {
+      return void window.showErrorMessage("Set contextvoyage.executable to an absolute path.");
+    }
+    const args = ["explore", query, "--sites", kind.role, "--workspace", root, "--limit", "8",
+      "--source", "none", "--max_bytes", "32768"];
+    const read = async extra => JSON.parse((await execute(executable, [...args, ...extra], {
+      cwd:root, shell:false, windowsHide:true, timeout:30000, maxBuffer:131072
+    })).stdout);
+    try {
+      const report = await read([]);
+      if (!ready()) throw Error("Changed workspace");
+      const items = relationshipSites(report,kind.role), info = report.snapshot_info;
+      channel.replace([
+        kind.label + " · " + report.status,
+        "Scope · " + info.coverage.scope + " · " + info.working_tree,
+        "Indexed · " + (info.indexed_at || "unknown"),
+        "Limitations · " + [...new Set([...(report.gaps || []), ...(info.limitations || [])])].join(", "),
+        report.next_step || "Only visible indexed sites are checked. Verify new files and runtime behavior separately.",
+        ...items.map(item=>"  " + item.label + " · " + item.description)
+      ].join("\n") + "\n");
+      if (!items.length) {
+        channel.show(true);
+        return void window.showWarningMessage("No verified lines to open. Check the status and coverage in Output.");
+      }
+      const pick = await window.showQuickPick(items,{title:kind.label + " in the visible index",
+        placeHolder:"Check scope and limitations in ContextVoyage Output"});
+      if (!pick) return;
+      if (!ready()) throw Error("Changed input");
+      const latest = await read(["--expected_generation",info.generation]);
+      const current = relationshipSites(latest,kind.role);
+      if (!ready() || latest.snapshot_info?.generation !== info.generation ||
+          !isDeepStrictEqual(comparisonData(latest),comparisonData(report)) ||
+          !isDeepStrictEqual(current,items)) throw Error("Changed selection");
+      return await openCitation(vscode, root, pick);
+    } catch (error) {
+      channel.clear();
+      window.showWarningMessage(error.code === "ENOENT"
+        ? "ContextVoyage CLI missing. Set contextvoyage.executable to the absolute installed CLI path."
+        : "Cannot verify these sites. Check the CLI version, save edits and refresh the indexed workspace.");
+    }
+  }
 
   async function review(staged, open = false) {
     if (!workspace.isTrusted) return void window.showWarningMessage("Review requires a trusted workspace.");
@@ -134,10 +235,11 @@ function register(context, vscode, execute = run) {
     context.subscriptions.push(vscode.commands.registerCommand("contextvoyage." + command, () => review(staged)));
   }
   context.subscriptions.push(vscode.commands.registerCommand("contextvoyage.openCitation", () => review(false, true)));
+  context.subscriptions.push(vscode.commands.registerCommand("contextvoyage.findSites", findSites));
 }
 
 function activate(context) {
   register(context, require("vscode"));
 }
 
-module.exports = {activate, reviewArgs, citations, openCitation, register};
+module.exports = {activate, reviewArgs, citations, openCitation, relationshipSites, register};

@@ -476,6 +476,7 @@ const { chromium, firefox, webkit } = require("playwright-core"),
     }
     assert.match(await page.innerText("#contextvoyage_explore + p + ul"), /max_bytes · integer · 2,048–65,536/);
     assert.match(await page.innerText("#contextvoyage_explore + p + ul"), /source · string · auto, none/);
+    assert.match(await page.innerText("#contextvoyage_explore + p + ul"), /sites · string · callers, consumers, publishers, readers, writers/);
     const batchArgs = await page.locator("#list_batches + p + ul").innerText();
     assert.match(batchArgs, /section · string · jobs, schedules, steps, exports, imports, files, runs/);
     assert.match(batchArgs, /trigger · string · Scheduled, HTTP, Message, Startup, Launcher, Unknown/);
@@ -608,6 +609,13 @@ const { chromium, firefox, webkit } = require("playwright-core"),
       ["missing consumer","docs.html#review-two-repositories"],
       ["wrong workspace","docs.html#select-a-workspace"],
       ["Kotlin callers","agent-context.html#language-coverage"],
+      ["relationship sites","agent-context.html#check-exact-relationship-lines"],
+      ["--sites","agent-context.html#check-exact-relationship-lines"],
+      ["numbered choices","agent-context.html#let-an-editor-offer-numbered-choices"],
+      ["relationship form","agent-context.html#let-the-model-choose-a-relationship"],
+      ["kotlinc","compiler.html#kotlin-jvm-calls"],
+      ["compact replica","operations.html#compact-a-read-only-replica"],
+      ["private topic changes","enterprise.html#compare-live-topics-with-private-changes"],
       ["call_path_unverified","agent-context.html#inspect-an-unverified-caller"],
       ["missing caller","agent-context.html#inspect-an-unverified-caller"],
       ["git grep","codegraph.html#direct-names-in-eight-languages"],
@@ -1105,6 +1113,11 @@ async function checkDemo(page) {
     assert.equal(await demo.locator("#history, #keep-draft").count(),0);
     await route("files");
     await demo.locator("#files [name=query]").fill("api.py");
+    if (width===320) {
+      const language=demo.locator("#files [name=language]");
+      await language.waitFor();
+      assert((await language.boundingBox()).width>=140,"Show the entire language filter label");
+    }
     await click("#files button");
     assert.equal(await demo.locator(".file-row").count(), 1);
     await click(".file-row");

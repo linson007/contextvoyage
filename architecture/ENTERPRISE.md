@@ -492,11 +492,62 @@ The CLI checks the independently supplied digest, format, sizes, timestamps and 
 
 A `matched_base` result applies to the original registered paths. If you include other files, such as a new replacement publisher, the local section lists `additional_paths`. The summary flags `published_scope_differs` and stays `UNKNOWN` unless a blocker takes precedence. Check these files separately. The published list cannot answer questions about extra private files.
 
-#### What a local replacement would require
+### Compare live topics with private changes
+
+Use this **CLI-only** option when a developer keeps one or two repositories and the release owner operates the [review gateway](../GATEWAY.md#streamable-http). It compares static event publishers and subscribers for topics touched by the selected Git changes. For other changes keep the [separate views](#compare-a-private-proposal-with-published-callers). The private dashboard continues to accept only the offline comparison. No credentials go into a browser or MCP arguments.
+
+**Before enabling it**, the service owner must approve disclosure of the topic metadata in every granted release repository. Use the same package version on the synchronizer, gateway and CLI. Register the release, enable [online comparisons](DEPLOYMENTS.md#optional-live-topic-comparisons) and give the reviewer the HTTPS origin, policy version, environment, exact permitted repository names and an access token with both scopes. Do not request a team-wide replica.
+
+1. Initialize the local parent directory with each Git checkout named after its registered repository. Refresh after switching branches or committing. Each selected repository must have one active primary checkout on a named branch. Start at the release revisions. For private commits on top of a release, pin the published bases as shown below.
+2. Outside the workspace, save the short-lived bearer token in an owner-only file. Save a separate JSON configuration, also owner-only. Use absolute file paths, replace the example values and set the local branch names explicitly. The example grants access to three repositories and has only Orders on the laptop. The optional `ca_file` names an owner-only PEM trust anchor for an internal service. Omit it for system trust.
+
+   ```json
+   {
+     "origin": "https://reviews.example.org",
+     "version": 1,
+     "environment": "",
+     "repositories": ["orders", "shipping", "warehouse"],
+     "checkouts": {"orders": "feature"},
+     "token_file": "/private/short-lived-token"
+   }
+   ```
+
+3. Run from the initialized parent directory. Choose working files, including supported untracked files, or the staging area. Run without `--live-topics` for an ordinary local review.
+
+   ```sh
+   ctxv review --workspace "$PWD" --live-topics /private/access.json --json
+   ctxv review --workspace "$PWD" --live-topics /private/access.json --staged --json
+   ```
+
+   For an already committed proposal in a single checkout, add `--base "$PUBLISHED_REVISION"` with the full registered Git revision. The local commit must descend from that revision. Any selected staged or working edits are compared against the same base. Inspect `live_topics.local_heads` and `base_revisions` separately.
+
+   For work across multiple branches, set `checkouts` to your local repositories and add `bases` in the configuration file. For example, replace the single `checkouts` entry above with the two fields in this object. Substitute the full commit IDs from the approved release and omit `--base`.
+
+   ```json
+   {
+     "checkouts": {"orders": "order-change", "shipping": "ship-change"},
+     "bases": {
+       "orders": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "shipping": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     }
+   }
+   ```
+
+   Every local checkout needs exactly one base, including a checkout that has no changes. Keep Warehouse in `repositories` if granted, even when you have no Warehouse checkout. The CLI checks that each base is both a local ancestor and the published revision. A divergence in either repository withholds the entire live comparison. Missing Git objects or a partial configuration stop the command. Obtain the pinned history from your normal trusted Git remote before retrying.
+
+4. Require `live_topics.status` to equal `compared`. Check the origin, environment, branch, generation, publication digests and exact grant. Each site carries its path, line, file digest and `published` or `local` origin. In `previous` and `proposed` inspect the publisher and subscriber rows, including rows with `linked: false`. For example, renaming a publisher leaves its old subscribers visible and unlinked unless a replacement exists. The linked count is a count of distinct subscriber sites. The ordinary local summary keeps its own scope. Do not add these counts or treat them as a release decision.
+
+The CLI compares **all supported Git changes** in the initialized selection. It accepts changed Python files with exact indexed topics, up to 100 changed files. Leave off `--file`, `--repo`, offline evidence and other comparison modes. A Git change in a folder excluded by the index blocks the live comparison. Git-ignored untracked files and unstaged edits in staged mode are outside the selection. A replacement removes every previous site on that path. A deletion supplies no current sites. This comparison cannot infer runtime routing, distinguish brokers that share a literal, recover skipped files or establish that every real subscriber was indexed. Linked sites describe static matches in the visible release.
+
+The CLI makes two independent HTTPS reads with the same constant body. Neither request includes private files, selections, hashes or topics. The server rechecks identity, grants, scope, revisions and freshness on each read. It returns scoped release metadata and all visible indexed topic sites with equality tags, up to 2,000 sites and 1 MiB. Tags can be guessed from known names. Treat them as sensitive. A client can keep what it has already read. Apply the [retention rules](../SECURITY.md#shared-release-reviews) even when offline downloads are disabled.
+
+If access fails, the projection changes, a checkout moves, a publisher is ambiguous or the evidence is incomplete, the comparison returns `local_only` with a reason and adds `live_topics_unavailable` to the report. No previously fetched sites are shown as current. A configuration error or unreadable local Git input can stop the command earlier. Verify the selected scope, refresh a changed checkout and retry. The two reads must agree on the grant, generation, publications and every site. A routine sync can advance the sync time and expiry by the same amount. Both snapshots must still be fresh when the CLI finishes checking local files. The report keeps the earlier expiry, and the comparison has a 30-second time limit. A backwards clock or a changed freshness window returns `local_only`. This is an advisory observation at a point in time. Rerun before relying on it.
+
+#### Earlier replacement experiment
 
 The portal export omits topic identifiers, so it cannot reconstruct a proposed cross-team graph. A separate experiment in the checkout, `python3 -m benchmarks.benchmark_private_overlay`, uses three synthetic repositories and an explicit test grant to complete, static Python topic facts. Install the identity extra first. The experiment pins repository identities, the active branch, base commits, original digests, publication and grant. It replaces changed files locally and retains removed publishers only on the prior side. It compares each result against a full rebuild of the allowed checkouts.
 
-The experiment falls back to separate views on a stale replica, a changed grant or branch, a moved publication, ambiguous identity, parse error or incomplete set. It has no production endpoint. Other languages, dynamic topics, path-level ownership and paging still require separate validation. Keep the portal and private lists separate in normal use.
+The experiment falls back to separate views on a stale replica, a changed grant or branch, a moved publication, ambiguous identity, parse error or incomplete set. The CLI option above uses its own authenticated protocol. Other changed languages, dynamic topics, path-level ownership and paging still require separate validation.
 
 ### Enforce the release policy
 

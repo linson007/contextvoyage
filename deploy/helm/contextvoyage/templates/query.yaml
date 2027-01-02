@@ -1,4 +1,10 @@
 {{- $name := include "contextvoyage.name" . -}}
+{{- if and (hasKey .Values.query "reviewTopics") (not (kindIs "bool" .Values.query.reviewTopics)) -}}
+{{- fail "Set query.reviewTopics to a boolean" -}}
+{{- end -}}
+{{- if and .Values.query.reviewTopics (not (and (kindIs "bool" .Values.query.reviews) .Values.query.reviews)) -}}
+{{- fail "Enable query.reviews with a registered release before query.reviewTopics" -}}
+{{- end -}}
 {{- if and (hasKey .Values.query "reviewEvidence") (not (kindIs "bool" .Values.query.reviewEvidence)) -}}
 {{- fail "Set query.reviewEvidence to a boolean" -}}
 {{- end -}}
@@ -119,6 +125,9 @@ spec:
             {{- end }}
             {{- if .Values.query.reviewEvidence }}
             - --review-evidence
+            {{- end }}
+            {{- if .Values.query.reviewTopics }}
+            - --review-topics
             {{- end }}
             - --audit=/state/private/requests.audit.jsonl
             - --federation=/state/private/issuer.json

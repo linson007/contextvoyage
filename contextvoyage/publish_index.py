@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from contextvoyage import change_evidence, context, engine, java_context
+from contextvoyage import change_evidence, context, engine, java_context, word_index
 
 TABLES = (
     "revisions",
@@ -46,10 +46,10 @@ def inspect(db):
     if not roots or "" in roots or metadata.get("mode") != "git" or "replica" in metadata:
         raise Quarantined("Expected a multi-checkout Git index")
     searchable = metadata.pop("source_search", "0") == "1"
-    metadata.pop("generation", None)
+    generation = metadata.pop("generation", None)
     stamp = metadata.pop("refreshed_at")
     metadata["extractors"] = metadata["extractors"].replace(":code", "")
-    return roots, metadata, searchable, stamp
+    return roots, metadata, searchable, stamp, generation
 
 
 def copy(out, db, roots, searchable):
@@ -116,7 +116,7 @@ def merge(out, shards, previous=None, strict=False, report=None):
         try:
             with closing(reader(path)) as db:
                 db.execute("BEGIN")
-                roots, metadata, searchable, stamp = inspect(db)
+                roots, metadata, searchable, stamp, generation = inspect(db)
                 if expected is not None and expected != metadata:
                     raise Quarantined("Index settings differ from the first accepted shard")
                 skipped = omitted(db)
@@ -132,7 +132,7 @@ def merge(out, shards, previous=None, strict=False, report=None):
         expected = metadata
         if skipped:
             report["omitted"][path.name] = skipped
-        accepted.append((path, roots, searchable, stamp))
+        accepted.append((path, roots, searchable, stamp, generation))
     if not accepted:
         raise ValueError("Provide at least one valid shard")
     searchable = all(row[2] for row in accepted)
@@ -151,12 +151,13 @@ def merge(out, shards, previous=None, strict=False, report=None):
                     {"shard": row["shard"], "checkouts": sorted(roots), "refreshed_at": entry["refreshed_at"]}
                 )
     context.configure(out, searchable)
-    for path, roots, _, stamp in accepted:
+    for path, roots, has_source, stamp, generation in accepted:
         with closing(reader(path)) as db:
             db.execute("PRAGMA temp_store=MEMORY")
             db.execute("BEGIN")
-            # The file may have changed after inspection.
-            if inspect(db)[0] != roots:
+            # A refresh can keep the same roots but change the compiler,
+            # source policy or reader marker. Copy only the inspected generation.
+            if inspect(db) != (roots, expected, has_source, stamp, generation):
                 raise ValueError("A shard changed during publication. Retry.")
             copy(out, db, roots, searchable)
         history[path.name] = {"prefixes": sorted(roots), "refreshed_at": stamp}
@@ -187,7 +188,7 @@ def merge(out, shards, previous=None, strict=False, report=None):
     return len(prefixes)
 
 
-def publish(output, shards, *, strict=False, report=None):
+def publish(output, shards, *, strict=False, report=None, compact_words=False):
     if output.is_symlink() or output.resolve() in {p.resolve() for p in shards}:
         raise ValueError("Use a separate replica destination")
     if output.exists():
@@ -208,6 +209,13 @@ def publish(output, shards, *, strict=False, report=None):
                         count = merge(db, shards, current, strict, report)
                 else:
                     count = merge(db, shards, None, strict, report)
+                if compact_words:
+                    word_index.build(db)
+            if compact_words:
+                db.execute("VACUUM")
+                if report is not None:
+                    report["word_storage"] = word_index.FORMAT
+                    report["replica_bytes"] = pending.stat().st_size
             if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
                 raise ValueError("Index integrity check failed")
         if any(Path(str(output) + suffix).exists() for suffix in ("-wal", "-journal", "-shm")):
@@ -228,7 +236,12 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("shards", nargs="+", type=Path)
     parser.add_argument("--strict", action="store_true", help="Reject the whole publication on any bad shard")
+    parser.add_argument(
+        "--compact-words",
+        action="store_true",
+        help="Pack the read-only replica's search words after merging shards",
+    )
     args = parser.parse_args()
     summary: dict = {}
-    publish(args.output, args.shards, strict=args.strict, report=summary)
+    publish(args.output, args.shards, strict=args.strict, report=summary, compact_words=args.compact_words)
     print(json.dumps(summary, indent=2))

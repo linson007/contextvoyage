@@ -132,9 +132,25 @@ Transfer only trusted, complete SQLite snapshots using your existing secure dist
 
 The replica keeps searchable source chunks and available chunk embeddings only when all accepted shards and any carried-forward data have source search enabled. Review [source retention](CONTEXT.md#locate-code-and-request-small-slices) before distributing these snapshots. Use single-host sync for generated live telemetry. Static incident fixtures under ordinary repository grants are supported.
 
-Use a private local directory and one publisher per destination. Keep the replica read-only. Existing readers can finish on the old file and new connections see the new snapshot. Re-publish the last trusted shard set to roll back. A failed build leaves the previous replica in place. Independent workers do not share one transaction across hosts. No scheduler, network replication or automatic leader election is included.
+Use a private local directory and one publisher per destination. Keep the replica read-only. Existing readers can finish on the old file and new connections see the new snapshot. If a shard changes generation, settings or source policy between inspection and copying, the publisher aborts even when the checkout names match. Retry with a stable set of shards. Re-publish the last trusted shard set to roll back. A failed build leaves the previous replica in place. Independent workers do not share one transaction across hosts. No scheduler, network replication or automatic leader election is included.
 
 To publish from many builds without collecting databases, use the [shared service graph](ENTERPRISE.md).
+
+### Compact a read-only replica
+
+Use this option when many readers share a **published Git replica** and search words take substantial space. Keep the worker indexes in their usual writable format. Try an independent destination first and keep the previous replica and trusted shards available.
+
+```sh
+python3 -m contextvoyage.publish_index --strict --compact-words \
+  --output /private/candidate.sqlite /private/part-a.sqlite /private/part-b.sqlite
+python3 -m contextvoyage --db /private/candidate.sqlite index_status
+```
+
+Check the JSON report for `word_storage` equal to `ordered-postings-v1`, `replica_bytes`, the expected checkout count, omissions and parse errors. Compare search order, excluded paths, known callers and source access through the same reader and grants you will deploy. [Measure storage, setup time and warm reads](READINESS.md#compare-refresh-and-storage) separately. Leave room in the private staging directory and SQLite temporary storage for the old and pending databases, the working tables, sorting and a full `VACUUM` copy. Publication does extra work on every rebuild.
+
+Within one immutable snapshot, path and node numbers follow text order. The publisher verifies every decoded triple against the original in both directions before replacing the word table with a read-compatible view. Ordinary SQL readers retain the same columns. Upgraded readers can rank by number before decoding up to six results. They apply grants before ranking. Numeric searches and ordinary word reads share one visibility check. A new reader checks mounted routes and nested compiler targets on demand, as the query reaches them. More than 16 distinct grants use the full authorization predicate. Queries with more than 16 distinct search terms use the standard view. Setup and fallback costs can outweigh the saving on short-lived connections.
+
+Reopen on grant changes. Never reuse numbers, change the dictionaries or write to the replica. To roll back, publish the trusted shards to the same destination without `--compact-words`, then reconnect and restart paged requests. Leave the flag off on subsequent rebuilds. No setting is inherited from the previous file. This option changes neither the writable index format nor the hub, and does not change the [Kotlin reader requirement](COMPILER.md#kotlin-jvm-calls).
 
 ## Remote MCP access
 

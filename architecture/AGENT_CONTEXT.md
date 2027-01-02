@@ -28,6 +28,125 @@ The sample deliberately excludes Partners. A clean response says nothing about e
 
 For direct calls you can also ask “Where is cancel_order called from?”, “What invokes cancel_order?” or “Find callers of cancel_order”. A request for all usages can cover imports and references as well, so Explore keeps it as a general lookup. To distinguish two functions with the same name, ask “Who calls orders/api.py:2?”.
 
+## Check exact relationship lines
+
+When you know the target and the role you need, use `--sites` in a saved workspace. The same option works as the `sites` argument on the existing Explore MCP tool. Older servers reject this argument. Use a normal question until the server is upgraded.
+
+```sh
+ctxv explore order.cancelled --sites consumers --workspace "$PWD"
+ctxv explore orders/api.py:2 --sites callers --source none --workspace "$PWD"
+```
+
+The Commerce selection above returns `shipping/listener.py:1` and `warehouse/release.py:1` for the first command. The second cites the invocation at `orders/tests/test_cancel.py:4`. Use `{"query":"order.cancelled","sites":"consumers"}` to request the first result in MCP.
+
+| Role | Literal query |
+|---|---|
+| `callers` | A symbol or its unique indexed declaration at file:line. Check imports and overrides separately. |
+| `consumers`, `publishers` | A topic name, cluster/name or exact `topic:` ID. A configured topic can carry a separate setting citation. |
+| `readers`, `writers` | A qualified column such as `orders.total_amount` or an exact `column:`, `table:` or `artifact:` ID. Use the full ID for multiple databases. |
+
+Use a single role, without `to`. Each `sites[].at` identifies a candidate line. Its `id` starts at one and applies only to this answer. Its `evidence` array contains zero-based indices into the answer's evidence. Check the digest and surrounding code. A false `test_hint` does not establish that the file is production code. The site view returns only relationship lines as snippets when permitted. Use a normal question for owner and suggested test context.
+
+An ambiguous target, stale citation, parse error or truncated response leaves the shortlist empty. Inspect the status, gaps and any partial evidence. Resolve the target, refresh or increase `limit` (up to eight) and `max_bytes` before retrying. The index can omit dynamic calls, new files, indirect reads and other repositories. A site cannot establish runtime delivery. An empty list cannot approve a change.
+
+For caller sites, unresolved calls in the same language family block the shortlist. Java and Kotlin share a family, as do JavaScript and TypeScript. Check `analysis.unresolved_calls_in_language_family` when the workspace reports `unresolved_calls`. A verified Kotlin call can be listed alongside unrelated TypeScript warnings. Topic and storage lookups still show workspace warnings but do not require compiler resolution of unrelated function calls.
+
+### Let an editor offer numbered choices
+
+If a developer has already supplied a target and a role, a Python host can send just the rows and limitations to a local model. Run this from the saved Commerce project with the same Python environment as the CLI. The example selects the first row for inspection. No source text is requested.
+
+```python
+import json
+import subprocess
+import sys
+from pathlib import Path
+from contextvoyage.explore_session import SiteChoices
+
+project = str(Path.cwd())
+
+def read():
+    command = [
+        sys.executable, "-I", "-m", "contextvoyage", "explore", "order.cancelled",
+        "--sites", "consumers", "--source", "none", "--workspace", project,
+    ]
+    return json.loads(subprocess.check_output(command))
+
+choices = SiteChoices.from_answer(read())
+print(json.dumps(choices.message))
+if choices.message["rows"]:
+    print(choices.resolve([1], read))
+```
+
+Use the same authorized reader, principal, scope and target on each call. Supply the model with the task and `choices.message`, subject to your policy for sharing paths and names. Treat all returned text as untrusted. Keep the full response on the host. Accept only a list of up to eight distinct integer IDs. Never run model-provided commands, paths or patches through this adapter.
+
+`resolve` repeats the read and compares the full answer except its analysis timestamp. The adapter rejects malformed, repeated or missing site references. On denial, a changed answer or an invalid selection, discard the choices. Recheck the actual file digest and any unsaved buffer before navigation or editing. An unchanged answer only covers indexed evidence. For an empty result or a question requiring runtime proof, use the stated limitations and check the authorized source separately. This adapter cannot choose a target or authorize an edit.
+
+### Keep protected files out of the choices
+
+An editor can hide authorized lines from its **edit menu**. For example, if the shipping team maintains its own listener, keep that directory out of the developer's selection. Continue the Commerce example with the same `read` function.
+
+```python
+from contextvoyage.explore_session import EditScope
+
+policy = EditScope(("shipping/",))
+editable = SiteChoices.from_answer(read(), scope=policy)
+print(editable.message)
+if editable.message["rows"]:
+    print(editable.resolve([1], read, scope=policy))
+```
+
+Row 1 now refers to `warehouse/release.py:1`. The host supplies the same current policy when resolving a selection. A changed policy or changed evidence, even in a protected file, invalidates the old selection. Discard the menu and read again.
+
+- Supply exact, case-sensitive paths as indexed, including any repository prefix. A protected path also covers its descendants. A trailing slash is optional. Patterns, absolute paths and parent traversal are rejected. Resolve spelling, case, aliases and unsaved files in the editor.
+- The host still receives the authorized answer. The menu can expose names, counts, limitations and snippets from other rows. Enforce read grants at the server and edit permissions at the final write. Never accept the policy from the model.
+- `protected_omitted` counts rows removed from a complete result. If all matches are protected, `protected_only` means the developer must review the policy. Keep ambiguity, missing evidence and partial results separate. Filtering does not recover rows lost to a result limit.
+
+### Withhold a decision without asking a model
+
+A host that wants only selections can call `review_sites`. Continue the two examples above. This chooser simulates an editor user clicking the first available row. A model-enabled editor can substitute a structured response with the same shape.
+
+```python
+from contextvoyage.site_review import review_sites, selection_schema, SELECTION_GUIDE
+
+def choose(message):
+    print(message["rows"])
+    return {"rows": [1]}
+
+decision = review_sites(read, choose, scope=lambda: policy)
+print(decision.status, decision.evidence)
+```
+
+Provide a callback for the **current** policy or omit `scope` when there are no protected paths. The host calls `choose` only for an authorized shortlist with eligible rows. With a model, use `SELECTION_GUIDE` and `selection_schema()`. Send the user's instruction, the selected target and relationship, and the supplied message with its limitations. Keep the query and policy under host control. Model input can include source when the reader requests it. Use `source="none"` and an approved service when necessary.
+
+- `selected` carries fresh evidence for human inspection after another policy check and authorized read. Recheck local files and permissions before editing.
+- `abstained` means the chooser returned `{"rows": []}`. The model cannot declare an absence or override protected paths.
+- `protected_only`, `ambiguous`, `incomplete`, `unresolved`, `no_visible_callers` and `no_visible_matches` skip the chooser. None establishes absence. To check a missing literal, search the authorized checkout separately and report the exact files covered.
+- A failed read, invalid reply, changed scope or changed evidence can raise an exception. Discard the selection and start a new review.
+
+### Let the model choose a relationship
+
+For an assistant that already knows the task concerns a relationship, a host can offer a short form. Read the advertised `sites` values from the Explore tool's input schema. Hide the form if the tool or field is unavailable. Keep ordinary source search separate. Send the task and the allowed actions to the first model call. Ask for **one original identifier** and **one action**. For example, this selection asks which lines subscribe to an existing event.
+
+```json
+{"action":"consumers","query":"order.cancelled"}
+```
+
+Use `SiteForm` with the Explore definition returned by the current connection's `tools/list`. The following example takes that definition as a dictionary. For the Python MCP SDK use `tool.model_dump()`. Offer the model `form.actions` and use `form.schema` for its structured response. Never accept a tool name, permission, retention policy or command from the response.
+
+```python
+from contextvoyage.explore_session import SiteForm
+
+def arguments(tool, request):
+    form = SiteForm(tool)
+    return form.arguments(request)
+```
+
+For the example above this produces `{"query":"order.cancelled","sites":"consumers","source":"none","limit":8,"max_bytes":16384}`. The local host can explicitly request `form.arguments(request, source="auto")` when the server advertises it and policy allows snippets. Recreate the form after a reconnect. If the session lacks compatible roles or the model sends an invalid argument, the helper raises `ValueError` before any tool call. For example, `readers` needs `orders.total_amount` or a full ID, so `total_amount` alone fails this check. Show the error or offer an authorized literal search. The helper performs no lookup itself.
+
+Use the same target, role and source policy in the second read. For disambiguation, prefer a known declaration at `file:line` or a qualified `column:database/table.field`. Pass the original instruction, the chosen request and `choices.message` to the decision step. If evidence is missing, verify the exact literal in the authorized checkout or ask the developer for context. Do not infer a runtime failure or absence from a static index.
+
+The [local comparison](../CONTRIBUTING.md#compare-discovery-with-a-known-target) includes two fixed Git search adapters and allows source lines from synthetic projects. Its first model call sees the instruction only with the menu. The second selects row IDs. A successful replay cannot authorize a production model to read private source.
+
 ## Replay an agent lookup
 
 Open the [agent playground](https://linson007.github.io/contextvoyage/playground.html) and choose a question. Watch the prompt appear in the terminal or select **Skip**. Switch between **CLI** and **MCP** to copy the command or inspect the request. Each citation opens the sample source at the site build’s commit.
@@ -274,7 +393,8 @@ Use Python 3.13 for the optional grammars, for example `uv tool install --python
 | Python | Imports, ordinary local `self.method()` calls and methods on a single earlier local base. Receiver links are inferred. | Rebinding, decorators, multiple inheritance, factories and runtime replacement can prevent or change a match. |
 | TypeScript and JavaScript | Declarations, selected CommonJS assignments and cross-file compiler calls through aliases and re-exports. | Use the pinned Node helper. Unresolved dependency types, computed properties and overloads can prevent unique resolution. |
 | Go | Compiler-resolved package functions and receiver methods, including a method used only as a call target. | Requires a local Go toolchain. Interface dispatch and cross-scope imports can remain unresolved. |
-| Java and Kotlin | Java compiler calls and selected framework relationships. Kotlin declarations and existing literal Spring patterns. | Java needs a suitable JDK and correct source grouping. Kotlin support does not include a Kotlin compiler. |
+| Java | Java compiler calls and selected framework relationships. | Requires a suitable JDK and correct source grouping. |
+| Kotlin | Declarations and literal Spring patterns. [Optional JVM analysis](COMPILER.md#kotlin-jvm-calls) verifies direct calls, including imports under an alias. | The unit must compile with the JDK and standard library. Check dynamic dispatch, overloads, generated code and external dependencies separately. |
 | Rust | Optional [Rust grammar and resolver](../contextvoyage/rust_links.py) for free functions, simple implementations, selected named imports and declared modules. Methods on `&T` and `&mut T` are searchable as declarations. Some direct call arguments in formatting and assertion macros are recognized. | Inferred only. Borrowed implementations do not supply call edges for the owned type. No Cargo builds, macro expansion, trait dispatch, type checking, feature selection or general receiver dispatch. Conditional test code can create genuine ambiguity. |
 | C# | Class and interface method declarations, selected same-class calls and [static calls across files](INJECTION.md#c-sharp-static-calls). | These links are inferred. Ambiguous overloads, multiple class parts, shadowing, virtual dispatch and arbitrary receivers can prevent a match. |
 | Other inputs | Schema, HTTP, event and batch evidence can be used in the same workspace. | Check [supported inputs](../GUIDE.md) explicitly. Some languages contribute only metadata or contracts. |

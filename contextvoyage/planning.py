@@ -122,6 +122,7 @@ def explore(db, seeds, mode, depth, direction, workflow=False, *, check_boundary
             if rel in {
                 "scip_calls",
                 "cs_calls",
+                "kotlin_calls",
                 "ts_calls",
                 "go_calls",
                 "rust_calls",

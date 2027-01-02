@@ -64,6 +64,7 @@ CODE = {
     "imports_symbol",
     "ts_calls",
     "cs_calls",
+    "kotlin_calls",
     "java_calls",
     "java_external_calls",
     "go_calls",

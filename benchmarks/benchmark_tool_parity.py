@@ -124,10 +124,30 @@ def augment(root):
     (root / "orders/requirements.txt").write_text("requests==2.30.0\n")
 
 
+def semantic_cache():
+    """Check the same pinned artifacts the isolated CLI and MCP reader will use."""
+    from contextvoyage import semantic
+
+    try:
+        for _ in semantic.artifacts():
+            pass
+    except FileNotFoundError:
+        raise SystemExit(
+            "Missing semantic model. Set CONTEXTVOYAGE_CACHE to a dedicated cache and run "
+            "python3 -m contextvoyage.semantic fetch with that setting before retrying."
+        ) from None
+    except (OSError, ValueError):
+        raise SystemExit(
+            "Cannot verify semantic model. Check read access or fetch into a new CONTEXTVOYAGE_CACHE."
+        ) from None
+    return str(semantic.DIRECTORY.parent.resolve())
+
+
 async def run(executable, base, semantic=False):
     from jsonschema.validators import validator_for
     from mcp import ClientSession, StdioServerParameters, stdio_client
 
+    cache = semantic_cache() if semantic else None
     home = base / "home"
     home.mkdir()
     root = base / "commerce"
@@ -153,10 +173,8 @@ async def run(executable, base, semantic=False):
     config = json.loads(cli("connect", "--print"))["mcpServers"]["contextvoyage"]
     dbfile = Path(config["args"][config["args"].index("--db") + 1])
     assert home in dbfile.resolve().parents
-    if semantic:
-        from contextvoyage.semantic import DIRECTORY
-
-        env["CONTEXTVOYAGE_CACHE"] = str(DIRECTORY.parent.resolve())
+    if cache:
+        env["CONTEXTVOYAGE_CACHE"] = cache
         # Use a separate opt-in index. Never enable retention or vectors on a signed-in project.
         dbfile = base / "semantic.sqlite"
         cli("--db", str(dbfile), "index", str(root), "--code", "--semantic")

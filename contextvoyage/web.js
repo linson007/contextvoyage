@@ -153,7 +153,7 @@ async function api(action, args = {}, value = "", repo = key) {
 const pretty = text => text.replaceAll("_"," ");
 const nodeLabel = id => id.replace(/^([^:]+):/, (_,kind) => pretty(kind)+" · ");
 const relation = name => ({py_calls:"Python call",py_receiver:"Python receiver",cs_calls:"C# call",rust_calls:"Rust call", queues_event:"Transactional outbox", may_publish:"Possible publication", ts_calls:"TypeScript call",
-  go_calls:"Go call",java_calls:"Java call",provided_by:"provided by"})[name] || pretty(name);
+  go_calls:"Go call",java_calls:"Java call",kotlin_calls:"Kotlin call",provided_by:"provided by"})[name] || pretty(name);
 const owners = f => esc(f.owners.map(o=>o.replace(/^team:/,"")).join(", ") || (f.code === false ? "Metadata" : "No owner recorded")) +
   (f.owner_source ? " · "+esc(f.owner_source.replace("codeowners","CODEOWNERS")) : "");
 const choices = (key, title, values, filters, label=title) =>
@@ -221,7 +221,7 @@ function addPath(path) {
 const fileActions = f => `<div class="actions"><button data-impact-file="${esc(f.path)}" data-digest="${esc(f.digest)}">File impact & tests</button> ${addPath(f.path)}</div>`;
 function coverageBar() {
   const s = info.status.native, c = info.readiness;
-  const compilers = [["typescript","TypeScript"],["java","Java"],["go","Go"]].filter(([,name])=>c.languages[name]);
+  const compilers = [["typescript","TypeScript"],["java","Java"],["go","Go"],["kotlin","Kotlin"]].filter(([,name])=>c.languages[name]);
 
   const time = s.last_completed_refresh, age = Math.floor((Date.now()-Date.parse(time))/60000);
   const stamp = preview ? "Commerce snapshot" : !time ? "Index age unknown" :
@@ -358,7 +358,7 @@ function graph(items, large = false, total = items.length) {
             http: "var(--map-route)",
           }[type] || "var(--map-code)";
       let name = id.slice(type.length + 1).replace(/^https?:\/\//, "");
-      if (/^(python|typescript|java|go|javascript)$/.test(type))
+      if (/^(python|typescript|java|go|kotlin|javascript)$/.test(type))
         name = name.split(".").pop();
       return `<g transform="translate(${x - 75},${y - 30})" role="button" tabindex="0" data-node="${esc(id)}"><title>${esc(id)}</title><rect width="150" height="60" rx="10" stroke="${color}" fill="white"/><circle cx="15" cy="17" r="4" fill="${color}"/><text x="25" y="21" font-size="12" fill="${color}" font-weight="600">${esc(type.toUpperCase())}</text><text x="10" y="43" font-size="13" fill="#19233b" font-weight="550">${esc(name.length > 18 ? name.slice(0, 17) + "…" : name)}</text></g>`;
     })
@@ -505,7 +505,7 @@ function overview(result, service) {
   const health = [
     ["Parse errors", s.parse_errors, "errors"],
     ["Unresolved targets", r.edge_count ? s.unresolved_targets+" / "+r.edge_count+" edges · "+(100*s.unresolved_targets/r.edge_count).toFixed(1)+"%" : "No stored edges", "unresolved"],
-    ...["typescript","java","go"].filter(k=>s[k+"_unresolved_calls"]).map(k=>[k+" compiler gaps",s[k+"_unresolved_calls"].count,"unresolved"]),
+    ...["typescript","java","go","kotlin"].filter(k=>s[k+"_unresolved_calls"]).map(k=>[k+" compiler gaps",s[k+"_unresolved_calls"].count,"unresolved"]),
     ...(injections ? [["Spring injection sites", (injections.matched || 0)+" of "+
       Object.values(injections).reduce((a,b)=>a+b,0)+" matched"]] : []),
     ...Object.entries(s.framework_injections || {}).map(([key,count]) => [esc(frameworkNames[key])+" injections", count]),
@@ -545,7 +545,7 @@ function overview(result, service) {
         "</p>" +
         "<p>"+esc(Object.entries(r.languages).map(([k,n])=>k+" · "+n).join(", ") || "No supported inputs detected. Check workspace selection.")+"</p>" +
         (s.parse_errors || ["TypeScript","Java","Go","Kotlin","JavaScript","C#"].some(l=>r.languages[l]) ?
-          "<details><summary>Check parser and compiler setup</summary><p>Check errors in Files. Install optional grammars with <code>uv tool install --force --python 3.13 'contextvoyage[languages]'</code>, restart and refresh. For cross-file calls, build a separate index with <code>contextvoyage --db analysis.sqlite index .</code> and applicable flags <code>--typescript</code>, <code>--java</code> or <code>--go</code>. Open with <code>contextvoyage web --graph analysis.sqlite</code>.</p></details>" : "") +
+          "<details><summary>Check parser and compiler setup</summary><p>Check errors in Files. Install optional grammars with <code>uv tool install --force --python 3.13 'contextvoyage[languages]'</code>, restart and refresh. For cross-file calls, build a separate index with <code>contextvoyage --db analysis.sqlite index .</code> and applicable flags <code>--typescript</code>, <code>--java</code> or <code>--go</code>. For trusted Kotlin/JVM units that compile with just the JDK and standard library, install the standalone Kotlin compiler and add <code>--kotlin</code>. Open with <code>contextvoyage web --graph analysis.sqlite</code>.</p></details>" : "") +
         (s.skipped ? skippedInputs(s.skipped) : ""),jump("health","Review files"),
     ) +
     "</div>" +
@@ -739,7 +739,7 @@ function filesPage(data, filters, offset) {
       <span>${testBadge(f)} <b>${esc(f.path)}</b><small>${esc(f.role+" · "+f.language+" · "+f.service)} · ${owners(f)}</small></span>
       <span>${f.error ? badge("Parse error","bad") : ""} ${f.unresolved>f.compiler_gaps ? badge((f.unresolved-f.compiler_gaps)+" unresolved targets","warn") : ""}
       ${f.compiler_gaps ? badge(f.compiler_gaps+" compiler gaps","warn") : ""}
-      ${/\.(ts|java|go)$/.test(f.path) && !info.status.native.enabled_compilers.includes(f.path.slice(f.path.lastIndexOf("."))) ? badge("Compiler off") : ""}
+      ${/\.(ts|java|go|kt)$/.test(f.path) && !info.status.native.enabled_compilers.includes(f.path.slice(f.path.lastIndexOf("."))) ? badge("Compiler off") : ""}
       ${badge(f.source_available ? "Source" : "Metadata only")} →</span></button>${addPath(f.path)}</div>`).join("");
   const hint = filters.status==="changed" ? "<p>Indexed paths in Git status. Refresh for new content. Team review also lists unindexed changes.</p>" :
     filters.status==="test_support" ? "<p>Java test folders without a recognized test method or test filename. Check fixtures and missed tests.</p>" : "";
@@ -1167,7 +1167,7 @@ function outsideErrors(r) {
 function compilerWarning(r) {
   const analysis = r.analysis;
   if (!analysis) return "";
-  const missing = [[".go","Go"],[".ts","TypeScript"],[".java","Java"]]
+  const missing = [[".go","Go"],[".ts","TypeScript"],[".java","Java"],[".kt","Kotlin"]]
     .filter(([ext,name])=>info.readiness?.languages[name] && !analysis.enabled_compilers.includes(ext))
     .map(([,name])=>name);
   const notes = [];

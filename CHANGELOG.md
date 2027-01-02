@@ -1,5 +1,19 @@
 # Project updates
 
+## v1.1.86 · Verified callers and private topic comparisons · 2 January 2027
+
+- Folder-scoped lookups prepare simpler queries for Python calls, declarations and service owners. Restart readers to use the change. Existing indexes and grants need no migration.
+- The [team benchmark](architecture/TEAM.md#verify-a-restricted-subscriber-lookup) can replay scoped subscriber lookups for fixed waves, verify audit counts per subject and renew credentials during long runs.
+- The dashboard shows whether the Kotlin compiler ran. The workspace picker and file and search filters wrap on narrow screens to keep their labels legible.
+- In the [VS Code development extension](editors/vscode/README.md#find-a-caller-or-subscriber), select a target and run **ContextVoyage: Find Relationship Sites**. It verifies the snapshot and file before opening a line. Reload the extension after updating the CLI.
+- [Compare private topic edits with a live release](architecture/ENTERPRISE.md#compare-live-topics-with-private-changes) using `review --live-topics CONFIG`. The CLI checks published subscribers twice, replaces changed Python sites locally and retains prior links for removals. Set `bases` for separate feature branches descended from the same release. A sync that only advances both timestamps keeps the earlier expiry. This requires an upgraded gateway, an explicit server switch and a separate token scope. Leave it off for local reviews and existing offline comparisons.
+- Operators can [compact a read-only replica](architecture/OPERATIONS.md#compact-a-read-only-replica) with `publish_index --compact-words`. This trades extra publication and grant preparation time for a smaller search index. Republish without the flag to switch back. Writable indexes need no migration.
+- Replica publication rechecks shard generations and settings before copying. If a worker refreshed a shard in between, retry with a stable copy. The previous replica stays in place.
+- Filesystem refresh reads each regular file to the end without an extra buffering layer. The default still checks file contents. Link rejection and the opt-in metadata shortcut are unchanged.
+- [Kotlin JVM calls](architecture/COMPILER.md#kotlin-jvm-calls) can be verified with `--kotlin` on trusted standalone units. The default still uses syntax only. Upgrade readers before opting in. Rebuild without this option before a downgrade.
+- [Exact relationship lines](architecture/AGENT_CONTEXT.md#check-exact-relationship-lines) are available through the optional Explore `sites` argument on CLI and MCP. Python clients can use `SiteForm` to limit the roles and `SiteChoices` to recheck a selection. The shortlist requires a single target and complete, current evidence within the visible snapshot. Upgrade the server before using the new argument. Existing profiles and ordinary questions work as before.
+- An editor can [keep protected paths out of the choices](architecture/AGENT_CONTEXT.md#keep-protected-files-out-of-the-choices) with `EditScope`. The host still receives authorized evidence and must check permissions before writing. A `protected_only` result leaves the menu empty. The optional [Python review helper](architecture/AGENT_CONTEXT.md#withhold-a-decision-without-asking-a-model) skips model calls on empty or ambiguous menus and checks the current policy again before returning selected evidence.
+
 ## v1.1.85 · Private change reviews and faster indexing · 2 January 2027
 
 - [Local Changes](architecture/ENTERPRISE.md#use-the-private-dashboard) compares HEAD with working or staged files. For approved downloads up to 32 KiB the private dashboard can display authorized published callers alongside the local proposal. The draft omits the downloaded details.

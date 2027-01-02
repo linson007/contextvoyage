@@ -58,11 +58,11 @@ def release():
     )
 
 
-def rpc(root, subject, action, params=None, status=200):
+def rpc(root, subject, action, params=None, status=200, *, topics=False):
     tls = ssl.create_default_context(cafile=str(root / "server" / "tls.crt"))
     headers = {"Origin": pilot.origin(), "Content-Type": "application/json"}
     if subject:
-        headers["Authorization"] = "Bearer " + pilot.token(root, subject)
+        headers["Authorization"] = "Bearer " + pilot.token(root, subject, topics=topics)
     body = json.dumps(dict(jsonrpc="2.0", method=action, params=params or {}))
     with closing(
         http.client.HTTPSConnection("127.0.0.1", pilot.port("QUERY"), context=tls, timeout=30)
@@ -73,7 +73,48 @@ def rpc(root, subject, action, params=None, status=200):
         return json.loads(response.read())
 
 
-def check(root, executable):
+def topic_check(root, temp, sample, cli):
+    """Use a separate, read-only Commerce token. The usual operator token lacks this scope."""
+    rpc(root, pilot.SUBJECT, "topic_snapshot", status=403)
+    rows = []
+    for subject, expected in [(pilot.SUBJECT, ["shipping", "warehouse"]), ("limited", [])]:
+        token = temp / (subject + ".token")
+        config = temp / (subject + ".json")
+        pilot.put(token, pilot.token(root, subject, topics=True).encode())
+        pilot.put(
+            config,
+            dict(
+                origin=pilot.origin(),
+                version=1,
+                environment="",
+                token_file=str(token),
+                ca_file=str(root / "server" / "tls.crt"),
+                repositories=["orders", *expected],
+                checkouts={"orders": "main"},
+            ),
+        )
+        result = json.loads(cli("review", "--live-topics", str(config), "--json"))
+        shared = result["live_topics"]
+        assert shared["status"] == "compared", shared.get("reason")
+        assert shared["previous"]["linked_subscribers"] == len(expected)
+        assert shared["proposed"]["linked_subscribers"] == 0
+        if not expected:
+            assert all(name not in str(shared) for name in pilot.NAMES[1:])
+        assert "pilot.proposal" not in str(shared["previous"])
+        assert "pilot.proposal" in str(shared["proposed"])
+        for stage in ("previous", "proposed"):
+            subscribers = [r for r in shared[stage]["sites"] if r["relation"] == "consumes"]
+            assert sorted(s["path"].split("/")[0] for s in subscribers) == expected
+            for item in subscribers:
+                raw = (sample / item["path"]).read_bytes()
+                assert item["origin"] == "published" and item["linked"] == (stage == "previous")
+                assert hashlib.sha256(raw).hexdigest() == item["digest"]
+                assert "order.cancelled" in raw.decode().splitlines()[item["line"] - 1]
+        rows.append(dict(authorized=len(expected) + 1, previous=len(expected), proposed=0))
+    return dict(transport="HTTPS", missing_scope_rejected=True, rows=rows)
+
+
+def check(root, executable, *, topics=False):
     # Neither the private tree nor any part of the proposal is an input to rpc.
     rows = []
     with tempfile.TemporaryDirectory() as folder:
@@ -100,6 +141,8 @@ def check(root, executable):
         api = local / "orders/api.py"
         api.write_text(api.read_text().replace("order.cancelled", "pilot.proposal"))
         assert "pilot.proposal" in api.read_text()
+        if topics:
+            return topic_check(root.resolve(), temp, sample, cli)
         pin = None
         for subject, expected in [(pilot.SUBJECT, ["shipping", "warehouse"]), ("limited", [])]:
             view = rpc(root, subject, "registry")
@@ -181,7 +224,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--plan", action="store_true", help="Print the disposable Commerce plan to register")
-    group.add_argument("--disabled", type=Path, help="Check the portal with exports disabled")
+    group.add_argument("--disabled", type=Path, help="Check the portal with both sharing switches disabled")
+    group.add_argument("--topics", type=Path, help="Check the online topic comparison with the installed CLI")
     group.add_argument("--enabled", type=Path, help="Check the enabled portal with the installed CLI")
     group.add_argument("--sdk", type=Path, help="Use the optional MCP SDK on the pilot")
     parser.add_argument("--cli", type=Path)
@@ -193,11 +237,12 @@ if __name__ == "__main__":
     elif args.disabled:
         assert "evidence_generation" not in rpc(args.disabled, pilot.SUBJECT, "registry")
         rpc(args.disabled, pilot.SUBJECT, "published_evidence", status=403)
-        output = dict(live_portal=True, download=False)
+        rpc(args.disabled, pilot.SUBJECT, "topic_snapshot", status=403, topics=True)
+        output = dict(live_portal=True, download=False, topics=False)
     elif args.sdk:
         output = asyncio.run(sdk(args.sdk))
     else:
         if not args.cli or not args.cli.is_file():
             parser.error("Choose the trusted installed CLI using --cli")
-        output = check(args.enabled, args.cli.resolve())
+        output = check(args.topics or args.enabled, args.cli.resolve(), topics=bool(args.topics))
     print(json.dumps(output, indent=2))

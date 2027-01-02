@@ -28,6 +28,7 @@ RELATIONS = {
     "js": "ts_calls",
     "go": "go_calls",
     "cs": "cs_calls",
+    "kt": "kotlin_calls",
     "rs": "rust_calls",
 }
 
@@ -147,8 +148,10 @@ def observe(db, ext, expected, sources):
     return rows
 
 
-def run(ext, holdout, syntax):
+def run(ext, holdout, syntax, *, kotlin=False):
     options = {COMPILERS[ext]: True} if ext in COMPILERS and not syntax else {}
+    if ext == "kt" and kotlin and not syntax:
+        options["kotlin"] = True
     with tempfile.TemporaryDirectory() as tmp, closing(sqlite3.connect(":memory:")) as db:
         root = Path(tmp)
 
@@ -197,18 +200,19 @@ def run(ext, holdout, syntax):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--syntax", action="store_true")
+    parser.add_argument("--kotlin", action="store_true", help="Check Kotlin/JVM with the standalone compiler")
     parser.add_argument("--languages", nargs="+", choices=LANGUAGES, default=LANGUAGES)
     args = parser.parse_args()
     records = []
     for language in args.languages:
-        if args.syntax and language not in COMPILERS:
+        if args.syntax and language not in COMPILERS and language != "kt":
             continue
         for secondary in (False, True):
-            row = run(language, secondary, args.syntax)
+            row = run(language, secondary, args.syntax, kotlin=args.kotlin)
             print(json.dumps(row), flush=True)
             records.append(row)
     for row in records:
-        expected = row["language"] != "kt" and not args.syntax
+        expected = (row["language"] != "kt" or args.kotlin) and not args.syntax
         n = row["positive"] + row["negative"]
         if (
             row["correct_positive"] != (row["positive"] if expected else 0)

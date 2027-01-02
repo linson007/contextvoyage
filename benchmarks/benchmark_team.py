@@ -1,6 +1,7 @@
 """Exercise the actual Unix gateway using local, synthetic federated identities."""
 
 import argparse
+import hashlib
 import json
 import os
 import sqlite3
@@ -14,6 +15,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from contextvoyage import engine, gateway
+
+TOKEN_SECONDS = 3600
 
 
 def subject(team, index, explore):
@@ -34,7 +37,8 @@ def credentials(root, users, teams, duration, *, explore=False):
     public["kid"] = "local"
     subjects = {f"user{i}": subject(teams[i % len(teams)], i, explore) for i in range(users)}
     issuer = root / "issuer"
-    issuer.write_text(
+    pending = issuer.with_suffix(".next")
+    pending.write_text(
         json.dumps(
             {
                 "issuer": "https://local.example",
@@ -44,6 +48,7 @@ def credentials(root, users, teams, duration, *, explore=False):
             }
         )
     )
+    pending.replace(issuer)
     now = int(time.time())
     tokens = []
     for sub in subjects:
@@ -52,7 +57,7 @@ def credentials(root, users, teams, duration, *, explore=False):
             "sub": sub,
             "aud": "contextvoyage",
             "iat": now,
-            "exp": now + duration + 600,
+            "exp": now + min(TOKEN_SECONDS, duration + 600),
             "scope": "contextvoyage:read",
             "client_id": "local",
             "jti": sub,
@@ -75,7 +80,14 @@ def rotate(issuer, names, users, round_number, *, explore=False):
     return teams
 
 
-def read(address, token, team, i, gate, mixed, explore=False, source=False):
+def subscriber(team):
+    return (
+        '@broker.subscriber("order.cancelled")\ndef release(event):\n'
+        f'    requests.post("https://{team}.example/release", json=event)\n'
+    )
+
+
+def read(address, token, team, i, gate, mixed, explore=False, source=False, sites=False):
     if gate and i < gate.parties:
         gate.wait(timeout=20)
     start = time.monotonic()
@@ -85,7 +97,12 @@ def read(address, token, team, i, gate, mixed, explore=False, source=False):
         "method": "tools/call",
         "params": {"name": "expand_node", "arguments": {"node": "topic:order.cancelled", "depth": 2}},
     }
-    if explore:
+    if sites:
+        request["params"] = {
+            "name": "contextvoyage_explore",
+            "arguments": {"query": "order.cancelled", "sites": "consumers"},
+        }
+    elif explore:
         question = "Who consumes order.cancelled?" if i % 3 else "Where do we release the event?"
         request["params"] = {"name": "contextvoyage_explore", "arguments": {"query": question}}
     elif mixed and team:
@@ -107,7 +124,26 @@ def read(address, token, team, i, gate, mixed, explore=False, source=False):
     if reply.get("id") != i or reply.get("result", {}).get("isError") or "error" in reply:
         raise RuntimeError("Gateway request failed")
     result = json.loads(reply["result"]["content"][0]["text"])
-    if explore:
+    if sites:
+        from contextvoyage.explore_session import SiteChoices
+
+        menu = SiteChoices.from_answer(result).message
+        (site,) = menu["rows"]
+        (proof,) = result["evidence"]
+        if (
+            site["at"] != team + "/run.py:1"
+            or site["relations"] != ["consumes"]
+            or proof["target"] != "topic:order.cancelled"
+            or proof["digest"] != hashlib.sha256(subscriber(team).encode()).hexdigest()
+            or menu["coverage"]["scope"] != "granted_index"
+            or menu["working_tree"] != "unchecked"
+            or menu["source"] != ("indexed" if source else "omitted")
+            or bool(result["snippets"]) != source
+            or ("untrusted_line" in site) != source
+            or (source and site["untrusted_line"] != subscriber(team).splitlines()[0])
+        ):
+            raise RuntimeError("Wrong subscriber, scope or source policy")
+    elif explore:
         if (
             not result["matches"]
             or not result["ownership"]
@@ -164,26 +200,31 @@ def benchmark(
     extra=0,
     rotate_grants=False,
     synchronize=False,
+    sites=False,
+    max_rounds=None,
 ):
     if min(users, clients, teams, interval) < 1 or duration < 0 or extra < 0:
         raise ValueError("Invalid load parameters")
+    if max_rounds is not None and (max_rounds < 1 or duration):
+        raise ValueError("Use either a positive round count or a duration")
+    if sum((mixed, explore, sites)) > 1:
+        raise ValueError("Choose a single workload")
+    coding = explore or sites
     with TemporaryDirectory(dir="/tmp") as tmp:
         root = Path(tmp)
         db, policy, log, address = [root / name for name in ("db", "policy", "log", "socket")]
         db.touch(mode=0o600)
         names = [f"team{i}" for i in range(teams)]
         policy.write_text(json.dumps({"users": {str(os.getuid()): names}}))
-        issuer, tokens = credentials(root, users, names, duration, explore=explore)
+        issuer, tokens = credentials(root, users, names, TOKEN_SECONDS, explore=coding)
+        renew_at = time.time() + TOKEN_SECONDS - 300
         src = root / "src"
         for name in names:
             folder = src / name
             folder.mkdir(parents=True)
-            if explore:
+            if coding:
                 (folder / "CODEOWNERS").write_text(f"* @shop/{name}\n")
-            (folder / "run.py").write_text(
-                '@broker.subscriber("order.cancelled")\ndef release(event):\n'
-                f'    requests.post("https://{name}.example/release", json=event)\n'
-            )
+            (folder / "run.py").write_text(subscriber(name))
             if mixed:
                 url = f"https://{name}.example/release"
                 cap = "capability:order cancellation"
@@ -191,7 +232,9 @@ def benchmark(
                     {"source": cap, "relation": "implements", "target": "topic:order.cancelled"},
                     {"source": "url:" + url, "relation": "blocks", "target": cap},
                 ]
-                (folder / "rules.contextvoyage.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rules))
+                (folder / "rules.contextvoyage.jsonl").write_text(
+                    "".join(json.dumps(r) + "\n" for r in rules)
+                )
                 (folder / "state.incident.jsonl").write_text(
                     json.dumps(
                         {
@@ -213,19 +256,36 @@ def benchmark(
                 )
         with closing(sqlite3.connect(db)) as writer:
             writer.execute("PRAGMA journal_mode=WAL")
-            engine.index(writer, src, code=explore, region_chunks=explore)
+            engine.index(writer, src, code=coding, region_chunks=coding)
             with gateway.Gateway(address, db, policy, log, issuer, workers=workers) as server:
                 thread = threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True)
                 thread.start()
                 try:
                     begin = time.monotonic()
-                    rounds = denied = 0
+                    rounds = denied = renewals = 0
+                    expected = Counter()
+                    actors = [
+                        hashlib.sha256(json.dumps(["https://local.example", f"user{i}"]).encode()).hexdigest()
+                        for i in range(users)
+                    ]
                     assignments = [names[i % teams] for i in range(users)]
                     with ThreadPoolExecutor(max_workers=clients) as pool:
                         while True:
+                            # A long run must exercise ordinary short-lived grants. Renew
+                            # and rotate only between waves, with no requests in flight.
+                            if time.time() >= renew_at:
+                                issuer, tokens = credentials(
+                                    root, users, names, TOKEN_SECONDS, explore=coding
+                                )
+                                renewals += 1
+                                renew_at = time.time() + TOKEN_SECONDS - 300
                             if rotate_grants:
-                                assignments = rotate(issuer, names, users, rounds, explore=explore)
+                                assignments = rotate(issuer, names, users, rounds, explore=coding)
                                 denied += assignments.count(None)
+                            expected.update(
+                                (actor, "ok" if team else "denied")
+                                for actor, team in zip(actors, assignments)
+                            )
                             start = time.monotonic()
                             gate = (
                                 threading.Barrier(min(users, clients)) if synchronize or rounds == 0 else None
@@ -241,11 +301,12 @@ def benchmark(
                                     mixed,
                                     explore,
                                     bool((i + (rounds if rotate_grants else 0)) % 2),
+                                    sites,
                                 )
                                 for i, token in enumerate(tokens)
                             ]
                             (src / names[0] / "version.py").write_text(f"version = {rounds}\n")
-                            engine.index(writer, src, code=explore, region_chunks=explore)
+                            engine.index(writer, src, code=coding, region_chunks=coding)
                             times = sorted(f.result() for f in futures)
                             rounds += 1
                             print(
@@ -258,6 +319,7 @@ def benchmark(
                                         workers=workers,
                                         mixed=mixed,
                                         explore=explore,
+                                        sites=sites,
                                         synchronized=gate is not None,
                                         extra=extra,
                                         denied=assignments.count(None),
@@ -270,24 +332,41 @@ def benchmark(
                                 ),
                                 flush=True,
                             )
-                            if time.monotonic() - begin >= duration:
+                            if max_rounds is None and time.monotonic() - begin >= duration:
+                                break
+                            if max_rounds is not None and rounds >= max_rounds:
                                 break
                             time.sleep(max(0, start + interval - time.monotonic()))
                 finally:
                     server.shutdown()
                     thread.join()
-        with log.open() as handle:
-            events = Counter(json.loads(line)["outcome"] for line in handle)
+        events = Counter()
+        for segment in root.glob("log*"):
+            with segment.open() as handle:
+                for line in handle:
+                    event = json.loads(line)
+                    events[event.get("caller_id"), event["outcome"]] += 1
         total = rounds * users
-        if sum(events.values()) != total or events["ok"] != total - denied or events["denied"] != denied:
+        if sum(events.values()) != total or events != expected:
             raise RuntimeError("Audit mismatch")
-        print(json.dumps({"verified_requests": total, "denied": denied}), flush=True)
+        print(
+            json.dumps(
+                dict(verified_requests=total, denied=denied, audited_subjects=len(actors), renewals=renewals)
+            ),
+            flush=True,
+        )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     workload = parser.add_mutually_exclusive_group()
     workload.add_argument("--mixed", action="store_true")
+    workload.add_argument(
+        "--sites", action="store_true", help="Check exact subscriber sites and source grants"
+    )
+    parser.add_argument(
+        "--rounds", type=int, dest="max_rounds", help="Run a fixed number of waves instead of --duration"
+    )
     workload.add_argument(
         "--explore",
         action="store_true",

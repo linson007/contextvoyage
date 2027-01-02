@@ -1,0 +1,139 @@
+[
+  {
+    "file": "contextvoyage/graph.py",
+    "before": "fa019dafcae6053bf15103f583a85587c8adffb5c695d238f9f7832357dbf150",
+    "candidate": "d8a55976ab08b9800eca360643d8259c2950dd465654cb9d76aca8d0f83b7a72",
+    "prior_lines": [
+      {
+        "start": 1315,
+        "count": 14,
+        "restore": []
+      },
+      {
+        "start": 1334,
+        "count": 0,
+        "restore": [
+          "                    predicate += visible_compiler_node(\"main.bindings.node\")"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "contextvoyage/agent_context.py",
+    "before": "e772d7496ef62f619ddee99d7da1f16da806a3d2bd8011b20c900462b0102784",
+    "candidate": "10413d478d06d999d454bc8cc104b193dac8d71af3ee1060f782e7f8d20029de",
+    "prior_lines": [
+      {
+        "start": 8,
+        "count": 1,
+        "restore": [
+          "from contextvoyage.relations import FILES_IN, FILES_OUT, TABLE_READS, TABLE_WRITES"
+        ]
+      },
+      {
+        "start": 283,
+        "count": 1,
+        "restore": [
+          "            \"\"\"SELECT 1 FROM bindings WHERE role GLOB 'svc_*'"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "contextvoyage/context.py",
+    "before": "91dfa8f9220785837d1115151b1d7df00354bbe49afeece9bcf67a6fecd330eb",
+    "candidate": "1c35b6fb009df83b9bbe8164079582c4491e719190cd222f8a90101bb2d598dd",
+    "prior_lines": [
+      {
+        "start": 11,
+        "count": 8,
+        "restore": [
+          "from contextvoyage.relations import OBSERVATIONS, PUBLISHERS, SUBSCRIBERS, TABLE_READS, TABLE_WRITES"
+        ]
+      },
+      {
+        "start": 520,
+        "count": 1,
+        "restore": [
+          "        \"\"\"SELECT DISTINCT node FROM ("
+        ]
+      },
+      {
+        "start": 522,
+        "count": 1,
+        "restore": [
+          "           UNION SELECT node FROM bindings WHERE path=? AND line BETWEEN ? AND ? AND role IN ('definition','rust_definition','cs_definition','kotlin_definition')"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "contextvoyage/relations.py",
+    "before": "b97cf83c8bd8c42c79270d8b9575e53ce76ea1330985ecb1f5b9a7062aa41fcb",
+    "candidate": "7659e26f57e9c30fb992c2c7a9d775b14fbd828acf11dc8a1bfba9b6b7cfc1e3",
+    "prior_lines": [
+      {
+        "start": 3,
+        "count": 10,
+        "restore": []
+      }
+    ]
+  },
+  {
+    "file": "contextvoyage/py_links.py",
+    "before": "f6236e8a4e215cc987239c5851cc0434667a654b57a8d09dc30a8b3814bd9a4c",
+    "candidate": "48012caf1b6f84d90d31523fb4c987e6191f33af9e101cd51648cf1309e2cc0d",
+    "prior_lines": [
+      {
+        "start": 6,
+        "count": 2,
+        "restore": []
+      },
+      {
+        "start": 1182,
+        "count": 1,
+        "restore": []
+      },
+      {
+        "start": 1186,
+        "count": 1,
+        "restore": [
+          "                            FROM bindings r JOIN bindings d ON d.symbol=r.symbol"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "contextvoyage/services.py",
+    "before": "889be0757c69b0ed2e94d13e6e97fd3604d95334d4cd0f83402e968c93e5cc6a",
+    "candidate": "788a98dda18306dfb16b05fb5e009972708acf4306340eee69605b6d63ab1a73",
+    "prior_lines": [
+      {
+        "start": 14,
+        "count": 1,
+        "restore": [
+          "from contextvoyage.relations import COLUMN_RELATIONS"
+        ]
+      },
+      {
+        "start": 214,
+        "count": 1,
+        "restore": []
+      },
+      {
+        "start": 216,
+        "count": 1,
+        "restore": [
+          "            \"SELECT path,symbol,role,node,line FROM bindings WHERE role GLOB 'svc_*' AND role IN \""
+        ]
+      },
+      {
+        "start": 255,
+        "count": 3,
+        "restore": [
+          "        for node, path in db.execute(\"SELECT node,path FROM bindings WHERE role='deploy_selector'\"):"
+        ]
+      }
+    ]
+  }
+]

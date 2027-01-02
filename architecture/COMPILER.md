@@ -30,7 +30,7 @@ Choose the compiler when you need local argument or return flow. Import an exist
 
 ## Choose a compiler scope
 
-Use `--compiler-scope` on `index` or `contextvoyage-sync` with `--typescript`, `--go` or `--java`. The default is `auto`. Check the effective `compiler_scope` in the index result or `index_status` when compilers are enabled.
+Use `--compiler-scope` on `index` or `contextvoyage-sync` with `--typescript`, `--go`, `--kotlin` or `--java`. The default is `auto`. Check the effective `compiler_scope` in the index result or `index_status` when compilers are enabled.
 
 | Scope | When to use it | What can resolve together |
 | --- | --- | --- |
@@ -149,6 +149,32 @@ contextvoyage --db index.sqlite python_impact shop/client.py Client.post
 The class query includes imported constructor calls, direct `isinstance` and `issubclass` checks with a single imported type, and explicit `from` imports, including aliases, conditional imports and type-checking blocks. The method query finds direct calls with inferred receivers. Function queries can return both imported calls and explicit imports. The tool separates `referencing_files` with resolved uses from `import_only_files`. It also reports `dependency_files` called or type-checked directly by the requested symbol. Inbound `evidence` and outbound `dependencies` each include up to 100 cross-file links with source and definition locations. Check `truncated` before using the file lists. A reference can be unused. An empty list can also mean the symbol is unresolved or outside the visible scope.
 
 `py_receiver` links use imported constructors, simple parameter annotations, single-assignment locals, fields assigned from a supported constructor in `__init__` and context managers whose matching entry method visibly returns its receiver. Both synchronous and asynchronous contexts are supported. The resolver skips decorated classes and methods, repeated bindings and unsupported factories. Annotations can be inaccurate, and dynamic proxies, inheritance and runtime overrides can change dispatch. These inferred links are available to graph traversal and excluded from static-only code slices. They do not imply argument or return-value flow.
+
+## Kotlin JVM calls
+
+Use `--kotlin` for trusted, self-contained Kotlin/JVM sources. Install the [language extras](../GUIDE.md#install-it-yourself), a full JDK and the [standalone Kotlin distribution](https://kotlinlang.org/docs/command-line.html#manual-install). Make `java` and `kotlinc` available on PATH. An absolute `JAVA_HOME` selects its JDK. The tested combination is Temurin 21 and [Kotlin 2.2.21](https://github.com/JetBrains/kotlin/releases/tag/v2.2.21). Check the archive checksum before use. A compiler wrapper without the adjacent compiler and standard library JARs is insufficient.
+
+Try this in a private temporary directory. The import gives a different name to the function at the call site.
+
+```sh
+work=$(mktemp -d)
+mkdir -p "$work/project/ledger"
+printf 'package costs\nfun rate(n: Int) = n * 2\n' > "$work/project/ledger/Fees.kt"
+printf 'package shop\nimport costs.rate as due\nfun bill(n: Int) = due(n)\n' > "$work/project/ledger/Bill.kt"
+ctxv --db "$work/shop.sqlite" index "$work/project" --kotlin --code --compiler-scope restricted
+ctxv --db "$work/shop.sqlite" explore rate --sites callers
+ctxv --db "$work/shop.sqlite" index_status
+```
+
+Look for `ledger/Bill.kt:3`, a `kotlin_calls` relationship with compiler provenance, `analysis.kotlin` set to `jvm_direct_subset` and zero `kotlin_unresolved_calls.count`. Verify the digest and the exact declaration before editing. Omit `--code` for a standalone graph without full source search. The graph still contains paths, names and evidence excerpts.
+
+For a managed project, use `ctxv init --kotlin` or `ctxv refresh --kotlin`. Later CLI and dashboard refreshes remember this choice. Use `ctxv refresh --no-kotlin` to remove the compiled relationships. For standalone indexes, repeat the flag on each `index` or `contextvoyage-sync`. Compiler options on the indexer never require a JDK on a query client.
+
+**What is checked.** Each [compiler unit](#choose-a-compiler-scope) must compile using the JDK and Kotlin standard library alone. The indexer copies only selected `.kt` bytes into a private temporary directory under generated names. It calls the installed compiler and uses its bundled ASM reader to inspect class files as data. It checks JVM owner, name, method descriptor, source file, line table and a corresponding Kotlin call expression. It accepts direct top-level functions and uniquely identified non-overridable methods on ordinary classes. It records a gap when it sees a matching local name but cannot verify that call.
+
+**Limits.** A zero gap count covers only the local candidates checked. It says nothing about reflection, code removed by inlining, anonymous functions, extensions with generated names, compiler-generated bridges, same-owner overloads, external libraries, dynamic dispatch or calls from Java. A line table identifies a line without a column. Repeated calls to the same target on one line share one citation. If closed invocations and matching source occurrences disagree, as with a mix of virtual and fixed receivers, the helper reports a gap. Project builds, scripts, plugins and project classpaths are excluded. The helper never runs the generated application. Compilation or parser failure cancels the refresh. Check the last successful generation, correct the unit or disable this option. For an Android, Gradle or mixed-language project with external dependencies, use syntax mode and verify calls against the project build in your IDE.
+
+**Upgrade and downgrade.** Stop older query processes before enabling this option. Existing syntax indexes keep their format. A compiled Kotlin snapshot has a `35+kt` reader marker because older folder filters cannot hide Kotlin destinations in nested paths. Upgrade every reader and rebuild the affected shards together. For rollback, stop readers, use the current writer to refresh without Kotlin, republish and verify a restricted read before restarting older software. Alternatively restore the previous package and its matching backup. A hub still summarizes internal paths and does not export direct Kotlin calls.
 
 ## Java method resolution
 

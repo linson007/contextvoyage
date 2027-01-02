@@ -1,0 +1,27 @@
+{
+  "core_and_languages": {
+    "package": "1.1.86",
+    "scripted_cases": 7,
+    "reads": 12,
+    "modes": [
+      "all",
+      "only",
+      "except",
+      "unavailable"
+    ],
+    "protected_only": true,
+    "drift_rejected": true,
+    "snippets": 0,
+    "stale_source": "withheld_stale"
+  },
+  "example": {
+    "calls": 2,
+    "status": "selected",
+    "path": "shipping/listener.py",
+    "line": 1
+  },
+  "exercises": {
+    "test_selector.py": "25ae205bcdd6ce681c0b9b60de1a6e29153a937696add85dcaf163743e6c7b2c",
+    "try_editor.py": "cef94aa97cdad70c9728418e0d125018533512343a5d4fbef69f6a2dccbb2aeb"
+  }
+}

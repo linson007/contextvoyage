@@ -315,7 +315,20 @@ def status(state, path, *, organization=None):
     )
 
 
-def review(state, db, allowed, tools, actor, writable, action, args, *, owners=None, evidence_origin=None):
+def review(
+    state,
+    db,
+    allowed,
+    tools,
+    actor,
+    writable,
+    action,
+    args,
+    *,
+    owners=None,
+    evidence_origin=None,
+    topic_access=False,
+):
     plan = current(state)
     version = plan["version"]
     repos = {k: r for k, r in plan["repositories"].items() if k in allowed}
@@ -331,6 +344,12 @@ def review(state, db, allowed, tools, actor, writable, action, args, *, owners=N
     summary = dashboard_views.freshness(db)
     if not summary["synced"] or summary["environment"] != plan["environment"]:
         raise ValueError("Wrong graph")
+    if action == "topic_snapshot":
+        from contextvoyage import topic_projection
+
+        if not topic_access or "explore_dependencies" not in tools or args != {}:
+            raise PermissionError
+        return topic_projection.project(db, plan, repos, summary)
     if action == "published_evidence":
         from contextvoyage import published_review
 

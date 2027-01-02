@@ -1,8 +1,8 @@
 {
   "name": "contextvoyage",
   "displayName": "ContextVoyage",
-  "description": "Review the active file or staged changes using the local ContextVoyage CLI.",
-  "version": "0.1.0",
+  "description": "Find relationship lines and review local changes using the ContextVoyage CLI.",
+  "version": "0.2.0",
   "publisher": "contextvoyage",
   "license": "MIT",
   "repository": {"type":"git","url":"https://github.com/linson007/contextvoyage.git"},
@@ -17,6 +17,7 @@
     "commands": [
       {"command":"contextvoyage.reviewFile","title":"ContextVoyage: Review Active File"},
       {"command":"contextvoyage.openCitation","title":"ContextVoyage: Open Review Citation"},
+      {"command":"contextvoyage.findSites","title":"ContextVoyage: Find Relationship Sites"},
       {"command":"contextvoyage.reviewStaged","title":"ContextVoyage: Review Staged Changes"}
     ],
     "configuration": {

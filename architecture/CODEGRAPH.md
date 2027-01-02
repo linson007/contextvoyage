@@ -259,6 +259,12 @@ python -m benchmarks.benchmark_language_search "$(command -v contextvoyage)" "$c
 python -m benchmarks.benchmark_caller_recovery "$(command -v contextvoyage)" > "$work/reads.json"
 ```
 
+### A later Kotlin check
+
+The table above records the earlier first-answer comparison. The subsequent [Kotlin JVM option](COMPILER.md#kotlin-jvm-calls) adds typed direct calls for self-contained source sets. On the same generated grid, the [caller checks](../CONTRIBUTING.md#check-a-local-release-candidate) found 168 of 168 positive sites with the appropriate compilers and zero edges on 168 negative controls. All 336 results after editing agreed with a fresh index. With the five compiler-dependent languages in syntax mode, all 105 of their positives still lacked a verified direct edge.
+
+In a separate local replay, instrumented copies of those programs ran 672 caller functions. Across the original and edited projects, 504 declaration checks observed a call and 504 observed none. The new Explore `sites` answers agreed with those traces on all 1,008 checks. These variations share templates. Silence on one execution cannot rule out a call on another path. This replay does not update the comparison with other tools or measure work on an arbitrary project.
+
 ## Reproduce the study
 
 From a full, trusted ContextVoyage checkout on macOS or Linux, use a disposable environment. The recorded run used CPython 3.13.7, Node 26.4, Go 1.27.5 and JDK 21.0.7 on macOS arm64. The optional compiler runs require their toolchains. Install the pinned helper alongside this checkout and the baseline. Only the measurement script needs `tiktoken`. Its vocabulary may download on first use.

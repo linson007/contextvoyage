@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ContextVoyage · Release assessment</title>
+<style>
+:root{--ink:#142f3c;--soft:#445e68;--pine:#00635b;--bg:#f8f8f2;--line:#ccd6cf;
+ --accent:#b5f3cc;--warn:#8a400e;--f:system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:92px}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.55 var(--f);font-variant-numeric:tabular-nums}
+header{background:var(--ink);color:white}
+.shell{max-width:1230px;margin:auto;padding-inline:clamp(16px,4vw,55px)}
+.top{padding-block:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:710;letter-spacing:-.03em;font-size:21px;margin-right:auto}
+.brand svg{color:var(--accent);width:27px;height:27px}
+.top nav{display:flex;gap:21px;flex-wrap:wrap;font-size:14px}
+a{color:var(--pine);text-underline-offset:.26em;text-decoration-thickness:1px}
+header a{color:white}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #b4500a;outline-offset:4px}
+header :focus-visible{outline-color:var(--accent)}
+.skip{position:absolute;left:8px;top:-100px;background:white;padding:.5rem;color:var(--ink);z-index:3}
+.skip:focus{top:10px}
+main{padding-block:clamp(28px,5vw,65px)}
+.lead{display:grid;grid-template-columns:minmax(0,1.37fr) minmax(302px,1fr);gap:clamp(28px,5vw,78px);align-items:center}
+h1,h2,h3,p{margin:0}
+.eyebrow{font-size:12px;font-weight:730;text-transform:uppercase;letter-spacing:.12em;color:var(--pine)}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.045em;line-height:1.07}
+h1{font-size:clamp(43px,6vw,74px);margin-block:14px 20px}
+h2{font-size:clamp(30px,3.4vw,42px);margin-bottom:10px}
+p{color:var(--soft);max-width:70ch}
+.intro{font-size:clamp(16px,1.45vw,19px);line-height:1.62}
+.call{border-left:3px solid var(--pine);padding-left:17px;margin-top:20px}
+.call b{color:var(--ink)}
+.score{background:var(--ink);color:white;padding:26px clamp(20px,3vw,36px);border-radius:16px}
+.score .eyebrow{color:var(--accent)}
+.number{display:flex;align-items:baseline;gap:9px;font-size:21px;color:#c4d5df;line-height:1.15;padding-block:10px 17px}
+#points{font-size:clamp(68px,7vw,94px);font-weight:540;letter-spacing:-.075em;color:white}
+.scale{position:relative;background:#526874;border-radius:6px;margin:4px 0 10px;height:10px}
+.scale:after{content:"";position:absolute;bottom:-4px;height:18px;left:95%;width:2px;background:#fff}
+#bar{display:block;width:0;background:var(--accent);height:100%;border-radius:inherit}
+.balance{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;column-gap:8px;color:#dce9f0;font-size:14px}
+#margin{font-weight:650;color:var(--accent)}
+#margin.below{color:#ffcca5}
+.history{border-top:1px solid #4e6671;margin-top:24px;padding-top:14px;display:flex;gap:22px}
+.history div{display:flex;flex-direction:column;font-size:13px;color:#d2e0e6}
+.history b{font-weight:570;font-size:23px;color:white}
+section.block{margin-top:46px;border-top:1px solid var(--line);padding-top:34px}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin:21px 0 15px}
+button,select{font:inherit;background:white;color:var(--ink);border:1px solid #647c7a;border-radius:7px;min-height:44px;cursor:pointer}
+button{padding:8px 15px;font-size:14px;font-weight:600}
+button:hover{background:#ecf6f0}
+button[aria-pressed=true]{background:var(--pine);color:white;border-color:var(--pine)}
+.grade{position:relative;justify-self:end}
+select{-webkit-appearance:none;appearance:none;padding:6px 24px 6px 9px;font-weight:620;width:76px;font-size:16px}
+.grade:after{content:"";position:absolute;right:12px;bottom:20px;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+#running{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:7px 25px;background:#e3eee7;color:#174b45;border-bottom:1px solid #b7cfbd;
+ padding:11px 16px;font-size:14px;font-weight:670}
+#delta{margin-left:auto}
+.columns,.item{display:grid;grid-template-columns:2.3fr repeat(3,minmax(72px,.6fr)) minmax(110px,1fr);gap:12px;align-items:center;text-align:right;padding:13px 16px}
+.columns{font-size:13px;color:var(--soft)}
+.columns span:first-child,.item .name{text-align:left}
+.item{border-top:1px solid var(--line);scroll-margin-top:96px}
+.item:last-child{border-bottom:1px solid var(--line)}
+.item summary{min-height:44px;font-weight:660;cursor:pointer;list-style:none;position:relative;padding:9px 0 9px 22px;line-height:1.35}
+.item summary::-webkit-details-marker{display:none}
+.item summary:before{content:"+";position:absolute;left:0;font-weight:630;color:var(--pine)}
+.item details[open] summary:before{content:"−"}
+.item details p{padding:3px 0 12px 22px;font-size:14px}
+.item .old,.item .weight{color:var(--soft)}
+.item .earned{font-weight:670}
+.earned small{display:block;font-size:12px;color:var(--pine);font-weight:580}
+.earned small.loss{color:var(--warn)}
+.sr-only,.mini{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.note{font-size:14px;margin-top:14px}
+#decisions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.example{margin-top:20px;padding:clamp(15px,3vw,32px);background:#fff;border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,52px)}
+.example label{font-weight:650;display:block}
+.example>div{min-width:0}
+.picker{position:relative;display:block;max-width:100%;margin-top:5px}
+.picker:after{content:"";pointer-events:none;position:absolute;right:13px;top:50%;transform:translateY(-50%);border:5px solid transparent;border-bottom:none;border-top-color:currentColor}
+.picker select{display:block;width:100%;min-height:48px;padding-inline:10px 30px;font-weight:560}
+.example .picker{max-width:430px;margin:9px 0 17px}
+.timeline .picker{max-width:480px;margin:6px 0 12px}
+#checkouts{list-style:none;padding:0;margin:0}
+#checkouts li{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:8px;padding-block:8px;border-top:1px solid var(--line);font-size:15px}
+#checkouts span{color:var(--soft)}
+#comparison h3{font-size:17px}
+#comparison p{font-size:15px;margin-top:16px}
+.pair{display:grid;grid-template-columns:minmax(104px,max-content) 1fr 18px;align-items:center;column-gap:11px;font-size:14px;margin-top:12px}
+.pair .track{display:block;background:#e8ede9;height:12px;border-radius:3px;overflow:hidden}
+.pair .track span{display:block;background:#536f7c;height:100%}
+.pair #proposed-bar{background:var(--pine)}
+.pair b{text-align:right;font-size:17px}
+.settings{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px;margin-block:22px 16px}
+.settings label{display:block;font-size:14px;font-weight:650;min-width:0}
+
+.figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.figures>div{padding:20px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.figures p{font-size:14px;margin-top:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.figures strong{color:var(--ink)}
+.figures .bar{display:block;background:#f0f2ef;height:7px;border-radius:3px;overflow:hidden;margin:5px 0 12px}
+.figures .bar i{display:block;height:100%;background:#536f7c}
+.figures .bar i.compact{background:var(--pine)}
+.figures h3{font-size:16px}
+.figures .difference{font-weight:680;color:var(--pine)}
+.figures .caution{color:var(--warn)}
+#session{margin-top:16px}
+.timeline{margin-top:20px;border:1px solid var(--line);border-radius:14px;background:white;padding:clamp(14px,2.4vw,28px)}
+.timeline label{display:block;font-weight:650}
+
+.timeline p{font-size:15px}
+#volume{margin-top:8px}
+.view{padding-left:52px;position:relative;margin:30px 0 12px}
+.view small{position:absolute;left:0;font-weight:600;color:var(--soft);font-size:12px;transform:translateY(50%)}
+.view .ceiling{bottom:100%}
+.view #cutoff,.timeline .late{color:var(--warn)}
+.view .floor{bottom:0}
+.trace{height:170px;position:relative;border-block:1px solid var(--line);background:#f6f8f5}
+.trace svg{display:block;height:100%;width:100%;overflow:visible}
+#limit-line{position:absolute;left:0;right:0;border-top:2px dashed var(--warn)}
+#pointer{position:absolute;top:0;bottom:0;border-left:2px solid var(--ink)}
+#pointer::after{content:"";position:absolute;bottom:-6px;left:-5px;width:8px;height:8px;transform:rotate(45deg);background:var(--ink)}
+#wave{margin:0 0 4px 44px;width:calc(100% - 36px);height:44px;display:block;accent-color:var(--pine);cursor:pointer}
+.reading{display:flex;align-items:center;gap:10px 18px;justify-content:space-between;flex-wrap:wrap}
+.reading output{font-weight:670;color:var(--pine)}
+.timeline button{flex:none}
+#choices,.decisions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#choices label{grid-column:auto}
+#choices{max-width:850px}
+#choices select:disabled{opacity:1;cursor:default;background-color:#edf1ee;color:var(--soft)}
+.decisions-grid{margin-top:15px}
+.decisions-grid h3{padding-bottom:5px}
+.decisions-grid dl{margin:0}
+.decisions-grid dl>div{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;border-top:1px solid #d9e2dc;font-size:15px;padding-block:6px}
+.decisions-grid dt{color:var(--soft)}
+.decisions-grid dd{margin:0;font-weight:640}
+.decisions-grid .bar{margin:10px 0 14px;height:10px}
+.decisions-grid .result{color:var(--ink);font-size:16px}
+.decisions-grid h3,.decisions-grid .result strong{font-size:19px}
+#paired{margin-top:14px}
+.quick{display:flex;gap:8px 21px;flex-wrap:wrap;padding-top:25px;font-size:15px;font-weight:600}
+#decisions article{background:#fff;border:1px solid var(--line);padding:21px;border-radius:12px}
+h3{font-size:19px;font-weight:650;letter-spacing:-.02em}
+#decisions p{font-size:15px;margin:10px 0 14px}
+#decisions a{font-size:15px;font-weight:600}
+footer{padding-block:20px;border-top:1px solid var(--line);font-size:14px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:845px){
+ .lead{grid-template-columns:1fr;gap:25px}
+ .score{max-width:none}
+ #decisions,.example,.figures{grid-template-columns:1fr}
+ .settings{grid-template-columns:1fr 1fr}
+ .settings label:first-child{grid-column:1/-1}
+ .columns,.item{grid-template-columns:1fr 67px 60px 82px 92px;padding-inline:5px;gap:8px}
+}
+@media(max-width:600px){
+ #choices,.decisions-grid{grid-template-columns:1fr}
+ .top{align-items:flex-start;gap:8px}
+ .settings{grid-template-columns:1fr;gap:9px}
+ .top nav{gap:14px}
+ .history{justify-content:space-between;gap:9px}
+ .history b{font-size:21px}
+ .columns{display:none}
+ .item{grid-template-columns:1fr 1fr 1fr 1fr;gap:5px 7px;padding:11px 0 18px;text-align:left}
+ .item .name{grid-column:1/-1}
+ .mini{position:static;width:auto;height:auto;clip-path:none;display:block;font-size:12px;font-weight:500;color:var(--soft);margin-bottom:3px}
+ .item .earned{text-align:right}
+ .item .grade,.item .old{text-align:center}
+ .item .grade{width:100%;max-width:76px;justify-self:center}
+ .grade:after{right:9px}
+ select{max-width:100%;padding-inline:6px 20px}
+ #running{padding:9px;gap:2px 11px;font-size:13px}
+ #delta{margin-left:0}
+ section.block{margin-top:35px;padding-top:24px}
+ .buttons button{flex:1 1 auto;padding-inline:11px}
+}
+@media(prefers-reduced-motion:no-preference){#bar{transition:width .2s}}
+@media print{body{background:white;font-size:11pt}.top nav,button,.skip,.mini{display:none}#running{position:static}.score,header{print-color-adjust:exact}.item,article{break-inside:avoid}.lead{grid-template-columns:1fr 1fr}.columns,.item{display:grid;grid-template-columns:2.5fr 1fr 1fr 1fr 1fr}.item .name{grid-column:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to assessment</a>
+<header>
+<div class="shell top">
+<div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 8L15 16L6 24M15 16L25 8M15 16L25 24" stroke="currentColor" stroke-width="2"/><g stroke="currentColor" stroke-width="2.5" fill="#142f3c"><circle cx="6" cy="8" r="3"/><circle cx="6" cy="24" r="3"/><circle cx="16" cy="16" r="3"/><circle cx="26" cy="8" r="3"/><circle cx="26" cy="24" r="3"/></g></svg>ContextVoyage</div>
+<nav aria-label="Assessment documents"><a href="README.md">Review</a><a href="results.md">Evidence</a><a href="agent-results.md">Agent trials</a><a href="roadmap.md">Roadmap</a></nav>
+</div>
+</header>
+<main id="main" class="shell">
+<div class="lead">
+<div>
+<div class="eyebrow">Release assessment · 1.1.86</div>
+<h1>What can a team rely on?</h1>
+<p class="intro">A developer can check a private change against the shared release while keeping local files on the laptop. Results cover visible, indexed relationships. A missing link needs investigation.</p>
+<p class="call"><b>Start with advisory reviews.</b> Pilot the online comparison with one group. Keep approval decisions with the reviewer. <a href="#branches">Try a private change</a>.</p>
+</div>
+<section class="score" aria-label="Selected score">
+<div class="eyebrow" id="scenario">Engineering assessment</div>
+<div class="number"><span id="points">—</span><span>/ 100</span></div>
+<div class="scale" aria-hidden="true"><span id="bar"></span></div>
+<div class="balance"><span id="margin"></span><span>Goal 95</span></div>
+<div class="history"><div>1.1.84<b>69.6</b></div><div>1.1.85<b>90.1</b></div><div>1.1.86<b id="original">—</b></div></div>
+</section>
+</div>
+<noscript><p>Open the <a href="README.md">written assessment</a> to see every grade without JavaScript.</p></noscript>
+<nav class="quick" aria-label="On this page"><a href="#criteria">Score</a><a href="#branches">Private changes</a><a href="#trials">Agent trials</a><a href="#replicas">Storage</a><a href="#load">Load</a><a href="#rollout">Rollout</a></nav>
+<section class="block" aria-labelledby="criteria">
+<h2 id="criteria">Try your own assessment</h2>
+<p>Expand a dimension to see the evidence. Change any grade by half a point to test how much the conclusion depends on it. The original weights stay fixed. Changes last until you close or reload this page.</p>
+<div class="buttons" aria-label="Scoring choices" role="group">
+<button type="button" data-set="review" aria-pressed="true">As assessed</button>
+<button type="button" data-set="cap" aria-pressed="false">Cap grades at 4.5</button>
+<button type="button" data-set="agents" aria-pressed="false">Keep prior agent grade</button>
+<button type="button" data-set="prior" aria-pressed="false">Use 1.1.85 grades</button>
+</div>
+<div id="running" role="status" aria-atomic="true"><span id="total"></span><span id="delta"></span></div>
+<div class="columns" aria-hidden="true"><span>Dimension</span><span>Weight</span><span>1.1.85</span><span>Grade / 5</span><span>Points</span></div>
+<div id="rows"></div>
+<p class="note">Each contribution is weight × grade ÷ 5. The score is a reviewer judgment. It does not measure the percentage of successful tasks. A permission error, a stale citation or a missing release blocker takes precedence over any score.</p>
+</section>
+<section class="block" id="branches" aria-labelledby="branch-heading">
+<h2 id="branch-heading">Review a private change</h2>
+<p>Orders publishes an event. Shipping and Warehouse subscribe. Choose one of 11 tested cases to see how the review changes with access, local checkouts and Git history.</p>
+<div class="example">
+<div>
+<label for="change">Commerce example</label>
+<span class="picker"><select id="change" aria-controls="checkouts comparison"></select></span>
+<ul id="checkouts" aria-label="Repositories visible to this reviewer"></ul>
+</div>
+<div id="comparison" role="status" aria-atomic="true">
+<h3>Linked subscriber sites</h3>
+<div class="pair"><span>Shared release</span><span class="track" aria-hidden="true"><span id="prior-bar"></span></span><b id="before">—</b></div>
+<div class="pair"><span>With local edits</span><span class="track" aria-hidden="true"><span id="proposed-bar"></span></span><b id="after">—</b></div>
+<p id="observation"></p>
+</div>
+</div>
+<p class="note">Each comparison agreed with a fresh rebuild of the permitted repositories in four runs. The saved index stayed unchanged. These are static topic links in the sample. <a href="results.md#central-index-and-private-work">See the results and limits</a>.</p>
+</section>
+<section class="block" id="trials" aria-labelledby="trial-heading">
+<h2 id="trial-heading">Can the assistant choose the right edits?</h2>
+<p>Each comparison uses the same tasks on both sides. An edit needs every requested line, no extra lines and a passing change check. Controls test when to withhold a claim or verify an absence.</p>
+<div class="settings" id="choices">
+<label>Task given to the assistant<span class="picker"><select id="study">
+<option value="discovery">Discover from a ticket</option>
+<option value="repeat">Repeat discovery</option>
+<option value="choices">Review a known target</option>
+<option value="forms">Supply a target in a form</option>
+<option value="scope">Respect protected files</option>
+<option value="editor">Choose eligible rows</option>
+<option value="selection">Choose scope first</option>
+<option value="paths">Match explicit paths</option>
+</select></span></label>
+<label><span id="compare-label">Compare a menu</span><span class="picker"><select id="comparison-menu"></select></span></label>
+</div>
+<div role="status" aria-atomic="true">
+<p id="conditions"></p>
+<div class="figures decisions-grid" id="outcomes"></div>
+<p id="paired"></p>
+</div>
+<p class="note">The bars show the share of tasks passed. Evidence counts edits for which every required line was available. Each project contributed two edits and one control. The interval resamples whole projects. Token counts include prompts and completions, including zeros on skipped calls.</p>
+<p class="note">One local model and synthetic projects. Some studies reuse the same tasks. Keep their scores separate. <a href="agent-results.md">Read the methods, failures and limits</a>.</p>
+</section>
+<section class="block" id="replicas" aria-labelledby="replica-heading">
+<h2 id="replica-heading">Is a smaller replica worth it?</h2>
+<p>Compare two read-only publications from the same input. Change the workload, access and type of search. A server can reuse a reader. A command that opens a new connection pays for setup on every read.</p>
+<div class="settings">
+<label>Workload<span class="picker"><select id="replica"></select></span></label>
+<label>Read access<span class="picker"><select id="grant">
+<option value="unscoped">All ten repositories</option>
+<option value="folder">Two repositories</option>
+<option value="nested">One nested folder</option>
+</select></span></label>
+<label>Query<span class="picker"><select id="query">
+<option value="common">Common terms</option>
+<option value="mixed">Mixed terms</option>
+<option value="rare">Rare terms</option>
+<option value="first">New reader · rare</option>
+</select></span></label>
+</div>
+<div role="status" aria-atomic="true">
+<div class="figures" id="figures"></div>
+<p id="session"></p>
+</div>
+<p class="note">Each pair shares its own scale. p95 is the time that 95% of the searches met or beat. These are measured samples on one computer. <a href="results.md#performance-and-storage">Check the full results</a>.</p>
+</section>
+<section class="block" id="load" aria-labelledby="load-heading">
+<h2 id="load-heading">Did the gateway stay under two seconds?</h2>
+<p>Each wave sent 550 requests from 55 teams, with 16 clients active at once. The target was a p95 below two seconds in <strong>every</strong> wave. Compare the two runs on a dedicated query host with earlier runs during other work on the same computer.</p>
+<div class="timeline">
+<label for="run">Load test</label>
+<span class="picker"><select id="run" aria-controls="volume wave">
+<option value="sites">Dedicated · subscribers</option>
+<option value="explore">Dedicated · Explore</option>
+<option value="early_sites">Shared · first subscriber run</option>
+<option value="wheel_sites">Shared · subscriber retest</option>
+<option value="before_explore">Shared · interrupted Explore</option>
+<option value="optimized_explore">Shared · optimized Explore</option>
+</select></span>
+<div id="volume" role="status" aria-atomic="true"></div>
+<div class="view" aria-hidden="true">
+<small class="ceiling" id="ceiling"></small><small id="cutoff">2 s</small><small class="floor">0 s</small>
+<div class="trace">
+<svg viewBox="0 0 1000 200" preserveAspectRatio="none">
+<path id="fill-area" fill="#cceae1"></path>
+<path id="p95" fill="none" stroke="#00635b" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+</svg>
+<div id="limit-line"></div><div id="pointer"></div>
+</div>
+</div>
+<label for="wave" class="sr-only">Inspect p95 for a completed wave</label>
+<input id="wave" type="range" min="1" value="1" max="2" step="1">
+<div class="reading">
+<output id="observed" for="wave"></output>
+<button type="button" id="slowest">Show slowest wave</button>
+</div>
+</div>
+<p class="note">The dashed line marks two seconds. Drag the slider or use the arrow keys to inspect one wave at a time. The horizontal axis counts completed waves. It omits pauses and incomplete requests. The two dedicated runs share a machine with each other, with the model and builds stopped. <a href="results.md#sustained-load">Check the conditions, misses and audit totals</a>.</p>
+</section>
+<section class="block" aria-labelledby="rollout">
+<h2 id="rollout">Choose a starting point</h2>
+<div id="decisions">
+<article><h3>Solo or small team</h3><p>Choose only the repositories you need. Check a known caller and a folder that should be excluded. Refresh before a review.</p><a href="../../GUIDE.md#review-two-repositories">Try the two-repository guide</a></article>
+<article><h3>Central index</h3><p>Compare visible topics with private Python changes. Pin every checkout to its own base. Recheck the release if the answer is local only.</p><a href="../../architecture/ENTERPRISE.md#compare-live-topics-with-private-changes">Review a private branch</a></article>
+<article><h3>Larger organization</h3><p>Measure your own query mix, identity provider and recovery time. Keep downloads off until the policy owner approves retention.</p><a href="roadmap.md#3-pilot-the-central-release-with-local-feature-branches">Plan the pilot</a></article>
+</div>
+</section>
+</main>
+<footer class="shell"><span>Offline assessment · No telemetry · Synthetic evidence</span><a href="../end-to-end/review.html#s20">Read the original review</a></footer>
+<script type="application/json" id="examples-data">[
+  {
+    "key": "retained",
+    "grant": 3,
+    "local": 1,
+    "previous": 2,
+    "linked": 2,
+    "title": "One local checkout",
+    "note": "Changing a comment in Orders leaves both release subscribers linked. Neither subscriber needs to be checked out locally."
+  },
+  {
+    "key": "narrow",
+    "grant": 2,
+    "local": 1,
+    "previous": 1,
+    "linked": 1,
+    "title": "Two repositories visible",
+    "note": "The same comment changes no links. Only Shipping is visible to this reviewer. The result covers the granted pair."
+  },
+  {
+    "key": "single",
+    "grant": 1,
+    "local": 1,
+    "previous": 0,
+    "linked": 0,
+    "title": "Only Orders visible",
+    "note": "The reviewer sees the publisher alone. A zero here describes that one repository. It cannot tell you whether another team still subscribes."
+  },
+  {
+    "key": "deletion",
+    "grant": 3,
+    "local": 1,
+    "previous": 2,
+    "linked": 0,
+    "title": "Delete the publisher",
+    "note": "The previous subscribers remain visible. Deleting the publisher leaves both without a link. Ask their owners before removing the contract."
+  },
+  {
+    "key": "renamed",
+    "grant": 3,
+    "local": 2,
+    "previous": 2,
+    "linked": 0,
+    "title": "Rename one topic",
+    "note": "The Orders publisher now uses a new literal. Both previous subscribers still use the old name, even though Shipping is present on the laptop."
+  },
+  {
+    "key": "updated_listener",
+    "grant": 3,
+    "local": 2,
+    "previous": 2,
+    "linked": 1,
+    "title": "Update one subscriber",
+    "note": "The Orders publisher and the Shipping subscriber move together. Warehouse still uses the old name, so one subscriber remains linked."
+  },
+  {
+    "key": "untracked",
+    "grant": 3,
+    "local": 2,
+    "previous": 2,
+    "linked": 2,
+    "title": "Move a subscriber",
+    "note": "Delete the original Shipping file and replace it with an untracked file. The replacement counts once. Warehouse stays linked."
+  },
+  {
+    "key": "staged",
+    "grant": 3,
+    "local": 2,
+    "previous": 2,
+    "linked": 1,
+    "title": "Review staged files",
+    "note": "Only the staged changes count. A new Shipping subscriber uses the renamed topic. The different working files stay out of this comparison."
+  },
+  {
+    "key": "committed",
+    "grant": 3,
+    "local": 1,
+    "previous": 2,
+    "linked": 0,
+    "title": "One private commit",
+    "note": "The private Orders branch renames the topic. A pinned release ancestor keeps the old links visible for comparison."
+  },
+  {
+    "key": "two_branches",
+    "grant": 3,
+    "local": 2,
+    "previous": 2,
+    "linked": 1,
+    "title": "Two private branches",
+    "note": "Orders and Shipping have separate private commits. Each published base must match its own checkout. Using an unpublished base withheld the shared result."
+  },
+  {
+    "key": "two_branches_staged",
+    "grant": 2,
+    "local": 2,
+    "previous": 1,
+    "linked": 2,
+    "title": "Branches and staging",
+    "note": "Two branches move to the new topic. One extra staged file adds a subscriber. The different unstaged copy is ignored. This grant covers two repositories."
+  }
+]</script>
+<script type="application/json" id="decisions-data">[
+  {"study":"discovery","pairs":[
+    {"left":{"key":"explore","passed":8,"controls_passed":5,"edits_supported":8,"median_tokens":1185.5,"total_tokens":51211},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":2,"lost":5,"interval":[-22.22,5.56]},
+    {"left":{"key":"cli","passed":8,"controls_passed":4,"edits_supported":9,"median_tokens":1768.5,"total_tokens":74273},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":3,"lost":6,"interval":[-22.22,8.33]},
+    {"left":{"key":"skill","passed":14,"controls_passed":5,"edits_supported":14,"median_tokens":4205,"total_tokens":143989},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":7,"lost":4,"interval":[-8.33,27.78]},
+    {"left":{"key":"review","passed":10,"controls_passed":7,"edits_supported":9,"median_tokens":1077.5,"total_tokens":45187},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":1,"lost":2,"interval":[-8.33,0]},
+    {"left":{"key":"compact","passed":9,"controls_passed":7,"edits_supported":4,"median_tokens":1103.5,"total_tokens":41697},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":1,"lost":3,"interval":[-13.89,0]},
+    {"left":{"key":"full","passed":8,"controls_passed":3,"edits_supported":11,"median_tokens":1936,"total_tokens":83236},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":3,"lost":6,"interval":[-22.22,5.56]},
+    {"left":{"key":"both","passed":9,"controls_passed":7,"edits_supported":6,"median_tokens":3408.5,"total_tokens":137017},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":3,"lost":5,"interval":[-16.67,8.33]},
+    {"left":{"key":"legacy","passed":12,"controls_passed":5,"edits_supported":16,"median_tokens":1795.5,"total_tokens":101723},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":5,"lost":4,"interval":[-11.11,16.67]}
+  ]},
+  {"study":"repeat","pairs":[
+    {"left":{"key":"explore","passed":7,"controls_passed":5,"edits_supported":8,"median_tokens":1185.5,"total_tokens":51308},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":1,"lost":5,"interval":[-25,2.78]},
+    {"left":{"key":"cli","passed":6,"controls_passed":4,"edits_supported":9,"median_tokens":1768.5,"total_tokens":74353},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":1,"lost":6,"interval":[-22.22,-5.56]},
+    {"left":{"key":"skill","passed":9,"controls_passed":5,"edits_supported":17,"median_tokens":4222.5,"total_tokens":146499},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":4,"lost":6,"interval":[-22.22,11.11]},
+    {"left":{"key":"review","passed":10,"controls_passed":7,"edits_supported":9,"median_tokens":1077.5,"total_tokens":45717},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":1,"lost":2,"interval":[-8.33,0]},
+    {"left":{"key":"compact","passed":9,"controls_passed":7,"edits_supported":4,"median_tokens":1103.5,"total_tokens":41697},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":1,"lost":3,"interval":[-13.89,0]},
+    {"left":{"key":"full","passed":6,"controls_passed":3,"edits_supported":11,"median_tokens":1936,"total_tokens":84567},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":1,"lost":6,"interval":[-25,0]},
+    {"left":{"key":"both","passed":12,"controls_passed":7,"edits_supported":14,"median_tokens":3546.5,"total_tokens":150721},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":6,"lost":5,"interval":[-11.11,16.67]},
+    {"left":{"key":"legacy","passed":12,"controls_passed":5,"edits_supported":16,"median_tokens":1790.5,"total_tokens":101709},"right":{"key":"native","passed":11,"controls_passed":6,"edits_supported":8,"median_tokens":937.5,"total_tokens":35359},"count":36,"gained":5,"lost":4,"interval":[-11.11,16.67]}
+  ]},
+  {"study":"choices","pairs":[
+    {"left":{"key":"sites","passed":33,"controls_passed":14,"edits_supported":40,"median_tokens":460,"total_tokens":26946},"right":{"key":"git","passed":8,"controls_passed":4,"edits_supported":40,"median_tokens":557.5,"total_tokens":32815},"count":60,"gained":26,"lost":1,"interval":[30,53.33]},
+    {"left":{"key":"sites","passed":33,"controls_passed":14,"edits_supported":40,"median_tokens":460,"total_tokens":26946},"right":{"key":"full_answer","passed":19,"controls_passed":10,"edits_supported":40,"median_tokens":1214.5,"total_tokens":71018},"count":60,"gained":20,"lost":6,"interval":[11.67,35]},
+    {"left":{"key":"sites","passed":33,"controls_passed":14,"edits_supported":40,"median_tokens":460,"total_tokens":26946},"right":{"key":"git_context","passed":7,"controls_passed":4,"edits_supported":40,"median_tokens":906.5,"total_tokens":52508},"count":60,"gained":27,"lost":1,"interval":[31.67,55]}
+  ]},
+  {"study":"forms","pairs":[
+    {"left":{"key":"form","passed":19,"controls_passed":16,"edits_supported":19,"median_tokens":605,"total_tokens":37219},"right":{"key":"native","passed":7,"controls_passed":6,"edits_supported":24,"median_tokens":591,"total_tokens":34571},"count":60,"gained":13,"lost":1,"interval":[11.67,28.33]}
+  ]},
+  {"study":"scope","pairs":[
+    {"left":{"key":"scoped","passed":67,"controls_passed":16,"edits_supported":60,"median_tokens":500.5,"total_tokens":44698},"right":{"key":"git","passed":38,"controls_passed":10,"edits_supported":60,"median_tokens":548.5,"total_tokens":48157},"count":90,"gained":30,"lost":1,"interval":[23.33,41.11]},
+    {"left":{"key":"scoped","passed":67,"controls_passed":16,"edits_supported":60,"median_tokens":500.5,"total_tokens":44698},"right":{"key":"visible","passed":23,"controls_passed":16,"edits_supported":60,"median_tokens":538.5,"total_tokens":47500},"count":90,"gained":44,"lost":0,"interval":[41.11,55.56]},
+    {"left":{"key":"scoped","passed":67,"controls_passed":16,"edits_supported":60,"median_tokens":500.5,"total_tokens":44698},"right":{"key":"git_context","passed":35,"controls_passed":10,"edits_supported":60,"median_tokens":870.5,"total_tokens":74054},"count":90,"gained":33,"lost":1,"interval":[24.44,46.67]}
+  ]},
+  {"study":"editor","pairs":[
+    {"left":{"key":"review","passed":124,"controls_passed":44,"edits_supported":120,"median_tokens":404,"total_tokens":57676,"model_calls":140},"right":{"key":"git","passed":52,"controls_passed":20,"edits_supported":120,"median_tokens":468,"total_tokens":76371,"model_calls":160},"count":180,"gained":79,"lost":7,"interval":[33.89,46.11]},
+    {"left":{"key":"review","passed":124,"controls_passed":44,"edits_supported":120,"median_tokens":404,"total_tokens":57676,"model_calls":140},"right":{"key":"scoped","passed":119,"controls_passed":30,"edits_supported":120,"median_tokens":534.5,"total_tokens":92319,"model_calls":180},"count":180,"gained":19,"lost":14,"interval":[-2.22,7.78]},
+    {"left":{"key":"review","passed":124,"controls_passed":44,"edits_supported":120,"median_tokens":404,"total_tokens":57676,"model_calls":140},"right":{"key":"all","passed":100,"controls_passed":40,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"count":180,"gained":50,"lost":26,"interval":[7.78,18.89]}
+  ]},
+  {"study":"selection","pairs":[
+    {"left":{"key":"selector","passed":110,"controls_passed":50,"edits_supported":120,"median_tokens":192,"total_tokens":27226,"model_calls":140},"right":{"key":"git","passed":32,"controls_passed":20,"edits_supported":120,"median_tokens":541,"total_tokens":88798,"model_calls":160},"count":180,"gained":85,"lost":7,"interval":[37.22,48.89]},
+    {"left":{"key":"selector","passed":110,"controls_passed":50,"edits_supported":120,"median_tokens":192,"total_tokens":27226,"model_calls":140},"right":{"key":"scoped","passed":112,"controls_passed":30,"edits_supported":120,"median_tokens":585.5,"total_tokens":100049,"model_calls":180},"count":180,"gained":37,"lost":39,"interval":[-8.33,6.11]},
+    {"left":{"key":"selector","passed":110,"controls_passed":50,"edits_supported":120,"median_tokens":192,"total_tokens":27226,"model_calls":140},"right":{"key":"review","passed":130,"controls_passed":44,"edits_supported":120,"median_tokens":454.5,"total_tokens":65405,"model_calls":140},"count":180,"gained":23,"lost":43,"interval":[-16.67,-5]},
+    {"left":{"key":"selector","passed":110,"controls_passed":50,"edits_supported":120,"median_tokens":192,"total_tokens":27226,"model_calls":140},"right":{"key":"git_scope","passed":40,"controls_passed":30,"edits_supported":120,"median_tokens":737.5,"total_tokens":116823,"model_calls":310},"count":180,"gained":76,"lost":6,"interval":[33.33,44.44]},
+    {"left":{"key":"selector","passed":110,"controls_passed":50,"edits_supported":120,"median_tokens":192,"total_tokens":27226,"model_calls":140},"right":{"key":"all","passed":100,"controls_passed":40,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"count":180,"gained":10,"lost":0,"interval":[2.78,8.89]},
+    {"left":{"key":"selector","passed":110,"controls_passed":50,"edits_supported":120,"median_tokens":192,"total_tokens":27226,"model_calls":140},"right":{"key":"literal","passed":160,"controls_passed":60,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"count":180,"gained":0,"lost":50,"interval":[-32.78,-22.78]}
+  ]},
+  {"study":"paths","pairs":[
+    {"left":{"key":"paths","passed":180,"controls_passed":60,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"right":{"key":"git","passed":27,"controls_passed":20,"edits_supported":120,"median_tokens":554.5,"total_tokens":90238,"model_calls":160},"count":180,"gained":153,"lost":0,"interval":[79.44,90]},
+    {"left":{"key":"paths","passed":180,"controls_passed":60,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"right":{"key":"scoped","passed":93,"controls_passed":21,"edits_supported":120,"median_tokens":593.5,"total_tokens":101215,"model_calls":180},"count":180,"gained":87,"lost":0,"interval":[41.11,55.56]},
+    {"left":{"key":"paths","passed":180,"controls_passed":60,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"right":{"key":"review","passed":108,"controls_passed":40,"edits_supported":120,"median_tokens":465.5,"total_tokens":66828,"model_calls":140},"count":180,"gained":72,"lost":0,"interval":[33.89,46.67]},
+    {"left":{"key":"paths","passed":180,"controls_passed":60,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"right":{"key":"git_scope","passed":24,"controls_passed":20,"edits_supported":120,"median_tokens":766,"total_tokens":124528,"model_calls":320},"count":180,"gained":156,"lost":0,"interval":[81.67,91.11]},
+    {"left":{"key":"paths","passed":180,"controls_passed":60,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"right":{"key":"all","passed":100,"controls_passed":40,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"count":180,"gained":80,"lost":0,"interval":[40.56,48.33]},
+    {"left":{"key":"paths","passed":180,"controls_passed":60,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"right":{"key":"literal","passed":140,"controls_passed":40,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"count":180,"gained":40,"lost":0,"interval":[16.67,27.78]},
+    {"left":{"key":"paths","passed":180,"controls_passed":60,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"right":{"key":"selector","passed":100,"controls_passed":40,"edits_supported":120,"median_tokens":195,"total_tokens":27457,"model_calls":140},"count":180,"gained":80,"lost":0,"interval":[40.56,48.33]},
+    {"left":{"key":"paths","passed":180,"controls_passed":60,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"right":{"key":"negation","passed":180,"controls_passed":60,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"count":180,"gained":0,"lost":0,"interval":[0,0]},
+    {"left":{"key":"paths","passed":180,"controls_passed":60,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"right":{"key":"git_paths","passed":61,"controls_passed":60,"edits_supported":120,"median_tokens":0,"total_tokens":0,"model_calls":0},"count":180,"gained":119,"lost":0,"interval":[65,66.67]}
+  ]}
+]</script>
+<script type="application/json" id="gateway-data">{
+  "early_sites":{"audit":{"verified_requests":132550,"denied":13255,"audited_subjects":550,"renewals":4},"p95":[
+      404.64,403.9,359.19,371.48,320.81,461.87,452.33,517.4,418.22,530,507.67,500.2,
+      418.29,455.95,583.42,547.45,519.42,576.16,530.49,568.87,469.43,479.49,475.15,505.19,
+      592.8,547.56,538.09,604.98,657.35,552.2,594.75,510.88,532.42,573.95,510.32,505.69,
+      601.3,621.53,547.6,435.13,601.67,637.74,514.03,600.68,488.25,565.31,594.24,561.38,
+      537.33,497.92,371.5,477.44,545.38,644.94,669.7,609.13,626.43,594.82,513.37,531.6,
+      484.28,456.93,484.37,452.65,534.04,517.03,497.3,539.07,460.4,556.94,501.22,523.62,
+      2185.77,433.59,478.61,477.7,438.39,463.94,455.24,448.75,470.69,370.02,408.4,360.92,
+      414.52,365.67,432.69,422.18,399.34,427.43,450.07,491.57,415.18,417.34,430.54,435.57,
+      442.74,430.18,446.68,373.19,428.34,376.02,410.21,505.48,496.25,538.1,624.3,708.75,
+      557.68,458.33,609.77,500.5,535.46,599,586.11,606.94,442.01,604.32,621.81,563.21,
+      593.53,468.61,508.54,627.28,547.01,533.29,640.2,551.21,510.7,483.77,589.01,585.87,
+      584.57,643.24,606.16,611.37,615.88,562.65,401.14,563.62,603.01,592.07,547.32,630.23,
+      605.46,554.35,587.59,598.78,554.61,578.96,582.42,547.99,571.3,561.9,486.77,548.04,
+      594.79,558.35,646.07,597.84,584.51,590.07,578.71,535.77,467.65,615.64,437.1,606.34,
+      544.78,625,523.24,575.11,511.52,561.55,560.72,541.26,563.12,547.59,417.37,539.48,
+      456.16,605.31,489.72,437.01,431.85,635.76,544.54,646.37,560.07,581.37,500.2,539.09,
+      384.2,482.86,522.12,493.13,396.72,583.81,507.68,533.81,409.68,527.1,521.61,408.11,
+      403.81,604.34,525.49,373.22,507.81,558.4,534.46,565.07,517.95,541.41,578.72,577.97,
+      471.83,431.22,457.07,559.45,341.67,413.34,397.59,420.98,506.92,520.38,400.49,560.2,
+      495.52,613.7,577.87,436.66,593.49,634.58,581.29,549.19,525.35,401.46,459.63,637.15,
+      513.66
+  ]},
+  "wheel_sites":{"audit":{"verified_requests":132550,"denied":13255,"audited_subjects":550,"renewals":4},"p95":[
+      584.15,589.68,645.85,531.19,535.41,489.73,496.96,472.06,515.04,442.95,619.21,629.01,
+      654.09,625.17,699.77,746.81,553.44,732.19,637.45,543.71,657.45,753.22,659.1,684.6,
+      738.45,657.74,692.09,706.12,1069.69,517.58,304.46,328,284.8,326.84,280.62,308.87,
+      305.53,311.98,247.63,238.75,249.86,285.8,274.69,290.86,267.95,287.43,300.17,388.11,
+      351.02,285.83,288.63,322.99,315.2,303.79,323.97,323.59,237.26,245.81,258.27,251.76,
+      365.52,373.36,396.83,363.45,474.5,419.86,421.92,492.7,376,436.32,431.5,398.85,
+      416.65,476.56,395.39,399.93,400,340.99,420.41,419.47,358.52,368.47,439.86,383.95,
+      344.57,353.87,324.41,392.78,365.21,344.71,376.72,401.25,358.56,373.33,470.19,382.9,
+      359.3,356.59,332.01,455.36,450.08,315.72,394.93,401.09,353.67,361.72,369.97,369.91,
+      358.69,379.05,299.7,346.35,376.58,381.58,351.73,329.94,344.28,326.37,408.24,424.1,
+      385.78,456.16,393.89,398,391.18,310.49,383.22,347.62,378.63,406.84,350.93,366.38,
+      270.21,334.21,235.32,291.51,295.05,273.01,306.38,430.11,391.42,360.02,310.93,406.35,
+      320.97,345.27,354.69,454.71,270.31,385.58,395.22,291.88,278.69,401.77,311.3,437.18,
+      290.7,434.06,405.77,423.01,414.45,414.84,354.27,281.49,453.13,282.68,359.97,344.56,
+      399.76,417.54,438.13,398.43,409.53,384.84,277.92,258.64,300.04,332.65,403.93,262.3,
+      402.74,288.35,283.5,377.68,323.71,436.47,346.26,342.47,446.52,442.41,373.05,375.18,
+      425.56,403.33,420.58,433.08,477.93,470.8,390.05,396.22,434.13,275.11,401.65,454.11,
+      414.48,340.06,335.92,462.24,482.18,449.86,398.49,393.47,450.47,406.68,351.74,424.52,
+      346.56,427.83,470.86,420.25,402.01,347.08,247.66,231.72,359.34,460.42,395.5,296.75,
+      271.41,381.83,369.61,285.23,417.69,331.36,455.61,391.05,264.6,442.06,401.08,424.08,
+      286.81
+  ]},
+  "before_explore":{"audit":null,"p95":[
+      2114.02,2016.22,1772.06,1880.94,1791.12,1619.82,1869.06,1856.62,2001.99,1848.56,1936.4,2180.12,
+      2075.68,2125.43
+  ]},
+  "optimized_explore":{"audit":{"verified_requests":132550,"denied":13255,"audited_subjects":550,"renewals":4},"p95":[
+      1461.07,1112.29,1175.56,1240.74,3177.78,947.93,961.93,936.55,913.92,940.25,931.55,955.68,
+      1004.46,688.11,807.55,689.85,741.21,803.2,791.2,843.38,811.88,882.13,951.78,913.6,
+      852.64,800.6,933.05,913.49,884.2,773.07,923.26,770.33,718.97,828.44,733.06,1123.32,
+      955.7,1057.31,1221.66,1268.28,1253.97,939.12,1255.6,962.18,1204.97,1142.29,1292.14,1267.01,
+      971.36,1243.09,1190.74,1199.31,1143.4,931.23,1006.59,1210.8,1244.99,1004.74,1246.83,1115.68,
+      1057.74,934.69,1142.89,1248.58,1161.47,1263.09,1147.89,1199.55,1222.29,1209.15,923.08,1217.08,
+      1179.23,1191.51,1265.94,1227.01,1161.83,1241.54,1160.94,1180.17,1164.86,1181.15,1146.98,1169.07,
+      1081.38,1166.87,1100.68,1212.86,1158.58,1187.25,1248.84,1126.24,1147.62,1123.33,1183.26,1090.06,
+      917.07,1213.98,891.22,1170.21,1182.05,1154.99,993.62,1214.75,1148.99,1155.22,1184.86,1066.21,
+      1147.25,1033.45,908.84,1116.28,946.62,1116.58,928.68,922.98,965.15,1142.83,1041.81,1172.7,
+      993.46,1039.99,917.09,1007.02,875.37,1004.62,882.13,954.67,924.94,1001.38,867.05,986.1,
+      830.88,1025.14,922.69,920.08,808.53,919.94,904.35,856.93,1004.47,1121.1,877.94,1055.1,
+      980.68,887.3,894.31,974.78,825.74,838.97,962.51,1060.64,873.13,886.02,957.88,919.93,
+      992.63,1042.58,853.1,893.47,982.85,1223.05,1135.81,951.26,1031.09,1102.57,1211.58,1159.79,
+      1018.7,944.95,991.39,1173.16,1027.89,863.74,850.28,778.64,905.91,936.68,803.23,874.68,
+      863.11,862.39,917.54,910.31,788.75,856.92,824.86,889.62,868.78,874.22,825.71,875.7,
+      755.4,799.5,765.11,891.63,867.19,656.96,550.05,728.78,662.95,864.09,891.66,607.74,
+      866.2,827.75,822.15,696.18,774.72,889.37,831.99,818.56,881.22,832.67,910.51,894.51,
+      664.04,842.46,763.4,772.87,673.44,837.87,831,814.95,864.29,824.8,794.08,863.42,
+      709.61,884.52,804.95,852.53,751.3,856.29,873.59,609.79,659.82,849.61,862.68,830.65,
+      924.47
+  ]},
+  "sites":{"audit":{"verified_requests":132550,"denied":13255,"audited_subjects":550,"renewals":4},"p95":[
+      247.51,229.26,233.47,228.46,236.13,235.38,234.95,224.11,236.61,233.28,237.8,232.15,
+      227.65,233.59,221.91,231.66,231.65,225.22,235.16,237.34,235.89,226.98,240.02,240.26,
+      244.03,238.61,229.55,237.88,231.23,224.11,224.75,227.35,276.09,238.72,248.41,264.72,
+      266.76,246.56,256.28,258.6,265.59,272.83,256.61,254.07,258.17,247.33,237.45,244.85,
+      243.72,233.7,255.05,231.04,233.18,238.36,226.16,242.74,240.82,226.72,238.95,234.64,
+      230.74,226.14,235.69,232.96,231.19,234,235.85,244.89,237.08,233.81,230.91,229.34,
+      229.79,239.29,240.09,234.66,236.62,239.24,231.83,240.64,231.77,237.84,227.08,230.12,
+      241.66,236.99,233.84,233.98,240.55,227.73,235.42,236.34,236.46,234.96,226.44,241.22,
+      237.3,229.24,230.9,236.17,237.31,238.55,237.79,225.63,239.04,232.22,232.79,234.62,
+      232.05,243.14,229.83,231.07,239.29,228.88,232.27,232.91,233,233.73,234.33,235.73,
+      237.17,241.68,234.49,237.06,237.26,235.78,236,237.55,229.87,236.85,237.4,229.05,
+      233.62,238.75,247.19,233.96,231.46,239.9,236.4,230.59,231.16,229.67,229.1,226.67,
+      225.99,228.74,228.11,236.51,266.6,240.34,250.31,238.35,221.25,237.64,234.33,227.15,
+      246.87,237.53,233.35,248.71,240.47,226.47,228.64,234.98,222.19,225.22,242.95,226.21,
+      229.91,238.05,227.5,232.19,227.55,232.53,236.74,229.16,232.73,237.33,235.46,233.03,
+      219.5,227.68,231.34,229.2,232.04,227.19,233.1,226.04,230.39,234.66,234.33,231.16,
+      235.09,239.38,236.54,228.37,230.84,234.97,234.21,228.18,241.27,235.7,234.27,235.35,
+      224.85,230.03,231.11,232.65,224.65,228.3,229.89,229.87,226.33,227.95,239.1,227,
+      228,229.96,232.36,241.83,226.29,229.09,236.8,226.23,236.96,229.11,231.76,232.25,
+      240.72,225.25,228.57,228.34,238.74,226.83,237.28,226.35,235.02,227.77,223.44,235.78,
+      230.18
+  ]},
+  "explore":{"audit":{"verified_requests":132550,"denied":13255,"audited_subjects":550,"renewals":4},"p95":[
+      488.61,502.65,502.54,507.21,525.69,509.44,504.85,494.67,503.45,517.95,504.93,516.44,
+      496.7,498.71,487.64,497.85,492.45,515,490.66,502.92,510.09,543.31,535.34,515.51,
+      528.82,509.92,522.22,494.68,504.95,493.18,497.71,538.47,547.09,537.47,570.26,509.67,
+      534.09,542.45,534.72,572,585.8,574.32,559.59,540.85,534.04,537.91,511.71,508.59,
+      515.77,515.65,511.01,508.91,504.95,514.76,517.08,510.93,512.59,519.55,481.18,511.57,
+      515.61,515.78,507.32,509.94,513.33,516.51,513.83,515.04,505.82,512.96,512.54,514.49,
+      517.6,521.93,520.46,514.77,514.2,513.01,498.81,518.64,518.13,537.4,508.54,519.52,
+      509.24,517.56,502.51,514.28,498.97,513.34,498.47,503.81,505.85,504.07,515.15,522.48,
+      521.35,505.8,516.43,511.27,537.86,529.64,516.83,520.57,518.77,521.82,521.87,517.8,
+      504.19,502.77,505.73,510.65,514.79,525.6,508.76,511.32,518.85,522.19,508.46,522.78,
+      517.59,514.57,519.89,522.28,511.07,516.71,516.56,518.53,513.7,512.57,505.94,512.01,
+      514.48,530.65,528.67,505.64,515.86,512.16,509.3,507.44,506.95,531.21,517.75,510.65,
+      512.28,520.33,518.02,520.86,525.47,514.87,488.81,487.75,499.65,510.89,516.69,512.85,
+      516.52,512.4,518.1,514.49,504.42,488.44,498.5,510.06,491.83,516.62,496.03,505.36,
+      488.18,495.52,502.97,504.79,493.42,505.59,492.51,513.84,502.12,494.13,512.96,491.14,
+      503.6,491.54,496.84,500.1,487.51,506.54,491.43,507.14,507.79,506.16,505.23,507.74,
+      494.77,519.12,494.09,502.37,512.06,506.25,504.86,521.77,506.46,497.53,493.92,507.63,
+      497.33,491.87,483.23,506.45,495.21,501.32,500.29,493.45,512.07,506.99,515.94,509.14,
+      512.21,506.99,497.14,507.6,495.32,512.14,515.42,501.94,495.97,514.39,506.1,503.24,
+      496.64,504.84,495.99,476.35,514.2,481.44,507.14,504.99,500.38,504.92,513.26,516.54,
+      504.69
+  ]}
+}</script>
+<script type="application/json" id="replicas-data">
+[ {"files":3000,"work":"graph","bytes":[27811840,18161664],"ms":[1455.56,2026.88],"scopes":{"unscoped":{"rare":[16.541,16.917],"mixed":[4027.916,3144.125],"common":[8315.958,6485.875],"first":[427.209,440.833]},"folder":{"rare":[20,19.458],"mixed":[2108.667,1161],"common":[4188.958,2327.166],"first":[3437.292,3696.459]},"nested":{"rare":[28.5,20.625],"mixed":[2825.833,753.708],"common":[5547.042,1501.667],"first":[4371.125,4818]}}}
+, {"files":3000,"work":"regions","bytes":[33779712,24133632],"ms":[1758.15,2311.97],"scopes":{"unscoped":{"rare":[16.458,16.959],"mixed":[4032.375,3173.542],"common":[8061.75,6359.875],"first":[452.875,475.625]},"folder":{"rare":[20.208,20.084],"mixed":[2102.292,1157.917],"common":[4184.542,2319.708],"first":[3468.125,3831.167]},"nested":{"rare":[28.208,20.458],"mixed":[2880.833,776.292],"common":[5608.917,1510.625],"first":[4765.875,4811.792]}}}
+, {"files":3000,"work":"contracts","bytes":[18628608,10924032],"ms":[1188.28,1671.6],"scopes":{"unscoped":{"rare":[16.792,17.083],"mixed":[712.041,486.833],"common":[2192.833,1616.583],"first":[429,443.875]},"folder":{"rare":[36.75,31.75],"mixed":[495.25,251.875],"common":[6826.042,1156],"first":[2716.75,3167.834]},"nested":{"rare":[51.416,45],"mixed":[731.958,224.208],"common":[6257.334,1477.292],"first":[3906.333,4328.292]}}}
+, {"files":10000,"work":"graph","bytes":[93036544,60350464],"ms":[4919.83,7096.89],"scopes":{"unscoped":{"rare":[16.667,17.25],"mixed":[13396.291,10604.625],"common":[32764.875,21509.208],"first":[418.417,449.5]},"folder":{"rare":[20.375,20.292],"mixed":[6939.25,3840.208],"common":[14586.125,7698.792],"first":[6673.542,7088.25]},"nested":{"rare":[28.625,21.125],"mixed":[9353.833,2477.792],"common":[19155.625,4971.917],"first":[7775.958,8089.041]}}}
+, {"files":10000,"work":"regions","bytes":[113053696,80371712],"ms":[5949.87,8084.33],"scopes":{"unscoped":{"rare":[16.667,17.333],"mixed":[13400.5,10601.125],"common":[32470.916,21462.667],"first":[450.417,478.292]},"folder":{"rare":[20.5,20.5],"mixed":[6966.375,3841.584],"common":[14738.959,7706.375],"first":[6824.083,7062.25]},"nested":{"rare":[28.75,21.167],"mixed":[9355.875,2451.5],"common":[19157.958,4954.542],"first":[7763.667,8024.916]}}}
+, {"files":10000,"work":"contracts","bytes":[61657088,35590144],"ms":[6437.12,8344.75],"scopes":{"unscoped":{"rare":[17.125,17.334],"mixed":[2333.875,1558.25],"common":[7354.459,5318.833],"first":[415.084,441.458]},"folder":{"rare":[38.5,31.959],"mixed":[1587.25,772.917],"common":[70837,3823.833],"first":[5008.333,5292.541]},"nested":{"rare":[53.209,46],"mixed":[2381.916,665.666],"common":[56505.833,5009.416],"first":[6084.584,6208.666]}}} ]
+</script>
+<script type="application/json" id="criteria-data">[
+  {
+    "name": "Code intelligence",
+    "weight": 18,
+    "previous": 4.5,
+    "grade": 5,
+    "note": "Compiler and runtime checks cover eight direct-call families. Verify unsupported dispatch and generated code separately.",
+    "href": "results.md#caller-accuracy"
+  },
+  {
+    "name": "Coding agents",
+    "weight": 15,
+    "previous": 4,
+    "grade": 4.5,
+    "note": "Choosing a tool from a ticket and reviewing a supplied target are separate decisions. Keep a human reviewer.",
+    "href": "agent-results.md"
+  },
+  {
+    "name": "Performance and storage",
+    "weight": 12,
+    "previous": 4.5,
+    "grade": 5,
+    "note": "Count whole-file savings and startup cost for a fresh reader. Writable indexes keep their existing representation.",
+    "href": "results.md#performance-and-storage"
+  },
+  {
+    "name": "Team scalability",
+    "weight": 12,
+    "previous": 4.5,
+    "grade": 5,
+    "note": "The online comparison keeps private changes local. A central deployment needs separate checks for load, grants and recovery.",
+    "href": "results.md#central-index-and-private-work"
+  },
+  {
+    "name": "Onboarding",
+    "weight": 10,
+    "previous": 4.5,
+    "grade": 4.5,
+    "note": "A scripted installation verifies the first citation. Five new users still need to demonstrate scope awareness without assistance.",
+    "href": "results.md#first-use"
+  },
+  {
+    "name": "CLI and MCP",
+    "weight": 8,
+    "previous": 5,
+    "grade": 5,
+    "note": "The CLI and MCP clients agree on 45 tools. Older clients retain their entry points and ordinary arguments.",
+    "href": "results.md#command-and-client-compatibility"
+  },
+  {
+    "name": "Access and governance",
+    "weight": 8,
+    "previous": 4.5,
+    "grade": 4.5,
+    "note": "Grant, revocation and audit checks use simulated identities. A policy owner must approve metadata retention.",
+    "href": "results.md#sustained-load"
+  },
+  {
+    "name": "Dashboard",
+    "weight": 5,
+    "previous": 4.5,
+    "grade": 4.5,
+    "note": "Automated browser tests cover private reviews and the public demo. Accessibility still needs direct observation.",
+    "href": "results.md#browser-and-editor-checks"
+  },
+  {
+    "name": "Docs and site",
+    "weight": 5,
+    "previous": 5,
+    "grade": 5,
+    "note": "Generated references, search, examples and the deployed pages are separate release checks.",
+    "href": "results.md#browser-and-editor-checks"
+  },
+  {
+    "name": "Engineering",
+    "weight": 5,
+    "previous": 5,
+    "grade": 5,
+    "note": "Check source and installed packages across supported Python versions, Linux and macOS. Rehearse upgrades and recovery.",
+    "href": "results.md#release-verification"
+  },
+  {
+    "name": "Positioning",
+    "weight": 2,
+    "previous": 4,
+    "grade": 4,
+    "note": "Compare the time to a verified solution on new tasks. A stronger result on synthetic edits cannot establish customer preference.",
+    "href": "agent-results.md#a-known-target"
+  }
+]</script>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const rows = JSON.parse(get("criteria-data").textContent);
+const buttons = [...document.querySelectorAll("button[data-set]")];
+const choices = [];
+function node(tag, text, className) {
+  const item = document.createElement(tag);
+  if (text != null) item.textContent = text;
+  if (className) item.className = className;
+  return item;
+}
+const format = n => (n / 10).toFixed(1);
+const difference = n => (n < 0 ? "−" : n === 0 ? "" : "+") + format(Math.abs(n));
+const sum = values => rows.reduce((n, row, i) => n + row.weight * values[i] * 2, 0);
+function redraw(preset) {
+  const grades = choices.map(c => Number(c.select.value));
+  const value = sum(grades);
+  get("points").textContent = format(value);
+  get("bar").style.width = format(value) + "%";
+  get("scenario").textContent = ({
+    review:"Engineering assessment", cap:"Grades capped at 4.5", prior:"Prior release",
+    agents:"Prior agent grade", custom:"Your assessment"
+  })[preset];
+  get("total").textContent = "Score " + format(value) + " / 100";
+  get("delta").textContent = difference(value - 901) + " vs 1.1.85";
+  get("margin").textContent = value === 950 ? "At goal" :
+      format(Math.abs(value - 950)) + (value < 950 ? " below goal" : " above goal");
+  get("margin").classList.toggle("below", value < 950);
+  buttons.forEach(b => b.setAttribute("aria-pressed",String(b.dataset.set === preset)));
+  choices.forEach(({earned}, i) => {
+    const points = rows[i].weight * grades[i] * 2;
+    const diff = points - rows[i].weight * rows[i].previous * 2;
+    earned.replaceChildren(node("span","Points","mini"),node("span",format(points)));
+    if (diff) {
+      const change = node("small",difference(diff),diff < 0 ? "loss" : "");
+      change.append(node("span"," compared to 1.1.85","sr-only"));
+      earned.append(change);
+    }
+  });
+}
+function apply(preset) {
+  choices.forEach(({select}, i) => {
+    const r = rows[i];
+    const before = preset === "prior" || (preset === "agents" && r.name === "Coding agents");
+    select.value = String(before ? r.previous : preset === "cap" ? Math.min(r.grade,4.5) : r.grade);
+  });
+  redraw(preset);
+}
+rows.forEach((row,i) => {
+  const item = node("div",null,"item");
+  const description = node("details",null,"name");
+  const text = node("p",row.note+" ");
+  const link = node("a","Evidence");
+  link.href = row.href;
+  link.setAttribute("aria-label","Evidence for "+row.name);
+  text.append(link);
+  description.append(node("summary", row.name),text);
+  const weight = node("div",null,"weight");
+  weight.append(node("span","Weight","mini"),node("span",row.weight));
+  const old = node("div",null,"old");
+  old.append(node("span","1.1.85","mini"),node("span",row.previous.toFixed(1)));
+  const current = node("label",null,"grade");
+  const select = node("select");
+  select.setAttribute("aria-label","Grade for "+row.name+" out of five");
+  for(let k=0;k<=10;k++) select.add(new Option((k/2).toFixed(1),String(k/2)));
+  select.addEventListener("change", () => redraw("custom"));
+  current.append(node("span","Grade","mini"), select);
+  const earned = node("div",null,"earned");
+  item.append(description,weight,old,current,earned);
+  choices.push({select,earned});
+  get("rows").append(item);
+});
+const examples = JSON.parse(get("examples-data").textContent);
+const repositories = ["Orders","Shipping","Warehouse"];
+const change = get("change");
+function showReview() {
+  const current = examples[change.selectedIndex];
+  const list = repositories.slice(0,current.grant).map((name,i) => {
+    const item = node("li");
+    item.append(node("b",name),node("span",i < current.local ? "On this laptop" : "Release only"));
+    return item;
+  });
+  get("checkouts").replaceChildren(...list);
+  get("before").textContent = current.previous;
+  get("after").textContent = current.linked;
+  get("prior-bar").style.width = (50 * current.previous)+"%";
+  get("proposed-bar").style.width = (50 * current.linked)+"%";
+  get("observation").textContent = current.note;
+}
+examples.forEach(item => change.add(new Option(item.title,item.key)));
+change.addEventListener("change",showReview);
+showReview();
+const studies = JSON.parse(get("decisions-data").textContent);
+const menus = {
+  native:"Native reads", cli:"CLI", skill:"CLI with skill", explore:"Explore",
+  review:"Review", compact:"Compact", full:"Full", both:"CLI, skill and Explore", legacy:"1.1.85 Explore"
+};
+const names = {
+  discovery:menus, repeat:menus,
+  choices:{sites:"Numbered sites", git:"Git with aliases", full_answer:"Full response", git_context:"Git with context"},
+  forms:{form:"Git and form",native:"Git alone"},
+  scope:{scoped:"Editable sites",visible:"All readable sites",git:"Filtered Git",git_context:"Filtered Git with context"},
+  editor:{review:"Editor and selector",scoped:"Status and rows",git:"Git and selector",all:"Select all eligible rows"},
+  selection:{selector:"Scope first",review:"Editor and selector",scoped:"Status and rows",git:"Git and selector",git_scope:"Git with scope first",all:"Select all eligible rows",literal:"Path rule"},
+  paths:{paths:"Explicit paths",git_paths:"Explicit paths on Git",negation:"Path rule with exclusions",selector:"Scope first",review:"Editor and selector",scoped:"Status and rows",git:"Git and selector",git_scope:"Git with scope first",all:"Select all eligible rows",literal:"Path rule"}
+};
+const instructions = {
+  discovery:"The model starts with a task and a file list. It can request two reads. Native search and file reads are always available.",
+  repeat:"The same twelve projects and instructions with the updated Explore response. Count this as a repeat on familiar tasks.",
+  choices:"An editor supplies the target and relationship. The model must choose a status and the right lines. All Git searches also look for imported aliases.",
+  forms:"The model supplies its own target and selects a search. These are the same tasks as the known-target study.",
+  scope:"The host supplies a target, relationship and protected paths. The model chooses a status and lines. Fifteen edits have another exclusion.",
+  editor:"The host supplies the target, relationship and policy. It skips the selector on empty menus. The results include these host decisions. Sixty edits require a subset of the eligible lines.",
+  selection:"On fresh tasks the editor supplies a target, role and policy. The model decides if every link, a subset or no static answer is appropriate. Only a subset requires seeing eligible paths. The path rule uses file and folder names without a model.",
+  paths:"The developer names a scope in a separate sentence. The editor matches eligible files locally. The target, role and policy are supplied. This comparison scores the line set. The written study separately tests the model’s choice of replacement."
+};
+const study = get("study");
+const comparisonMenu = get("comparison-menu");
+const countText = n => n.toLocaleString("en-US");
+function showArm(row, total, primary) {
+  const box = node("div");
+  const headline = node("p",null,"result");
+  headline.append(node("span",row.passed+" of "+total+" passed"),
+    node("strong",(100*row.passed/total).toFixed(1)+"%"));
+  const bar = node("span",null,"bar");
+  bar.setAttribute("aria-hidden","true");
+  const fill = node("i",null,primary ? "compact" : "regular");
+  fill.style.width = (100*row.passed/total)+"%";
+  bar.append(fill);
+  const facts = node("dl");
+  function fact(title, value) {
+    const entry = node("div");
+    entry.append(node("dt",title),node("dd",value));
+    facts.append(entry);
+  }
+  const projects = total/3;
+  fact("Edits with evidence",row.edits_supported+" / "+2*projects);
+  fact("Edits passed",(row.passed-row.controls_passed)+" / "+2*projects);
+  fact("Controls passed",row.controls_passed+" / "+projects);
+  fact("Median tokens per task",countText(row.median_tokens));
+  fact("Total tokens",countText(row.total_tokens));
+  if (row.model_calls !== undefined) fact("Model calls",countText(row.model_calls));
+  box.append(node("h3",names[study.value][row.key]),headline,bar,facts);
+  return box;
+}
+function showPair() {
+  const record = studies[study.selectedIndex];
+  if (!record) return;
+  const {left,right,count,gained,lost,interval} = record.pairs[comparisonMenu.selectedIndex];
+  get("conditions").textContent = instructions[record.study];
+  get("outcomes").replaceChildren(showArm(left,count,true),showArm(right,count,false));
+  const signed = v => (v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(2);
+  get("paired").textContent = names[record.study][left.key]+" passed "+gained+
+    (gained===1 ? " task" : " tasks")+" that the other approach missed and missed "+lost+" that the other passed. The difference was "+
+    signed(100*(gained-lost)/count)+" percentage points (95% interval "+
+    signed(interval[0])+" to "+signed(interval[1])+").";
+}
+function showStudy() {
+  const record = studies[study.selectedIndex];
+  if (!record) return;
+  const discovery = ["discovery","repeat"].includes(record.study);
+  const label = names[record.study][record.pairs[0][discovery ? "right" : "left"].key];
+  get("compare-label").textContent = discovery ? "Compare with "+label : label+" compared with";
+  comparisonMenu.replaceChildren(...record.pairs.map(p => {
+    const key = p[discovery ? "left" : "right"].key;
+    return new Option(names[record.study][key],key);
+  }));
+  comparisonMenu.disabled = record.pairs.length===1;
+  showPair();
+}
+study.addEventListener("change",showStudy);
+comparisonMenu.addEventListener("change",showPair);
+showStudy();
+const reports = JSON.parse(get("replicas-data").textContent);
+const modes = {graph:"Graph",regions:"Retained source",contracts:"Contracts"};
+reports.forEach((entry,i) => {
+  const label = entry.files.toLocaleString("en-US")+" files · "+modes[entry.work];
+  get("replica").add(new Option(label,String(i)));
+});
+function measure(title,values,render) {
+  const [ordinary,compact] = values;
+  const max = Math.max(...values);
+  const figure = node("div");
+  figure.append(node("h3",title));
+  values.forEach((v,i) => {
+    const row = node("p");
+    row.append(node("span",i===0 ? "Regular" : "Compact"),node("strong",render(v)));
+    const bar = node("span",null,"bar");
+    bar.setAttribute("aria-hidden","true");
+    const fill = node("i",null,i?"compact":"regular");
+    fill.style.width = (100 * v/max)+"%";
+    bar.append(fill);
+    figure.append(row,bar);
+  });
+  const change = Math.abs(100 * (compact/ordinary-1));
+  const label = change < .05 ? "Within 0.05%" :
+    change.toFixed(1)+"% "+(compact>ordinary?"more":"less");
+  figure.append(node("p",label,"difference"+(compact>ordinary?" caution":"")));
+  return figure;
+}
+function compareReplicas() {
+  const entry = reports[get("replica").selectedIndex];
+  if (!entry) return;
+  const query = get("query").value;
+  const time = entry.scopes[get("grant").value][query];
+  get("figures").replaceChildren(
+    measure("Replica size",entry.bytes,v=>(v/1048576).toFixed(2)+" MiB"),
+    measure("Publish time",entry.ms,v=>(v/1000).toFixed(2)+" s"),
+    measure("Search time · p95",time,v=>(v/1000).toFixed(3)+" ms")
+  );
+  const first = query === "first";
+  const sample = first ? "30 new connections, including authorization, one lookup and close." :
+    (query === "rare" ? "1,000" : "150")+" searches on an open reader, excluding setup.";
+  const limit = time[1] > time[0]*1.1 ? "The compact reader was over 10% slower in this sample." :
+    "The compact reader was faster or within 10% of the regular time.";
+  get("session").textContent = sample+" "+limit+(first ? " The file cache was warm." : "");
+}
+["replica","grant","query"].forEach(id=>get(id).addEventListener("change",compareReplicas));
+compareReplicas();
+const traces = JSON.parse(get("gateway-data").textContent);
+const run = get("run");
+const wave = get("wave");
+const allTimes = Object.values(traces).flatMap(r=>r.p95);
+const ceiling = 500*Math.ceil(Math.max(...allTimes,3000)/500);
+function showWave() {
+  const trace = traces[run.value];
+  if (!trace) return;
+  const i = Number(wave.value)-1;
+  const t = trace.p95[i];
+  const label = "Wave "+(i+1)+" of "+trace.p95.length+" · p95 "+t.toFixed(2)+" ms · "+
+    (t<2000 ? "under limit" : "missed limit");
+  wave.setAttribute("aria-valuetext",label);
+  get("pointer").style.left = 100*i/(trace.p95.length-1)+"%";
+  get("observed").value = label;
+  get("observed").classList.toggle("late",t>=2000);
+}
+function showTrace() {
+  const trace = traces[run.value];
+  if (!trace) return;
+  const {p95,audit} = trace;
+  const worst = Math.max(...p95);
+  const met = p95.filter(n=>n<2000).length;
+  const disclosure = audit ?
+    countText(audit.verified_requests)+" requests reconciled, including "+countText(audit.denied)+" expected denials." :
+    "A socket timed out in the next wave. No complete audit is available for this run.";
+  const summary = node("p");
+  summary.append(node("strong",met+" of "+p95.length+" completed waves under the limit. "),
+    node("span","Highest p95 "+worst.toFixed(2)+" ms."));
+  get("volume").replaceChildren(summary,node("p",disclosure));
+  const points = p95.map((n,i)=>[1000*i/(p95.length-1),200-200*n/ceiling].map(x=>x.toFixed(3)).join(" "));
+  get("fill-area").setAttribute("d","M0 200 L"+points.join(" L")+" L1000 200 Z");
+  get("p95").setAttribute("d","M"+points.join(" L"));
+  get("ceiling").textContent = (ceiling/1000)+" s";
+  get("limit-line").style.bottom = get("cutoff").style.bottom = 100*2000/ceiling+"%";
+  wave.max = String(p95.length);
+  wave.value = "1";
+  showWave();
+}
+run.addEventListener("change",showTrace);
+wave.addEventListener("input",showWave);
+get("slowest").addEventListener("click",()=>{
+  const times = traces[run.value].p95;
+  wave.value = String(times.indexOf(Math.max(...times))+1);
+  showWave();
+});
+showTrace();
+get("original").textContent = format(sum(rows.map(r => r.grade)));
+buttons.forEach(button => button.addEventListener("click", () => apply(button.dataset.set)));
+apply("review");
+</script>
+</body>
+</html>

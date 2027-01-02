@@ -54,6 +54,7 @@ def handle(app, token, call, *, directory=False):
             "export",
             "baseline",
             "published_evidence",
+            "topic_snapshot",
         )
         else "other",
     }
@@ -84,6 +85,13 @@ def handle(app, token, call, *, directory=False):
         writable = "contextvoyage:review" in scopes
         if action == "record" and not writable:
             raise PermissionError
+        if action == "topic_snapshot":
+            from contextvoyage.topic_projection import SCOPE
+
+            if not app.review_topics or SCOPE not in scopes or "explore_dependencies" not in tools:
+                raise PermissionError
+            if set(call) != {"jsonrpc", "method", "params"} or call["params"] != {}:
+                raise ValueError
         params = call.get("params", {})
         if not isinstance(params, dict):
             raise ValueError
@@ -111,6 +119,7 @@ def handle(app, token, call, *, directory=False):
                 params,
                 owners=owners,
                 evidence_origin=app.origin if app.review_evidence else None,
+                topic_access=action == "topic_snapshot",
             )
             log("ok")
         return 200, result

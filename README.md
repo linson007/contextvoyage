@@ -39,7 +39,7 @@ contextvoyage connect --explore --print
 
 For a new project, choose Review for indexed change reviews, Compact to look up methods and read retained source, or Full for the entire tool registry. A profile controls the available tools. The selected repositories determine the readable scope.
 
-[Compare first answers with CodeGraph](architecture/CODEGRAPH.md) or [try a two-repository example](#review-two-repositories).
+Use [exact relationship lines](architecture/AGENT_CONTEXT.md#check-exact-relationship-lines) to separate a call from an import, a subscriber from a publisher or a database read from a write. [Compare first answers with CodeGraph](architecture/CODEGRAPH.md) or [try a two-repository example](#review-two-repositories).
 
 ## Run a first review
 
@@ -53,6 +53,8 @@ contextvoyage review --explain
 Check for skipped files and parse errors before interpreting an empty result. Open a cited caller, confirm its owner and run the suggested tests. To review only what you staged against HEAD, use `contextvoyage review --staged --explain`.
 
 Working against a central release? [Compare an authorized release snapshot with your private proposal](architecture/ENTERPRISE.md#compare-a-private-proposal-with-published-callers). No local changes go to the portal. A complete traversal covers only visible indexed links. Refresh after adding files.
+
+For [private event changes against a live release](architecture/ENTERPRISE.md#compare-live-topics-with-private-changes), an authorized developer can keep only Orders locally and still see which published subscribers would lose their link. This optional CLI comparison needs a separately enabled HTTPS gateway and token scope.
 
 Reviews leave the saved index intact. Run `contextvoyage refresh` after editing to update it, then `contextvoyage web --workspace "$PWD"` from the workspace root to explore the dashboard.
 
@@ -111,12 +113,13 @@ Read https://linson007.github.io/contextvoyage/setup.md and set up ContextVoyage
 
 - [Full guide](GUIDE.md) · [Choose what to index](GUIDE.md#choose-what-to-index) · [Upgrade ContextVoyage](GUIDE.md#upgrade-contextvoyage)
 - [Team workflows](architecture/SMALL_TEAM.md) · [Enterprise on a computer, VM or Kubernetes](architecture/DEPLOYMENTS.md) · [Shared release checks](architecture/ENTERPRISE.md) · [Shared gateway](GATEWAY.md)
+- [Publish a smaller read-only replica](architecture/OPERATIONS.md#compact-a-read-only-replica) · [Check search results and disk savings](architecture/READINESS.md#compare-refresh-and-storage)
 - [FastAPI, NestJS and .NET dependency injection](architecture/INJECTION.md) · [Five applications checked in containers](architecture/ACCURACY.md#application-container-validation) · [Spring runtime checks](architecture/ACCURACY.md#spring-runtime-validation)
 - [ASP.NET Core routes and callers](architecture/INJECTION.md#aspnet-core-routes) · [Route validation in two running apps](architecture/ACCURACY.md#aspnet-route-validation)
 - [Spring closed world](architecture/SPRING.md#spring-closed-world) · [Compare calls in RocketMQ, TypeORM, Hangfire and Serilog](architecture/ACCURACY.md#cross-file-call-comparison) · [FluentValidation gaps](architecture/ACCURACY.md#fluentvalidation-call-comparison)
 - [C# transaction saves and SQL](architecture/INJECTION.md#transaction-saves-and-sql) · [Array changes and subscriber reads](architecture/ACCURACY.md#cross-language-event-contracts)
 - [Spring factory inventories](architecture/SPRING.md#spring-factory-inventory) · [Typed .NET events and EF Core mappings](architecture/INJECTION.md#typed-events-and-table-mappings) · [FastAPI call comparison with Repowise](architecture/ACCURACY.md#fastapi-call-comparison)
-- [Spring dependency injection](architecture/SPRING.md) · [Java compiler analysis](architecture/COMPILER.md#java-method-resolution)
+- [Spring dependency injection](architecture/SPRING.md) · [Java compiler analysis](architecture/COMPILER.md#java-method-resolution) · [Kotlin JVM calls](architecture/COMPILER.md#kotlin-jvm-calls)
 - [Choose between ContextVoyage, Graphify and Repowise by task](https://linson007.github.io/contextvoyage/compare.html#scenarios) · [Compare call accuracy by repository](https://linson007.github.io/contextvoyage/compare.html#accuracy)
 - [Choose repository, workspace or restricted compiler analysis](architecture/COMPILER.md#choose-a-compiler-scope)
 - [Import SCIP calls](architecture/CONTEXT.md#refresh-compiler-exports-with-git) · [Compare 42,963 Java, TypeScript and Go call targets](architecture/ACCURACY.md#public-scip-replay)

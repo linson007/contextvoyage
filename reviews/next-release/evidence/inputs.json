@@ -1,0 +1,116 @@
+{
+  "version": "1.1.86",
+  "previous": "0ed42cf4f17dae4b141e41f97bfb417eb569864f",
+  "candidate": {
+    "files": 774,
+    "sha256": "eee9bedbc5e63556298d8e31fd2b659c3d39358a4d507ff6c27a9b2139d5a8bb",
+    "groups": {
+      "(root)": 14,
+      ".github": 8,
+      "architecture": 47,
+      "benchmarks": 295,
+      "contextvoyage": 181,
+      "demo": 8,
+      "deploy": 10,
+      "editors": 5,
+      "example": 4,
+      "examples": 9,
+      "requirements": 9,
+      "scripts": 10,
+      "site": 38,
+      "tests": 136
+    }
+  },
+  "local_build": {
+    "wheel": {
+      "name": "contextvoyage-1.1.86-py3-none-any.whl",
+      "size": 864586,
+      "sha256": "6d70766b3678d0523df5fe79ef5ee0b19d05afc38c05695dbc89181fcc57c08f",
+      "entries": 187
+    },
+    "source": {
+      "name": "contextvoyage-1.1.86.tar.gz",
+      "size": 4607165,
+      "sha256": "99b1ad7859e80fb11c31ba8a369c1ce2a43f7c7c8d9f94a22ad109fc220e18e5",
+      "entries": 760
+    }
+  },
+  "rollout": {
+    "top_level_names": 65,
+    "nested": 22,
+    "profiles": {
+      "Explore": 1,
+      "Review": 8,
+      "Compact": 12,
+      "Full": 45
+    }
+  },
+  "client_checks": {
+    "repeat": {
+      "checks": {
+        "caller": 6,
+        "subscriber": 6,
+        "runtime": 2,
+        "paired_reads": 120,
+        "writer": 4,
+        "publisher": 4,
+        "ambiguous": 3,
+        "reader": 4,
+        "absent": 3,
+        "missing": 2,
+        "staged": 2,
+        "reloads": 9
+      },
+      "sha256": "04b730416c72ff48882b44191e30f19a909bb4c57a250eb67f490bac434490a7",
+      "attempts": 324
+    },
+    "editor": {
+      "fixture": "b8b7aa32bb5da2b60aa6fba544fb3d2d5b4cc7e8f1977fdb3f79d08c666da130",
+      "checks": {
+        "git": 180,
+        "scoped": 180,
+        "review": 180,
+        "all": 180,
+        "cli": 180,
+        "subset": 60
+      },
+      "attempts": 720
+    },
+    "choices": {
+      "fixture": "a10771797ebfdf85e8acf46ca60f5ea44ab0bf74d403c844816a6fc57f0a2cb9",
+      "checks": {
+        "git": 60,
+        "sites": 60,
+        "cli_match": 60,
+        "full_answer": 60,
+        "git_context": 60
+      },
+      "attempts": 240
+    },
+    "forms": {
+      "fixture": "a10771797ebfdf85e8acf46ca60f5ea44ab0bf74d403c844816a6fc57f0a2cb9",
+      "checks": {
+        "git": 60,
+        "git_context": 60,
+        "callers": 12,
+        "consumers": 16,
+        "readers": 12,
+        "publishers": 12,
+        "writers": 8
+      },
+      "attempts": 120
+    },
+    "scope": {
+      "fixture": "662185d1943e19638beb9d6111a9ff8e1d210b8cbd6cbf4cb03500ffd5eaebfe",
+      "checks": {
+        "git": 90,
+        "visible": 90,
+        "subset": 15,
+        "scoped": 90,
+        "git_context": 90,
+        "cli": 90
+      },
+      "attempts": 360
+    }
+  }
+}

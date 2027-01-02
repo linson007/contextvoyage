@@ -12,8 +12,13 @@ from pathlib import Path
 from contextvoyage import graph, onboarding
 from contextvoyage.json_util import unique
 
-# Bundled v1.1.84 skill. Unknown revisions or local customizations require a manual comparison.
-KNOWN_SKILLS = frozenset({"cf416f46c5efe3edd6b633c6e9214dc4c62628fe0a814e88757e004b3f9e52f7"})
+# Bundled v1.1.84 and v1.1.85 skills. Leave unrecognized revisions and local edits alone.
+KNOWN_SKILLS = frozenset(
+    {
+        "cf416f46c5efe3edd6b633c6e9214dc4c62628fe0a814e88757e004b3f9e52f7",
+        "e3db8339d4a69a507c1b05da5a29ee0824355930886c8bedced65edd52406f63",
+    }
+)
 
 
 def check(root, index, clients):

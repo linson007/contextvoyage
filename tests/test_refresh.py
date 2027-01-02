@@ -151,6 +151,22 @@ class RefreshTests(unittest.TestCase):
         self.lib.write_text(self.source)
         self.check()
 
+    def test_whole_file_read_and_descriptor_lifetime(self):
+        folder = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY)
+        self.addCleanup(os.close, folder)
+        for data in (b"", b"\x00", bytes(range(256)) * 4097):
+            self.lib.write_bytes(data)
+            self.assertEqual(engine.refresh.read_source(folder, self.lib.name), data)
+        fifo = self.root / "replaced.py"
+        os.mkfifo(fifo)
+        with patch.object(engine.refresh.os, "close", wraps=os.close) as closed:
+            with self.assertRaisesRegex(ValueError, "Source type changed"):
+                engine.refresh.read_source(folder, fifo.name)
+            closed.assert_called_once()
+            fd = closed.call_args.args[0]
+            with self.assertRaises(OSError):
+                os.fstat(fd)
+
     def test_link_targets_and_replacements_are_never_followed(self):
         elsewhere = self.root.parent / "outside"
         elsewhere.mkdir()

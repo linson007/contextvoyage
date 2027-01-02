@@ -173,6 +173,12 @@ def register(actions, workspace_options):
     cmd.add_argument(
         "--evidence-sha256", help="Expected SHA-256 shown separately by the authenticated portal"
     )
+    cmd.add_argument(
+        "--live-topics",
+        type=Path,
+        metavar="CONFIG",
+        help="Check all changed Python topic sites against an authorized HTTPS release (compare mode)",
+    )
     cmd.add_argument("--staged", action="store_true", help="Use staged Git blobs and omit unstaged edits")
     cmd.add_argument("--file", action="append", help="Workspace-relative path to inspect (repeatable)")
     cmd.add_argument("--requirement", help="Evaluate declared policies for this business requirement")
@@ -234,13 +240,15 @@ def working_file(root, path):
         return None
 
 
-def select(db, root, args):
+def select(db, root, args, *, report_exclusions=False, bases=None):
     from contextvoyage import engine, folders, worktrees
 
     scope = folders.saved(db) or {}
     only = folders.selected(root, scope)
     skip = engine.SKIP.union(scope.get("exclude", ()))
     groups = worktrees.load(db)
+    if bases is not None and (groups.keys() != bases.keys() or any(not g["active"] for g in groups.values())):
+        raise ValueError("Match every active checkout to one published commit in the live topic settings.")
     members = {Path(p) for g in groups.values() for p in g["members"]}
     requested = set(args.file or ())
     if any(
@@ -264,7 +272,7 @@ def select(db, root, args):
             continue
         if not status["commit"]:
             raise ValueError("Review requires a Git commit. Select a committed checkout with --repo.")
-        ref = worktrees.revision(directory, args.base or "HEAD")
+        ref = worktrees.revision(directory, bases[name] if bases is not None else args.base or "HEAD")
         revisions[name] = ref
         if requested:
             names = [str(Path(p).relative_to(active)) for p in requested if Path(p).is_relative_to(active)]
@@ -287,11 +295,15 @@ def select(db, root, args):
             names = [n.decode() for n in raw.split(b"\0") if n]
         for filename in names:
             path = active / filename
-            if any(p in members and p != active and p.is_relative_to(active) for p in (path, *path.parents)):
-                continue
-            if only is not None and (path.parts[0] if len(path.parts) > 1 else ".") not in only:
-                continue
-            if skip.intersection(path.parts[:-1]):
+            if (
+                any(p in members and p != active and p.is_relative_to(active) for p in (path, *path.parents))
+                or (only is not None and (path.parts[0] if len(path.parts) > 1 else ".") not in only)
+                or skip.intersection(path.parts[:-1])
+            ):
+                # Keep excluded names out of reports. A live overlay still
+                # needs to know when it cannot replace the whole Git delta.
+                if report_exclusions:
+                    skipped.append("")
                 continue
             if not engine.supported(str(path)):
                 skipped.append(str(path))
@@ -328,14 +340,16 @@ def apply(db, paths, root, side):
     db.execute("INSERT OR REPLACE INTO metadata VALUES('generation',?)", (change_evidence.generation(),))
 
 
-def local(source, root, args, *, published=None):
+def local(source, root, args, *, published=None, live=None):
     from contextvoyage import graph, review
 
-    paths, revisions, skipped = select(source, root, args)
+    paths, revisions, skipped = select(source, root, args, bases=live.bases if live else None)
     mode = "staged" if args.staged else "working"
     if not paths:
         from contextvoyage import workspace_coverage
 
+        if live:
+            raise ValueError("No supported Git changes to compare with live topics.")
         if published:
             raise ValueError("Select the original published path with --file to compare offline.")
         info = evidence.snapshot(source, {})
@@ -365,6 +379,10 @@ def local(source, root, args, *, published=None):
             }
 
         base = files()
+        if live:
+            from contextvoyage import live_topics
+
+            live.prior = live_topics.sites(db, paths)
         previous = {p: review.facts(db, p) for p in base}
         prior_routes = route_changes.snapshot(db, paths)[0] if args.mode == "compare" else {}
         routes = (
@@ -386,6 +404,8 @@ def local(source, root, args, *, published=None):
         if args.mode != "before":
             apply(db, paths, root, mode)
         head = files()
+        if live:
+            live.current = live_topics.sites(db, paths)
         if set(paths) - base.keys() - head.keys() and args.mode != "before":
             raise ValueError("Selected path missing on both sides. Check the filename and review mode.")
         result = graph.run(
@@ -467,6 +487,8 @@ def local(source, root, args, *, published=None):
             from contextvoyage import published_review
 
             published_review.attach(result, source, base, *published)
+        if live:
+            live.attach(source, result, base, head)
         for info in (result["snapshot_info"], result["impact"]["snapshot_info"]):
             info.update(
                 baseline=revisions,
@@ -516,6 +538,10 @@ def render(result, explain):
         from contextvoyage import published_review
 
         lines.extend(published_review.markdown(comparison))
+    if comparison := result.get("live_topics"):
+        from contextvoyage import live_topics
+
+        lines.extend(live_topics.markdown(comparison))
     for label, values in (
         ("BLOCKED", summary["blockers"]),
         ("UNKNOWN", summary["unknowns"]),
@@ -620,6 +646,19 @@ def command(workspace, key, root, args):
         if not (args.mode == "compare" and args.published_evidence and args.evidence_sha256):
             raise ValueError("Use --published-evidence and --evidence-sha256 together with --mode compare.")
         published = args.published_evidence, args.evidence_sha256
+    live = None
+    if args.live_topics is not None:
+        from contextvoyage import live_topics
+        from contextvoyage.published_review import REVISION
+
+        if args.mode != "compare" or published or args.file or args.repo:
+            raise ValueError(
+                "Use --live-topics with all Git changes and --mode compare. "
+                "Omit --file, --repo and offline evidence options."
+            )
+        if args.base is not None and not REVISION.fullmatch(args.base):
+            raise ValueError("For a committed proposal use the full published Git revision as --base.")
+        live = live_topics.Comparison(args.live_topics, root, args)
     path = workspace.home / (key + ".sqlite")
     try:
         with (
@@ -627,7 +666,7 @@ def command(workspace, key, root, args):
             closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db,
         ):
             engine.require_current_index(db)
-            result = local(db, root, args, published=published)
+            result = local(db, root, args, published=published, live=live)
     except subprocess.SubprocessError as exc:
         raise ValueError("Cannot read Git inputs. Check the baseline and resolve conflicts.") from exc
     print(json.dumps(result, indent=2) if args.json else render(result, args.explain))

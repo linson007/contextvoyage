@@ -28,6 +28,8 @@ print(int(bool(INSTALLED and u.find_spec('tree_sitter_java') and u.find_spec('ya
   const replica=path.join(home,"api.sqlite");
   let proc, exit, page;
   try {
+    const kotlin=process.env.CHECK_KOTLIN==="1";
+    const kotlinSources=kotlin || process.env.CHECK_KOTLIN==="syntax";
     run("-c",`
 import sys
 from pathlib import Path
@@ -37,6 +39,9 @@ root = Path(sys.argv[1])
 for repo in ("web","server"):
     (root/repo).mkdir(parents=True)
 (root/"server/openapi.yml").write_text(SPEC)
+if sys.argv[2]=="1":
+    (root/"server/Tax.kt").write_text("fun due(x: Int) = x + 1\\n")
+    (root/"server/Bill.kt").write_text("fun bill(x: Int) = due(x)\\n")
 (root/"server/Handler.java").write_text("""
 class Handler implements InventoryApi {
   @Override public Item getItem() { return null; }
@@ -51,13 +56,14 @@ class Inventory {
 """)
 for repo in ("web","server"):
     commit(root/repo,1700000000)
-`,source);
+`,source,kotlinSources?"1":"0");
     const cmd=["-m","contextvoyage","--db",index];
-    assert.deepEqual(JSON.parse(run(...cmd,"index",source,"--git","--typescript","--code")).errors,[]);
+    assert.deepEqual(JSON.parse(run(...cmd,"index",source,"--git","--typescript","--code",
+        ...(kotlin?["--kotlin"]:[]))).errors,[]);
     const api=JSON.parse(run(...cmd,"dependency_map","--kind","api","--focus","web"));
     assert.equal(api.total,1);
     assert.equal(JSON.parse(run(...cmd,"impact_summary","--path","server/openapi.yml")).groups[0].root,"web/");
-    run("-m","contextvoyage.publish_index","--strict","--output",replica,index);
+    run("-m","contextvoyage.publish_index","--strict",...(kotlin?["--compact-words"]:[]),"--output",replica,index);
     proc=spawn(python,["-m","contextvoyage","web","--home",path.join(home,"local"),"--graph",replica,
       "--no-browser","--port","0"],{cwd:root,stdio:["ignore","pipe","inherit"]});
     exit=once(proc,"exit");
@@ -67,6 +73,35 @@ for repo in ("web","server"):
     page.on("pageerror",e=>issues.push(e.message));
     page.setDefaultTimeout(7000);
     await page.goto(output.toString().split("\n")[1]);
+    if (kotlinSources) {
+      const label=kotlin ? /Kotlin · 0 compiler gaps/ : /Kotlin compiler off/;
+      await page.locator(".coverage").getByText(label).first().waitFor();
+      await page.locator("nav [data-page=files]").click();
+      const bill=page.locator('.file-row[data-file="server/Bill.kt"]');
+      await bill.waitFor();
+      assert.equal((await bill.innerText()).includes("Compiler off"), !kotlin);
+      for (const width of [320,380,390,1350]) {
+        await page.setViewportSize({width,height:880});
+        assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1));
+        if (width<=380) {
+          const project=await page.locator("#project").boundingBox();
+          const section=await page.locator("#sections").boundingBox();
+          assert(project.width>=width-26 && Math.abs(project.width-section.width)<1,
+            "the workspace name needs a full row on narrow screens");
+        }
+        if (width===320)
+          assert((await page.locator("#files [name=language]").boundingBox()).width>=140);
+        if (process.env.COMPILED_PREVIEW)
+          await page.screenshot({path:process.env.COMPILED_PREVIEW+"-"+width+".png",animations:"disabled"});
+      }
+    }
+    if (kotlin) {
+      const sites=JSON.parse(run("-m","contextvoyage","--db",replica,"explore","due","--sites","callers"));
+      assert(sites.gaps.includes("unresolved_calls"));
+      assert.equal(sites.analysis.unresolved_calls_in_language_family,0);
+      assert.deepEqual(sites.sites.map(s=>s.at),["server/Bill.kt:1"],JSON.stringify({status:sites.status,
+        gaps:sites.gaps,analysis:sites.analysis,relations:sites.evidence.map(e=>e.relation)}));
+    }
     await page.locator("nav [data-page=connections]").click();
     const first=page.locator("#connection-filter [name=first]");
     if ((await first.inputValue())!=="service:web/") await chooseConnection(page,"first","service:web/");

@@ -119,6 +119,9 @@ def register_index(actions):
     )
     indexing.add_argument("--go", action="store_true", help="Resolve Go packages with go/types")
     indexing.add_argument(
+        "--kotlin", action="store_true", help="Compile trusted standalone Kotlin/JVM sources for direct calls"
+    )
+    indexing.add_argument(
         "--java-modules", action="store_true", help="Run javac separately per src/<set>/java tree"
     )
     indexing.add_argument(
