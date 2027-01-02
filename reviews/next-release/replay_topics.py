@@ -96,7 +96,7 @@ def inspect(side, facts, touched, private):
 
 
 def run():
-    assert __version__ in {"1.1.86", "1.1.87"}
+    assert __version__ in {"1.1.86", "1.1.87", "1.1.88"}
     summary = {}
     for grant in (1, 2, 3):
         local = LOCAL[:grant]

@@ -6,13 +6,29 @@ These checks use disposable projects on one 24 GiB Apple silicon host. Multiple 
 
 The [v1.1.86 candidate record](evidence/inputs.json) identifies the 774 tracked files outside plans and reviews, the local build and the client checks on that build. Earlier experiments are identified separately. Run [the offline checker](check.py) on the release checkout to verify consistency. Rebuilding a wheel changes archive metadata. Compare the actual package entries and source contents when testing a new build.
 
+## Release workflow
+
+**v1.1.88 leaves the application logic in v1.1.87 intact.** The [first macOS job](https://github.com/linson007/contextvoyage/actions/runs/53337193601/job/165181091990) and [retry](https://github.com/linson007/contextvoyage/actions/runs/53337193601/job/165189511247) both passed the core and expanded test suites, including the three previously failing Kotlin cases. The retry reported 89% coverage. Both jobs reached the 20-minute time limit before the release benchmarks. The package never reached PyPI.
+
+The [workflow](../../.github/workflows/test.yml) now allows 35 minutes on macOS and 20 on Ubuntu. I compared the parsed configurations. All 15 integration steps, the 80% coverage floor, benchmark thresholds, permissions and release dependencies stayed the same. `actionlint` 1.7.7 passed with shell checking enabled.
+
+The [input and replay record](evidence/publication.json) links this release to the v1.1.87 retest. Only the workflow, change log, contributor guide, Python version field and Helm app version changed outside the review. Comparing the 187 wheel entries by content after normalizing the metadata directory name found changes only to `__init__.py`, `METADATA` and `RECORD`. The index format and chart version are unchanged.
+
+The expanded local macOS suite passed all 1,403 tests with 90% coverage. The offline Linux container passed 1,389 with the same 14 optional skips as v1.1.87. The core source installs passed 929 tests on Python 3.9.6, 930 on 3.13.7 and 929 on 3.14.4. They skipped 474, 473 and 474 respectively. These runs overlap.
+
+All 18 replay fingerprints matched after accounting for the client version. The repeat used the same synthetic fixtures. Both SDKs and the CLI agreed again, including 32 language edit states. The 44 private change comparisons, projection limit, denial counts and four restores matched v1.1.87. Across the four live checks the largest HTTPS p95 was 129.78 ms, the largest developer p95 was 2.23 s and each restore took less than 1.53 s. The record compares decisions with timing fields removed. The portal handoff with three different permissions still returned two, one and zero published callers, with no edits sent to the shared service.
+
+In three short waves per workload, 16 active clients represented 550 identities. The audit matched all 4,950 requests, including 495 expected denials. The highest wave p95 was 357.38 ms for mixed requests, 241.28 ms for sites and 524.66 ms for Explore. These checks supplement the [longer runs](#dedicated-runs) on the first candidate.
+
+The local site build checked 51 pages, 882 search entries and 45 tools. Chrome exercised the copied first-use commands, both Kotlin modes, the private dashboard and portals. The offline assessment passed in Chrome and WebKit. The same [accessibility checks](#browser-and-editor-checks) found no automated violations. Contrast and video caption review still require human judgment.
+
 ## Kotlin installation retest
 
 The [v1.1.86 macOS job](https://github.com/linson007/contextvoyage/actions/runs/53332134309/job/165164936235) failed three Kotlin checks. Pages deployed the documentation, but the job blocked the package release. I reproduced the setup failure with the Homebrew Kotlin 2.5.0 package and a JDK 21. The indexer found the launcher and looked for the JARs in the standalone location. The [Homebrew formula](https://github.com/Homebrew/homebrew-core/blob/main/Formula/k/kotlin.rb) keeps them under `libexec`.
 
 **What changed in v1.1.87?** The indexer and `doctor` now [check both layouts](../../architecture/COMPILER.md#kotlin-jvm-calls) and require a complete compiler and standard library in the same directory. A launcher alone no longer qualifies. This changes discovery before compilation. It leaves the call matcher, reader, format 35, client interfaces and access rules unchanged. Retry a failed build after installing the compiler. Successful indexes need no migration.
 
-The [release record](evidence/release.json) identifies each changed product file, the local archives and repeated checks. Of 774 product inputs, 763 were byte-identical. The five changed wheel entries were the two implementation modules, the version module and two package metadata files. The source archive also includes documentation, Helm metadata and the regression tests. Run `python3 -IS reviews/next-release/check.py --check-tree --at-least 95` from the repository root to check both sets of inputs.
+The [release record](evidence/release.json) identifies each changed product file, the local archives and repeated checks. Of 774 product inputs, 763 were byte-identical. The five changed wheel entries were the two implementation modules, the version module and two package metadata files. The source archive also includes documentation, Helm metadata and the regression tests. Run `python3 -IS reviews/next-release/check.py --check-tree --at-least 95` from the repository root to check all three sets of inputs.
 
 I repeated all 79 focused tests with standalone Kotlin 2.2.21 and Homebrew Kotlin 2.5.0. The three failing tests passed with both. The earlier model decisions, 100,000-file timings, four-hour runs and cluster drill below remain measurements of the v1.1.86 candidate. I did not repeat them or change a grade for the packaging correction.
 

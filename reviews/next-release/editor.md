@@ -13,7 +13,7 @@ Use Python 3.13, Git 2.28 or newer and a checkout of this release. The following
 ```sh
 lab=$(mktemp -d)
 python3 -m venv "$lab/venv"
-"$lab/venv/bin/python" -m pip install 'contextvoyage==1.1.87'
+"$lab/venv/bin/python" -m pip install 'contextvoyage==1.1.88'
 "$lab/venv/bin/python" -I reviews/next-release/try_editor.py
 ```
 

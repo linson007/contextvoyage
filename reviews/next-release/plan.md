@@ -19,6 +19,8 @@ Retest the changed CLI and MCP inputs, setup, grants, storage, generated referen
 
 The [macOS failure](results.md#kotlin-installation-retest) blocked v1.1.86. Keep the same grading rules. Reproduce the failure with the packaged compiler, then verify direct and Homebrew installations, incomplete layouts, syntax fallback, upgrade and recovery. Compare both distributions file by file. Recheck the reviewed inputs, client results, team comparisons and browser workflows against the corrected build. Preserve the earlier study records and rerun any measurement whose behavior could have changed. Require the normal Tests, Pages and PyPI workflows for the corrected version.
 
+After both v1.1.87 macOS runs reached the job limit, increase only the time allowance for that runner. Check the workflow against its predecessor, compare both archives, repeat the package and client checks and require successful release jobs. See [the release workflow results](results.md#release-workflow).
+
 ## Local team rehearsal targets
 
 Before running the new comparison, set the following engineering targets. Use disposable releases signed by the test builders, exact paths and digests, at least two independently indexed query hosts and multiple developer processes. Use ordinary local Git workspaces with one or two of three repositories. Rebuild the entire authorized selection for each supported change. Check all seven [replacement cases](../../benchmarks/benchmark_private_overlay.py) and the separate failure controls. Fail closed on unknown or changing projections. Do not expose granted names or counts on fallback. Restrict claims to static, visible, indexed topic edges.

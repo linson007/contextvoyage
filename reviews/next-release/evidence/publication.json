@@ -1,0 +1,324 @@
+{
+  "version": "1.1.88",
+  "from_commit": "d8f5de794cc7d595a6563a602c673528c241d624",
+  "candidate": {
+    "files": 774,
+    "sha256": "3948e7a13a977248f6e352768bc19bb6f11c4d25c3e3c60dcc8030b41fa4850d",
+    "groups": {
+      "(root)": 14,
+      ".github": 8,
+      "architecture": 47,
+      "benchmarks": 295,
+      "contextvoyage": 181,
+      "demo": 8,
+      "deploy": 10,
+      "editors": 5,
+      "example": 4,
+      "examples": 9,
+      "requirements": 9,
+      "scripts": 10,
+      "site": 38,
+      "tests": 136
+    }
+  },
+  "changed": {
+    ".github/workflows/test.yml": {
+      "before": "b071f9efb1921137af970eda442939a9e429f022c44ee3e08fe124ff13f3e0b0",
+      "after": "7642130a3a29ce6c90fea229777f9ef1d6a6f8730689d1911021835c3f2d6c60"
+    },
+    "CHANGELOG.md": {
+      "before": "dcd99d0741627170aaa6ea40f4e89be8c5c847e6f1d2988d11d01133e0e6fc69",
+      "after": "05bb014b9830d9646c2f0a400b1882a5fba743539ff9968b0cad34c5ec2c0401"
+    },
+    "CONTRIBUTING.md": {
+      "before": "76293f640645c83f1c8689d4f16342100a387050941d7df30df128de30fce467",
+      "after": "87f9ee63e87333d247dd4b4b37b89f24fefee4bb86d33712eb482995fb3c2481"
+    },
+    "contextvoyage/__init__.py": {
+      "before": "f670f5f7963e74e8ba751bdc1f2aa5fdef0fd5c0f01deef2bb1fec182ef5f376",
+      "after": "722b7a2d1748d8038d80578bae073b2140938706ff49d0d3be21d585c3d8a480"
+    },
+    "deploy/helm/contextvoyage/Chart.yaml": {
+      "before": "786ef596f1611f49db14aa11258e8d1e83c25dd3b9e5d57ef02d6462f497da25",
+      "after": "15558dd08e874d7d358f073adfd098e7f40093d56edc8ba103e0d3a84937cb1a"
+    }
+  },
+  "local_build": {
+    "wheel": {
+      "name": "contextvoyage-1.1.88-py3-none-any.whl",
+      "size": 864926,
+      "sha256": "1d313229d2c91f49be88164df79032ff3ef5c352fc14dc43a714864f074289c3",
+      "entries": 187
+    },
+    "source": {
+      "name": "contextvoyage-1.1.88.tar.gz",
+      "size": 4608806,
+      "sha256": "e0bcd511ec52451543259028e397f20aac914244c812ec57d63d42940248219f",
+      "entries": 760
+    }
+  },
+  "changed_entries": {
+    "wheel": [
+      "contextvoyage-1.1.88.dist-info/METADATA",
+      "contextvoyage-1.1.88.dist-info/RECORD",
+      "contextvoyage/__init__.py"
+    ],
+    "source": [
+      "CHANGELOG.md",
+      "CONTRIBUTING.md",
+      "PKG-INFO",
+      "contextvoyage.egg-info/PKG-INFO",
+      "contextvoyage/__init__.py",
+      "deploy/helm/contextvoyage/Chart.yaml"
+    ]
+  },
+  "macos_runs_87": [
+    {
+      "job": 165181091990,
+      "tests": 1403,
+      "core_skips": 477,
+      "core_s": 310.883,
+      "expanded_skips": 14,
+      "expanded_s": 857.293,
+      "coverage": null,
+      "result": "cancelled"
+    },
+    {
+      "job": 165189511247,
+      "tests": 1403,
+      "core_skips": 477,
+      "core_s": 276.207,
+      "expanded_skips": 14,
+      "expanded_s": 888.681,
+      "coverage": 89,
+      "result": "cancelled"
+    }
+  ],
+  "expanded": {
+    "macos": {
+      "total": 1403,
+      "passed": 1403,
+      "skips": {}
+    },
+    "linux": {
+      "total": 1403,
+      "passed": 1389,
+      "skips": {
+        "Docker CLI unavailable": 1,
+        "DuckDB": 1,
+        "Helm unavailable": 3,
+        "Install local embeddings": 1,
+        "Install semantic dependencies and weights": 2,
+        "Local embeddings": 2,
+        "Requires local MiniLM artifacts and semantic dependencies": 1,
+        "Requires numpy": 1,
+        "needs local model": 1,
+        "requires optional numpy": 1
+      }
+    }
+  },
+  "core": {
+    "3.9.6": {
+      "total": 1403,
+      "passed": 929,
+      "skipped": 474
+    },
+    "3.13.7": {
+      "total": 1403,
+      "passed": 930,
+      "skipped": 473
+    }
+  },
+  "python314": {
+    "total": 1403,
+    "passed": 929,
+    "skipped": 474
+  },
+  "coverage": 90,
+  "replays": {
+    "matrix": "4a38a9c5a40ef299d29ee0564ccb8a921a1fe624de965a9ad7c3e1977a32b1c9",
+    "syntax": "ffe5cf70b58ef1a5f2808818c9ff4763ef361c1e182e1b3873218c09f2c9fb26",
+    "runtime": "5192a5eb6a2da8b51e97c84a4a3cc4feb6a57e80fcecfeb3d8fddc6599305b3a",
+    "parity": "de916510ba467b11b9fa156aba3a65879b33ffb59960b1317c6a51bdd5e46349",
+    "vector": "e10a53984aeeca3287cf046ce520817af42419c148c05d10421a9d4a94dcfedb",
+    "languages": "1333990d3810f4d64b41a81e65774d83152a8a5f9271bb2dab35d0d98f1207de",
+    "upgrade": "451adac9478b0230e815ff4bccb37708a941bad15126f61e34bd0ee8df9ede69",
+    "python": "0ae9fd6bd90f0ffcb6e34744722861673c7b1c7f791ca307a0fc446ad32b6750",
+    "node": "d97df08674020c1e37faf3ebc40f36caa63f1806e3b8cb406027956187885445",
+    "examples": "40cd225ae1c9d257e0d3ca4fa3304dc1d37ade9a60cedafe1e68034b53f2321c",
+    "joins": "a2ae6ff4b0870686e71a2217353fbce0e4bcc96539231dd47a30d1d6e243695b",
+    "editor": "1e3b2f04e357eda8fbadb21d958d1ac8d998c854e80f9b4f02465fa5520c4374",
+    "repeat": "c2cb4ada512b83b90d9541c8bda55d81276b83f4ced0378b25d6ab56d3441455",
+    "selection": "ce1ac87b331ea64e00d7bf49c3ea68b6574460b431ce24f8c1ec06c87b4235e5",
+    "paths": "c625f9d805c052e057b5f5f4cd41ef7fcd611f54150a6224c7c5f1a6a9f655e1",
+    "choices": "a73e0e70cf1db3d92bd9c80868e920acbaf9032fbb533e0c7de7089b3874d49a",
+    "forms": "b350aed04f8d7ffd7e704a16f2b2aed71705cd05e5e73fb8faaafb03a37232be",
+    "scope": "588677a888538bc74421351833d7c7908a55dbb8689e022575197cd90711a3ab"
+  },
+  "teams": [
+    {
+      "store": "sqlite",
+      "attempts": 256,
+      "outcomes": "91872c3eef77dd11a1afd26a6aa9f997bdeb188805e5fa9d98defe6a7a87bf09",
+      "p95_ms": 129.778,
+      "developer_ms": 2163.519,
+      "restore_ms": 1482.199
+    },
+    {
+      "store": "postgresql",
+      "attempts": 256,
+      "outcomes": "42455fa23c2221a8d0042118b85bb6dd2ccb0ac34225f5e1ab071f9c981e3e70",
+      "p95_ms": 60.438,
+      "developer_ms": 1929.415,
+      "restore_ms": 1525.119
+    },
+    {
+      "store": "sqlite",
+      "attempts": 1024,
+      "outcomes": "55865821a04882e65a8888310123632f269905a21796bcde0675cecaeafb037c",
+      "p95_ms": 62.238,
+      "developer_ms": 2229.111,
+      "restore_ms": 825.978
+    },
+    {
+      "store": "postgresql",
+      "attempts": 1024,
+      "outcomes": "8f555e0111d31f12825a96f1a418bdcca649e1267802f757c473787329ccdf86",
+      "p95_ms": 56.419,
+      "developer_ms": 1643.47,
+      "restore_ms": 1215.023
+    }
+  ],
+  "boundary": "7bd8903443f6200f1114ae04cad9e62b6b352928ca540151a9eb16db00054795",
+  "browser": {
+    "site": {
+      "scans": 102,
+      "violations": 0,
+      "manual": {
+        "color-contrast": 28,
+        "video-caption": 2
+      }
+    },
+    "dashboard": {
+      "scans": 11,
+      "violations": 0,
+      "manual": {
+        "color-contrast": 5
+      }
+    },
+    "portal": {
+      "scans": 6,
+      "violations": 0,
+      "manual": {
+        "color-contrast": 1
+      }
+    },
+    "report_chrome": {
+      "scans": 4,
+      "violations": 0,
+      "manual": {}
+    },
+    "report_webkit": {
+      "scans": 4,
+      "violations": 0,
+      "manual": {}
+    },
+    "diagrams": {
+      "labels": 530,
+      "missing": 0,
+      "minimum": 4.506
+    },
+    "first_use": {
+      "uv": "0.8.13",
+      "python": "3.13.7",
+      "offline": true,
+      "scripted": true,
+      "caller": "orders/tests/test_cancel.py:4",
+      "first_subscriber": "shipping/listener.py:1",
+      "added_subscriber": "warehouse/release.py:1",
+      "visible_consumers": [
+        1,
+        2,
+        0,
+        null
+      ],
+      "previous_on_removal": 2,
+      "no_agent_configured": true,
+      "verified_copy": true
+    }
+  },
+  "fixed": {
+    "mixed": {
+      "mode": "mixed",
+      "median_wave_p50_ms": 89.76,
+      "worst_wave_p99_ms": 409.9,
+      "record_sha256": "7b96292ed59c786958190e0aa980fdee0a6f99c52d9f229012f30106224ebfca",
+      "waves": 3,
+      "wave_p95_ms": [
+        357.1,
+        355.6,
+        357.38
+      ],
+      "median_wave_p95_ms": 357.1,
+      "worst_wave_p95_ms": 357.38,
+      "over_limit": 0,
+      "max_request_ms": 440.17,
+      "max_wave_s": 5.425,
+      "denials_in_completed_waves": 165,
+      "audit": {
+        "verified_requests": 1650,
+        "denied": 165,
+        "audited_subjects": 550,
+        "renewals": 0
+      }
+    },
+    "sites": {
+      "mode": "sites",
+      "median_wave_p50_ms": 114.07,
+      "worst_wave_p99_ms": 308.97,
+      "record_sha256": "7edebc96e49970cf720b52d72440c9f803e38d0f9e0c17669c1258a2dcdcb36a",
+      "waves": 3,
+      "wave_p95_ms": [
+        235.62,
+        231.22,
+        241.28
+      ],
+      "median_wave_p95_ms": 235.62,
+      "worst_wave_p95_ms": 241.28,
+      "over_limit": 0,
+      "max_request_ms": 333.43,
+      "max_wave_s": 4.221,
+      "denials_in_completed_waves": 165,
+      "audit": {
+        "verified_requests": 1650,
+        "denied": 165,
+        "audited_subjects": 550,
+        "renewals": 0
+      }
+    },
+    "explore": {
+      "mode": "explore",
+      "median_wave_p50_ms": 161.99,
+      "worst_wave_p99_ms": 633.85,
+      "record_sha256": "21d9ba6295d1f7babf139ce2d891bf9d615adba9fba2b61c81f452410c29472b",
+      "waves": 3,
+      "wave_p95_ms": [
+        507.99,
+        524.66,
+        519.08
+      ],
+      "median_wave_p95_ms": 519.08,
+      "worst_wave_p95_ms": 524.66,
+      "over_limit": 0,
+      "max_request_ms": 690.69,
+      "max_wave_s": 8.04,
+      "denials_in_completed_waves": 165,
+      "audit": {
+        "verified_requests": 1650,
+        "denied": 165,
+        "audited_subjects": 550,
+        "renewals": 0
+      }
+    }
+  }
+}

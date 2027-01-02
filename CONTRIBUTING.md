@@ -486,6 +486,8 @@ Run `python3 -m unittest tests.test_v1_contract` for registry and local review c
 
 ## Publish to PyPI
 
+The [Python 3.13 jobs](.github/workflows/test.yml) allow 35 minutes on macOS and 20 on Ubuntu for setup, core tests, expanded tests, coverage and benchmarks. A timeout blocks publication even if both test summaries say OK. Check the last completed step and logs before retrying. Keep the coverage and benchmark thresholds in force.
+
 **Every push to main can publish public stable packages.** Use branches for work in progress. Squash before merging if you want one release per feature. A merge commit on main counts once. A fast-forward push containing several commits assigns a release to each new first-parent commit, including documentation-only changes.
 
 1. [The version script](scripts/release.py) counts first-parent commits following the release anchor. The first commit in a new series uses patch zero. CI recalculates the package and Helm app versions in the build checkout so merges and concurrent branches cannot reuse a number. A failed build can leave a gap. Preserve main history. For a new minor series, change the series and reset the anchor to the verified previous main tip in the dedicated release commit. Push each series separately and verify its release before changing the anchor again.

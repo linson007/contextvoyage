@@ -1,4 +1,4 @@
-"""Check the v1.1.87 review, offline. No user repositories, network or model required."""
+"""Check the v1.1.88 review, offline. No user repositories, network or model required."""
 
 from __future__ import annotations
 
@@ -607,55 +607,73 @@ def prior_sources():
     return result
 
 
+def check_build(previous, current, paths, restore, check_tree):
+    """Walk one build back, checking each recorded input before restoring its earlier digest."""
+    candidate = current["candidate"]
+    assert candidate["files"] == previous["candidate"]["files"]
+    assert candidate["groups"] == previous["candidate"]["groups"]
+    assert candidate["sha256"] != previous["candidate"]["sha256"]
+    assert re.fullmatch("[a-f0-9]{64}", candidate["sha256"])
+    changed = current["changed"]
+    assert set(changed) == paths
+    if check_tree:
+        assert checkout_inputs(restore) == candidate, f"Unexpected inputs for {current['version']}"
+    for path, hashes in changed.items():
+        assert set(hashes) == {"before", "after"} and hashes["before"] != hashes["after"]
+        assert all(re.fullmatch("[a-f0-9]{64}", sha) for sha in hashes.values())
+        if check_tree or path in restore:
+            actual = restore.get(path) or digest((ROOT / path).read_bytes())
+            assert actual == hashes["after"], path
+        restore[path] = hashes["before"]
+
+    metadata = f"contextvoyage-{current['version']}.dist-info/"
+    modules = {p for p in paths if p.startswith("contextvoyage/")}
+    sources = paths - {".github/workflows/test.yml"}
+    assert current["changed_entries"] == dict(
+        wheel=sorted([*modules, metadata + "METADATA", metadata + "RECORD"]),
+        source=sorted([*sources, "PKG-INFO", "contextvoyage.egg-info/PKG-INFO"]),
+    )
+    for kind in ("wheel", "source"):
+        archive = current["local_build"][kind]
+        old = previous["local_build"][kind]
+        assert archive["name"] == old["name"].replace(previous["version"], current["version"])
+        assert archive["entries"] == old["entries"] and archive["size"] > 0
+        assert re.fullmatch("[a-f0-9]{64}", archive["sha256"]) and archive["sha256"] != old["sha256"]
+
+
 def release_retest(stamp, check_tree):
-    """Check only the changed inputs and the actual replays. Retain the earlier study identities."""
+    """Retain the original study identities across the compiler correction and CI change."""
     from contextvoyage import __version__
 
-    release = read("release")
-    assert release["version"] == __version__ == "1.1.87"
+    release, publication = read("release"), read("publication")
+    assert publication["version"] == __version__ == "1.1.88"
+    assert publication["from_commit"] == "d8f5de794cc7d595a6563a602c673528c241d624"
+    assert release["version"] == "1.1.87"
     assert release["from_commit"] == "a698bccfdf2128a6322b9833ef5ef9140908a4d6"
-    candidate = release["candidate"]
-    assert candidate["files"] == stamp["candidate"]["files"]
-    assert candidate["groups"] == stamp["candidate"]["groups"]
-    assert candidate["sha256"] != stamp["candidate"]["sha256"]
-    assert re.fullmatch("[a-f0-9]{64}", candidate["sha256"])
-    changed = release["changed"]
-    modules = {"contextvoyage/" + name + ".py" for name in ("__init__", "kotlin_analysis", "onboarding")}
-    assert set(changed) == modules | {
+    common = {
+        "contextvoyage/__init__.py",
         "deploy/helm/contextvoyage/Chart.yaml",
-        "tests/test_kotlin_calls.py",
         "CHANGELOG.md",
         "CONTRIBUTING.md",
+    }
+    kotlin = {
+        "contextvoyage/kotlin_analysis.py",
+        "contextvoyage/onboarding.py",
+        "tests/test_kotlin_calls.py",
         "GUIDE.md",
         "SECURITY.md",
         "architecture/COMPILER.md",
         "setup.md",
     }
     restore = {}
-    for path, hashes in changed.items():
-        assert set(hashes) == {"before", "after"} and hashes["before"] != hashes["after"]
-        assert all(re.fullmatch("[a-f0-9]{64}", sha) for sha in hashes.values())
-        if check_tree:
-            assert digest((ROOT / path).read_bytes()) == hashes["after"], path
-        restore[path] = hashes["before"]
+    check_build(release, publication, common | {".github/workflows/test.yml"}, restore, check_tree)
+    check_build(stamp, release, common | kotlin, restore, check_tree)
     if check_tree:
-        assert checkout_inputs() == candidate, "Use the reviewed revision to verify the tree"
         assert checkout_inputs(restore) == stamp["candidate"], "Unexpected change since the first candidate"
-    metadata = "contextvoyage-1.1.87.dist-info/"
-    assert release["changed_entries"] == dict(
-        wheel=sorted([*modules, metadata + "METADATA", metadata + "RECORD"]),
-        source=sorted([*changed, "PKG-INFO", "contextvoyage.egg-info/PKG-INFO"]),
-    )
-    for kind in ("wheel", "source"):
-        archive = release["local_build"][kind]
-        old = stamp["local_build"][kind]
-        assert archive["name"] == old["name"].replace(stamp["version"], release["version"])
-        assert archive["entries"] == old["entries"] and archive["size"] > 0
-        assert re.fullmatch("[a-f0-9]{64}", archive["sha256"]) and archive["sha256"] != old["sha256"]
-    return candidate["sha256"], restore
+    return publication["candidate"]["sha256"], restore
 
 
-def replay_digests():
+def replay_digests(version):
     """Describe the expected outputs for the unchanged workflows, without timing fields."""
     callers = read("callers")
     clients = read("interfaces")
@@ -664,7 +682,7 @@ def replay_digests():
         matrix=callers["matrix"],
         syntax=callers["syntax"],
         runtime=callers["runtime"],
-        languages=[dict(r, version="1.1.87") for r in callers["installed"]],
+        languages=[dict(r, version=version) for r in callers["installed"]],
         upgrade=clients["upgrades"][-1],
         python=clients["python"],
         node=clients["node"],
@@ -702,7 +720,7 @@ def check_browser_retest(browser):
 
 def retest():
     release = read("release")
-    assert release["replays"] == replay_digests()
+    assert release["replays"] == replay_digests(release["version"])
     assert (
         release["homebrew_bottle_sha256"]
         == "33abb03f1d993d6a5584f2f0b83a7ccac7189adcb07707b7d5e499a2f083b329"
@@ -731,6 +749,47 @@ def retest():
         "v1.1.87 retest · 1,403 macOS passes, 1,389 Linux passes and 14 skips, "
         "two Kotlin layouts, 44 private comparisons and 4,950 audited requests"
     )
+
+
+def outcome_digest(data):
+    """Compare the complete decisions, including grants and audit counts, independently of timings."""
+
+    def normalize(item):
+        if isinstance(item, list):
+            return [normalize(x) for x in item]
+        if isinstance(item, dict):
+            return {k: normalize(v) for k, v in item.items() if k != "ms" and not k.endswith("_ms")}
+        return item
+
+    return digest(json.dumps(normalize(data), sort_keys=True).encode())
+
+
+def publication_checks():
+    build, previous = read("publication"), read("release")
+    runs = build["macos_runs_87"]
+    assert [r["job"] for r in runs] == [165181091990, 165189511247]
+    for row in runs:
+        assert row["result"] == "cancelled" and row["tests"] == 1403
+        assert row["core_skips"] == 477 and row["expanded_skips"] == 14
+        assert 1100 < row["core_s"] + row["expanded_s"] < 1200
+    assert [row["coverage"] for row in runs] == [None, 89]
+    assert build["replays"] == replay_digests(build["version"])
+    for key in ("core", "expanded"):
+        assert build[key] == previous[key]
+    assert build["python314"] == dict(total=1403, passed=929, skipped=474)
+    assert build["coverage"] >= 80
+    check_browser_retest(build["browser"])
+    assert build["boundary"] == outcome_digest(previous["boundary"])
+    assert len(build["teams"]) == len(previous["teams"]) == 4
+    for trial, baseline in zip(build["teams"], previous["teams"]):
+        assert trial["outcomes"] == outcome_digest(baseline)
+        assert trial["store"] == baseline["store"] and trial["attempts"] == baseline["load"]["attempts"]
+        assert 0 < trial["p95_ms"] <= 2000 and 0 < trial["developer_ms"] <= 10000
+        assert 0 < trial["restore_ms"] <= 120000
+    assert set(build["fixed"]) == {"mixed", "sites", "explore"}
+    for key, row in build["fixed"].items():
+        assert verify_waves(row, key, sustained=False)
+    return "v1.1.88 · 18 matching replays, 44 private comparisons and 4,950 audited requests"
 
 
 def tree(check_tree):
@@ -1505,6 +1564,7 @@ def main():
     )
     args = parser.parse_args()
     print("Product digest", tree(args.check_tree))
+    print(publication_checks())
     print(retest())
     print(callers())
     print(interfaces())

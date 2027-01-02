@@ -1,10 +1,10 @@
-# ContextVoyage v1.1.87 assessment
+# ContextVoyage v1.1.88 assessment
 
 **95.8/100** on the original weighted review, following [90.1/100 on v1.1.85](../end-to-end/implementation/README.md) and [69.6/100 on v1.1.84](../end-to-end/15-scorecard.md). Developers can now see how a private Python event change would affect subscribers across a live, permission-scoped release, even when those repositories are absent from the laptop. Start with one group. Keep automatic approval and broad rollout on hold.
 
 [Interactive review](review.html) · [Results and failures](results.md) · [Agent comparisons](agent-results.md) · [Editor example](editor.md) · [Decision rules](plan.md) · [Improvement plan](roadmap.md) · [Original review](../end-to-end/README.md)
 
-The first candidate, v1.1.86, failed three Kotlin checks on macOS and never reached PyPI. The [v1.1.87 retest](results.md#kotlin-installation-retest) covers compiler discovery, `doctor` and both package layouts. The original model decisions, timing comparisons and long load runs remain attributed to the build that produced them. The correction earns no extra points.
+Two candidates stopped before PyPI. The [v1.1.87 retest](results.md#kotlin-installation-retest) fixed the v1.1.86 compiler discovery failure. The [v1.1.88 build](results.md#release-workflow) gives the macOS runner time to complete all the checks after both v1.1.87 runs timed out. The original model decisions, timing comparisons and long load runs remain attributed to the build that produced them. Neither correction earns extra points.
 
 ## Who should use it
 
@@ -17,7 +17,7 @@ Use this build for advisory review. Require the developer to check current files
 
 ## Assessment using the original weights
 
-| Dimension | Weight | 1.1.85 / 5 | 1.1.87 / 5 | Points | Why |
+| Dimension | Weight | 1.1.85 / 5 | 1.1.88 / 5 | Points | Why |
 |---|---:|---:|---:|---:|---|
 | Code intelligence | 18 | 4.5 | 5 | 18.0 | [Eight caller families](results.md#caller-accuracy) gave 168/168 required and zero prohibited links. All 1,008 independent runtime checks agreed. Five families need compiler setup. Dynamic and generated code need separate evidence. |
 | Coding agents | 15 | 4 | 4.5 | 13.5 | [Explicit files in an editor](agent-results.md#explicit-path-matching) passed 180/180, tying a simpler rule on indexed lines. The model quoted 120/120 supplied replacements. The developer supplied the target and scope. [Autonomous discovery](agent-results.md#autonomous-repeat) still missed its goal. |
@@ -51,7 +51,7 @@ python3 -IS reviews/next-release/test_selector.py
 python3 -IS reviews/next-release/test_path_review.py
 ```
 
-The first check uses Git and the Python standard library. It checks the [774 candidate inputs](evidence/inputs.json) and the [eleven file changes for v1.1.87](evidence/release.json), recalculates the recorded comparisons, checks the limits on grade increases and adds the printed points. It reports failed studies even when the total clears the threshold. The optional minimum is inclusive. The checker cannot recreate the original model decisions, timings, human experience or operating environment.
+The first check uses Git and the Python standard library. It checks the [774 candidate inputs](evidence/inputs.json), the [eleven file changes for v1.1.87](evidence/release.json) and the [five file changes for v1.1.88](evidence/publication.json), recalculates the recorded comparisons, checks the limits on grade increases and adds the printed points. It reports failed studies even when the total clears the threshold. The optional minimum is inclusive. The checker cannot recreate the original model decisions, timings, human experience or operating environment.
 
 Open `reviews/next-release/review.html` locally in a browser to change the grades and explore [private changes](review.html#branches), [agent results](review.html#trials), [storage](review.html#replicas) and [load](review.html#load). It uses embedded measurements and makes no network requests. With the [browser dependencies](../../CONTRIBUTING.md#publish-documentation) installed, run `node reviews/next-release/check-reader.cjs` to check the controls.
 

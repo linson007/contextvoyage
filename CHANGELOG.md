@@ -1,9 +1,13 @@
 # Project updates
 
+## v1.1.88 · Verified callers and private topic comparisons · 3 January 2027
+
+This release includes the changes from both candidates below. The [macOS job](https://github.com/linson007/contextvoyage/actions/runs/53337193601) passed both test suites twice on v1.1.87, but ran out of time before the release benchmarks. It now has 35 minutes to finish the same checks. Neither candidate reached PyPI.
+
 ## v1.1.87 · Verified callers and private topic comparisons · 2 January 2027
 
 - [Kotlin analysis](architecture/COMPILER.md#kotlin-jvm-calls) now finds the compiler and standard library together in either the standalone distribution or Homebrew’s `libexec` directory. `doctor` reports missing libraries even when the launcher is on PATH. After fixing the installation, rerun the failed index or refresh. Existing successful indexes require no migration.
-- This release includes the changes below from v1.1.86. The [macOS check](https://github.com/linson007/contextvoyage/actions/runs/53332134309) stopped publication of that build before it reached PyPI.
+- This candidate fixes the [macOS check](https://github.com/linson007/contextvoyage/actions/runs/53332134309) that stopped publication of v1.1.86.
 
 ## v1.1.86 · Verified callers and private topic comparisons · 2 January 2027
 

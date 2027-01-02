@@ -19,8 +19,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    # Both platforms run the minimal and instrumented suites before the release benchmarks.
-    timeout-minutes: 20
+    # Setup and both suites can use the full 20 minutes on macOS.
+    # Leave time for the coverage report and all release benchmarks.
+    timeout-minutes: ${{ matrix.os == 'macos-latest' && 35 || 20 }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
