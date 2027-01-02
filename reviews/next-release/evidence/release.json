@@ -1,0 +1,1212 @@
+{
+  "version": "1.1.87",
+  "from_commit": "a698bccfdf2128a6322b9833ef5ef9140908a4d6",
+  "candidate": {
+    "files": 774,
+    "sha256": "9f510f74c6706d895bd0c0dbc428747a51fb69829812560cb646a9aa31587703",
+    "groups": {
+      "(root)": 14,
+      ".github": 8,
+      "architecture": 47,
+      "benchmarks": 295,
+      "contextvoyage": 181,
+      "demo": 8,
+      "deploy": 10,
+      "editors": 5,
+      "example": 4,
+      "examples": 9,
+      "requirements": 9,
+      "scripts": 10,
+      "site": 38,
+      "tests": 136
+    }
+  },
+  "changed": {
+    "CHANGELOG.md": {
+      "before": "a896cefab87bcd99208422b4cfd6100c236c029fcb94a9ae03982f074d15982f",
+      "after": "dcd99d0741627170aaa6ea40f4e89be8c5c847e6f1d2988d11d01133e0e6fc69"
+    },
+    "CONTRIBUTING.md": {
+      "before": "3565d56db14617c3c5a4205c18b961a4942bba8f6ca96767c10d704d558fa197",
+      "after": "76293f640645c83f1c8689d4f16342100a387050941d7df30df128de30fce467"
+    },
+    "GUIDE.md": {
+      "before": "1a5712b4311bb1d056fe0350451e8190fed2198ee29b77cdafd330e7759f669a",
+      "after": "8a95e616be23120a17d09fcbde55aeb50efa3642afe766fdd3b0a6538dfaa8b3"
+    },
+    "SECURITY.md": {
+      "before": "e5dd0806fd03568c2139f5cd1147e867079ebf93edd407986cc8bf18a61ffdc7",
+      "after": "9d6aa139905d09f335932903087ae76db0d273bc809cea6e91ffd55e860394c3"
+    },
+    "architecture/COMPILER.md": {
+      "before": "accffa1b34a1ccc8b5bd6bd6f38aaba7461ae05a8ebeb6d7cc3d9d42deb392c4",
+      "after": "0d45431d74b4bc4033c404fa527b122f9f8bae23918abc1bde1d4e033f268ef3"
+    },
+    "contextvoyage/__init__.py": {
+      "before": "fc041ec722d54a004a82f16854510bb0fc9c893e747bc4c355c821a57a8c8f54",
+      "after": "f670f5f7963e74e8ba751bdc1f2aa5fdef0fd5c0f01deef2bb1fec182ef5f376"
+    },
+    "contextvoyage/kotlin_analysis.py": {
+      "before": "6026a84669c1aba4dda213fc27e0a0ede2a089c0abcd72fa4d95d5cfed3064a2",
+      "after": "76cf06554218f50b166addaaac0baaf961f39b2d46010d7ab30b284c4ec7dd15"
+    },
+    "contextvoyage/onboarding.py": {
+      "before": "5b4f8145c122a7bfd28207ddbcf457c776d830e3f3068c1df7b1c22e5b071c0b",
+      "after": "51415cbf18babf8d3459eae79a131a52dd2be92eabc223d2eb3cb96871fdc1f5"
+    },
+    "deploy/helm/contextvoyage/Chart.yaml": {
+      "before": "6f24ef0e8aec5df30a0cf3880e1b1c20f0d6cda35c6b88163968eee6b9fdb2b7",
+      "after": "786ef596f1611f49db14aa11258e8d1e83c25dd3b9e5d57ef02d6462f497da25"
+    },
+    "setup.md": {
+      "before": "c17baa9dde65b13d84536466926db75a31d396d47c788145c49b718db75be62b",
+      "after": "5d50ff9d1f40876a89adf97dc4e0a7d2c575bd38a1cd99216d80cb700a66bf67"
+    },
+    "tests/test_kotlin_calls.py": {
+      "before": "d021fe738b572c87dfc6edf4da32579b29a309564e7184777d0fa8c75127a4c6",
+      "after": "dde9d633a14f9a5da3a14b8d030e2544593f2fccb10d4ec26ce58d6821019715"
+    }
+  },
+  "local_build": {
+    "wheel": {
+      "name": "contextvoyage-1.1.87-py3-none-any.whl",
+      "size": 864927,
+      "sha256": "1f1d79f3eff515a60f85df274531516d9b24c9a32940a3be8ddfacf50719bfbb",
+      "entries": 187
+    },
+    "source": {
+      "name": "contextvoyage-1.1.87.tar.gz",
+      "size": 4608611,
+      "sha256": "037822bfaa0f65b22a9988ce067bef6dc8e5e29c5833a50878179433d92ce64a",
+      "entries": 760
+    }
+  },
+  "changed_entries": {
+    "wheel": [
+      "contextvoyage-1.1.87.dist-info/METADATA",
+      "contextvoyage-1.1.87.dist-info/RECORD",
+      "contextvoyage/__init__.py",
+      "contextvoyage/kotlin_analysis.py",
+      "contextvoyage/onboarding.py"
+    ],
+    "source": [
+      "CHANGELOG.md",
+      "CONTRIBUTING.md",
+      "GUIDE.md",
+      "PKG-INFO",
+      "SECURITY.md",
+      "architecture/COMPILER.md",
+      "contextvoyage.egg-info/PKG-INFO",
+      "contextvoyage/__init__.py",
+      "contextvoyage/kotlin_analysis.py",
+      "contextvoyage/onboarding.py",
+      "deploy/helm/contextvoyage/Chart.yaml",
+      "setup.md",
+      "tests/test_kotlin_calls.py"
+    ]
+  },
+  "homebrew_bottle_sha256": "33abb03f1d993d6a5584f2f0b83a7ccac7189adcb07707b7d5e499a2f083b329",
+  "focused": {
+    "standalone_2.2.21": 79,
+    "homebrew_2.5.0": 79
+  },
+  "expanded": {
+    "macos": {
+      "total": 1403,
+      "passed": 1403,
+      "skips": {}
+    },
+    "linux": {
+      "total": 1403,
+      "passed": 1389,
+      "skips": {
+        "Docker CLI unavailable": 1,
+        "DuckDB": 1,
+        "Helm unavailable": 3,
+        "Install local embeddings": 1,
+        "Install semantic dependencies and weights": 2,
+        "Local embeddings": 2,
+        "Requires local MiniLM artifacts and semantic dependencies": 1,
+        "Requires numpy": 1,
+        "needs local model": 1,
+        "requires optional numpy": 1
+      }
+    }
+  },
+  "core": {
+    "3.9.6": {
+      "total": 1403,
+      "passed": 929,
+      "skipped": 474
+    },
+    "3.13.7": {
+      "total": 1403,
+      "passed": 930,
+      "skipped": 473
+    }
+  },
+  "coverage": 90,
+  "replays": {
+    "matrix": "4a38a9c5a40ef299d29ee0564ccb8a921a1fe624de965a9ad7c3e1977a32b1c9",
+    "syntax": "ffe5cf70b58ef1a5f2808818c9ff4763ef361c1e182e1b3873218c09f2c9fb26",
+    "runtime": "5192a5eb6a2da8b51e97c84a4a3cc4feb6a57e80fcecfeb3d8fddc6599305b3a",
+    "parity": "de916510ba467b11b9fa156aba3a65879b33ffb59960b1317c6a51bdd5e46349",
+    "vector": "e10a53984aeeca3287cf046ce520817af42419c148c05d10421a9d4a94dcfedb",
+    "languages": "517db92c6cd768d130815bda6c6b430303e5e2a4861b9456b1de54ea0db0686e",
+    "upgrade": "451adac9478b0230e815ff4bccb37708a941bad15126f61e34bd0ee8df9ede69",
+    "python": "0ae9fd6bd90f0ffcb6e34744722861673c7b1c7f791ca307a0fc446ad32b6750",
+    "node": "d97df08674020c1e37faf3ebc40f36caa63f1806e3b8cb406027956187885445",
+    "examples": "40cd225ae1c9d257e0d3ca4fa3304dc1d37ade9a60cedafe1e68034b53f2321c",
+    "joins": "a2ae6ff4b0870686e71a2217353fbce0e4bcc96539231dd47a30d1d6e243695b",
+    "editor": "1e3b2f04e357eda8fbadb21d958d1ac8d998c854e80f9b4f02465fa5520c4374",
+    "repeat": "c2cb4ada512b83b90d9541c8bda55d81276b83f4ced0378b25d6ab56d3441455",
+    "selection": "ce1ac87b331ea64e00d7bf49c3ea68b6574460b431ce24f8c1ec06c87b4235e5",
+    "paths": "c625f9d805c052e057b5f5f4cd41ef7fcd611f54150a6224c7c5f1a6a9f655e1",
+    "choices": "a73e0e70cf1db3d92bd9c80868e920acbaf9032fbb533e0c7de7089b3874d49a",
+    "forms": "b350aed04f8d7ffd7e704a16f2b2aed71705cd05e5e73fb8faaafb03a37232be",
+    "scope": "588677a888538bc74421351833d7c7908a55dbb8689e022575197cd90711a3ab"
+  },
+  "teams": [
+    {
+      "store": "sqlite",
+      "developers": {
+        "trials": [
+          {
+            "case": "retained",
+            "ms": 1019.722,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "narrow",
+            "ms": 1001.157,
+            "grant": 2,
+            "local": 1,
+            "previous": 1,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "single",
+            "ms": 861.72,
+            "grant": 1,
+            "local": 1,
+            "previous": 0,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "deletion",
+            "ms": 984.596,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "renamed",
+            "ms": 1355.316,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "updated_listener",
+            "ms": 1304.497,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "untracked",
+            "ms": 1298.513,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 2,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "staged",
+            "ms": 1478.794,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "committed",
+            "ms": 1028.64,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches",
+            "ms": 1504.645,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches_staged",
+            "ms": 1571.845,
+            "grant": 2,
+            "local": 2,
+            "previous": 1,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          }
+        ],
+        "concurrency": 11,
+        "p95_ms": 1571.845
+      },
+      "load": {
+        "clients": 8,
+        "refreshes": 4,
+        "reads_during_pending_change": 128,
+        "attempts": 256,
+        "status": {
+          "200": 160,
+          "403": 96
+        },
+        "p95_ms": 56.224,
+        "max_ms": 71.639,
+        "timeouts": 0,
+        "mixed_results": 0
+      },
+      "sync_ms": [
+        143.516,
+        161.01
+      ],
+      "interruption_rolled_back": true,
+      "revoked_denied": true,
+      "key_rollover": true,
+      "stale_rejected": true,
+      "converged": true,
+      "audit": [
+        {
+          "decisions": 150,
+          "logged": 149,
+          "withheld_without_log": 1,
+          "outcomes": {
+            "ok": 98,
+            "error": 1,
+            "denied": 50
+          },
+          "methods": {
+            "topic_snapshot": 149
+          },
+          "matched": true
+        },
+        {
+          "decisions": 146,
+          "logged": 146,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 96,
+            "denied": 48,
+            "error": 2
+          },
+          "methods": {
+            "topic_snapshot": 145,
+            "record": 1
+          },
+          "matched": true
+        }
+      ],
+      "recovery": {
+        "restore_ms": 958.59,
+        "data_loss_s": 0,
+        "audit": {
+          "decisions": 2,
+          "logged": 2,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 1,
+            "denied": 1
+          },
+          "methods": {
+            "topic_snapshot": 2
+          },
+          "matched": true
+        }
+      },
+      "checks": {
+        "responses": true,
+        "cli": true,
+        "sync": true,
+        "restore": true
+      },
+      "passed": true
+    },
+    {
+      "store": "postgresql",
+      "developers": {
+        "trials": [
+          {
+            "case": "retained",
+            "ms": 1117.532,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "narrow",
+            "ms": 1126.529,
+            "grant": 2,
+            "local": 1,
+            "previous": 1,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "single",
+            "ms": 1054.802,
+            "grant": 1,
+            "local": 1,
+            "previous": 0,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "deletion",
+            "ms": 1150.444,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "renamed",
+            "ms": 1759.924,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "updated_listener",
+            "ms": 1788.855,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "untracked",
+            "ms": 1718.744,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 2,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "staged",
+            "ms": 1702.021,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "committed",
+            "ms": 1389.892,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches",
+            "ms": 1801.462,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches_staged",
+            "ms": 1927.123,
+            "grant": 2,
+            "local": 2,
+            "previous": 1,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          }
+        ],
+        "concurrency": 11,
+        "p95_ms": 1927.123
+      },
+      "load": {
+        "clients": 8,
+        "refreshes": 4,
+        "reads_during_pending_change": 128,
+        "attempts": 256,
+        "status": {
+          "200": 160,
+          "403": 96
+        },
+        "p95_ms": 66.426,
+        "max_ms": 179.516,
+        "timeouts": 0,
+        "mixed_results": 0
+      },
+      "sync_ms": [
+        152.919,
+        165.587
+      ],
+      "interruption_rolled_back": true,
+      "revoked_denied": true,
+      "key_rollover": true,
+      "stale_rejected": true,
+      "converged": true,
+      "audit": [
+        {
+          "decisions": 150,
+          "logged": 149,
+          "withheld_without_log": 1,
+          "outcomes": {
+            "ok": 98,
+            "error": 1,
+            "denied": 50
+          },
+          "methods": {
+            "topic_snapshot": 149
+          },
+          "matched": true
+        },
+        {
+          "decisions": 146,
+          "logged": 146,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 96,
+            "denied": 48,
+            "error": 2
+          },
+          "methods": {
+            "topic_snapshot": 145,
+            "record": 1
+          },
+          "matched": true
+        }
+      ],
+      "recovery": {
+        "restore_ms": 1109.09,
+        "data_loss_s": 0,
+        "audit": {
+          "decisions": 2,
+          "logged": 2,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 1,
+            "denied": 1
+          },
+          "methods": {
+            "topic_snapshot": 2
+          },
+          "matched": true
+        }
+      },
+      "checks": {
+        "responses": true,
+        "cli": true,
+        "sync": true,
+        "restore": true
+      },
+      "passed": true
+    },
+    {
+      "store": "sqlite",
+      "developers": {
+        "trials": [
+          {
+            "case": "retained",
+            "ms": 959.859,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "narrow",
+            "ms": 968.361,
+            "grant": 2,
+            "local": 1,
+            "previous": 1,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "single",
+            "ms": 1006.578,
+            "grant": 1,
+            "local": 1,
+            "previous": 0,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "deletion",
+            "ms": 1096.898,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "renamed",
+            "ms": 1418.511,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "updated_listener",
+            "ms": 1437.583,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "untracked",
+            "ms": 1349.449,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 2,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "staged",
+            "ms": 1480.378,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "committed",
+            "ms": 1203.635,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches",
+            "ms": 1478.114,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches_staged",
+            "ms": 1562.268,
+            "grant": 2,
+            "local": 2,
+            "previous": 1,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          }
+        ],
+        "concurrency": 11,
+        "p95_ms": 1562.268
+      },
+      "load": {
+        "clients": 8,
+        "refreshes": 4,
+        "reads_during_pending_change": 512,
+        "attempts": 1024,
+        "status": {
+          "200": 640,
+          "403": 384
+        },
+        "p95_ms": 55.32,
+        "max_ms": 71.152,
+        "timeouts": 0,
+        "mixed_results": 0
+      },
+      "sync_ms": [
+        148.935,
+        122.266
+      ],
+      "interruption_rolled_back": true,
+      "revoked_denied": true,
+      "key_rollover": true,
+      "stale_rejected": true,
+      "converged": true,
+      "audit": [
+        {
+          "decisions": 534,
+          "logged": 533,
+          "withheld_without_log": 1,
+          "outcomes": {
+            "ok": 338,
+            "error": 1,
+            "denied": 194
+          },
+          "methods": {
+            "topic_snapshot": 533
+          },
+          "matched": true
+        },
+        {
+          "decisions": 530,
+          "logged": 530,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 336,
+            "denied": 192,
+            "error": 2
+          },
+          "methods": {
+            "topic_snapshot": 529,
+            "record": 1
+          },
+          "matched": true
+        }
+      ],
+      "recovery": {
+        "restore_ms": 608.938,
+        "data_loss_s": 0,
+        "audit": {
+          "decisions": 2,
+          "logged": 2,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 1,
+            "denied": 1
+          },
+          "methods": {
+            "topic_snapshot": 2
+          },
+          "matched": true
+        }
+      },
+      "checks": {
+        "responses": true,
+        "cli": true,
+        "sync": true,
+        "restore": true
+      },
+      "passed": true
+    },
+    {
+      "store": "postgresql",
+      "developers": {
+        "trials": [
+          {
+            "case": "retained",
+            "ms": 988.967,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "narrow",
+            "ms": 982.9,
+            "grant": 2,
+            "local": 1,
+            "previous": 1,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "single",
+            "ms": 957.141,
+            "grant": 1,
+            "local": 1,
+            "previous": 0,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "deletion",
+            "ms": 999.051,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "renamed",
+            "ms": 1262.491,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "updated_listener",
+            "ms": 1309.478,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "untracked",
+            "ms": 1287.411,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 2,
+            "removed": 1,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "staged",
+            "ms": 1320.3,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "committed",
+            "ms": 1000.507,
+            "grant": 3,
+            "local": 1,
+            "previous": 2,
+            "linked": 0,
+            "removed": 0,
+            "unpublished_base_rejected": false,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches",
+            "ms": 1338.032,
+            "grant": 3,
+            "local": 2,
+            "previous": 2,
+            "linked": 1,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          },
+          {
+            "case": "two_branches_staged",
+            "ms": 1434.566,
+            "grant": 2,
+            "local": 2,
+            "previous": 1,
+            "linked": 2,
+            "removed": 0,
+            "unpublished_base_rejected": true,
+            "full_rebuild_equal": true
+          }
+        ],
+        "concurrency": 11,
+        "p95_ms": 1434.566
+      },
+      "load": {
+        "clients": 8,
+        "refreshes": 4,
+        "reads_during_pending_change": 512,
+        "attempts": 1024,
+        "status": {
+          "200": 640,
+          "403": 384
+        },
+        "p95_ms": 57.709,
+        "max_ms": 82.005,
+        "timeouts": 0,
+        "mixed_results": 0
+      },
+      "sync_ms": [
+        140.143,
+        136.491
+      ],
+      "interruption_rolled_back": true,
+      "revoked_denied": true,
+      "key_rollover": true,
+      "stale_rejected": true,
+      "converged": true,
+      "audit": [
+        {
+          "decisions": 534,
+          "logged": 533,
+          "withheld_without_log": 1,
+          "outcomes": {
+            "ok": 338,
+            "error": 1,
+            "denied": 194
+          },
+          "methods": {
+            "topic_snapshot": 533
+          },
+          "matched": true
+        },
+        {
+          "decisions": 530,
+          "logged": 530,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 336,
+            "denied": 192,
+            "error": 2
+          },
+          "methods": {
+            "topic_snapshot": 529,
+            "record": 1
+          },
+          "matched": true
+        }
+      ],
+      "recovery": {
+        "restore_ms": 866.557,
+        "data_loss_s": 0,
+        "audit": {
+          "decisions": 2,
+          "logged": 2,
+          "withheld_without_log": 0,
+          "outcomes": {
+            "ok": 1,
+            "denied": 1
+          },
+          "methods": {
+            "topic_snapshot": 2
+          },
+          "matched": true
+        }
+      },
+      "checks": {
+        "responses": true,
+        "cli": true,
+        "sync": true,
+        "restore": true
+      },
+      "passed": true
+    }
+  ],
+  "boundary": {
+    "sites": 2000,
+    "first_ms": 186.93,
+    "serialized_bytes": 463273,
+    "generated": {
+      "py": 334,
+      "java": 334,
+      "kt": 333,
+      "ts": 332,
+      "js": 332,
+      "go": 332
+    },
+    "checks": [
+      {
+        "version": 1,
+        "grant": 3,
+        "checked_out": 1,
+        "previous_expected": 1999,
+        "outcome": "compared",
+        "links_after": 0,
+        "saved_unchanged": true,
+        "review_ms": 842.05
+      },
+      {
+        "version": 1,
+        "grant": 2,
+        "checked_out": 1,
+        "previous_expected": 1000,
+        "outcome": "compared",
+        "links_after": 0,
+        "saved_unchanged": true,
+        "review_ms": 769.93
+      },
+      {
+        "version": 1,
+        "grant": 1,
+        "checked_out": 1,
+        "previous_expected": 0,
+        "outcome": "compared",
+        "links_after": 0,
+        "saved_unchanged": true,
+        "review_ms": 682.18
+      },
+      {
+        "version": 2,
+        "grant": 3,
+        "checked_out": 1,
+        "previous_expected": 2000,
+        "outcome": "local_only",
+        "links_after": null,
+        "saved_unchanged": true,
+        "review_ms": 530.63
+      },
+      {
+        "version": 2,
+        "grant": 2,
+        "checked_out": 1,
+        "previous_expected": 1000,
+        "outcome": "compared",
+        "links_after": 0,
+        "saved_unchanged": true,
+        "review_ms": 513.42
+      }
+    ],
+    "audit": {
+      "decisions": 11,
+      "logged": 11,
+      "withheld_without_log": 0,
+      "outcomes": {
+        "ok": 9,
+        "error": 2
+      },
+      "methods": {
+        "topic_snapshot": 11
+      },
+      "matched": true
+    }
+  },
+  "browser": {
+    "site": {
+      "scans": 102,
+      "violations": 0,
+      "manual": {
+        "color-contrast": 28,
+        "video-caption": 2
+      }
+    },
+    "dashboard": {
+      "scans": 11,
+      "violations": 0,
+      "manual": {
+        "color-contrast": 5
+      }
+    },
+    "portal": {
+      "scans": 6,
+      "violations": 0,
+      "manual": {
+        "color-contrast": 1
+      }
+    },
+    "report_chrome": {
+      "scans": 4,
+      "violations": 0,
+      "manual": {}
+    },
+    "report_webkit": {
+      "scans": 4,
+      "violations": 0,
+      "manual": {}
+    },
+    "diagrams": {
+      "labels": 530,
+      "missing": 0,
+      "minimum": 4.506
+    },
+    "first_use": {
+      "uv": "0.8.13",
+      "python": "3.13.7",
+      "offline": true,
+      "scripted": true,
+      "caller": "orders/tests/test_cancel.py:4",
+      "first_subscriber": "shipping/listener.py:1",
+      "added_subscriber": "warehouse/release.py:1",
+      "visible_consumers": [
+        1,
+        2,
+        0,
+        null
+      ],
+      "previous_on_removal": 2,
+      "no_agent_configured": true,
+      "verified_copy": true
+    }
+  },
+  "fixed": {
+    "mixed": {
+      "mode": "mixed",
+      "median_wave_p50_ms": 87.05,
+      "worst_wave_p99_ms": 405.23,
+      "record_sha256": "8a6452b0a5adef2c55902d0a22b30a79ffde2fe28ea5ce6112f0a17c045189bd",
+      "waves": 3,
+      "wave_p95_ms": [
+        354.3,
+        354.84,
+        349.92
+      ],
+      "median_wave_p95_ms": 354.3,
+      "worst_wave_p95_ms": 354.84,
+      "over_limit": 0,
+      "max_request_ms": 491.4,
+      "max_wave_s": 5.415,
+      "denials_in_completed_waves": 165,
+      "audit": {
+        "verified_requests": 1650,
+        "denied": 165,
+        "audited_subjects": 550,
+        "renewals": 0
+      }
+    },
+    "sites": {
+      "mode": "sites",
+      "median_wave_p50_ms": 109.34,
+      "worst_wave_p99_ms": 298.56,
+      "record_sha256": "5eaeff01e458e8413086c9657a516793c54810c8520945ca15905800a86d8e3b",
+      "waves": 3,
+      "wave_p95_ms": [
+        227.15,
+        234.38,
+        229.72
+      ],
+      "median_wave_p95_ms": 229.72,
+      "worst_wave_p95_ms": 234.38,
+      "over_limit": 0,
+      "max_request_ms": 342.95,
+      "max_wave_s": 4.157,
+      "denials_in_completed_waves": 165,
+      "audit": {
+        "verified_requests": 1650,
+        "denied": 165,
+        "audited_subjects": 550,
+        "renewals": 0
+      }
+    },
+    "explore": {
+      "mode": "explore",
+      "median_wave_p50_ms": 162.28,
+      "worst_wave_p99_ms": 610.68,
+      "record_sha256": "15aa170d954c1ab9ab4672125f667237527f470cc304a58df6128011055819d6",
+      "waves": 3,
+      "wave_p95_ms": [
+        521.04,
+        539.3,
+        512.94
+      ],
+      "median_wave_p95_ms": 521.04,
+      "worst_wave_p95_ms": 539.3,
+      "over_limit": 0,
+      "max_request_ms": 695.71,
+      "max_wave_s": 7.963,
+      "denials_in_completed_waves": 165,
+      "audit": {
+        "verified_requests": 1650,
+        "denied": 165,
+        "audited_subjects": 550,
+        "renewals": 0
+      }
+    }
+  }
+}

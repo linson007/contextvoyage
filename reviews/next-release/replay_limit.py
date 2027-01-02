@@ -1,7 +1,7 @@
 """Compare an installed, one-checkout client with independent full builds at the projection boundary.
 
 Run with the identity, languages and CI dependencies, Git, and the path
-to a trusted installed v1.1.86 contextvoyage executable. All inputs are synthetic.
+to a trusted installed contextvoyage executable matching this checkout. All inputs are synthetic.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from benchmarks import benchmark_live_topics as live
 from benchmarks.topic_gateway import ACCESS, Node
-from contextvoyage import governance, org_worker, organization, topic_projection, worktrees
+from contextvoyage import __version__, governance, org_worker, organization, topic_projection, worktrees
 from scripts.compose_setup import put
 from tests.test_enterprise_transfer import Hybrid
 from tests.test_hub import commit
@@ -175,7 +175,8 @@ def main():
     if not __debug__:
         parser.error("Enable assertions")
     executable = options.cli.resolve(strict=True)
-    assert subprocess.check_output([executable, "--version"], text=True).strip() == "contextvoyage 1.1.86"
+    expected = f"contextvoyage {__version__}"
+    assert subprocess.check_output([executable, "--version"], text=True).strip() == expected
     case = Hybrid()
     try:
         case.setUp()

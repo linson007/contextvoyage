@@ -4,7 +4,32 @@
 
 These checks use disposable projects on one 24 GiB Apple silicon host. Multiple processes, containers, clients and virtual users shared that computer. A separate compiler, runtime, reader or client can corroborate a result, but all tests were conducted by the same reviewer. No customer repositories, hosted assistant sessions or production traffic were used.
 
-The [input record](evidence/inputs.json) identifies the 774 tracked files outside plans and reviews, the local build and the client checks on that build. Earlier experiments are identified separately. Run [the offline checker](check.py) on the release checkout to verify consistency. Rebuilding a wheel changes archive metadata. Compare the actual package entries and source contents when testing a new build.
+The [v1.1.86 candidate record](evidence/inputs.json) identifies the 774 tracked files outside plans and reviews, the local build and the client checks on that build. Earlier experiments are identified separately. Run [the offline checker](check.py) on the release checkout to verify consistency. Rebuilding a wheel changes archive metadata. Compare the actual package entries and source contents when testing a new build.
+
+## Kotlin installation retest
+
+The [v1.1.86 macOS job](https://github.com/linson007/contextvoyage/actions/runs/53332134309/job/165164936235) failed three Kotlin checks. Pages deployed the documentation, but the job blocked the package release. I reproduced the setup failure with the Homebrew Kotlin 2.5.0 package and a JDK 21. The indexer found the launcher and looked for the JARs in the standalone location. The [Homebrew formula](https://github.com/Homebrew/homebrew-core/blob/main/Formula/k/kotlin.rb) keeps them under `libexec`.
+
+**What changed in v1.1.87?** The indexer and `doctor` now [check both layouts](../../architecture/COMPILER.md#kotlin-jvm-calls) and require a complete compiler and standard library in the same directory. A launcher alone no longer qualifies. This changes discovery before compilation. It leaves the call matcher, reader, format 35, client interfaces and access rules unchanged. Retry a failed build after installing the compiler. Successful indexes need no migration.
+
+The [release record](evidence/release.json) identifies each changed product file, the local archives and repeated checks. Of 774 product inputs, 763 were byte-identical. The five changed wheel entries were the two implementation modules, the version module and two package metadata files. The source archive also includes documentation, Helm metadata and the regression tests. Run `python3 -IS reviews/next-release/check.py --check-tree --at-least 95` from the repository root to check both sets of inputs.
+
+I repeated all 79 focused tests with standalone Kotlin 2.2.21 and Homebrew Kotlin 2.5.0. The three failing tests passed with both. The earlier model decisions, 100,000-file timings, four-hour runs and cluster drill below remain measurements of the v1.1.86 candidate. I did not repeat them or change a grade for the packaging correction.
+
+| v1.1.87 verification | Result |
+|---|---|
+| macOS, Python 3.13.7 with extras | All 1,403 tests passed, including both new installation tests. Coverage was 90%. |
+| Linux arm64, Python 3.13.18 with extras | The offline source archive passed 1,389 tests with 14 optional skips. The container lacked nested Docker, Helm, DuckDB, NumPy and local models. |
+| Source archive, core only | Python 3.9.6 passed 929 with 474 optional skips. Python 3.13.7 passed 930 with 473 optional skips. |
+| Eight languages | The caller grid, syntax fallbacks and 1,008 runtime outcomes matched the earlier records. The installed SDK and CLI agreed across all 32 edit states. |
+| Clients and editors | Both SDKs, all 45 operations with and without vectors, the explicit file examples and the upgrade from v1.1.85 matched the earlier results. The CLI could read the ordinary index after rollback. |
+| Shared releases | All 44 private comparisons agreed with full rebuilds. Four restores passed. The SQLite and PostgreSQL runs accounted for 2,728 decisions including four withheld during deliberate logging failures. The 2,000-site boundary replay matched. |
+| Short load checks | Three waves per workload covered 4,950 requests from 550 synthetic identities with 16 active clients. All 495 expected denials and 4,455 allowed requests were accounted for. Worst wave p95 was 354.84 ms for mixed requests, 234.38 ms for direct sites and 539.30 ms for Explore. |
+| Browsers | The build checked 51 pages, 881 search entries and 45 tools. Chrome passed the 15 diagrams, Commerce, the offline first-use install, the private dashboard and portals. Chrome and WebKit passed the offline report. |
+
+The first Chrome run missed an Enterprise heading. I reproduced a dropped socket for `web.js` on the temporary HTTP server. Four consecutive heading checks and the unchanged full suite passed on loopback with persistent HTTP connections. The 102 public and 17 private accessibility scans reported no violations. Contrast and video captions still need manual review.
+
+For reproducibility the `replays` field stores SHA-256 hashes of the repeated JSON responses with sorted keys. The checker compares them to the original results with the new client version, and checks the separate latency and audit records. The remaining sections report the original candidate and its controls.
 
 ## Caller accuracy
 

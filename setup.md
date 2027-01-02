@@ -128,7 +128,7 @@ For external Java calls, ask for a trusted dependency manifest if the project ha
 
 For direct compiler indexing, verify whole-checkout access before using repository scope. Use `--compiler-scope restricted` for folder grants. Check `compiler_scope` in `index_status` when compilers are enabled.
 
-For Kotlin callers, inspect `analysis.kotlin` and `kotlin_unresolved_calls`. Use [JVM analysis](https://linson007.github.io/contextvoyage/compiler.html#kotlin-jvm-calls) only for trusted units that compile against the JDK and Kotlin standard library. Verify all readers have been upgraded before enabling `--kotlin`. Check unresolved calls in the IDE for projects that need third-party builds.
+For Kotlin callers, inspect `analysis.kotlin` and `kotlin_unresolved_calls`. Use [JVM analysis](https://linson007.github.io/contextvoyage/compiler.html#kotlin-jvm-calls) only for trusted units that compile against the JDK and Kotlin standard library. Check `ctxv doctor` for missing Kotlin libraries. Verify all readers have been upgraded before enabling `--kotlin`. Check unresolved calls in the IDE for projects that need third-party builds.
 
 For optional Java call analysis, check for JDK 17+ and the `languages` extra. If requested and supported by `--help`, use `--java-modules` on `init` or a full `refresh`. Repeat `--java-group` for known groups of source roots within a single top-level folder. Later CLI and dashboard refreshes reuse the choice. Use `contextvoyage refresh --no-java-modules` to clear it. After upgrading the extractors, run a full refresh before selecting individual repositories.
 

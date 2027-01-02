@@ -1,6 +1,13 @@
 # Project updates
 
+## v1.1.87 · Verified callers and private topic comparisons · 2 January 2027
+
+- [Kotlin analysis](architecture/COMPILER.md#kotlin-jvm-calls) now finds the compiler and standard library together in either the standalone distribution or Homebrew’s `libexec` directory. `doctor` reports missing libraries even when the launcher is on PATH. After fixing the installation, rerun the failed index or refresh. Existing successful indexes require no migration.
+- This release includes the changes below from v1.1.86. The [macOS check](https://github.com/linson007/contextvoyage/actions/runs/53332134309) stopped publication of that build before it reached PyPI.
+
 ## v1.1.86 · Verified callers and private topic comparisons · 2 January 2027
+
+This candidate was superseded by v1.1.87 before package publication.
 
 - Folder-scoped lookups prepare simpler queries for Python calls, declarations and service owners. Restart readers to use the change. Existing indexes and grants need no migration.
 - The [team benchmark](architecture/TEAM.md#verify-a-restricted-subscriber-lookup) can replay scoped subscriber lookups for fixed waves, verify audit counts per subject and renew credentials during long runs.

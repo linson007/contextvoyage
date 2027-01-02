@@ -23,7 +23,11 @@ from contextvoyage import languages
 
 READER = Path(__file__).resolve().with_name("compiler") / "KotlinCalls.java"
 COMPILER = "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler"
-SETUP = "Kotlin analysis needs the standalone kotlinc distribution and JDK 17 or 21 on PATH."
+SETUP = (
+    "Kotlin analysis needs JDK 17 or 21 and kotlinc on PATH. "
+    "Use a complete Kotlin distribution with kotlin-compiler.jar and kotlin-stdlib.jar "
+    "together under lib/ or libexec/lib/."
+)
 FAILURE = (
     "Kotlin compilation failed. Check that each selected unit builds with just the JDK and Kotlin "
     "standard library. Omit --kotlin or refresh with --no-kotlin for syntax only."
@@ -51,16 +55,37 @@ def run(java, root, *options, version=False):
     return result.stdout
 
 
-def toolchain():
+def java_executable():
     jdk = Path(os.environ.get("JAVA_HOME", ""))
     java = shutil.which("java", path=str(jdk / "bin") if jdk.is_absolute() else None)
+    return java if java and Path(java).is_absolute() else None
+
+
+def compiler_home():
+    """Locate one complete distribution without running or parsing the launcher."""
     kotlin = shutil.which("kotlinc")
-    if not java or not kotlin or not Path(java).is_absolute() or not Path(kotlin).is_absolute():
+    if not kotlin or not Path(kotlin).is_absolute():
+        return None
+    try:
+        prefix = Path(kotlin).resolve(strict=True).parent.parent
+    except (OSError, RuntimeError):
+        return None
+    # Homebrew links to a wrapper in bin/ and keeps the distribution in
+    # libexec/. Never mix JARs between the two layouts or search the project.
+    for home in (prefix, prefix / "libexec"):
+        lib = home / "lib"
+        if os.pathsep not in str(lib) and all(
+            (lib / name).is_file() for name in ("kotlin-compiler.jar", "kotlin-stdlib.jar")
+        ):
+            return home
+    return None
+
+
+def toolchain():
+    java, home = java_executable(), compiler_home()
+    if not java or not home:
         raise ValueError(SETUP)
-    home = Path(kotlin).resolve().parents[1]
     jar = home / "lib" / "kotlin-compiler.jar"
-    if os.pathsep in str(jar):
-        raise ValueError(SETUP)
     with TemporaryDirectory() as root:
         fingerprint = hashlib.sha256(run(java, root, "-version", version=True))
     for path in (jar, jar.with_name("kotlin-stdlib.jar"), READER):

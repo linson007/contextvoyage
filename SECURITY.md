@@ -76,7 +76,7 @@ Protect [snapshot deltas](architecture/SHADOW.md#rounds-21-through-40) like full
 
 ## Operating boundaries
 
-Enable [Kotlin compilation](architecture/COMPILER.md#kotlin-jvm-calls) only on a trusted indexer and trusted source sets. Control the JDK, PATH, standalone Kotlin distribution and its JARs. The helper compiles private copies without project scripts, plugins or dependency downloads and reads the output as data. Treat the temporary volume as source-bearing and limit resources on the indexer. Older readers reject these snapshots to protect nested folder grants.
+Enable [Kotlin compilation](architecture/COMPILER.md#kotlin-jvm-calls) only on a trusted indexer and trusted source sets. Control the JDK, PATH, launcher symlink and the compiler JARs under `lib/` or `libexec/lib/` in the selected installation. The helper compiles private copies without project scripts, plugins or dependency downloads and reads the output as data. Treat the temporary volume as source-bearing and limit resources on the indexer. Older readers reject these snapshots to protect nested folder grants.
 
 Use `contextvoyage-pr --summary-only` in jobs whose readers should see only counts. `--job-summary` and `--junit` also limit standard output to counts and fixed guidance. `--summary-only` rejects `--post`. The `--job-summary` and `--junit` options alone still allow a detailed `--post` comment. Explicit Markdown and JSON files retain full details. Keep detailed artifacts under the same access policy as the graph. Choose trusted output paths separate from worktrees and databases.
 

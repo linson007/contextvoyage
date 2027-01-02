@@ -35,7 +35,7 @@ STATES = (
 LOCAL = ("orders/api.py", "shipping/handler.py")
 REMOTE = "warehouse/listener.py"
 OUTSIDE = ((1, RECEIVE, PRIMARY), (2, RECEIVE, MIRROR), (3, RECEIVE, "topic:order.cancelled"))
-GENERATION = "hub-v1-1.1.86-" + "e" * 64
+GENERATION = f"hub-v1-{__version__}-" + "e" * 64
 NOW = datetime(2027, 1, 2, tzinfo=timezone.utc)
 
 
@@ -96,7 +96,7 @@ def inspect(side, facts, touched, private):
 
 
 def run():
-    assert __version__ == "1.1.86"
+    assert __version__ in {"1.1.86", "1.1.87"}
     summary = {}
     for grant in (1, 2, 3):
         local = LOCAL[:grant]

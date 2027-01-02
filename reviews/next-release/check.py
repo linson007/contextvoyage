@@ -1,4 +1,4 @@
-"""Check the v1.1.86 review, offline. No user repositories, network or model required."""
+"""Check the v1.1.87 review, offline. No user repositories, network or model required."""
 
 from __future__ import annotations
 
@@ -560,7 +560,8 @@ def interfaces():
     return "63 commands plus 2 aliases, 22 nested, 45 tools, 4 profiles, two reversible upgrades"
 
 
-def checkout_inputs():
+def checkout_inputs(restore=None):
+    restore = restore or {}
     # The selector excludes assessment files (which contain this digest) and plans.
     # Hash only tracked files, never private settings or the contents of an untracked tree.
     names = subprocess.check_output(
@@ -573,7 +574,12 @@ def checkout_inputs():
         path = ROOT / filename
         assert path.is_file() and not path.is_symlink() and path.resolve() == path, filename
         assert filename.split("/", 1)[0] not in ("reviews", "plans")
-        accum.update(encoded + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+        content = (
+            bytes.fromhex(restore[filename])
+            if filename in restore
+            else hashlib.sha256(path.read_bytes()).digest()
+        )
+        accum.update(encoded + b"\0" + content)
         folders[filename.split("/", 1)[0] if "/" in filename else "(root)"] += 1
     return dict(files=sum(folders.values()), sha256=accum.hexdigest(), groups=dict(sorted(folders.items())))
 
@@ -601,6 +607,132 @@ def prior_sources():
     return result
 
 
+def release_retest(stamp, check_tree):
+    """Check only the changed inputs and the actual replays. Retain the earlier study identities."""
+    from contextvoyage import __version__
+
+    release = read("release")
+    assert release["version"] == __version__ == "1.1.87"
+    assert release["from_commit"] == "a698bccfdf2128a6322b9833ef5ef9140908a4d6"
+    candidate = release["candidate"]
+    assert candidate["files"] == stamp["candidate"]["files"]
+    assert candidate["groups"] == stamp["candidate"]["groups"]
+    assert candidate["sha256"] != stamp["candidate"]["sha256"]
+    assert re.fullmatch("[a-f0-9]{64}", candidate["sha256"])
+    changed = release["changed"]
+    modules = {"contextvoyage/" + name + ".py" for name in ("__init__", "kotlin_analysis", "onboarding")}
+    assert set(changed) == modules | {
+        "deploy/helm/contextvoyage/Chart.yaml",
+        "tests/test_kotlin_calls.py",
+        "CHANGELOG.md",
+        "CONTRIBUTING.md",
+        "GUIDE.md",
+        "SECURITY.md",
+        "architecture/COMPILER.md",
+        "setup.md",
+    }
+    restore = {}
+    for path, hashes in changed.items():
+        assert set(hashes) == {"before", "after"} and hashes["before"] != hashes["after"]
+        assert all(re.fullmatch("[a-f0-9]{64}", sha) for sha in hashes.values())
+        if check_tree:
+            assert digest((ROOT / path).read_bytes()) == hashes["after"], path
+        restore[path] = hashes["before"]
+    if check_tree:
+        assert checkout_inputs() == candidate, "Use the reviewed revision to verify the tree"
+        assert checkout_inputs(restore) == stamp["candidate"], "Unexpected change since the first candidate"
+    metadata = "contextvoyage-1.1.87.dist-info/"
+    assert release["changed_entries"] == dict(
+        wheel=sorted([*modules, metadata + "METADATA", metadata + "RECORD"]),
+        source=sorted([*changed, "PKG-INFO", "contextvoyage.egg-info/PKG-INFO"]),
+    )
+    for kind in ("wheel", "source"):
+        archive = release["local_build"][kind]
+        old = stamp["local_build"][kind]
+        assert archive["name"] == old["name"].replace(stamp["version"], release["version"])
+        assert archive["entries"] == old["entries"] and archive["size"] > 0
+        assert re.fullmatch("[a-f0-9]{64}", archive["sha256"]) and archive["sha256"] != old["sha256"]
+    return candidate["sha256"], restore
+
+
+def replay_digests():
+    """Describe the expected outputs for the unchanged workflows, without timing fields."""
+    callers = read("callers")
+    clients = read("interfaces")
+    paths = read("paths")["verification"]
+    reference = dict(
+        matrix=callers["matrix"],
+        syntax=callers["syntax"],
+        runtime=callers["runtime"],
+        languages=[dict(r, version="1.1.87") for r in callers["installed"]],
+        upgrade=clients["upgrades"][-1],
+        python=clients["python"],
+        node=clients["node"],
+        **clients["installed"],
+        **read("inputs")["client_checks"],
+        selection=read("selection")["verification"]["preflight"],
+        paths=paths["preflight"],
+        examples=paths["installed_examples"],
+        joins=read("topic-joins"),
+    )
+    return {name: digest(json.dumps(result, sort_keys=True).encode()) for name, result in reference.items()}
+
+
+def check_browser_retest(browser):
+    for name, count in {
+        "site": 102,
+        "portal": 6,
+        "dashboard": 11,
+        "report_chrome": 4,
+        "report_webkit": 4,
+    }.items():
+        batch = browser[name]
+        assert batch["scans"] == count and batch["violations"] == 0
+        assert set(batch["manual"]) <= {"color-contrast", "video-caption"}
+        assert all(0 < v <= count for v in batch["manual"].values())
+    assert browser["diagrams"]["labels"] == 530 and not browser["diagrams"]["missing"]
+    assert browser["diagrams"]["minimum"] >= 4.5
+    first = browser["first_use"]
+    assert first["offline"] and first["scripted"] and first["verified_copy"] and first["no_agent_configured"]
+    assert first["caller"] == "orders/tests/test_cancel.py:4"
+    assert first["first_subscriber"] == "shipping/listener.py:1"
+    assert first["added_subscriber"] == "warehouse/release.py:1"
+    assert first["visible_consumers"] == [1, 2, 0, None] and first["previous_on_removal"] == 2
+
+
+def retest():
+    release = read("release")
+    assert release["replays"] == replay_digests()
+    assert (
+        release["homebrew_bottle_sha256"]
+        == "33abb03f1d993d6a5584f2f0b83a7ccac7189adcb07707b7d5e499a2f083b329"
+    )
+    assert release["coverage"] == 90
+    check_browser_retest(release["browser"])
+    assert set(release["core"]) == {"3.9.6", "3.13.7"}
+    for version, run in release["core"].items():
+        assert run["total"] == run["passed"] + run["skipped"] == 1403
+        assert run["passed"] == (929 if version == "3.9.6" else 930)
+    assert release["focused"] == {"standalone_2.2.21": 79, "homebrew_2.5.0": 79}
+    suites = release["expanded"]
+    assert set(suites) == {"macos", "linux"}
+    for os, row in suites.items():
+        assert row["total"] == row["passed"] + sum(row["skips"].values()) == 1403
+        assert row["passed"] == (1403 if os == "macos" else 1389)
+        assert all(v > 0 for v in row["skips"].values())
+    repeat = release["teams"]
+    assert len(repeat) == 4
+    cases = [(store, attempts) for attempts in (256, 1024) for store in ("sqlite", "postgresql")]
+    assert sum(live(r, store, n) for r, (store, n) in zip(repeat, cases)) == 2728
+    assert set(release["fixed"]) == {"mixed", "sites", "explore"}
+    for key, row in release["fixed"].items():
+        assert verify_waves(row, key, sustained=False)
+    return (
+        "v1.1.87 retest · 1,403 macOS passes, 1,389 Linux passes and 14 skips, "
+        "two Kotlin layouts, 44 private comparisons and 4,950 audited requests"
+    )
+
+
 def tree(check_tree):
     stamp = read("inputs")
     assert stamp["version"] == "1.1.86" and stamp["previous"] == "0ed42cf4f17dae4b141e41f97bfb417eb569864f"
@@ -614,14 +746,18 @@ def tree(check_tree):
     assert set(stamp["client_checks"]) == {"repeat", "editor", "choices", "forms", "scope"}
     for name, checks in stamp["client_checks"].items():
         assert checks == read(name)["preflight"]
+    product, restore = release_retest(stamp, check_tree)
     if check_tree:
-        assert checkout_inputs() == stamp["candidate"], "Use the reviewed revision to verify the tree"
+        # Study fingerprints still refer to the first candidate.
         for name, prior in (("repeat", prior_sources()), ("editor", {})):
             proof = read(name)["run"]["frozen_inputs"]
             for filename, target in proof.items():
                 assert re.fullmatch(r"(?:contextvoyage|benchmarks)/[a-zA-Z0-9_/]+\.(?:py|md)", filename)
-                assert digest(prior.get(filename) or (ROOT / filename).read_bytes()) == target, filename
-    return stamp["candidate"]["sha256"]
+                actual = restore.get(filename) or digest(
+                    prior.get(filename) or (ROOT / filename).read_bytes()
+                )
+                assert actual == target, filename
+    return product
 
 
 def teams():
@@ -664,6 +800,7 @@ def teams():
         return data
 
     assert without_times(prior["boundary"]) == without_times(cap)
+    assert without_times(read("release")["boundary"]) == without_times(cap)
     assert cap["sites"] == 2000 and 0 < cap["serialized_bytes"] <= 1048576
     assert set(cap["generated"]) == {"java", "js", "kt", "go", "py", "ts"}
     assert sum(cap["generated"].values()) == 1997 and min(cap["generated"].values()) == 332
@@ -1368,9 +1505,10 @@ def main():
     )
     args = parser.parse_args()
     print("Product digest", tree(args.check_tree))
+    print(retest())
     print(callers())
     print(interfaces())
-    print(verification())
+    print("v1.1.86 candidate ·", verification())
     print(ranking())
     print(previous_release())
     print(first_builds())

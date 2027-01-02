@@ -152,7 +152,11 @@ The class query includes imported constructor calls, direct `isinstance` and `is
 
 ## Kotlin JVM calls
 
-Use `--kotlin` for trusted, self-contained Kotlin/JVM sources. Install the [language extras](../GUIDE.md#install-it-yourself), a full JDK and the [standalone Kotlin distribution](https://kotlinlang.org/docs/command-line.html#manual-install). Make `java` and `kotlinc` available on PATH. An absolute `JAVA_HOME` selects its JDK. The tested combination is Temurin 21 and [Kotlin 2.2.21](https://github.com/JetBrains/kotlin/releases/tag/v2.2.21). Check the archive checksum before use. A compiler wrapper without the adjacent compiler and standard library JARs is insufficient.
+Use `--kotlin` for trusted, self-contained Kotlin/JVM sources. Install the [language extras](../GUIDE.md#install-it-yourself), a full JDK and the [standalone Kotlin distribution](https://kotlinlang.org/docs/command-line.html#manual-install). Make `java` and `kotlinc` available on PATH. An absolute `JAVA_HOME` selects its JDK. The tested combinations include Temurin 21 with [standalone Kotlin 2.2.21](https://github.com/JetBrains/kotlin/releases/tag/v2.2.21) and the [Homebrew Kotlin 2.5.0 package](https://formulae.brew.sh/formula/kotlin). Check the archive checksum before use.
+
+**Check the installation.** On macOS, `brew install kotlin` provides the compiler. Run `command -v kotlinc` and check the JDK selected for this workspace. The indexer follows the launcher symlink without running the wrapper. It looks for `kotlin-compiler.jar` and `kotlin-stdlib.jar` together in `lib/` beside `bin/`, then in `libexec/lib/` under the same prefix. It never combines files from two installations.
+
+Run `ctxv doctor` in a managed Kotlin workspace. A missing library warning means the launcher alone is insufficient. Put the complete installation first on PATH, restart the indexer and retry `ctxv refresh --kotlin`. The preflight checks for files. Use a known caller to verify compilation.
 
 Try this in a private temporary directory. The import gives a different name to the function at the call site.
 

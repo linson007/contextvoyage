@@ -13,7 +13,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from contextvoyage import engine, graph, hub, kotlin_analysis, publish_index
+from contextvoyage import engine, graph, hub, kotlin_analysis, onboarding, publish_index
 from tests.test_hub import commit
 
 GRAMMAR = importlib.util.find_spec("tree_sitter_kotlin") and importlib.util.find_spec("tree_sitter")
@@ -21,6 +21,63 @@ COMPILER = GRAMMAR and shutil.which("kotlinc") and shutil.which("java")
 
 
 class CompilerBoundary(unittest.TestCase):
+    def test_homebrew_wrapper_and_standalone_select_one_complete_installation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            prefix = root / "Cellar/kotlin/2.5.0"
+            launcher = prefix / "bin/kotlinc"
+            launcher.parent.mkdir(parents=True)
+            launcher.write_text("#!/bin/sh\nexit 1\n")
+            launcher.chmod(0o755)
+            path = root / "bin"
+            path.mkdir()
+            (path / "kotlinc").symlink_to(launcher)
+            java = path / "java"
+            java.touch(mode=0o755)
+            normal = prefix / "lib"
+            nested = prefix / "libexec/lib"
+            normal.mkdir()
+            nested.mkdir(parents=True)
+            compiler, stdlib = "kotlin-compiler.jar", "kotlin-stdlib.jar"
+            (normal / compiler).write_bytes(b"other compiler")
+            (nested / stdlib).write_bytes(b"runtime")
+            status = dict(
+                source_search=False,
+                compiler_scope="repository",
+                enabled_compilers=[],
+                workspace_coverage={"languages": ["Kotlin"]},
+            )
+            with (
+                patch.dict(os.environ, PATH=str(path), JAVA_HOME=str(root)),
+                patch.object(onboarding, "missing", return_value=[]),
+                patch.object(kotlin_analysis, "run", return_value=b"jdk") as run,
+            ):
+                # Seeing both files in different installations cannot justify
+                # using either one, even when the executable is on PATH.
+                with self.assertRaisesRegex(ValueError, "kotlin-stdlib.jar"):
+                    kotlin_analysis.toolchain()
+                self.assertIn("missing kotlinc", " ".join(onboarding.analysis_preflight(status)))
+                (nested / compiler).write_bytes(b"compiler")
+                self.assertIn("prerequisites detected", " ".join(onboarding.analysis_preflight(status)))
+                run.assert_not_called()
+                tools, original = kotlin_analysis.toolchain()
+                self.assertEqual(tools, (str(java), prefix / "libexec", nested / compiler))
+                self.assertEqual(run.call_args.args[0], str(java))
+                (nested / stdlib).write_bytes(b"updated")
+                self.assertNotEqual(original, kotlin_analysis.toolchain()[1])
+                (normal / stdlib).write_bytes(b"runtime")
+                direct, marker = kotlin_analysis.toolchain()
+                self.assertEqual(direct, (str(java), prefix, normal / compiler))
+                self.assertNotEqual(original, marker)
+                (normal / compiler).write_bytes(b"compiler")
+                self.assertEqual(original, kotlin_analysis.toolchain()[1])
+
+    def test_relative_or_broken_launcher_is_not_a_compiler_home(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for launcher in ("bin/kotlinc", str(Path(tmp).resolve() / "missing" / "kotlinc")):
+                with patch.object(shutil, "which", return_value=launcher):
+                    self.assertIsNone(kotlin_analysis.compiler_home())
+
     def test_explicit_setup(self):
         with patch.object(shutil, "which", return_value=None), self.assertRaisesRegex(ValueError, "kotlinc"):
             kotlin_analysis.toolchain()

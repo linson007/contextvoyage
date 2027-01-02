@@ -415,7 +415,7 @@ def analysis_preflight(status):
         "JavaScript": (".ts", "--typescript", ("node",)),
         "Java": (".java", "--java-modules", ("java", "javac")),
         "Go": (".go", "--go", ("go",)),
-        "Kotlin": (".kt", "--kotlin", ("java", "kotlinc")),
+        "Kotlin": (".kt", "--kotlin", ()),
     }
     notes = {
         "C#": "inferred calls only · verify receivers and overloads",
@@ -431,6 +431,13 @@ def analysis_preflight(status):
             continue
         suffix, flag, commands = tools[language]
         absent = [name for name in commands if not shutil.which(name)]
+        if suffix == ".kt":
+            from contextvoyage import kotlin_analysis
+
+            if not kotlin_analysis.java_executable():
+                absent.append("java")
+            if not kotlin_analysis.compiler_home():
+                absent.append("kotlinc with compiler and standard library JARs")
         if (
             suffix == ".ts"
             and not (ts_analysis.SCRIPT.parent / "node_modules/typescript/lib/typescript.js").is_file()

@@ -1,8 +1,10 @@
-# ContextVoyage v1.1.86 assessment
+# ContextVoyage v1.1.87 assessment
 
 **95.8/100** on the original weighted review, following [90.1/100 on v1.1.85](../end-to-end/implementation/README.md) and [69.6/100 on v1.1.84](../end-to-end/15-scorecard.md). Developers can now see how a private Python event change would affect subscribers across a live, permission-scoped release, even when those repositories are absent from the laptop. Start with one group. Keep automatic approval and broad rollout on hold.
 
 [Interactive review](review.html) · [Results and failures](results.md) · [Agent comparisons](agent-results.md) · [Editor example](editor.md) · [Decision rules](plan.md) · [Improvement plan](roadmap.md) · [Original review](../end-to-end/README.md)
+
+The first candidate, v1.1.86, failed three Kotlin checks on macOS and never reached PyPI. The [v1.1.87 retest](results.md#kotlin-installation-retest) covers compiler discovery, `doctor` and both package layouts. The original model decisions, timing comparisons and long load runs remain attributed to the build that produced them. The correction earns no extra points.
 
 ## Who should use it
 
@@ -15,7 +17,7 @@ Use this build for advisory review. Require the developer to check current files
 
 ## Assessment using the original weights
 
-| Dimension | Weight | 1.1.85 / 5 | 1.1.86 / 5 | Points | Why |
+| Dimension | Weight | 1.1.85 / 5 | 1.1.87 / 5 | Points | Why |
 |---|---:|---:|---:|---:|---|
 | Code intelligence | 18 | 4.5 | 5 | 18.0 | [Eight caller families](results.md#caller-accuracy) gave 168/168 required and zero prohibited links. All 1,008 independent runtime checks agreed. Five families need compiler setup. Dynamic and generated code need separate evidence. |
 | Coding agents | 15 | 4 | 4.5 | 13.5 | [Explicit files in an editor](agent-results.md#explicit-path-matching) passed 180/180, tying a simpler rule on indexed lines. The model quoted 120/120 supplied replacements. The developer supplied the target and scope. [Autonomous discovery](agent-results.md#autonomous-repeat) still missed its goal. |
@@ -26,7 +28,7 @@ Use this build for advisory review. Require the developer to check current files
 | Access and governance | 8 | 4.5 | 4.5 | 7.2 | [Access checks](results.md#central-index-and-private-work) cover narrowed grants, revoked credentials and withheld audit failures. Operators still need approval for retained metadata and service objectives. |
 | Dashboard | 5 | 4.5 | 4.5 | 4.5 | [Private and public browser checks](results.md#browser-and-editor-checks) cover scoped reviews, keyboard navigation, narrow screens and stale files. Real assistive technology testing remains open. |
 | Docs and site | 5 | 5 | 5 | 5.0 | [Three browser engines](results.md#browser-and-editor-checks) exercised the site. Copied examples worked and the generated reference matched the schema. The macOS Firefox test needed a Linux fallback. |
-| Engineering | 5 | 5 | 5 | 5.0 | [Independent installs](results.md#release-verification) on Linux and macOS cover the Python floor, expanded suite, package contents, database restore and upgrades. |
+| Engineering | 5 | 5 | 5 | 5.0 | [Independent installs](results.md#release-verification) and the [retest](results.md#kotlin-installation-retest) on Linux and macOS cover the Python floor, expanded suite, package contents, database restore and upgrades. |
 | Positioning | 2 | 4 | 4 | 1.6 | The [earlier comparison](../end-to-end/implementation/results.md#first-answers-and-reuse) and [new experiments](agent-results.md) support specific use cases. They do not measure adoption, preference or willingness to pay. |
 
 Each contribution is weight × grade ÷ 5. These are my engineering judgments about the documented workflows. The number reflects my assessment of this build. It cannot establish a success rate or serve as independent certification. I kept all eleven weights and the half-point scale. Only four dimensions could move up in the [review plan](plan.md). The [original assessment](../end-to-end/15-scorecard.md) defines 5 as independent validation across the intended deployment range. As in the last round, I count checks by separate compilers, runtimes, readers and clients for the specified modes. I ran them myself. They share synthetic inputs and one host.
@@ -49,7 +51,7 @@ python3 -IS reviews/next-release/test_selector.py
 python3 -IS reviews/next-release/test_path_review.py
 ```
 
-The first check uses Git and the Python standard library. It verifies the [774 product inputs](evidence/inputs.json), recalculates the recorded comparisons, checks the limits on grade increases and adds the printed points. It reports failed studies even when the total clears the threshold. The optional minimum is inclusive. The checker cannot recreate the original model decisions, timings, human experience or operating environment.
+The first check uses Git and the Python standard library. It checks the [774 candidate inputs](evidence/inputs.json) and the [eleven file changes for v1.1.87](evidence/release.json), recalculates the recorded comparisons, checks the limits on grade increases and adds the printed points. It reports failed studies even when the total clears the threshold. The optional minimum is inclusive. The checker cannot recreate the original model decisions, timings, human experience or operating environment.
 
 Open `reviews/next-release/review.html` locally in a browser to change the grades and explore [private changes](review.html#branches), [agent results](review.html#trials), [storage](review.html#replicas) and [load](review.html#load). It uses embedded measurements and makes no network requests. With the [browser dependencies](../../CONTRIBUTING.md#publish-documentation) installed, run `node reviews/next-release/check-reader.cjs` to check the controls.
 
