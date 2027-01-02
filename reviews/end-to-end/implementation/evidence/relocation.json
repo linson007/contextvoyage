@@ -1,0 +1,104 @@
+[
+  {
+    "python": "3.9.6",
+    "codex": "preserved_then_generated_only",
+    "profiles": {
+      "claude": 1,
+      "codex": 12,
+      "cursor": 8
+    },
+    "caller_verified": 2,
+    "conflicts": 6,
+    "toml_reader_required": 2,
+    "initial_errors": 3,
+    "customized_skill_prevented_removal": true,
+    "preserved_settings": true,
+    "index_unchanged": true,
+    "disconnects": 2
+  },
+  {
+    "python": "3.10.18",
+    "codex": "preserved_then_generated_only",
+    "profiles": {
+      "claude": 1,
+      "codex": 12,
+      "cursor": 8
+    },
+    "caller_verified": 2,
+    "conflicts": 6,
+    "toml_reader_required": 2,
+    "initial_errors": 3,
+    "customized_skill_prevented_removal": true,
+    "preserved_settings": true,
+    "index_unchanged": true,
+    "disconnects": 2
+  },
+  {
+    "python": "3.11.13",
+    "codex": "merged",
+    "profiles": {
+      "claude": 1,
+      "codex": 12,
+      "cursor": 8
+    },
+    "caller_verified": 2,
+    "conflicts": 6,
+    "toml_reader_required": 0,
+    "initial_errors": 3,
+    "customized_skill_prevented_removal": true,
+    "preserved_settings": true,
+    "index_unchanged": true,
+    "disconnects": 2
+  },
+  {
+    "python": "3.12.11",
+    "codex": "merged",
+    "profiles": {
+      "claude": 1,
+      "codex": 12,
+      "cursor": 8
+    },
+    "caller_verified": 2,
+    "conflicts": 6,
+    "toml_reader_required": 0,
+    "initial_errors": 3,
+    "customized_skill_prevented_removal": true,
+    "preserved_settings": true,
+    "index_unchanged": true,
+    "disconnects": 2
+  },
+  {
+    "python": "3.13.7",
+    "codex": "merged",
+    "profiles": {
+      "claude": 1,
+      "codex": 12,
+      "cursor": 8
+    },
+    "caller_verified": 2,
+    "conflicts": 6,
+    "toml_reader_required": 0,
+    "initial_errors": 3,
+    "customized_skill_prevented_removal": true,
+    "preserved_settings": true,
+    "index_unchanged": true,
+    "disconnects": 2
+  },
+  {
+    "python": "3.14.4",
+    "codex": "merged",
+    "profiles": {
+      "claude": 1,
+      "codex": 12,
+      "cursor": 8
+    },
+    "caller_verified": 2,
+    "conflicts": 6,
+    "toml_reader_required": 0,
+    "initial_errors": 3,
+    "customized_skill_prevented_removal": true,
+    "preserved_settings": true,
+    "index_unchanged": true,
+    "disconnects": 2
+  }
+]

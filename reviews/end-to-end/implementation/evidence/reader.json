@@ -1,0 +1,431 @@
+{
+  "axe": "4.10.3",
+  "order": [
+    "s00",
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09",
+    "s10",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s16",
+    "s17",
+    "s18",
+    "s19",
+    "s20",
+    "s21",
+    "s22",
+    "s23",
+    "s20-grades"
+  ],
+  "results": {
+    "before": {
+      "widths": {
+        "1366": {
+          "violations": {
+            "s00": {
+              "color-contrast": 1
+            },
+            "s01": {
+              "color-contrast": 1
+            },
+            "s02": {
+              "color-contrast": 1
+            },
+            "s03": {
+              "color-contrast": 1
+            },
+            "s04": {
+              "color-contrast": 1
+            },
+            "s05": {
+              "color-contrast": 1
+            },
+            "s06": {
+              "color-contrast": 1
+            },
+            "s07": {
+              "color-contrast": 1
+            },
+            "s08": {
+              "color-contrast": 1
+            },
+            "s09": {
+              "color-contrast": 1
+            },
+            "s10": {
+              "color-contrast": 1
+            },
+            "s11": {
+              "color-contrast": 1
+            },
+            "s12": {
+              "color-contrast": 1
+            },
+            "s13": {
+              "color-contrast": 1
+            },
+            "s14": {
+              "color-contrast": 1
+            },
+            "s15": {
+              "color-contrast": 1
+            },
+            "s16": {
+              "color-contrast": 1
+            }
+          },
+          "checks_passed": [
+            22,
+            22,
+            22,
+            22,
+            22,
+            20,
+            20,
+            22,
+            20,
+            22,
+            22,
+            22,
+            22,
+            22,
+            22,
+            20,
+            24,
+            20,
+            18,
+            21,
+            24,
+            24,
+            28,
+            22,
+            27
+          ],
+          "manual_contrast": 25
+        },
+        "390": {
+          "violations": {
+            "s03": {
+              "scrollable-region-focusable": 1
+            },
+            "s16": {
+              "scrollable-region-focusable": 1
+            },
+            "s18": {
+              "scrollable-region-focusable": 7
+            },
+            "s20": {
+              "scrollable-region-focusable": 1
+            },
+            "s20-grades": {
+              "scrollable-region-focusable": 1
+            },
+            "s22": {
+              "scrollable-region-focusable": 8
+            },
+            "s23": {
+              "scrollable-region-focusable": 3
+            }
+          },
+          "checks_passed": [
+            24,
+            24,
+            24,
+            24,
+            24,
+            22,
+            22,
+            24,
+            22,
+            24,
+            24,
+            24,
+            24,
+            24,
+            24,
+            22,
+            25,
+            22,
+            20,
+            23,
+            25,
+            25,
+            27,
+            24,
+            26
+          ],
+          "manual_contrast": 0
+        },
+        "320": {
+          "violations": {
+            "s03": {
+              "scrollable-region-focusable": 1
+            },
+            "s16": {
+              "scrollable-region-focusable": 1
+            },
+            "s18": {
+              "scrollable-region-focusable": 7
+            },
+            "s20": {
+              "scrollable-region-focusable": 1
+            },
+            "s20-grades": {
+              "scrollable-region-focusable": 1
+            },
+            "s22": {
+              "scrollable-region-focusable": 8
+            },
+            "s23": {
+              "scrollable-region-focusable": 3
+            }
+          },
+          "checks_passed": [
+            24,
+            24,
+            24,
+            24,
+            24,
+            22,
+            22,
+            24,
+            22,
+            24,
+            24,
+            24,
+            24,
+            24,
+            24,
+            22,
+            25,
+            22,
+            20,
+            23,
+            25,
+            25,
+            27,
+            24,
+            26
+          ],
+          "manual_contrast": 0
+        }
+      }
+    },
+    "chrome": {
+      "widths": {
+        "1366": {
+          "violations": {},
+          "checks_passed": [
+            22,
+            22,
+            22,
+            22,
+            22,
+            20,
+            20,
+            22,
+            20,
+            22,
+            22,
+            22,
+            22,
+            22,
+            22,
+            20,
+            24,
+            20,
+            18,
+            21,
+            24,
+            24,
+            31,
+            22,
+            27
+          ],
+          "manual_contrast": 25
+        },
+        "390": {
+          "violations": {},
+          "checks_passed": [
+            24,
+            24,
+            24,
+            28,
+            24,
+            22,
+            22,
+            24,
+            22,
+            24,
+            24,
+            24,
+            24,
+            24,
+            24,
+            22,
+            29,
+            26,
+            24,
+            23,
+            29,
+            25,
+            31,
+            28,
+            30
+          ],
+          "manual_contrast": 0
+        },
+        "320": {
+          "violations": {},
+          "checks_passed": [
+            24,
+            24,
+            24,
+            28,
+            24,
+            22,
+            22,
+            24,
+            22,
+            24,
+            24,
+            24,
+            24,
+            24,
+            24,
+            22,
+            29,
+            26,
+            24,
+            23,
+            29,
+            25,
+            31,
+            28,
+            30
+          ],
+          "manual_contrast": 0
+        }
+      },
+      "task_views": 1008,
+      "navigation_minimum": {
+        "plain": 5.898,
+        "hover": 5.283,
+        "selected": 5.898
+      }
+    },
+    "webkit": {
+      "widths": {
+        "1366": {
+          "violations": {},
+          "checks_passed": [
+            22,
+            22,
+            22,
+            22,
+            22,
+            20,
+            20,
+            22,
+            20,
+            22,
+            22,
+            22,
+            22,
+            22,
+            22,
+            20,
+            24,
+            23,
+            18,
+            21,
+            24,
+            24,
+            31,
+            22,
+            27
+          ],
+          "manual_contrast": 25
+        },
+        "390": {
+          "violations": {},
+          "checks_passed": [
+            24,
+            24,
+            24,
+            28,
+            24,
+            22,
+            22,
+            24,
+            22,
+            24,
+            24,
+            24,
+            24,
+            24,
+            24,
+            22,
+            29,
+            26,
+            24,
+            23,
+            29,
+            25,
+            31,
+            28,
+            30
+          ],
+          "manual_contrast": 0
+        },
+        "320": {
+          "violations": {},
+          "checks_passed": [
+            24,
+            24,
+            24,
+            28,
+            24,
+            22,
+            22,
+            24,
+            22,
+            24,
+            24,
+            24,
+            24,
+            24,
+            24,
+            22,
+            29,
+            26,
+            24,
+            23,
+            29,
+            25,
+            31,
+            28,
+            30
+          ],
+          "manual_contrast": 0
+        }
+      },
+      "task_views": 1008,
+      "navigation_minimum": {
+        "plain": 5.898,
+        "hover": 5.283,
+        "selected": 5.898
+      }
+    }
+  }
+}

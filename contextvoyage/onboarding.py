@@ -172,6 +172,12 @@ def profile(settings):
     return {"--compact": "compact", "--review-tools": "focused", "--explore": "explore"}.get(last, "full")
 
 
+def toml_entry(settings):
+    return "\n[mcp_servers.contextvoyage]\n" + "".join(
+        f"{key} = {json.dumps(value, ensure_ascii=False)}\n" for key, value in settings.items()
+    )
+
+
 def configure(root, client, config, *, check_only=False, profiles=None):
     def matched(settings):
         if profiles is not None:
@@ -196,15 +202,9 @@ def configure(root, client, config, *, check_only=False, profiles=None):
             server(index, explore=True),
         ]
     if client == "codex":
-
-        def entry(settings):
-            return "\n[mcp_servers.contextvoyage]\n" + "".join(
-                f"{key} = {json.dumps(value, ensure_ascii=False)}\n" for key, value in settings.items()
-            )
-
-        addition = entry(config)
+        addition = toml_entry(config)
         for settings in (config, *alternates):
-            if original == entry(settings):
+            if original == toml_entry(settings):
                 return matched(settings)
         if original:
             try:
@@ -271,10 +271,13 @@ def client_states(root, config, profiles=None):
     return states
 
 
-def show_clients(root, states):
+def show_clients(root, states, profiles=None):
     print(f"AI assistants for {root}")
     for name, state in states.items():
         print(f"  {CLIENT_NAMES[name]:12} {state}  ({CLIENTS[name]})")
+        if profiles and name in profiles:
+            selected = profiles[name]
+            print("    MCP profile ·", "Review" if selected == "focused" else selected.title())
     if "Configured" in states.values():
         print(
             "Configured means the project entry matches. Verify index_status or contextvoyage_explore in your assistant."
@@ -287,18 +290,23 @@ SKILL_DIRS = {"codex": ".agents", "claude": ".claude", "cursor": ".cursor"}
 SKILL = Path(__file__).parent / "skills/contextvoyage/SKILL.md"
 
 
+def skill_path(root, client):
+    folder = root
+    for part in (SKILL_DIRS[client], "skills", "contextvoyage"):
+        folder /= part
+        if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
+            raise ValueError(f"Refusing unsafe skill directory {folder}")
+    path = folder / "SKILL.md"
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError(f"Refusing unsafe skill path {path}")
+    return path
+
+
 def project_skills(root, clients, *, status=False):
     content = SKILL.read_bytes()
     pending = []
     for client in dict.fromkeys(clients or SKILL_DIRS):
-        folder = root
-        for part in (SKILL_DIRS[client], "skills", "contextvoyage"):
-            folder /= part
-            if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
-                raise ValueError(f"Refusing unsafe skill directory {folder}")
-        path = folder / "SKILL.md"
-        if path.is_symlink() or (path.exists() and not path.is_file()):
-            raise ValueError(f"Refusing unsafe skill path {path}")
+        path = skill_path(root, client)
         if not path.exists():
             state = "Missing"
             pending.append(path)
@@ -376,21 +384,97 @@ def manage_clients(root, config, args, profiles=None):
 def check_clients(root, config):
     found = False
     healthy = True
+    profiles = {}
     for client in CLIENTS:
         try:
-            path = configure(root, client, config, check_only=True)
+            path = configure(root, client, config, check_only=True, profiles=profiles)
         except (ValueError, OSError) as exc:
             print(f"Cannot verify {client} configuration: {exc}")
             healthy = False
         else:
             if path:
                 found = True
-                print(
-                    f"{client} project entry matches {path}. Verify index_status or contextvoyage_explore in the client."
-                )
-    if not found:
-        print("No matching project entry found. Use contextvoyage connect or check your custom client.")
+                selected = profiles[client]
+                first = "contextvoyage_explore" if selected == "explore" else "index_status"
+                name = "Review" if selected == "focused" else selected.title()
+                print(f"{client} project entry matches {path}. {name} profile. Verify {first} in the client.")
+    if not found and healthy:
+        print("No project MCP entry. This is expected with --client none or CLI-only use.")
+        print("To add an assistant, run contextvoyage connect. Check custom clients separately.")
     return healthy
+
+
+def analysis_preflight(status):
+    """Report installed prerequisites separately from options used for the saved index."""
+    from contextvoyage import ts_analysis
+
+    retained = "searchable source" if status["source_search"] else "graph only"
+    yield f"Index · {retained} · compiler scope {status['compiler_scope']}"
+    tools = {
+        "TypeScript": (".ts", "--typescript", ("node",)),
+        "JavaScript": (".ts", "--typescript", ("node",)),
+        "Java": (".java", "--java-modules", ("java", "javac")),
+        "Go": (".go", "--go", ("go",)),
+    }
+    notes = {
+        "C#": "inferred calls only · verify receivers and overloads",
+        "Kotlin": "syntax only · verify callers with the IDE",
+        "Python": "native parser · static import and receiver analysis",
+        "Rust": "inferred calls · check modules and macros",
+    }
+    for language in sorted((status.get("workspace_coverage") or {}).get("languages", {})):
+        if list(missing([language])):
+            yield f"{language} · parser missing · install the languages extra and refresh"
+            continue
+        if language not in tools:
+            yield f"{language} · {notes.get(language, 'syntax only')}"
+            continue
+        suffix, flag, commands = tools[language]
+        absent = [name for name in commands if not shutil.which(name)]
+        if (
+            suffix == ".ts"
+            and not (ts_analysis.SCRIPT.parent / "node_modules/typescript/lib/typescript.js").is_file()
+        ):
+            absent.append("pinned TypeScript helper")
+        setup = "missing " + ", ".join(absent) if absent else "prerequisites detected"
+        state = (
+            "compiler enabled"
+            if suffix in status["enabled_compilers"]
+            else f"syntax only · enable with init {flag}"
+        )
+        yield f"{language} · {state} · {setup}"
+
+
+def verify_caller(db, root, symbol, site):
+    """Verify a user-supplied direct caller in the visible, saved workspace."""
+    from contextvoyage import agent_context, graph
+
+    name, _, line = site.rpartition(":")
+    if not name or not line.isdecimal() or int(line) < 1:
+        raise ValueError("Use a workspace-relative caller path and line, e.g. orders/tests/test_cancel.py:4")
+    answer = graph.run_tool(
+        db,
+        "contextvoyage_explore",
+        {
+            "query": f"Who calls {symbol}?",
+            "source": "none",
+            "max_bytes": 65536,
+        },
+        root=root,
+    )
+    if (
+        answer["intent"] != "callers"
+        or answer["status"] != "matched"
+        or answer["analysis"]["working_tree"] != "cited_files_checked"
+        or not any(
+            e["path"] == name and e["line"] == int(line) and e["relation"] in agent_context.CALLS
+            for e in answer["evidence"]
+        )
+    ):
+        raise ValueError(
+            f"Caller not verified · {answer['status']}. Check scope, refresh, then inspect the Explore citations and gaps."
+        )
+    print(f"Verified indexed caller · {site} · cited files checked. Other files remain unchecked.")
 
 
 def review_example(db):
@@ -491,6 +575,29 @@ def workspace_key(repos, selector):
     return matches[0]
 
 
+def read_retry(home):
+    """Suggest an explicit retry only for the exact saved root, without opening an index."""
+    from contextvoyage.web import Workspace
+
+    try:
+        folder = home or Path.home() / ".contextvoyage/dashboard"
+        if not (folder / "repos.json").is_file():
+            return ""
+        workspace = Workspace(folder, demo=False)
+        root = str(Path.cwd().resolve())
+        key = workspace_key(workspace.repos, root)
+        if workspace.repos[key] != root or not (workspace.home / (key + ".sqlite")).is_file():
+            return ""
+        args = ["contextvoyage", *sys.argv[1:]]
+        position = args.index("--") if "--" in args else len(args)
+        args[position:position] = ["--workspace", root]
+        if all(arg.isprintable() for arg in args):
+            return "\nRetry from this folder with " + shlex.join(args)
+    except (ValueError, TypeError, AttributeError, OSError):
+        pass
+    return ""
+
+
 def create_sample(root, repositories=("orders", "shipping", "warehouse", "partners")):
     """Write only to a new directory and create offline history without user Git settings."""
     from contextvoyage.web import sample
@@ -562,6 +669,13 @@ def register(actions):
     ):
         cmd = actions.add_parser(name, help=help_text)
         workspace_options(cmd)
+        if name == "doctor":
+            cmd.add_argument(
+                "--verify-caller",
+                nargs=2,
+                metavar=("SYMBOL", "PATH:LINE"),
+                help="Check a known direct call and the freshness of its citations",
+            )
         if name in ("init", "connect"):
             profiles = cmd.add_mutually_exclusive_group()
             profiles.add_argument(
@@ -599,6 +713,19 @@ def register(actions):
             )
             group.add_argument(
                 "--status", action="store_true", help="Check project settings without writing files"
+            )
+            group.add_argument(
+                "--verify",
+                action="store_true",
+                help="List and verify the local server's tools for named clients",
+            )
+            group.add_argument(
+                "--remove",
+                action="store_true",
+                help="Disconnect named project entries. Use --skill or --both to remove generated skills.",
+            )
+            group.add_argument(
+                "--upgrade", action="store_true", help="Upgrade a known unmodified bundled skill with --skill"
             )
             cmd.add_argument("--root", type=Path)
         else:
@@ -860,6 +987,15 @@ def run(args):
     from contextvoyage import web
 
     if args.action == "connect":
+        if args.remove or args.upgrade or args.verify:
+            if not args.client or args.explore or args.compact or args.review_tools:
+                raise ValueError("Name a client without profile flags. Existing profiles are preserved.")
+            if args.upgrade and not args.skill:
+                raise ValueError("Use ctxv connect CLIENT --skill --upgrade to update a bundled skill.")
+            if args.verify and (args.skill or args.both):
+                raise ValueError(
+                    "Use ctxv connect CLIENT --verify for MCP. Check skills with --skill --status."
+                )
         if args.skill or args.both:
             if args.instructions or (args.both and (args.status or args.print)):
                 raise ValueError("Preview or check the skill and MCP separately with --print or --status.")
@@ -1045,6 +1181,10 @@ Obtain permission before refreshing an index or sharing any draft.""")
             f"No dashboard index for {root}. Use contextvoyage workspaces list or contextvoyage init." + hint
         )
     path = workspace.home / (key + ".sqlite")
+    if args.action == "connect" and (args.remove or args.upgrade):
+        from contextvoyage import client_lifecycle
+
+        return client_lifecycle.change(root, path, args)
     if args.action == "refresh":
         stamp = watch_stamp(workspace, key, root, options["repos"]) if interval else None
         scope = ", ".join(options["repos"]) or "full workspace"
@@ -1071,7 +1211,12 @@ Obtain permission before refreshing an index or sharing any draft.""")
         print(json.dumps({"mcpServers": {"contextvoyage": config}}, indent=2))
         return
     if args.action == "connect" and args.status:
-        return show_clients(root, client_states(root, config))
+        profiles = {}
+        return show_clients(root, client_states(root, config, profiles), profiles)
+    if args.action == "connect" and args.verify:
+        from contextvoyage import client_lifecycle
+
+        return client_lifecycle.check(root, path, args.client)
     # Probe health locally even when the generated coding profile exposes one tool.
     status = probe(server(path) if profile(config) == "explore" else config)
     if args.action == "init":
@@ -1082,12 +1227,32 @@ Obtain permission before refreshing an index or sharing any draft.""")
         print(
             f"  Repositories {workspace.progress.count} · Files {status['files']} · Parse errors {status['parse_errors']} · Indexed in {duration:.1f}s"
         )
-        show_clients(root, states)
+        show_clients(root, states, profiles)
+        if args.client == ["none"]:
+            if profiles or any(state.startswith("Conflict") for state in states.values()):
+                print(
+                    "Existing MCP entries are unchanged. --client none skips setup without disconnecting clients."
+                )
+            else:
+                print("CLI only · --client none skipped MCP setup.")
     else:
         print(f"MCP index_status OK · Files {status['files']} · Parse errors {status['parse_errors']}")
         print("Skipped", status["skipped"])
     coverage = status.get("workspace_coverage")
     has_code = bool(coverage and coverage["code_files"] and not coverage["metadata_only"])
+    if args.action in ("doctor", "init"):
+        selection = workspace.selection(key) or {}
+        print("A local MCP client can read the entire selected index. A profile limits the tool list.")
+        if "team_hosts" in selection:
+            print("Fixed team selection · review the team configuration before repeating init --team-config.")
+        elif "only" in selection:
+            print(
+                "Fixed folder selection · to change it, run contextvoyage init --teams --reconfigure at the root."
+            )
+        elif selection.get("repos_only"):
+            print("Automatic selection · newly discovered Git checkouts can be included on refresh.")
+        else:
+            print("Automatic selection · new folders can be included on refresh. Check exclusions first.")
     if coverage:
         for line in workspace_coverage.describe(coverage):
             print(line)
@@ -1100,13 +1265,18 @@ Obtain permission before refreshing an index or sharing any draft.""")
     if args.action == "connect":
         show_clients(root, manage_clients(root, config, args))
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
-        for question, _ in suggestions(db):
+        questions = suggestions(db)
+        for question, _ in questions:
             print("Try", repr(question))
         if args.action == "init":
             example = review_example(db)
     if args.action == "doctor":
+        for line in analysis_preflight(status):
+            print(line)
+        if args.verify_caller:
+            with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+                verify_caller(db, root, *args.verify_caller)
         healthy = check_clients(root, config)
-        selection = workspace.selection(key) or {}
         if "team_hosts" in selection:
             available = folders.children(root)
             missing_repos = [name for name in selection["only"] if not available.get(name)]
@@ -1126,10 +1296,15 @@ Obtain permission before refreshing an index or sharing any draft.""")
         target = f"--workspace {shlex.quote(str(root))}"
         if workspace.home != Path.home() / ".contextvoyage/dashboard":
             target += f" --home {shlex.quote(str(workspace.home))}"
+        if has_code and questions and target.isprintable():
+            question = next((q for q, key in questions if key.startswith("topic:")), questions[0][0])
+            if question.isprintable() and len(question) <= 512:
+                print(f"  contextvoyage explore {target} {shlex.quote(question)}")
         if example and example[0].isprintable():
             print(f"  Check the caller at {example[1]!r}:{example[2]}")
             print(f"  contextvoyage team-review {target} -- {shlex.quote(example[0])}")
-        for selected in sorted(set(profiles.values()) or {profile(config)}):
+        fallback = set() if args.client == ["none"] else {profile(config)}
+        for selected in sorted(set(profiles.values()) or fallback):
             clients = ", ".join(CLIENT_NAMES[name] for name, value in profiles.items() if value == selected)
             steps = (
                 "contextvoyage_explore → verify cited files"

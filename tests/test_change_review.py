@@ -1,5 +1,7 @@
 """Review selected Git content and read-only snapshots independently."""
 
+import base64
+import hashlib
 import json
 import sqlite3
 import subprocess
@@ -7,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import closing
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from contextvoyage import engine, graph, web
@@ -52,6 +55,89 @@ class ChangeReview(unittest.TestCase):
         self.assertEqual(self.db.read_bytes(), saved)
         self.assertEqual(json.loads(self.cli("review", "--json"))["changes"], [])
         self.assertIn("warehouse", self.cli("review", "--staged", "--explain"))
+
+    def test_scoped_download_and_staged_comparison_in_private_dashboard(self):
+        original = self.api.read_bytes()
+        now = datetime.now(timezone.utc)
+        stamp = now.isoformat()
+        exp = (now + timedelta(minutes=5)).isoformat()
+        document = dict(
+            format="contextvoyage-published-v1",
+            issuer="https://registry.example",
+            environment="test",
+            version=3,
+            generation="fresh",
+            synced=stamp,
+            captured=stamp,
+            expires=exp,
+            repositories={
+                "orders": dict(revision=self.refs["orders"], publication="c" * 64),
+                "remote": dict(revision="2" * 40, publication="d" * 64),
+            },
+            paths={"orders/api.py": hashlib.sha256(original).hexdigest()},
+            groups=[
+                dict(
+                    service="outside-local-index",
+                    owners=["on-duty"],
+                    citations=[dict(path="remote/alert.py", line=9, digest="b" * 64, relation="consumes")],
+                )
+            ],
+            gaps=[],
+        )
+
+        def packet(data):
+            raw = json.dumps(data).encode()
+            return dict(body=base64.b64encode(raw).decode(), sha256=hashlib.sha256(raw).hexdigest())
+
+        def run(**options):
+            return workspace.run("change_review", self.db.stem, args=dict(paths=["orders/api.py"], **options))
+
+        workspace = web.Workspace(self.home, demo=False)
+        self.api.write_bytes(original.replace(b"order.cancelled", b"order.private"))
+        subprocess.run(["git", "-C", self.api.parent, "add", "api.py"], check=True)
+        self.api.write_bytes(original)
+        saved = self.db.read_bytes()
+        value = packet(document)
+        for staged, current in [(True, 0), (False, 2)]:
+            answer = run(analysis_mode="compare", staged=staged, published=value)
+            snapshot = answer.pop("published_comparison")
+            self.assertEqual(snapshot["status"], "matched_base")
+            self.assertEqual(snapshot["local_proposal"]["mode"], "staged" if staged else "working")
+            self.assertEqual(snapshot["local_proposal"]["current_consumers"], current)
+            self.assertEqual(snapshot["published"]["groups"][0]["service"], "outside-local-index")
+            self.assertNotIn("outside-local-index", str(answer))
+            self.assertNotIn("remote/alert", str(answer))
+            self.assertNotIn("on-duty", str(answer))
+            self.assertIn("offline_published_snapshot", answer["report"]["snapshot_info"]["limitations"])
+        self.assertEqual(self.db.read_bytes(), saved)
+        wrong = packet(dict(document, paths={"orders/api.py": "7" * 64}))
+        result = run(analysis_mode="compare", published=wrong)
+        self.assertEqual(result["published_comparison"]["status"], "different_files")
+        self.assertEqual(result["report"]["summary"]["state"], "UNKNOWN")
+        expired = packet(
+            dict(
+                document,
+                synced="2020-01-01T00:00:01Z",
+                captured="2020-01-01T00:00:01Z",
+                expires="2020-01-01T00:01:00Z",
+            )
+        )
+        result = run(analysis_mode="compare", published=expired)
+        self.assertIsNone(result["published_comparison"]["published"])
+        self.assertIn("published_evidence_expired", result["report"]["gaps"])
+        for options in [
+            dict(published=value),
+            dict(analysis_mode="before", published=value),
+            dict(analysis_mode="proposed", staged=True),
+            dict(analysis_mode="compare", staged="yes"),
+            dict(analysis_mode="compare", published=None),
+            dict(analysis_mode="compare", published=dict(value, sha256="0" * 64)),
+            dict(analysis_mode="compare", published=dict(value, body="!")),
+            dict(analysis_mode="compare", published=dict(value, path=str(self.api))),
+            dict(analysis_mode="compare", published=packet(dict(document, environment="a" * 33000))),
+        ]:
+            with self.assertRaises(ValueError):
+                run(**options)
 
     def test_move_matches_staged_local_and_compact(self):
         destination = self.api.with_name("routes.py")

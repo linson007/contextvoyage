@@ -139,6 +139,7 @@ async function api(action, args = {}, value = "", repo = key) {
   }
   const res = await fetch("/api", {
     method: "POST",
+    redirect: "error",
     headers: {
       "Content-Type": "application/json",
       Authorization: "Bearer " + sessionStorage.token,
@@ -343,7 +344,7 @@ function graph(items, large = false, total = items.length) {
       const dx = sign ? sign * 75 : 0,
         dy = sign ? 0 : Math.sign(b.y - a.y) * 30;
       const bend = vertical ? `${a.x} ${y} ${b.x} ${y}` : `${x} ${a.y + dy} ${x} ${b.y - dy}`;
-      return `<path d="M${a.x + dx} ${a.y + dy} C${bend} ${b.x - dx} ${b.y - dy}" marker-end="url(#arrow)" stroke="#93a5c6" stroke-width="2" fill="none"><title>${esc(relation(rel))}</title></path>`;
+      return `<path d="M${a.x + dx} ${a.y + dy} C${bend} ${b.x - dx} ${b.y - dy}" marker-end="url(#arrow)" stroke="var(--map-link)" stroke-width="2" fill="none"><title>${esc(relation(rel))}</title></path>`;
     })
     .join("");
   const boxes = [...nodes.values()]
@@ -351,18 +352,18 @@ function graph(items, large = false, total = items.length) {
       const type = id.split(":")[0],
         color =
           {
-            unresolved: "#b23426", topic: "#c88420",
-            url: "#099c89",
-            route: "#3886e6",
-            http: "#3886e6",
-          }[type] || "#7156dc";
+            unresolved: "#b23426", topic: "var(--map-topic)",
+            url: "var(--map-url)",
+            route: "var(--map-route)",
+            http: "var(--map-route)",
+          }[type] || "var(--map-code)";
       let name = id.slice(type.length + 1).replace(/^https?:\/\//, "");
       if (/^(python|typescript|java|go|javascript)$/.test(type))
         name = name.split(".").pop();
       return `<g transform="translate(${x - 75},${y - 30})" role="button" tabindex="0" data-node="${esc(id)}"><title>${esc(id)}</title><rect width="150" height="60" rx="10" stroke="${color}" fill="white"/><circle cx="15" cy="17" r="4" fill="${color}"/><text x="25" y="21" font-size="12" fill="${color}" font-weight="600">${esc(type.toUpperCase())}</text><text x="10" y="43" font-size="13" fill="#19233b" font-weight="550">${esc(name.length > 18 ? name.slice(0, 17) + "…" : name)}</text></g>`;
     })
     .join("");
-  return `<div class="canvas ${large ? "large" : ""}"><svg viewBox="0 0 ${w} ${h}" aria-label="Dependency map"><defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8294b6"/></marker></defs>${links + boxes}</svg><div class="controls"><button data-zoom="1.3" aria-label="Zoom out">−</button> <button data-zoom="0">Fit</button> <button data-zoom="0.75" aria-label="Zoom in">+</button></div></div><div class="legend"><span><i class="blue"></i>Routes</span><span><i class="violet"></i>Code & other</span><span><i class="gold"></i>Topics</span><span><i></i>URLs</span> · Showing ${selected.length} of ${total} links · arrows follow the listed relation</div>`;
+  return `<div class="canvas ${large ? "large" : ""}"><svg viewBox="0 0 ${w} ${h}" aria-label="Dependency map"><defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--map-link)"/></marker></defs>${links + boxes}</svg><div class="controls"><button data-zoom="1.3" aria-label="Zoom out">−</button> <button data-zoom="0">Fit</button> <button data-zoom="0.75" aria-label="Zoom in">+</button></div></div><div class="legend"><span><i class="blue"></i>Routes</span><span><i class="violet"></i>Code & other</span><span><i class="gold"></i>Topics</span><span><i></i>URLs</span> · Showing ${selected.length} of ${total} links · arrows follow the listed relation</div>`;
 }
 function wireGraph(container=document) {
   const svg = container.querySelector(".canvas svg");
@@ -1423,7 +1424,8 @@ function mapPage(data, offset) {
     "<p>Direct contract and code links can differ from the downstream file traversal below. Arrows point from caller to provider. Select a service to explore its connections.</p>" +
     fileActions({path:data.entry}) + "<small>Suggested starting file · "+esc(data.entry)+"</small><br>" +
     `<button data-folder="${esc(data.root)}">Browse ${esc(data.root || "workspace")} files →</button>`, backToList("Catalog")) +
-    panel("Impact coverage", (issues.length ? note(issues.join(" · "), "warn") : "") + unindexedServices(r) +
+    panel("Impact coverage", "<p>Traversal covers visible indexed links. New or excluded files may be missing.</p>" +
+      (issues.length ? note(issues.join(" · "), "warn") : "") + unindexedServices(r) +
       (local ? `<p>Within this service · ${r.totals.own_service_files} files</p>${local}` : "") +
       `<p>${r.totals.services} other services · ${r.totals.teams} teams · ${r.totals.files} external files</p>` +
       (rows || "<p>No dependent services found. Missing links can hide dependencies.</p>") +

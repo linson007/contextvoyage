@@ -34,6 +34,8 @@ The command fetches two exact Git revisions into a temporary directory, indexes 
 
 ```mermaid
 flowchart LR
+    accTitle: Tracing a Petclinic owner lookup
+    accDescr: The compiler resolves a GET route from getOwnerById. OpenAPI names the getOwner operation and the graph infers its controller implementation.
     A["OwnerService.getOwnerById"] -->|compiler resolves base URL and method| B["GET /petclinic/api/owners/{}"]
     B -->|OpenAPI| C["getOwner"]
     C -->|inferred implementation| D["OwnerRestControllerV1.getOwner"]

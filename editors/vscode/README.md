@@ -16,6 +16,7 @@ Run a private CLI review from a trusted local VS Code workspace. This developmen
 3. If the CLI is outside the editor's PATH, set `contextvoyage.executable` to its absolute path in user settings.
 4. Save a file and run **ContextVoyage: Review Active File**, or run **ContextVoyage: Review Staged Changes** from the Command Palette. For staged changes in a multi-root window, choose a registered workspace.
 5. Inspect the **ContextVoyage** output channel. Check the selected files, warnings, owners and tests before sharing any output.
+6. From a saved local file, run **ContextVoyage: Open Review Citation** and pick a current external caller. The extension checks the file digest against the citation and selects its line in the editor. A missing file, symlink, unsaved buffer or changed digest requires a fresh review. The output channel now shows the current scope, limitations and candidate sites, including when the list is empty. Run **Review Active File** again for previous callers, owners and tests. For a removed contract, inspect them before assuming the change has no effect.
 
 ## Try two repositories
 
@@ -49,3 +50,30 @@ Both commands use [Git comparison](../../architecture/SMALL_TEAM.md#review-git-e
 The private dashboard’s **Open in VS Code** and **Open in Cursor** links use installed URL handlers independently of this extension. Verify the path before opening a file.
 
 From the checkout, run `node --test editors/vscode/extension.test.js` to check argument handling.
+
+For the real host check use the installed CLI and VS Code in an isolated, disposable environment. Run these commands from the source checkout. The host activates the extension and reviews a saved file. The test supplies the folder and citation picker choices. It checks the Shipping selection, unsaved editor contents, stale digest, folder boundary, a staged rename with different contents on disk and the missing executable message. Run in a desktop session with an available display. A stalled document load, display or review reports its step. Confirm that the editor can open `orders/api.py` in the sample before troubleshooting a CLI timeout.
+
+```sh
+(
+  set -e
+  work=$(mktemp -d)
+  work=$(cd "$work" && pwd -P)
+  export HOME="$work/home" XDG_CONFIG_HOME="$work/config"
+  mkdir -p "$HOME" "$work/other" "$work/data/User" "$work/extensions"
+  contextvoyage sample "$work/my shop"
+  contextvoyage init "$work/my shop" --only orders --only shipping --yes --client none
+  orders="$work/my shop/orders"
+  git -C "$orders" show HEAD:api.py | sed 's/order.cancelled/order.staged/' > "$orders/api.py"
+  git -C "$orders" add -- api.py
+  git -C "$orders" show HEAD:api.py > "$orders/api.py"
+  echo '{"folders":[{"path":"other"},{"path":"my shop"}]}' > "$work/check.code-workspace"
+  python3 -c 'import json, shutil; print(json.dumps({"contextvoyage.executable": shutil.which("contextvoyage")}))' > "$work/data/User/settings.json"
+  code --wait --disable-extensions --skip-welcome --disable-telemetry --use-inmemory-secretstorage \
+    --user-data-dir="$work/data" --extensions-dir="$work/extensions" \
+    --extensionDevelopmentPath="$PWD/editors/vscode" \
+    --extensionTestsPath="$PWD/editors/vscode/extension.host.cjs" "$work/check.code-workspace"
+  grep -F "ContextVoyage host verified" "$work"/data/logs/*/window*/renderer.log
+)
+```
+
+Trust only the disposable sample if prompted. The launcher can finish without printing the result. The final line looks for the host confirmation in the isolated renderer log. Check for `shipping/listener.py:1` and the staged result. Close the test window after the check and discard the temporary directory.

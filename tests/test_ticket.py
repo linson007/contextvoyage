@@ -89,6 +89,7 @@ class Ticket(unittest.TestCase):
         self.assertEqual(ticket.candidates(self.db, ["orders/api.py"]), ([], []))
         self.assertRaises(ValueError, ticket.rename, self.db, "topic:old", "topic:new")
         with sqlite3.connect(":memory:") as fresh:
+            self.addCleanup(fresh.close)
             engine.index(fresh, self.root, code=True)
             for db in (self.db, fresh):
                 self.assertEqual(

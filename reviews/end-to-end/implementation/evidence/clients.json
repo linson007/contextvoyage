@@ -1,0 +1,324 @@
+[
+  {
+    "profile": "Explore",
+    "tool": "contextvoyage_explore",
+    "setup_ms": 3097,
+    "local_caller": "orders/tests/test_cancel.py:4",
+    "versions": {
+      "codex": "codex-cli 0.179.0",
+      "claude": "2.1.323 (Claude Code)",
+      "cursor-agent": "2026.07.08-0c04a8a"
+    },
+    "codex": {
+      "tools": [
+        "contextvoyage_explore"
+      ],
+      "caller": "orders/tests/test_cancel.py:4"
+    },
+    "claude": {
+      "connected": true,
+      "tools": [
+        "contextvoyage_explore"
+      ],
+      "caller": "orders/tests/test_cancel.py:4",
+      "transport": "local deterministic fixture",
+      "model_turn": false
+    },
+    "cursor": {
+      "tools": [
+        "contextvoyage_explore"
+      ],
+      "caller": null
+    },
+    "reload_after_removal": true,
+    "index_survived": true
+  },
+  {
+    "profile": "Compact",
+    "tool": "review_change",
+    "setup_ms": 2810,
+    "local_caller": "orders/tests/test_cancel.py:4",
+    "versions": {
+      "codex": "codex-cli 0.179.0",
+      "claude": "2.1.323 (Claude Code)",
+      "cursor-agent": "2026.07.08-0c04a8a"
+    },
+    "codex": {
+      "tools": [
+        "diagnose_incident",
+        "expand_node",
+        "file_at",
+        "impact_summary",
+        "index_status",
+        "investigate_change",
+        "list_files",
+        "list_symbols",
+        "locate_code",
+        "review_change",
+        "search_code",
+        "workspace_report"
+      ],
+      "caller": "orders/tests/test_cancel.py:4"
+    },
+    "claude": {
+      "connected": true,
+      "tools": [
+        "diagnose_incident",
+        "expand_node",
+        "file_at",
+        "impact_summary",
+        "index_status",
+        "investigate_change",
+        "list_files",
+        "list_symbols",
+        "locate_code",
+        "review_change",
+        "search_code",
+        "workspace_report"
+      ],
+      "caller": "orders/tests/test_cancel.py:4",
+      "transport": "local deterministic fixture",
+      "model_turn": false
+    },
+    "cursor": {
+      "tools": [
+        "diagnose_incident",
+        "expand_node",
+        "file_at",
+        "impact_summary",
+        "index_status",
+        "investigate_change",
+        "list_files",
+        "list_symbols",
+        "locate_code",
+        "review_change",
+        "search_code",
+        "workspace_report"
+      ],
+      "caller": null
+    },
+    "reload_after_removal": true,
+    "index_survived": true
+  },
+  {
+    "profile": "Review",
+    "tool": "review_change",
+    "setup_ms": 3430,
+    "local_caller": "orders/tests/test_cancel.py:4",
+    "versions": {
+      "codex": "codex-cli 0.179.0",
+      "claude": "2.1.323 (Claude Code)",
+      "cursor-agent": "2026.07.08-0c04a8a"
+    },
+    "codex": {
+      "tools": [
+        "check_policy",
+        "diagnose_incident",
+        "explain_dependency",
+        "get_evidence",
+        "index_status",
+        "review_change",
+        "search_code",
+        "suggest_tests"
+      ],
+      "caller": "orders/tests/test_cancel.py:4"
+    },
+    "claude": {
+      "connected": true,
+      "tools": [
+        "check_policy",
+        "diagnose_incident",
+        "explain_dependency",
+        "get_evidence",
+        "index_status",
+        "review_change",
+        "search_code",
+        "suggest_tests"
+      ],
+      "caller": "orders/tests/test_cancel.py:4",
+      "transport": "local deterministic fixture",
+      "model_turn": false
+    },
+    "cursor": {
+      "tools": [
+        "check_policy",
+        "diagnose_incident",
+        "explain_dependency",
+        "get_evidence",
+        "index_status",
+        "review_change",
+        "search_code",
+        "suggest_tests"
+      ],
+      "caller": null
+    },
+    "reload_after_removal": true,
+    "index_survived": true
+  },
+  {
+    "profile": "Full",
+    "tool": "review_change",
+    "setup_ms": 2862,
+    "local_caller": "orders/tests/test_cancel.py:4",
+    "versions": {
+      "codex": "codex-cli 0.179.0",
+      "claude": "2.1.323 (Claude Code)",
+      "cursor-agent": "2026.07.08-0c04a8a"
+    },
+    "codex": {
+      "tools": [
+        "analyze_impact",
+        "check_policy",
+        "code_slice",
+        "contextvoyage_explore",
+        "database_schema",
+        "dependency_map",
+        "diagnose_incident",
+        "discover",
+        "evaluate_hypothesis",
+        "expand_node",
+        "explain_dependency",
+        "explain_root_cause",
+        "explore_dependencies",
+        "field_impact",
+        "file_at",
+        "file_history",
+        "find_path",
+        "find_symbol",
+        "get_evidence",
+        "impact_summary",
+        "index_status",
+        "inspect_flow",
+        "investigate_change",
+        "list_batches",
+        "list_files",
+        "list_services",
+        "list_symbols",
+        "locate_code",
+        "next_investigation_step",
+        "package_usage",
+        "plan_business_change",
+        "provider_evidence",
+        "provider_status",
+        "python_impact",
+        "reconcile",
+        "references",
+        "review_change",
+        "search_code",
+        "simulate_change",
+        "simulate_proposal",
+        "start_investigation",
+        "suggest_tests",
+        "symbol_occurrences",
+        "trace_failure_cause",
+        "workspace_report"
+      ],
+      "caller": "orders/tests/test_cancel.py:4"
+    },
+    "claude": {
+      "connected": true,
+      "tools": [
+        "analyze_impact",
+        "check_policy",
+        "code_slice",
+        "contextvoyage_explore",
+        "database_schema",
+        "dependency_map",
+        "diagnose_incident",
+        "discover",
+        "evaluate_hypothesis",
+        "expand_node",
+        "explain_dependency",
+        "explain_root_cause",
+        "explore_dependencies",
+        "field_impact",
+        "file_at",
+        "file_history",
+        "find_path",
+        "find_symbol",
+        "get_evidence",
+        "impact_summary",
+        "index_status",
+        "inspect_flow",
+        "investigate_change",
+        "list_batches",
+        "list_files",
+        "list_services",
+        "list_symbols",
+        "locate_code",
+        "next_investigation_step",
+        "package_usage",
+        "plan_business_change",
+        "provider_evidence",
+        "provider_status",
+        "python_impact",
+        "reconcile",
+        "references",
+        "review_change",
+        "search_code",
+        "simulate_change",
+        "simulate_proposal",
+        "start_investigation",
+        "suggest_tests",
+        "symbol_occurrences",
+        "trace_failure_cause",
+        "workspace_report"
+      ],
+      "caller": "orders/tests/test_cancel.py:4",
+      "transport": "local deterministic fixture",
+      "model_turn": false
+    },
+    "cursor": {
+      "tools": [
+        "analyze_impact",
+        "check_policy",
+        "code_slice",
+        "contextvoyage_explore",
+        "database_schema",
+        "dependency_map",
+        "diagnose_incident",
+        "discover",
+        "evaluate_hypothesis",
+        "expand_node",
+        "explain_dependency",
+        "explain_root_cause",
+        "explore_dependencies",
+        "field_impact",
+        "file_at",
+        "file_history",
+        "find_path",
+        "find_symbol",
+        "get_evidence",
+        "impact_summary",
+        "index_status",
+        "inspect_flow",
+        "investigate_change",
+        "list_batches",
+        "list_files",
+        "list_services",
+        "list_symbols",
+        "locate_code",
+        "next_investigation_step",
+        "package_usage",
+        "plan_business_change",
+        "provider_evidence",
+        "provider_status",
+        "python_impact",
+        "reconcile",
+        "references",
+        "review_change",
+        "search_code",
+        "simulate_change",
+        "simulate_proposal",
+        "start_investigation",
+        "suggest_tests",
+        "symbol_occurrences",
+        "trace_failure_cause",
+        "workspace_report"
+      ],
+      "caller": null
+    },
+    "reload_after_removal": true,
+    "index_survived": true
+  }
+]

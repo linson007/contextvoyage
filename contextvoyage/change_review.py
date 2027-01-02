@@ -167,6 +167,12 @@ def register(actions, workspace_options):
     cmd.add_argument("--root", type=Path)
     cmd.add_argument("--repo", help="Limit Git changes to one active checkout")
     cmd.add_argument("--base", help="Local branch or full commit instead of HEAD")
+    cmd.add_argument(
+        "--published-evidence", type=Path, help="Compare a scoped portal download offline in compare mode"
+    )
+    cmd.add_argument(
+        "--evidence-sha256", help="Expected SHA-256 shown separately by the authenticated portal"
+    )
     cmd.add_argument("--staged", action="store_true", help="Use staged Git blobs and omit unstaged edits")
     cmd.add_argument("--file", action="append", help="Workspace-relative path to inspect (repeatable)")
     cmd.add_argument("--requirement", help="Evaluate declared policies for this business requirement")
@@ -322,7 +328,7 @@ def apply(db, paths, root, side):
     db.execute("INSERT OR REPLACE INTO metadata VALUES('generation',?)", (change_evidence.generation(),))
 
 
-def local(source, root, args):
+def local(source, root, args, *, published=None):
     from contextvoyage import graph, review
 
     paths, revisions, skipped = select(source, root, args)
@@ -330,6 +336,8 @@ def local(source, root, args):
     if not paths:
         from contextvoyage import workspace_coverage
 
+        if published:
+            raise ValueError("Select the original published path with --file to compare offline.")
         info = evidence.snapshot(source, {})
         info["baseline"] = revisions
         info["limitations"].append("unsupported_paths" if skipped else "no_changed_paths")
@@ -455,6 +463,10 @@ def local(source, root, args):
             result["gaps"].append("unsupported_paths")
         review_service.attach_comparison(db, result, (before or {}) if args.mode == "compare" else None)
         review_service.check_callers(db, root, result)
+        if published:
+            from contextvoyage import published_review
+
+            published_review.attach(result, source, base, *published)
         for info in (result["snapshot_info"], result["impact"]["snapshot_info"]):
             info.update(
                 baseline=revisions,
@@ -500,6 +512,10 @@ def render(result, explain):
     )
     if summary["partial"]:
         lines.append("Evidence is incomplete. Verify coverage before interpreting missing callers.")
+    if comparison := result.get("published_comparison"):
+        from contextvoyage import published_review
+
+        lines.extend(published_review.markdown(comparison))
     for label, values in (
         ("BLOCKED", summary["blockers"]),
         ("UNKNOWN", summary["unknowns"]),
@@ -599,6 +615,11 @@ def command(workspace, key, root, args):
         raise ValueError("Run contextvoyage init before review.")
     if (args.conditions or args.remove or args.capability is not None) and not args.requirement:
         raise ValueError("Supply --requirement with --conditions, --capability or --remove.")
+    published = None
+    if args.published_evidence is not None or args.evidence_sha256 is not None:
+        if not (args.mode == "compare" and args.published_evidence and args.evidence_sha256):
+            raise ValueError("Use --published-evidence and --evidence-sha256 together with --mode compare.")
+        published = args.published_evidence, args.evidence_sha256
     path = workspace.home / (key + ".sqlite")
     try:
         with (
@@ -606,7 +627,7 @@ def command(workspace, key, root, args):
             closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db,
         ):
             engine.require_current_index(db)
-            result = local(db, root, args)
+            result = local(db, root, args, published=published)
     except subprocess.SubprocessError as exc:
         raise ValueError("Cannot read Git inputs. Check the baseline and resolve conflicts.") from exc
     print(json.dumps(result, indent=2) if args.json else render(result, args.explain))

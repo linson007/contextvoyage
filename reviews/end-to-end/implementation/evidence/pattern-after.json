@@ -1,0 +1,122 @@
+{
+  "image": "mcr.microsoft.com/dotnet/sdk:8.0",
+  "sdk_runtime": "8.0.34",
+  "roslyn": "4.11.0.0",
+  "manifest_sha256": "af2af1dd661bd7c3621001e6bf4857670cb43ca491c93cbaac673b9942a67d8e",
+  "cases": 34,
+  "positives": 8,
+  "controls": 26,
+  "mismatches": [],
+  "repeated_on_one_line": [
+    "positive nested",
+    "positive method chain"
+  ],
+  "compiler": {
+    "postfix parameter": [],
+    "var pattern": [],
+    "property pattern": [],
+    "escaped property pattern": [],
+    "typed property pattern": [],
+    "property default": [],
+    "typed switch": [],
+    "switch branch": [],
+    "nested designation": [],
+    "foreach tuple": [],
+    "foreach explicit tuple": [],
+    "positional pattern": [],
+    "array pattern": [],
+    "anonymous": [],
+    "lambda block": [],
+    "anonymous discard": [],
+    "local method": [],
+    "nested conditional": [],
+    "property value": [],
+    "static property": [],
+    "unicode parameter": [],
+    "unicode escaped field": [],
+    "unicode local": [],
+    "unicode nested type": [],
+    "unicode nonbmp escape": [],
+    "field with inferred initializer": [],
+    "positive caller": [
+      1
+    ],
+    "positive local": [
+      1
+    ],
+    "positive pattern": [
+      1
+    ],
+    "positive nested": [
+      1,
+      1
+    ],
+    "positive method chain": [
+      1,
+      1
+    ],
+    "positive disjoint": [
+      1,
+      2
+    ],
+    "positive different method": [
+      2
+    ],
+    "positive constructor delegation": [
+      1
+    ]
+  },
+  "inferred": {
+    "postfix parameter": [],
+    "var pattern": [],
+    "property pattern": [],
+    "escaped property pattern": [],
+    "typed property pattern": [],
+    "property default": [],
+    "typed switch": [],
+    "switch branch": [],
+    "nested designation": [],
+    "foreach tuple": [],
+    "foreach explicit tuple": [],
+    "positional pattern": [],
+    "array pattern": [],
+    "anonymous": [],
+    "lambda block": [],
+    "anonymous discard": [],
+    "local method": [],
+    "nested conditional": [],
+    "property value": [],
+    "static property": [],
+    "unicode parameter": [],
+    "unicode escaped field": [],
+    "unicode local": [],
+    "unicode nested type": [],
+    "unicode nonbmp escape": [],
+    "field with inferred initializer": [],
+    "positive caller": [
+      1
+    ],
+    "positive local": [
+      1
+    ],
+    "positive pattern": [
+      1
+    ],
+    "positive nested": [
+      1
+    ],
+    "positive method chain": [
+      1
+    ],
+    "positive disjoint": [
+      1,
+      2
+    ],
+    "positive different method": [
+      2
+    ],
+    "positive constructor delegation": [
+      1
+    ]
+  }
+}

@@ -12,6 +12,12 @@
   --muted: #62708b;
   --line: #e2e7f0;
   --accent: #5946d9;
+  /* These also label 12px text on the white dependency nodes. */
+  --map-route: #2063b0;
+  --map-code: #684cca;
+  --map-topic: #925507;
+  --map-url: #087468;
+  --map-link: #627493;
 }
 body,
 h1,
@@ -336,6 +342,18 @@ p {
 .controls button {
   padding: 4px 10px;
 }
+@media (max-width: 600px), (pointer: coarse) {
+  .canvas .controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+  .canvas .controls button {
+    min-width: 44px;
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+}
 [data-node]:hover rect,
 [data-node]:focus rect {
   stroke-width: 2;
@@ -347,15 +365,16 @@ p {
 }
 .legend i {
   margin-right: 5px;
+  background: var(--map-url);
 }
-.violet {
-  background: #7962ec;
+.legend .violet {
+  background: var(--map-code);
 }
-.blue {
-  background: #4691ec;
+.legend .blue {
+  background: var(--map-route);
 }
-.gold {
-  background: #e5a03d;
+.legend .gold {
+  background: var(--map-topic);
 }
 .list {
   padding: 14px 0;
@@ -485,7 +504,17 @@ dialog::backdrop {
     padding: 0;
     font-size: 18px;
   }
-  aside label,
+  /* Keep the workspace selector's accessible name on compact layouts. */
+  aside label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   nav small,
   .bottom,
   #crumb {
@@ -708,7 +737,7 @@ nav button { margin: 2px 0; padding-block: 8px; }
 }
 @media (max-width: 600px) {
   .canvas:not(.large) svg { height: min(125vw, 480px); touch-action: pan-y; }
-  .canvas:not(.large) .controls { position: static; text-align: center; padding-bottom: 8px; }
+  .canvas .controls { position: static; padding: 4px 0 8px; }
 }
 .test-details {
   margin: 14px 0;
@@ -722,6 +751,15 @@ nav button { margin: 2px 0; padding-block: 8px; }
 #draft { display: grid; grid-template-columns: minmax(0, 1fr); }
 #draft label { margin: 4px 0; color: var(--muted); }
 #draft button { justify-self: start; }
+#published-input[hidden] { display: none; }
+#published-input input { width: 100%; min-width: 0; }
+#published-input, #published-callers { overflow-wrap: anywhere; }
+#published-callers { padding: 16px; margin: 16px 0; border: 1px solid var(--line); border-radius: 12px; background: #f3f8fb; }
+#published-callers .review-findings { margin-block: 12px; }
+#published-callers .review-findings > div { background: white; }
+#published-callers .list small { display: block; }
+#published-callers p:first-child { margin-top: 0; }
+#published-callers p:last-child { margin-bottom: 0; }
 #draft textarea, #markdown, .portal textarea {
   display: block;
   width: 100%;
@@ -1395,3 +1433,4 @@ button.workspace-danger.confirm:hover { background:#8b1e2e; }
   .db-site, .db-entry { grid-template-columns:minmax(0,1fr); gap:4px; }
   .db-entry .link, .db-site .link { min-height:32px; text-align:left; }
 }
+.review-guidance time { overflow-wrap: anywhere; }

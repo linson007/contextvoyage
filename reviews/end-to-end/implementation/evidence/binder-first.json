@@ -1,0 +1,190 @@
+{
+  "image": "mcr.microsoft.com/dotnet/sdk:8.0",
+  "sdk_runtime": "8.0.34",
+  "roslyn": "4.11.0.0",
+  "manifest_sha256": "2a2f2ff4fd74ca135419733ad12c36dd8c151860d2084406cb6942b09f4bdf2c",
+  "cases": 43,
+  "positives": 20,
+  "controls": 23,
+  "mismatches": [
+    "deconstruction",
+    "typed deconstruction",
+    "out variable"
+  ],
+  "compiler": {
+    "public": [
+      1
+    ],
+    "internal": [
+      1
+    ],
+    "default type visibility": [
+      1
+    ],
+    "sealed": [
+      1
+    ],
+    "constructor": [
+      1
+    ],
+    "static caller": [
+      1
+    ],
+    "body": [
+      1
+    ],
+    "void": [
+      1
+    ],
+    "no args": [
+      1
+    ],
+    "two args": [
+      1
+    ],
+    "default": [
+      1
+    ],
+    "explicit default": [
+      1
+    ],
+    "same namespace": [
+      1
+    ],
+    "block namespace": [
+      1
+    ],
+    "namespace import": [
+      1
+    ],
+    "dotted import": [
+      1
+    ],
+    "relative import": [
+      1
+    ],
+    "other members": [
+      1
+    ],
+    "line break": [
+      2
+    ],
+    "nested expression": [
+      1
+    ],
+    "caller parameter": [],
+    "escaped parameter": [],
+    "field": [],
+    "escaped field": [],
+    "read only property": [],
+    "local": [],
+    "deconstruction": [],
+    "typed deconstruction": [],
+    "for loop": [],
+    "enumerator": [],
+    "lambda": [],
+    "typed lambda": [],
+    "pattern": [],
+    "out variable": [],
+    "catch": [],
+    "nested receiver": [],
+    "different owner": [],
+    "alternate namesake": [],
+    "literal": [],
+    "comment": [],
+    "global type alias": [],
+    "inherited field": [],
+    "primary constructor": []
+  },
+  "inferred": {
+    "public": [
+      1
+    ],
+    "internal": [
+      1
+    ],
+    "default type visibility": [
+      1
+    ],
+    "sealed": [
+      1
+    ],
+    "constructor": [
+      1
+    ],
+    "static caller": [
+      1
+    ],
+    "body": [
+      1
+    ],
+    "void": [
+      1
+    ],
+    "no args": [
+      1
+    ],
+    "two args": [
+      1
+    ],
+    "default": [
+      1
+    ],
+    "explicit default": [
+      1
+    ],
+    "same namespace": [
+      1
+    ],
+    "block namespace": [
+      1
+    ],
+    "namespace import": [
+      1
+    ],
+    "dotted import": [
+      1
+    ],
+    "relative import": [
+      1
+    ],
+    "other members": [
+      1
+    ],
+    "line break": [
+      2
+    ],
+    "nested expression": [
+      1
+    ],
+    "caller parameter": [],
+    "escaped parameter": [],
+    "field": [],
+    "escaped field": [],
+    "read only property": [],
+    "local": [],
+    "deconstruction": [
+      1
+    ],
+    "typed deconstruction": [
+      1
+    ],
+    "for loop": [],
+    "enumerator": [],
+    "lambda": [],
+    "typed lambda": [],
+    "pattern": [],
+    "out variable": [
+      1
+    ],
+    "catch": [],
+    "nested receiver": [],
+    "different owner": [],
+    "alternate namesake": [],
+    "literal": [],
+    "comment": [],
+    "global type alias": [],
+    "inherited field": [],
+    "primary constructor": []
+  }
+}

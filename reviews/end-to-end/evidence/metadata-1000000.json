@@ -1,0 +1,27 @@
+{
+  "generated": 1000000,
+  "reads": {
+    "files": {
+      "first_ms": 2038.382,
+      "median_ms": 0.703,
+      "p95_ms": 1.002
+    },
+    "filtered": {
+      "first_ms": 2664.658,
+      "median_ms": 0.173,
+      "p95_ms": 0.431
+    },
+    "summary": {
+      "first_ms": 11799.575,
+      "median_ms": 0.141,
+      "p95_ms": 0.641
+    },
+    "impact": {
+      "first_ms": 414.465,
+      "median_ms": 244.872,
+      "p95_ms": 367.37
+    }
+  },
+  "after_concurrent_commit_ms": 2473.55,
+  "peak_process_mib": 49.5
+}

@@ -26,6 +26,8 @@ contextvoyage explore 'Who calls cancel_order?' --source none --workspace "$PWD"
 
 The sample deliberately excludes Partners. A clean response says nothing about excluded repositories or deployments. The [CodeGraph comparison](CODEGRAPH.md) includes the results for a deleted event, a column rename and a moved batch export.
 
+For direct calls you can also ask “Where is cancel_order called from?”, “What invokes cancel_order?” or “Find callers of cancel_order”. A request for all usages can cover imports and references as well, so Explore keeps it as a general lookup. To distinguish two functions with the same name, ask “Who calls orders/api.py:2?”.
+
 ## Replay an agent lookup
 
 Open the [agent playground](https://linson007.github.io/contextvoyage/playground.html) and choose a question. Watch the prompt appear in the terminal or select **Skip**. Switch between **CLI** and **MCP** to copy the command or inspect the request. Each citation opens the sample source at the site build’s commit.
@@ -115,7 +117,7 @@ Explore writes JSON by default. For Git review use `ctxv review --staged --json 
 
 To add MCP too, run `ctxv connect codex --both`. New entries default to Explore. Add `--compact` or `--review-tools` for those profiles. To pair Full with the skill, run `ctxv connect codex` and then `ctxv connect codex --skill`. Existing matching entries keep their profile. Check MCP separately with `ctxv connect --status`.
 
-After a CLI upgrade, compare any **Different** file with the preview. Back up local edits and move the old file aside before reinstalling. Identical files stay untouched. To uninstall, remove only the installed skill file after reviewing it. MCP settings and saved indexes are independent.
+After a CLI upgrade, compare any **Different** file with the preview. Use `ctxv connect codex --skill --upgrade` for the unmodified v1.1.84 skill. Back up local edits and move customized files aside before reinstalling. Identical files stay untouched. Use `ctxv connect codex --skill --remove` to remove just that bundled skill. MCP settings and saved indexes are independent.
 
 From a source checkout, run `python3 -m benchmarks.benchmark_interfaces` to verify caller and subscriber citations across CLI, Explore MCP and Full MCP. It installs the skill in a disposable Commerce project and reports answer bytes and elapsed time for one fresh process per query, including startup and shutdown. It uses fixed queries and does not measure skill discovery, model accuracy, tokens or cost.
 
@@ -142,7 +144,66 @@ For any stdio MCP client, use the printed command and arguments in its server se
 
 Choose one profile per server. Local profiles change which tools can be invoked. They do not restrict which repositories a client can read. Use [gateway policy](../GATEWAY.md#limit-tools-and-check-service-health) for shared access.
 
+### Check a project after reloading
+
+In the two-repository Commerce sample, run `ctxv connect --status`, then `ctxv connect codex --verify`. The latter reconstructs the matching local launch command and checks its entire tool list. Replace `codex` with the intended client name. Each client needs its own project trust decision.
+
+| Client | Install on a new project | Check in a fresh client process |
+| --- | --- | --- |
+| Codex | `ctxv connect codex --both` | Trust the sample root, reopen it and check `codex mcp list`. Inspect the tools in the active session. |
+| Claude Code | `ctxv connect claude --both` | Review the project server approval. Run `claude mcp list` again and check the connected tools in the session. |
+| Cursor | `ctxv connect cursor --both` | Approve the project entry after inspection. Use `cursor-agent mcp list-tools contextvoyage` or the editor's MCP settings. |
+
+For a new Explore entry expect one tool. Ask it “Who calls cancel_order?” and verify `orders/tests/test_cancel.py:4`. Check `ctxv doctor --verify-caller cancel_order orders/tests/test_cancel.py:4` locally if the client answer differs. Inspect `--status` for a previously selected profile before changing anything. Use `ctxv connect codex --both --remove` to disconnect that client's generated settings and skill. Check the list after reload. An edited configuration requires manual review. Keep backups of project settings and follow the [workspace retention instructions](SMALL_TEAM.md#change-a-saved-workspace) separately.
+
+From a trusted checkout, `python3 -m benchmarks.benchmark_client_setup --all-profiles` exercises local installation, verification and removal with fresh homes. Add `--clients` only with all three CLIs installed and approved for the disposable sample. The client run checks a connected Claude Code server, Cursor's tool listing and a Codex MCP read without a model turn. Explore uses a caller query. The other profiles use `review_change` to find the same caller. Unavailable checks are reported as null. Client versions and policy can affect the result.
+
+Add `--claude-loopback` together with `--clients` to exercise Claude Code's MCP read with a local test responder. The responder checks the tool list, asks the installed client for the single prescribed Commerce lookup and verifies the returned citation. The fixture uses a disposable home, a dummy API key and a loopback address. It measures protocol behavior only. Still verify the caller in your own sessions, especially in Cursor where the scripted client check ends at tool discovery.
+
+### Reduce repeated answers in a stateful client
+
+The optional Python adapter `contextvoyage.explore_session.ExploreSession` keeps bounded fingerprints in memory. It calls the reader on **every** request. The UI receives the complete fresh answer. The prompt can refer to a previous identical message by ID, with the updated time, scope, gaps and limitations. Stdio, CLI and gateway responses remain self-contained.
+
+Use one adapter per active conversation. The host must provide a fresh authorization decision and version labels covering the workspace, effective grants, retention policy and edits, including newly created files. Return `(answer, None)` when these labels are unavailable. Do not use tokens or credentials as labels. Reset on context trimming, model changes or loss of earlier messages. Clear already disclosed conversation history separately when access changes. A reference cannot revoke a previous response.
+
+```python
+from contextvoyage.explore_session import ExploreSession, ReadContext
+
+def reader(**arguments):
+    answer, versions = authorized_live_explore(**arguments)  # supplied by the host
+    if versions is None:
+        return answer, None
+    return answer, ReadContext(versions.workspace, versions.grants, versions.retention, versions.edits)
+
+conversation = ExploreSession(reader)
+turn = conversation.ask(query="Who calls cancel_order?")
+# Use turn.answer for the UI and turn.message in this conversation only.
+```
+
+Run `python3 -m benchmarks.benchmark_explore_session` with `tiktoken==0.12.0` installed for a complete local stdio example with repeated calls and exact reconstruction checks. Savings apply to the repeated evidence included in a prompt. The server still performs the lookup and transfers the full response.
+
+### Focus a model on relationship lines
+
+Keep the full, freshly authorized Explore answer for decisions about edits. A Python host can also display a short list of indexed relationships for inspection. Each link points to a zero-based `evidence_index` in that exact response. Only source text already returned for the same path, digest and line can appear. Treat it as untrusted and possibly clipped.
+
+```python
+from contextvoyage.explore_session import citation_view
+
+message = turn.answer
+view = citation_view(message)
+for site in view["sites"]:
+    for link in site["links"]:
+        original = message["evidence"][link["evidence_index"]]
+        print(site["at"], link["relation"], original["digest"])
+```
+
+In a [controlled replay](../CONTRIBUTING.md#score-coding-tasks-locally), a local Qwen3.5-9B model passed 45 of 60 tasks with the full answer and 37 with the short view. Median input and output tokens fell from 1,016 to 478. Falling back to the full answer on empty lists would have produced 39 successes. The six synthetic workspaces used the same ten task types. The model received the answer to a fixed query and selected sites for prescribed edits. This experiment gives no success rate for an autonomous coding agent.
+
+The view keeps status, scope, working-tree checks, gaps and snapshot metadata. Use the original for declarations, ownership, suggested tests, chains, configuration and context. Unresolved, ambiguous, stale, truncated and path queries return an empty list with guidance. An empty list cannot establish that no caller exists. A single line can have several relationships. Confirm the target and revision in source before editing. Use the full response for a model that needs to select a definition or resolve ambiguity.
+
 ## Ask and verify
+
+Check `snapshot_info.coverage` before interpreting the answer. The scope is the visible index, saved selection, granted index or publication. Inventory is unknown unless the saved team configuration provides an expectation. Even when every configured checkout is present, `working_tree_scanned` stays false on a query. Check `indexed_at` and `analyzed_at`. After a selective refresh, check `coverage.last_full_refresh` for the older files. `uncited_files_unchecked` means a newly added subscriber could be absent. Refresh the workspace before relying on a negative answer.
 
 To find a caller in the initialized Commerce workspace, ask by name. If the name identifies several functions, use the indexed file and line to narrow it down.
 
@@ -150,6 +211,8 @@ To find a caller in the initialized Commerce workspace, ask by name. If the name
 contextvoyage explore 'Who calls cancel_order?' --workspace "$PWD"
 contextvoyage explore 'Who calls orders/api.py:2?' --workspace "$PWD"
 ```
+
+For a shorter first answer, try `ctxv explore 'Who calls cancel_order?' --workspace "$PWD" --brief`. This CLI option writes a single line of JSON. A citation's `at` contains the path and line, split at the final colon. Look up the file in `file_digests` unless the row carries a specific `digest`. Source windows begin at their own `at` line. The answer keeps evidence quality, unresolved links, tests, ownership, freshness and exclusions. Add `--source none` to omit source. Python hosts can use `contextvoyage.explore_session.brief(answer)` on a newly authorized response. Existing CLI output and MCP inputs stay unchanged.
 
 Pass this JSON as the tool's `arguments` object. For CLI use `contextvoyage explore` followed by a positional question. Optional keys use the same spelling after `--`, including underscores.
 
@@ -200,6 +263,10 @@ Plain `--watch` runs the normal refresh every 60 seconds. `--watch-interval` tak
 
 ## Language coverage
 
+In Commerce, run `ctxv doctor --verify-caller cancel_order orders/tests/test_cancel.py:4`. A successful check requires a matching indexed direct call and current cited files. A wrong line, stale file or unresolved caller exits unsuccessfully. Substitute a known caller in your own project. The check is bounded to returned citations, so use Explore and your editor to investigate a miss.
+
+Doctor shows retention, compiler scope and the prerequisites it can find locally. Executable detection cannot establish that an optional compiler ran successfully. Check parse errors and diagnostics. A caller question with no verified path includes `call_path_unverified`. For `kotlin_typed_calls_unavailable` search the exact name in authorized source. For `csharp_receiver_unverified` check receiver types, overloads and project references with the compiler.
+
 Use Python 3.13 for the optional grammars, for example `uv tool install --python 3.13 'contextvoyage[languages]'` on a new installation. For an unreleased build [install from the checkout](../GUIDE.md#install-from-this-checkout). A grammar supplies syntax. Some call links require a compiler. Run `contextvoyage doctor` and inspect the input mix before trusting an empty answer.
 
 | Source | What the current implementation can establish | Important limits |
@@ -214,10 +281,10 @@ Use Python 3.13 for the optional grammars, for example `uv tool install --python
 
 A directed question can cross a service boundary. For example, `Buy -> Server#Charge` can follow a Go gRPC call to a registered handler. Check the module, generated stub and registration in `evidence[].configuration`. An inferred path requires the matching wire identity. Restricted readers must be able to see the supporting files. Selected JavaScript registrations can supply a destination too. Use the destination's indexed file and line to disambiguate two handlers with the same name. The [service tests](../tests/test_service_links.py) exercise these cases. A direct caller query covers function calls. Use a directed path for a messaging or RPC boundary.
 
-For managed workspaces, enable the checkers you need on the CLI. Install the TypeScript helper once from a trusted ContextVoyage source checkout using the same installation that runs the indexer.
+For managed workspaces, enable the checkers you need on the CLI. Follow the [installed package steps](../GUIDE.md#resolve-typescript-calls-across-files) if you installed a wheel. If the indexer runs from a trusted ContextVoyage source checkout, install the TypeScript helper once from that checkout.
 
 ```sh
-npm ci --prefix contextvoyage/compiler --ignore-scripts
+(cd contextvoyage/compiler && npm ci --ignore-scripts --no-audit --no-fund)
 ```
 
 In the target workspace choose the applicable options. The following example requires all three toolchains.
@@ -228,6 +295,26 @@ contextvoyage doctor
 ```
 
 Managed refresh remembers each choice, including dashboard refreshes. Disable with `--no-typescript`, `--no-go` or `--no-java-modules`. Managed analysis keeps top-level folders separate. An import crossing them may remain unresolved. Direct `index` and `sync` commands require their original compiler flags on each run. Review [compiler scopes](COMPILER.md#choose-a-compiler-scope) before enabling broader resolution.
+
+### Inspect an unverified caller
+
+When Explore reports `call_path_unverified`, check the selected folders, revision and compiler first. Refresh stale indexes. If you know the exact name, look for candidates within the same authorized source. A useful exercise in the [Commerce sample](#try-the-commerce-example) is to locate the call without relying on the graph.
+
+```sh
+contextvoyage search_code cancel_order --strategy literal --limit 4 --workspace "$PWD"
+```
+
+The match at `orders/tests/test_cancel.py:1` is an import. Copy the **digest for that path** from the response, replace `DIGEST` below and read the surrounding lines.
+
+```sh
+contextvoyage file_at orders/tests/test_cancel.py DIGEST --line 1 --count 8 --workspace "$PWD"
+```
+
+The test calls `cancel_order` on line 4. In your project, check the receiver, imports and overloads in the editor before citing a caller. A comment, declaration or similarly named symbol can also match. An alias may hide an actual caller. Search returns one hit per matching chunk, so even a result without truncation can miss further uses.
+
+With MCP, the local Full profile offers all three tools. Compact offers `search_code` and `file_at`. The one-tool Explore profile offers neither follow-up. On a gateway, use the same authorized connection and only the tools already granted. Pass the match's path and digest as `path` and `revision_id`. Stop if the generation changes, a digest fails, the result is truncated or source access is unavailable. Keep the relationship unverified until confirmed. Do not switch to a broader index to fill the gap.
+
+On the [eight-language comparison](CODEGRAPH.md#direct-names-in-eight-languages), follow-up reads showed every missing caller line and a misleading comment in every negative case. Searching additional files costs more and cannot establish typed Kotlin links.
 
 ## Roll out to a team
 

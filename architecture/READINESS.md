@@ -59,6 +59,52 @@ The last command generates one topic with an independent subscriber file per ser
 
 For a starting list, run `python3 -m benchmarks.benchmark_cases mine /path/to/repository --after 2026-01-01 --count 25` on an approved local history. Confirm the proposed pairs independently. Before measuring adoption, freeze at least 30 historical changes across teams. Include genuine no-impact cases, duplicate route names, missing parsers and dynamic calls. Have owners label callers, owners, tests and expected unknowns without seeing predictions. Hold back those labels from reviewers. Rotate editor search, ordinary agent search, compact MCP, full MCP and dashboard review across comparable tasks. Track setup time, time to first verified external caller, omitted and incorrect callers, unsupported assurances and reviewer corrections. Record model, tool, grant and snapshot versions. Keep the study private and advisory. Synthetic latency cannot establish reviewer productivity.
 
+### Compare refresh and storage
+
+Use an empty temporary directory and a trusted copy of the previous source. The refresh comparison creates three disposable databases. Allow several GiB for a 100,000-file run. Run the graph and searchable-source variants separately on an idle host.
+
+```sh
+prior=$(mktemp -d)
+git archive 6e363ea contextvoyage engine.py pyproject.toml | tar -x -C "$prior"
+python3 -m benchmarks.benchmark_refresh --baseline "$prior" --files 100000 --repeats 5
+python3 -m benchmarks.benchmark_refresh --baseline "$prior" --files 100000 --repeats 5 --code
+python3 -m benchmarks.benchmark_refresh --baseline "$prior" --files 10000 --repeats 5 --code --cold-only
+python3 -m benchmarks.benchmark_managed_refresh --baseline "$prior" --files 2000 --repeats 5
+python3 -m benchmarks.benchmark_word_storage --files 3000 --repeats 100
+python3 -m benchmarks.benchmark_word_storage --files 10000 --repeats 150 --lookup scalar
+python3 -m benchmarks.benchmark_word_storage --files 10000 --repeats 150 --lookup postings
+python3 -m benchmarks.benchmark_word_storage --files 10000 --repeats 150 --lookup join --grant-proof ranges
+```
+
+The first comparison alternates execution order on identical files. It checks a caller after each run, compares stored facts with a fresh build at the end and samples SQLite sidecar size every 10 ms. Short-lived peaks can be missed. A graph-preserving Python edit can avoid rebuilding joins. Changes to call lines, imports, contracts and removals take the full path. Measure those separately before setting a service objective.
+
+The `--cold-only` comparison starts each build with an empty database. It disables both stage timing and the sampler, and reports process CPU time alongside elapsed time. Filesystem caches remain warm. Compare several alternating pairs before attributing a change to the indexer.
+
+The managed comparison times complete CLI processes including startup and the status probe. It runs `init`, unchanged refresh, one edit, a selective refresh with another checkout deliberately left behind and a full catch-up. Each arm uses its own private home. Check the selected repository's timestamp, all saved digests, the exact caller and final equality with a clean build including source chunks and Git history. These times describe a different workload from standalone indexing.
+
+The storage comparison builds disposable copies with integer keys for paths and nodes. It checks decoded rows, filtered and unfiltered top-six rankings, negative queries and reconstruction after deletes, renames and insertion. By default a final join restores the node names. `--lookup scalar` looks up each ranked name directly. `--lookup postings` streams distinct node numbers for each search term before grouping them. All three time the same two-term queries. Compare whole database bytes after compaction and p95 per query class.
+
+Review `setup` separately from warm reads. On a new restricted connection the experiment proves that the allowed path ranges give the exact same triples as the existing access filters. This can be expensive. If they differ, for example when a compiler link crosses a nested grant, each lookup goes through the existing filters over the decoded copy. These methods require one immutable generation and a new connection on every grant change. The prototype has no migration or runtime switch. Keep existing indexes until representative query mixes, connection cost, live updates, concurrency and rollback have also been verified.
+
+The default proof compares sets of triples in both directions. With `--grant-proof ranges`, the benchmark checks every dictionary path against the permitted prefixes, then counts packed and restricted rows inside the verified intervals. The restricted view can only remove rows from the same one-to-one decoding. Equal counts therefore establish that the ranges include no filtered rows. This reasoning depends on the immutable copy and that exact view definition. The benchmark still checks output against the original index on every query.
+
+### Rehearse access and recovery
+
+Install the identity extra in a checkout with Git. Run `python3 -m benchmarks.benchmark_operations --rto-seconds 60` for a disposable SQLite rehearsal. The target is an example. Replace it with an agreed recovery objective. The command fails if restored service exceeds the target, a published revision is missing, or any assertion about access, audit outcomes or returned services fails. Run with Python assertions enabled.
+
+For PostgreSQL install the hub extra and use a local Docker engine with `postgres:16-alpine` already present. Run `python3 -m benchmarks.benchmark_operations --rto-seconds 60 --postgres`. The command starts a disposable store on loopback, takes a custom-format `pg_dump`, runs `pg_restore` into a new database and removes the container. It accepts no operator database URL.
+
+Both variants use local signing keys, intercept publication transport and recover into a new location. The clock starts immediately before the database restore and ends after a verified authorized read. Checks include a failed publication, an out-of-date replica, narrowed and revoked grants, signing key rollover and a withheld response during audit failure. Rehearse production-scale restores, identity, ingress and replication separately with the [operator guide](OPERATIONS.md#rehearse-recovery-on-postgresql). Include actual incident detection and operator response in the pilot target.
+
+#### Check release changes during synchronization
+
+Keep one authoritative [review state](ENTERPRISE.md#track-consumer-migrations). On the trusted operator host, compare `contextvoyage-governance --state reviews.sqlite status --graph graph.sqlite` with the release owner's expected version, base, head, inventory and publication identities. Repeat for each candidate graph before routing requests to it. The command can exit 2 for pending reviews even on a fresh graph. Inspect the separate gaps. Keep this full report private.
+
+1. Start a read against the earlier release. Move a subscriber to another line, publish the new commit and interrupt a test sync. Check that the previous citation and digest remain together.
+2. Complete sync and change the plan. A read that already opened a snapshot can finish against the earlier revision. A new read using the previous version or generation must fail on the updated service. Reload the registry and get a fresh download.
+3. Withhold one replica. While its graph and plan still agree on the previous release, it can serve that release within the sync-age limit. A narrower grant can also succeed if only a hidden repository differs. A successful scoped read alone cannot establish fleet readiness.
+4. Restore the lagging replica. Compare the same authorized scope and generation across nodes and check the exact new source line and file digest. Repeat under a narrower grant and verify that the previous broader scope's pin is rejected. Reconcile successful, denied and invalid requests with the audit before reopening traffic.
+
 ### Measure dependency maps
 
 Run each workload alone. The map benchmark builds 50 synthetic repositories with shared team ownership. Sparse has one dependency. Dense uses an all-to-all event topic. `--restricted` grants only the first ten repositories. Every run checks visible counts, evidence, order and paging against the render of the same collection. [Separate regressions](../tests/test_map_projection.py) compare against per-file ownership and check grant, assignment and refresh changes.

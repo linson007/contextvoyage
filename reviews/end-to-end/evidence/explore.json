@@ -1,0 +1,132 @@
+{
+  "profiles": {
+    "explore": {
+      "version": "1.1.84",
+      "tools": 1,
+      "bytes": 785,
+      "tokens": 197
+    }
+  },
+  "tokenizer": "o200k_base",
+  "labels_sha256": "117c45fc41fe675cb359ff716364e11c341e0393752ad43500ea600bfd29e8c8",
+  "groups": {
+    "synthetic": {
+      "questions": 7,
+      "lines": 15,
+      "explore": {
+        "complete": 7,
+        "shown": 15,
+        "cited_only": 0,
+        "missing_files": 0,
+        "median_bytes": 1667,
+        "median_tokens": 610,
+        "repeat": {
+          "first_bytes": 14763,
+          "second_bytes": 14763,
+          "shorter": 0,
+          "second_shown": 15,
+          "first_lines": 31,
+          "second_lines": 31,
+          "reused_lines": 31,
+          "first_tokens": 5327,
+          "second_tokens": 5327,
+          "second_median_tokens": 610
+        },
+        "truncated": 0,
+        "status": {
+          "ambiguous": 1,
+          "found": 1,
+          "matched": 5
+        }
+      }
+    },
+    "all": {
+      "questions": 7,
+      "lines": 15,
+      "explore": {
+        "complete": 7,
+        "shown": 15,
+        "cited_only": 0,
+        "missing_files": 0,
+        "median_bytes": 1667,
+        "median_tokens": 610,
+        "repeat": {
+          "first_bytes": 14763,
+          "second_bytes": 14763,
+          "shorter": 0,
+          "second_shown": 15,
+          "first_lines": 31,
+          "second_lines": 31,
+          "reused_lines": 31,
+          "first_tokens": 5327,
+          "second_tokens": 5327,
+          "second_median_tokens": 610
+        },
+        "truncated": 0,
+        "status": {
+          "ambiguous": 1,
+          "found": 1,
+          "matched": 5
+        }
+      }
+    }
+  },
+  "lines_by_task": [
+    {
+      "project": "python",
+      "question": "Who calls compute_fee?",
+      "hits": {
+        "explore": "11"
+      },
+      "explore_status": "ambiguous"
+    },
+    {
+      "project": "barrel",
+      "question": "How does handleUpload reach checkQuota?",
+      "hits": {
+        "explore": "111"
+      },
+      "explore_status": "found"
+    },
+    {
+      "project": "rust",
+      "question": "Who calls fee?",
+      "hits": {
+        "explore": "11"
+      },
+      "explore_status": "matched"
+    },
+    {
+      "project": "jsx",
+      "question": "Who calls fee?",
+      "hits": {
+        "explore": "11"
+      },
+      "explore_status": "matched"
+    },
+    {
+      "project": "go",
+      "question": "Who calls Charge?",
+      "hits": {
+        "explore": "11"
+      },
+      "explore_status": "matched"
+    },
+    {
+      "project": "java",
+      "question": "Who calls tax?",
+      "hits": {
+        "explore": "11"
+      },
+      "explore_status": "matched"
+    },
+    {
+      "project": "events",
+      "question": "Who consumes order.cancelled?",
+      "hits": {
+        "explore": "11"
+      },
+      "explore_status": "matched"
+    }
+  ]
+}

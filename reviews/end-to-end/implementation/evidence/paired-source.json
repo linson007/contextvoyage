@@ -1,0 +1,759 @@
+{
+  "files": 100000,
+  "folders": 25,
+  "repeats": 5,
+  "retained": true,
+  "steps": [
+    {
+      "count": 100000,
+      "baseline": {
+        "ms": 402585.301,
+        "stages": null,
+        "sampled_journal_bytes": 419840,
+        "bytes": 996474880,
+        "reindexed": 100000,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 494739.642,
+        "stages": {
+          "read": 40265.283,
+          "hash": 1256.456,
+          "extract_store": 421650.017,
+          "scan": 6786.676,
+          "join_batch": 2.728,
+          "join_topics": 6039.199,
+          "join_rpc": 275.426,
+          "join_http": 3388.905,
+          "join_python": 12546.662,
+          "join_rust": 0.229,
+          "join_injection": 470.207,
+          "join_spring": 439.298,
+          "join_java": 919.102,
+          "join_go": 0.328,
+          "join_deployment": 0.184,
+          "publish": 245.31,
+          "total": 494739.54
+        },
+        "sampled_journal_bytes": 419840,
+        "bytes": 996474880,
+        "reindexed": 100000,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 0,
+      "candidate": {
+        "ms": 21537.939,
+        "stages": {
+          "read": 19237.628,
+          "hash": 190.284,
+          "scan": 1911.031,
+          "publish": 0.951,
+          "total": 21537.88
+        },
+        "sampled_journal_bytes": 70280,
+        "bytes": 996474880,
+        "reindexed": 0,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ]
+      },
+      "baseline": {
+        "ms": 43582.185,
+        "stages": null,
+        "sampled_journal_bytes": 74384,
+        "bytes": 996474880,
+        "reindexed": 0,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 1,
+      "baseline": {
+        "ms": 62158.735,
+        "stages": null,
+        "sampled_journal_bytes": 312416,
+        "bytes": 996474880,
+        "reindexed": 1,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "c0bcec8be005ab55170628b211da698369ad0aee20b65c06eed931c14520747b",
+            "calls"
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 22350.314,
+        "stages": {
+          "read": 19586.774,
+          "hash": 198.018,
+          "extract_store": 39.013,
+          "scan": 2345.434,
+          "publish": 4.22,
+          "total": 22350.26
+        },
+        "sampled_journal_bytes": 312416,
+        "bytes": 996474880,
+        "reindexed": 1,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "c0bcec8be005ab55170628b211da698369ad0aee20b65c06eed931c14520747b",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 10,
+      "candidate": {
+        "ms": 21476.403,
+        "stages": {
+          "read": 19201.371,
+          "hash": 190.604,
+          "extract_store": 208.55,
+          "scan": 1690.071,
+          "publish": 16.976,
+          "total": 21476.36
+        },
+        "sampled_journal_bytes": 1913720,
+        "bytes": 996495360,
+        "reindexed": 10,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "e625008ae83a4400a2de65ede832bb936bb62139c107d5a134ce5c220bcb8ca4",
+            "calls"
+          ]
+        ]
+      },
+      "baseline": {
+        "ms": 76191.197,
+        "stages": null,
+        "sampled_journal_bytes": 1913720,
+        "bytes": 996495360,
+        "reindexed": 10,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "e625008ae83a4400a2de65ede832bb936bb62139c107d5a134ce5c220bcb8ca4",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 100,
+      "baseline": {
+        "ms": 68966.525,
+        "stages": null,
+        "sampled_journal_bytes": 17058944,
+        "bytes": 996884480,
+        "reindexed": 100,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "124e34d84005a7c7eb9a24af17ac3026e091fdeb07ed060858ae49eb3ce2584b",
+            "calls"
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 31221.648,
+        "stages": {
+          "read": 24410.905,
+          "hash": 329.096,
+          "extract_store": 2493.198,
+          "scan": 3675.045,
+          "publish": 129.014,
+          "total": 31221.58
+        },
+        "sampled_journal_bytes": 17058944,
+        "bytes": 996884480,
+        "reindexed": 100,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "124e34d84005a7c7eb9a24af17ac3026e091fdeb07ed060858ae49eb3ce2584b",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 1,
+      "candidate": {
+        "ms": 26125.93,
+        "stages": {
+          "read": 23269.03,
+          "hash": 280.19,
+          "extract_store": 9.07,
+          "scan": 2347.124,
+          "publish": 10.791,
+          "total": 26125.83
+        },
+        "sampled_journal_bytes": 316520,
+        "bytes": 996904960,
+        "reindexed": 1,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "2c1502bdd417a1d39b3d84c651a33e8ae1b319cf75570319406e0f4ae9d57257",
+            "calls"
+          ]
+        ]
+      },
+      "baseline": {
+        "ms": 98673.37,
+        "stages": null,
+        "sampled_journal_bytes": 439640,
+        "bytes": 996904960,
+        "reindexed": 1,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "2c1502bdd417a1d39b3d84c651a33e8ae1b319cf75570319406e0f4ae9d57257",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 10,
+      "baseline": {
+        "ms": 67794.279,
+        "stages": null,
+        "sampled_journal_bytes": 1490264,
+        "bytes": 996904960,
+        "reindexed": 10,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "559ef45f1fe693b53ebd9a67ce76bdacd0a15071f473a1c1452e6b66e1bec6ad",
+            "calls"
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 21320.589,
+        "stages": {
+          "read": 18471.722,
+          "hash": 164.282,
+          "extract_store": 189.928,
+          "scan": 2303.488,
+          "publish": 16.896,
+          "total": 21320.534
+        },
+        "sampled_journal_bytes": 1490264,
+        "bytes": 996904960,
+        "reindexed": 10,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "559ef45f1fe693b53ebd9a67ce76bdacd0a15071f473a1c1452e6b66e1bec6ad",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 100,
+      "candidate": {
+        "ms": 26256.656,
+        "stages": {
+          "read": 21820.53,
+          "hash": 269.341,
+          "extract_store": 1702.807,
+          "scan": 2183.039,
+          "publish": 108.502,
+          "total": 26256.61
+        },
+        "sampled_journal_bytes": 12091120,
+        "bytes": 997462016,
+        "reindexed": 100,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "e3e3b47f62e0d0d7de0741fb5676c17f0b487931ada6ca8fa1e20c3414250c0f",
+            "calls"
+          ]
+        ]
+      },
+      "baseline": {
+        "ms": 70838.169,
+        "stages": null,
+        "sampled_journal_bytes": 12091120,
+        "bytes": 997462016,
+        "reindexed": 100,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "e3e3b47f62e0d0d7de0741fb5676c17f0b487931ada6ca8fa1e20c3414250c0f",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 1,
+      "baseline": {
+        "ms": 63629.289,
+        "stages": null,
+        "sampled_journal_bytes": 337040,
+        "bytes": 997462016,
+        "reindexed": 1,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "64c00cf930196b82112bb9b0991e3386c878c01aba605c26034f2a931207cf26",
+            "calls"
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 23735.754,
+        "stages": {
+          "read": 20632.466,
+          "hash": 227.92,
+          "extract_store": 39.804,
+          "scan": 2590.577,
+          "publish": 7.193,
+          "total": 23735.664
+        },
+        "sampled_journal_bytes": 337040,
+        "bytes": 997462016,
+        "reindexed": 1,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "64c00cf930196b82112bb9b0991e3386c878c01aba605c26034f2a931207cf26",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 10,
+      "candidate": {
+        "ms": 21945.397,
+        "stages": {
+          "read": 19530.368,
+          "hash": 192.98,
+          "extract_store": 180.477,
+          "scan": 1792.962,
+          "publish": 25.275,
+          "total": 21945.328
+        },
+        "sampled_journal_bytes": 1551824,
+        "bytes": 997462016,
+        "reindexed": 10,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "4387ff3f76b5b84378dcf4f7b125769525a519958e7cbd457b67191c53430a63",
+            "calls"
+          ]
+        ]
+      },
+      "baseline": {
+        "ms": 71840.334,
+        "stages": null,
+        "sampled_journal_bytes": 1551824,
+        "bytes": 997462016,
+        "reindexed": 10,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "4387ff3f76b5b84378dcf4f7b125769525a519958e7cbd457b67191c53430a63",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 100,
+      "baseline": {
+        "ms": 68672.891,
+        "stages": null,
+        "sampled_journal_bytes": 11996728,
+        "bytes": 997462016,
+        "reindexed": 100,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "d64c98c7e76ab465609c658f4939c74397a7b10a049f0f639e432477e45dbc59",
+            "calls"
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 57088.611,
+        "stages": {
+          "read": 43971.545,
+          "hash": 1249.527,
+          "extract_store": 2927.985,
+          "scan": 8509.352,
+          "publish": 81.389,
+          "total": 57088.515
+        },
+        "sampled_journal_bytes": 11996728,
+        "bytes": 997462016,
+        "reindexed": 100,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "d64c98c7e76ab465609c658f4939c74397a7b10a049f0f639e432477e45dbc59",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 1,
+      "candidate": {
+        "ms": 49143.744,
+        "stages": {
+          "read": 41108.092,
+          "hash": 1127.233,
+          "extract_store": 17.152,
+          "scan": 6646.967,
+          "publish": 7.956,
+          "total": 49143.647
+        },
+        "sampled_journal_bytes": 320624,
+        "bytes": 997462016,
+        "reindexed": 1,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "7b4436c6c7eee104630b6b953f6bd77e91b84d5bd7a8ad92cb0090d6e46cfc96",
+            "calls"
+          ]
+        ]
+      },
+      "baseline": {
+        "ms": 81112.456,
+        "stages": null,
+        "sampled_journal_bytes": 320624,
+        "bytes": 997462016,
+        "reindexed": 1,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "7b4436c6c7eee104630b6b953f6bd77e91b84d5bd7a8ad92cb0090d6e46cfc96",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 10,
+      "baseline": {
+        "ms": 64144.922,
+        "stages": null,
+        "sampled_journal_bytes": 1543616,
+        "bytes": 997462016,
+        "reindexed": 10,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "3c386e00b9506c6cb99eeb3ad3581352c40427948cf86f69a500ab720a484e29",
+            "calls"
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 22858.378,
+        "stages": {
+          "read": 19737.405,
+          "hash": 186.858,
+          "extract_store": 207.983,
+          "scan": 2472.753,
+          "publish": 23.199,
+          "total": 22858.294
+        },
+        "sampled_journal_bytes": 1543616,
+        "bytes": 997462016,
+        "reindexed": 10,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "3c386e00b9506c6cb99eeb3ad3581352c40427948cf86f69a500ab720a484e29",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 100,
+      "candidate": {
+        "ms": 22917.192,
+        "stages": {
+          "read": 19355.795,
+          "hash": 173.033,
+          "extract_store": 1443.518,
+          "scan": 1690.552,
+          "publish": 79.85,
+          "total": 22917.138
+        },
+        "sampled_journal_bytes": 12033616,
+        "bytes": 997462016,
+        "reindexed": 100,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "9880aa7ac60bdfb15edc00d1a848f9f02970d8eec82b0cafca63632ecf2f5758",
+            "calls"
+          ]
+        ]
+      },
+      "baseline": {
+        "ms": 80814.644,
+        "stages": null,
+        "sampled_journal_bytes": 12033616,
+        "bytes": 997462016,
+        "reindexed": 100,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "9880aa7ac60bdfb15edc00d1a848f9f02970d8eec82b0cafca63632ecf2f5758",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 1,
+      "baseline": {
+        "ms": 74093.776,
+        "stages": null,
+        "sampled_journal_bytes": 324728,
+        "bytes": 997462016,
+        "reindexed": 1,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "3d2214ca7a1b954a922ba78f79b81a8182550192c3b2e1d4b141199994efaac2",
+            "calls"
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 22684.588,
+        "stages": {
+          "read": 20084.581,
+          "hash": 164.539,
+          "extract_store": 37.297,
+          "scan": 2220.784,
+          "publish": 4.141,
+          "total": 22684.534
+        },
+        "sampled_journal_bytes": 324728,
+        "bytes": 997462016,
+        "reindexed": 1,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "3d2214ca7a1b954a922ba78f79b81a8182550192c3b2e1d4b141199994efaac2",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 10,
+      "candidate": {
+        "ms": 24092.249,
+        "stages": {
+          "read": 21706.773,
+          "hash": 205.082,
+          "extract_store": 205.988,
+          "scan": 1794.684,
+          "publish": 16.916,
+          "total": 24092.204
+        },
+        "sampled_journal_bytes": 1547720,
+        "bytes": 997462016,
+        "reindexed": 10,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "c7cd3ba0350259a35c9fb05465d612d1f67699e7e387dc1fb4d3a2bf10707ab1",
+            "calls"
+          ]
+        ]
+      },
+      "baseline": {
+        "ms": 72353.156,
+        "stages": null,
+        "sampled_journal_bytes": 1547720,
+        "bytes": 997462016,
+        "reindexed": 10,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "c7cd3ba0350259a35c9fb05465d612d1f67699e7e387dc1fb4d3a2bf10707ab1",
+            "calls"
+          ]
+        ]
+      }
+    },
+    {
+      "count": 100,
+      "baseline": {
+        "ms": 36777.303,
+        "stages": null,
+        "sampled_journal_bytes": 11984360,
+        "bytes": 997462016,
+        "reindexed": 100,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "a189c2221516ceb9d0fa37082236937827a59c8cc2303dbf1a09c4998a1aecc3",
+            "calls"
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 21957.126,
+        "stages": {
+          "read": 18221.125,
+          "hash": 171.363,
+          "extract_store": 1332.916,
+          "scan": 1809.482,
+          "publish": 133.266,
+          "total": 21957.068
+        },
+        "sampled_journal_bytes": 11984360,
+        "bytes": 997462016,
+        "reindexed": 100,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "a189c2221516ceb9d0fa37082236937827a59c8cc2303dbf1a09c4998a1aecc3",
+            "calls"
+          ]
+        ]
+      }
+    }
+  ],
+  "fresh": {
+    "ms": 147443.654,
+    "stages": {
+      "read": 17972.417,
+      "hash": 153.603,
+      "extract_store": 121368.745,
+      "scan": 1220.77,
+      "join_batch": 0.554,
+      "join_topics": 758.289,
+      "join_rpc": 77.295,
+      "join_http": 1071.836,
+      "join_python": 3774.603,
+      "join_rust": 0.116,
+      "join_injection": 160.257,
+      "join_spring": 122.811,
+      "join_java": 214.733,
+      "join_go": 0.119,
+      "join_deployment": 0.061,
+      "publish": 380.203,
+      "total": 147443.614
+    },
+    "sampled_journal_bytes": 419840,
+    "bytes": 996483072,
+    "reindexed": 100000,
+    "sites": [
+      [
+        "app0/unit0.py",
+        6,
+        "a189c2221516ceb9d0fa37082236937827a59c8cc2303dbf1a09c4998a1aecc3",
+        "calls"
+      ]
+    ]
+  },
+  "equal_rows": {
+    "files": 100000,
+    "bindings": 800000,
+    "edges": 500000,
+    "excerpts": 400000,
+    "flows": 200000,
+    "regions": 200000,
+    "words": 2399600,
+    "concepts": 0,
+    "source_chunks": 100000
+  },
+  "median_ms": {
+    "1": {
+      "baseline": 74093.776,
+      "candidate": 23735.754,
+      "reduction_percent": 67.97
+    },
+    "10": {
+      "baseline": 71840.334,
+      "candidate": 21945.397,
+      "reduction_percent": 69.45
+    },
+    "100": {
+      "baseline": 68966.525,
+      "candidate": 26256.656,
+      "reduction_percent": 61.93
+    }
+  }
+}

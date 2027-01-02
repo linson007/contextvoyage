@@ -10,6 +10,8 @@ When you change a provider, which handlers or classes should you review? Start a
 
 ```mermaid
 flowchart TD
+    accTitle: How the catalog service is injected
+    accDescr: IndexModel receives a cached service that wraps the catalog service. Registration lines 17 and 14 select the wrapper and register the underlying service.
     P["IndexModel"] -->|injects| D["CachedCatalogViewModelService"]
     D -->|injects| S["CatalogViewModelService"]
     R["ConfigureWebServices.cs line 17"] -.->|selects| D
@@ -148,7 +150,13 @@ For same-class methods, [Explore](AGENT_CONTEXT.md) supports questions such as `
 
 With the language extra installed, `cs_calls` connects a call such as `Format.Render<Order>(order)` to a unique cross-file static method family. Open the calling file in **Dependency graph** or use `expand_node` on the caller. Check the declaring file, class, method and line. The [comparison](ACCURACY.md#cross-file-call-comparison) includes constructor callers and omitted optional arguments.
 
-The [reader](../contextvoyage/dotnet_calls.py) looks for a simple, capitalized receiver in a method or constructor, a static class and a public or internal static method. It checks namespace imports, visible ancestor-directory `global using` declarations, argument counts, trailing defaults and explicit generic arity. Shadowing, aliases and competing overloads can suppress the result. Directory ancestry approximates project scope. It cannot resolve project references, conditional compilation, extension methods or C# type conversions. All links are inferred within one top-level folder.
+The [reader](../contextvoyage/dotnet_calls.py) looks for a simple, capitalized receiver in a method or constructor and a public or internal static method. For a static class, it checks namespace imports, visible ancestor-directory `global using` declarations, argument counts, trailing defaults and explicit generic arity. Shadowing, aliases and competing overloads can suppress the result. Directory ancestry approximates project scope. It cannot resolve project references, conditional compilation, extension methods or C# type conversions. All links are inferred within one top-level folder.
+
+For an ordinary class such as `public class Pricing { public static int Fee(int n) => n+1; }`, the caller `Pricing.Fee(10)` must be in another file in the same directory. The resolver requires a unique visible type, one non-generic method, positional arguments and an unshadowed receiver. It skips partial types and base lists. A local variable also hides the class when a pattern binds it, as in `item is { } Pricing`, or when its spelling uses a verbatim prefix or Unicode escape. Two calls from the same method to the same target on one line produce one graph citation. A competing declaration, a matching global alias or a static import can also suppress a link. The analysis sees indexed files only. Check generated code, excluded folders and build-specific imports separately. After upgrading with the C# grammar installed, run a full refresh once to rebuild extracted facts. Keep the same index format.
+
+Run `python3 -m benchmarks.benchmark_csharp_static` with the C# grammar, Docker and a local `mcr.microsoft.com/dotnet/sdk:8.0` image. The offline check uses Roslyn to bind 43 synthetic snippets. It compares the target file and call line without executing the sample. Three initial false positives involved deconstruction and an `out` variable. After the fix, all 20 positive and 23 negative cases agreed with Roslyn 4.11.
+
+Repeat with `python3 -m benchmarks.benchmark_csharp_static --patterns` for 34 additional cases. The initial comparison found ten false links involving property patterns or escaped identifiers. All eight positive cases and 26 controls now agree on distinct source lines. The output retains the compiler’s raw call list, including two cases with two calls on one line. Neither set estimates application-wide recall.
 
 For example, `namespace Shop; using Internal;` inside the same file can expose `Shop.Internal.Format`. A call inside `Reporter<T>` can now reach that helper. Inspect the source type parameters in the caller identity. A parameter called `Format` would shadow the helper. An import outside the namespace cannot introduce this relative candidate. A generic class as a caller does not establish a concrete dependency injection registration or a static helper target.
 

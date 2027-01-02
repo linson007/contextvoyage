@@ -1,0 +1,364 @@
+{
+  "files": 2000,
+  "checkouts": 4,
+  "repeats": 5,
+  "steps": [
+    {
+      "action": "init",
+      "baseline": {
+        "ms": 1871.889,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "candidate": {
+        "ms": 1870.482,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "unchanged",
+      "candidate": {
+        "ms": 384.099,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "baseline": {
+        "ms": 675.592,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "edit",
+      "baseline": {
+        "ms": 857.2,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "candidate": {
+        "ms": 552.961,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "selected",
+      "candidate": {
+        "ms": 439.486,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "baseline": {
+        "ms": 564.495,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "catchup",
+      "baseline": {
+        "ms": 797.938,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "candidate": {
+        "ms": 473.568,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "unchanged",
+      "baseline": {
+        "ms": 680.805,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "candidate": {
+        "ms": 397.605,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "edit",
+      "candidate": {
+        "ms": 442.364,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "baseline": {
+        "ms": 720.91,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "selected",
+      "baseline": {
+        "ms": 521.681,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "candidate": {
+        "ms": 369.597,
+        "bytes": 17428480,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "catchup",
+      "candidate": {
+        "ms": 441.091,
+        "bytes": 17432576,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "baseline": {
+        "ms": 727.335,
+        "bytes": 17432576,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "unchanged",
+      "candidate": {
+        "ms": 396.285,
+        "bytes": 17432576,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "baseline": {
+        "ms": 678.998,
+        "bytes": 17432576,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "edit",
+      "baseline": {
+        "ms": 774.589,
+        "bytes": 17432576,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "candidate": {
+        "ms": 466.396,
+        "bytes": 17432576,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "selected",
+      "candidate": {
+        "ms": 355.47,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "baseline": {
+        "ms": 500.923,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "catchup",
+      "baseline": {
+        "ms": 760.246,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "candidate": {
+        "ms": 461.796,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "unchanged",
+      "baseline": {
+        "ms": 679.076,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "candidate": {
+        "ms": 400.847,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "edit",
+      "candidate": {
+        "ms": 439.17,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "baseline": {
+        "ms": 727.445,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "selected",
+      "baseline": {
+        "ms": 533.255,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "candidate": {
+        "ms": 372.597,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "catchup",
+      "candidate": {
+        "ms": 457.969,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "baseline": {
+        "ms": 712.301,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "unchanged",
+      "candidate": {
+        "ms": 379.58,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "baseline": {
+        "ms": 646.92,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "edit",
+      "baseline": {
+        "ms": 762.146,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "candidate": {
+        "ms": 455.276,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "selected",
+      "candidate": {
+        "ms": 356.594,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "baseline": {
+        "ms": 494.239,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    },
+    {
+      "action": "catchup",
+      "baseline": {
+        "ms": 746.585,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      },
+      "candidate": {
+        "ms": 459.746,
+        "bytes": 17440768,
+        "caller": "app0/unit0.py:5",
+        "files": 2000
+      }
+    }
+  ],
+  "fresh": {
+    "ms": 2297.03,
+    "bytes": 17428480,
+    "caller": "app0/unit0.py:5",
+    "files": 2000
+  },
+  "equal_rows": {
+    "files": 2000,
+    "bindings": 16000,
+    "edges": 10000,
+    "excerpts": 8000,
+    "flows": 4000,
+    "regions": 4000,
+    "words": 43600,
+    "concepts": 0,
+    "source_chunks": 2000,
+    "history": 2000
+  },
+  "every_digest_checked": true,
+  "selective_refresh_isolated": true,
+  "median_ms": {
+    "unchanged": {
+      "baseline": 678.998,
+      "candidate": 396.285,
+      "reduction_percent": 41.64
+    },
+    "edit": {
+      "baseline": 762.146,
+      "candidate": 455.276,
+      "reduction_percent": 40.26
+    },
+    "selected": {
+      "baseline": 521.681,
+      "candidate": 369.597,
+      "reduction_percent": 29.15
+    },
+    "catchup": {
+      "baseline": 746.585,
+      "candidate": 459.746,
+      "reduction_percent": 38.42
+    }
+  }
+}

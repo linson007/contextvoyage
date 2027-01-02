@@ -237,12 +237,13 @@ def authorized(
     params = request.get("params")
     name = params.get("name") if isinstance(params, dict) else None
     known = isinstance(name, str) and name in graph.FUNCTIONS
-    metrics.record(name if known else None, outcome, time.monotonic() - started)
     if request.get("method") == "tools/call" or outcome != "ok":
         try:
             audit(log, uid, request, outcome, time.monotonic() - started, principal)
         except OSError:
-            return failure(request, "Audit unavailable")
+            outcome = "audit_unavailable"
+            response = failure(request, "Audit unavailable")
+    metrics.record(name if known else None, outcome, time.monotonic() - started)
     return response
 
 

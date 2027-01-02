@@ -41,7 +41,6 @@ nav small { margin-top: 12px; }
   #view > .row h1 { font-size: 22px; }
   .metrics { gap: 6px; }
   .canvas:not(.large) svg { height: min(125vw, 480px); touch-action: pan-y; }
-  .canvas:not(.large) .controls { position: static; text-align: center; padding-bottom: 8px; }
   .canvas:not(.large) { margin-top: 8px; }
 }
 #draft select { display: block; width: 100%; margin-top: 6px; }

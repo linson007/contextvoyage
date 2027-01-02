@@ -1,0 +1,983 @@
+{
+  "commands": {
+    "sample": [],
+    "review": [
+      "--home",
+      "--workspace",
+      "--mode",
+      "--root",
+      "--repo",
+      "--base",
+      "--staged",
+      "--file",
+      "--requirement",
+      "--capability",
+      "--remove",
+      "--conditions",
+      "--explain",
+      "--json"
+    ],
+    "workspaces": [],
+    "workspaces list": [
+      "--home"
+    ],
+    "worktrees": [],
+    "worktrees list": [
+      "--home",
+      "--workspace",
+      "--root"
+    ],
+    "worktrees select": [
+      "--home",
+      "--workspace",
+      "--root"
+    ],
+    "compare": [
+      "--base",
+      "--head",
+      "--home",
+      "--workspace",
+      "--root"
+    ],
+    "upgrade": [],
+    "init": [
+      "--home",
+      "--workspace",
+      "--explore",
+      "--review-tools",
+      "--compact",
+      "--terminal",
+      "--web",
+      "--teams",
+      "--enterprise",
+      "--team-name",
+      "--deployment",
+      "--organization",
+      "--name",
+      "--integrations",
+      "--checkout-root",
+      "--worktree",
+      "--client",
+      "--all-folders",
+      "--team-config",
+      "--only",
+      "--exclude",
+      "--clear-exclusions",
+      "--repos-only",
+      "--reconfigure",
+      "--yes",
+      "--parsers",
+      "--no-typescript",
+      "--no-go",
+      "--java-modules",
+      "--no-java-modules",
+      "--java-group",
+      "--parallel",
+      "--watch",
+      "--watch-interval"
+    ],
+    "refresh": [
+      "--home",
+      "--workspace",
+      "--repo",
+      "--no-typescript",
+      "--no-go",
+      "--java-modules",
+      "--no-java-modules",
+      "--java-group",
+      "--parallel",
+      "--watch",
+      "--watch-interval"
+    ],
+    "doctor": [
+      "--home",
+      "--workspace"
+    ],
+    "connect": [
+      "--home",
+      "--workspace",
+      "--explore",
+      "--review-tools",
+      "--compact",
+      "--skill",
+      "--both",
+      "--instructions",
+      "--print",
+      "--status",
+      "--root"
+    ],
+    "web": [
+      "--home",
+      "--workspace",
+      "--organization",
+      "--integrations",
+      "--checkout-root",
+      "--worker-seconds",
+      "--allow-local",
+      "--review-state",
+      "--graph",
+      "--port",
+      "--no-browser"
+    ],
+    "org": [
+      "--state",
+      "--graph",
+      "--integrations",
+      "--checkout-root"
+    ],
+    "org init": [
+      "--administrator",
+      "--interval",
+      "--stale-after",
+      "--no-enforce-access"
+    ],
+    "org settings": [
+      "--administrator",
+      "--interval",
+      "--stale-after",
+      "--no-enforce-access"
+    ],
+    "org team": [
+      "--owner",
+      "--member"
+    ],
+    "org remove-team": [],
+    "org repo": [
+      "--primary",
+      "--provider",
+      "--project",
+      "--contributor",
+      "--access",
+      "--paths",
+      "--no-enabled"
+    ],
+    "org import": [],
+    "org discover": [
+      "--kind"
+    ],
+    "org assign": [],
+    "org queue": [
+      "--all",
+      "--repo"
+    ],
+    "org cancel": [
+      "--all",
+      "--repo"
+    ],
+    "org worker": [
+      "--parallel",
+      "--watch",
+      "--allow-local"
+    ],
+    "org show": [],
+    "org enable-code-search": [],
+    "org audit": [
+      "--before",
+      "--limit"
+    ],
+    "enterprise": [],
+    "enterprise export": [
+      "--organization",
+      "--graph",
+      "--review-state",
+      "--output"
+    ],
+    "enterprise restore": [
+      "--sha256",
+      "--target",
+      "--output",
+      "--sync"
+    ],
+    "enterprise verify": [
+      "--sha256",
+      "--target",
+      "--directory",
+      "--graph"
+    ],
+    "enterprise publish": [
+      "--organization",
+      "--checkout-root",
+      "--integrations",
+      "--repo"
+    ],
+    "enterprise ready": [
+      "--graph",
+      "--port",
+      "--max-age"
+    ],
+    "ticket": [
+      "--home",
+      "--workspace",
+      "--capability",
+      "--conditions",
+      "--path",
+      "--remove",
+      "--rename-topic",
+      "--field",
+      "--new-type",
+      "--rules",
+      "--format"
+    ],
+    "team-review": [
+      "--home",
+      "--workspace",
+      "--json",
+      "--baseline"
+    ],
+    "enterprise-review": [
+      "--home",
+      "--workspace",
+      "--json",
+      "--expect"
+    ],
+    "index": [
+      "--include",
+      "--exclude",
+      "--fast",
+      "--go",
+      "--java-modules",
+      "--java-group",
+      "--java-classpath",
+      "--compiler-scope",
+      "--java",
+      "--semantic",
+      "--typescript",
+      "--spring-import",
+      "--spring-profile",
+      "--spring-properties",
+      "--spring-factories",
+      "--spring-closed-world",
+      "--springdoc",
+      "--scip-manifest",
+      "--region-chunks",
+      "--code",
+      "--revision",
+      "--require-clone",
+      "--base",
+      "--git"
+    ],
+    "query": [
+      "--home",
+      "--workspace",
+      "--depth"
+    ],
+    "contextvoyage_explore": [
+      "--home",
+      "--workspace",
+      "--to",
+      "--limit",
+      "--max_bytes",
+      "--source",
+      "--expected_generation"
+    ],
+    "workspace_report": [
+      "--home",
+      "--workspace",
+      "--section",
+      "--query",
+      "--offset",
+      "--limit",
+      "--expected_generation"
+    ],
+    "list_symbols": [
+      "--home",
+      "--workspace",
+      "--query",
+      "--path",
+      "--offset",
+      "--limit",
+      "--expected_generation"
+    ],
+    "dependency_map": [
+      "--home",
+      "--workspace",
+      "--level",
+      "--section",
+      "--focus",
+      "--direction",
+      "--depth",
+      "--kind",
+      "--offset",
+      "--limit",
+      "--expected_generation"
+    ],
+    "impact_summary": [
+      "--home",
+      "--workspace",
+      "--node",
+      "--nodes",
+      "--paths",
+      "--path",
+      "--service",
+      "--depth",
+      "--group_by",
+      "--detail",
+      "--offset",
+      "--limit",
+      "--expected_generation"
+    ],
+    "package_usage": [
+      "--home",
+      "--workspace",
+      "--offset",
+      "--limit",
+      "--expected_generation"
+    ],
+    "list_files": [
+      "--home",
+      "--workspace",
+      "--query",
+      "--folder",
+      "--status",
+      "--offset",
+      "--limit",
+      "--expected_generation"
+    ],
+    "list_batches": [
+      "--home",
+      "--workspace",
+      "--section",
+      "--query",
+      "--service",
+      "--trigger",
+      "--language",
+      "--tests",
+      "--status",
+      "--offset",
+      "--limit",
+      "--expected_generation"
+    ],
+    "list_services": [
+      "--home",
+      "--workspace",
+      "--query",
+      "--offset",
+      "--limit",
+      "--expected_generation"
+    ],
+    "file_history": [
+      "--home",
+      "--workspace",
+      "--limit"
+    ],
+    "index_status": [
+      "--home",
+      "--workspace"
+    ],
+    "expand_node": [
+      "--home",
+      "--workspace",
+      "--depth",
+      "--direction"
+    ],
+    "find_path": [
+      "--home",
+      "--workspace",
+      "--depth",
+      "--direction"
+    ],
+    "python_impact": [
+      "--home",
+      "--workspace"
+    ],
+    "field_impact": [
+      "--home",
+      "--workspace",
+      "--depth"
+    ],
+    "simulate_change": [
+      "--home",
+      "--workspace",
+      "--depth"
+    ],
+    "discover": [
+      "--home",
+      "--workspace"
+    ],
+    "code_slice": [
+      "--home",
+      "--workspace",
+      "--depth"
+    ],
+    "get_evidence": [
+      "--home",
+      "--workspace"
+    ],
+    "plan_business_change": [
+      "--home",
+      "--workspace",
+      "--conditions",
+      "--mode",
+      "--depth",
+      "--capability",
+      "--field",
+      "--new_type",
+      "--remove"
+    ],
+    "explore_dependencies": [
+      "--home",
+      "--workspace",
+      "--mode",
+      "--depth",
+      "--direction"
+    ],
+    "provider_evidence": [
+      "--home",
+      "--workspace"
+    ],
+    "provider_status": [
+      "--home",
+      "--workspace"
+    ],
+    "inspect_flow": [
+      "--home",
+      "--workspace"
+    ],
+    "diagnose_incident": [
+      "--home",
+      "--workspace",
+      "--window"
+    ],
+    "start_investigation": [
+      "--home",
+      "--workspace"
+    ],
+    "next_investigation_step": [
+      "--home",
+      "--workspace",
+      "--after",
+      "--expected_generation"
+    ],
+    "trace_failure_cause": [
+      "--home",
+      "--workspace"
+    ],
+    "evaluate_hypothesis": [
+      "--home",
+      "--workspace"
+    ],
+    "explain_root_cause": [
+      "--home",
+      "--workspace"
+    ],
+    "investigate_change": [
+      "--home",
+      "--workspace",
+      "--conditions",
+      "--mode",
+      "--capability",
+      "--token_budget"
+    ],
+    "locate_code": [
+      "--home",
+      "--workspace",
+      "--mode",
+      "--limit",
+      "--max_bytes",
+      "--task",
+      "--kind"
+    ],
+    "symbol_occurrences": [
+      "--home",
+      "--workspace",
+      "--limit",
+      "--versions"
+    ],
+    "search_code": [
+      "--home",
+      "--workspace",
+      "--strategy",
+      "--limit"
+    ],
+    "file_at": [
+      "--home",
+      "--workspace",
+      "--line",
+      "--count"
+    ],
+    "find_symbol": [
+      "--home",
+      "--workspace",
+      "--limit"
+    ],
+    "references": [
+      "--home",
+      "--workspace",
+      "--kind",
+      "--mode"
+    ],
+    "database_schema": [
+      "--home",
+      "--workspace",
+      "--table",
+      "--column",
+      "--query",
+      "--offset",
+      "--limit",
+      "--expected_generation"
+    ],
+    "reconcile": [
+      "--home",
+      "--workspace",
+      "--mode",
+      "--environment",
+      "--max_age_seconds",
+      "--as_of"
+    ],
+    "explain_dependency": [
+      "--home",
+      "--workspace",
+      "--depth"
+    ],
+    "suggest_tests": [
+      "--home",
+      "--workspace"
+    ],
+    "check_policy": [
+      "--home",
+      "--workspace",
+      "--conditions",
+      "--capability"
+    ],
+    "simulate_proposal": [
+      "--home",
+      "--workspace",
+      "--replacement"
+    ],
+    "review_change": [
+      "--home",
+      "--workspace",
+      "--requirement",
+      "--conditions",
+      "--capability",
+      "--remove",
+      "--analysis_mode"
+    ],
+    "serve": [
+      "--explore",
+      "--review-tools",
+      "--compact",
+      "--home",
+      "--workspace"
+    ]
+  },
+  "aliases": {
+    "update": "upgrade",
+    "explore": "contextvoyage_explore"
+  },
+  "help_lines": 166,
+  "profiles": {
+    "Explore": {
+      "count": 1,
+      "bytes": 829,
+      "tokens": 213,
+      "tools": {
+        "contextvoyage_explore": [
+          "query",
+          "to",
+          "limit",
+          "max_bytes",
+          "source",
+          "expected_generation"
+        ]
+      }
+    },
+    "Review": {
+      "count": 8,
+      "bytes": 3382,
+      "tokens": 797,
+      "tools": {
+        "index_status": [],
+        "get_evidence": [
+          "path",
+          "line",
+          "digest"
+        ],
+        "diagnose_incident": [
+          "trace",
+          "environment",
+          "window"
+        ],
+        "search_code": [
+          "query",
+          "strategy",
+          "limit"
+        ],
+        "explain_dependency": [
+          "node",
+          "end",
+          "depth"
+        ],
+        "suggest_tests": [
+          "paths"
+        ],
+        "check_policy": [
+          "requirement",
+          "conditions",
+          "capability"
+        ],
+        "review_change": [
+          "paths",
+          "requirement",
+          "conditions",
+          "capability",
+          "remove",
+          "analysis_mode"
+        ]
+      }
+    },
+    "Compact": {
+      "count": 12,
+      "bytes": 5965,
+      "tokens": 1467,
+      "tools": {
+        "workspace_report": [
+          "section",
+          "query",
+          "offset",
+          "limit",
+          "expected_generation"
+        ],
+        "list_symbols": [
+          "query",
+          "path",
+          "offset",
+          "limit",
+          "expected_generation"
+        ],
+        "impact_summary": [
+          "node",
+          "nodes",
+          "paths",
+          "path",
+          "service",
+          "depth",
+          "group_by",
+          "detail",
+          "offset",
+          "limit",
+          "expected_generation"
+        ],
+        "list_files": [
+          "query",
+          "folder",
+          "status",
+          "offset",
+          "limit",
+          "expected_generation"
+        ],
+        "index_status": [],
+        "expand_node": [
+          "node",
+          "depth",
+          "direction"
+        ],
+        "diagnose_incident": [
+          "trace",
+          "environment",
+          "window"
+        ],
+        "investigate_change": [
+          "requirement",
+          "conditions",
+          "mode",
+          "capability",
+          "token_budget"
+        ],
+        "locate_code": [
+          "query",
+          "mode",
+          "limit",
+          "max_bytes",
+          "task",
+          "kind"
+        ],
+        "search_code": [
+          "query",
+          "strategy",
+          "limit"
+        ],
+        "file_at": [
+          "path",
+          "revision_id",
+          "line",
+          "count"
+        ],
+        "review_change": [
+          "paths",
+          "requirement",
+          "conditions",
+          "capability",
+          "remove",
+          "analysis_mode"
+        ]
+      }
+    },
+    "Full": {
+      "count": 45,
+      "bytes": 22503,
+      "tokens": 5226,
+      "tools": {
+        "analyze_impact": [
+          "intent",
+          "depth"
+        ],
+        "contextvoyage_explore": [
+          "query",
+          "to",
+          "limit",
+          "max_bytes",
+          "source",
+          "expected_generation"
+        ],
+        "workspace_report": [
+          "section",
+          "query",
+          "offset",
+          "limit",
+          "expected_generation"
+        ],
+        "list_symbols": [
+          "query",
+          "path",
+          "offset",
+          "limit",
+          "expected_generation"
+        ],
+        "dependency_map": [
+          "level",
+          "section",
+          "focus",
+          "direction",
+          "depth",
+          "kind",
+          "offset",
+          "limit",
+          "expected_generation"
+        ],
+        "impact_summary": [
+          "node",
+          "nodes",
+          "paths",
+          "path",
+          "service",
+          "depth",
+          "group_by",
+          "detail",
+          "offset",
+          "limit",
+          "expected_generation"
+        ],
+        "package_usage": [
+          "package",
+          "offset",
+          "limit",
+          "expected_generation"
+        ],
+        "list_files": [
+          "query",
+          "folder",
+          "status",
+          "offset",
+          "limit",
+          "expected_generation"
+        ],
+        "list_batches": [
+          "section",
+          "query",
+          "service",
+          "trigger",
+          "language",
+          "tests",
+          "status",
+          "offset",
+          "limit",
+          "expected_generation"
+        ],
+        "list_services": [
+          "query",
+          "offset",
+          "limit",
+          "expected_generation"
+        ],
+        "file_history": [
+          "path",
+          "limit"
+        ],
+        "index_status": [],
+        "expand_node": [
+          "node",
+          "depth",
+          "direction"
+        ],
+        "find_path": [
+          "node",
+          "depth",
+          "direction",
+          "end"
+        ],
+        "python_impact": [
+          "path",
+          "symbol"
+        ],
+        "field_impact": [
+          "node",
+          "depth"
+        ],
+        "simulate_change": [
+          "node",
+          "new_type",
+          "depth"
+        ],
+        "discover": [
+          "intent"
+        ],
+        "code_slice": [
+          "node",
+          "depth",
+          "direction"
+        ],
+        "get_evidence": [
+          "path",
+          "line",
+          "digest"
+        ],
+        "plan_business_change": [
+          "requirement",
+          "conditions",
+          "mode",
+          "depth",
+          "capability",
+          "field",
+          "new_type",
+          "remove"
+        ],
+        "explore_dependencies": [
+          "query",
+          "mode",
+          "depth",
+          "direction"
+        ],
+        "provider_evidence": [
+          "key"
+        ],
+        "provider_status": [],
+        "inspect_flow": [
+          "path",
+          "line"
+        ],
+        "diagnose_incident": [
+          "trace",
+          "environment",
+          "window"
+        ],
+        "start_investigation": [
+          "trace",
+          "environment"
+        ],
+        "next_investigation_step": [
+          "trace",
+          "environment",
+          "after",
+          "expected_generation"
+        ],
+        "trace_failure_cause": [
+          "trace",
+          "environment",
+          "span"
+        ],
+        "evaluate_hypothesis": [
+          "trace",
+          "environment",
+          "span",
+          "mechanism"
+        ],
+        "explain_root_cause": [
+          "trace",
+          "environment"
+        ],
+        "investigate_change": [
+          "requirement",
+          "conditions",
+          "mode",
+          "capability",
+          "token_budget"
+        ],
+        "locate_code": [
+          "query",
+          "mode",
+          "limit",
+          "max_bytes",
+          "task",
+          "kind"
+        ],
+        "symbol_occurrences": [
+          "symbol",
+          "limit",
+          "versions"
+        ],
+        "search_code": [
+          "query",
+          "strategy",
+          "limit"
+        ],
+        "file_at": [
+          "path",
+          "revision_id",
+          "line",
+          "count"
+        ],
+        "find_symbol": [
+          "symbol",
+          "limit"
+        ],
+        "references": [
+          "node",
+          "kind",
+          "mode"
+        ],
+        "database_schema": [
+          "table",
+          "column",
+          "query",
+          "offset",
+          "limit",
+          "expected_generation"
+        ],
+        "reconcile": [
+          "node",
+          "mode",
+          "environment",
+          "max_age_seconds",
+          "as_of"
+        ],
+        "explain_dependency": [
+          "node",
+          "end",
+          "depth"
+        ],
+        "suggest_tests": [
+          "paths"
+        ],
+        "check_policy": [
+          "requirement",
+          "conditions",
+          "capability"
+        ],
+        "simulate_proposal": [
+          "operation",
+          "node",
+          "replacement"
+        ],
+        "review_change": [
+          "paths",
+          "requirement",
+          "conditions",
+          "capability",
+          "remove",
+          "analysis_mode"
+        ]
+      }
+    }
+  }
+}

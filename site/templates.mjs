@@ -34,6 +34,11 @@ export function home({ esc, explorePrompt, question }, latest) {
         <a class="cta" href="playground.html">Try the agent demo ${arrow}</a>
         <a class="secondary" href="docs.html#quick-start">Get started ${arrow}</a>
       </div>
+      <aside class="change-example" aria-label="Commerce example">
+        <strong>What if Orders stops publishing?</strong>
+        <span>Shipping and Warehouse subscribed before the edit. Remove the publisher and the graph shows zero current links. Exclude Warehouse and you see only one former subscriber.</span>
+        <a href="playground.html#event">Compare the two revisions ${arrow}</a>
+      </aside>
       <a class="engine-link" href="system.html">Explore the five capabilities ${arrow}</a>
     </div>
   </div>

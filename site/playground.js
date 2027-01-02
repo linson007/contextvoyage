@@ -75,6 +75,16 @@
     play();
   }
   playback.onclick = () => timer === undefined ? play() : finish();
+  const jump = document.querySelector(".first-citation");
+  jump.hidden = false;
+  jump.onclick = () => {
+    finish();
+    const link = active.querySelector(".outcome:not([hidden]) .evidence a");
+    if (link) {
+      link.focus({preventScroll:true});
+      link.scrollIntoView({block:"center"});
+    }
+  };
   reduced.onchange = finish;
   window.addEventListener("hashchange", select);
   select();

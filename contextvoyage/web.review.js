@@ -13,7 +13,16 @@ function draftForm() {
       </div><label>Search all changes <input type="search" id="review-filter" placeholder="Repository, path or Git code"></label>
       <label>Review mode <select id="review-mode"><option value="">Indexed draft</option>
         <option value="before">Before change · HEAD</option><option value="proposed">Proposed change · working files</option>
-        <option value="compare">Compare changes · HEAD to working files</option></select></label>
+        <option value="compare">Compare changes · HEAD to working files</option>
+        <option value="staged">Compare changes · HEAD to staged files</option></select></label>
+      <details id="published-input" hidden>
+        <summary>Compare with published callers <span id="published-selection">(optional)</span></summary>
+        <p>Choose the registered paths below and the scoped JSON from the review portal. Paste the SHA-256 shown separately in the portal. Only use an approved download.</p>
+        <label>Published evidence <input type="file" id="published-file" accept=".json" autocomplete="off"></label>
+        <label>Portal SHA-256 <input id="published-checksum" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+        <p>The local dashboard reads up to 32 KiB in memory. For larger files use <code>ctxv review --published-evidence</code>. The comparison never contacts the portal. Published caller details stay out of the draft.</p>
+        <button type="button" id="published-clear">Remove download from review</button>
+      </details>
       <label><input type="checkbox" id="snapshot-details"> Include indexed branches, commits and file digests in Markdown</label>
       <p id="review-git-status" role="status"></p><div id="review-git-files"></div><div id="review-git-pages" class="row"></div>
       <details id="review-extra-paths"><summary>Add paths manually</summary>${paths}</details>` : paths;
@@ -362,7 +371,11 @@ function setupReviewExamples() {
         <p>Run the Orders test, then verify the event payload independently with subscriber contract tests.</p></div>`;
   }
   for (const [i,button] of buttons.entries()) {
-    button.onclick = () => show(button.dataset.example);
+    button.onclick = () => {
+      // Keep the selected example ready for arrow key navigation after a click.
+      button.focus({preventScroll:true});
+      show(button.dataset.example);
+    };
     button.onkeydown = e => {
       const index = {ArrowLeft:(i+buttons.length-1)%buttons.length,ArrowRight:(i+1)%buttons.length,Home:0,End:buttons.length-1}[e.key];
       if (!Number.isInteger(index)) return;
@@ -402,7 +415,76 @@ function proposalReview(report) {
     <ul>${policy.actions.map(action=>`<li>${esc(action)}</li>`).join("")}</ul></section>`;
 }
 
-function showTeamDraft({report, markdown, choices}) {
+// Never persist this download in the editable draft, navigation or local history.
+async function publishedInput() {
+  const section = $("#published-input");
+  if (!section || section.hidden) return {};
+  const file = $("#published-file").files[0], sha256 = $("#published-checksum").value.trim();
+  if (!file && !sha256) return {};
+  if (!file || !/^[0-9a-f]{64}$/.test(sha256) || !file.size || file.size > 32768) {
+    section.open = true;
+    throw Error("Choose a portal file up to 32 KiB and paste the separate 64-character SHA-256. Use the CLI for larger files.");
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  return {published:{body:btoa(String.fromCharCode(...bytes)), sha256}};
+}
+
+function publishedCallers(snapshot, comparison) {
+  if (!snapshot) return "";
+  const {published, status, local_proposal:local} = snapshot;
+  if (!published) return note("Published evidence expired. Download a fresh copy. This review shows local evidence only.", "warn");
+  const timestamp = value => {
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? new Date(parsed).toISOString().slice(0,19).replace("T"," ") + " UTC" : "unknown";
+  };
+  const warnings = [
+    ...(status !== "matched_base" ? ["Git base could not be matched. Check the checkout and revision."] : []),
+    ...(local.additional_paths.length ? ["The proposal includes additional paths. Verify those separately."] : []),
+    ...(local.partial ? ["Current caller evidence is incomplete."] : []),
+    ...published.gaps.map(pretty),
+  ];
+  const sites = published.groups.map(g => `<div class="list"><strong>${esc(g.service)}</strong>
+    <small>${esc(g.owners.join(", ") || "Owner unknown")}</small>
+    ${g.citations.map(c => `<p><code>${esc(c.path)}:${c.line}</code> · ${esc(pretty(c.relation))}</p>`).join("")}</div>`).join("");
+  const proposal = (comparison?.rows || []).filter(row=>row.current);
+  return `<section id="published-callers" aria-label="Published callers and local proposal">
+    <p><strong>Offline comparison</strong> · ${status === "matched_base" ? "Registered files match the Git base" : esc(pretty(status))} · Expires ${timestamp(published.expires)}</p>
+    ${warnings.length ? note(warnings.join(" · "), "warn") : ""}
+    <div class="review-findings">
+      <div><h3>Published callers</h3><p>${counted(published.groups.length,"service")} shown within the grant</p>
+      ${sites || "<p>No services visible here. Wider coverage is unknown.</p>"}</div>
+      <div><h3>Local proposal · ${local.mode === "staged" ? "staged" : "working files"}</h3>
+      <p>${local.current_consumers == null ? "Current consumers unavailable" : consumerTotal(comparison,"current","current consumer")}</p>
+      ${proposal.map(row=>`<div class="list"><strong>${esc(row.service)}</strong>
+        ${row.current.evidence.map(c=>`<p><code>${esc(c.path)}:${c.line}</code></p>`).join("")}</div>`).join("")}
+      <p>Only selected Git files were overlaid on the private index. Missing links cannot rule out callers.</p></div>
+    </div>
+    <details><summary>Published revisions and scope</summary>
+      <p>${esc(published.issuer)} · ${esc(published.environment || "default")} · policy ${published.version}</p>
+      <p>Captured ${timestamp(published.captured)} · generation <code>${esc(published.generation)}</code></p>
+      <p>Registered paths · ${esc(Object.keys(published.paths).join(", "))}</p>
+      ${Object.entries(published.repositories).map(([name, r])=>`<p>${esc(name)} · <code>${esc(r.revision)}</code></p>`).join("")}
+      <h3>Private Git base</h3>
+      <p>Selected paths · ${esc(local.paths.join(", "))}</p>
+      ${Object.entries(local.base_revisions).map(([name, rev])=>`<p>${esc(name)} · <code>${esc(rev || "unknown")}</code></p>`).join("")}
+    </details>
+    <p>Keep the two lists separate. Recheck access in the portal. The draft and the counts below cover local changes only.</p>
+  </section>`;
+}
+
+let publishedExpiry;
+// A page restored from the browser's back/forward cache may have missed its timer.
+window.addEventListener("pagehide", () => clearPublished("Rebuild this review to check the published snapshot again."));
+function clearPublished(message) {
+  clearTimeout(publishedExpiry);
+  const panel = $("#published-callers");
+  if (panel) {
+    if (message) panel.textContent = message;
+    else panel.remove();
+  }
+}
+
+function showTeamDraft({report, markdown, choices, published_comparison:offline}) {
   const r = report.impact;
   const comparison = report.consumer_comparison;
   const comparing = comparison?.previous_count != null || comparison?.rows.some(row=>row.status === "stale");
@@ -435,12 +517,15 @@ function showTeamDraft({report, markdown, choices}) {
     <ul>${r.unknown_paths.map(path => `<li><code>${esc(path)}</code></li>`).join("")}</ul>
     <button type="button" class="link" id="fixReviewPaths">Edit changed files</button>` : "";
   const snapshot = report.snapshot;
+  const indexed = report.snapshot_info?.indexed_at || snapshot?.indexed;
+  const scope = pretty(report.snapshot_info?.coverage?.scope || "visible_index");
   const stale = snapshot?.files.filter(f=>f.state!=="unchanged") || [];
   if (stale.length) gaps.unshift("The index differs from the working tree or could not be verified. Citations refer to indexed content.");
   const suggested = {...r.tests, candidates:comparison?.tests ?? r.tests?.candidates ?? []};
   const metrics = [[comparison?.union_count ?? r.totals.services, comparing ? "Distinct consumers" : "Other services"], [r.own_service_evidence.length,"Local citations"],
     [suggested.candidates.length,"Suggested tests"], [report.gaps.length,"Review flags"]];
-  const source = report.analysis_mode ? "Selected Git files · other files use the saved index" : preview ? "Commerce sample · fixed snapshot" :
+  const source = report.mode === "staged" ? "Staged Git files only · unstaged edits excluded · other files use the saved index" :
+    report.analysis_mode ? "Selected Git files · other files use the saved index" : preview ? "Commerce sample · fixed snapshot" :
     !snapshot ? "Indexed files · working tree unchecked" : stale.length ? "Working files differ or could not be checked" :
     snapshot.files.length ? "Selected files match the index at draft time" : "No working files verified";
   const next = stale.length ? "Before reindexing, compare your Git edits with HEAD using contextvoyage review --explain." :
@@ -468,12 +553,16 @@ function showTeamDraft({report, markdown, choices}) {
     <button id="openReviewDraft" type="button" class="${preview ? "primary" : ""}">${preview ? "Preview draft" : "Edit draft"}</button>
     ${preview ? "" : '<button id="saveReview" type="button" class="primary">Download Markdown</button> <button id="copy-review" type="button">Copy Markdown</button>'}</div>`;
   $("#results").innerHTML = `<div id="team-review-output">${panel("Change review summary", `
+    ${publishedCallers(offline,comparison)}
     <p><strong>${esc(r.changed_services.join(", ") || "Unknown service")}</strong> · ${esc(r.changed_owners.join(", ") || "No owner recorded")}
     · ${counted(known.length, "indexed file")}</p>
     ${consumerCounts(comparison)}
     ${reviewDetails(report.changes,comparison)}
     <div class="review-counts">${metrics.map(([n,label]) => `<div><strong>${n}</strong>${label}</div>`).join("")}</div>
-    <div class="review-guidance"><strong>${source}</strong><p>${next}</p></div>
+    <div class="review-guidance"><strong>${source}</strong>
+      ${!preview && indexed && !report.workspace_coverage?.refreshed_at ? `<p>Indexed <time datetime="${esc(indexed)}">${esc(indexed.slice(0,19).replace("T"," "))} UTC</time></p>` : ""}
+      <p>Traversal of the ${esc(scope)} is ${r.complete ? "complete" : "partial"}. No full working-tree scan. New callers may be missing.</p>
+      <p>${next}</p></div>
     ${workspaceCoverage(report.workspace_coverage)}
     ${proposalReview(report)}
     ${DirectoryUI.coverage(report.repository_coverage)}
@@ -485,7 +574,6 @@ function showTeamDraft({report, markdown, choices}) {
       '<p>Check the consumers listed above. No additional external links found.</p>' :
       '<p>No linked callers in this selection. Check known callers and related repositories.</p>'}</div>
     <div>${testList(suggested)}<p class="policy-state">${report.policy ? esc(pretty(report.policy.assessment)) : "Policy not checked"}</p></div></div>
-    ${snapshot ? `<p>Index updated ${esc(snapshot.indexed?.slice(0,19).replace("T"," ") || "unknown")} UTC · selected files checked when the draft was built. Other files may have changed.</p>` : ""}
     <details><summary>Index coverage and exclusions</summary>
       ${report.workspace_coverage ? "" : "<p>Compilers · "+esc(r.analysis?.enabled_compilers?.join(", ") || "None recorded")+"</p>"}
       ${report.skipped ? skippedInputs(report.skipped) : "Skipped inputs unavailable"}</details>
@@ -500,6 +588,12 @@ function showTeamDraft({report, markdown, choices}) {
     <textarea id="markdown" aria-label="Markdown draft" rows="12"></textarea>`}</details></div>`;
   if (!preview) wireDraftEditor(markdown, choices);
   if (!preview) saveDraft(reviewRecord(report));
+  if (offline?.published) {
+    const remaining = Date.parse(offline.published.expires) - Date.now();
+    const expire = () => clearPublished("Published evidence expired. Only the local review remains. Download a fresh copy.");
+    if (remaining > 0) publishedExpiry = setTimeout(expire,remaining);
+    else expire();
+  }
   $("#openReviewDraft").onclick = () => {
     const draft = $("#team-markdown");
     draft.open = true;
@@ -562,7 +656,8 @@ function setupTeamReview() {
     const conditions = ($("#review-conditions")?.value || "").split(",").map(value=>value.trim()).filter(Boolean);
     return { ...(requirement ? {requirement} : {}), ...(capability ? {capability} : {}), ...(conditions.length ? {conditions} : {}) };
   };
-  const selection = () => JSON.stringify([paths(), $("#snapshot-details")?.checked,$("#review-mode")?.value,intent()]);
+  let downloadRevision = 0;
+  const selection = () => JSON.stringify([paths(), $("#snapshot-details")?.checked,$("#review-mode")?.value,intent(),downloadRevision]);
   const count = $("#review-selection");
   const updateCount = () => {
     if (!count) return;
@@ -576,6 +671,7 @@ function setupTeamReview() {
     error.textContent = "";
     field.removeAttribute("aria-invalid");
     const stale = reviewed !== undefined && selection() !== reviewed;
+    if (stale) clearPublished();
     const previous = $("#previousReview");
     if (previous) {
       previous.hidden = !stale;
@@ -586,7 +682,25 @@ function setupTeamReview() {
   field.oninput = changed;
   for (const input of form.querySelectorAll("#review-policy input")) input.oninput=changed;
   if ($("#snapshot-details")) $("#snapshot-details").onchange=changed;
-  if ($("#review-mode")) $("#review-mode").onchange=changed;
+  if ($("#review-mode")) {
+    const section = $("#published-input"), file = $("#published-file"), hash = $("#published-checksum");
+    const update = () => {
+      downloadRevision++;
+      $("#published-selection").textContent = file.files.length || hash.value.trim() ? "· selected" : "(optional)";
+      changed();
+    };
+    const remove = () => {
+      file.value = hash.value = "";
+      update();
+    };
+    $("#review-mode").onchange = event => {
+      section.hidden = !["compare","staged"].includes(event.target.value);
+      if (section.hidden) remove();
+      else changed();
+    };
+    file.onchange = hash.oninput = update;
+    $("#published-clear").onclick = remove;
+  }
   form.onreset = () => selected.clear();
   form.onsubmit = async e => {
     e.preventDefault();
@@ -612,7 +726,12 @@ function setupTeamReview() {
     status.textContent = "Building review draft…";
     const current = () => field.isConnected && selection() === submitted;
     try {
-      const result = await api("change_review", {paths: files,...proposal,analysis_mode:$("#review-mode")?.value, provenance:$("#snapshot-details")?.checked});
+      clearPublished();
+      const mode = $("#review-mode")?.value;
+      const release = await publishedInput();
+      if (!current()) return;
+      const git = mode === "staged" ? {analysis_mode:"compare",staged:true} : {analysis_mode:mode};
+      const result = await api("change_review", {paths:files,...proposal,...git,...release, provenance:$("#snapshot-details")?.checked});
       if (!current()) return;
       if (!result.report.analysis_mode && !result.report.removed_contracts?.length && result.report.impact.unknown_paths.length === result.report.paths.length) {
         error.textContent = "No files matched this index. Refresh the workspace or choose indexed files.";

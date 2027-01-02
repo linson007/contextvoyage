@@ -698,6 +698,12 @@ for (const [url, phrases] of [
   ["security.html#what-stays-on-disk", ["source retention"]],
   ["compare.html#scenarios", ["compare tools"]],
   ["docs.html#keep-the-index-current", ["stale index"]],
+  ["enterprise.html#compare-a-private-proposal-with-published-callers", ["my branch with central index", "published evidence", "private changes"]],
+  ["docs.html#review-two-repositories", ["missing consumer", "excluded subscriber"]],
+  ["docs.html#select-a-workspace", ["wrong workspace"]],
+  ["agent-context.html#language-coverage", ["kotlin callers", "compiler preflight"]],
+  ["agent-context.html#inspect-an-unverified-caller", ["call_path_unverified", "missing caller", "unverified caller"]],
+  ["codegraph.html#direct-names-in-eight-languages", ["compare literal search", "git grep"]],
 ]) {
   const entry = search.find(item => item[2] === url);
   if (!entry) throw Error("Missing task destination " + url);

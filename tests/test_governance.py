@@ -198,6 +198,51 @@ class Portal(unittest.TestCase):
         self.assertEqual(request(self.app, token)[0], 403)
         self.assertNotIn(token, self.audit.read_text())
 
+    def test_published_evidence_requires_current_grant_snapshot_and_audit(self):
+        from contextvoyage import published_review
+
+        token = self.sign("lead", READ)
+        self.assertNotIn("evidence_generation", request(self.app, token)[1])
+        self.assertEqual(request(self.app, token, "published_evidence")[0], 403)
+        self.app.review_evidence = True
+
+        def export(token, **params):
+            return request(self.app, token, "published_evidence", params)
+
+        registry = request(self.app, token)[1]
+        pin = dict(version=registry["version"], generation=registry["evidence_generation"])
+        code, response = export(token, **pin)
+        self.assertEqual(code, 200)
+        doc = self.home / "published.json"
+        doc.write_text(response["document"])
+        info = published_review.read(doc, response["sha256"])
+        self.assertEqual([g["service"] for g in info["groups"]], ["shipping", "warehouse"])
+        self.assertEqual(info["issuer"], ORIGIN)
+        self.assertNotIn("chain", response["document"])
+        self.assertNotIn("cancel_order", response["document"])
+        self.assertNotIn("dispatch-v2", response["document"])
+        self.assertEqual(export(self.sign("shipping"), **pin)[0], 403)
+        self.assertEqual(export(token, **pin, paths=["private/new.py"])[0], 400)
+        self.assertEqual(export(token, version=True, generation=pin["generation"])[0], 400)
+        self.assertEqual(export(token, version=2, generation=pin["generation"])[0], 400)
+        with patch("contextvoyage.gateway.audit", side_effect=OSError):
+            self.assertEqual(export(token, **pin)[0], 503)
+        self.policy.write_text(json.dumps({"users": {str(os.geteuid()): ["orders", "shipping"]}}))
+        self.assertEqual(export(token, **pin)[0], 400)
+        pin["generation"] = request(self.app, token)[1]["evidence_generation"]
+        code, narrow = export(token, **pin)
+        self.assertEqual(code, 200)
+        self.assertNotIn("warehouse", narrow["document"])
+        self.assertEqual(len(json.loads(narrow["document"])["groups"]), 1)
+        self.assertNotIn("private/new.py", self.audit.read_text())
+        with closing(sqlite3.connect(self.graph)) as db, db:
+            db.execute("UPDATE revisions SET head=? WHERE prefix='orders/'", ("c" * 40,))
+        self.assertEqual(export(token, **pin)[0], 400)
+        with closing(sqlite3.connect(self.graph)) as db, db:
+            db.execute("UPDATE revisions SET head=? WHERE prefix='orders/'", ("1" * 40,))
+            db.execute("UPDATE metadata SET value='2020-01-01T00:00:00+00:00' WHERE key='hub_synced_at'")
+        self.assertEqual(export(token, **pin)[0], 400)
+
     def gate(self, head="1" * 40):
         run = subprocess.run(
             [

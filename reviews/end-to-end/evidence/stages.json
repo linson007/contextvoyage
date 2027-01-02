@@ -1,0 +1,71 @@
+{
+  "cold": {
+    "reindexed": 2000,
+    "ms": {
+      "store_file": 1918.77,
+      "refresh_files": 2224.13,
+      "link_topics": 19.73,
+      "link_rpc": 2.41,
+      "link_http": 31.82,
+      "link_python": 63.42,
+      "link_injection": 4.46,
+      "link_spring": 3.28,
+      "link_java": 5.23,
+      "resolve_changes": 130.91,
+      "total": 2400.52
+    }
+  },
+  "noop": {
+    "reindexed": 0,
+    "ms": {
+      "refresh_files": 219.74,
+      "total": 224.44
+    }
+  },
+  "edit": {
+    "reindexed": 1,
+    "ms": {
+      "store_file": 2.4,
+      "refresh_files": 223.37,
+      "link_topics": 17.32,
+      "link_rpc": 2.21,
+      "link_http": 24.14,
+      "link_python": 60.92,
+      "link_injection": 4.22,
+      "link_spring": 2.98,
+      "link_java": 5.46,
+      "resolve_changes": 117.36,
+      "total": 346.1
+    }
+  },
+  "enable_fast": {
+    "reindexed": 0,
+    "ms": {
+      "refresh_files": 267.92,
+      "total": 272.76
+    }
+  },
+  "noop_fast": {
+    "reindexed": 0,
+    "ms": {
+      "refresh_files": 179.46,
+      "total": 183.48
+    }
+  },
+  "edit_fast": {
+    "reindexed": 1,
+    "ms": {
+      "store_file": 1.97,
+      "refresh_files": 176.81,
+      "link_topics": 16.67,
+      "link_rpc": 2.13,
+      "link_http": 24.55,
+      "link_python": 60.17,
+      "link_injection": 4.66,
+      "link_spring": 3.13,
+      "link_java": 5.03,
+      "resolve_changes": 116.45,
+      "total": 297.94
+    }
+  }
+}

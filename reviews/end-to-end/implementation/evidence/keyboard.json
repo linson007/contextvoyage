@@ -1,0 +1,60 @@
+{
+  "after_resize": [
+    {
+      "engine": "webkit",
+      "runs": 90,
+      "errors": [],
+      "mutations": 0
+    },
+    {
+      "engine": "chrome",
+      "runs": 90,
+      "errors": [],
+      "mutations": 0
+    }
+  ],
+  "before": {
+    "received_with_focus": 16,
+    "moved": 9,
+    "offsets_px": [
+      9,
+      3,
+      0,
+      0,
+      0,
+      0,
+      4,
+      2,
+      0,
+      2,
+      1,
+      3,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "after": {
+    "received_with_focus": 16,
+    "moved": 16,
+    "offsets_px": [
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40
+    ]
+  }
+}

@@ -47,6 +47,38 @@ class Deployment(unittest.TestCase):
             compose_runtime.gateway()
         self.assertEqual(list(self.home.iterdir()), [])
 
+    def test_evidence_requires_explicit_opt_in_and_registered_plan(self):
+        with (
+            patch.dict(os.environ, EXISTING_ONLY="true", REVIEW_PORTAL="false", REVIEW_EVIDENCE="true"),
+            patch.object(compose_runtime, "STATE", self.home),
+            patch.object(compose_runtime, "SETTINGS", self.root),
+            patch.object(
+                compose_runtime,
+                "document",
+                return_value={"audience": "https://host.example/mcp", "issuer": "https://id.example"},
+            ),
+            patch.object(compose_runtime.organization, "store"),
+            patch.object(compose_runtime.organization, "settings", return_value=(None, True)),
+            patch.object(compose_runtime.governance, "store") as plans,
+            patch.object(compose_runtime.governance, "current") as current,
+            patch.object(compose_runtime, "launch") as launch,
+        ):
+            with self.assertRaisesRegex(ValueError, "REVIEW_PORTAL"):
+                compose_runtime.gateway()
+            os.environ.update(REVIEW_PORTAL="true", REVIEW_EVIDENCE="false")
+            compose_runtime.gateway()
+            self.assertIn("--review-state", launch.call_args.args)
+            self.assertNotIn("--review-evidence", launch.call_args.args)
+            os.environ.update(REVIEW_EVIDENCE="true")
+            compose_runtime.gateway()
+            plans.assert_called_with(self.home / "reviews.sqlite")
+            self.assertIn("--review-evidence", launch.call_args.args)
+            launch.reset_mock()
+            current.side_effect = ValueError("No registered plan")
+            with self.assertRaisesRegex(ValueError, "No registered plan"):
+                compose_runtime.gateway()
+            launch.assert_not_called()
+
     @unittest.skipUnless(IDENTITY, "Install the identity extra")
     def test_pilot_and_server_use_separate_private_keys_and_public_grants(self):
         with patch.dict(os.environ, CONTEXTVOYAGE_QUERY_PORT="39997"):
@@ -88,8 +120,14 @@ class Deployment(unittest.TestCase):
             self.skipTest("Docker Compose unavailable")
         command = ["docker", "compose", "-f", str(ROOT / "deploy/compose.yaml"), "config", "--format", "json"]
         env = dict(os.environ, CONTEXTVOYAGE_CONFIG=str(self.root), COMPOSE_DISABLE_ENV_FILE="1")
+        env.pop("CONTEXTVOYAGE_REVIEW_EVIDENCE", None)
         config = json.loads(subprocess.check_output(command, cwd=self.home, env=env))
         services = config["services"]
+        self.assertEqual(services["gateway"]["environment"]["REVIEW_EVIDENCE"], "false")
+        env.update(CONTEXTVOYAGE_REVIEWS="true", CONTEXTVOYAGE_REVIEW_EVIDENCE="true")
+        pilot = json.loads(subprocess.check_output(command, cwd=self.home, env=env))["services"]
+        self.assertEqual(pilot["gateway"]["environment"]["REVIEW_EVIDENCE"], "true")
+        self.assertEqual(pilot["gateway"]["environment"]["REVIEW_PORTAL"], "true")
         self.assertTrue(config["networks"]["database"]["internal"])
         self.assertNotIn("ports", services["postgres"])
         self.assertEqual(set(services["postgres"]["networks"]), {"database"})
@@ -156,6 +194,12 @@ class Chart(unittest.TestCase):
         default = self.render()
         self.assertNotIn("--organization=", default)
         self.assertNotIn("--review-state=", default)
+        self.assertNotIn("--review-evidence", normal)
+        self.assertNotIn("--review-evidence", default)
+        pilot = self.render(*scoped, "query.reviews=true", "query.reviewEvidence=true")
+        self.assertEqual(pilot.count("--review-evidence"), 1)
+        self.render(*scoped, "query.reviewEvidence=true", error="Enable query.reviews")
+        self.render(*scoped, "query.reviews=true", "query.reviewEvidence=unexpected", error="boolean")
 
     def test_refuse_multiple_mutable_directories_and_unsafe_graph_names(self):
         for setting in ("query.reviews=true", "query.organization.enabled=true", "query.maintenance=true"):

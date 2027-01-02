@@ -1,0 +1,159 @@
+{
+  "developers": [
+    {
+      "developer": "refunds",
+      "reads": [
+        5,
+        "withheld_stale",
+        6
+      ],
+      "before": [
+        {
+          "mode": "working",
+          "published": [
+            "shipping",
+            "warehouse"
+          ],
+          "private_previous": [
+            "shipping"
+          ],
+          "private_current": [
+            "refunds"
+          ],
+          "status": "matched_base",
+          "summary": "UNKNOWN",
+          "gaps": [
+            "missing_owners"
+          ]
+        },
+        {
+          "mode": "staged",
+          "published": [
+            "shipping",
+            "warehouse"
+          ],
+          "private_previous": [
+            "shipping"
+          ],
+          "private_current": [
+            "shipping"
+          ],
+          "status": "matched_base",
+          "summary": "REVIEW",
+          "gaps": []
+        }
+      ],
+      "after": [
+        {
+          "mode": "working",
+          "published": [
+            "shipping",
+            "warehouse"
+          ],
+          "private_previous": [
+            "shipping"
+          ],
+          "private_current": [
+            "refunds"
+          ],
+          "status": "matched_base",
+          "summary": "UNKNOWN",
+          "gaps": [
+            "missing_owners"
+          ]
+        },
+        {
+          "mode": "staged",
+          "published": [
+            "shipping",
+            "warehouse"
+          ],
+          "private_previous": [
+            "shipping"
+          ],
+          "private_current": [
+            "shipping"
+          ],
+          "status": "matched_base",
+          "summary": "REVIEW",
+          "gaps": []
+        }
+      ],
+      "private_git_preserved": true,
+      "cross_workspace_results": 0
+    },
+    {
+      "developer": "receipts",
+      "reads": [
+        5,
+        "withheld_stale",
+        6
+      ],
+      "before": [
+        {
+          "mode": "working",
+          "published": [],
+          "private_previous": [
+            "shipping"
+          ],
+          "private_current": [
+            "shipping"
+          ],
+          "status": "matched_base",
+          "summary": "REVIEW",
+          "gaps": []
+        },
+        {
+          "mode": "staged",
+          "published": [],
+          "private_previous": [
+            "shipping"
+          ],
+          "private_current": [
+            "receipts"
+          ],
+          "status": "matched_base",
+          "summary": "UNKNOWN",
+          "gaps": [
+            "missing_owners"
+          ]
+        }
+      ],
+      "after": [
+        {
+          "mode": "working",
+          "published": [],
+          "private_previous": [
+            "shipping"
+          ],
+          "private_current": [
+            "shipping"
+          ],
+          "status": "matched_base",
+          "summary": "REVIEW",
+          "gaps": []
+        },
+        {
+          "mode": "staged",
+          "published": [],
+          "private_previous": [
+            "shipping"
+          ],
+          "private_current": [
+            "receipts"
+          ],
+          "status": "matched_base",
+          "summary": "UNKNOWN",
+          "gaps": [
+            "missing_owners"
+          ]
+        }
+      ],
+      "private_git_preserved": true,
+      "cross_workspace_results": 0
+    }
+  ],
+  "shared_publications": 3,
+  "duplicate_workspace_name": true,
+  "replica_unchanged": true
+}

@@ -1,4 +1,6 @@
-include GUIDE.md setup.md engine.py gateway.py GATEWAY.md CONTRIBUTING.md SECURITY.md
+include GUIDE.md setup.md engine.py gateway.py GATEWAY.md CONTRIBUTING.md SECURITY.md CHANGELOG.md
+include editors/vscode/README.md editors/vscode/package.json editors/vscode/extension.js
+include editors/vscode/extension.test.js editors/vscode/extension.host.cjs
 recursive-include tests *.py
 include tests/mcp-v1.json
 recursive-include benchmarks *.py *.json *.cjs

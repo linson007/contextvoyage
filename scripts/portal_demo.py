@@ -36,6 +36,7 @@ async def exchange(app, data):
 if __name__ == "__main__":
     with TemporaryDirectory() as tmp:
         app, sign, plan = application(Path(tmp))
+        app.review_evidence = True
         app.organization = Path(tmp) / "org.sqlite"
         with closing(sqlite3.connect(app.paths[0])) as db, db:
             db.execute(

@@ -1,0 +1,523 @@
+[
+  {
+    "language": "py",
+    "flag": null,
+    "site": "calendar.py:4",
+    "doctor_checks": 6,
+    "matched_transports": 4,
+    "refreshed_same_connection": true,
+    "phases": {
+      "initial": {
+        "status": "matched",
+        "cited": [
+          "calendar.py:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "enabled": {
+        "status": "matched",
+        "cited": [
+          "calendar.py:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "edited": {
+        "status": "matched",
+        "cited": [
+          "calendar.py:4"
+        ],
+        "source": "withheld_stale",
+        "warnings": [
+          "uncited_files_unchecked",
+          "working_tree_changed"
+        ],
+        "working_tree": "changed_or_unavailable"
+      },
+      "removed": {
+        "status": "no_visible_callers",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "call_path_unverified",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "restored": {
+        "status": "matched",
+        "cited": [
+          "calendar.py:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      }
+    }
+  },
+  {
+    "language": "java",
+    "flag": "--java-modules",
+    "site": "src/main/java/Calendar.java:4",
+    "doctor_checks": 6,
+    "matched_transports": 4,
+    "refreshed_same_connection": true,
+    "phases": {
+      "initial": {
+        "status": "unresolved",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "call_path_unverified",
+          "compiler_disabled",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "enabled": {
+        "status": "matched",
+        "cited": [
+          "src/main/java/Calendar.java:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "edited": {
+        "status": "matched",
+        "cited": [
+          "src/main/java/Calendar.java:4"
+        ],
+        "source": "withheld_stale",
+        "warnings": [
+          "uncited_files_unchecked",
+          "working_tree_changed"
+        ],
+        "working_tree": "changed_or_unavailable"
+      },
+      "removed": {
+        "status": "unresolved",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "call_path_unverified",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "restored": {
+        "status": "matched",
+        "cited": [
+          "src/main/java/Calendar.java:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      }
+    }
+  },
+  {
+    "language": "ts",
+    "flag": "--typescript",
+    "site": "calendar.ts:4",
+    "doctor_checks": 6,
+    "matched_transports": 4,
+    "refreshed_same_connection": true,
+    "phases": {
+      "initial": {
+        "status": "unresolved",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "call_path_unverified",
+          "compiler_disabled",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "enabled": {
+        "status": "matched",
+        "cited": [
+          "calendar.ts:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "edited": {
+        "status": "matched",
+        "cited": [
+          "calendar.ts:4"
+        ],
+        "source": "withheld_stale",
+        "warnings": [
+          "uncited_files_unchecked",
+          "working_tree_changed"
+        ],
+        "working_tree": "changed_or_unavailable"
+      },
+      "removed": {
+        "status": "unresolved",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "call_path_unverified",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "restored": {
+        "status": "matched",
+        "cited": [
+          "calendar.ts:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      }
+    }
+  },
+  {
+    "language": "js",
+    "flag": "--typescript",
+    "site": "calendar.js:4",
+    "doctor_checks": 6,
+    "matched_transports": 4,
+    "refreshed_same_connection": true,
+    "phases": {
+      "initial": {
+        "status": "unresolved",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "call_path_unverified",
+          "compiler_disabled",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "enabled": {
+        "status": "matched",
+        "cited": [
+          "calendar.js:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "edited": {
+        "status": "matched",
+        "cited": [
+          "calendar.js:4"
+        ],
+        "source": "withheld_stale",
+        "warnings": [
+          "uncited_files_unchecked",
+          "working_tree_changed"
+        ],
+        "working_tree": "changed_or_unavailable"
+      },
+      "removed": {
+        "status": "unresolved",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "call_path_unverified",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "restored": {
+        "status": "matched",
+        "cited": [
+          "calendar.js:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      }
+    }
+  },
+  {
+    "language": "go",
+    "flag": "--go",
+    "site": "calendar.go:4",
+    "doctor_checks": 6,
+    "matched_transports": 4,
+    "refreshed_same_connection": true,
+    "phases": {
+      "initial": {
+        "status": "unresolved",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "call_path_unverified",
+          "compiler_disabled",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "enabled": {
+        "status": "matched",
+        "cited": [
+          "calendar.go:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "edited": {
+        "status": "matched",
+        "cited": [
+          "calendar.go:4"
+        ],
+        "source": "withheld_stale",
+        "warnings": [
+          "uncited_files_unchecked",
+          "working_tree_changed"
+        ],
+        "working_tree": "changed_or_unavailable"
+      },
+      "removed": {
+        "status": "unresolved",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "call_path_unverified",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "restored": {
+        "status": "matched",
+        "cited": [
+          "calendar.go:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      }
+    }
+  },
+  {
+    "language": "cs",
+    "flag": null,
+    "site": "Calendar.cs:4",
+    "doctor_checks": 6,
+    "matched_transports": 4,
+    "refreshed_same_connection": true,
+    "phases": {
+      "initial": {
+        "status": "matched",
+        "cited": [
+          "Calendar.cs:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "enabled": {
+        "status": "matched",
+        "cited": [
+          "Calendar.cs:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "edited": {
+        "status": "matched",
+        "cited": [
+          "Calendar.cs:4"
+        ],
+        "source": "withheld_stale",
+        "warnings": [
+          "uncited_files_unchecked",
+          "working_tree_changed"
+        ],
+        "working_tree": "changed_or_unavailable"
+      },
+      "removed": {
+        "status": "no_visible_callers",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "csharp_receiver_unverified",
+          "call_path_unverified",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "restored": {
+        "status": "matched",
+        "cited": [
+          "Calendar.cs:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      }
+    }
+  },
+  {
+    "language": "rs",
+    "flag": null,
+    "site": "src/lib.rs:4",
+    "doctor_checks": 6,
+    "matched_transports": 4,
+    "refreshed_same_connection": true,
+    "phases": {
+      "initial": {
+        "status": "matched",
+        "cited": [
+          "src/lib.rs:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "enabled": {
+        "status": "matched",
+        "cited": [
+          "src/lib.rs:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "edited": {
+        "status": "matched",
+        "cited": [
+          "src/lib.rs:4"
+        ],
+        "source": "withheld_stale",
+        "warnings": [
+          "uncited_files_unchecked",
+          "working_tree_changed"
+        ],
+        "working_tree": "changed_or_unavailable"
+      },
+      "removed": {
+        "status": "no_visible_callers",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "call_path_unverified",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "restored": {
+        "status": "matched",
+        "cited": [
+          "src/lib.rs:4"
+        ],
+        "source": "indexed",
+        "warnings": [
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      }
+    }
+  },
+  {
+    "language": "kt",
+    "flag": null,
+    "site": "Calendar.kt:3",
+    "doctor_checks": 6,
+    "matched_transports": 4,
+    "refreshed_same_connection": true,
+    "phases": {
+      "initial": {
+        "status": "unresolved",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "kotlin_typed_calls_unavailable",
+          "call_path_unverified",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "enabled": {
+        "status": "unresolved",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "kotlin_typed_calls_unavailable",
+          "call_path_unverified",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "edited": {
+        "status": "unresolved",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "kotlin_typed_calls_unavailable",
+          "call_path_unverified",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "removed": {
+        "status": "unresolved",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "kotlin_typed_calls_unavailable",
+          "call_path_unverified",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      },
+      "restored": {
+        "status": "unresolved",
+        "cited": [],
+        "source": "indexed",
+        "warnings": [
+          "kotlin_typed_calls_unavailable",
+          "call_path_unverified",
+          "uncited_files_unchecked"
+        ],
+        "working_tree": "cited_files_checked"
+      }
+    }
+  }
+]

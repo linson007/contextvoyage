@@ -38,6 +38,25 @@ class Reliability(unittest.TestCase):
         engine.index(db, root)
         return db, root
 
+    def test_visible_traversal_does_not_check_new_subscribers(self):
+        db, root = self.build({"orders/pub.py": PUBLISH, "cart/sub.py": SUBSCRIBE})
+        (root / "new.py").write_text(SUBSCRIBE)
+        result = graph.run(db, "impact_summary", paths=["orders/pub.py"])
+        self.assertTrue(result["complete"])
+        self.assertTrue(result["analysis"]["traversal_complete"])
+        self.assertFalse(result["snapshot_info"]["coverage"]["working_tree_scanned"])
+        self.assertEqual(result["snapshot_info"]["coverage"]["inventory"], "unknown")
+        self.assertNotIn("new.py", str(result))
+        draft = change_report.build(db, ["orders/pub.py"], root=root)
+        self.assertIn("New callers may be missing", change_report.markdown(draft))
+        graph.restrict(db, ["orders"])
+        restricted = graph.run(db, "impact_summary", paths=["orders/pub.py"])
+        self.assertEqual(
+            restricted["snapshot_info"]["coverage"],
+            dict(scope="granted_index", inventory="unknown", working_tree_scanned=False),
+        )
+        self.assertNotIn("cart", str(restricted))
+
     def test_draft_choices_only_select_current_citations_and_tests(self):
         db, _ = self.build({"orders/pub.py": PUBLISH, "cart/sub.py": SUBSCRIBE})
         report = change_report.build(db, ["orders/pub.py", "missing.py"])

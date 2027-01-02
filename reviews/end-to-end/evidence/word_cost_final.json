@@ -1,0 +1,32 @@
+{
+  "files": 3000,
+  "rows": 71600,
+  "before": {
+    "original": 10616832,
+    "alternative": 3768320,
+    "original_index": 24834048
+  },
+  "all_rows_equal": true,
+  "cases": {
+    "rare": {
+      "words": 0.027,
+      "decoded": 0.034,
+      "group_first": 0.028
+    },
+    "common": {
+      "words": 12.368,
+      "decoded": 20.583,
+      "group_first": 13.178
+    },
+    "mixed": {
+      "words": 6.704,
+      "decoded": 9.246,
+      "group_first": 6.795
+    }
+  },
+  "packed": {
+    "original": 9531392,
+    "alternative": 3559424,
+    "original_index": 23080960
+  }
+}

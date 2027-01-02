@@ -1,0 +1,325 @@
+{
+  "step_ms": {
+    "sample": 824,
+    "init": 397,
+    "doctor": 285,
+    "first_answer": 151,
+    "connect_codex": 247,
+    "connect_claude": 312,
+    "connect_cursor": 301,
+    "compare": 293,
+    "refresh": 388
+  },
+  "doctor_warns_scope": true,
+  "first_paths": [
+    "shipping/listener.py"
+  ],
+  "no_flag_suggests_workspace": true,
+  "codex_skill": true,
+  "claude_skill": true,
+  "cursor_skill": true,
+  "two": {
+    "pins": {
+      "orders": "matched",
+      "shipping": "matched",
+      "warehouse": "unavailable"
+    },
+    "gaps": [
+      "baseline_differences"
+    ],
+    "services": [
+      "shipping"
+    ],
+    "complete": true,
+    "working_tree": "selected_files_checked",
+    "summary_gaps": [
+      "baseline_differences"
+    ],
+    "summary_state": "UNKNOWN",
+    "limitations": [
+      "visible_index_only",
+      "baseline_differences"
+    ]
+  },
+  "matched": {
+    "pins": {
+      "orders": "matched",
+      "shipping": "matched"
+    },
+    "gaps": [],
+    "services": [
+      "shipping"
+    ],
+    "complete": true,
+    "working_tree": "selected_files_checked",
+    "summary_gaps": [],
+    "summary_state": "REVIEW",
+    "limitations": [
+      "visible_index_only"
+    ]
+  },
+  "diverged": {
+    "pins": {
+      "orders": "different",
+      "shipping": "matched"
+    },
+    "gaps": [
+      "baseline_differences"
+    ],
+    "services": [
+      "shipping"
+    ],
+    "complete": true,
+    "working_tree": "selected_files_checked",
+    "summary_gaps": [
+      "baseline_differences"
+    ],
+    "summary_state": "UNKNOWN",
+    "limitations": [
+      "visible_index_only",
+      "baseline_differences"
+    ]
+  },
+  "unlisted": {
+    "pins": {
+      "orders": "matched",
+      "shipping": "unlisted"
+    },
+    "gaps": [
+      "baseline_differences"
+    ],
+    "services": [
+      "shipping"
+    ],
+    "complete": true,
+    "working_tree": "selected_files_checked",
+    "summary_gaps": [
+      "baseline_differences"
+    ],
+    "summary_state": "UNKNOWN",
+    "limitations": [
+      "visible_index_only",
+      "baseline_differences"
+    ]
+  },
+  "edited": {
+    "pins": {
+      "orders": "matched",
+      "shipping": "matched",
+      "warehouse": "unavailable"
+    },
+    "gaps": [
+      "working_tree_changed",
+      "baseline_differences"
+    ],
+    "services": [
+      "shipping"
+    ],
+    "complete": true,
+    "working_tree": "changed_or_unavailable",
+    "summary_gaps": [
+      "working_tree_changed",
+      "baseline_differences"
+    ],
+    "summary_state": "UNKNOWN",
+    "limitations": [
+      "visible_index_only",
+      "working_tree_changed",
+      "baseline_differences"
+    ]
+  },
+  "lookup_dirty": {
+    "status": "matched",
+    "gaps": [
+      "uncited_files_unchecked"
+    ],
+    "working_tree": "cited_files_checked",
+    "subscriptions": [
+      "shipping/listener.py"
+    ]
+  },
+  "compare": {
+    "gaps": [],
+    "summary": {
+      "workspace_coverage": {
+        "languages": {
+          "Python": 3
+        },
+        "code_files": 3,
+        "failed": 0,
+        "source_repositories": [
+          "orders",
+          "shipping"
+        ],
+        "no_indexed_inputs": [],
+        "metadata_only": [],
+        "contract_only": [],
+        "index_readable": true,
+        "repositories": [
+          "orders",
+          "shipping"
+        ],
+        "repository_count": 2,
+        "folders": [
+          "orders",
+          "shipping"
+        ],
+        "expected": null,
+        "missing": null,
+        "truncated": false,
+        "unsupported_extensions": {},
+        "compilers": [],
+        "refreshed_at": "2027-01-01T16:25:29.506916+00:00",
+        "full_refresh": "2027-01-01T16:25:29.506916+00:00"
+      },
+      "paths": 1,
+      "services": 1,
+      "previous_consumers": 1,
+      "current_consumers": 0,
+      "selected_consumers": {
+        "previous": 0,
+        "current": 0
+      },
+      "teams": 1,
+      "contacts": [
+        "team:shop/shipping"
+      ],
+      "prior_callers": 1,
+      "related_policies": 0,
+      "blockers": [],
+      "tests": [
+        "orders/tests/test_cancel.py"
+      ],
+      "unknowns": [],
+      "gaps": [],
+      "policy_checked": false,
+      "partial": false,
+      "state": "REVIEW"
+    }
+  },
+  "compare_mentions_shipping": true,
+  "refreshed": {
+    "pins": {
+      "orders": "matched",
+      "shipping": "matched",
+      "warehouse": "unavailable"
+    },
+    "gaps": [
+      "removed_contract",
+      "baseline_differences"
+    ],
+    "services": [],
+    "complete": true,
+    "working_tree": "selected_files_checked",
+    "summary_gaps": [
+      "removed_contract",
+      "baseline_differences"
+    ],
+    "summary_state": "UNKNOWN",
+    "limitations": [
+      "removed_contract",
+      "visible_index_only",
+      "baseline_differences"
+    ]
+  },
+  "three": {
+    "pins": {
+      "orders": "matched",
+      "shipping": "matched",
+      "warehouse": "matched"
+    },
+    "gaps": [],
+    "services": [
+      "shipping",
+      "warehouse"
+    ],
+    "complete": true,
+    "working_tree": "selected_files_checked",
+    "summary_gaps": [],
+    "summary_state": "REVIEW",
+    "limitations": [
+      "visible_index_only"
+    ]
+  },
+  "paraphrases": {
+    "Who calls cancel_order?": {
+      "intent": "callers",
+      "status": "matched",
+      "caller_edge": true
+    },
+    "Where is cancel_order called from?": {
+      "intent": "callers",
+      "status": "matched",
+      "caller_edge": true
+    },
+    "Which functions call cancel_order?": {
+      "intent": "callers",
+      "status": "matched",
+      "caller_edge": true
+    },
+    "Show usages of cancel_order": {
+      "intent": "lookup",
+      "status": "matched",
+      "caller_edge": true
+    },
+    "Who calls cancel_order()?": {
+      "intent": "callers",
+      "status": "matched",
+      "caller_edge": true
+    },
+    "Find callers of cancel_order": {
+      "intent": "callers",
+      "status": "matched",
+      "caller_edge": true
+    },
+    "What invokes cancel_order?": {
+      "intent": "callers",
+      "status": "matched",
+      "caller_edge": true
+    },
+    "Who calls cancel_order in the tests?": {
+      "intent": "lookup",
+      "status": "matched",
+      "caller_edge": true
+    },
+    "who calls `cancel_order`?": {
+      "intent": "callers",
+      "status": "matched",
+      "caller_edge": true
+    }
+  },
+  "added_uncited": {
+    "status": "matched",
+    "gaps": [
+      "uncited_files_unchecked"
+    ],
+    "working_tree": "cited_files_checked",
+    "subscriptions": [
+      "shipping/listener.py",
+      "warehouse/release.py"
+    ]
+  },
+  "changed_cited": {
+    "status": "matched",
+    "gaps": [
+      "uncited_files_unchecked",
+      "working_tree_changed"
+    ],
+    "working_tree": "changed_or_unavailable",
+    "subscriptions": [
+      "shipping/listener.py",
+      "warehouse/release.py"
+    ]
+  },
+  "after_refresh": {
+    "status": "matched",
+    "gaps": [
+      "uncited_files_unchecked"
+    ],
+    "working_tree": "cited_files_checked",
+    "subscriptions": [
+      "warehouse/another.py",
+      "warehouse/release.py"
+    ]
+  }
+}

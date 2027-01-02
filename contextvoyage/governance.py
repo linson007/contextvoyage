@@ -315,7 +315,7 @@ def status(state, path, *, organization=None):
     )
 
 
-def review(state, db, allowed, tools, actor, writable, action, args, *, owners=None):
+def review(state, db, allowed, tools, actor, writable, action, args, *, owners=None, evidence_origin=None):
     plan = current(state)
     version = plan["version"]
     repos = {k: r for k, r in plan["repositories"].items() if k in allowed}
@@ -331,6 +331,10 @@ def review(state, db, allowed, tools, actor, writable, action, args, *, owners=N
     summary = dashboard_views.freshness(db)
     if not summary["synced"] or summary["environment"] != plan["environment"]:
         raise ValueError("Wrong graph")
+    if action == "published_evidence":
+        from contextvoyage import published_review
+
+        return published_review.export(db, plan, repos, summary, evidence_origin, args)
     if action == "baseline":
         return dict(
             version=version,
@@ -417,10 +421,17 @@ def review(state, db, allowed, tools, actor, writable, action, args, *, owners=N
         )
     if action == "record":
         raise PermissionError
+    from contextvoyage import evidence as evidence_info
+
     return dict(
         version=version,
         environment=plan["environment"],
         repositories=rows,
+        **(
+            {"evidence_generation": evidence_info.token(db)}
+            if evidence_origin and plan["change"] in repos
+            else {}
+        ),
         coverage=analysis_health.summarize(dict(row, revision=row["actual"]) for row in rows),
         paths=plan["paths"] if plan["change"] in repos else [],
         sync_status="current"

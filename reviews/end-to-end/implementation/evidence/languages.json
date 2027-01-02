@@ -1,0 +1,996 @@
+{
+  "original_probes": [
+    {
+      "language": "Python",
+      "compiler": [],
+      "before": {
+        "errors": 0,
+        "status": "matched",
+        "gaps": [],
+        "declaration": true,
+        "caller": true,
+        "relations": [
+          "py_calls"
+        ],
+        "files": 2
+      },
+      "after": {
+        "errors": 0,
+        "status": "no_visible_callers",
+        "gaps": [
+          "call_path_unverified"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "rebuild_equal": true
+    },
+    {
+      "language": "Java",
+      "compiler": [],
+      "before": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "call_path_unverified",
+          "compiler_disabled"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "after": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "call_path_unverified",
+          "compiler_disabled"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "rebuild_equal": true
+    },
+    {
+      "language": "Java",
+      "compiler": [
+        "java"
+      ],
+      "before": {
+        "errors": 0,
+        "status": "matched",
+        "gaps": [],
+        "declaration": true,
+        "caller": true,
+        "relations": [
+          "java_calls"
+        ],
+        "files": 2
+      },
+      "after": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "call_path_unverified"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "rebuild_equal": true
+    },
+    {
+      "language": "TypeScript",
+      "compiler": [],
+      "before": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "call_path_unverified",
+          "compiler_disabled"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "after": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "call_path_unverified",
+          "compiler_disabled"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "rebuild_equal": true
+    },
+    {
+      "language": "TypeScript",
+      "compiler": [
+        "typescript"
+      ],
+      "before": {
+        "errors": 0,
+        "status": "matched",
+        "gaps": [],
+        "declaration": true,
+        "caller": true,
+        "relations": [
+          "ts_calls"
+        ],
+        "files": 2
+      },
+      "after": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "call_path_unverified"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "rebuild_equal": true
+    },
+    {
+      "language": "JavaScript",
+      "compiler": [],
+      "before": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "call_path_unverified",
+          "compiler_disabled"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "after": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "call_path_unverified",
+          "compiler_disabled"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "rebuild_equal": true
+    },
+    {
+      "language": "JavaScript",
+      "compiler": [
+        "typescript"
+      ],
+      "before": {
+        "errors": 0,
+        "status": "matched",
+        "gaps": [],
+        "declaration": true,
+        "caller": true,
+        "relations": [
+          "ts_calls"
+        ],
+        "files": 2
+      },
+      "after": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "call_path_unverified"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "rebuild_equal": true
+    },
+    {
+      "language": "C#",
+      "compiler": [],
+      "before": {
+        "errors": 0,
+        "status": "matched",
+        "gaps": [],
+        "declaration": true,
+        "caller": true,
+        "relations": [
+          "cs_calls"
+        ],
+        "files": 2
+      },
+      "after": {
+        "errors": 0,
+        "status": "no_visible_callers",
+        "gaps": [
+          "csharp_receiver_unverified",
+          "call_path_unverified"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "rebuild_equal": true
+    },
+    {
+      "language": "Go",
+      "compiler": [],
+      "before": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "call_path_unverified",
+          "compiler_disabled"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 3
+      },
+      "after": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "call_path_unverified",
+          "compiler_disabled"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 3
+      },
+      "rebuild_equal": true
+    },
+    {
+      "language": "Go",
+      "compiler": [
+        "go"
+      ],
+      "before": {
+        "errors": 0,
+        "status": "matched",
+        "gaps": [],
+        "declaration": true,
+        "caller": true,
+        "relations": [
+          "go_calls"
+        ],
+        "files": 3
+      },
+      "after": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "call_path_unverified"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 3
+      },
+      "rebuild_equal": true
+    },
+    {
+      "language": "Rust",
+      "compiler": [],
+      "before": {
+        "errors": 0,
+        "status": "matched",
+        "gaps": [],
+        "declaration": true,
+        "caller": true,
+        "relations": [
+          "rust_calls"
+        ],
+        "files": 2
+      },
+      "after": {
+        "errors": 0,
+        "status": "no_visible_callers",
+        "gaps": [
+          "call_path_unverified"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "rebuild_equal": true
+    },
+    {
+      "language": "Kotlin",
+      "compiler": [],
+      "before": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "kotlin_typed_calls_unavailable",
+          "call_path_unverified"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "after": {
+        "errors": 0,
+        "status": "unresolved",
+        "gaps": [
+          "kotlin_typed_calls_unavailable",
+          "call_path_unverified"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "rebuild_equal": true
+    },
+    {
+      "language": "C# static class",
+      "compiler": [],
+      "before": {
+        "errors": 0,
+        "status": "matched",
+        "gaps": [],
+        "declaration": true,
+        "caller": true,
+        "relations": [
+          "cs_calls"
+        ],
+        "files": 2
+      },
+      "after": {
+        "errors": 0,
+        "status": "no_visible_callers",
+        "gaps": [
+          "csharp_receiver_unverified",
+          "call_path_unverified"
+        ],
+        "declaration": true,
+        "caller": false,
+        "relations": [],
+        "files": 2
+      },
+      "rebuild_equal": true
+    }
+  ],
+  "strongest": [
+    {
+      "language": "py",
+      "compiler": [],
+      "holdout": false,
+      "manifest": "d5c28bacca91d4827516dff8be98fa0ecbbe6e7aee9be9684b11208a79029090",
+      "declarations": 40,
+      "positive": 20,
+      "negative": 20,
+      "correct_positive": 20,
+      "correct_negative": 20,
+      "excerpt_covers_caller": 20,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 40,
+      "fresh_equal": true
+    },
+    {
+      "language": "py",
+      "compiler": [],
+      "holdout": true,
+      "manifest": "1b6c24b19cf7e2696fcd05ff6cd7969d58f2ff59bb18f92111ab77bfeea47577",
+      "declarations": 2,
+      "positive": 1,
+      "negative": 1,
+      "correct_positive": 1,
+      "correct_negative": 1,
+      "excerpt_covers_caller": 1,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 2,
+      "fresh_equal": true
+    },
+    {
+      "language": "java",
+      "compiler": [
+        "java"
+      ],
+      "holdout": false,
+      "manifest": "9a3ed0db250146fb93c1d505ccc16a1604448a9b70a5de44880fda8dba0a1570",
+      "declarations": 40,
+      "positive": 20,
+      "negative": 20,
+      "correct_positive": 20,
+      "correct_negative": 20,
+      "excerpt_covers_caller": 20,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 40,
+      "fresh_equal": true
+    },
+    {
+      "language": "java",
+      "compiler": [
+        "java"
+      ],
+      "holdout": true,
+      "manifest": "71af5ef8e8c9e91d05efbfa297c017c41fd1001d1adbc9643421fb780ecb216e",
+      "declarations": 2,
+      "positive": 1,
+      "negative": 1,
+      "correct_positive": 1,
+      "correct_negative": 1,
+      "excerpt_covers_caller": 1,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 2,
+      "fresh_equal": true
+    },
+    {
+      "language": "ts",
+      "compiler": [
+        "typescript"
+      ],
+      "holdout": false,
+      "manifest": "b89a41d056ba09fdb85f195c615bbf85a298c702c7003080c8343698df310b5d",
+      "declarations": 40,
+      "positive": 20,
+      "negative": 20,
+      "correct_positive": 20,
+      "correct_negative": 20,
+      "excerpt_covers_caller": 20,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 40,
+      "fresh_equal": true
+    },
+    {
+      "language": "ts",
+      "compiler": [
+        "typescript"
+      ],
+      "holdout": true,
+      "manifest": "762a97a6ab39328d7044df4423c0e1c2a434f8c1e79b22c90d4375e3eda19459",
+      "declarations": 2,
+      "positive": 1,
+      "negative": 1,
+      "correct_positive": 1,
+      "correct_negative": 1,
+      "excerpt_covers_caller": 1,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 2,
+      "fresh_equal": true
+    },
+    {
+      "language": "js",
+      "compiler": [
+        "typescript"
+      ],
+      "holdout": false,
+      "manifest": "a0fa4b612da9f2ee23d2b912c6e4d3f3a4db1cfaaa96a3e04199b62ef25c6e11",
+      "declarations": 40,
+      "positive": 20,
+      "negative": 20,
+      "correct_positive": 20,
+      "correct_negative": 20,
+      "excerpt_covers_caller": 20,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 40,
+      "fresh_equal": true
+    },
+    {
+      "language": "js",
+      "compiler": [
+        "typescript"
+      ],
+      "holdout": true,
+      "manifest": "7f42d15af8f7cdccc360f85df4ca3f6f03cdc3aba8a4abeac8f0fa43537c6464",
+      "declarations": 2,
+      "positive": 1,
+      "negative": 1,
+      "correct_positive": 1,
+      "correct_negative": 1,
+      "excerpt_covers_caller": 1,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 2,
+      "fresh_equal": true
+    },
+    {
+      "language": "go",
+      "compiler": [
+        "go"
+      ],
+      "holdout": false,
+      "manifest": "720e1c1b73be3d2c20432a1760c034376f70bce3cb3da9d432ff98b06639c2e3",
+      "declarations": 40,
+      "positive": 20,
+      "negative": 20,
+      "correct_positive": 20,
+      "correct_negative": 20,
+      "excerpt_covers_caller": 20,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 40,
+      "fresh_equal": true
+    },
+    {
+      "language": "go",
+      "compiler": [
+        "go"
+      ],
+      "holdout": true,
+      "manifest": "31bf4d90584571b71a0c6602ef1c0e8ac5ccd799545ec4300025885733a352e9",
+      "declarations": 2,
+      "positive": 1,
+      "negative": 1,
+      "correct_positive": 1,
+      "correct_negative": 1,
+      "excerpt_covers_caller": 1,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 2,
+      "fresh_equal": true
+    },
+    {
+      "language": "cs",
+      "compiler": [],
+      "holdout": false,
+      "manifest": "7914cc08c0051718e9822bcd22569748cd7f4c69f625890cdf2555cfa5b786c6",
+      "declarations": 40,
+      "positive": 20,
+      "negative": 20,
+      "correct_positive": 20,
+      "correct_negative": 20,
+      "excerpt_covers_caller": 20,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 40,
+      "fresh_equal": true
+    },
+    {
+      "language": "cs",
+      "compiler": [],
+      "holdout": true,
+      "manifest": "8fde5652e8492c93a3c9ac08aecabc312fd4f27eeb282f0e4a100929cb63b3b1",
+      "declarations": 2,
+      "positive": 1,
+      "negative": 1,
+      "correct_positive": 1,
+      "correct_negative": 1,
+      "excerpt_covers_caller": 1,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 2,
+      "fresh_equal": true
+    },
+    {
+      "language": "rs",
+      "compiler": [],
+      "holdout": false,
+      "manifest": "dc7c55602aaf8c6e79d072f4f650adfd159c09aac4fc08e0df40e322d2d3dc06",
+      "declarations": 40,
+      "positive": 20,
+      "negative": 20,
+      "correct_positive": 20,
+      "correct_negative": 20,
+      "excerpt_covers_caller": 20,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 40,
+      "fresh_equal": true
+    },
+    {
+      "language": "rs",
+      "compiler": [],
+      "holdout": true,
+      "manifest": "c23529fa85b32fb5fd489a9de18840b4091b0955a665f412f80362d2b864d821",
+      "declarations": 2,
+      "positive": 1,
+      "negative": 1,
+      "correct_positive": 1,
+      "correct_negative": 1,
+      "excerpt_covers_caller": 1,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [],
+      "failures": [],
+      "stale_sites": 0,
+      "after_exact": 2,
+      "fresh_equal": true
+    },
+    {
+      "language": "kt",
+      "compiler": [],
+      "holdout": false,
+      "manifest": "49d3303880f880be4dd6e57e7b92fcb598e67ef26768e0558b776e3136c53348",
+      "declarations": 40,
+      "positive": 20,
+      "negative": 20,
+      "correct_positive": 0,
+      "correct_negative": 20,
+      "excerpt_covers_caller": 0,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [
+        "call_path_unverified",
+        "kotlin_typed_calls_unavailable"
+      ],
+      "failures": [
+        "invoiceFee00",
+        "invoiceFee01",
+        "invoiceFee02",
+        "invoiceFee03",
+        "invoiceFee04",
+        "invoiceFee05",
+        "invoiceFee06",
+        "invoiceFee07",
+        "invoiceFee08",
+        "invoiceFee09",
+        "invoiceFee10",
+        "invoiceFee11",
+        "invoiceFee12",
+        "invoiceFee13",
+        "invoiceFee14",
+        "invoiceFee15",
+        "invoiceFee16",
+        "invoiceFee17",
+        "invoiceFee18",
+        "invoiceFee19"
+      ],
+      "stale_sites": 0,
+      "after_exact": 40,
+      "fresh_equal": true
+    },
+    {
+      "language": "kt",
+      "compiler": [],
+      "holdout": true,
+      "manifest": "bc7aa077b5f70ba8da8638c5fed095e24565139949ad8c4a94c7cb8a416098ce",
+      "declarations": 2,
+      "positive": 1,
+      "negative": 1,
+      "correct_positive": 0,
+      "correct_negative": 1,
+      "excerpt_covers_caller": 0,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [
+        "call_path_unverified",
+        "kotlin_typed_calls_unavailable"
+      ],
+      "failures": [
+        "weekStart"
+      ],
+      "stale_sites": 0,
+      "after_exact": 2,
+      "fresh_equal": true
+    }
+  ],
+  "syntax": [
+    {
+      "language": "java",
+      "compiler": [],
+      "holdout": false,
+      "manifest": "9a3ed0db250146fb93c1d505ccc16a1604448a9b70a5de44880fda8dba0a1570",
+      "declarations": 40,
+      "positive": 20,
+      "negative": 20,
+      "correct_positive": 0,
+      "correct_negative": 20,
+      "excerpt_covers_caller": 0,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [
+        "call_path_unverified",
+        "compiler_disabled"
+      ],
+      "failures": [
+        "invoiceFee00",
+        "invoiceFee01",
+        "invoiceFee02",
+        "invoiceFee03",
+        "invoiceFee04",
+        "invoiceFee05",
+        "invoiceFee06",
+        "invoiceFee07",
+        "invoiceFee08",
+        "invoiceFee09",
+        "invoiceFee10",
+        "invoiceFee11",
+        "invoiceFee12",
+        "invoiceFee13",
+        "invoiceFee14",
+        "invoiceFee15",
+        "invoiceFee16",
+        "invoiceFee17",
+        "invoiceFee18",
+        "invoiceFee19"
+      ],
+      "stale_sites": 0,
+      "after_exact": 40,
+      "fresh_equal": true
+    },
+    {
+      "language": "java",
+      "compiler": [],
+      "holdout": true,
+      "manifest": "71af5ef8e8c9e91d05efbfa297c017c41fd1001d1adbc9643421fb780ecb216e",
+      "declarations": 2,
+      "positive": 1,
+      "negative": 1,
+      "correct_positive": 0,
+      "correct_negative": 1,
+      "excerpt_covers_caller": 0,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [
+        "call_path_unverified",
+        "compiler_disabled"
+      ],
+      "failures": [
+        "weekStart"
+      ],
+      "stale_sites": 0,
+      "after_exact": 2,
+      "fresh_equal": true
+    },
+    {
+      "language": "ts",
+      "compiler": [],
+      "holdout": false,
+      "manifest": "b89a41d056ba09fdb85f195c615bbf85a298c702c7003080c8343698df310b5d",
+      "declarations": 40,
+      "positive": 20,
+      "negative": 20,
+      "correct_positive": 0,
+      "correct_negative": 20,
+      "excerpt_covers_caller": 0,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [
+        "call_path_unverified",
+        "compiler_disabled"
+      ],
+      "failures": [
+        "invoiceFee00",
+        "invoiceFee01",
+        "invoiceFee02",
+        "invoiceFee03",
+        "invoiceFee04",
+        "invoiceFee05",
+        "invoiceFee06",
+        "invoiceFee07",
+        "invoiceFee08",
+        "invoiceFee09",
+        "invoiceFee10",
+        "invoiceFee11",
+        "invoiceFee12",
+        "invoiceFee13",
+        "invoiceFee14",
+        "invoiceFee15",
+        "invoiceFee16",
+        "invoiceFee17",
+        "invoiceFee18",
+        "invoiceFee19"
+      ],
+      "stale_sites": 0,
+      "after_exact": 40,
+      "fresh_equal": true
+    },
+    {
+      "language": "ts",
+      "compiler": [],
+      "holdout": true,
+      "manifest": "762a97a6ab39328d7044df4423c0e1c2a434f8c1e79b22c90d4375e3eda19459",
+      "declarations": 2,
+      "positive": 1,
+      "negative": 1,
+      "correct_positive": 0,
+      "correct_negative": 1,
+      "excerpt_covers_caller": 0,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [
+        "call_path_unverified",
+        "compiler_disabled"
+      ],
+      "failures": [
+        "weekStart"
+      ],
+      "stale_sites": 0,
+      "after_exact": 2,
+      "fresh_equal": true
+    },
+    {
+      "language": "js",
+      "compiler": [],
+      "holdout": false,
+      "manifest": "a0fa4b612da9f2ee23d2b912c6e4d3f3a4db1cfaaa96a3e04199b62ef25c6e11",
+      "declarations": 40,
+      "positive": 20,
+      "negative": 20,
+      "correct_positive": 0,
+      "correct_negative": 20,
+      "excerpt_covers_caller": 0,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [
+        "call_path_unverified",
+        "compiler_disabled"
+      ],
+      "failures": [
+        "invoiceFee00",
+        "invoiceFee01",
+        "invoiceFee02",
+        "invoiceFee03",
+        "invoiceFee04",
+        "invoiceFee05",
+        "invoiceFee06",
+        "invoiceFee07",
+        "invoiceFee08",
+        "invoiceFee09",
+        "invoiceFee10",
+        "invoiceFee11",
+        "invoiceFee12",
+        "invoiceFee13",
+        "invoiceFee14",
+        "invoiceFee15",
+        "invoiceFee16",
+        "invoiceFee17",
+        "invoiceFee18",
+        "invoiceFee19"
+      ],
+      "stale_sites": 0,
+      "after_exact": 40,
+      "fresh_equal": true
+    },
+    {
+      "language": "js",
+      "compiler": [],
+      "holdout": true,
+      "manifest": "7f42d15af8f7cdccc360f85df4ca3f6f03cdc3aba8a4abeac8f0fa43537c6464",
+      "declarations": 2,
+      "positive": 1,
+      "negative": 1,
+      "correct_positive": 0,
+      "correct_negative": 1,
+      "excerpt_covers_caller": 0,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [
+        "call_path_unverified",
+        "compiler_disabled"
+      ],
+      "failures": [
+        "weekStart"
+      ],
+      "stale_sites": 0,
+      "after_exact": 2,
+      "fresh_equal": true
+    },
+    {
+      "language": "go",
+      "compiler": [],
+      "holdout": false,
+      "manifest": "720e1c1b73be3d2c20432a1760c034376f70bce3cb3da9d432ff98b06639c2e3",
+      "declarations": 40,
+      "positive": 20,
+      "negative": 20,
+      "correct_positive": 0,
+      "correct_negative": 20,
+      "excerpt_covers_caller": 0,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [
+        "call_path_unverified",
+        "compiler_disabled"
+      ],
+      "failures": [
+        "invoiceFee00",
+        "invoiceFee01",
+        "invoiceFee02",
+        "invoiceFee03",
+        "invoiceFee04",
+        "invoiceFee05",
+        "invoiceFee06",
+        "invoiceFee07",
+        "invoiceFee08",
+        "invoiceFee09",
+        "invoiceFee10",
+        "invoiceFee11",
+        "invoiceFee12",
+        "invoiceFee13",
+        "invoiceFee14",
+        "invoiceFee15",
+        "invoiceFee16",
+        "invoiceFee17",
+        "invoiceFee18",
+        "invoiceFee19"
+      ],
+      "stale_sites": 0,
+      "after_exact": 40,
+      "fresh_equal": true
+    },
+    {
+      "language": "go",
+      "compiler": [],
+      "holdout": true,
+      "manifest": "31bf4d90584571b71a0c6602ef1c0e8ac5ccd799545ec4300025885733a352e9",
+      "declarations": 2,
+      "positive": 1,
+      "negative": 1,
+      "correct_positive": 0,
+      "correct_negative": 1,
+      "excerpt_covers_caller": 0,
+      "extra_sites": 0,
+      "unexpected_relations": 0,
+      "warnings": [
+        "call_path_unverified",
+        "compiler_disabled"
+      ],
+      "failures": [
+        "weekStart"
+      ],
+      "stale_sites": 0,
+      "after_exact": 2,
+      "fresh_equal": true
+    }
+  ]
+}

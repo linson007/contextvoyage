@@ -1,0 +1,263 @@
+{
+  "pages": [
+    {
+      "file": "accuracy.html",
+      "same": true,
+      "bytes": 147648
+    },
+    {
+      "file": "agent-context.html",
+      "same": true,
+      "bytes": 37192
+    },
+    {
+      "file": "batches.html",
+      "same": true,
+      "bytes": 29008
+    },
+    {
+      "file": "changelog.html",
+      "same": true,
+      "bytes": 118959
+    },
+    {
+      "file": "codegraph.html",
+      "same": true,
+      "bytes": 52507
+    },
+    {
+      "file": "commerce-enterprise.html",
+      "same": true,
+      "bytes": 2067
+    },
+    {
+      "file": "commerce-portal.html",
+      "same": true,
+      "bytes": 1025
+    },
+    {
+      "file": "commerce.html",
+      "same": true,
+      "bytes": 2051
+    },
+    {
+      "file": "compare.html",
+      "same": true,
+      "bytes": 41495
+    },
+    {
+      "file": "compiler.html",
+      "same": true,
+      "bytes": 61624
+    },
+    {
+      "file": "context.html",
+      "same": true,
+      "bytes": 88512
+    },
+    {
+      "file": "contributing.html",
+      "same": true,
+      "bytes": 45913
+    },
+    {
+      "file": "dashboard.html",
+      "same": true,
+      "bytes": 4386
+    },
+    {
+      "file": "database.html",
+      "same": true,
+      "bytes": 30078
+    },
+    {
+      "file": "deployments.html",
+      "same": true,
+      "bytes": 33014
+    },
+    {
+      "file": "developer.html",
+      "same": true,
+      "bytes": 32065
+    },
+    {
+      "file": "discovery.html",
+      "same": true,
+      "bytes": 16590
+    },
+    {
+      "file": "docs.html",
+      "same": true,
+      "bytes": 163515
+    },
+    {
+      "file": "enterprise-dashboard.html",
+      "same": true,
+      "bytes": 4472
+    },
+    {
+      "file": "enterprise-review.html",
+      "same": true,
+      "bytes": 33188
+    },
+    {
+      "file": "enterprise.html",
+      "same": true,
+      "bytes": 74051
+    },
+    {
+      "file": "evaluation.html",
+      "same": true,
+      "bytes": 30222
+    },
+    {
+      "file": "gateway.html",
+      "same": true,
+      "bytes": 42487
+    },
+    {
+      "file": "how-it-works.html",
+      "same": true,
+      "bytes": 14389
+    },
+    {
+      "file": "identity.html",
+      "same": true,
+      "bytes": 18936
+    },
+    {
+      "file": "index.html",
+      "same": true,
+      "bytes": 24164
+    },
+    {
+      "file": "injection.html",
+      "same": true,
+      "bytes": 35701
+    },
+    {
+      "file": "investigation.html",
+      "same": true,
+      "bytes": 33129
+    },
+    {
+      "file": "operations.html",
+      "same": true,
+      "bytes": 31365
+    },
+    {
+      "file": "organization.html",
+      "same": true,
+      "bytes": 66144
+    },
+    {
+      "file": "playground.html",
+      "same": true,
+      "bytes": 31049
+    },
+    {
+      "file": "products.html",
+      "same": true,
+      "bytes": 16661
+    },
+    {
+      "file": "providers.html",
+      "same": true,
+      "bytes": 53170
+    },
+    {
+      "file": "public-benchmark.html",
+      "same": true,
+      "bytes": 45906
+    },
+    {
+      "file": "readiness.html",
+      "same": true,
+      "bytes": 36987
+    },
+    {
+      "file": "regressions.html",
+      "same": true,
+      "bytes": 85706
+    },
+    {
+      "file": "review-portal.html",
+      "same": true,
+      "bytes": 4499
+    },
+    {
+      "file": "roadmap.html",
+      "same": true,
+      "bytes": 20112
+    },
+    {
+      "file": "security.html",
+      "same": true,
+      "bytes": 40665
+    },
+    {
+      "file": "setup.html",
+      "same": true,
+      "bytes": 46142
+    },
+    {
+      "file": "shadow.html",
+      "same": true,
+      "bytes": 112014
+    },
+    {
+      "file": "slices.html",
+      "same": true,
+      "bytes": 12623
+    },
+    {
+      "file": "small-team.html",
+      "same": true,
+      "bytes": 42369
+    },
+    {
+      "file": "sourcegraphcomparision.html",
+      "same": true,
+      "bytes": 7522
+    },
+    {
+      "file": "spring.html",
+      "same": true,
+      "bytes": 38587
+    },
+    {
+      "file": "system.html",
+      "same": true,
+      "bytes": 21799
+    },
+    {
+      "file": "team.html",
+      "same": true,
+      "bytes": 20006
+    },
+    {
+      "file": "tools.html",
+      "same": true,
+      "bytes": 43997
+    },
+    {
+      "file": "user-workflows.html",
+      "same": true,
+      "bytes": 18643
+    },
+    {
+      "file": "vscode.html",
+      "same": true,
+      "bytes": 11623
+    },
+    {
+      "file": "walkthrough.html",
+      "same": true,
+      "bytes": 24809
+    }
+  ],
+  "wheel": "contextvoyage-1.1.84-py3-none-any.whl",
+  "sha256_verified": true,
+  "entries": 175,
+  "different_entries": []
+}

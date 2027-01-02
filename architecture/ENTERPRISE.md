@@ -10,6 +10,8 @@ With signed CI, each repository publishes its own dependency facts after a merge
 
 ```mermaid
 flowchart LR
+    accTitle: Publication and query hosts
+    accDescr: Signed builds and push notifications reach the ingest service. PostgreSQL supplies two query hosts serving agents and pull requests.
     A["Repository build"] -->|signed facts| B["Ingest service"]
     G["Git push webhook"] -->|new commit| B
     B --> C[("PostgreSQL")]
@@ -423,7 +425,7 @@ contextvoyage-governance --state reviews.sqlite history cart --version 1
 
 To inspect the active policy on the operator machine, run `contextvoyage web --graph graph.sqlite --review-state reviews.sqlite` and open **Enterprise review**. Filter to repositories awaiting verification. **Reload policy** recomputes the check. The view is read-only and shows the complete registered domain. Never share the private dashboard link.
 
-The newest registered version is active. Increase the version for every change to the plan, including reviewer changes. This starts a new set of decisions. Previous decisions remain accessible to the operator. Use separate state files and gateway instances for simultaneous release plans. The status command returns the private impact report and pending repositories. Expect exit 2 while reviews are outstanding.
+The newest registered version is active. Increase the version for every change to the plan, including reviewer changes. This starts a new set of decisions. Previous decisions remain accessible to the operator. Use separate state files and gateway instances for simultaneous release plans. The status command returns the private impact report and pending repositories. Expect exit 2 while reviews are outstanding. When a release changes, [check the graph and policy together](READINESS.md#check-release-changes-during-synchronization) on each query host before returning it to service.
 
 ### Start the shared portal
 
@@ -453,6 +455,48 @@ contextvoyage team-review --workspace shop --baseline baseline.json orders/api.p
 ```
 
 The local report pairs the visible release pins with the last indexed checkout commits by repository name. A missing, different or unlisted checkout is flagged. Working tree changes can differ even when commits match. No local files or prompts are uploaded. Use the portal's **Change review** for visible callers on the published graph.
+
+With `--json`, a mismatch appears as `baseline_differences` in `gaps`, `summary.gaps` and `snapshot_info.limitations`. The summary becomes `UNKNOWN` unless a blocker takes precedence. A complete traversal of the visible graph can still have these limitations. Regenerate older drafts to include baseline warnings in their summaries.
+
+### Compare a private proposal with published callers
+
+This optional pilot transfers one **read-only, scoped snapshot from the portal to the developer**. It is disabled by default. A service owner can enable `--review-evidence` on the HTTP gateway alongside `--review-state` after approving offline copies. Leave it off when policy requires immediate revocation. The local command never calls a server. No local checkout, patch, new symbol, path or prompt is sent to the portal.
+
+1. Open the registry using your normal grant. Check the policy version, environment and registered change paths. Select **Download published evidence**. Keep the file private outside the checkout. Record the SHA-256 value from the authenticated portal separately. A checksum obtained from the file itself cannot establish its origin.
+2. From the private workspace, select all original registered paths, even for a deletion. Set `PUBLISHED_FILE` to the full path of the download and `PUBLISHED_SHA256` to the portal value. Use `--staged` to compare the Git staging area. Include an added replacement path with another `--file` if needed.
+
+   ```sh
+   ctxv review --workspace "$PWD" --file orders/api.py \
+     --published-evidence "$PUBLISHED_FILE" --evidence-sha256 "$PUBLISHED_SHA256" --json
+   ```
+
+3. Compare **published callers** with **local proposal**. Check the named repository, Git base and original file digest. Keep the two sets separate. Even a matching release head says nothing about unscanned or excluded files. If the comparison is unavailable, rerun without the two evidence options for a private review. Delete the download according to the same retention rules as a private draft.
+
+#### Use the private dashboard
+
+From the private workspace run `ctxv web --workspace "$PWD"`. Open **Team review → Local Changes** and choose **Compare changes** with working files or staged files. Select the registered paths. For a staged deletion, leave the original path selected even if a working copy now exists.
+
+Open **Compare with published callers**. Select the authorized JSON and paste the separate SHA-256 from the portal. Choose **Build review draft**. The browser sends the file contents to this computer's authenticated loopback dashboard. The dashboard verifies them using the same checks as the CLI. It does not contact the portal or store the download in the index. Use the CLI for files over 32 KiB or if the paths and file exceed the 64 KiB dashboard request limit. The CLI accepts up to 1 MiB.
+
+The two columns have different scopes. Open **Published revisions and scope** to check the registered paths and release pins against the selected paths and private Git base. A missing or mismatched base requires investigation. The lower summary, editable Markdown and browser draft history omit the downloaded caller details. They can still include local callers, private paths and coverage warnings. The panel clears when the selection changes, the page closes or the snapshot expires. **Remove download from review** clears the inputs. Delete the separately downloaded file according to your team's retention rules.
+
+#### Evidence exchange v1
+
+Rehearse the workflow with `python3 -m benchmarks.benchmark_published_review` from a checkout with Git and the identity extra. The signed Commerce fixture gives a developer only Orders. After a private topic rename the local side shows zero visible consumers. The prior side shows Shipping and Warehouse, only Shipping, or neither depending on the grant. The script checks every published citation against the committed source, a staged deletion, revocation and the unchanged local index. The publisher and portal use in-process transport. Use `--cli` with an absolute path to check a trusted installed build.
+
+The server rechecks the normal read grant, directory, whole-repository selection, `impact_summary` permission, audit availability, policy version, graph generation and release pins at export time. The request accepts only the version and scoped generation shown in the registry. The registered policy supplies paths. A stale sync, uncertain head, missing publication digest or changed grant prevents export. The original pin-only **Download scoped baseline** format remains separate.
+
+The UTF-8 JSON artifact identifies the server origin, environment, policy version, scoped generation, capture, sync and expiry times, permitted repository names with full Git revisions and publication digests, original path digests, and visible service citations with owners, relation, path, line and digest. The artifact omits source, prompts, account identifiers, graph chains and excluded repository names or totals. Partial traversal, pagination, sampling and parse gaps are explicit. The download expires after at most 15 minutes or at the release sync deadline, whichever comes first.
+
+The CLI checks the independently supplied digest, format, sizes, timestamps and paths before use. It binds the changed repository by the exact active top-level checkout, selected Git base and original file digests. Different or ambiguous bases keep the lists separate and flag uncertainty. An expired copy supplies no callers. A downloaded file cannot detect later revocations or changing heads. Verify current access and revisions in the portal before sharing. The comparison stays advisory and never authorizes a release.
+
+A `matched_base` result applies to the original registered paths. If you include other files, such as a new replacement publisher, the local section lists `additional_paths`. The summary flags `published_scope_differs` and stays `UNKNOWN` unless a blocker takes precedence. Check these files separately. The published list cannot answer questions about extra private files.
+
+#### What a local replacement would require
+
+The portal export omits topic identifiers, so it cannot reconstruct a proposed cross-team graph. A separate experiment in the checkout, `python3 -m benchmarks.benchmark_private_overlay`, uses three synthetic repositories and an explicit test grant to complete, static Python topic facts. Install the identity extra first. The experiment pins repository identities, the active branch, base commits, original digests, publication and grant. It replaces changed files locally and retains removed publishers only on the prior side. It compares each result against a full rebuild of the allowed checkouts.
+
+The experiment falls back to separate views on a stale replica, a changed grant or branch, a moved publication, ambiguous identity, parse error or incomplete set. It has no production endpoint. Other languages, dynamic topics, path-level ownership and paging still require separate validation. Keep the portal and private lists separate in normal use.
 
 ### Enforce the release policy
 

@@ -14,6 +14,8 @@ The first query leads from the HTTP call to the function that sent it, the call 
 
 ```mermaid
 flowchart TD
+    accTitle: Quantity flow in a warehouse release
+    accDescr: The event quantity feeds release_stock only when the event is confirmed. The release function sends a POST to the warehouse management system.
     subgraph F["release(event)"]
       A["event.quantity"] --> B["quantity"]
       subgraph G["if event.confirmed"]

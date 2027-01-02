@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -222,6 +223,142 @@ class Transfer(EnterpriseFixture):
 
 @unittest.skipUnless(importlib.util.find_spec("cryptography"), "Install the identity extra")
 class Hybrid(EnterpriseFixture):
+    def test_private_proposal_against_scoped_publication(self):
+        from contextvoyage import published_review
+
+        local = self.home / "dev"
+        for name in ("orders", "shipping"):
+            shutil.copytree(self.source.root / name, local / name)
+        private = self.home / "private"
+
+        def cli(*args, ok=True):
+            p = subprocess.run(
+                [sys.executable, "-m", "contextvoyage", *args, "--home", private],
+                capture_output=True,
+                text=True,
+                timeout=40,
+            )
+            self.assertEqual(p.returncode, 0 if ok else 2, p.stderr)
+            return p.stdout if ok else p.stderr
+
+        cli("init", local, "--yes", "--client", "none")
+        publisher = local / "orders/api.py"
+        publisher.write_text(publisher.read_text().replace("order.cancelled", "private.new_topic"))
+        self.send(self.names)
+        replica = self.home / "replica.sqlite"
+        with closing(hub.Store(self.server)) as store:
+            hub.sync(store, replica)
+        governance.register(self.policy, self.plan)
+
+        def download(names):
+            def read(action, args):
+                with governance.store(self.policy) as state, closing(sqlite3.connect(replica)) as db:
+                    return governance.review(
+                        state,
+                        db,
+                        names,
+                        {"impact_summary"},
+                        caller("reader"),
+                        False,
+                        action,
+                        args,
+                        evidence_origin="https://graph.example",
+                    )
+
+            registry = read("registry", {})
+            return read(
+                "published_evidence",
+                dict(version=registry["version"], generation=registry["evidence_generation"]),
+            )
+
+        broad, narrow = download(self.names), download(self.names[:2])
+        self.assertNotIn("private.new_topic", str(broad))
+        self.assertNotIn("warehouse", str(narrow))
+        evidence = self.home / "published.json"
+        args = [
+            "review",
+            "--workspace",
+            "dev",
+            "--file",
+            "orders/api.py",
+            "--published-evidence",
+            evidence,
+            "--evidence-sha256",
+        ]
+
+        def review(export, *options):
+            evidence.write_text(export["document"])
+            return json.loads(cli(*args, export["sha256"], "--json", *options))
+
+        result = review(broad)
+        compare = result["published_comparison"]
+        self.assertEqual(compare["status"], "matched_base")
+        for snapshot in (result["snapshot_info"], result["impact"]["snapshot_info"]):
+            self.assertEqual(snapshot["limitations"].count("offline_published_snapshot"), 1)
+        self.assertEqual(compare["local_proposal"]["current_consumers"], 0)
+        self.assertEqual([r["service"] for r in compare["published"]["groups"]], ["shipping", "warehouse"])
+        self.assertIn("Offline snapshot", cli(*args, broad["sha256"]))
+        extra = local / "orders/replacement.py"
+        extra.write_text("def start(): pass\n")
+        extended = review(broad, "--file", "orders/replacement.py")
+        self.assertEqual(extended["published_comparison"]["status"], "matched_base")
+        self.assertEqual(extended["summary"]["state"], "UNKNOWN")
+        self.assertIn("published_scope_differs", extended["summary"]["gaps"])
+        self.assertIn("published_scope_differs", extended["snapshot_info"]["limitations"])
+        self.assertNotIn("replacement.py", str(extended["published_comparison"]["published"]))
+        extra.unlink()
+        limited = review(narrow)
+        self.assertNotIn("warehouse", json.dumps(limited["published_comparison"]))
+        self.assertEqual(len(limited["published_comparison"]["published"]["groups"]), 1)
+        self.assertIn("checksum mismatch", cli(*args, "a" * 64, ok=False))
+        self.assertIn("together", cli(*args[:-1], ok=False))
+        self.assertIn("together", cli(*args, narrow["sha256"], "--mode", "before", ok=False))
+        publisher.unlink()
+        deletion = review(broad)["published_comparison"]
+        self.assertEqual(deletion["local_proposal"]["deleted"], ["orders/api.py"])
+        self.assertEqual(len(deletion["published"]["groups"]), 2)
+        self.assertEqual(
+            review(broad, "--staged")["published_comparison"]["local_proposal"]["current_consumers"], 1
+        )
+        publisher.write_text("def replacement(): pass\n")
+        commit(local / "orders", 1700000600)
+        drift = review(broad)
+        self.assertIn("published_different_base", drift["summary"]["gaps"])
+        self.assertEqual(drift["summary"]["state"], "UNKNOWN")
+        bad = json.loads(broad["document"])
+
+        def repack():
+            body = json.dumps(bad)
+            return dict(document=body, sha256=hashlib.sha256(body.encode()).hexdigest())
+
+        for extra in (
+            {"text": "unexpected"},
+            {"version": True},
+            {"captured": "2099-01-01T00:00:00Z"},
+            {"expires": "2099-01-01T00:00:00Z"},
+            {"paths": {"orders/..\\api.py": "e" * 64}},
+            {"paths": {"ungranted/api.py": "e" * 64}},
+        ):
+            with self.subTest(field=next(iter(extra))):
+                bad = dict(json.loads(broad["document"]), **extra)
+                malformed = repack()
+                evidence.write_text(malformed["document"])
+                with self.assertRaises(ValueError):
+                    published_review.read(evidence, malformed["sha256"])
+        bad = json.loads(broad["document"])
+        bad.update(
+            synced="2020-01-01T00:00:00Z", captured="2020-01-01T00:01:00Z", expires="2020-01-01T00:02:00Z"
+        )
+        expired = review(repack())
+        self.assertIsNone(expired["published_comparison"]["published"])
+        self.assertIn("published_evidence_expired", expired["summary"]["gaps"])
+        bad["groups"][0]["citations"][0]["path"] = "../other.py"
+        invalid = repack()
+        evidence.write_text(invalid["document"])
+        with self.assertRaises(ValueError):
+            published_review.read(evidence, invalid["sha256"])
+        self.assertEqual(self.push.call_count, 3)
+
     def setUp(self):
         super().setUp()
         self.server = self.home / "store.sqlite"

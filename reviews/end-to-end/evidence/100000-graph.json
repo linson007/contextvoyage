@@ -1,0 +1,52 @@
+{
+  "files": 100000,
+  "folders": 25,
+  "mode": "graph",
+  "source_bytes": 14555560,
+  "cold": {
+    "ms": 399389.539,
+    "reindexed": 100000,
+    "bytes": 890089472
+  },
+  "top_bytes": {
+    "words": 194084864,
+    "lookup": 190644224,
+    "flows": 91254784,
+    "bindings": 88477696,
+    "edges": 58519552,
+    "binding_node": 53379072,
+    "binding_symbol": 43712512,
+    "outgoing": 28811264,
+    "incoming": 24702976,
+    "binding_file": 24182784
+  },
+  "edge_count": 500000,
+  "reopen_query_ms": 35.508,
+  "read_ms": {
+    "p50": 40.722,
+    "p95": 53.582,
+    "p99": 60.689
+  },
+  "noop": {
+    "ms": 33755.164,
+    "reindexed": 0,
+    "bytes": 890089472
+  },
+  "edit1": {
+    "ms": 60340.418,
+    "reindexed": 1,
+    "bytes": 890089472
+  },
+  "edit10": {
+    "ms": 52088.873,
+    "reindexed": 10,
+    "bytes": 890109952
+  },
+  "edit100": {
+    "ms": 34216.661,
+    "reindexed": 100,
+    "bytes": 890355712
+  },
+  "free_pages": 1,
+  "peak_mib": 99.0
+}

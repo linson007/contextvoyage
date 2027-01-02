@@ -1,0 +1,289 @@
+{
+  "profiles": {
+    "main_compact": {
+      "version": "1.1.68",
+      "tools": 12,
+      "bytes": 5921,
+      "tokens": 1451
+    },
+    "main_full": {
+      "version": "1.1.68",
+      "tools": 44,
+      "bytes": 21675,
+      "tokens": 5015
+    },
+    "main_planned": {
+      "version": "1.1.68",
+      "tools": 12,
+      "bytes": 5921,
+      "tokens": 1451
+    },
+    "syntax": {
+      "version": "1.1.84",
+      "tools": 1,
+      "bytes": 785,
+      "tokens": 197
+    },
+    "explore": {
+      "version": "1.1.84",
+      "tools": 1,
+      "bytes": 785,
+      "tokens": 197
+    },
+    "codegraph": {
+      "version": "1.6.7",
+      "tools": 1,
+      "bytes": 2137,
+      "tokens": 502
+    }
+  },
+  "tokenizer": "o200k_base",
+  "labels_sha256": "117c45fc41fe675cb359ff716364e11c341e0393752ad43500ea600bfd29e8c8",
+  "groups": {
+    "synthetic": {
+      "questions": 7,
+      "lines": 15,
+      "main_compact": {
+        "complete": 0,
+        "shown": 0,
+        "cited_only": 10,
+        "missing_files": 15,
+        "median_bytes": 1468,
+        "median_tokens": 507,
+        "reads": 12,
+        "complete_after_reads": 4,
+        "shown_after_reads": 10,
+        "median_tokens_with_reads": 926
+      },
+      "main_full": {
+        "complete": 0,
+        "shown": 0,
+        "cited_only": 10,
+        "missing_files": 15,
+        "median_bytes": 1468,
+        "median_tokens": 507,
+        "reads": 12,
+        "complete_after_reads": 4,
+        "shown_after_reads": 10,
+        "median_tokens_with_reads": 926
+      },
+      "main_planned": {
+        "complete": 0,
+        "shown": 0,
+        "cited_only": 11,
+        "missing_files": 15,
+        "median_bytes": 1872,
+        "median_tokens": 680,
+        "reads": 13,
+        "complete_after_reads": 5,
+        "shown_after_reads": 11,
+        "median_tokens_with_reads": 1110
+      },
+      "syntax": {
+        "complete": 3,
+        "shown": 11,
+        "cited_only": 0,
+        "missing_files": 4,
+        "median_bytes": 1606,
+        "median_tokens": 591,
+        "truncated": 0,
+        "status": {
+          "ambiguous": 1,
+          "unresolved": 4,
+          "matched": 2
+        }
+      },
+      "explore": {
+        "complete": 7,
+        "shown": 15,
+        "cited_only": 0,
+        "missing_files": 0,
+        "median_bytes": 1667,
+        "median_tokens": 611,
+        "truncated": 0,
+        "status": {
+          "ambiguous": 1,
+          "found": 1,
+          "matched": 5
+        }
+      },
+      "codegraph": {
+        "complete": 5,
+        "shown": 12,
+        "cited_only": 1,
+        "missing_files": 3,
+        "median_bytes": 822,
+        "median_tokens": 214
+      }
+    },
+    "all": {
+      "questions": 7,
+      "lines": 15,
+      "main_compact": {
+        "complete": 0,
+        "shown": 0,
+        "cited_only": 10,
+        "missing_files": 15,
+        "median_bytes": 1468,
+        "median_tokens": 507,
+        "reads": 12,
+        "complete_after_reads": 4,
+        "shown_after_reads": 10,
+        "median_tokens_with_reads": 926
+      },
+      "main_full": {
+        "complete": 0,
+        "shown": 0,
+        "cited_only": 10,
+        "missing_files": 15,
+        "median_bytes": 1468,
+        "median_tokens": 507,
+        "reads": 12,
+        "complete_after_reads": 4,
+        "shown_after_reads": 10,
+        "median_tokens_with_reads": 926
+      },
+      "main_planned": {
+        "complete": 0,
+        "shown": 0,
+        "cited_only": 11,
+        "missing_files": 15,
+        "median_bytes": 1872,
+        "median_tokens": 680,
+        "reads": 13,
+        "complete_after_reads": 5,
+        "shown_after_reads": 11,
+        "median_tokens_with_reads": 1110
+      },
+      "syntax": {
+        "complete": 3,
+        "shown": 11,
+        "cited_only": 0,
+        "missing_files": 4,
+        "median_bytes": 1606,
+        "median_tokens": 591,
+        "truncated": 0,
+        "status": {
+          "ambiguous": 1,
+          "unresolved": 4,
+          "matched": 2
+        }
+      },
+      "explore": {
+        "complete": 7,
+        "shown": 15,
+        "cited_only": 0,
+        "missing_files": 0,
+        "median_bytes": 1667,
+        "median_tokens": 611,
+        "truncated": 0,
+        "status": {
+          "ambiguous": 1,
+          "found": 1,
+          "matched": 5
+        }
+      },
+      "codegraph": {
+        "complete": 5,
+        "shown": 12,
+        "cited_only": 1,
+        "missing_files": 3,
+        "median_bytes": 822,
+        "median_tokens": 214
+      }
+    }
+  },
+  "lines_by_task": [
+    {
+      "project": "python",
+      "question": "Who calls compute_fee?",
+      "hits": {
+        "main_compact": "11",
+        "main_full": "11",
+        "main_planned": "11",
+        "syntax": "11",
+        "explore": "11",
+        "codegraph": "11"
+      },
+      "explore_status": "ambiguous"
+    },
+    {
+      "project": "barrel",
+      "question": "How does handleUpload reach checkQuota?",
+      "hits": {
+        "main_compact": "101",
+        "main_full": "101",
+        "main_planned": "111",
+        "syntax": "101",
+        "explore": "111",
+        "codegraph": "101"
+      },
+      "explore_status": "found"
+    },
+    {
+      "project": "rust",
+      "question": "Who calls fee?",
+      "hits": {
+        "main_compact": "00",
+        "main_full": "00",
+        "main_planned": "00",
+        "syntax": "11",
+        "explore": "11",
+        "codegraph": "11"
+      },
+      "explore_status": "matched"
+    },
+    {
+      "project": "jsx",
+      "question": "Who calls fee?",
+      "hits": {
+        "main_compact": "00",
+        "main_full": "00",
+        "main_planned": "00",
+        "syntax": "10",
+        "explore": "11",
+        "codegraph": "11"
+      },
+      "explore_status": "matched"
+    },
+    {
+      "project": "go",
+      "question": "Who calls Charge?",
+      "hits": {
+        "main_compact": "11",
+        "main_full": "11",
+        "main_planned": "11",
+        "syntax": "10",
+        "explore": "11",
+        "codegraph": "11"
+      },
+      "explore_status": "matched"
+    },
+    {
+      "project": "java",
+      "question": "Who calls tax?",
+      "hits": {
+        "main_compact": "11",
+        "main_full": "11",
+        "main_planned": "11",
+        "syntax": "10",
+        "explore": "11",
+        "codegraph": "11"
+      },
+      "explore_status": "matched"
+    },
+    {
+      "project": "events",
+      "question": "Who consumes order.cancelled?",
+      "hits": {
+        "main_compact": "11",
+        "main_full": "11",
+        "main_planned": "11",
+        "syntax": "11",
+        "explore": "11",
+        "codegraph": "00"
+      },
+      "explore_status": "matched"
+    }
+  ]
+}

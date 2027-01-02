@@ -1,6 +1,5 @@
 """Offline dependency discovery. Source files are parsed, never imported."""
 
-import argparse
 import hashlib
 import json
 import os
@@ -13,6 +12,7 @@ from functools import partial
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import perf_counter
 from typing import NamedTuple, Optional
 
 from contextvoyage import (
@@ -33,6 +33,7 @@ from contextvoyage import (
     java_bridge,
     java_context,
     py_links,
+    refresh,
     rust_links,
     schemas,
     semantic,
@@ -105,11 +106,13 @@ def sources(
     visit=None,
     subtree=None,
     inactive=(),
+    opened=False,
 ):
     def fail(error):
         raise error
 
-    for directory, dirs, names in os.walk(subtree or root, onerror=fail):
+    walk = os.fwalk if opened else os.walk
+    for directory, dirs, names, *handle in walk(subtree or root, onerror=fail):
         if inactive:
             relative = str(Path(directory).relative_to(root))
             if relative in inactive:
@@ -138,9 +141,12 @@ def sources(
         if only is not None and Path(directory) == root and "." not in only:
             # The registry describes boundaries between the selected folders, so keep it.
             names = [name for name in names if name == services.FILE]
+        relative = Path(directory).relative_to(root)
+        prefix = str(relative) + "/" if relative.parts else ""
         for name in sorted(names):
-            if supported(str((Path(directory) / name).relative_to(root))):
-                yield Path(directory) / name
+            path = prefix + name
+            if supported(path):
+                yield (path, handle[0], name) if opened else Path(directory) / name
             elif skipped is not None:
                 skipped["unsupported_files"] += 1
                 suffix = os.path.splitext(name)[1].lower()
@@ -330,7 +336,9 @@ def index(
     progress=None,
     folder_selection=None,
     job=None,
+    timings=False,
 ):
+    metrics = refresh.Metrics() if timings else None
     only = None
     if folder_selection is not None:
         from contextvoyage import folders
@@ -374,6 +382,8 @@ def index(
         version = INDEX_FORMAT + ":" + "".join(str(int(find_spec(mod) is not None)) for mod in parsers)
         if find_spec("tree_sitter_rust") is not None:
             version += ":rust1"
+        if find_spec("tree_sitter_c_sharp") is not None:
+            version += ":cs-static4"
         if spring_imports:
             version += ":imports=" + spring_config.approved(spring_imports, profile, git_mode, skip)
         if generated and not git_mode:
@@ -387,7 +397,7 @@ def index(
             ):
                 raise ValueError("Expected distinct comma-separated Spring profile names")
             version += ":profile=" + profile
-        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud6:ts-client1:ts-endpoints3:java-bridge1:grammar-retry6:xml-encoding2:js-web3:http-routes7:event-contracts6:schema-fields3:injection3:columns2:batch2"
+        version += f":py{sys.version_info.major}.{sys.version_info.minor}:src-imports2:maven2:java-tests1:rest-avro1:spring-cloud6:ts-client1:ts-endpoints3:java-bridge1:grammar-retry6:xml-encoding2:js-web3:http-routes7:event-contracts6:schema-fields3:injection3:columns3:batch2"
         if skip != SKIP:
             version += ":filters=" + hashlib.sha256(json.dumps(sorted(skip)).encode()).hexdigest()
         if region_chunks:
@@ -472,6 +482,15 @@ def index(
             if typescript:
                 compilers[".ts"] = partial(ts_analysis.compile_files, repository=True)
         stage = None
+        # Only prove unchanged graph inputs for a compatible, standalone filesystem refresh.
+        local_only = bool(
+            previous
+            and previous[0] == version
+            and not (job or git_mode or compilers or profile)
+            and not (runtime_update or generated or spring_imports)
+            and old_metadata.get("mode") == "filesystem"
+            and json.loads(old_metadata.get("folder_selection", "null")) == folder_selection
+        )
         if job is not None:
             from contextvoyage.staging import Stage
 
@@ -506,7 +525,8 @@ def index(
         elif previous and not code and previous[0].replace(":code", "") == version and context.active(db):
             context.clear(db)
             db.execute("UPDATE metadata SET value=? WHERE key='extractors'", (version,))
-        if db.execute("SELECT value FROM metadata WHERE key='extractors'").fetchone() != (version,):
+        reset_files = db.execute("SELECT value FROM metadata WHERE key='extractors'").fetchone() != (version,)
+        if reset_files:
             context.clear(db)
             db.execute("DELETE FROM occurrences")
             for table in (
@@ -530,9 +550,11 @@ def index(
             ):
                 db.execute(f"DELETE FROM {table}")
             db.execute("INSERT OR REPLACE INTO metadata VALUES('extractors',?)", (version,))
-        # On a fresh compiler build, sort the wide search index once. Readers
-        # see both the data and the lookup index at the same commit.
-        bulk_lookup = bool(compilers) and not db.execute("SELECT 1 FROM words LIMIT 1").fetchone()
+        # Build the wide search index once after loading an empty workspace.
+        # Readers see both the data and the lookup index at the same commit.
+        bulk_lookup = (reset_files and not (job or git_mode)) or (
+            bool(compilers) and not db.execute("SELECT 1 FROM words LIMIT 1").fetchone()
+        )
         if bulk_lookup:
             db.execute("DROP INDEX lookup")
         previous_contracts = change_evidence.capture(db, stage, old_metadata, folder_selection, version)
@@ -575,7 +597,7 @@ def index(
             else:
                 db.execute("DELETE FROM history")
                 db.execute("DELETE FROM metadata WHERE key IN ('history_keys','root_checkout')")
-                changed, removed = refresh_files(
+                changed, removed, local_only = refresh_files(
                     db,
                     root,
                     compilers,
@@ -588,17 +610,25 @@ def index(
                     only=only,
                     repository=wide,
                     workspace=scope == "workspace",
+                    local_only=local_only,
+                    reset_files=reset_files,
+                    metrics=metrics,
                 )
 
         if spring_factories is not None:
             java_analysis.verify_factories(db, spring)
         if bulk_lookup:
+            if metrics:
+                lookup_start = perf_counter()
             db.execute("CREATE INDEX lookup ON words(term,node)")
-        if changed or removed:
+            if metrics:
+                metrics.add("build_lookup", lookup_start)
+        rebuild_links = removed or (changed and not local_only)
+        if rebuild_links:
             from contextvoyage import java_routes
 
             java_routes.refresh(db, root, git_mode, stage)
-        resolve_changes(db, folder_selection, old_metadata, stage, changed or removed, profile, job)
+        resolve_changes(db, folder_selection, old_metadata, stage, rebuild_links, profile, job, metrics)
         change_evidence.save(db, previous_contracts)
         model_key = semantic.REVISION + ":file-batches1" if embeddings else "disabled"
         if db.execute("SELECT value FROM metadata WHERE key='model'").fetchone() != (model_key,):
@@ -633,13 +663,18 @@ def index(
         errors = db.execute("SELECT path,error FROM files WHERE error IS NOT NULL").fetchall()
         if job:
             job.update("Committing")
+        if metrics:
+            publish_start = perf_counter()
     result = {"reindexed": changed, "removed": removed, "errors": errors}
+    if metrics:
+        metrics.add("publish", publish_start)
+        result["timings_ms"] = metrics.report()
     if compiler_report is not None:
         result["scip"] = compiler_report
     return result
 
 
-def resolve_changes(db, folder_selection, old_metadata, stage, changed, profile, job) -> None:
+def resolve_changes(db, folder_selection, old_metadata, stage, changed, profile, job, metrics=None) -> None:
     """Rebuild joins after all changed inputs are in the writer transaction."""
     aliases = (folder_selection or {}).get("team_hosts", {})
     previous_aliases = json.loads(old_metadata.get("team_hosts", "{}"))
@@ -654,10 +689,14 @@ def resolve_changes(db, folder_selection, old_metadata, stage, changed, profile,
             if stage is None or family in stage.dirty:
                 if job:
                     job.update("Resolving " + family + " links")
+                if metrics:
+                    start = perf_counter()
                 if stage is not None and family == "deployment":
                     resolve(db, stage.deployment_scopes)
                 else:
                     resolve(db)
+                if metrics:
+                    metrics.add("join_" + family, start)
 
 
 def source_suffix(path):
@@ -692,7 +731,12 @@ def refresh_files(
     only=None,
     repository=False,
     workspace=False,
+    local_only=False,
+    reset_files=False,
+    metrics=None,
 ):
+    if metrics:
+        scan_start = perf_counter()
     stats = dict(db.execute("SELECT path,signature FROM file_stats")) if fast else {}
     old = dict(db.execute("SELECT path,digest FROM files"))
     changed = 0
@@ -714,30 +758,32 @@ def refresh_files(
         if stats_row := checkouts.get(directory or "."):
             stats_row[field] += 1
 
-    for file in sources(root, skipped, skip, progress=progress, only=only, on_repo=register):
-        path = str(file.relative_to(root))
-        if not file.is_file() or file.is_symlink() or root not in file.resolve().parents:
+    for path, directory, name in sources(
+        root, skipped, skip, progress=progress, only=only, on_repo=register, opened=True
+    ):
+        info = refresh.regular_file(directory, name)
+        if info is None:
             continue
+        suffix = source_suffix(path) if compilers or refresh_suffixes else None
         count(path, "files")
         if progress:
             progress.file()
         try:
-            cached = (
-                fast
-                and source_suffix(path) not in compilers
-                and source_suffix(path) not in refresh_suffixes
-                and not populate_code
-            )
+            cached = fast and suffix not in compilers and suffix not in refresh_suffixes and not populate_code
             if cached:
-                info = file.stat()
                 signature = str(
                     (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_mode)
                 )
                 if old.get(path) and signature == stats.get(path):
                     del old[path]
                     continue
-            data = file.read_bytes()
+            if metrics:
+                read_start = perf_counter()
+            data = refresh.read_source(directory, name)
+            if metrics:
+                metrics.add("read", read_start)
         except OSError as exc:
+            local_only = False
             old.pop(path, None)
             clear(db, path)
             db.execute(
@@ -747,8 +793,13 @@ def refresh_files(
             if source_suffix(path) in compilers:
                 dirty.add(compilation_unit(path, java_modules, repository))
             continue
+        if metrics:
+            hash_start = perf_counter()
         digest = hashlib.sha256(data).hexdigest()
-        modified = old.pop(path, None) != digest or source_suffix(path) in refresh_suffixes
+        if metrics:
+            metrics.add("hash", hash_start)
+        before = old.pop(path, None)
+        modified = before != digest or suffix in refresh_suffixes
         if populate_code and not modified and path.endswith(context.SEARCHABLE):
             try:
                 source = source_text(path, data)
@@ -759,16 +810,31 @@ def refresh_files(
                     "SELECT start,end,kind,name FROM regions WHERE path=? ORDER BY rowid", (path,)
                 )
                 context.add(db, path, source, regions)
-        if source_suffix(path) in compilers:
+        if suffix in compilers:
             unit = compilation_unit(path, java_modules, repository)
             units.setdefault(unit, {})[path] = data
             if modified:
                 dirty.add(unit)
         elif modified:
-            store_file(db, path, data, digest)
+            if metrics:
+                extract_start = perf_counter()
+            if local_only and before and path.endswith(".py"):
+                local_only = store_file(db, path, data, digest, check_local=True)
+            elif reset_files:
+                # Every path was cleared in this writer transaction, and this
+                # walk visits each source exactly once. Skip per-file deletes.
+                store_file(db, path, data, digest, empty=True)
+            else:
+                local_only = False
+                store_file(db, path, data, digest)
+            if metrics:
+                metrics.add("extract_store", extract_start)
             changed += 1
         if cached:
             db.execute("INSERT OR REPLACE INTO file_stats VALUES(?,?)", (path, signature))
+    if metrics:
+        metrics.add("scan", scan_start)
+        metrics.durations["scan"] -= sum(metrics.durations[k] for k in ("read", "hash", "extract_store"))
     if progress:
         progress.finish()
     db.execute("INSERT OR REPLACE INTO metadata VALUES('skipped',?)", (json.dumps(skipped, sort_keys=True),))
@@ -781,7 +847,7 @@ def refresh_files(
     for (path,) in db.execute("SELECT path FROM files WHERE error IS NOT NULL"):
         count(path, "errors")
     db.execute("INSERT OR REPLACE INTO metadata VALUES('checkout_stats',?)", (json.dumps(checkouts),))
-    return changed, len(old)
+    return changed, len(old), local_only
 
 
 def refresh_git(
@@ -1006,7 +1072,7 @@ def parse_file(path, data, extra=(), profile=None):
     return ParsedFile(source, regions, ports, flows, records, settings, edges, error)
 
 
-def store_file(db, path, data, digest, extra=(), *, gaps=None):
+def store_file(db, path, data, digest, extra=(), *, gaps=None, check_local=False, empty=False):
     profile = None
     if (
         Path(path).name
@@ -1019,11 +1085,15 @@ def store_file(db, path, data, digest, extra=(), *, gaps=None):
         or (path.endswith((".properties", ".yaml", ".yml")) and handler(path) is cloud_context)
     ):
         profile = db.execute("SELECT value FROM metadata WHERE key='spring_profile'").fetchone()[0]
-    store_parsed(db, path, digest, parse_file(path, data, extra, profile), gaps)
+    parsed = parse_file(path, data, extra, profile)
+    unchanged = check_local and refresh.local_edit(db, path, parsed)
+    store_parsed(db, path, digest, parsed, gaps, empty=empty)
+    return unchanged
 
 
-def store_parsed(db, path, digest, parsed, gaps=None):
-    clear(db, path)
+def store_parsed(db, path, digest, parsed, gaps=None, *, empty=False):
+    if not empty:
+        clear(db, path)
     source, regions, ports, flows, records, settings, edges, error = parsed
     if source is not None and path.endswith(".incident.jsonl") and not error:
         db.executemany("INSERT INTO incidents VALUES(?,?,?,?,?,?,?)", ((path, *r) for r in records))
@@ -1279,134 +1349,9 @@ def index_target(path, base=None, *, require_clone=False, report=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="contextvoyage", description=__doc__)
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    parser.add_argument("--db", type=Path)
-    parser.add_argument(
-        "--organization",
-        dest="directory",
-        type=Path,
-        help="Overlay a trusted organization directory on graph reads",
-    )
-    parser.add_argument("--views", type=Path, help="Trusted local snapshot catalog")
-    selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("--view", help="Named revision set for a read or stdio session")
-    selection.add_argument("--trace-service", help="Select deployed version for incident tools")
-    parser.add_argument(
-        "--allow", action="append", help="Restrict reads to a top-level directory (repeatable)"
-    )
-    actions = parser.add_subparsers(required=True, dest="action")
-    from contextvoyage import enterprise, onboarding, org_cli, ticket
+    from contextvoyage import cli, enterprise, onboarding, org_cli, ticket
 
-    onboarding.register(actions)
-    org_cli.register(actions)
-    enterprise.register(actions)
-    ticket.register(actions, onboarding.workspace_options)
-    for name, description in (
-        ("team-review", "Draft a private change review from indexed files"),
-        ("enterprise-review", "Compare a synchronized graph with expected repository revisions"),
-    ):
-        command = actions.add_parser(name, help=description, description=description)
-        onboarding.workspace_options(command, read=True)
-        command.add_argument("paths", nargs="+", help="One to 100 indexed paths")
-        command.add_argument("--json", action="store_true", help="Print structured data instead of Markdown")
-        if name == "team-review":
-            command.add_argument(
-                "--baseline", type=Path, help="Compare a scoped portal baseline with local commits"
-            )
-        if name == "enterprise-review":
-            command.add_argument(
-                "--expect", required=True, type=Path, help="Operator revision manifest (JSON)"
-            )
-    indexing = actions.add_parser("index")
-    indexing.add_argument("root", type=Path)
-    indexing.add_argument("--include", action="append", default=[], help="Re-enable a skipped directory name")
-    indexing.add_argument(
-        "--exclude", action="append", default=[], help="Skip this directory name (repeatable)"
-    )
-    indexing.add_argument(
-        "--fast", action="store_true", help="Trust unchanged filesystem metadata for non-compiler inputs"
-    )
-    indexing.add_argument("--go", action="store_true", help="Resolve Go packages with go/types")
-    indexing.add_argument(
-        "--java-modules", action="store_true", help="Run javac separately per src/<set>/java tree"
-    )
-    indexing.add_argument(
-        "--java-group",
-        action="append",
-        default=[],
-        help="Compile comma-separated src/<set>/java roots together (repeatable, implies --java-modules)",
-    )
-    indexing.add_argument(
-        "--java-classpath", type=Path, help="Trusted JAR lock file by source set (implies --java-modules)"
-    )
-    add_compiler_scope(indexing)
-    indexing.add_argument("--java", action="store_true", help="Resolve local methods with javac")
-    indexing.add_argument("--semantic", action="store_true", help="Embed local capability labels")
-    indexing.add_argument(
-        "--typescript", action="store_true", help="Resolve calls with the TypeScript compiler"
-    )
-    indexing.add_argument(
-        "--spring-import", action="append", default=[], help="Approved Git sibling properties path"
-    )
-    indexing.add_argument("--spring-profile", help="Ordered active profiles, e.g. qa,east")
-    indexing.add_argument(
-        "--spring-properties", type=Path, help="Private JSON of explicit Spring condition inputs for Java"
-    )
-    indexing.add_argument(
-        "--spring-factories", type=Path, help="Private, source-pinned Spring factory inventory for Java"
-    )
-    indexing.add_argument(
-        "--spring-closed-world",
-        action="store_true",
-        help="Model a complete Java source context and explicit switches, with no external beans",
-    )
-    indexing.add_argument("--springdoc", type=Path, help="Revision-bound generated OpenAPI bundle")
-    indexing.add_argument("--scip-manifest", type=Path, help="Revision-bound CI compiler exports for --git")
-    indexing.add_argument(
-        "--region-chunks", action="store_true", help="Align retained chunks to named source regions"
-    )
-    indexing.add_argument("--code", action="store_true", help="Retain searchable source chunks in SQLite")
-    indexing.add_argument(
-        "--revision", action="append", default=[], help="Pin [checkout=]full_SHA for every Git checkout"
-    )
-    indexing.add_argument(
-        "--require-clone", action="store_true", help="Require copy-on-write storage with --base"
-    )
-    indexing.add_argument("--base", type=Path, help="Seed a new Git index from a private base snapshot")
-    indexing.add_argument("--git", action="store_true", help="Index committed HEAD snapshots only")
-    for tool in graph.TOOLS:
-        action = actions.add_parser(
-            "query" if tool["name"] == "analyze_impact" else tool["name"],
-            aliases=["explore"] if tool["name"] == "contextvoyage_explore" else [],
-            help=tool["description"],
-            description=tool["description"],
-        )
-        onboarding.workspace_options(action, read=True)
-        schema = tool["inputSchema"]
-        for key, spec in schema["properties"].items():
-            if tool["name"] == "review_change" and key == "paths":
-                action.add_argument("paths", nargs="*")
-                continue
-            flag = key if key in schema["required"] else "--" + key
-            action.add_argument(
-                flag,
-                action="append" if spec["type"] == "array" and flag != key else "store",
-                nargs="+" if spec["type"] == "array" and flag == key else None,
-                type=int if spec["type"] == "integer" else str,
-                default=argparse.SUPPRESS,
-                choices=spec.get("enum"),
-            )
-    serve = actions.add_parser("serve")
-    profiles = serve.add_mutually_exclusive_group()
-    profiles.add_argument(
-        "--explore", action="store_true", help="Offer only contextvoyage_explore for coding agents"
-    )
-    profiles.add_argument("--review-tools", action="store_true", help="Offer eight change review tools")
-    profiles.add_argument(
-        "--compact", action="store_true", help="Offer twelve core MCP tools in this stdio session"
-    )
-    onboarding.workspace_options(serve, read=True)
+    parser = cli.build_parser()
     args = parser.parse_args()
     if args.action == "explore":
         args.action = "contextvoyage_explore"
@@ -1449,7 +1394,8 @@ def main():
             except (ValueError, OSError) as exc:
                 parser.error(str(exc))
         elif home:
-            parser.error("Use --home with --workspace for reads.")
+            retry = "" if args.db or args.views or args.allow else onboarding.read_retry(home)
+            parser.error("Use --home with --workspace for reads." + retry)
     pins = None
     if args.views or args.view or args.trace_service:
         if (
@@ -1479,6 +1425,7 @@ def main():
             return onboarding.run(args)
         except (ValueError, OSError, sqlite3.Error, subprocess.SubprocessError) as exc:
             parser.error(str(exc))
+    implicit_db = args.db is None
     args.db = args.db or Path("dependencies.sqlite")
     if args.action == "index":
         if args.allow:
@@ -1516,6 +1463,7 @@ def main():
                 include=args.include,
                 exclude=args.exclude,
                 fast=args.fast,
+                timings=args.timings,
             )
             if (
                 args.typescript
@@ -1531,9 +1479,10 @@ def main():
             result.update(report)
     else:
         if not args.db.is_file():
+            retry = onboarding.read_retry(None) if implicit_db and not args.allow else ""
             parser.error(
                 "Database missing. For an initialized project, pass --workspace NAME_OR_PATH "
-                "(see contextvoyage workspaces list). For a standalone database, run index first."
+                "(see contextvoyage workspaces list). For a standalone database, run index first." + retry
             )
         with closing(sqlite3.connect(args.db.resolve().as_uri() + "?mode=ro", uri=True)) as db:
             try:
@@ -1583,9 +1532,14 @@ def main():
                         if selector is not None and not args.allow and args.action == "team-review"
                         else None
                     )
-                    report = change_report.build(db, args.paths, manifest, root=root)
-                    if getattr(args, "baseline", None):
-                        change_report.compare_baseline(db, report, json_util.read_artifact(args.baseline))
+                    baseline = getattr(args, "baseline", None)
+                    report = change_report.build(
+                        db,
+                        args.paths,
+                        manifest,
+                        root=root,
+                        baseline=json_util.read_artifact(baseline) if baseline else None,
+                    )
                     print(json.dumps(report, indent=2) if args.json else change_report.markdown(report))
                 except (ValueError, OSError, sqlite3.Error) as exc:
                     parser.error(str(exc))
@@ -1632,6 +1586,7 @@ def main():
                         print(json.dumps(reply, separators=(",", ":")), flush=True)
                 return
             kwargs = vars(args).copy()
+            brief = kwargs.pop("brief", False) if args.action == "contextvoyage_explore" else False
             if args.action == "review_change" and not kwargs.get("paths"):
                 kwargs.pop("paths", None)
             del kwargs["views"], kwargs["view"], kwargs["trace_service"]
@@ -1639,6 +1594,11 @@ def main():
             try:
                 name = "analyze_impact" if args.action == "query" else args.action
                 result = graph.run_tool(db, name, kwargs, root=local_root)
+                if brief:
+                    from contextvoyage import explore_session
+
+                    print(json.dumps(explore_session.brief(result), separators=(",", ":")))
+                    return
             except ValueError as exc:
                 parser.error(str(exc))
     print(json.dumps(result, indent=2))

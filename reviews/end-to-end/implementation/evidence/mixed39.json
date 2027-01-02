@@ -1,0 +1,160 @@
+{
+  "python": "3.9.6",
+  "tables": [
+    "edges",
+    "bindings",
+    "files",
+    "flows",
+    "regions",
+    "excerpts",
+    "words",
+    "concepts",
+    "call_gaps",
+    "incidents",
+    "occurrences",
+    "spring_settings",
+    "spring_specs"
+  ],
+  "seeds": [
+    17,
+    942,
+    270101
+  ],
+  "modes": {
+    "graph": {},
+    "search": {
+      "code": true
+    },
+    "regions_fast": {
+      "code": true,
+      "region_chunks": true,
+      "fast": true
+    }
+  },
+  "groups": [
+    "literal",
+    "comment",
+    "shift",
+    "same_size",
+    "import",
+    "publisher",
+    "subscriber",
+    "add_path",
+    "move",
+    "syntax",
+    "remove",
+    "column",
+    "owner",
+    "batch"
+  ],
+  "runs": [
+    {
+      "seed": 17,
+      "mode": "graph",
+      "states": 52,
+      "files_reparsed": 59,
+      "removed": 9,
+      "full_joins": 46,
+      "invalid": 3,
+      "reused_joins": 6,
+      "history_sha256": "81d22776c485580d2c713ed78e3b5f38a46d278cad4970e0408c61d00e4d0eb9",
+      "content_sha256": "7d32644aeab07dd708b7bc17215f042a688ee98fce9ab6e590a30351500c14f1"
+    },
+    {
+      "seed": 17,
+      "mode": "search",
+      "states": 52,
+      "files_reparsed": 59,
+      "removed": 9,
+      "full_joins": 46,
+      "invalid": 3,
+      "reused_joins": 6,
+      "history_sha256": "81d22776c485580d2c713ed78e3b5f38a46d278cad4970e0408c61d00e4d0eb9",
+      "content_sha256": "7d32644aeab07dd708b7bc17215f042a688ee98fce9ab6e590a30351500c14f1"
+    },
+    {
+      "seed": 17,
+      "mode": "regions_fast",
+      "states": 52,
+      "files_reparsed": 59,
+      "removed": 9,
+      "full_joins": 46,
+      "invalid": 3,
+      "reused_joins": 6,
+      "history_sha256": "81d22776c485580d2c713ed78e3b5f38a46d278cad4970e0408c61d00e4d0eb9",
+      "content_sha256": "7d32644aeab07dd708b7bc17215f042a688ee98fce9ab6e590a30351500c14f1"
+    },
+    {
+      "seed": 942,
+      "mode": "graph",
+      "states": 52,
+      "files_reparsed": 59,
+      "removed": 9,
+      "full_joins": 46,
+      "invalid": 3,
+      "reused_joins": 6,
+      "history_sha256": "5b8a5343a41086808e33a86ea621d44ff8ae589070e2f0ee57a5097c68c10346",
+      "content_sha256": "d42a75d618892a00d2966389da4bea54175a4fcbf74dea6dfa967899dc6fde17"
+    },
+    {
+      "seed": 942,
+      "mode": "search",
+      "states": 52,
+      "files_reparsed": 59,
+      "removed": 9,
+      "full_joins": 46,
+      "invalid": 3,
+      "reused_joins": 6,
+      "history_sha256": "5b8a5343a41086808e33a86ea621d44ff8ae589070e2f0ee57a5097c68c10346",
+      "content_sha256": "d42a75d618892a00d2966389da4bea54175a4fcbf74dea6dfa967899dc6fde17"
+    },
+    {
+      "seed": 942,
+      "mode": "regions_fast",
+      "states": 52,
+      "files_reparsed": 59,
+      "removed": 9,
+      "full_joins": 46,
+      "invalid": 3,
+      "reused_joins": 6,
+      "history_sha256": "5b8a5343a41086808e33a86ea621d44ff8ae589070e2f0ee57a5097c68c10346",
+      "content_sha256": "d42a75d618892a00d2966389da4bea54175a4fcbf74dea6dfa967899dc6fde17"
+    },
+    {
+      "seed": 270101,
+      "mode": "graph",
+      "states": 52,
+      "files_reparsed": 59,
+      "removed": 9,
+      "full_joins": 46,
+      "invalid": 3,
+      "reused_joins": 6,
+      "history_sha256": "a1953263f7e74a9047477049e7d6f2f877a555a1bb98624245ae8425590b4f96",
+      "content_sha256": "f18a2771ae7f84276f3e3e9289d00df30b0ced804d5badb30d0583b904104b9d"
+    },
+    {
+      "seed": 270101,
+      "mode": "search",
+      "states": 52,
+      "files_reparsed": 59,
+      "removed": 9,
+      "full_joins": 46,
+      "invalid": 3,
+      "reused_joins": 6,
+      "history_sha256": "a1953263f7e74a9047477049e7d6f2f877a555a1bb98624245ae8425590b4f96",
+      "content_sha256": "f18a2771ae7f84276f3e3e9289d00df30b0ced804d5badb30d0583b904104b9d"
+    },
+    {
+      "seed": 270101,
+      "mode": "regions_fast",
+      "states": 52,
+      "files_reparsed": 59,
+      "removed": 9,
+      "full_joins": 46,
+      "invalid": 3,
+      "reused_joins": 6,
+      "history_sha256": "a1953263f7e74a9047477049e7d6f2f877a555a1bb98624245ae8425590b4f96",
+      "content_sha256": "f18a2771ae7f84276f3e3e9289d00df30b0ced804d5badb30d0583b904104b9d"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 """Use disposable repositories to check CI behavior without publishing."""
 
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -13,11 +14,53 @@ from contextvoyage import engine, web
 from scripts import release, site_tour
 from scripts.check_changes import check
 from scripts.check_docs import check_tool_inputs
+from scripts.check_dist import check_guide_links
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class AutomationTests(unittest.TestCase):
+    def test_distribution_checks_links_relative_to_the_packaged_guide(self):
+        guide = "editors/vscode/README.md"
+        text = (
+            "[Guide](../../GUIDE.md#install) [Local](#section) [External](https://example.org/)\n"
+            "`[inline](ignored.md)`\n```md\n[example](ignored.md)\n```\n"
+            "[Details](../shared%20guide.md)"
+        )
+        check_guide_links(guide, text, {"GUIDE.md", "editors/shared guide.md"})
+        with self.assertRaisesRegex(ValueError, "missing source archive entry: GUIDE.md"):
+            check_guide_links(guide, text, {"editors/GUIDE.md", "editors/shared guide.md"})
+
+    def test_two_repository_walkthrough_stays_in_sync(self):
+        from benchmarks.benchmark_onboarding import FIRST, MORE, validate
+
+        example = "```sh\n" + FIRST + "\n```"
+        for name in ("README.md", "GUIDE.md", "setup.md"):
+            with self.subTest(guide=name):
+                self.assertIn(example, (ROOT / name).read_text())
+        self.assertIn("```sh\n" + MORE + "\n```", (ROOT / "GUIDE.md").read_text())
+        validate([FIRST, MORE])
+        for changed in ([MORE, FIRST], [FIRST.replace("--only shipping", ""), MORE], [FIRST, MORE+"\nother"]):
+            with self.assertRaises(ValueError):
+                validate(changed)
+
+    def test_historical_comparison_paths(self):
+        if (
+            not (ROOT / ".git").exists()
+            or subprocess.check_output(
+                ["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT, text=True
+            ).strip()
+            == "true"
+        ):
+            self.skipTest("Historical replay requires a full checkout")
+        guide = (ROOT / "architecture/CODEGRAPH.md").read_text()
+        pins = re.findall(r'^git archive ([a-f0-9]{40}) (\w+) \| tar -x -C "\$work/([\w-]+)"', guide, re.M)
+        self.assertEqual(len(pins), 2)
+        for commit, package, target in pins:
+            self.assertIn(f'(cd "$work/{target}/{package}/compiler" && npm ci ', guide)
+            for path in ("__main__.py", "compiler/package-lock.json"):
+                subprocess.run(["git", "cat-file", "-e", f"{commit}:{package}/{path}"], cwd=ROOT, check=True)
+
     def test_playground_checks_column_queries_and_mappings(self):
         with tempfile.TemporaryDirectory() as tmp, closing(sqlite3.connect(":memory:")) as db:
             root = Path(tmp)
@@ -48,6 +91,9 @@ class AutomationTests(unittest.TestCase):
             request = site_tour.request("contextvoyage_explore", query="Who calls cancel_order?")
             answer = site_tour.dispatch(db, request, explore=True, root=root)
             caller = site_tour.caller_example(answer)
+            self.assertEqual(answer["gaps"], ["uncited_files_unchecked"])
+            with self.assertRaisesRegex(ValueError, "verified caller"):
+                site_tour.caller_example(dict(answer,gaps=["uncited_files_unchecked","parse_errors"]))
             self.assertEqual(
                 caller,
                 {"path": "orders/tests/test_cancel.py", "line": 4, "code": 'await cancel_order("123")'},

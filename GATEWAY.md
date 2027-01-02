@@ -127,6 +127,10 @@ python3 -m contextvoyage.http_gateway --db "$DB" --policy "$UID_POLICY" --audit 
 
 The [Commerce portal demo](https://linson007.github.io/contextvoyage/review-portal.html) is a static, read-only example. It accepts no access tokens.
 
+For an approved offline pilot, add `--review-evidence` alongside `--review-state` to enable the [published evidence download](architecture/ENTERPRISE.md#compare-a-private-proposal-with-published-callers). It uses the same whole-repository grants and `impact_summary` permission. The registered release supplies all query paths. No client can supply a proposal. Disable the option for live-only access policies. No additional MCP tool is installed.
+
+For [Compose and Helm](architecture/DEPLOYMENTS.md#optional-evidence-downloads), use the explicit gateway switch in addition to the review portal setting. Both deployments default to disabled downloads.
+
 Add `--review-state reviews.sqlite` to enable the optional [shared Enterprise portal](architecture/ENTERPRISE.md#start-the-shared-portal). Register a plan first. Serve `/review` and its assets and API on the gateway origin. Only registered whole-repository grants participate. Updates require the additional `contextvoyage:review` scope and the registered caller ID. Access to MCP stays read-only. The private `contextvoyage web` server and its Find in Files view are separate and must never be proxied.
 
 When the issuer policy alone should decide access, replace `--policy` with `--token-grants-only`. Every request still needs a valid token.
@@ -200,5 +204,7 @@ An absent compiler report does not establish complete analysis. Refresh both rev
 Both folder lists and tool lists intersect when federation is enabled. Clients see only allowed tools. Request `GET /health` with the same bearer token and `index_status` permission for visible file and parse error counts, mode and last completed refresh. Expose that path only through the same protected proxy. Monitor the timestamp separately because a successful read can serve a stale snapshot.
 
 Pass `--metrics-port 9177` for Prometheus request counts, latency and index age. The endpoint has no sign-in, so keep it on a private network. Use the [audit exporter](architecture/ENTERPRISE.md#operate-it) to send records to your log platform.
+
+Alert on an increase in `contextvoyage_requests_total{outcome="audit_unavailable"}`. The MCP gateway withheld the response because the audit write failed. Reconcile client attempts with durable log rows and these withheld requests separately. Restore the private log path and verify a successful audited read before resuming. The counter resets with the process. It cannot recover a missing audit record. The [local recovery rehearsal](architecture/READINESS.md#rehearse-access-and-recovery) exercises this failure.
 
 Use one writer per audit path. Each record is flushed to disk before its result is returned. Concurrent requests can share one flush. At 64 MiB the gateway renames the segment with a timestamp and starts a new private file. Archive or delete completed segments under your retention policy and monitor free space. Rotation alone does not cap total disk use.

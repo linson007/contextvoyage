@@ -138,8 +138,9 @@ export function playground({esc, rev}, cases, bar) {
     <div class="evidence">
       ${result ? `<p><span>${label} · </span>${result}</p>` : ""}
       <h3>Source evidence</h3>
-      ${citations.map(({file, code, href}) => `<a href="${href}" target="_blank" rel="noopener">
-        <span>${esc(file)} ↗</span><samp>${esc(code)}</samp>
+      ${citations.map(({file, code, href}) => `<a href="${href}" target="_blank" rel="noopener"
+        aria-label="${esc(file)} on GitHub, opens in a new tab">
+        <span>${esc(file)} <i aria-hidden="true">↗</i></span><samp>${esc(code)}</samp>
       </a>`).join("")}
     </div>
     <div class="response">
@@ -166,6 +167,7 @@ export function playground({esc, rev}, cases, bar) {
     <div class="wrap">
       <h1>Ask a coding agent</h1>
       <p>Choose a question to replay a CLI or MCP lookup. Follow the citations into the Commerce sample.</p>
+      <button type="button" class="first-citation" hidden>Jump to first citation ↓</button>
       <div class="workspace">
         <nav class="questions" aria-label="Sample questions">
           ${cases.map(({id, label, question}, i) => `<a href="#${id}" title="${esc(question)}">

@@ -2,6 +2,8 @@
 
 import json
 import os
+import posixpath
+import re
 import shutil
 import subprocess
 import sys
@@ -10,15 +12,44 @@ import tempfile
 import venv
 import zipfile
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+USER_GUIDES = (
+    "README.md",
+    "GUIDE.md",
+    "setup.md",
+    "GATEWAY.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "editors/vscode/README.md",
+)
+
+
+def check_guide_links(guide, text, files):
+    """Check the same inline Markdown links as check_docs against the archive itself."""
+    body = re.sub(r"^```.*?^```", "", text, flags=re.M | re.S)
+    body = re.sub(r"`[^`\n]+`", "", body)
+    for url in re.findall(r"\]\(([^)]+)\)", body):
+        link = urlsplit(url)
+        if link.scheme or link.netloc or not link.path:
+            continue
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(guide), unquote(link.path)))
+        if path not in files:
+            raise ValueError(f"{guide} links to missing source archive entry: {path}")
 
 
 def check(directory):
     (wheel,) = directory.glob("*.whl")
     (source,) = directory.glob("*.tar.gz")
     with tarfile.open(source) as archive:
-        files = {name.partition("/")[2] for name in archive.getnames()}
+        entries = {member.name.partition("/")[2]: member for member in archive}
+        files = set(entries)
         for name in (
-            "setup.md",
+            *USER_GUIDES,
+            "editors/vscode/package.json",
+            "editors/vscode/extension.js",
+            "editors/vscode/extension.test.js",
+            "editors/vscode/extension.host.cjs",
             "contextvoyage/skills/contextvoyage/SKILL.md",
             "scripts/organization_demo.py",
             "scripts/compose_setup.py",
@@ -47,6 +78,23 @@ def check(directory):
             "benchmarks/benchmark_explore.py",
             "benchmarks/benchmark_agent_review.py",
             "benchmarks/benchmark_agent_watch.py",
+            "benchmarks/benchmark_coding_tasks.py",
+            "benchmarks/benchmark_client_queries.py",
+            "benchmarks/query_tasks.py",
+            "benchmarks/benchmark_onboarding.py",
+            "benchmarks/benchmark_upgrade.py",
+            "benchmarks/benchmark_tool_parity.py",
+            "benchmarks/benchmark_mcp_sdk.py",
+            "benchmarks/benchmark_evidence_sites.py",
+            "benchmarks/benchmark_claude_protocol.py",
+            "benchmarks/benchmark_published_review.py",
+            "benchmarks/benchmark_refresh.py",
+            "benchmarks/benchmark_managed_refresh.py",
+            "benchmarks/benchmark_word_storage.py",
+            "benchmarks/agent_tasks.py",
+            "benchmarks/benchmark_private_overlay.py",
+            "benchmarks/benchmark_csharp_static.py",
+            "benchmarks/containers/Bindings.cs",
             "benchmarks/explore_results.json",
             "benchmarks/benchmark_database.py",
             "benchmarks/incidents.json",
@@ -57,11 +105,13 @@ def check(directory):
             "requirements/postgres.txt",
             "examples/ci/publish-facts.yml",
             "deploy/helm/contextvoyage/templates/query.yaml",
-            "SECURITY.md",
             "CONTRIBUTING.md",
         ):
-            if name not in files:
+            if name not in entries or not entries[name].isfile():
                 raise ValueError(f"Missing from source archive: {name}")
+        for guide in USER_GUIDES:
+            with archive.extractfile(entries[guide]) as document:
+                check_guide_links(guide, document.read().decode("utf8"), files)
     with zipfile.ZipFile(wheel) as archive:
         for name in archive.namelist():
             if not name.startswith("contextvoyage/") and ".dist-info/" not in name:
@@ -107,7 +157,8 @@ from importlib.metadata import version
 import contextvoyage
 assert contextvoyage.__version__ == version('contextvoyage')
 for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'workspace_coverage.py', 'web_setup.py', 'web.html', 'web.css', 'web.js', 'web.workspaces.js', 'web.connections.js', 'web.review.js', 'web.planner.js', 'web.organization.js', 'web.directory.html', 'web.directory.js', 'web.tasks.js', 'web.portal.js', 'web.portal.html', 'sample.jsonl', 'sample.incident.jsonl', 'dashboard.html', 'compiler/analyze.cjs', 'compiler/AnalyzeJava.java',
-              'compiler/analyze_go.go', 'compiler/package-lock.json', 'compiler/package.json'):
+              'compiler/analyze_go.go', 'compiler/package-lock.json', 'compiler/package.json',
+              'cli.py', 'client_lifecycle.py', 'published_review.py', 'refresh.py', 'explore_session.py'):
     assert files('contextvoyage').joinpath(asset).is_file(), asset
 """,
         )
@@ -137,7 +188,12 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
             '<mapper namespace="OrderMapper"><select id="load">SELECT amount FROM orders</select></mapper>'
         )
         db = ("contextvoyage", "--db", "schema.sqlite")
-        run(*db, "index", "schema")
+        measured = json.loads(run(*db, "index", "schema", "--timings"))
+        assert measured["timings_ms"]["total"] >= measured["timings_ms"]["scan"]
+        short = json.loads(run(*db, "explore", "Who reads orders.amount?", "--brief", "--source", "none"))
+        assert short["evidence"][0]["at"] == "Mapper.xml:1"
+        assert len(short["file_digests"]["Mapper.xml"]) == 64
+        assert not short["snippets"] and not short["snapshot_info"]["coverage"]["working_tree_scanned"]
         table = json.loads(run(*db, "database_schema"))["items"][0]["table"]
         args = {"table": table, "column": "amount"}
         # The core wheel must handle Spring XML without language grammars.
@@ -189,6 +245,18 @@ for asset in ('analysis_health.py', 'branch_heads.py', 'route_changes.py', 'work
             "--client",
             "none",
         )
+        checked = run(
+            "contextvoyage",
+            "doctor",
+            "commerce",
+            "--home",
+            "team",
+            "--verify-caller",
+            "cancel_order",
+            "orders/tests/test_cancel.py:4",
+        )
+        if "Verified indexed caller · orders/tests/test_cancel.py:4" not in checked:
+            raise ValueError("Installed doctor missed the documented Commerce caller")
         draft = json.loads(
             run(
                 "contextvoyage",

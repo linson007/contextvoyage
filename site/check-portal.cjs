@@ -5,6 +5,7 @@ const {createInterface} = require("node:readline");
 const {once} = require("node:events");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const audit = require("./check-accessibility.cjs");
 async function check() {
   const proc = spawn(process.env.PYTHON || "python3", ["-m", "scripts.portal_demo"], {
     cwd:require("node:path").dirname(__dirname),stdio:["pipe","pipe","inherit"]
@@ -29,6 +30,7 @@ async function check() {
       await route.fulfill({...response,body:Buffer.from(response.body,"base64")});
     });
     await page.goto("https://graph.example/review");
+    await audit(page,"portal-login");
     const login = async name => {
       await page.fill("#token",tokens[name]);
       await page.click("#login button");
@@ -36,9 +38,11 @@ async function check() {
       assert.equal(await page.inputValue("#token"),"");
     };
     await login("shipping");
+    assert.equal(await page.getByText("Download published evidence").count(),0);
     await page.locator(".analysis-health").getByText(/1 indexed .* 0 degraded/).waitFor();
     assert(!((await page.innerText("#screen")).includes("partners/invalid.py")));
     assert.equal(await page.locator("#screen h2").count(),1);
+    await audit(page,"portal-migration");
     await page.selectOption("#screen select","verified");
     await page.fill("#screen form input","Validated in build 7");
     await page.click("#screen form button");
@@ -63,6 +67,7 @@ async function check() {
     await page.click("#screen form button");
     await page.locator("button").filter({hasText:"warehouse/release.py"}).first().click();
     await page.locator("dialog pre").getByText(/release/).waitFor();
+    await audit(page,"portal-citation");
     await page.click("#close");
     const download = async text => {
       const [d] = await Promise.all([page.waitForEvent("download"),page.getByText(text).click()]);
@@ -75,6 +80,16 @@ async function check() {
     assert.doesNotMatch(await page.innerText("body"),/shipping|warehouse/);
     const baseline=JSON.parse(await download("Download scoped baseline"));
     assert.deepEqual(Object.keys(baseline.repositories),["orders"]);
+    const snapshot=await download("Download published evidence");
+    const checksum=require("node:crypto").createHash("sha256").update(snapshot).digest("hex");
+    assert.deepEqual(Object.keys(JSON.parse(snapshot).repositories),["orders"]);
+    assert.doesNotMatch(snapshot,/shipping|warehouse|partners/);
+    await page.getByText(checksum,{exact:true}).waitFor();
+    await page.getByText(/^Expires \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC\./).waitFor();
+    await page.getByText('ctxv review --published-evidence "$PUBLISHED_FILE" --evidence-sha256 '+checksum,{exact:true}).waitFor();
+    await page.getByText(/Keep the file outside your checkout/).waitFor();
+    await page.getByText(/Compare with published callers.*32 KiB/).waitFor();
+    await audit(page,"portal-download");
     assert(await page.evaluate(()=>document.body.scrollWidth<=document.body.clientWidth+1));
     if (process.env.REVIEW_SHOTS) await page.screenshot({path:"/tmp/contextvoyage-portal-mobile.png"});
     await page.click("#search");
@@ -96,12 +111,14 @@ async function check() {
     await page.click('[data-do=tab][data-value=repositories]');
     await page.waitForSelector(".dir-repo");
     assert.equal(await page.locator(".dir-repo").count(),1);
+    await audit(page,"directory-repository");
     assert.doesNotMatch(await page.innerText("body"),/shipping|warehouse/);
     assert.equal(await page.locator('[data-do=repo],[data-value=settings],[data-value=audit]').count(),0);
     assert(await page.evaluate(()=>document.body.scrollWidth<=document.body.clientWidth+1));
     await page.click("#logout");
     await page.setViewportSize({width:1250,height:850});
     await enter("admin");
+    await audit(page,"directory-admin");
     await page.click('[data-do=tab][data-value=repositories]');
     await page.click('[data-do=repo][data-value=orders]');
     await page.locator('[data-task=repositories]').waitFor();

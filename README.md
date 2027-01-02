@@ -10,7 +10,7 @@ For Spring Boot and Spring Batch, [trace a batch export](https://linson007.githu
 
 ## Quick start
 
-[Try the sample](GUIDE.md#review-two-repositories), [use your own repositories](GUIDE.md#install-it-yourself) or [choose a coding agent profile](https://linson007.github.io/contextvoyage/setup.html). [Explore](architecture/AGENT_CONTEXT.md) returns callers, paths and owners in one answer. Compact supports method lookup and retained source reads. Review focuses on changes and evidence. Full includes the entire tool registry.
+[Try the Commerce sample](#review-two-repositories), [use your own repositories](GUIDE.md#install-it-yourself) or [choose a coding agent profile](https://linson007.github.io/contextvoyage/setup.html). In the sample, adding Warehouse reveals a second subscriber without changing any code.
 
 On macOS or Linux, run these commands in a trusted repository or the parent folder of several checkouts. The core CLI needs Python 3.9+ and SQLite with FTS5. No API key, hosted database or LLM is required.
 
@@ -37,6 +37,8 @@ contextvoyage connect --explore --print
 
 [Explore](architecture/AGENT_CONTEXT.md) gives an agent one MCP tool, `contextvoyage_explore`. [See the Commerce answer](https://linson007.github.io/contextvoyage/playground.html#caller) to “Who calls `cancel_order`?” and check the suggested test at `orders/tests/test_cancel.py:4`. Existing MCP entries keep their profile.
 
+For a new project, choose Review for indexed change reviews, Compact to look up methods and read retained source, or Full for the entire tool registry. A profile controls the available tools. The selected repositories determine the readable scope.
+
 [Compare first answers with CodeGraph](architecture/CODEGRAPH.md) or [try a two-repository example](#review-two-repositories).
 
 ## Run a first review
@@ -50,6 +52,8 @@ contextvoyage review --explain
 
 Check for skipped files and parse errors before interpreting an empty result. Open a cited caller, confirm its owner and run the suggested tests. To review only what you staged against HEAD, use `contextvoyage review --staged --explain`.
 
+Working against a central release? [Compare an authorized release snapshot with your private proposal](architecture/ENTERPRISE.md#compare-a-private-proposal-with-published-callers). No local changes go to the portal. A complete traversal covers only visible indexed links. Refresh after adding files.
+
 Reviews leave the saved index intact. Run `contextvoyage refresh` after editing to update it, then `contextvoyage web --workspace "$PWD"` from the workspace root to explore the dashboard.
 
 ## Review two repositories
@@ -60,12 +64,12 @@ To try the CLI without indexing your own code, run this example with Git 2.28+ i
 contextvoyage sample commerce
 cd commerce
 contextvoyage init --only orders --only shipping --yes --client none
-contextvoyage doctor
+contextvoyage doctor --verify-caller cancel_order orders/tests/test_cancel.py:4
 contextvoyage explore "Who consumes order.cancelled?" --workspace "$PWD"
 contextvoyage team-review --workspace "$PWD" orders/api.py
 ```
 
-Look for the `order.cancelled` subscriber at `shipping/listener.py:1` and its owner, `team:shop/shipping`. [Add Warehouse](GUIDE.md#review-two-repositories) to see a second subscriber and learn how to find previous consumers after removing the publisher.
+Check that the Orders test calls `cancel_order` at line 4. Look for the `order.cancelled` subscriber at `shipping/listener.py:1` and its owner, `team:shop/shipping`. [Add Warehouse](GUIDE.md#review-two-repositories) to see a second subscriber and learn how to find previous consumers after removing the publisher. [Remove the sample index](GUIDE.md#manage-repositories-and-delete-a-workspace) when finished.
 
 ## Plan a change before editing
 

@@ -97,6 +97,10 @@ def document(name):
 
 
 def gateway():
+    portal = flag("REVIEW_PORTAL")
+    evidence = flag("REVIEW_EVIDENCE")
+    if evidence and not portal:
+        raise ValueError("Enable REVIEW_PORTAL with a registered release before REVIEW_EVIDENCE")
     policy = document("issuer.json")
     if not policy["audience"].endswith("/mcp"):
         raise ValueError("The issuer audience must be the public HTTPS MCP resource")
@@ -112,11 +116,13 @@ def gateway():
         if not organization.settings(db)[1]:
             raise ValueError("Organization setup incomplete")
     extra = []
-    if flag("REVIEW_PORTAL"):
+    if portal:
         reviews = STATE / "reviews.sqlite"
         with governance.store(reviews) as db:
             governance.current(db)
         extra.extend(["--review-state", reviews])
+        if evidence:
+            extra.append("--review-evidence")
     if (SETTINGS / "tls.crt").exists() or (SETTINGS / "tls.key").exists():
         extra.extend(["--tls-directory", SETTINGS])
     launch(

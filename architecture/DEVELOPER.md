@@ -37,22 +37,24 @@ The [database view](DATABASE.md) reads application schema facts from the same sc
 
 | Workflow | Code |
 | --- | --- |
-| Index and refresh | [CLI and MCP dispatch](../contextvoyage/engine.py), [background refresh jobs](../contextvoyage/jobs.py), [staging and publication](../contextvoyage/staging.py), [scheduled sync](../contextvoyage/sync.py) |
+| Index and refresh | [CLI and MCP dispatch](../contextvoyage/engine.py), parser and grouped help in `cli.py`, file checks and timing in `refresh.py`, [background jobs](../contextvoyage/jobs.py), [staging and publication](../contextvoyage/staging.py), [scheduled sync](../contextvoyage/sync.py) |
 | Select and read sources | [Folder selection](../contextvoyage/folders.py), [Git worktrees](../contextvoyage/worktrees.py), [Git snapshots](../contextvoyage/git_sources.py), [workspace onboarding](../contextvoyage/onboarding.py) |
 | Extract and import facts | [Native extractors](../contextvoyage/extractors.py), [language adapters](../contextvoyage/languages.py), [provider adapters](../contextvoyage/providers/) |
 | Query and explore | [Graph and tool registry](../contextvoyage/graph.py), [impact queries](../contextvoyage/impact.py), [service declarations](../contextvoyage/services.py), [architecture insights](../contextvoyage/insights.py), [flow slices](../contextvoyage/flow.py) |
-| Answer a coding question | [Explore lookup, callers and paths](../contextvoyage/agent_context.py), [profile selection](../contextvoyage/onboarding.py), [checked Commerce requests](../scripts/site_tour.py) |
+| Answer a coding question | [Explore lookup, callers and paths](../contextvoyage/agent_context.py), optional prompt reduction in `explore_session.py`, [profile selection](../contextvoyage/onboarding.py), verification and removal in `client_lifecycle.py`, [checked Commerce requests](../scripts/site_tour.py) |
 | Plan and review changes | [Evidence and policy planning](../contextvoyage/planning.py), [test selection](../contextvoyage/test_selection.py), [reviews](../contextvoyage/review.py), [change reports](../contextvoyage/change_report.py), [pinned views](../contextvoyage/views.py), [interface comparison](../contextvoyage/compatibility.py) |
 | Review files and requirements | [Git and indexed reviews](../contextvoyage/change_review.py), [baseline and simulations](../contextvoyage/review_service.py), [policy and test guidance](../contextvoyage/review_guidance.py), [VS Code commands](../editors/vscode/extension.js) |
 | Report in CI | [PR comparison](../contextvoyage/pr_report.py), [gate checks and summaries](../contextvoyage/ci_report.py), [optional delivery](../contextvoyage/ci_publish.py) |
 | Investigate incidents | [Normalize incident evidence](../contextvoyage/incidents.py), [correlate previous failures](../contextvoyage/correlation.py) |
 | Serve dashboards | [Local dashboard server](../contextvoyage/web.py), [dashboard queries](../contextvoyage/dashboard_views.py), [inventory paging](../contextvoyage/dashboard_browse.py), [draft editor](../contextvoyage/web.review.js), [review history](../contextvoyage/web.tasks.js), [offline report](../contextvoyage/dashboard.py) |
-| Operate shared deployments | [Hub ingest and replication](../contextvoyage/hub.py), [scoped gateway](../contextvoyage/gateway.py), [release governance](../contextvoyage/governance.py), [shared review portal](../contextvoyage/portal.py) |
+| Operate shared deployments | [Hub ingest and replication](../contextvoyage/hub.py), [scoped gateway](../contextvoyage/gateway.py), [release governance](../contextvoyage/governance.py), [shared review portal](../contextvoyage/portal.py), optional scoped downloads and private comparison in `published_review.py` |
 
 ## The two paths through ContextVoyage
 
 ```mermaid
 flowchart TB
+    accTitle: Index refresh and query paths
+    accDescr: Extractors process selected Git blobs or working files. A transaction stores facts and filtered observations in SQLite. The CLI, dashboard and agents read a snapshot. Shared requests pass through gateway policy.
     subgraph Refresh
         Pins["Revision pins or Kubernetes deployments"] --> Git
         Git["Local Git commits"] --> Reader["Changed blobs"]
@@ -101,6 +103,8 @@ A full or compact MCP client can ask [`locate_code` for method context](CONTEXT.
 
 ```mermaid
 flowchart LR
+    accTitle: Method retrieval and source checks
+    accDescr: Frames and identifiers use exact lookup. Prose uses lexical or optional vector search. The tool ranks visible methods and nearby evidence before a file_at check.
   Q[Question] --> R{Input}
   R -->|Frame or identifier| A[Exact lookup]
   R -->|Prose| B[Lexical and optional vector search]
@@ -115,6 +119,8 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
+    accTitle: Two requests to verify an impact result
+    accDescr: The gateway checks grants before impact traversal, audits the result and returns references. A second grant check precedes an excerpt lookup by path, line and digest.
     participant A as Agent
     participant G as Gateway
     participant Q as Graph tools

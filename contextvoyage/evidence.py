@@ -22,6 +22,7 @@ class Snapshot(TypedDict):
     working_tree: str
     baseline: dict[str, Any] | None
     limitations: list[str]
+    coverage: dict[str, Any]
 
 
 def quality(relation: str, target: str, *, stale: bool = False) -> str:
@@ -85,14 +86,43 @@ def verify(db: sqlite3.Connection, expected: str) -> None:
         raise ValueError("Index snapshot changed or unavailable. Restart from the first page.")
 
 
+def coverage(metadata: dict[str, str], restricted: bool) -> dict[str, Any]:
+    """Label the query boundary without enumerating or counting excluded inputs."""
+    scope: dict[str, Any] = dict(scope="visible_index", inventory="unknown", working_tree_scanned=False)
+    if restricted:
+        return dict(scope, scope="granted_index")
+    if metadata.get("mode") == "hub":
+        return dict(scope, scope="published_index")
+    if metadata.get("mode") != "filesystem":
+        return scope
+    selection = json.loads(metadata.get("folder_selection", "{}"))
+    if selection.get("only") or selection.get("exclude"):
+        scope["scope"] = "saved_selection"
+    if "team_hosts" in selection:
+        from contextvoyage.workspace_coverage import checkouts
+
+        expected = selection.get("team_expected", selection.get("only", []))
+        missing = set(expected) - set(checkouts(metadata))
+        scope["inventory"] = "configured_missing" if missing else "configured_present"
+    if metadata.get("full_refresh") and metadata["full_refresh"] != metadata.get("refreshed_at"):
+        scope["last_full_refresh"] = metadata["full_refresh"]
+    return scope
+
+
 def snapshot(
     db: sqlite3.Connection, result: dict[str, Any], *, cited_paths: Iterable[str] | None = None
 ) -> Snapshot:
-    metadata = dict(db.execute("SELECT key,value FROM metadata WHERE key IN ('refreshed_at','worktrees')"))
+    metadata = dict(
+        db.execute(
+            """SELECT key,value FROM metadata WHERE key IN
+        ('refreshed_at','worktrees','mode','folder_selection','checkout_stats','full_refresh')"""
+        )
+    )
     revisions: dict[str, str] = {}
+    restricted = change_evidence.restricted(db)
     paths = set(cited_paths) if cited_paths is not None else None
     # Managed filesystem checkouts carry a HEAD hint, never a proof of file contents.
-    if not change_evidence.restricted(db):
+    if not restricted:
         for tree in json.loads(metadata.get("worktrees", "{}")).values():
             active = tree.get("active")
             if active and (commit := tree["members"][active].get("commit")):
@@ -140,6 +170,7 @@ def snapshot(
         gaps.append("refresh_for_generation")
     gaps.append("visible_index_only")
     return Snapshot(
+        coverage=coverage(metadata, restricted),
         generation=generation,
         indexed_at=metadata.get("refreshed_at"),
         analyzed_at=datetime.now(timezone.utc).isoformat(),

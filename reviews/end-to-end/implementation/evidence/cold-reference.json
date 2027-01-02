@@ -1,0 +1,183 @@
+{
+  "files": 10000,
+  "folders": 25,
+  "repeats": 5,
+  "retained": true,
+  "steps": [
+    {
+      "first": "baseline",
+      "baseline": {
+        "ms": 9787.281,
+        "cpu_ms": 9577.172,
+        "bytes": 96157696,
+        "reindexed": 10000,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ],
+        "edges": 50000
+      },
+      "candidate": {
+        "ms": 8581.974,
+        "cpu_ms": 8446.321,
+        "bytes": 96157696,
+        "reindexed": 10000,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ],
+        "edges": 50000
+      }
+    },
+    {
+      "first": "candidate",
+      "candidate": {
+        "ms": 8661.289,
+        "cpu_ms": 8510.598,
+        "bytes": 96157696,
+        "reindexed": 10000,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ],
+        "edges": 50000
+      },
+      "baseline": {
+        "ms": 9695.064,
+        "cpu_ms": 9460.17,
+        "bytes": 96157696,
+        "reindexed": 10000,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ],
+        "edges": 50000
+      }
+    },
+    {
+      "first": "baseline",
+      "baseline": {
+        "ms": 9828.806,
+        "cpu_ms": 9628.109,
+        "bytes": 96157696,
+        "reindexed": 10000,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ],
+        "edges": 50000
+      },
+      "candidate": {
+        "ms": 8692.946,
+        "cpu_ms": 8552.416,
+        "bytes": 96157696,
+        "reindexed": 10000,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ],
+        "edges": 50000
+      }
+    },
+    {
+      "first": "candidate",
+      "candidate": {
+        "ms": 8858.147,
+        "cpu_ms": 8609.024,
+        "bytes": 96157696,
+        "reindexed": 10000,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ],
+        "edges": 50000
+      },
+      "baseline": {
+        "ms": 9712.719,
+        "cpu_ms": 9558.263,
+        "bytes": 96157696,
+        "reindexed": 10000,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ],
+        "edges": 50000
+      }
+    },
+    {
+      "first": "baseline",
+      "baseline": {
+        "ms": 9710.583,
+        "cpu_ms": 9579.909,
+        "bytes": 96157696,
+        "reindexed": 10000,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ],
+        "edges": 50000
+      },
+      "candidate": {
+        "ms": 10068.593,
+        "cpu_ms": 9748.896,
+        "bytes": 96157696,
+        "reindexed": 10000,
+        "sites": [
+          [
+            "app0/unit0.py",
+            6,
+            "ab0529db96e26c3df7543f469768e53c7e6a1997197b7034d717ce95cc169e02",
+            "calls"
+          ]
+        ],
+        "edges": 50000
+      }
+    }
+  ],
+  "fresh_databases": true,
+  "instrumented": false,
+  "median_ms": {
+    "baseline": 9712.719,
+    "candidate": 8692.946
+  },
+  "median_cpu_ms": {
+    "baseline": 9577.172,
+    "candidate": 8552.416
+  }
+}

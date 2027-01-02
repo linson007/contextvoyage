@@ -10,8 +10,10 @@ from concurrent.futures import ProcessPoolExecutor
 from itertools import chain
 from tempfile import TemporaryFile
 
-from contextvoyage import engine, worktrees
+from contextvoyage import engine, refresh, worktrees
 from contextvoyage.relations import families
+
+PARALLEL_THRESHOLD = 128
 
 
 def owner(path, checkouts):
@@ -131,6 +133,13 @@ class Stage:
                     self.old[path] = digest
 
         groups = {}
+        # Large compatible refreshes would otherwise dispatch one process-pool
+        # job per path just to open it again and compare the same digest.
+        precheck = len(self.old) >= PARALLEL_THRESHOLD
+        verified = set()
+        if precheck:
+            job.total = len(self.old)
+            job.update("Checking saved files")
 
         def register(directory):
             name = str(directory)
@@ -155,12 +164,28 @@ class Stage:
             base = root / name
             if targets and (base.resolve() != base or not (base / ".git").exists()):
                 raise ValueError("Git checkout missing or moved. Run a full workspace refresh.")
-            for file in engine.sources(
-                root, self.skipped, skip, only=only, visit=visit, subtree=base, inactive=self.inactive
+            for path, directory, filename in engine.sources(
+                root,
+                self.skipped,
+                skip,
+                only=only,
+                visit=visit,
+                subtree=base,
+                inactive=self.inactive,
+                opened=True,
             ):
-                if file.is_symlink() or not file.is_file():
+                info = refresh.regular_file(directory, filename)
+                if info is None:
                     continue
-                path = str(file.relative_to(root))
+                if precheck and self.old.get(path):
+                    job.advance()
+                    try:
+                        digest = hashlib.sha256(refresh.read_source(directory, filename)).hexdigest()
+                    except OSError:
+                        pass  # The usual preparation path rechecks the file and records read failures.
+                    else:
+                        if digest == self.old[path]:
+                            verified.add(path)
                 repo = owner(path, self.checkouts)
                 if repo is not None:
                     self.checkouts[repo]["files"] += 1
@@ -169,13 +194,14 @@ class Stage:
                 groups[repo].append(path)
         if set(self.checkouts) != {group["active"] for group in self.trees.values()}:
             raise ValueError("Checkout layout changed during discovery. Retry a full workspace refresh.")
+        job.done = job.total = 0
         job.counts = {k: [0, len(v)] for k, v in groups.items() if k is not None}
         self.prepare_history(root, groups, metadata, compatible)
         job.total = sum(map(len, groups.values()))
         job.update("Parsing")
         if progress:
             progress.begin_batch(job.counts)
-        self.parse(root, groups, progress)
+        self.parse(root, groups, progress, verified)
         self.touched.update(self.old)
         if progress:
             progress.finish()
@@ -207,11 +233,13 @@ class Stage:
                     self.history_keys.pop(repo)
         self.refresh_history = bool(self.history or previous.keys() - self.history_keys.keys())
 
-    def parse(self, root, groups, progress):
+    def parse(self, root, groups, progress, verified):
         job = self.job
         queues = deque((repo, paths) for repo, paths in groups.items() if paths)
         pending = deque()
-        workers = min(job.parallel or (min(4, os.cpu_count() or 1) if job.total >= 128 else 1), job.total)
+        remaining = job.total - len(verified)
+        default = min(4, os.cpu_count() or 1) if remaining >= PARALLEL_THRESHOLD else 1
+        workers = min(job.parallel or default, max(1, remaining))
         pool = None
         if workers > 1:
             pool = ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"))
@@ -225,10 +253,15 @@ class Stage:
                     if paths:
                         queues.append((repo, paths))
                     args = root, path, self.old.pop(path, None)
-                    if pool:
+                    # Keep unchanged paths in the same history, round-robin and
+                    # progress accounting as changed paths.
+                    if path in verified:
+                        result = None
+                    elif pool:
                         pending.append((repo, path, pool.submit(prepare_file, *args)))
                         continue
-                    result = prepare_file(*args)
+                    else:
+                        result = prepare_file(*args)
                 else:
                     repo, path, future = pending.popleft()
                     result = future.result()

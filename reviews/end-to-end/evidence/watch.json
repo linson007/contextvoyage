@@ -1,0 +1,53 @@
+{
+  "system": "Darwin",
+  "architecture": "arm64",
+  "python": "3.13.7",
+  "initial_files": 500,
+  "watch_interval": 1,
+  "idle_seconds": 5.0,
+  "idle_cpu_seconds": 0.21,
+  "idle_rss_kib": [
+    47616,
+    47648
+  ],
+  "all_answers_equal_to_rebuild": true,
+  "changes": [
+    {
+      "change": "edit",
+      "seconds": 0.767,
+      "state": "matched",
+      "callers": 1,
+      "gaps": []
+    },
+    {
+      "change": "add",
+      "seconds": 0.677,
+      "state": "matched",
+      "callers": 2,
+      "gaps": []
+    },
+    {
+      "change": "delete",
+      "seconds": 1.456,
+      "state": "matched",
+      "callers": 1,
+      "gaps": []
+    },
+    {
+      "change": "invalid",
+      "seconds": 1.505,
+      "state": "no_visible_matches",
+      "callers": 0,
+      "gaps": [
+        "parse_errors"
+      ]
+    },
+    {
+      "change": "repair",
+      "seconds": 1.388,
+      "state": "matched",
+      "callers": 1,
+      "gaps": []
+    }
+  ]
+}

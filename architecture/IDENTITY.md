@@ -11,6 +11,8 @@ For remote clients see the [HTTP resource server](../GATEWAY.md#streamable-http)
 
 ```mermaid
 sequenceDiagram
+    accTitle: How a federated read is authorized
+    accDescr: A local relay verifies the socket owner and sends a token with the request. The gateway intersects peer and subject grants, reads scoped evidence, records the outcome and returns it.
     participant I as Organization identity client
     participant R as Local relay
     participant G as Gateway

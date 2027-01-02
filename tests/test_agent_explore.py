@@ -71,6 +71,28 @@ class ExploreTests(unittest.TestCase):
         self.assertEqual(self.explore("Who calls missing?")["status"], "no_visible_matches")
         self.assertEqual(self.explore("checkout", to="compute_fee")["status"], "ambiguous")
 
+    def test_direct_caller_paraphrases_respect_ambiguity_and_qualifiers(self):
+        self.index()
+        for query in (
+            "Where is compute_fee called from?",
+            "Find callers of compute_fee",
+            "What invokes compute_fee()?",
+            "Which methods invoke `compute_fee`?",
+        ):
+            result = self.explore(query)
+            self.assertEqual(result["intent"], "callers", query)
+            self.assertEqual(result["status"], "ambiguous", query)
+            self.assertEqual([e["path"] for e in result["evidence"]], ["shop/orders.py"], query)
+        graph.restrict(self.db, ["shop"])
+        self.assertEqual(self.explore("Where is compute_fee called?")["status"], "matched")
+        self.assertEqual(self.explore("What invokes test_total?")["status"], "no_visible_callers")
+        for vague in (
+            "Show usages of checkout",
+            "Who calls checkout in tests?",
+            "Who invokes checkout and why?",
+        ):
+            self.assertEqual(self.explore(vague)["intent"], "lookup", vague)
+
     def test_flow_and_permissions(self):
         self.index()
         graph.restrict(self.db, ["shop"])
@@ -369,7 +391,9 @@ class Decorated(Base):
 
     def test_missing_parsers_are_named(self):
         self.write("shop/main.rs", "fn main() {}")
-        with patch("contextvoyage.rust_links.parser", side_effect=ModuleNotFoundError(name="tree_sitter_rust")):
+        with patch(
+            "contextvoyage.rust_links.parser", side_effect=ModuleNotFoundError(name="tree_sitter_rust")
+        ):
             self.index()
         result = self.explore("Who calls main?")
         self.assertIn("missing_parsers", result["gaps"])
@@ -575,16 +599,38 @@ class ManagedExplore(unittest.TestCase):
                 )
                 return json.loads(json.loads(reply)["result"]["content"][0]["text"])
 
-            self.assertEqual(read()["snapshot_info"]["working_tree"], "cited_files_checked")
+            (root / "new.py").write_text("from api import checkout\ncheckout()\n")
+            first = read()
+            self.assertEqual(first["snapshot_info"]["working_tree"], "cited_files_checked")
+            self.assertFalse(first["snapshot_info"]["coverage"]["working_tree_scanned"])
+            self.assertIn("uncited_files_unchecked", first["gaps"])
+            self.assertNotIn("new.py", str(first))
             source.write_text("def checkout():\n    return 'new'\n")
             changed = read()
             self.assertEqual(changed["source"], "withheld_stale")
             self.assertFalse(changed["snippets"])
             self.assertIn("working_tree_changed", changed["gaps"])
             self.assertNotIn("original", str(changed))
+            brief = json.loads(cli("explore", "checkout", "--brief", "--workspace", str(root)))
+            self.assertEqual(brief["source"], "withheld_stale")
+            self.assertFalse(brief["snippets"])
+            self.assertNotIn("original", str(brief))
+            self.assertIn("working_tree_changed", brief["gaps"])
             cli("refresh", "--workspace", str(root))
             current = json.loads(cli("explore", "checkout", "--workspace", str(root)))
             self.assertIn("return 'new'", str(current))
+            view = cli("contextvoyage_explore", "checkout", "--workspace", str(root), "--brief")
+            self.assertEqual(len(view.splitlines()), 1)
+            brief = json.loads(view)
+            self.assertEqual(brief["matches"][0]["at"], "api.py:1")
+            self.assertEqual(brief["file_digests"]["api.py"], current["matches"][0]["digest"])
+            self.assertEqual(brief["snapshot_info"]["generation"], current["snapshot_info"]["generation"])
+            self.assertEqual(brief["gaps"], current["gaps"])
+            self.assertIn("return 'new'", str(brief))
+            self.assertNotIn(
+                "return 'new'",
+                cli("explore", "checkout", "--workspace", str(root), "--brief", "--source", "none"),
+            )
             source.unlink()
             source.symlink_to(home / "repos.json")
             self.assertEqual(read()["source"], "withheld_stale")

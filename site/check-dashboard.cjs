@@ -6,9 +6,91 @@ const path = require("node:path");
 const os = require("node:os");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
+const { createHash } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
 const root = path.dirname(__dirname);
 const python = process.env.PYTHON || "python3";
+const audit = require("./check-accessibility.cjs");
+
+async function checkPublishedCallers(page, store, buildDraft) {
+  const sha = bytes => createHash("sha256").update(bytes).digest("hex");
+  const base = file => execFileSync("git", ["-C", path.join(store, file.split("/")[0]), "show", "HEAD:"+file.split("/")[1]]);
+  const repositories = {};
+  for (const name of ["orders","shipping","warehouse"]) {
+    const revision = execFileSync("git", ["-C", path.join(store, name), "rev-parse","HEAD"], {encoding:"utf8"}).trim();
+    repositories[name] = {revision, publication:sha(name)};
+  }
+  const paths = {"orders/api.py":sha(base("orders/api.py"))};
+  const now = new Date().toISOString();
+  const release = {
+    format:"contextvoyage-published-v1", issuer:"https://registry.example", version:3,
+    environment:"test", generation:"verified-commerce", synced:now, captured:now,
+    expires:new Date(Date.now()+600000).toISOString(), repositories, paths, gaps:[],
+    groups:["shipping/listener.py","warehouse/release.py"].map(file=>({
+      service:file.split("/")[0], owners:["release-reviewer"],
+      citations:[{path:file,line:1,digest:sha(base(file)),relation:"consumes"}],
+    })),
+  };
+  const section = page.locator("#published-input");
+  const panel = page.locator("#published-callers");
+  const setFile = async (data, checksum) => {
+    const buffer = Buffer.from(JSON.stringify(data));
+    await page.setInputFiles("#published-file", {name:"published.json", mimeType:"application/json",buffer});
+    await page.fill("#published-checksum", checksum || sha(buffer));
+    await buildDraft();
+  };
+  await section.locator("summary").click();
+  await setFile(release,"0".repeat(64));
+  await page.locator("#draft-error").getByText(/checksum mismatch/).waitFor();
+  assert.equal(await panel.count(),0);
+  await setFile(release);
+  await panel.getByText(/2 services shown within the grant/).waitFor();
+  assert.match(await panel.innerText(), /Registered files match the Git base/);
+  assert.match(await panel.innerText(), /Expires \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC/);
+  assert.match(await panel.innerText(), /0 current consumers/);
+  assert.match(await panel.innerText(), /warehouse\/release.py:1/);
+  assert.match(await panel.innerText(), /shipping\/listener.py:1/);
+  assert.doesNotMatch(await page.inputValue("#markdown"),/registry\.example|release-reviewer|verified-commerce/);
+  await page.click("#openReviewDraft");
+  await page.click("#keep-draft");
+  assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(localStorage)),/registry\.example|release-reviewer|verified-commerce/);
+  await panel.locator("summary").click();
+  assert.match(await panel.innerText(), /registry\.example/);
+  assert.match(await panel.innerText(), /Selected paths · orders\/api.py/);
+  assert.equal((await panel.innerText()).split(repositories.orders.revision).length,3);
+  for(const width of [1350,390]) {
+    await page.setViewportSize({width,height:900});
+    assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1),"Offline comparison must fit the screen");
+    await audit(page, "dashboard-published-callers");
+    if(process.env.PUBLISHED_PREVIEW) await panel.screenshot({path:process.env.PUBLISHED_PREVIEW+"-"+width+".png"});
+  }
+  await page.setViewportSize({width:1350,height:890});
+  await page.selectOption("#review-mode","staged");
+  assert.equal(await panel.count(),0);
+  await buildDraft();
+  await panel.getByText(/2 current consumers/).waitFor();
+  assert.match(await panel.innerText(), /Local proposal · staged/);
+  assert.match(await page.innerText(".review-guidance"), /unstaged edits excluded/);
+  await page.selectOption("#review-mode","compare");
+  await setFile({...release,groups:release.groups.slice(0,1), repositories:{orders:repositories.orders,shipping:repositories.shipping}});
+  await panel.getByText(/1 service shown within the grant/).waitFor();
+  assert.doesNotMatch(await panel.innerText(), /warehouse/i);
+  await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
+  assert.doesNotMatch(await panel.innerText(), /release-reviewer|listener\.py/);
+  assert.match(await panel.innerText(), /Rebuild this review/);
+  await setFile({...release,paths:{"orders/api.py":"0".repeat(64)}});
+  await panel.getByText(/Git base could not be matched/).waitFor();
+  await setFile({...release,expires:new Date(Date.now()+5500).toISOString()});
+  await panel.getByText(/2 services shown/).waitFor();
+  await panel.getByText(/Published evidence expired/).waitFor({timeout:10000});
+  assert.doesNotMatch(await panel.innerText(), /release-reviewer/);
+  await page.click("#published-clear");
+  assert.equal(await panel.count(),0);
+  assert.equal(await page.inputValue("#published-checksum"),"");
+  assert.equal(await page.inputValue("#published-file"),"");
+  await section.locator("summary").click();
+  await page.setViewportSize({width:390,height:840});
+}
 
 async function checkConnectionRefresh(page,route) {
   let finishRefresh, finished=false;
@@ -131,6 +213,21 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
       await page.setViewportSize(viewport);
     }
     await captureDashboard(process.env.PREVIEW, 1180);
+    await require("./check-map-contrast.cjs")(page.locator(".canvas"));
+    await audit(page, "dashboard-home");
+    await page.setViewportSize({width:390, height:844});
+    await route("home");
+    const graphPreview = page.locator(".canvas");
+    const viewWidth = () => graphPreview.locator("svg").evaluate(el => el.viewBox.baseVal.width);
+    const originalWidth = await viewWidth();
+    assert.ok(await graphPreview.locator("[data-zoom]").evaluateAll(items => items.length === 3 &&
+      items.every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44)));
+    await graphPreview.getByRole("button", {name:"Zoom in"}).press("Enter");
+    assert.ok(await viewWidth() < originalWidth);
+    await graphPreview.locator('[data-zoom="0"]').press("Space");
+    assert.equal(await viewWidth(), originalWidth);
+    await page.setViewportSize({width:1350, height:890});
+    await route("home");
     await page.selectOption(".map-choice select","orders");
     await click("[data-map=orders]");
     assert.equal(await page.inputValue("#filter [name=service]"),"orders");
@@ -143,6 +240,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await page.fill("#jump-line input","3");
     await click("#jump-line button");
     await page.locator(".file-review mark").getByText(/broker.publish/).waitFor();
+    await audit(page, "dashboard-citation");
     await click("#close");
     await click("[data-filter]");
     await page.waitForSelector("#filter");
@@ -181,12 +279,15 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await route("architecture");
     await page.waitForSelector(".lanes");
     await captureDashboard(process.env.MAP_PREVIEW, 1080);
+    await audit(page, "dashboard-map");
     await click('.lanes [data-unit="shipping/"]');
     await page.locator(".focus-unit strong").getByText("shipping").waitFor();
     await click(".focus-unit [data-folder]");
     await page.waitForSelector('.file-row[data-file="shipping/listener.py"]');
     await route("architecture");
     await page.setViewportSize({width:390, height:840});
+    assert.equal(await page.getByRole("combobox",{name:/^workspace$/i}).getAttribute("id"),"project");
+    await audit(page, "dashboard-map");
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
     await page.setViewportSize({width:1350, height:890});
     await click('[data-section="guide"]');
@@ -200,6 +301,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
         await captureDashboard(process.env.CONNECTIONS_PREVIEW,1110);
       }
       await page.setViewportSize({width:390,height:840});
+      await audit(page, "dashboard-connections");
       assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
       await page.setViewportSize({width:1350,height:890});
     });
@@ -228,6 +330,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await click('.file-review [data-file="warehouse/release.py"]');
     await page.locator(".file-review h2").getByText("warehouse/release.py").waitFor();
     await page.setViewportSize({width:390, height:840});
+    await audit(page, "dashboard-file");
     assert(await page.evaluate(() => document.querySelector("dialog").scrollWidth <= document.querySelector("dialog").clientWidth));
     await click("#close");
     await page.setViewportSize({width:1350, height:890});
@@ -338,6 +441,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     await buildDraft();
     await page.locator(".review-coverage").getByText("missing.py", {exact:true}).waitFor();
     await page.setViewportSize({width:390, height:840});
+    await audit(page, "dashboard-partial-review");
     assert(await page.evaluate(() => document.body.scrollWidth <= document.body.clientWidth + 1));
     if (process.env.REVIEW_SHOTS) {
       await summary.scrollIntoViewIfNeeded();
@@ -1118,6 +1222,7 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
     assert.equal(await page.locator(".consumer-row").count(),2);
     assert.doesNotMatch(await page.innerText("#team-review-output"), /Previous only|0 current consumers/);
     fs.writeFileSync(publisher, removedPublisher);
+    await checkPublishedCallers(page,store,buildDraft);
     await buildDraft();
     const countLine = "2 previous consumers · 0 current consumers";
     async function checkDraft() {
@@ -1127,6 +1232,9 @@ graph, state, plan = fixture(Path(sys.argv[1]).parent)
       assert.equal(await page.locator(".consumer-row").count(),2);
       assert.match(await page.innerText("#team-review-output .workspace-coverage"), /orders, partners, shipping, warehouse/);
       const text = await page.innerText("#team-review-output");
+      assert.match(text, /Traversal of the .* is (complete|partial)\. No full working-tree scan\. New callers may be missing\./);
+      assert.match(text, /Last refresh · \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC/);
+      await audit(page, "dashboard-consumer-review");
       const output = (await download("#saveReview")).toString();
       for (const item of [countLine, "shipping/listener.py:1", "warehouse/release.py:1", "shop/shipping",
         "shop/warehouse", "orders/tests/test_cancel.py", "Policy not checked"]) {

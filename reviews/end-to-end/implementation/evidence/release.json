@@ -1,0 +1,26 @@
+{
+  "measured": {
+    "files_ms": 55.767,
+    "after_write_ms": 71.99,
+    "memory_mib": 55.0,
+    "impact_p95_ms": 7.216,
+    "pages_ms": 43.34,
+    "compact_bytes": 5966
+  },
+  "targets": {
+    "files_ms": 500,
+    "after_write_ms": 300,
+    "memory_mib": 250,
+    "impact_p95_ms": 20,
+    "pages_ms": 150,
+    "compact_bytes": 6000
+  },
+  "ci_limits": {
+    "files_ms": 1000,
+    "after_write_ms": 900,
+    "memory_mib": 250,
+    "impact_p95_ms": 200,
+    "pages_ms": 750,
+    "compact_bytes": 6000
+  }
+}

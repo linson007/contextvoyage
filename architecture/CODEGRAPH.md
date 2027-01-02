@@ -1,6 +1,8 @@
 # ContextVoyage and CodeGraph
 
-**31 December 2026 · Coding-agent evaluation**
+**1 January 2027 · Coding-agent evaluation**
+
+If you know the exact name, try a [literal search](#direct-names-in-eight-languages) first. On small examples in eight languages it found every direct call at a lower response cost. Import aliases, contracts and similar names are reasons to inspect relationships as well.
 
 Choose by the work the agent must do. For teams that need to trace an event, a schema change or a file handoff across repositories, start a [scoped ContextVoyage pilot](AGENT_CONTEXT.md#roll-out-to-a-team). For a developer working primarily in Swift, C++, PHP or Ruby, [CodeGraph's language coverage](https://github.com/colbymchenry/codegraph/blob/f3623e3f74d42693e84e160f1243ee3416dd948f/README.md#supported-languages) is a reason to try it first. Run your own tasks before standardizing either choice.
 
@@ -188,6 +190,75 @@ The gateway trial used a full index. A [signed hub replica](ENTERPRISE.md#publis
 3. **Prioritize language gaps by repository mix.** Measure compiler setup failures, mixed-language service coverage, macro and generated code, ambiguous symbols and behavior questions. Explore still lacks broad native and mobile coverage. Confirm that trusted build evidence is available where syntax alone is weak.
 4. **Measure freshness and resilience under contention.** Test the largest team tree, realistic bursts, stale replicas, failover and restore. Evaluate event-driven updates if polling consumes too much CPU. Define latency, freshness and correctness requirements with each team. Stop expansion if a grant leaks data or a critical dependency cannot be verified.
 
+## Museum first answers
+
+**1 January 2027 · Separate synthetic test.** The task was to retrieve source for 24 questions about a small Python and SQL workspace. Examples include an imported alias, a change to a subscriber and a column read. The fixed questions and visible source favor tools that recognize these contracts. The [cross-file challenge](#cross-file-challenge) above remains the comparison on other people's projects.
+
+| First request | Complete positive tasks | Required lines shown | Median answer tokens | Median tool list tokens | Median ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ContextVoyage development build · Explore | 19 / 19 | 23 / 23 | 834 | 197 | 459 |
+| CodeGraph 1.6.7 · Explore | 7 / 19 | 7 / 23 | 270 | 485 | 982 |
+| Git 2.50.1 · one literal search | 13 / 19 | 17 / 23 | 56.5 | 0 | 40 |
+
+The scorer received shuffled, anonymous file and line records. Each required line had to match its source after trimming whitespace. Counting numeric citations as well gave the same totals. The table below reports lines shown / required for every task. Five tasks about absence, ambiguity, incomplete access or runtime proof have no required sites. They are ungraded here. All 72 requests returned without transport errors.
+
+| Task | ContextVoyage | CodeGraph | Git |
+| --- | ---: | ---: | ---: |
+| `feature` | 2 / 2 | 0 / 2 | 2 / 2 |
+| `pr` | 1 / 1 | 1 / 1 | 1 / 1 |
+| `incident` | 1 / 1 | 1 / 1 | 1 / 1 |
+| `rename` | 1 / 1 | 1 / 1 | 1 / 1 |
+| `http` | 1 / 1 | 0 / 1 | 1 / 1 |
+| `drop` | 1 / 1 | 0 / 1 | 1 / 1 |
+| `sql` | 1 / 1 | 0 / 1 | 1 / 1 |
+| `absent` | — | — | — |
+| `test` | 1 / 1 | 0 / 1 | 0 / 1 |
+| `ambiguous` | — | — | — |
+| `alias` | 2 / 2 | 0 / 2 | 1 / 2 |
+| `shadow` | 1 / 1 | 0 / 1 | 0 / 1 |
+| `pricing` | 1 / 1 | 1 / 1 | 0 / 1 |
+| `normalize` | 1 / 1 | 1 / 1 | 0 / 1 |
+| `stock` | 1 / 1 | 0 / 1 | 0 / 1 |
+| `entry` | 1 / 1 | 1 / 1 | 1 / 1 |
+| `unused` | — | — | — |
+| `subscriber` | 1 / 1 | 0 / 1 | 1 / 1 |
+| `publisher` | 1 / 1 | 1 / 1 | 1 / 1 |
+| `delivery` | — | — | — |
+| `removed` | 2 / 2 | 0 / 2 | 2 / 2 |
+| `untracked` | 2 / 2 | 0 / 2 | 2 / 2 |
+| `staged` | 1 / 1 | 0 / 1 | 1 / 1 |
+| `partial` | — | — | — |
+
+The tools received the same prepared Explore query. Git received a fixed literal term and no second search. Working states were materialized and indexes updated first, including the staged version. This does not test a tool's ability to select Git versions. Extra matches were free. The test measures coverage of required lines, without scoring precision, edits or a user's ability to select the right line. No human made a blind product judgment. The test shares fixtures with the coding-task experiment, so the two results are correlated.
+
+Time includes startup and discovery for each question and excludes indexing. The medians use all 24 requests and the o200k_base tokenizer. ContextVoyage returned more text on this set. A human or agent can refine a cheaper literal search. No overall product ranking follows from one workspace.
+
+Use `benchmarks/agent_tasks.py` for the public task definitions and `benchmarks/benchmark_blind_search.py` for normalization and scoring. The first run used a working copy based on `6e363ea` reporting 1.1.84. The Python tree digest was `4f92b5501141d70a9e322c7ecf44c1e0e9d011d0b49bf7eae7014cd7d88af19f` and the task digest was `06bfffc42918abbef3267d371d0ae20dea1f1c3aa6ebd0e74c8f0c76a912cd42`. Keep later runs separate. The command below writes per-task errors, misses, build costs, timings and sizes.
+
+The optional `--sites` experiment uses the separate manifest in `benchmarks/site_tasks.py`. It asks ten questions in each of six small projects, including an alias, multiple exact subscribers, similar topic names and unrelated SQL. In this experiment Git also returns three surrounding lines on either side of each match. Use the same first-answer rule on 42 positive tasks requiring 54 lines. The other 18 concern runtime evidence, ambiguity or an absent topic. Score those through the separate [coding tasks](../CONTRIBUTING.md#score-coding-tasks-locally). Keep this second result separate from Museum. Shared templates limit the independence of the 60 questions.
+
+## Direct names in eight languages
+
+The [caller grid](../benchmarks) in `benchmark_caller_matrix.py` puts each exact symbol name on the line of its direct call. Each language has 20 variations plus a separate example, and just as many names with no caller. Every question has a declaration and a misleading comment. This design favors literal search. It tests a simpler problem than finding all references through a renamed import or following an event between services.
+
+| First answer | Caller lines shown | Median answer tokens | Median numbered lines | Median tool list tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Git 2.50.1 · fixed string | 168 / 168 | 56 | 3.5 | 0 |
+| CodeGraph 1.6.7 · Explore | 168 / 168 | 1,733 | 182 | 485 |
+| ContextVoyage · Explore without compilers | 63 / 168 | 476 | 3 | 197 |
+| ContextVoyage · Explore on just the four compiler languages, enabled | 84 / 84 | 541 | 5 | 197 |
+
+Across all eight languages ContextVoyage showed **147 of 168** caller lines in its strongest tested modes. Python, C# and Rust accounted for 63. Enabling Java, Go and the TypeScript checker for both JavaScript and TypeScript added 84. All 21 Kotlin calls remained unverified. Each tool received the same known name. Both Explore tools received `Who calls <name>?` in persistent sessions. Git ran a fresh `git grep -n -F` for each name. The scorer matched file, line and stripped source without tool labels. All 1,176 requests succeeded. A repeat showed the same required lines. Response medians include negative questions. Negative answers and extra matches receive no grade here. The table measures lines available to read. It cannot establish call resolution or edit correctness.
+
+**What if the caller is missing?** In a separate follow-up on the same grid without compilers, a local Full client used literal search and digest-bound source reads whenever Explore returned `call_path_unverified`. The 273 retries took 819 additional calls and showed all 105 missing caller lines. All 168 negative questions also returned matches including comments. The median total response grew from 477.5 to 1,404.5 tokens over all questions. A repeat with explicit generation checks reproduced the same coverage at 1,400 median tokens. Use this [manual check](AGENT_CONTEXT.md#inspect-an-unverified-caller) selectively.
+
+To repeat the first answers and the later follow-up, use the environment from [Reproduce the study](#reproduce-the-study), with the Java, Go and TypeScript prerequisites. The development build reported 1.1.84. Its Python source digest was `349501a4842500a4846ac92583d46112b2010ee25826d1c6bfb6bc4d9559e053`. Both commands check the same generated inputs against a fixed digest and write per-task results.
+
+```sh
+python -m benchmarks.benchmark_language_search "$(command -v contextvoyage)" "$cg" > "$work/names.json"
+python -m benchmarks.benchmark_caller_recovery "$(command -v contextvoyage)" > "$work/reads.json"
+```
+
 ## Reproduce the study
 
 From a full, trusted ContextVoyage checkout on macOS or Linux, use a disposable environment. The recorded run used CPython 3.13.7, Node 26.4, Go 1.27.5 and JDK 21.0.7 on macOS arm64. The optional compiler runs require their toolchains. Install the pinned helper alongside this checkout and the baseline. Only the measurement script needs `tiktoken`. Its vocabulary may download on first use.
@@ -198,16 +269,19 @@ work=$(mktemp -d)
 python3.13 -m venv "$work/venv"
 . "$work/venv/bin/activate"
 python -m pip install -e '.[languages,identity]' 'tiktoken==0.12.0'
-npm ci --prefix contextvoyage/compiler --ignore-scripts --no-audit --no-fund
+(cd contextvoyage/compiler && npm ci --ignore-scripts --no-audit --no-fund)
 mkdir "$work/base"
-git archive c0c6efc0fa08f84e62b74ef152a2ff8fcdef8d17 contextvoyage | tar -x -C "$work/base"
-npm ci --prefix "$work/base/contextvoyage/compiler" --ignore-scripts --no-audit --no-fund
+# Both pinned snapshots use the original package name.
+git archive c0c6efc0fa08f84e62b74ef152a2ff8fcdef8d17 depvoyage | tar -x -C "$work/base"
+(cd "$work/base/depvoyage/compiler" && npm ci --ignore-scripts --no-audit --no-fund)
 npm install --prefix "$work/cg" --ignore-scripts --no-audit --no-fund @colbymchenry/codegraph@1.6.7
 cg="$work/cg/node_modules/.bin/codegraph"
 export CODEGRAPH_TELEMETRY=0 DO_NOT_TRACK=1 CODEGRAPH_NO_DAEMON=1
 export TIKTOKEN_CACHE_DIR="$work/tokens"
 python -m benchmarks.benchmark_explore --codegraph "$cg" --baseline "$work/base" --syntax --tokens --summary
 python -m benchmarks.benchmark_agent_review --codegraph "$cg"
+python -m benchmarks.benchmark_blind_search --codegraph "$cg" > "$work/museum.json"
+python -m benchmarks.benchmark_blind_search --codegraph "$cg" --sites > "$work/sites.json"
 ```
 
 The first comparison command runs the seven synthetic questions. The next block fetches 17 public projects for the regression set and six more for the separate cross-file challenge. With dependencies and the tokenizer cached, only the fetch step needs network access. The harness reads Git archives and skips links and special files. It runs third-party analysis tools. Use an isolated account with no secrets or private source.
@@ -226,8 +300,8 @@ PY
 python -m benchmarks.benchmark_explore --codegraph "$cg" --baseline "$work/base" \
   --public-sources "$work" --syntax --tokens --summary > "$work/replay.json"
 mkdir "$work/base-70"
-git archive d97c779353255fad83e0bcffd2179dedecc3104d contextvoyage | tar -x -C "$work/base-70"
-npm ci --prefix "$work/base-70/contextvoyage/compiler" --ignore-scripts --no-audit --no-fund
+git archive d97c779353255fad83e0bcffd2179dedecc3104d depvoyage | tar -x -C "$work/base-70"
+(cd "$work/base-70/depvoyage/compiler" && npm ci --ignore-scripts --no-audit --no-fund)
 CODEGRAPH_EXPLORE_DEDUP=0 python -m benchmarks.benchmark_explore --codegraph "$cg" --baseline "$work/base-70" \
   --public-sources "$work" --cross-file-only --syntax --tokens --repeat --summary > "$work/cross-file.json"
 CODEGRAPH_EXPLORE_DEDUP=1 python -m benchmarks.benchmark_explore --codegraph "$cg" \

@@ -1,0 +1,80 @@
+{
+  "production_overlay": false,
+  "publications_before_private_edits": 3,
+  "subsequent_publications": 0,
+  "matched": [
+    {
+      "case": "one checkout",
+      "mode": "working",
+      "prior": 2,
+      "current": 2,
+      "tombstones": 0,
+      "full_rebuild_equal": true
+    },
+    {
+      "case": "narrow grant",
+      "mode": "working",
+      "prior": 1,
+      "current": 1,
+      "tombstones": 0,
+      "full_rebuild_equal": true
+    },
+    {
+      "case": "publisher removed",
+      "mode": "working",
+      "prior": 2,
+      "current": 0,
+      "tombstones": 1,
+      "full_rebuild_equal": true
+    },
+    {
+      "case": "publisher renamed",
+      "mode": "working",
+      "prior": 2,
+      "current": 0,
+      "tombstones": 0,
+      "full_rebuild_equal": true
+    },
+    {
+      "case": "renamed plus subscriber",
+      "mode": "working",
+      "prior": 2,
+      "current": 1,
+      "tombstones": 0,
+      "full_rebuild_equal": true
+    },
+    {
+      "case": "untracked replacement",
+      "mode": "working",
+      "prior": 2,
+      "current": 2,
+      "tombstones": 1,
+      "full_rebuild_equal": true
+    },
+    {
+      "case": "staged against dirty tree",
+      "mode": "staged",
+      "prior": 2,
+      "current": 1,
+      "tombstones": 0,
+      "full_rebuild_equal": true
+    }
+  ],
+  "separate_views": {
+    "revoked": "refresh_authorization",
+    "scope reduced": "refresh_authorization",
+    "generation moved": "refresh_authorization",
+    "publication replaced": "refresh_authorization",
+    "unmapped checkout": "ambiguous_identity",
+    "namesake checkout": "ambiguous_identity",
+    "lagging replica": "partial",
+    "different environment": "partial",
+    "unpublished revision": "partial",
+    "fanout": "partial",
+    "wrong path identity": "digest_mismatch",
+    "parse failed": "parse_error",
+    "duplicate publisher": "ambiguous_publisher",
+    "same commit on a different branch": "checkout_moved",
+    "diverged checkout": "base_unproved"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "replicas": 2,
+  "publications": 7,
+  "rounds": [
+    {
+      "version": 2,
+      "changed": "warehouse",
+      "prior_lines": {
+        "shipping": 1,
+        "warehouse": 1
+      },
+      "current_lines": {
+        "shipping": 1,
+        "warehouse": 2
+      },
+      "overlapping": 9,
+      "lagging_replica_prior_views": 3,
+      "rolled_back_views": 3,
+      "replicas_agree": true
+    },
+    {
+      "version": 3,
+      "changed": "warehouse",
+      "prior_lines": {
+        "shipping": 1,
+        "warehouse": 2
+      },
+      "current_lines": {
+        "shipping": 1
+      },
+      "overlapping": 9,
+      "lagging_replica_prior_views": 3,
+      "rolled_back_views": 3,
+      "replicas_agree": true
+    },
+    {
+      "version": 4,
+      "changed": "shipping",
+      "prior_lines": {
+        "shipping": 1
+      },
+      "current_lines": {
+        "shipping": 3
+      },
+      "overlapping": 9,
+      "lagging_replica_prior_views": 3,
+      "rolled_back_views": 3,
+      "replicas_agree": true
+    },
+    {
+      "version": 5,
+      "changed": "warehouse",
+      "prior_lines": {
+        "shipping": 3
+      },
+      "current_lines": {
+        "shipping": 3,
+        "warehouse": 3
+      },
+      "overlapping": 9,
+      "lagging_replica_prior_views": 3,
+      "rolled_back_views": 3,
+      "replicas_agree": true
+    }
+  ],
+  "audited": 264,
+  "outcomes": {
+    "published_evidence_denied": 4,
+    "published_evidence_error": 50,
+    "published_evidence_ok": 110,
+    "registry_ok": 100
+  },
+  "checked_inflight": 36,
+  "mixed_answers": 0
+}

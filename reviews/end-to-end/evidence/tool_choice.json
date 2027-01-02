@@ -1,0 +1,59 @@
+{
+  "full": {
+    "correct": 4,
+    "eligible": 12,
+    "unavailable": 0,
+    "choices": [
+      "file_at",
+      "provider_evidence",
+      "workspace_report",
+      "code_slice",
+      "code_slice",
+      "python_impact",
+      "contextvoyage_explore",
+      "file_at",
+      "trace_failure_cause",
+      "impact_summary",
+      "review_change",
+      "explain_dependency"
+    ]
+  },
+  "compact": {
+    "correct": 10,
+    "eligible": 12,
+    "unavailable": 0,
+    "choices": [
+      "list_files",
+      "index_status",
+      "workspace_report",
+      "list_symbols",
+      "list_symbols",
+      "locate_code",
+      "search_code",
+      "file_at",
+      "expand_node",
+      "impact_summary",
+      "review_change",
+      "expand_node"
+    ]
+  },
+  "restricted": {
+    "correct": 4,
+    "eligible": 4,
+    "unavailable": 8,
+    "choices": [
+      "list_files",
+      "index_status",
+      "locate_code",
+      "locate_code",
+      "locate_code",
+      "locate_code",
+      "locate_code",
+      "list_files",
+      "index_status",
+      "index_status",
+      "list_files",
+      "locate_code"
+    ]
+  }
+}

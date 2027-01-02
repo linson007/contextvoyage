@@ -58,6 +58,7 @@ class Application:
         environments=None,
         *,
         review_state=None,
+        review_evidence=False,
         organization=None,
     ):
         if not re.fullmatch(r"https://[a-zA-Z0-9.-]+(?::[0-9]+)?", origin):
@@ -65,6 +66,9 @@ class Application:
         if urlsplit(issuer).scheme != "https" or not urlsplit(issuer).hostname:
             raise ValueError("Expected HTTPS issuer")
         self.review_state = review_state
+        if review_evidence and not review_state:
+            raise ValueError("Published evidence requires --review-state")
+        self.review_evidence = review_evidence
         self.organization = organization
         self.host = urlsplit(origin).netloc.lower()
         self.origin = origin
@@ -252,8 +256,15 @@ def main():
         help="Enable the shared review portal with a registered governance database",
     )
     parser.add_argument("--metrics-port", type=int, help="Expose Prometheus metrics on a separate port")
+    parser.add_argument(
+        "--review-evidence",
+        action="store_true",
+        help="Permit short-lived offline downloads for registered paths in the shared portal",
+    )
     parser.add_argument("--metrics-host", default="127.0.0.1")
     args = parser.parse_args()
+    if args.review_evidence and not args.review_state:
+        parser.error("--review-evidence requires --review-state")
     try:
         import uvicorn
 
@@ -275,6 +286,7 @@ def main():
         args.issuer,
         environments,
         review_state=args.review_state,
+        review_evidence=args.review_evidence,
         organization=args.organization,
     )
     if args.metrics_port:

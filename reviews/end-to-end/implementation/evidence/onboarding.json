@@ -1,0 +1,186 @@
+{
+  "core": {
+    "uv": "0.8.13",
+    "python": "3.13.7",
+    "offline": true,
+    "first_ms": 2976.87,
+    "first_ms_includes": [
+      "wheel_install",
+      "four_commands"
+    ],
+    "scripted": true,
+    "times_ms": {
+      "install": 170.19,
+      "sample": 1476.86,
+      "select": 675.51,
+      "doctor": 440.93,
+      "subscriber": 213.38,
+      "narrow_review": 187.86,
+      "expand": 671.98,
+      "expanded_review": 433.07,
+      "delete_publisher": 607.05,
+      "parse_error": 587.59
+    },
+    "caller": "orders/tests/test_cancel.py:4",
+    "first_subscriber": "shipping/listener.py:1",
+    "added_subscriber": "warehouse/release.py:1",
+    "visible_consumers": [
+      1,
+      2,
+      0,
+      null
+    ],
+    "previous_on_removal": 2,
+    "no_agent_configured": true,
+    "verified_copy": false
+  },
+  "oldest": {
+    "uv": "0.8.13",
+    "python": "3.9.6",
+    "offline": true,
+    "first_ms": 6079.67,
+    "first_ms_includes": [
+      "wheel_install",
+      "four_commands"
+    ],
+    "scripted": true,
+    "times_ms": {
+      "install": 398.96,
+      "sample": 2283.83,
+      "select": 1750.29,
+      "doctor": 1385.44,
+      "subscriber": 261.15,
+      "narrow_review": 286.4,
+      "expand": 1577.15,
+      "expanded_review": 493.38,
+      "delete_publisher": 656.04,
+      "parse_error": 637.43
+    },
+    "caller": "orders/tests/test_cancel.py:4",
+    "first_subscriber": "shipping/listener.py:1",
+    "added_subscriber": "warehouse/release.py:1",
+    "visible_consumers": [
+      1,
+      2,
+      0,
+      null
+    ],
+    "previous_on_removal": 2,
+    "no_agent_configured": true,
+    "verified_copy": false
+  },
+  "chrome": {
+    "uv": "0.8.13",
+    "python": "3.13.7",
+    "offline": true,
+    "first_ms": 2224.29,
+    "first_ms_includes": [
+      "wheel_install",
+      "four_commands"
+    ],
+    "scripted": true,
+    "times_ms": {
+      "install": 110.79,
+      "sample": 1124.82,
+      "select": 509.23,
+      "doctor": 313.41,
+      "subscriber": 166.04,
+      "narrow_review": 175.43,
+      "expand": 468.42,
+      "expanded_review": 277,
+      "delete_publisher": 352.51,
+      "parse_error": 337.92
+    },
+    "caller": "orders/tests/test_cancel.py:4",
+    "first_subscriber": "shipping/listener.py:1",
+    "added_subscriber": "warehouse/release.py:1",
+    "visible_consumers": [
+      1,
+      2,
+      0,
+      null
+    ],
+    "previous_on_removal": 2,
+    "no_agent_configured": true,
+    "verified_copy": true,
+    "pages": 51,
+    "diagrams": 15,
+    "problems": []
+  },
+  "webkit": {
+    "uv": "0.8.13",
+    "python": "3.13.7",
+    "offline": true,
+    "first_ms": 2240.09,
+    "first_ms_includes": [
+      "wheel_install",
+      "four_commands"
+    ],
+    "scripted": true,
+    "times_ms": {
+      "install": 92.8,
+      "sample": 1258.87,
+      "select": 464.55,
+      "doctor": 274.95,
+      "subscriber": 148.92,
+      "narrow_review": 154.14,
+      "expand": 502.29,
+      "expanded_review": 270.2,
+      "delete_publisher": 386.15,
+      "parse_error": 418.78
+    },
+    "caller": "orders/tests/test_cancel.py:4",
+    "first_subscriber": "shipping/listener.py:1",
+    "added_subscriber": "warehouse/release.py:1",
+    "visible_consumers": [
+      1,
+      2,
+      0,
+      null
+    ],
+    "previous_on_removal": 2,
+    "no_agent_configured": true,
+    "verified_copy": true,
+    "pages": 51,
+    "diagrams": 15,
+    "problems": []
+  },
+  "firefox": {
+    "uv": "0.8.13",
+    "python": "3.11.2",
+    "offline": true,
+    "first_ms": 1084.4,
+    "first_ms_includes": [
+      "wheel_install",
+      "four_commands"
+    ],
+    "scripted": true,
+    "times_ms": {
+      "install": 49.04,
+      "sample": 348.62,
+      "select": 311.07,
+      "doctor": 259.17,
+      "subscriber": 116.5,
+      "narrow_review": 115.25,
+      "expand": 285.11,
+      "expanded_review": 151.9,
+      "delete_publisher": 168.91,
+      "parse_error": 151.18
+    },
+    "caller": "orders/tests/test_cancel.py:4",
+    "first_subscriber": "shipping/listener.py:1",
+    "added_subscriber": "warehouse/release.py:1",
+    "visible_consumers": [
+      1,
+      2,
+      0,
+      null
+    ],
+    "previous_on_removal": 2,
+    "no_agent_configured": true,
+    "verified_copy": true,
+    "pages": 51,
+    "diagrams": 15,
+    "problems": []
+  }
+}

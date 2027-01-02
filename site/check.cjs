@@ -1,9 +1,14 @@
-const { chromium } = require("playwright-core"),
+const { chromium, firefox, webkit } = require("playwright-core"),
   fs = require("node:fs"),
   assert = require("node:assert/strict");
 (async () => {
   const base = process.argv[2] || "http://127.0.0.1:8000/";
-  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  const engine = process.env.SITE_BROWSER || "chrome";
+  assert.ok(["chrome","webkit","firefox"].includes(engine), "Choose chrome, webkit or firefox");
+  // Keep scripted navigation below WebKit's 100 history updates per 10 seconds.
+  const browser = engine === "webkit" ? await webkit.launch({headless:true, slowMo:110}) :
+    engine === "firefox" ? await firefox.launch({headless:true}) :
+    await chromium.launch({ channel: "chrome", headless: true });
   try {
     const page = await browser.newPage();
     const problems = [];
@@ -61,9 +66,11 @@ const { chromium } = require("playwright-core"),
         const invalid = await page
           .locator(".diagram")
           .evaluateAll((items) =>
-            items.some((el) => el.innerText.includes("Syntax error") || !el.querySelector("svg g")),
+            items.some((el) => el.innerText.includes("Syntax error") || !el.querySelector("svg g") ||
+              !el.querySelector("svg > title")?.textContent.trim() ||
+              !el.querySelector("svg > desc")?.textContent.trim()),
           );
-        if (invalid) problems.push([file, "missing nodes"]);
+        if (invalid) problems.push([file, "missing nodes or accessible diagram description"]);
       }
       for (const width of [1350, 930, 380, 320]) {
         await page.setViewportSize({ width, height: 800 });
@@ -165,6 +172,8 @@ const { chromium } = require("playwright-core"),
       await page.setViewportSize(previous);
     }
     assert.equal(await page.innerText(".hero h1"), "A context engine for your codebase.");
+    assert.match(await page.innerText(".change-example"),/Shipping and Warehouse.*one former subscriber/s);
+    assert.equal(await page.locator(".change-example a").getAttribute("href"), "playground.html#event");
     assert.match(await page.innerText(".pitch p"), /coding agent/);
     assert.equal(await page.locator('video, a[href*="how-it-works.html"], a[href*="tour.mp4"]').count(), 0);
     assert.deepEqual(await page.locator(".hero .actions a").evaluateAll(links =>
@@ -277,12 +286,25 @@ const { chromium } = require("playwright-core"),
     await page.locator(".hero .cta").click();
     await page.waitForURL("**/playground.html");
     await checkPlayground(page, base);
+    await require("./check-touch.cjs")(browser, base);
     await page.goto(base);
     await page.locator('#setup a[href="docs.html#review-two-repositories"]').click();
     await page.waitForURL("**/docs.html#review-two-repositories");
     await page.locator("#review-two-repositories").waitFor();
+    await require("./check-first-use.cjs")(page);
     await page.goto(base);
-    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    if (engine !== "chrome") {
+      // Only grant the native clipboard permissions in Chromium.
+      // Verify the text supplied by the copy control in this document only.
+      await page.evaluate(() => {
+        let copy;
+        Object.defineProperty(navigator, "clipboard", {
+          value:{writeText:async text=>{copy=text;},readText:async()=>copy}
+        });
+      });
+    } else {
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    }
     await page.locator("#setup .copy").click();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator("#setup pre code").textContent());
     await page.goto(base);
@@ -302,9 +324,12 @@ const { chromium } = require("playwright-core"),
     await page.click('.resource-list a[href="docs.html#run-a-first-review"]');
     assert.match(await page.locator("details:has(> summary > #run-a-first-review) > pre code").first().innerText(), /contextvoyage review --explain/);
     await page.goto(base);
-    await page.click(".toggle");
-    await page.keyboard.press("Tab");
-    assert.ok(await page.locator('#primary a[href="docs.html"]').evaluate(el => el === document.activeElement));
+    await page.locator(".toggle").focus();
+    await page.keyboard.press("Enter");
+    // On macOS the WebKit port uses Option-Tab to include links in the tab order.
+    await page.keyboard.press(engine === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab");
+    assert.ok(await page.locator('#primary a[href="docs.html"]').evaluate(el => el === document.activeElement),
+      await page.evaluate(() => document.activeElement.outerHTML.slice(0, 120)));
     await page.keyboard.press("Escape");
     assert.equal(await page.locator(".toggle").getAttribute("aria-expanded"), "false");
     assert.ok(await page.locator(".toggle").evaluate(el => el === document.activeElement));
@@ -506,6 +531,8 @@ const { chromium } = require("playwright-core"),
     await page.click('.resource-list a[href="compare.html"]');
     await page.waitForURL("**/compare.html");
     assert.equal(await page.locator("#scenarios h3").count(), 8);
+    assert.equal(await page.locator('a[href="codegraph.html#museum-first-answers"]').count(), 1);
+    assert.equal(await page.locator('a[href="codegraph.html#direct-names-in-eight-languages"]').count(), 1);
     assert.equal(await page.locator(".score-summary tbody tr").count(), 3);
     assert.deepEqual(await page.locator(".score-summary tbody th").allTextContents(),
       ["ContextVoyage · folder-isolated", "ContextVoyage · repository-wide", "Repowise · fast"]);
@@ -577,6 +604,13 @@ const { chromium } = require("playwright-core"),
       ["hybrid search","system.html#semantic-search"], ["hybrid RAG","system.html#semantic-search"],
       ["which tools","tools.html"], ["source retention","security.html#what-stays-on-disk"],
       ["compare tools","compare.html#scenarios"], ["stale index","docs.html#keep-the-index-current"],
+      ["my branch with central index","enterprise.html#compare-a-private-proposal-with-published-callers"],
+      ["missing consumer","docs.html#review-two-repositories"],
+      ["wrong workspace","docs.html#select-a-workspace"],
+      ["Kotlin callers","agent-context.html#language-coverage"],
+      ["call_path_unverified","agent-context.html#inspect-an-unverified-caller"],
+      ["missing caller","agent-context.html#inspect-an-unverified-caller"],
+      ["git grep","codegraph.html#direct-names-in-eight-languages"],
       ["how indexing works", "system.html#how-indexing-works"], ["product tour", "how-it-works.html"], ["MCP internals", "how-it-works.html"],
       ["Spring Batch","batches.html#batch-jobs-and-file-exchanges"], ["list_batches","tools.html#list_batches"],
       ["stock.job-name","batches.html#check-a-configured-job-name"], ["XML parent bean","batches.html#coverage-and-limits"],
@@ -730,6 +764,65 @@ const { chromium } = require("playwright-core"),
     await page.waitForSelector(".diagram svg");
     await page.locator(".zoom").first().click({ timeout: 5000 });
     assert.equal(await page.locator(".zoom").first().getAttribute("aria-pressed"), "true");
+    await page.setViewportSize({width:360,height:800});
+    const large = page.locator(".diagram.large");
+    await page.waitForFunction(() => document.querySelector(".diagram.large")?.tabIndex === 0);
+    await large.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(() => document.querySelector(".diagram.large").scrollLeft > 0);
+    await page.keyboard.press("ArrowLeft");
+    await page.waitForFunction(() => document.querySelector(".diagram.large").scrollLeft === 0);
+    await large.evaluate(box => {
+      // Unhandled key events are left to the browser. A link, a modifier and
+      // the left boundary all need their native keyboard behavior.
+      const key = (target, key, extra) => target.dispatchEvent(
+        new KeyboardEvent("keydown", {key, ...extra, bubbles:true, cancelable:true})
+      );
+      const child = document.createElement("a");
+      child.href = "#code-map";
+      box.append(child);
+      try {
+        return [
+          key(box, "ArrowLeft"), key(child, "ArrowRight"), key(box, "Escape"),
+          ...["altKey","shiftKey","ctrlKey","metaKey"].map(m => key(box, "ArrowRight", {[m]:true})),
+          box.scrollLeft === 0,
+        ];
+      } finally {
+        child.remove();
+      }
+    }).then(decisions => assert.ok(decisions.every(Boolean), "Preserve browser and link keys"));
+    if (await large.evaluate(box => box.scrollHeight > box.clientHeight + 1)) {
+      await page.keyboard.press("ArrowDown");
+      await page.waitForFunction(() => document.querySelector(".diagram.large").scrollTop > 0);
+      await page.keyboard.press("ArrowUp");
+      await page.waitForFunction(() => document.querySelector(".diagram.large").scrollTop === 0);
+    }
+    // Reflow the same real guide in both directions. A wide table or diagram
+    // needs one keyboard stop. When all the content fits, it needs none.
+    await page.goto(base + "identity.html");
+    await page.waitForSelector(".diagram svg");
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [1350, 380, 930, 320, 1350]) {
+      await page.setViewportSize({width,height:800});
+      await page.waitForFunction(() => {
+        const boxes = [...document.querySelectorAll(".table, .diagram, article pre:not(.mermaid)")];
+        return boxes.length >= 2 && boxes.every(box => {
+          const overflows = box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1;
+          return overflows
+            ? box.tabIndex === 0 && box.getAttribute("role") === "group" && box.getAttribute("aria-label")
+            : !box.hasAttribute("tabindex") && !box.hasAttribute("aria-label");
+        });
+      });
+      if (width === 320) assert.ok(await page.locator(".table[tabindex='0']").count());
+    }
+    await page.setViewportSize({width:360,height:800});
+    await page.goto(base + "codegraph.html#museum-first-answers");
+    const table = page.locator(".table[tabindex='0']").first();
+    await table.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(() => document.activeElement.matches(".table") && document.activeElement.scrollLeft > 0);
+    await page.keyboard.press("ArrowLeft");
+    await page.waitForFunction(() => document.activeElement.matches(".table") && document.activeElement.scrollLeft === 0);
     console.log(
       "pages",
       pages.length,
@@ -848,6 +941,40 @@ async function checkPlayground(page, base) {
   await page.goto(base + "playground.html#event");
   await page.locator("#event .response:visible").waitFor();
   assert.ok(await playback.isHidden());
+  const viewport = page.viewportSize();
+  await page.setViewportSize({width:360,height:720});
+  const jump = page.getByRole("button",{name:/Jump to first citation/});
+  await jump.focus();
+  await page.keyboard.press("Enter");
+  const first = page.locator("#event .evidence a:visible").first();
+  assert.ok(await first.evaluate(a => document.activeElement===a && a.getBoundingClientRect().top > 0 && a.getBoundingClientRect().bottom < innerHeight));
+  assert.match(await first.getAttribute("href"), /\/contextvoyage\/web\.py#L\d+$/);
+  assert.match(await first.ariaSnapshot(), /link "orders\/api.py:3 on GitHub, opens in a new tab/);
+  // Preserve the outbound link, but intercept it locally. Never send a browser test to GitHub.
+  const href = await first.getAttribute("href");
+  const source = href.split("#")[0];
+  const intercept = route => route.fulfill({status:200, contentType:"text/plain", body:"Commerce citation"});
+  await page.context().route(source, intercept);
+  try {
+    const [citation] = await Promise.all([page.waitForEvent("popup", {timeout:5000}),page.keyboard.press("Enter")]);
+    await citation.waitForLoadState();
+    assert.equal(citation.url(),href);
+    assert.equal(await citation.locator("body").innerText(),"Commerce citation");
+    await citation.close();
+  } finally {
+    await page.context().unroute(source, intercept);
+  }
+  await page.setViewportSize({width:640,height:900});
+  await page.evaluate(() => { document.documentElement.style.zoom="2"; });
+  await jump.focus();
+  await page.keyboard.press("Space");
+  assert.ok(await first.evaluate(a => {
+    const box = a.getBoundingClientRect();
+    return document.activeElement === a && box.left >= 0 && box.right <= innerWidth &&
+      box.top > 0 && box.bottom < innerHeight && getComputedStyle(a).outlineStyle !== "none";
+  }),"The focused citation should fit at 200% zoom");
+  await page.evaluate(() => { document.documentElement.style.zoom=""; });
+  await page.setViewportSize(viewport);
   await page.emulateMedia({reducedMotion:"no-preference"});
   await page.locator("#event .follow-up a").last().click();
   await page.waitForURL("**/dashboard.html?view=review");
@@ -923,6 +1050,8 @@ async function checkDemo(page) {
   // The Enterprise demo adds hub freshness. Authentication and writes stay in check-portal.cjs.
   // The private init picker shows operator paths and can write a directory. Its Compose and Helm options stay there.
   assert.equal(await demo.locator("[data-deployment], #enterprise-location, #server-command, [data-do=remove-repository], [data-do=detach]").count(), 0);
+  // The offline file picker and staged Git controls need private checkouts and
+  // approved offline evidence. Never put them in the public review form.
   const localOnly = {
     repos: "Lists the operator's active graph and saved workspaces, with private workspace and repository management links",
     tools: "MCP profiles, including Explore, copy local launch paths. Provider imports write to a private workspace.",
@@ -942,6 +1071,7 @@ async function checkDemo(page) {
     await route("home");
     assert.equal(await demo.getByLabel("Dashboard section").isVisible(), width <= 800);
     const bounds = await demo.locator(".canvas").boundingBox();
+    await require("./check-map-contrast.cjs")(demo.locator(".canvas"));
     if (process.env.DEMO_SHOTS) await page.screenshot({path: `/tmp/dv-home-${width}.png`});
     const topic = await demo.locator('[data-node="topic:order.cancelled"]').boundingBox();
     assert.ok(bounds.width > Math.min(width - 40, 500), "Dashboard fills available space");
@@ -1111,6 +1241,8 @@ async function checkDemo(page) {
     }
     assert.ok(await demo.locator("body").evaluate(b => b.scrollWidth <= b.clientWidth + 1));
     await route("review");
+    assert.equal(await demo.locator("#published-input, #published-callers, #review-mode, #published-file").count(),0,
+      "Private downloads and staged reviews require the local Git dashboard");
     const example = demo.locator("#sample-result"), steps = demo.locator(".sample-steps");
     await example.getByText(/2 previous consumers/).waitFor();
     assert.equal(await example.locator(".consumer-row").count(), 2);
@@ -1129,12 +1261,14 @@ async function checkDemo(page) {
     assert.ok(await demo.locator("body").evaluate(b=>b.scrollWidth<=b.clientWidth+1), "event review fits");
     if (process.env.DEMO_SHOTS) await page.screenshot({path:`/tmp/contextvoyage-event-review-${width}.png`});
     await steps.getByText("Orders only").click();
+    assert.ok(await steps.getByText("Orders only").evaluate(b=>b===b.ownerDocument.activeElement));
     await example.getByText("0 current consumers", {exact:true}).waitFor();
     await example.getByText("Visible index only", {exact:true}).waitFor();
     assert.equal(await example.locator(".consumer-row").count(), 0);
     await page.keyboard.press("ArrowRight");
     await example.getByText("1 current consumer", {exact:true}).waitFor();
     await steps.getByText("With Warehouse").click();
+    assert.ok(await steps.getByText("With Warehouse").evaluate(b=>b===b.ownerDocument.activeElement));
     await example.getByText("2 current consumers", {exact:true}).waitFor();
     await page.keyboard.press("End");
     await example.getByText(/1 parse error/).waitFor();
@@ -1182,6 +1316,7 @@ async function checkDemo(page) {
     await demo.locator(".review-findings").getByText(/^shop\/warehouse · CODEOWNERS/).waitFor();
     await demo.getByText(/Totals use the current index/).waitFor();
     assert.match(await demo.locator(".review-guidance").innerText(), /Commerce sample/);
+    assert.match(await demo.locator(".review-guidance").innerText(), /No full working-tree scan\. New callers may be missing/);
     assert.deepEqual(await demo.locator("#team-review-output .review-counts strong").allTextContents(), ["2", "2", "1", "0"]);
     await demo.locator("#team-review-output").getByText(/Confirm before_dispatch, paid/).first().waitFor();
     const mapping = demo.locator("#team-review-output summary").filter({hasText:"Check capability mapping · topic:order.cancelled"});

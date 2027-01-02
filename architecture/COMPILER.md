@@ -10,6 +10,8 @@ Two files may both export a function called `lookup`. A caller may import either
 
 ```mermaid
 flowchart LR
+    accTitle: A conditional carrier lookup
+    accDescr: The TypeScript listener calls lookup through checkStatus. The carrier check depends on the state being pending.
   A["listener.ts · listen"] -->|calls checkStatus| B["status.ts · lookup"]
   B --> C["Carrier check endpoint"]
   D["state parameter"] --> E["state equals pending"]
@@ -81,7 +83,7 @@ Run `.venv/bin/python -m unittest tests.test_compiler -v` to exercise renamed im
 Run this from a source checkout with the [optional language dependencies](../GUIDE.md#resolve-typescript-calls-across-files) and Node installed. The example expects sibling Git repositories `web` and `server` under a trusted parent. Use an empty private database outside the source tree.
 
 ```sh
-npm ci --prefix contextvoyage/compiler --ignore-scripts
+(cd contextvoyage/compiler && npm ci --ignore-scripts --no-audit --no-fund)
 .venv/bin/python -m contextvoyage --db /private/analysis.sqlite index /srv/shop --git --typescript --code
 .venv/bin/python -m contextvoyage --db /private/analysis.sqlite dependency_map --kind api --focus web
 .venv/bin/python -m contextvoyage --db /private/analysis.sqlite impact_summary --path server/openapi.yml
@@ -121,6 +123,8 @@ Python uses the standard library's AST and compiler symbol tables. For a module-
 
 ```mermaid
 flowchart LR
+    accTitle: How a refund reaches billing
+    accDescr: The refund function passes total to the value parameter of money.convert. The returned amount feeds the billing API.
     A["refund(total)"] -->|py_calls| B["money.convert(value)"]
     C["total"] -->|py_argument| D["value"]
     B -->|py_result| E["amount"]

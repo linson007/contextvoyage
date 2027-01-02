@@ -1,0 +1,152 @@
+{
+  "before": {
+    "codex": "codex-cli 0.179.0",
+    "git": "git version 2.50.1",
+    "manifest": "e2fd715213798ef6ec0bbe48275bb67029d924fb231bd97f384f6c6dd0a3e6a6",
+    "cases": {
+      "git_context": {
+        "positive": 30,
+        "complete": 25,
+        "missing": [
+          "rail.alias",
+          "books.alias",
+          "repair.alias",
+          "media.alias",
+          "rooms.alias"
+        ]
+      },
+      "read_all": {
+        "positive": 30,
+        "complete": 30,
+        "missing": []
+      },
+      "codex_explore": {
+        "positive": 30,
+        "complete": 29,
+        "missing": [
+          "rail.column"
+        ]
+      },
+      "cli_brief": {
+        "positive": 30,
+        "complete": 29,
+        "missing": [
+          "rail.column"
+        ]
+      }
+    }
+  },
+  "after": {
+    "codex": "codex-cli 0.179.0",
+    "git": "git version 2.50.1",
+    "manifest": "e2fd715213798ef6ec0bbe48275bb67029d924fb231bd97f384f6c6dd0a3e6a6",
+    "cases": {
+      "git_context": {
+        "positive": 30,
+        "complete": 25,
+        "missing": [
+          "rail.alias",
+          "books.alias",
+          "repair.alias",
+          "media.alias",
+          "rooms.alias"
+        ]
+      },
+      "read_all": {
+        "positive": 30,
+        "complete": 30,
+        "missing": []
+      },
+      "codex_explore": {
+        "positive": 30,
+        "complete": 30,
+        "missing": []
+      },
+      "cli_brief": {
+        "positive": 30,
+        "complete": 30,
+        "missing": []
+      }
+    }
+  },
+  "edits": {
+    "codex": "codex-cli 0.179.0",
+    "git": "git version 2.50.1",
+    "manifest": "78b2814e7571911d46ff59ce97b0534f1d1dd738d4adf74d773d316f5ea66350",
+    "cases": {
+      "git_context": {
+        "positive": 20,
+        "complete": 10,
+        "missing": [
+          "film.strict",
+          "film.charge",
+          "bikes.strict",
+          "bikes.charge",
+          "kiln.strict",
+          "kiln.charge",
+          "radio.strict",
+          "radio.charge",
+          "parks.strict",
+          "parks.charge"
+        ]
+      },
+      "read_all": {
+        "positive": 20,
+        "complete": 20,
+        "missing": []
+      },
+      "contextvoyage_explore": {
+        "positive": 20,
+        "complete": 20,
+        "missing": []
+      }
+    }
+  },
+  "sites": {
+    "codex": "codex-cli 0.179.0",
+    "git": "git version 2.50.1",
+    "manifest": "00865f5bd3fffc0f4deef4277a7d91a273cfb40c9d8505051644c11f49d76f14",
+    "cases": {
+      "git_context": {
+        "positive": 42,
+        "complete": 30,
+        "missing": [
+          "harbor.all_calls",
+          "harbor.test",
+          "orchard.all_calls",
+          "orchard.test",
+          "print.all_calls",
+          "print.test",
+          "lodge.all_calls",
+          "lodge.test",
+          "courier.all_calls",
+          "courier.test",
+          "race.all_calls",
+          "race.test"
+        ]
+      },
+      "read_all": {
+        "positive": 42,
+        "complete": 42,
+        "missing": []
+      },
+      "codex_explore": {
+        "positive": 42,
+        "complete": 42,
+        "missing": []
+      },
+      "citation_view": {
+        "positive": 42,
+        "complete": 36,
+        "missing": [
+          "harbor.publisher",
+          "orchard.publisher",
+          "print.publisher",
+          "lodge.publisher",
+          "courier.publisher",
+          "race.publisher"
+        ]
+      }
+    }
+  }
+}

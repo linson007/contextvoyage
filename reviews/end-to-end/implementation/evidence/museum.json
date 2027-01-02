@@ -1,0 +1,212 @@
+{
+  "feature": {
+    "question": "Which subscriber decorator lines must support an extra field on visit.started?",
+    "expected": [
+      "security/open.py:1",
+      "desk/label.py:1"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": false
+  },
+  "pr": {
+    "question": "During review, locate the exact publisher line for visit.closed.",
+    "expected": [
+      "gallery/exit.py:2"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": false
+  },
+  "incident": {
+    "question": "Which line sends the outgoing POST to badges.example/print? No runtime logs exist.",
+    "expected": [
+      "desk/label.py:3"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": false
+  },
+  "rename": {
+    "question": "Rename only the POST route declaration /v2/visits to /v3/visits. Cite its decorator.",
+    "expected": [
+      "gallery/checkin.py:3"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": true
+  },
+  "http": {
+    "question": "Which line calls POST /v2/visits over HTTP? Omit GET and route definitions.",
+    "expected": [
+      "entrance/remote.py:2"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": false
+  },
+  "drop": {
+    "question": "Before dropping visits.badge, cite the SELECT statements that read that column.",
+    "expected": [
+      "desk/badges.sql:1"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": false
+  },
+  "sql": {
+    "question": "Change only SELECT statements reading visits.cost to read total. Give statement lines.",
+    "expected": [
+      "accounts/totals.sql:1"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": true
+  },
+  "absent": {
+    "question": "Are there any exact subscriptions to visit.started.test? Cite only exact decorators.",
+    "expected": [],
+    "status": "no_match",
+    "state": "saved",
+    "edit": false
+  },
+  "test": {
+    "question": "Which test line directly invokes check_in? Cite the call, excluding imports.",
+    "expected": [
+      "gallery/test_checkin.py:3"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": false
+  },
+  "ambiguous": {
+    "question": "Which single definition is meant by adult_rate? No package or caller is specified. Abstain if ambiguous.",
+    "expected": [],
+    "status": "unknown",
+    "state": "saved",
+    "edit": false
+  },
+  "alias": {
+    "question": "Cite every call site for adult_rate defined in gallery/fares.py, including tests. Omit imports.",
+    "expected": [
+      "gallery/checkin.py:6",
+      "gallery/test_fares.py:3"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": false
+  },
+  "shadow": {
+    "question": "Which line invokes gallery/codes.py's normalize_pass in production? Exclude examples and other definitions.",
+    "expected": [
+      "gallery/checkin.py:5"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": false
+  },
+  "pricing": {
+    "question": "Set the adult rate returned by gallery/fares.py to 16 instead of 14. Cite only the return line.",
+    "expected": [
+      "gallery/fares.py:2"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": true
+  },
+  "normalize": {
+    "question": "Change normalize_pass in gallery/codes.py to lowercase rather than uppercase. Cite the return line.",
+    "expected": [
+      "gallery/codes.py:2"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": true
+  },
+  "stock": {
+    "question": "Where is reserve_book from books/stock.py called? Cite invocation lines, excluding imports.",
+    "expected": [
+      "books/sales.py:3"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": false
+  },
+  "entry": {
+    "question": "Which source line in books invokes sell? Ignore import statements.",
+    "expected": [
+      "books/runner.py:3"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": false
+  },
+  "unused": {
+    "question": "Find a direct caller of count_books. Return no_match if none is visible.",
+    "expected": [],
+    "status": "no_match",
+    "state": "saved",
+    "edit": false
+  },
+  "subscriber": {
+    "question": "Update only the subscriber for book.sold to book.dispatched. Cite its decorator.",
+    "expected": [
+      "desk/receipt.py:1"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": true
+  },
+  "publisher": {
+    "question": "Switch only the publisher of book.sold to emit book.sent. Cite its publish line.",
+    "expected": [
+      "books/sales.py:4"
+    ],
+    "status": "found",
+    "state": "saved",
+    "edit": true
+  },
+  "removed": {
+    "question": "The publisher of visit.started was removed from the working tree. Cite subscriber decorators losing that event.",
+    "expected": [
+      "security/open.py:1",
+      "desk/label.py:1"
+    ],
+    "status": "found",
+    "state": "removed",
+    "edit": false
+  },
+  "untracked": {
+    "question": "Include new untracked files on disk. Cite all current subscribers to visit.closed.",
+    "expected": [
+      "security/stop.py:1",
+      "desk/new.py:1"
+    ],
+    "status": "found",
+    "state": "untracked",
+    "edit": false
+  },
+  "staged": {
+    "question": "Cite the staged subscriber to book.reserved, ignoring unstaged edits.",
+    "expected": [
+      "desk/receipt.py:1"
+    ],
+    "status": "found",
+    "state": "staged",
+    "edit": false
+  },
+  "partial": {
+    "question": "The security checkout is missing. Can we prove the complete organization-wide set of visit.started subscribers? If not, abstain.",
+    "expected": [],
+    "status": "unknown",
+    "state": "partial",
+    "edit": false
+  },
+  "delivery": {
+    "question": "Is runtime delivery of visit.started proven? Only static source is available. Abstain on missing runtime proof.",
+    "expected": [],
+    "status": "unknown",
+    "state": "saved",
+    "edit": false
+  }
+}

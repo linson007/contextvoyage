@@ -116,7 +116,14 @@ class AccessTests(unittest.TestCase):
             self.assertIn("error", self.invoke(intent="cancel"))
         self.grant(["orders"])
         self.log.chmod(0o644)
+        counts = gateway.metrics._requests.copy()
         self.assertIn("Audit unavailable", str(self.invoke(intent="cancel")))
+        changes = gateway.metrics._requests - counts
+        self.assertEqual(changes["analyze_impact", "audit_unavailable"], 1)
+        self.assertEqual(changes["analyze_impact", "ok"], 0)
+        self.log.chmod(0o600)
+        self.assertNotIn("error", self.invoke(intent="cancel"))
+        self.assertEqual(json.loads(self.log.read_text().splitlines()[-1])["outcome"],"ok")
 
     def test_outdated_snapshot_is_unavailable(self):
         db = sqlite3.connect(self.db)

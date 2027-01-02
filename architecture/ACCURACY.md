@@ -134,7 +134,7 @@ From the ContextVoyage checkout, use Python 3.13 with the language dependencies,
 
 ```sh
 python3 -m pip install --require-hashes -r requirements/ci.lock
-npm ci --prefix contextvoyage/compiler --ignore-scripts --no-audit --no-fund
+(cd contextvoyage/compiler && npm ci --ignore-scripts --no-audit --no-fund)
 work=$(mktemp -d)
 python3 -m benchmarks.benchmark_scip_public "$work" --fetch --check
 python3 -m benchmarks.benchmark_scip_public "$work" --checkout-scope --check
@@ -181,7 +181,7 @@ python3 -m benchmarks.benchmark_scip_public "$work" --labels "$work/new-labels"
 
 Use a clean single Git checkout and an export produced from that exact commit. The benchmark runs the selected [native compiler helper](COMPILER.md) in a fresh in-memory index and saves its predictions **before** importing SCIP. It checks the manifest revision and artifact digest. The producer must attest which source it built. Keep build credentials and artifacts in trusted CI.
 
-From the ContextVoyage checkout, install `python3 -m pip install -e '.[languages,scip]'`. Java needs a JDK, TypeScript needs Node and `npm ci --prefix contextvoyage/compiler --ignore-scripts`, and Go needs the Go toolchain. Set `repo` to the absolute path of the target checkout and `bundle` to a private directory outside it. With scip-java installed, run this Maven example in an isolated build job.
+From the ContextVoyage checkout, install `python3 -m pip install -e '.[languages,scip]'`. Java needs a JDK, TypeScript needs Node and `(cd contextvoyage/compiler && npm ci --ignore-scripts --no-audit --no-fund)`, and Go needs the Go toolchain. Set `repo` to the absolute path of the target checkout and `bundle` to a private directory outside it. With scip-java installed, run this Maven example in an isolated build job.
 
 ```sh
 sha=$(git -C "$repo" rev-parse HEAD)

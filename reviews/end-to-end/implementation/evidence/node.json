@@ -1,0 +1,117 @@
+{
+  "node": "v26.4.0",
+  "sdk": "1.26.0",
+  "ajv": "8.17.1",
+  "offered": "2025-11-25",
+  "profiles": {
+    "Explore": {
+      "protocol": "2025-06-18",
+      "schemas": 1,
+      "equal": [
+        "contextvoyage_explore"
+      ],
+      "extra_field_rejected": 1,
+      "unknown_tool_rejected": true,
+      "ping_after_errors": true
+    },
+    "Compact": {
+      "protocol": "2025-06-18",
+      "schemas": 12,
+      "equal": [
+        "diagnose_incident",
+        "expand_node",
+        "file_at",
+        "impact_summary",
+        "index_status",
+        "investigate_change",
+        "list_files",
+        "list_symbols",
+        "locate_code",
+        "review_change",
+        "search_code",
+        "workspace_report"
+      ],
+      "extra_field_rejected": 12,
+      "unknown_tool_rejected": true,
+      "ping_after_errors": true
+    },
+    "Review": {
+      "protocol": "2025-06-18",
+      "schemas": 8,
+      "equal": [
+        "check_policy",
+        "diagnose_incident",
+        "explain_dependency",
+        "get_evidence",
+        "index_status",
+        "review_change",
+        "search_code",
+        "suggest_tests"
+      ],
+      "extra_field_rejected": 8,
+      "unknown_tool_rejected": true,
+      "ping_after_errors": true
+    },
+    "Full": {
+      "protocol": "2025-06-18",
+      "schemas": 45,
+      "equal": [
+        "analyze_impact",
+        "check_policy",
+        "code_slice",
+        "contextvoyage_explore",
+        "database_schema",
+        "dependency_map",
+        "diagnose_incident",
+        "discover",
+        "evaluate_hypothesis",
+        "expand_node",
+        "explain_dependency",
+        "explain_root_cause",
+        "explore_dependencies",
+        "field_impact",
+        "file_at",
+        "file_history",
+        "find_path",
+        "find_symbol",
+        "get_evidence",
+        "impact_summary",
+        "index_status",
+        "inspect_flow",
+        "investigate_change",
+        "list_batches",
+        "list_files",
+        "list_services",
+        "list_symbols",
+        "locate_code",
+        "next_investigation_step",
+        "package_usage",
+        "plan_business_change",
+        "provider_evidence",
+        "provider_status",
+        "python_impact",
+        "reconcile",
+        "references",
+        "review_change",
+        "search_code",
+        "simulate_change",
+        "simulate_proposal",
+        "start_investigation",
+        "suggest_tests",
+        "symbol_occurrences",
+        "trace_failure_cause",
+        "workspace_report"
+      ],
+      "extra_field_rejected": 45,
+      "unknown_tool_rejected": true,
+      "ping_after_errors": true
+    }
+  },
+  "maximum_pending": 6,
+  "ignored": [
+    "snapshot_info.analyzed_at"
+  ],
+  "expected_core_diagnostic": [
+    "discover"
+  ]
+}

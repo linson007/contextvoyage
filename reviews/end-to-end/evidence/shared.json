@@ -1,0 +1,23 @@
+{
+  "published": 3,
+  "private_after": {
+    "complete": true,
+    "services": [],
+    "warnings": []
+  },
+  "published_all": {
+    "complete": true,
+    "services": [
+      "shipping",
+      "warehouse"
+    ],
+    "warnings": []
+  },
+  "published_scoped": {
+    "complete": true,
+    "services": [
+      "shipping"
+    ],
+    "warnings": []
+  }
+}

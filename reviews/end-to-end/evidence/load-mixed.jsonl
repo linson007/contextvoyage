@@ -1,0 +1,4 @@
+{"round": 1, "users": 550, "clients": 32, "teams": 55, "workers": 16, "mixed": true, "explore": false, "synchronized": true, "extra": 0, "denied": 55, "seconds": 8.227, "p50_ms": 439.85, "p95_ms": 828.04, "p99_ms": 961.62, "p100_ms": 1192.4}
+{"round": 2, "users": 550, "clients": 32, "teams": 55, "workers": 16, "mixed": true, "explore": false, "synchronized": true, "extra": 0, "denied": 55, "seconds": 8.375, "p50_ms": 458.52, "p95_ms": 794.48, "p99_ms": 830.49, "p100_ms": 881.36}
+{"round": 3, "users": 550, "clients": 32, "teams": 55, "workers": 16, "mixed": true, "explore": false, "synchronized": true, "extra": 0, "denied": 55, "seconds": 7.685, "p50_ms": 420.02, "p95_ms": 769.87, "p99_ms": 817.63, "p100_ms": 907.01}
+{"verified_requests": 1650, "denied": 165}

@@ -80,6 +80,8 @@ The native engine and the two external tools are separately installed programs. 
 
 ```mermaid
 flowchart LR
+    accTitle: Imported graph evidence and live searches
+    accDescr: Graphify and Repowise adapters contribute citations to the local index. Path and snapshot filters precede traversal and reports. Live provider searches return separate untrusted results.
   G[Graphify graph.json] --> A[Graphify adapter]
   R[Repowise contracts.json] --> B[Repowise adapter]
   A --> P[Provider relationships and citations]
@@ -306,7 +308,7 @@ The endpoint count starts from the order route. A provider may identify individu
 
 ### Check the compiler baseline
 
-Install the [TypeScript helper](COMPILER.md) with `npm ci --prefix contextvoyage/compiler --ignore-scripts`. Repeat the two benchmark commands above with new directories and `--typescript`. The optional compiler found the cross-file call independently. The same effect is labeled `ts_calls` by the compiler and `calls` in Graphify. The combined traversal now groups those as one call and retains both original labels in the evidence. This also applies to Java, Go and Python call labels.
+Install the [TypeScript helper](COMPILER.md) with `(cd contextvoyage/compiler && npm ci --ignore-scripts --no-audit --no-fund)`. Repeat the two benchmark commands above with new directories and `--typescript`. The optional compiler found the cross-file call independently. The same effect is labeled `ts_calls` by the compiler and `calls` in Graphify. The combined traversal now groups those as one call and retains both original labels in the evidence. This also applies to Java, Go and Python call labels.
 
 | Compiler enabled | Links in both runs | Raw endpoints | Curated endpoints | Curated median ms |
 | --- | ---: | ---: | ---: | ---: |

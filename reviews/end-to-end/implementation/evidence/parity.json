@@ -1,0 +1,240 @@
+{
+  "client": "mcp",
+  "sdk": "1.30.0",
+  "protocol": "2025-06-18",
+  "semantic": false,
+  "tools": 45,
+  "matched": 45,
+  "excluded_fields": [
+    "snapshot_info.analyzed_at"
+  ],
+  "mismatches": {},
+  "results": {
+    "analyze_impact": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "query"
+    },
+    "contextvoyage_explore": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "explore"
+    },
+    "workspace_report": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "workspace_report"
+    },
+    "list_symbols": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "list_symbols"
+    },
+    "dependency_map": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "dependency_map"
+    },
+    "impact_summary": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "impact_summary"
+    },
+    "package_usage": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "package_usage"
+    },
+    "list_files": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "list_files"
+    },
+    "list_batches": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "list_batches"
+    },
+    "list_services": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "list_services"
+    },
+    "file_history": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "file_history"
+    },
+    "index_status": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "index_status"
+    },
+    "expand_node": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "expand_node"
+    },
+    "find_path": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "find_path"
+    },
+    "python_impact": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "python_impact"
+    },
+    "field_impact": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "field_impact"
+    },
+    "simulate_change": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "simulate_change"
+    },
+    "discover": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "discover",
+      "expected_error": "vectors unavailable"
+    },
+    "code_slice": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "code_slice"
+    },
+    "get_evidence": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "get_evidence"
+    },
+    "plan_business_change": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "plan_business_change"
+    },
+    "explore_dependencies": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "explore_dependencies"
+    },
+    "provider_evidence": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "provider_evidence"
+    },
+    "provider_status": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "provider_status"
+    },
+    "inspect_flow": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "inspect_flow"
+    },
+    "diagnose_incident": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "diagnose_incident"
+    },
+    "start_investigation": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "start_investigation"
+    },
+    "next_investigation_step": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "next_investigation_step"
+    },
+    "trace_failure_cause": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "trace_failure_cause"
+    },
+    "evaluate_hypothesis": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "evaluate_hypothesis"
+    },
+    "explain_root_cause": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "explain_root_cause"
+    },
+    "investigate_change": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "investigate_change"
+    },
+    "locate_code": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "locate_code"
+    },
+    "symbol_occurrences": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "symbol_occurrences"
+    },
+    "search_code": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "search_code"
+    },
+    "file_at": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "file_at"
+    },
+    "find_symbol": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "find_symbol"
+    },
+    "references": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "references"
+    },
+    "database_schema": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "database_schema"
+    },
+    "reconcile": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "reconcile"
+    },
+    "explain_dependency": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "explain_dependency"
+    },
+    "suggest_tests": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "suggest_tests"
+    },
+    "check_policy": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "check_policy"
+    },
+    "simulate_proposal": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "simulate_proposal"
+    },
+    "review_change": {
+      "valid_input": true,
+      "equal": true,
+      "cli": "review_change"
+    }
+  }
+}

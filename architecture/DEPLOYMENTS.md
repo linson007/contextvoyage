@@ -223,6 +223,17 @@ kubectl exec -i contextvoyage-query-0 -c gateway -- \
 
 Persist `query.organization.existingOnly: true` in the values file for later upgrades. Set `query.reviews: true` only with a registered `/state/private/reviews.sqlite`. The chart refuses multiple query replicas with a directory, review state or maintenance mode.
 
+### Optional evidence downloads
+
+Keep downloads disabled when current access must be confirmed on every read. For a pilot, first confirm that offline access to repository names, revisions, paths, owners and citations is approved. Use the [evidence exchange checklist](ENTERPRISE.md#evidence-exchange-v1) and a registered release in `/state/private/reviews.sqlite`. Upgrade the image and CLI together. No volume migration is required.
+
+| Deployment | Enable after approval | Roll back |
+| --- | --- | --- |
+| Compose | Set `CONTEXTVOYAGE_REVIEWS=true` and `CONTEXTVOYAGE_REVIEW_EVIDENCE=true`. Recreate the gateway with `docker compose up -d --wait gateway`. | Set `CONTEXTVOYAGE_REVIEW_EVIDENCE=false` and recreate the gateway. |
+| Helm | Set `query.replicas: 1`, `query.reviews: true` and `query.reviewEvidence: true` in the existing configuration. Render the updated chart, check the gateway arguments and apply the upgrade. | Set `query.reviewEvidence: false`, then apply the upgrade again. |
+
+Confirm the live portal still opens. With an authorized read-only test identity, compare the downloaded citations to the granted release and reconcile the audit entry. With a narrower grant, check that the old generation no longer works and that the new download includes only the permitted repositories. After rollback, verify that the download action is unavailable. The setting cannot recall copies already saved. Expiry limits use by the CLI and leaves the underlying files readable. Follow the approved retention and deletion policy.
+
 ### Verify and roll back
 
 Require `verified: true` and compare team, repository, plan and decision counts. A verified transfer can still have a release decision of `hold`. Check the [release gate](ENTERPRISE.md#enforce-the-release-policy) independently. Recheck grants, indexing coverage, one expected dependency and its citation with both a full and a restricted reader. Confirm an excluded repository stays hidden. Verify administrator and reviewer IDs against the real issuer. An operator can add an administrator with `org --state PATH settings NAME --administrator ID` after verification. Repeat the flag for every administrator to retain.

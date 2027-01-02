@@ -327,18 +327,15 @@ fun orders() {
         duplicate = self.root / "backup/api.py"
 
         def compare(changed, removed):
-            reads = []
-            original = Path.read_bytes
-
-            def read(file):
-                reads.append(file)
-                return original(file)
-
-            with patch.object(Path, "read_bytes", read):
+            with patch.object(engine.refresh, "read_source", wraps=engine.refresh.read_source) as reads:
                 stats = engine.index(self.db, self.root)
             self.assertEqual((stats["reindexed"], stats["removed"]), (changed, removed))
             clean = self.index()
-            self.assertEqual(len(reads), graph.index_status(clean)["files"])
+            self.assertEqual(reads.call_count, graph.index_status(clean)["files"])
+            self.assertCountEqual(
+                [call.args[1] for call in reads.call_args_list],
+                [Path(row[0]).name for row in clean.execute("SELECT path FROM files")],
+            )
             for table in ("edges", "bindings", "words", "concepts", "files", "excerpts"):
                 self.assertCountEqual(
                     self.db.execute("SELECT * FROM " + table), clean.execute("SELECT * FROM " + table)

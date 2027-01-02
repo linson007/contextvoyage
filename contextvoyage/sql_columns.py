@@ -44,6 +44,7 @@ CONTEXTUAL = {
     "hour",
     "minute",
     "second",
+    "zone",
     "key",
     "first",
     "last",

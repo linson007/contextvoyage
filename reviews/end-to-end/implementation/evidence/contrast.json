@@ -1,0 +1,414 @@
+{
+  "method": "Compare declared foreground with captured background at pixels changed by hiding text in Chromium. Read effective opacity. Exclude antialiasing from declared color. Count samples on the static scene only.",
+  "limits": "This is a sampled follow-up on axe incomplete items, not a screen-reader or full WCAG test. Repeated states and identical labels are counted separately.",
+  "states": [
+    {
+      "page": "commerce-enterprise.html",
+      "width": 360,
+      "nodes": 21,
+      "sampled_pixels": 8997,
+      "minimum": 5.66,
+      "below_threshold": 0
+    },
+    {
+      "page": "commerce-enterprise.html",
+      "width": 1366,
+      "nodes": 25,
+      "sampled_pixels": 10832,
+      "minimum": 5.66,
+      "below_threshold": 0
+    },
+    {
+      "page": "commerce.html",
+      "width": 360,
+      "nodes": 21,
+      "sampled_pixels": 8997,
+      "minimum": 5.66,
+      "below_threshold": 0
+    },
+    {
+      "page": "commerce.html",
+      "width": 1366,
+      "nodes": 25,
+      "sampled_pixels": 7774,
+      "minimum": 5.66,
+      "below_threshold": 0
+    },
+    {
+      "page": "compiler.html",
+      "width": 360,
+      "nodes": 11,
+      "sampled_pixels": 2180,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "compiler.html",
+      "width": 1366,
+      "nodes": 11,
+      "sampled_pixels": 4012,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "dashboard-home",
+      "width": 1350,
+      "nodes": 25,
+      "sampled_pixels": 7398,
+      "minimum": 5.66,
+      "below_threshold": 0
+    },
+    {
+      "page": "dashboard-map",
+      "width": 1350,
+      "nodes": 5,
+      "sampled_pixels": 3553,
+      "minimum": 6.66,
+      "below_threshold": 0
+    },
+    {
+      "page": "dashboard-partial-review",
+      "width": 390,
+      "nodes": 1,
+      "sampled_pixels": 784,
+      "minimum": 15.61,
+      "below_threshold": 0
+    },
+    {
+      "page": "dashboard-published-callers",
+      "width": 390,
+      "nodes": 1,
+      "sampled_pixels": 9791,
+      "minimum": 15.61,
+      "below_threshold": 0
+    },
+    {
+      "page": "dashboard-published-callers",
+      "width": 1350,
+      "nodes": 1,
+      "sampled_pixels": 16313,
+      "minimum": 15.61,
+      "below_threshold": 0
+    },
+    {
+      "page": "developer.html",
+      "width": 360,
+      "nodes": 84,
+      "sampled_pixels": 9260,
+      "minimum": 7.47,
+      "below_threshold": 0
+    },
+    {
+      "page": "developer.html",
+      "width": 1366,
+      "nodes": 84,
+      "sampled_pixels": 16694,
+      "minimum": 4.78,
+      "below_threshold": 0
+    },
+    {
+      "page": "enterprise.html",
+      "width": 360,
+      "nodes": 11,
+      "sampled_pixels": 1514,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "enterprise.html",
+      "width": 1366,
+      "nodes": 11,
+      "sampled_pixels": 2899,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "evaluation.html",
+      "width": 360,
+      "nodes": 9,
+      "sampled_pixels": 1207,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "evaluation.html",
+      "width": 1366,
+      "nodes": 9,
+      "sampled_pixels": 2265,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "identity.html",
+      "width": 360,
+      "nodes": 18,
+      "sampled_pixels": 4022,
+      "minimum": 8.95,
+      "below_threshold": 0
+    },
+    {
+      "page": "identity.html",
+      "width": 1366,
+      "nodes": 18,
+      "sampled_pixels": 7622,
+      "minimum": 5.04,
+      "below_threshold": 0
+    },
+    {
+      "page": "injection.html",
+      "width": 360,
+      "nodes": 11,
+      "sampled_pixels": 4777,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "injection.html",
+      "width": 1366,
+      "nodes": 11,
+      "sampled_pixels": 7405,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "playground.html",
+      "width": 360,
+      "nodes": 1,
+      "sampled_pixels": 53,
+      "minimum": 12.78,
+      "below_threshold": 0
+    },
+    {
+      "page": "playground.html",
+      "width": 1366,
+      "nodes": 1,
+      "sampled_pixels": 68,
+      "minimum": 12.78,
+      "below_threshold": 0
+    },
+    {
+      "page": "portal-citation",
+      "width": 1250,
+      "nodes": 1,
+      "sampled_pixels": 4005,
+      "minimum": 14.56,
+      "below_threshold": 0
+    },
+    {
+      "page": "providers.html",
+      "width": 360,
+      "nodes": 36,
+      "sampled_pixels": 2740,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "providers.html",
+      "width": 1366,
+      "nodes": 36,
+      "sampled_pixels": 5435,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "slices.html",
+      "width": 360,
+      "nodes": 7,
+      "sampled_pixels": 9578,
+      "minimum": 5.06,
+      "below_threshold": 0
+    },
+    {
+      "page": "slices.html",
+      "width": 1366,
+      "nodes": 7,
+      "sampled_pixels": 9569,
+      "minimum": 5.06,
+      "below_threshold": 0
+    },
+    {
+      "page": "small-team.html",
+      "width": 360,
+      "nodes": 9,
+      "sampled_pixels": 2545,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "small-team.html",
+      "width": 1366,
+      "nodes": 9,
+      "sampled_pixels": 3882,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "spring.html",
+      "width": 360,
+      "nodes": 35,
+      "sampled_pixels": 8456,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "spring.html",
+      "width": 1366,
+      "nodes": 35,
+      "sampled_pixels": 15663,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "walkthrough.html",
+      "width": 360,
+      "nodes": 24,
+      "sampled_pixels": 32916,
+      "minimum": 12.97,
+      "below_threshold": 0
+    },
+    {
+      "page": "walkthrough.html",
+      "width": 1366,
+      "nodes": 24,
+      "sampled_pixels": 32916,
+      "minimum": 12.97,
+      "below_threshold": 0
+    }
+  ],
+  "palette": {
+    "route": {
+      "first": {
+        "foreground": [
+          56,
+          134,
+          230
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "minimum": 3.67,
+        "nodes": 5,
+        "below_threshold": 5
+      },
+      "now": {
+        "foreground": [
+          32,
+          99,
+          176
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "minimum": 6.05,
+        "nodes": 5,
+        "below_threshold": 0
+      }
+    },
+    "topic": {
+      "first": {
+        "foreground": [
+          200,
+          132,
+          32
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "minimum": 3.1,
+        "nodes": 10,
+        "below_threshold": 10
+      },
+      "now": {
+        "foreground": [
+          146,
+          85,
+          7
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "minimum": 5.96,
+        "nodes": 10,
+        "below_threshold": 0
+      }
+    },
+    "url": {
+      "first": {
+        "foreground": [
+          9,
+          156,
+          137
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "minimum": 3.43,
+        "nodes": 13,
+        "below_threshold": 13
+      },
+      "now": {
+        "foreground": [
+          8,
+          116,
+          104
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "minimum": 5.66,
+        "nodes": 13,
+        "below_threshold": 0
+      }
+    },
+    "code": {
+      "first": {
+        "foreground": [
+          113,
+          86,
+          220
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "minimum": 5.16,
+        "nodes": 28,
+        "below_threshold": 0
+      },
+      "now": {
+        "foreground": [
+          104,
+          76,
+          202
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "minimum": 6.04,
+        "nodes": 28,
+        "below_threshold": 0
+      }
+    }
+  },
+  "tour": {
+    "video_seconds": 48,
+    "video_tracks": 1,
+    "audio_tracks": 0,
+    "alternative": "how-it-works.html#steps"
+  }
+}

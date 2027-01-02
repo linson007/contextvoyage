@@ -162,7 +162,8 @@ def caller_example(answer):
     if (
         len(calls) != 1
         or answer["truncated"]
-        or answer["gaps"]
+        or answer["gaps"] != ["uncited_files_unchecked"]
+        or answer["snapshot_info"]["coverage"]["working_tree_scanned"]
         or answer["analysis"]["working_tree"] != "cited_files_checked"
     ):
         raise ValueError("Update the tour to match the verified caller of cancel_order")

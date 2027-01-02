@@ -1,0 +1,2 @@
+{"round": 1, "users": 550, "clients": 32, "teams": 55, "workers": 16, "mixed": false, "explore": true, "synchronized": true, "extra": 0, "denied": 55, "seconds": 17.232, "p50_ms": 1011.55, "p95_ms": 1337.48, "p99_ms": 1601.36, "p100_ms": 2013.06}
+{"verified_requests": 550, "denied": 55}

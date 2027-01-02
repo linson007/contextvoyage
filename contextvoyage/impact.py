@@ -407,7 +407,7 @@ def _summary_pages(
             # Services the code calls by name that the index does not contain.
             "not_indexed": not_indexed.targets(db, catalog),
         },
-        "scope": "Candidate dependents. Totals count every match before paging. Missing links do not establish safety.",
+        "scope": "Complete refers to visible graph traversal only. New files can be missing. Totals precede paging. Missing links do not establish safety.",
     }
     compiler_gaps = db.execute("SELECT coalesce(sum(total),0) FROM call_gaps").fetchone()[0]
     event_topics = any(n.startswith("topic:") for n in seeds)

@@ -1,0 +1,42 @@
+{
+  "simulator": "@guidepup/virtual-screen-reader",
+  "version": "0.38.0",
+  "width": 360,
+  "rows": [
+    {
+      "id": "caller",
+      "index": 0,
+      "result": "calls",
+      "citations": 2,
+      "first": "orders/tests/test_cancel.py:4"
+    },
+    {
+      "id": "event",
+      "index": 0,
+      "result": "0 current consumers",
+      "citations": 4,
+      "first": "orders/api.py:3"
+    },
+    {
+      "id": "event",
+      "index": 1,
+      "result": "unknown current consumers",
+      "citations": 4,
+      "first": "orders/api.py:3"
+    },
+    {
+      "id": "subscribers",
+      "index": 0,
+      "result": "2 visible subscribers",
+      "citations": 2,
+      "first": "shipping/listener.py:1"
+    },
+    {
+      "id": "subscribers",
+      "index": 1,
+      "result": "1 visible subscriber",
+      "citations": 1,
+      "first": "shipping/listener.py:1"
+    }
+  ]
+}

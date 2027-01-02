@@ -1,4 +1,10 @@
 {{- $name := include "contextvoyage.name" . -}}
+{{- if and (hasKey .Values.query "reviewEvidence") (not (kindIs "bool" .Values.query.reviewEvidence)) -}}
+{{- fail "Set query.reviewEvidence to a boolean" -}}
+{{- end -}}
+{{- if and .Values.query.reviewEvidence (not (and (kindIs "bool" .Values.query.reviews) .Values.query.reviews)) -}}
+{{- fail "Enable query.reviews with a registered release before query.reviewEvidence" -}}
+{{- end -}}
 {{- if and .Values.query.organization.enabled (ne (int .Values.query.replicas) 1) -}}
 {{- fail "Set query.replicas=1 for the persistent organization directory" -}}
 {{- end -}}
@@ -110,6 +116,9 @@ spec:
             {{- end }}
             {{- if .Values.query.reviews }}
             - --review-state=/state/private/reviews.sqlite
+            {{- end }}
+            {{- if .Values.query.reviewEvidence }}
+            - --review-evidence
             {{- end }}
             - --audit=/state/private/requests.audit.jsonl
             - --federation=/state/private/issuer.json

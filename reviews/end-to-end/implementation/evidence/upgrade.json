@@ -1,0 +1,29 @@
+{
+  "index_format": "35",
+  "previous_build": "6e363ea",
+  "versions_tested": 2,
+  "saved_index_readable_both_ways": true,
+  "scoped_refresh_before_full_rejected_both_ways": true,
+  "failed_attempts_preserved_index": true,
+  "profile_counts": {
+    "codex": 12,
+    "claude": 1,
+    "cursor": 8
+  },
+  "original_mcp_files_unchanged": true,
+  "skill_upgrades": 3,
+  "second_skill_upgrades": 0,
+  "project_skills_survive_package_rollback": true,
+  "selected_repositories": [
+    "orders",
+    "shipping"
+  ],
+  "caller": "orders/tests/test_cancel.py:4",
+  "reads_zone_after_full_refresh": [
+    false,
+    true,
+    false
+  ],
+  "previous_skill_sha256": "cf416f46c5efe3edd6b633c6e9214dc4c62628fe0a814e88757e004b3f9e52f7",
+  "new_skill_sha256": "e3db8339d4a69a507c1b05da5a29ee0824355930886c8bedced65edd52406f63"
+}

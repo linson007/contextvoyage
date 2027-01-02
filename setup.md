@@ -1,5 +1,14 @@
 # Set up ContextVoyage for this repository
 
+| Start with the user's task | Setup for a new client | Verify after reload |
+| --- | --- | --- |
+| Find callers, paths or owners | `ctxv connect codex --explore` or `--both` with the skill | One tool, `contextvoyage_explore`. Check an exact source line. |
+| Review an indexed change | `ctxv connect codex --review-tools` | Eight tools. Start with `index_status` and `review_change`. |
+| Follow a symbol into retained source | `ctxv connect codex --compact` | Twelve tools. Use `locate_code` and `file_at`. |
+| Query specialized contracts and services | `ctxv connect codex` | Full registry. Confirm `references`, `database_schema` and `list_batches`. |
+
+Substitute `claude` or `cursor`. Preserve existing profiles. Plain `serve` and a new MCP-only `connect` without flags expose Full. This guide uses Review for an unspecified task. Use `--client none` during initialization for CLI-only work. An agent can read every selected repository regardless of profile.
+
 **What changes during setup?** The agent installs or locates the CLI, saves a private index under `~/.contextvoyage/dashboard` and configures the selected project client. Check the folder selection first. The client can read the entire selection. Verify setup with `contextvoyage doctor`, then ask the client for one known caller and inspect its source line.
 
 For ContextVoyage 1.x, verify the installed version and available tool names. Run `contextvoyage doctor` after initialization. For an existing 0.x workspace, [check the upgrade and rollback steps](https://linson007.github.io/contextvoyage/readiness.html#upgrade-and-rollback) before upgrading. Confirm that one known caller and its digest remain available. Report any missing evidence.
@@ -24,13 +33,14 @@ For Enterprise, native setup works on the operator's computer without Docker or 
 
 ## Verify a two-repository setup
 
-When the user requests an isolated example, use a trusted directory with Git 2.28+ and a new folder name. Keep the example separate from their own workspace.
+When the user requests an isolated example, use a trusted directory with Git 2.28+ and a new folder name. Keep the example separate from their own workspace. If the installed version lacks `--verify-caller`, use plain `contextvoyage doctor` and check the caller with Explore.
 
 ```sh
 contextvoyage sample commerce
 cd commerce
 contextvoyage init --only orders --only shipping --yes --client none
-contextvoyage doctor
+contextvoyage doctor --verify-caller cancel_order orders/tests/test_cancel.py:4
+contextvoyage explore "Who consumes order.cancelled?" --workspace "$PWD"
 contextvoyage team-review --workspace "$PWD" orders/api.py
 ```
 
@@ -116,6 +126,8 @@ For direct compiler indexing, verify whole-checkout access before using reposito
 
 For optional Java call analysis, check for JDK 17+ and the `languages` extra. If requested and supported by `--help`, use `--java-modules` on `init` or a full `refresh`. Repeat `--java-group` for known groups of source roots within a single top-level folder. Later CLI and dashboard refreshes reuse the choice. Use `contextvoyage refresh --no-java-modules` to clear it. After upgrading the extractors, run a full refresh before selecting individual repositories.
 
+For optional TypeScript and JavaScript call analysis, use the [pinned helper from the indexer’s own installation](https://linson007.github.io/contextvoyage/docs.html#resolve-typescript-calls-across-files). Run npm only inside the trusted ContextVoyage helper directory. If requested, run `contextvoyage refresh --typescript` in the selected workspace. Confirm the compiler state with `contextvoyage doctor`, then check a known call using `contextvoyage doctor --verify-caller SYMBOL PATH:LINE`. Parser availability alone cannot verify the link.
+
 ## Check linked Git worktrees
 
 On v0.8.0 and later, run `contextvoyage worktrees list` from the workspace root. Keep the saved selection unless the user requests a change. On v1.1.11 or later, open **Team workspace** or **Manage → Workspaces**. When requested, use **Add repositories** or **Remove from workspace** to preview a fixed list. If the controls are missing, check the version of the process serving the private dashboard and restart it after upgrading. Review the parent path, checkouts and host aliases before reindexing. Alternatively use `init --only` with the complete desired selection. **Delete workspace** permanently removes the private index. Use it only for an explicit deletion request. [Check the effects on readers and external clients](https://linson007.github.io/contextvoyage/docs.html#manage-repositories-and-delete-a-workspace). Linked worktrees contribute one active checkout per repository. If several linked checkouts are present without the primary checkout, ask which path to use before running `contextvoyage init --worktree PATH`. Stay inside the requested folder scope.
@@ -139,6 +151,8 @@ From the workspace root, use these options.
 In **Manage → Workspaces**, choose **Reindex** next to one checkout or **Reindex all** for the workspace. If a refresh is already running, check its progress there. Queries continue to use the last committed index until the update completes.
 
 ## Upgrade an existing installation
+
+Preserve each selected client profile and any local customizations. Check `ctxv connect --status` and `ctxv connect --skill --status` before changing project settings. On builds offering `connect --verify`, verify the generated server for the requested client, for example `ctxv connect codex --verify`. A local check cannot confirm the client loaded it. [Check the client after reloading](https://linson007.github.io/contextvoyage/agent-context.html#check-a-project-after-reloading). Only when requested, use `ctxv connect codex --skill --upgrade` for a recognized unmodified skill or `ctxv connect codex --both --remove` to disconnect both project entries. Substitute `claude` or `cursor` as appropriate. Preserve the index.
 
 When the user requests an upgrade, check `contextvoyage --version` and the original installer. For uv tool installations on v0.4.0 or earlier, use `uv tool upgrade contextvoyage`. From v0.4.1 onward, use `contextvoyage upgrade` or `contextvoyage update`. For pipx, use `pipx upgrade contextvoyage`. Verify the version afterward. Restart any running dashboard, watch and MCP processes with the updated installation. Run a full refresh from the workspace root.
 

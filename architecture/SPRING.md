@@ -72,6 +72,8 @@ The static call is still there. The qualified bean is now `missing` in this conf
 
 ```mermaid
 flowchart TD
+    accTitle: How Spring selects a provider
+    accDescr: The compiler identifies a receiver and its injection point. Conditions and qualifiers narrow matching beans. One choice or one primary yields a citation. Missing configuration, missing beans and ambiguity are reported separately.
     A["Java call to a source declaration"] --> B["Identify the receiver by compiler symbol"]
     B --> C["Find its injection point"]
     C --> D["Match visible beans by assignable type"]

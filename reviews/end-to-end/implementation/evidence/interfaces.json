@@ -1,0 +1,47 @@
+{
+  "skill_bytes": 2885,
+  "calls": [
+    {
+      "interface": "cli",
+      "question": "Who calls cancel_order?",
+      "verified": 1,
+      "answer_bytes": 3465,
+      "cold_ms": 115
+    },
+    {
+      "interface": "explore",
+      "question": "Who calls cancel_order?",
+      "verified": 1,
+      "answer_bytes": 2738,
+      "cold_ms": 121
+    },
+    {
+      "interface": "full",
+      "question": "Who calls cancel_order?",
+      "verified": 1,
+      "answer_bytes": 2738,
+      "cold_ms": 122
+    },
+    {
+      "interface": "cli",
+      "question": "Which teams consume order.cancelled?",
+      "verified": 2,
+      "answer_bytes": 4583,
+      "cold_ms": 115
+    },
+    {
+      "interface": "explore",
+      "question": "Which teams consume order.cancelled?",
+      "verified": 2,
+      "answer_bytes": 3694,
+      "cold_ms": 121
+    },
+    {
+      "interface": "full",
+      "question": "Which teams consume order.cancelled?",
+      "verified": 2,
+      "answer_bytes": 3694,
+      "cold_ms": 123
+    }
+  ]
+}

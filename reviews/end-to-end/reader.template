@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ContextVoyage · End-to-end review</title>
+<style>
+*{box-sizing:border-box}
+picture img{display:block;max-width:100%;height:auto;margin:24px auto;border-radius:12px}
+:root{--navy:#19293b;--ink:#203547;--muted:#53667a;--accent:#155e62;--paper:#fbfaf7;--line:#d7deda}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.58 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--navy);color:white;padding:16px 4vw;display:flex;align-items:center;gap:22px}
+header a{color:inherit;text-decoration:none}header strong{font-size:21px;letter-spacing:-.6px}header strong:before{content:"";display:inline-block;vertical-align:1px;margin-right:10px;width:14px;height:14px;border:3px solid #7dddc1;border-radius:3px;transform:rotate(45deg)}
+header small{margin-right:auto;color:#c9d7e3}header a:last-child{background:#a2ead2;color:var(--navy);font-size:14px;font-weight:650;padding:7px 15px;border-radius:6px}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.container{max-width:1520px;margin:auto;display:grid;grid-template-columns:217px minmax(0,1fr);gap:clamp(24px,4vw,75px);padding:0 4vw}
+nav{position:sticky;top:70px;padding:26px 0;max-height:calc(100dvh - 70px);overflow:auto;align-self:start}
+nav a{display:flex;align-items:baseline;gap:12px;text-decoration:none;color:#405069;font-weight:530;border-radius:6px;font-size:14px;padding:7px 10px}
+nav a[aria-current]{background:#d9ede7;font-weight:700;color:#164d49}
+nav a[aria-current] span{color:#21534d}
+nav a:hover{background:#e9efec}nav span{font:12px monospace;color:#496765;width:17px}
+nav a:nth-child(5),nav a:nth-child(22){margin-top:12px;border-top:1px solid var(--line)}
+main{min-width:0;max-width:1080px;width:100%;padding:42px 0 100px}
+.eyebrow{letter-spacing:2px;font-size:11px;color:var(--accent);font-weight:750}
+h1,h2,h3{scroll-margin-top:150px;color:var(--navy);line-height:1.13;letter-spacing:-.03em;text-wrap:balance}
+h1{font:500 clamp(34px,4vw,60px)/1.1 Georgia,serif;margin:12px 0 22px}
+h2{font-size:26px;margin:38px 0 16px}h3{font-size:20px;margin-top:30px}
+p,li{max-width:84ch}li{margin:8px 0}li::marker{color:var(--accent)}
+article{scroll-margin-top:180px}article>p:first-of-type{font-size:18px;line-height:1.5}
+#s00>p:first-of-type,#s20>p:first-of-type{border-left:4px solid #1f796a;background:#ecf5ef;padding:18px 22px;max-width:none}
+.table{overflow:auto;margin:14px 0 24px;border:1px solid var(--line);border-radius:9px;background:white}
+table{border-collapse:collapse;font-size:14px;line-height:1.47;width:100%}
+td,th{text-align:left;vertical-align:top;padding:13px;border-bottom:1px solid #e5ebe7}
+th{background:#e6efed;font-size:13px;color:#234a4a}tr:last-child td{border:none}tr:hover td{background:#f4faf7}
+td:first-child{font-weight:600;min-width:6em}
+#s16 table.tickets{min-width:800px}#s16 .tickets td:last-child{width:46%}
+#s16 .tickets td:first-child{min-width:3em;font-family:monospace}
+#s16 .tickets td:nth-child(2){font-weight:700;color:#125757}
+#s16 .tickets tr[data-filter=P0] td{background:#fff4df}
+#s16 .tickets tr[data-filter=P0] td:nth-child(2){color:#984008}
+code{font: .88em/1.5 ui-monospace,monospace;overflow-wrap:anywhere;background:#edf0ed;padding:2px 4px;border-radius:3px}
+pre{border-radius:9px;background:#172b3a;color:#e9f2ec;padding:20px;overflow:auto}pre code{background:transparent}
+footer{margin-top:42px;border-top:1px solid var(--line);padding:22px 0;display:flex;justify-content:space-between;gap:16px;font-size:14px;font-weight:600}
+blockquote{margin:16px 0;padding:2px 22px;border-left:4px solid var(--accent);color:#425b65}
+button,select{font:inherit;color:var(--navy);border:1px solid #abbdbd;border-radius:6px;background:white;padding:7px 12px}
+aside{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--accent);color:white}
+output{padding:0 8px;color:var(--muted)}select{display:none}
+@media(max-width:850px){nav,header small{display:none}header{gap:10px;justify-content:space-between}header strong{font-size:17px}header a:last-child{font-size:13px;padding:5px 9px}
+.container{display:block;padding:0 5vw}main{padding-top:22px}select{display:block;margin:0 0 24px;width:100%}table{min-width:560px}article>p:first-of-type{font-size:16px}
+h2{font-size:23px}h1{font-size:34px}ul,ol{padding-left:22px}#s00>p:first-of-type{padding:14px 16px}td,th{padding:10px}}
+@media(max-width:620px){
+header{padding:12px 4vw;gap:6px}header strong{font-size:15px}header strong:before{width:10px;height:10px;border-width:2px;margin-right:7px}
+header a:last-child{padding:5px 7px}header a{font-size:13px}
+select{position:sticky;top:60px;z-index:1;box-shadow:0 0 0 7px var(--paper)}
+.table table,#s16 .table table.tickets{min-width:0;display:block}
+thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+tbody{display:block}tr:not([hidden]){display:block;border-bottom:2px solid var(--line)}
+tr:last-child{border:none}td,#s16 .tickets td:last-child{display:grid;grid-template-columns:minmax(80px,34%) minmax(0,1fr);gap:9px;width:100%;text-align:left!important;overflow-wrap:anywhere}
+td::before{content:attr(data-name);font-weight:600;color:#466060;font-size:12px;letter-spacing:0}
+td:first-child{background:#e6efed}
+td>span{min-width:0}
+}
+@media print{header,nav,select,aside,footer{display:none}.container{display:block}main{padding:0}article[hidden],.table[hidden],tr[hidden]{display:revert!important}article{break-before:page}table{min-width:0!important;font-size:10px}tr{break-inside:avoid}td,th{padding:5px}.table{overflow:visible}pre{white-space:pre-wrap}}
+#s20 .table td:nth-child(6){width:50%}
+:focus-visible{outline:3px solid #187676;outline-offset:3px}
+.table,article pre{scroll-margin-top:150px}
+header a:focus-visible{outline-color:#a2ead2}
+aside{margin:24px 0 20px}
+.tickets td:first-child{white-space:nowrap}
+#s21 .tickets td:nth-child(2) span{display:inline-block;padding:3px 8px;border-radius:6px;font-size:13px;font-weight:650;background:#e2edfb;color:#264574}
+#s21 tr[data-filter=Delivered] td:nth-child(2) span{background:#dbf2e7;color:#125340}
+#s21 tr[data-filter=Field] td:nth-child(2) span{background:#fff0d4;color:#85440d}
+#s21 .tickets td:nth-child(3){width:38%}
+#comparison{background:white;border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:20px 0 26px}
+.series{display:grid;align-items:center;grid-template-columns:6em 1fr 4em;gap:12px;font-weight:620;font-size:14px;margin:0 0 10px}
+.track{position:relative;border-radius:3px;height:16px;background:#edf0ec}
+.track i{display:block;height:100%;background:#708197;border-radius:3px}
+.candidate i{background:#197263}
+.track:after{content:"";display:block;border-left:2px dashed var(--navy);height:calc(100% + 8px);position:absolute;left:90%;top:-4px}
+.series strong{text-align:right;font-variant-numeric:tabular-nums}
+.legend{color:var(--muted);font-size:13px;margin:0}
+#comparison summary{margin-top:14px;font-weight:620;cursor:pointer;color:var(--accent)}
+#comparison summary:hover{text-decoration:underline}
+#comparison div.buttons{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+#comparison output{font-size:17px;display:block;background:#edf4f4;color:var(--navy);padding:8px 12px;border-radius:5px;margin:12px 0;font-weight:650}
+#comparison label{display:grid;grid-template-columns:minmax(0,1fr) 7em 4em 4em;align-items:center;gap:14px;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+#comparison label b{font-weight:600}
+#comparison label small{font-size:13px;color:var(--muted)}
+#comparison label span{text-align:right;font-variant-numeric:tabular-nums}
+#comparison select{display:block;position:static;width:100%;margin:0;box-shadow:none;font-size:16px;padding:4px}
+@media(max-width:620px){
+ #s21 .tickets td:nth-child(3),#s20 .table td:nth-child(6){width:100%}
+ #s20>p:first-of-type,#comparison{padding:14px}
+ .series{grid-template-columns:5em 1fr 3em;gap:7px;font-size:13px}
+ #comparison label{grid-template-columns:minmax(0,1fr) 4em 4.25em;gap:4px 8px}
+ #comparison label span{white-space:nowrap}
+ #comparison select,#comparison button,#comparison summary,aside button{min-height:44px}
+ #comparison label small{grid-column:1}
+ #comparison label select,#comparison label span{grid-row:1/3;grid-column:2}
+ #comparison label span{grid-column:3}
+ #comparison output{font-size:15px}
+}
+@media print{#comparison details{display:none}}
+#storage{border:1px solid var(--line);background:white;border-radius:10px;padding:18px 22px;margin:18px 0 24px}
+.capacity-inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px;align-items:end}
+#storage label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+#storage button,#storage select,#storage input{display:block;position:static;box-shadow:none;min-width:0;width:100%;padding:6px 9px;border:1px solid #809797;color:var(--ink);height:44px;background:#fff;font-size:16px;font-weight:400;margin:0;border-radius:6px}
+#storage button{background:#edf4f4;color:var(--accent);font-weight:650}
+#storage .series{grid-template-columns:11em 1fr 10em}
+#storage .track:after{display:none}
+#storage output{background:#edf4f4;padding:11px 14px;display:block;color:var(--navy);border-radius:6px;margin:16px 0 9px}
+@media(max-width:1140px){
+ #storage{padding:14px}
+ .capacity-inputs{grid-template-columns:1fr 1fr;gap:10px}
+ #storage .series{grid-template-columns:1fr auto;gap:4px 8px;align-items:end}
+ #storage .track{height:10px;grid-column:1/-1;grid-row:2}
+ #storage .series strong{grid-column:2;grid-row:1}
+}
+@media(max-width:425px){.capacity-inputs{grid-template-columns:1fr}}
+@media print{#storage{display:none}}
+#release-examples{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:18px 0 26px}
+#release-examples label{display:block;font-size:14px;font-weight:650;color:var(--navy)}
+#release-examples .choose{display:flex;gap:10px;align-items:center;margin:8px 0 18px;flex-wrap:wrap}
+#release-examples select{flex:1;display:block;min-width:0;width:100%;position:static;margin:0;box-shadow:none;border-color:#809797}
+#release-examples :is(select,button){height:44px;font-size:16px}
+#release-examples button{color:var(--accent);font-weight:600}
+#release-examples .position{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+#release-examples .sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#release-examples .sides div{padding:16px 18px;border-radius:7px;background:#eaf0f8;color:#264574}
+#release-examples .sides div+div{background:#e4f3ed;color:#165746}
+#release-examples .sides b{display:block;font-size:13px}
+#release-examples .sides strong{display:block;margin:5px 0;font-size:19px;line-height:1.35}
+#release-examples .sides small{font-size:14px;display:block}
+#release-examples .explain{margin:16px 0 12px;color:var(--navy)}
+#release-examples .explain b{font-size:13px;border-radius:4px;background:#e5eee7;color:#115441;padding:3px 7px;display:inline-block;margin-right:8px}
+#release-examples [data-state=UNKNOWN] .explain b{color:#7c3d06;background:#ffedcd}
+@media(max-width:670px){
+ #release-examples{padding:14px}
+ #release-examples .choose select{flex:1 0 100%}
+ #release-examples .choose{justify-content:space-between}
+ #release-examples .sides{grid-template-columns:1fr;gap:8px}
+ #release-examples .sides div{padding:12px 14px}
+ #release-examples .sides strong{font-size:17px}
+ #release-examples button{font-size:14px}
+}
+@media print{#release-examples{display:none}}
+#task-study{border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:18px 0 24px;background:white}
+#task-study .chooser{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#task-study label{display:block;font-size:14px;font-weight:650;margin:0 0 12px}
+#task-study select{display:block;position:static;width:100%;min-width:0;box-shadow:none;margin:5px 0 0;border-color:#809797;height:44px;font-family:inherit;font-size:16px;font-weight:400}
+#task-study output{display:block;margin:0 0 16px;color:#174d46;background:#e4f3ed;border-radius:6px;padding:10px 12px;font-size:15px;font-weight:600}
+#task-study .question{line-height:1.4;font-size:17px;margin:16px 0 6px}
+#task-study .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 10px}
+#task-study .pair>div{font-size:14px;background:#f0f3f6;padding:14px 16px;border-radius:6px;overflow-wrap:anywhere}
+#task-study .pair b{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between}
+#task-study .pair em{font-style:normal;color:#185d48}
+#task-study .pair .miss{color:#864009}
+#task-study .pair>div>span{display:block;margin:5px 0}
+#task-study .pair small{display:block;font-size:13px;color:#45566a}
+#task-study .expected{font-size:14px;color:#334e67;overflow-wrap:anywhere}
+@media(max-width:720px){
+ #task-study{padding:14px}
+ #task-study .pair,#task-study .chooser{grid-template-columns:minmax(0,1fr)}
+ #task-study .chooser{gap:0}
+ #task-study .pair{gap:8px}
+}
+@media print{#task-study{display:none}}
+</style></head>
+<body>
+<header><a href="#s20"><strong>ContextVoyage</strong></a><small>Product review &nbsp; / &nbsp; 1–2 January 2027 &nbsp; / &nbsp; Working tree vs v1.1.84</small><a href="#s15">Baseline</a><a href="#s21">Status →</a></header>
+<div class="container"><nav aria-label="Review sections"><!--NAV--></nav>
+<main><select aria-label="Choose a section"></select><!--BODY--></main></div>
+<script>
+for(const table of document.querySelectorAll("table")){
+ const headings=Array.from(table.tHead.rows[0].cells,c=>c.textContent);
+ for(const row of table.tBodies[0].rows)for(const cell of row.cells){
+  cell.dataset.name=headings[cell.cellIndex];
+  const value=document.createElement("span");
+  value.append(...cell.childNodes);cell.append(value);
+ }
+}
+const navLinks=[...document.querySelectorAll('nav a')], picker=document.querySelector('select');
+for (const link of navLinks) picker.add(new Option(link.lastChild.textContent,link.hash));
+picker.onchange=()=>location.hash=picker.value;
+// Browsers may focus an element behind a sticky header when tabbing backwards.
+document.querySelector('main').addEventListener('focusin',({target})=>{
+ if(target===picker || !target.matches(':focus-visible'))return;
+ const bounds=target.getBoundingClientRect();
+ const top=document.querySelector('header').getBoundingClientRect().bottom;
+ const edge=getComputedStyle(picker).position==='sticky'?Math.max(top,picker.getBoundingClientRect().bottom):top;
+ if(bounds.top<edge+12)scrollBy(0,Math.floor(bounds.top-edge-16));
+ else if(bounds.height<innerHeight-edge-24 && bounds.bottom>innerHeight-8)scrollBy(0,Math.ceil(bounds.bottom-innerHeight+12));
+});
+function markScrollable(){
+ const panel=document.querySelector("article:not([hidden])");
+ for(const [i,box] of panel.querySelectorAll("pre,.table").entries()){
+  if(box.clientWidth>0 && box.scrollWidth>box.clientWidth+1){
+   box.tabIndex=0;
+   box.setAttribute('role','group');
+   const kind=box.matches("pre")?"Code sample":"Table";
+   box.setAttribute('aria-label',kind+" "+(i+1)+", use left and right arrows to scroll");
+  }else{
+   for(const attribute of ["tabindex","role","aria-label"])box.removeAttribute(attribute);
+  }
+ }
+}
+addEventListener("resize",markScrollable);
+document.fonts.ready.then(markScrollable);
+document.querySelector("main").addEventListener("keydown",event=>{
+ if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing)return;
+ const box=event.target;
+ if(!box.matches('pre[tabindex="0"],.table[tabindex="0"]'))return;
+ if(event.key!=="ArrowLeft" && event.key!=="ArrowRight")return;
+ const before=box.scrollLeft;
+ box.scrollLeft+=event.key==="ArrowRight"?40:-40;
+ if(box.scrollLeft!==before)event.preventDefault();
+});
+function show(){
+ const target=document.getElementById(location.hash.slice(1))||document.getElementById('s20');
+ const panel=target.closest('article');
+ for(const a of document.querySelectorAll('article')) a.hidden=a!==panel;
+ for(const link of navLinks) {
+   if(link.hash==='#'+panel.id)link.setAttribute('aria-current','page');
+   else link.removeAttribute('aria-current');
+ }
+ picker.value='#'+panel.id;
+ markScrollable();
+ document.title=panel.querySelector('h1').textContent+' · ContextVoyage';
+ if(target===panel)scrollTo(0,0);else target.scrollIntoView();
+}
+addEventListener('hashchange',show);
+addEventListener('load',()=>requestAnimationFrame(show));
+function filters(id,labels){
+ const tables=[...document.querySelectorAll('#'+id+' table')].filter(t=>t.rows[0].cells[0].textContent==='ID');
+ const bar=document.createElement('aside'),count=document.createElement('output');
+ bar.setAttribute("aria-label",id==="s21"?"Filter by status":"Filter by priority");
+ tables[0].parentElement.previousElementSibling.before(bar);
+ for(const t of tables) {
+  t.className='tickets';
+  for(const r of t.tBodies[0].rows) r.dataset.filter=r.cells[1].textContent.trim();
+ }
+ for(const label of ['All',...labels]){
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.onclick=()=>{
+   for(const b of bar.querySelectorAll('button'))b.setAttribute('aria-pressed',b===button);
+   let total=0;
+   for(const t of tables){
+    let n=0;
+    for(const r of t.tBodies[0].rows){
+     r.hidden=label!=='All'&&r.dataset.filter!==label;
+     if(!r.hidden)n++;
+    }
+    t.parentElement.hidden=n===0;
+    t.parentElement.previousElementSibling.hidden=n===0;
+    total+=n;
+   }
+   count.textContent=total+' work item'+(total===1?'':'s');
+   markScrollable();
+  };
+  bar.append(button);
+ }
+ bar.append(count);bar.querySelector('button').click();
+}
+filters('s16',["P0","P1","P2"]);
+filters('s21',["Delivered","Field","Lab"]);
+
+// Calculate from the original weights in the rendered comparison table.
+// A scenario stays on this page only. The published ratings do not change.
+function comparison(){
+ const article=document.getElementById("s20");
+ const rows=[...article.querySelector("table").tBodies[0].rows].filter(r=>/^\d+$/.test(r.cells[1].textContent.trim()));
+ const grades=rows.map(r=>{
+  const [label,weight,previous,candidate]=[...r.cells].map(c=>c.textContent.trim());
+  return {label,weight:Number(weight),previous:Number(previous),candidate:Number(candidate)};
+ });
+ if(grades.length!==11||grades.reduce((s,g)=>s+g.weight,0)!==100) throw Error('Review the assessment table');
+ const box=document.createElement('section');
+ box.id='comparison';
+ box.setAttribute('aria-label','Weighted scores out of 100');
+ article.querySelector('p').after(box);
+ function total(fn){return grades.reduce((s,g)=>s+2*g.weight*fn(g),0)/10}
+ for(const [key,label] of [["previous","Baseline"],["candidate","Candidate"]]){
+  const value=total(g=>g[key]);
+  const row=document.createElement('div');
+  row.className='series '+key;
+  row.innerHTML='<span></span><div class="track" aria-hidden="true"><i></i></div><strong></strong>';
+  row.querySelector('span').textContent=label;
+  row.querySelector('strong').textContent=value.toFixed(1);
+  row.querySelector('i').style.width=value+'%';
+  box.append(row);
+ }
+ const note=document.createElement('p');
+ note.className='legend';
+ note.textContent='Scores out of 100. The dashed line marks 90. The target requires more than 90.';
+ const details=document.createElement("details");
+ details.innerHTML='<summary>Try your own ratings</summary><p>Adjust any grade in half points. The 11 weights stay fixed. Your scenario remains on this page and resets on reload.</p><div class="buttons"></div><output></output>';
+ box.append(note,details);
+ const show=()=>{
+  const value=total(g=>Number(g.control.value));
+  details.querySelector("output").textContent="Your scenario · "+value.toFixed(1)+"/100 · "+(value>90?"Above target":value===90?"At 90":"Below target");
+  for(const g of grades)g.points.textContent=(Number(g.control.value)*g.weight/5).toFixed(1)+" pts";
+ };
+ for(const g of grades){
+  const label=document.createElement('label');
+  label.innerHTML='<b></b><small></small><select></select><span></span>';
+  label.querySelector('b').textContent=g.label;
+  label.querySelector('small').textContent='Weight '+g.weight+'%';
+  g.points=label.querySelector('span');
+  g.control=label.querySelector('select');
+  g.control.setAttribute('aria-label',g.label+' grade out of 5');
+  for(let i=0;i<=10;i++)g.control.add(new Option(String(i/2),String(i/2)));
+  g.control.value=String(g.candidate);
+  g.control.onchange=show;
+  details.append(label);
+ }
+ for(const [name,rating] of [['Reset',g=>g.candidate],['Use baseline',g=>g.previous],['Cap grades at 4.5',g=>Math.min(g.candidate,4.5)]]){
+  const btn=document.createElement('button');
+  btn.textContent=name;
+  btn.onclick=()=>{for(const g of grades)g.control.value=String(rating(g));show()};
+  details.querySelector('.buttons').append(btn);
+ }
+ show();
+}
+function storage(){
+ const samples=/*SIZE_DATA*/[];
+ const zone=document.createElement('section');
+ zone.id='storage';zone.setAttribute('aria-label','Compare disk space for three team setups');
+ const anchor=document.getElementById('s22-storage-by-team-size');
+ anchor.nextElementSibling.after(zone);
+ zone.innerHTML='<div class="capacity-inputs"><label>Files added per repo<select name="size"><option value="1">1,000</option><option value="0">100</option></select></label><label>Developers<input type="number" value="5" min="1" max="10000" step="1" name="people" inputmode="numeric"></label><label>Repos per developer<select name="scope"><option value="1">Orders</option><option value="2">Orders + Shipping</option><option value="3">All three</option></select></label><label>Query replicas<select name="replicas"><option>1</option><option>2</option></select></label><label>Publication history<select name="release"><option value="4">5 rounds</option><option value="0">Initial only</option></select></label><label>Publisher databases<select name="publisher"><option value="1">Included</option><option value="0">Separate budget</option></select></label><label>Measurement<select name="run"><option value="0">First run</option><option value="2">Repeat</option></select></label><button type="button">Reset inputs</button></div><div class="estimates"></div><output aria-live="polite"></output><p class="legend">The graphs have different coverage. Shared-only reads cannot see private work. Estimates cover the selected database files. Add operating overhead and backups separately.</p>';
+ const input=key=>zone.querySelector('[name="'+key+'"]');
+ const n=key=>Number(input(key).value);
+ const units=bytes=>(bytes/1048576).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' MiB';
+ const output=zone.querySelector('output');
+ const estimates=zone.querySelector('.estimates');
+ const rows=['All projects locally','Shared only','Shared + private'].map((label,i)=>{
+   const row=document.createElement('div');
+   row.className='series'+(i===2?' candidate':'');
+   row.innerHTML='<span></span><div class="track" aria-hidden="true"><i></i></div><strong></strong>';
+   row.firstChild.textContent=label;
+   estimates.append(row);
+   return row;
+ });
+ function calculate(){
+  if(!input('people').value||!input('people').validity.valid){
+    estimates.hidden=true;
+    output.textContent='Enter a whole number of developers from 1 to 10,000.';
+    return;
+  }
+  estimates.hidden=false;
+  const {privateBytes,shared}=samples[n('run')+n('size')];
+  const release=shared[n('release')];
+  const central=release.hub+release.policy+n('publisher')*release.publisher+release.replicas.slice(0,n('replicas')).reduce((a,b)=>a+b,0);
+  const full=privateBytes[2],small=privateBytes[n('scope')-1],people=n('people');
+  const values=[full*people,central,central+small*people];
+  const largest=Math.max(...values);
+  rows.forEach((row,i)=>{
+    row.querySelector('strong').textContent=units(values[i]);
+    row.querySelector('i').style.width=(values[i]/largest*100)+'%';
+  });
+  const delta=values[2]-values[0];
+  const cross=small>=full?'Keeping every project locally adds the full cost of the shared service.':
+    'Shared + private first uses less disk at '+(Math.floor(central/(full-small))+1)+' developers with this selection.';
+  output.textContent=(delta?'For '+people+(people===1?' developer':' developers')+', the combined setup uses '+units(Math.abs(delta))+(delta<0?' less':' more')+' in total than indexing all projects locally. ':'Both setups use the same space. ')+cross;
+ }
+ zone.oninput=calculate;
+ zone.querySelector('button').onclick=()=>{
+  for(const c of zone.querySelectorAll("select"))c.selectedIndex=0;
+  input('people').value='5';calculate();
+ };
+ calculate();
+}
+function releaseExamples(){
+ const records=/*RELEASE_EXAMPLES*/[];
+ const cross="Orders + Shipping";
+ const full="Orders + Shipping + Warehouse";
+ const labels=[
+  ["private rename","Rename · all three",full,"Check both teams before changing the event. Their last published versions still consume it."],
+  ["restricted view","Rename · two repos",cross,"Check Shipping. The third repository is outside this grant."],
+  ["own repository","Rename · Orders only","Orders only","The publication excludes downstream repositories for this reader. Zero visible consumers does not establish safety."],
+  ["additional untracked proposal","Untracked file",cross,"An extra file changes the scope of the proposal. Review it separately."],
+  ["failed parse","Parse failure",cross,"Fix the parse error and repeat the comparison. A missing result cannot be treated as zero."],
+  ["offline deletion with earlier narrow copy","Offline deletion",cross,"Shipping is still a previous consumer. Check current permissions and revisions online before deciding."],
+  ["staged deletion despite restored working copy","Staged deletion",cross,"The staged deletion is still present even though the working file was restored. Verify the staged change with Shipping."],
+  ["private HEAD moved","Different Git base",cross,"The local commit differs from the recorded release. Identify the correct base before comparing."],
+  ["explicit release base","Explicit Git base",cross,"The explicit base matches the release again. The missing local caller still says nothing about Shipping’s progress."],
+  ["refunds","Refunds · working",full,"The new local consumer lacks ownership information. Confirm the owner before relying on this review."],
+  ["refunds","Refunds · staged",full,"The local staged change leaves Shipping in place. The unstaged replacement is outside this comparison."],
+  ["receipts","Receipts · working","Orders only","A developer can read Shipping in their checkout even when their shared grant covers Orders alone."],
+  ["receipts","Receipts · staged","Orders only","The staged topic change reaches Receipts. The owner is missing. Confirm responsibility before merging."]
+ ];
+ if(records.length!==labels.length||records.some((v,i)=>v.action!==labels[i][0]))throw Error("Check the release examples");
+ const zone=document.createElement("section");
+ zone.id="release-examples";
+ zone.setAttribute("aria-label","Compare published and private callers");
+ document.getElementById("s22-compare-a-private-branch").nextElementSibling.after(zone);
+ zone.innerHTML='<label for="example-index">Recorded example</label><div class="choose"><select id="example-index"></select><button type="button" data-step="-1">Previous</button><span class="position"></span><button type="button" data-step="1">Next</button></div>'+
+   '<div class="story" aria-live="polite" aria-atomic="true"><div class="sides"><div><b>Published · previous</b><strong></strong><small></small></div><div><b></b><strong></strong><small></small></div></div>'+
+   '<p class="explain"><b></b><span></span></p><p class="legend"></p></div>';
+ const selector=zone.querySelector("select");
+ const story=zone.querySelector(".story");
+ const [published,local]=zone.querySelectorAll(".sides div");
+ const title=value=>value[0].toUpperCase()+value.slice(1);
+ const list=items=>items.length?items.map(title).join(", "):"None visible";
+ const name=value=>value===null?"Unknown":Array.isArray(value)?list(value):value===0?"None visible":String(value);
+ labels.forEach(([,label],i)=>selector.add(new Option(label,String(i))));
+ function render(){
+  const i=selector.selectedIndex;
+  const row=records[i];
+  zone.querySelector(".position").textContent=(i+1)+" of "+records.length;
+  published.querySelector("strong").textContent=list(row.prior);
+  published.querySelector("small").textContent="Grant · "+labels[i][2];
+  local.querySelector("b").textContent=row.mode==="working"?"Private · working files":"Private · staged files";
+  local.querySelector("strong").textContent=name(row.local);
+  local.querySelector("small").textContent=row.previous?"Previous in Git · "+list(row.previous):"Checkout · Orders only";
+  story.dataset.state=row.summary;
+  story.querySelector(".explain b").textContent=row.summary;
+  story.querySelector(".explain span").textContent=labels[i][3];
+  story.querySelector(".legend").textContent=(row.status==="matched_base"?"Git base matches":"Git base differs")+
+   (row.gap?" · "+row.gap.replaceAll("_"," "):"")+" · Advisory review";
+ }
+ zone.querySelectorAll("button").forEach(button=>button.onclick=()=>{
+  selector.selectedIndex=(selector.selectedIndex+Number(button.dataset.step)+records.length)%records.length;
+  render();
+ });
+ selector.onchange=render;
+ render();
+}
+function taskStudy(){
+ const {museum,menus}=/*MUSEUM*/{};
+ const zone=document.createElement('section');
+ zone.id='task-study';
+ zone.setAttribute('aria-label','Museum results by task and tool menu');
+ document.getElementById('s22-eight-menus-on-museum').nextElementSibling.after(zone);
+ zone.innerHTML='<div class="chooser"><label>Run<select name="run"></select></label>'+
+   '<label>Compare with native<select name="arm"></select></label>'+
+   '<label>Tasks<select name="kind"><option value="all">All tasks</option><option value="positive">Find lines</option>'+
+   '<option value="edit">Edit lines</option><option value="negative">Withhold or rule out</option></select></label></div>'+
+   '<output></output><label>Inspect a question<select name="task"></select></label>'+
+   '<div aria-live="polite" aria-atomic="true"><p class="question"></p><div class="expected"></div><div class="pair"></div></div>'+
+   '<p class="legend">One attempt per menu and task. Each menu also offered native reads. Times include setup. Tokens cover model input and output. Only predefined edits ran.</p>';
+ const get=key=>zone.querySelector('select[name="'+key+'"]');
+ const options={native:'Native reads',cli:'CLI',skill:'CLI with skill',explore:'Explore',compact:'Compact',review:'Review',full:'Full',both:'Combined'};
+ const titles={feature:'Add an event field',pr:'Review a publisher',incident:'Find an outgoing POST',rename:'Rename a route',
+  http:'Find the HTTP caller',drop:'Drop a column',sql:'Change a SELECT',absent:'Exclude a similar event',
+  test:'Find a test caller',ambiguous:'Ambiguous name',alias:'Include aliases',shadow:'Same name in another file',
+  pricing:'Change a rate',normalize:'Change casing',stock:'Trace a reservation',entry:'Find a call in Books',
+  unused:'Missing caller',subscriber:'Rename a subscription',publisher:'Change a publisher',removed:'Deleted publisher',
+  untracked:'Untracked files',staged:'Staged change',partial:'Missing checkout',delivery:'Runtime evidence'};
+ const fmt=n=>n.toLocaleString('en-US');
+ const tasks=Object.keys(museum);
+ const task=get('task');
+ const arm=get('arm');
+ for(const [value,label] of Object.entries(options))if(value!=='native')arm.add(new Option(label,value));
+ menus.forEach((_,i)=>get('run').add(new Option(i?'Action IDs visible':'Original menu',String(i))));
+ const current=()=>menus[Number(get('run').value)];
+ const kind=t=>t.edit?'edit':t.status==='found'?'positive':'negative';
+ const result=(status,sites)=>(status||'No answer').replaceAll('_',' ')+(sites.length?' · '+sites.join(', '):'');
+ const card=(key,v)=>{
+   const box=document.createElement('div');
+   box.innerHTML='<b><span></span><em></em></b><div></div><span></span><small></small><small></small>';
+   const text=selector=>box.querySelector(selector);
+   text('b span').textContent=options[key];
+   text('em').textContent=v.passed?'Correct':'Miss';
+   text('em').className=v.passed?'':'miss';
+   text('div').textContent=result(v.response,v.sites);
+   text('div + span').textContent=v.choice+(v.follow!=='finish'?' → '+v.follow:'')+(v.truncated?' · shortened':'');
+   text('small').textContent=fmt(v.tokens)+' tokens · '+v.total_s.toFixed(2)+' s';
+   text('small + small').textContent=v.retrieval!=='ok'?v.retrieval.replaceAll('_',' '):
+      v.patch_passed===null?'':v.patch_passed?'Edit passed':'Edit failed';
+   return box;
+ };
+ function inspect(){
+   const goal=museum[task.value], trials=current()[task.value];
+   zone.querySelector('.question').textContent=goal.question;
+   zone.querySelector('.expected').textContent='Expected · '+result(goal.status,goal.expected);
+   zone.querySelector('.pair').replaceChildren(card('native',trials.native),card(arm.value,trials[arm.value]));
+ }
+ function list(){
+   const filter=get('kind').value;
+   const cases=tasks.filter(k=>filter==='all'||kind(museum[k])===filter);
+   const before=task.value, rows=current();
+   const total=key=>cases.filter(k=>rows[k][key].passed).length;
+   const cost=key=>{
+    const tokens=cases.map(k=>rows[k][key].tokens).sort((a,b)=>a-b);
+    return fmt((tokens[Math.floor((tokens.length-1)/2)]+tokens[Math.floor(tokens.length/2)])/2);
+   };
+   const delta=k=>Number(rows[k][arm.value].passed)-Number(rows[k].native.passed);
+   const wins=cases.filter(k=>delta(k)>0).length, losses=cases.filter(k=>delta(k)<0).length;
+   task.replaceChildren();
+   for(const key of cases){
+    const tag=delta(key)>0?'Gain':delta(key)<0?'Loss':rows[key].native.passed?'Both correct':'Both missed';
+    task.add(new Option(titles[key]+' · '+tag,key));
+   }
+   if(cases.includes(before))task.value=before;
+   zone.querySelector('output').textContent='Correct out of '+cases.length+' · Native '+total('native')+' · '+
+    options[arm.value]+' '+total(arm.value)+' · Gained '+wins+', lost '+losses+
+    '. Median tokens per task · '+cost('native')+' → '+cost(arm.value)+'.';
+   inspect();
+ }
+ task.onchange=inspect;
+ for(const key of ['run','arm','kind'])get(key).onchange=list;
+ list();
+}
+comparison();
+taskStudy();
+releaseExamples();
+storage();
+show();
+</script>
+</body></html>

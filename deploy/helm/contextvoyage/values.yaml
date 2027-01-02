@@ -36,6 +36,8 @@ query:
     existingOnly: false
   # Serve a previously registered /state/private/reviews.sqlite from one replica.
   reviews: false
+  # Opt in only if scoped release metadata may be saved offline by reviewers.
+  reviewEvidence: false
   # On a new installation, mount the PVC and store secret for an operator restore.
   # No directory bootstrap, automatic sync, gateway or portal runs in this mode.
   maintenance: false

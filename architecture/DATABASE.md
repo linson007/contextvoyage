@@ -2,6 +2,8 @@
 
 Before changing a column, find its definition, the queries that depend on it, and the names developers use for it in code. ContextVoyage reads the selected source files offline. It never connects to your application database, runs a migration, evaluates mapper expressions or imports a model class.
 
+After [upgrading](../GUIDE.md#upgrade-contextvoyage), refresh all selected repositories together. In `SELECT zone FROM trips WHERE zone = 'East'` the projection and predicate both refer to `trips.zone`. Timestamp expressions such as `started_at AT TIME ZONE 'UTC'` do not add a column called `zone`.
+
 ## Try the dashboard
 
 Open **Explore → Database** in Teams or Enterprise, or [try the read-only Commerce demo](https://linson007.github.io/contextvoyage/dashboard.html?view=database). Search for `OrderSummary.totalAmount`, choose `sales.orders`, then select `total_amount`. The definition is a decimal. The MyBatis result label is `amount`, the DTO property is `totalAmount` and the Python property is `total`. A second mapper statement writes the column. A wildcard export appears separately under **Possible uses**.

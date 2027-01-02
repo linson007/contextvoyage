@@ -1,0 +1,53 @@
+{
+  "tokenizer": "o200k_base",
+  "results": {
+    "auto": {
+      "requests": 38,
+      "unique": 19,
+      "all_answers_equal": true,
+      "rounds": [
+        {
+          "full": 17371,
+          "brief": 13057,
+          "brief_saving_percent": 24.83,
+          "prompt": 17504,
+          "references": 0,
+          "saving_percent": -0.77
+        },
+        {
+          "full": 17371,
+          "brief": 13057,
+          "brief_saving_percent": 24.83,
+          "prompt": 2079,
+          "references": 19,
+          "saving_percent": 88.03
+        }
+      ],
+      "combined_saving_percent": 43.63
+    },
+    "none": {
+      "requests": 38,
+      "unique": 19,
+      "all_answers_equal": true,
+      "rounds": [
+        {
+          "full": 13224,
+          "brief": 10829,
+          "brief_saving_percent": 18.11,
+          "prompt": 13357,
+          "references": 0,
+          "saving_percent": -1.01
+        },
+        {
+          "full": 13224,
+          "brief": 10829,
+          "brief_saving_percent": 18.11,
+          "prompt": 2041,
+          "references": 19,
+          "saving_percent": 84.57
+        }
+      ],
+      "combined_saving_percent": 41.78
+    }
+  }
+}

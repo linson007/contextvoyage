@@ -1,0 +1,145 @@
+{
+  "deployment": {
+    "before": {
+      "live_portal": true,
+      "download": false
+    },
+    "active": {
+      "transport": "HTTPS",
+      "cross_grant_pin_rejected": true,
+      "anonymous_rejected": true,
+      "rows": [
+        {
+          "authorized": 3,
+          "published_citations": 2,
+          "local": 0,
+          "base": "matched_base"
+        },
+        {
+          "authorized": 1,
+          "published_citations": 0,
+          "local": 0,
+          "base": "matched_base"
+        }
+      ]
+    },
+    "mcp": {
+      "transport": "MCP over HTTPS",
+      "client": "1.30.0",
+      "rows": [
+        {
+          "protocol": "2025-06-18",
+          "tools": 45,
+          "dependencies": 2
+        },
+        {
+          "protocol": "2025-06-18",
+          "tools": 45,
+          "dependencies": 0
+        }
+      ]
+    },
+    "after": {
+      "live_portal": true,
+      "download": false
+    },
+    "audit": {
+      "published_evidence_denied": 3,
+      "published_evidence_error": 1,
+      "published_evidence_ok": 2,
+      "registry_ok": 4
+    }
+  },
+  "restores": [
+    {
+      "backend": "sqlite",
+      "published_repositories": 3,
+      "failed_publication_unchanged": true,
+      "stale_replica_rejected_by_readiness": true,
+      "verified_restore": true,
+      "missing_published_revisions": 0,
+      "target_seconds": 60,
+      "restore_through_first_scope_check_s": 0.2691,
+      "within_target": true,
+      "reads": [
+        {
+          "action": "first restored read",
+          "result": "ok"
+        },
+        {
+          "action": "narrowed grant",
+          "result": "ok"
+        },
+        {
+          "action": "revoked grant",
+          "result": "denied"
+        },
+        {
+          "action": "retired signing key",
+          "result": "denied"
+        },
+        {
+          "action": "rotated key",
+          "result": "ok"
+        },
+        {
+          "action": "audit outage",
+          "result": "audit_unavailable"
+        },
+        {
+          "action": "audit restored",
+          "result": "ok"
+        }
+      ],
+      "unauthorized_results": 0,
+      "audited_calls": 6,
+      "withheld_during_audit_outage": 1,
+      "metrics_reconciled": 7
+    },
+    {
+      "backend": "postgresql",
+      "published_repositories": 3,
+      "failed_publication_unchanged": true,
+      "stale_replica_rejected_by_readiness": true,
+      "verified_restore": true,
+      "missing_published_revisions": 0,
+      "target_seconds": 60,
+      "restore_through_first_scope_check_s": 0.582,
+      "within_target": true,
+      "reads": [
+        {
+          "action": "first restored read",
+          "result": "ok"
+        },
+        {
+          "action": "narrowed grant",
+          "result": "ok"
+        },
+        {
+          "action": "revoked grant",
+          "result": "denied"
+        },
+        {
+          "action": "retired signing key",
+          "result": "denied"
+        },
+        {
+          "action": "rotated key",
+          "result": "ok"
+        },
+        {
+          "action": "audit outage",
+          "result": "audit_unavailable"
+        },
+        {
+          "action": "audit restored",
+          "result": "ok"
+        }
+      ],
+      "unauthorized_results": 0,
+      "audited_calls": 6,
+      "withheld_during_audit_outage": 1,
+      "metrics_reconciled": 7
+    }
+  ]
+}

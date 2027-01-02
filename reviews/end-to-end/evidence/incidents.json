@@ -1,0 +1,1 @@
+{"total": 35, "positive": 23, "located": 23, "classified": 23, "negative": 12, "correct_abstentions": 12, "correct_diagnoses": 23, "primary_predictions": 23, "precision": 1.0, "recall": 1.0, "quiet_false_alarms": {"hits": 0, "total": 1}, "failures": []}

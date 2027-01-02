@@ -1,0 +1,536 @@
+[
+  {
+    "python": "3.9.6",
+    "onboarding": {
+      "uv": "0.8.13",
+      "python": "3.9.6",
+      "offline": true,
+      "first_ms": 6162.02,
+      "first_ms_includes": [
+        "wheel_install",
+        "four_commands"
+      ],
+      "scripted": true,
+      "times_ms": {
+        "install": 491.07,
+        "sample": 2294.21,
+        "select": 1665.48,
+        "doctor": 1399.62,
+        "subscriber": 311.64,
+        "narrow_review": 294.36,
+        "expand": 1685.95,
+        "expanded_review": 545.19,
+        "delete_publisher": 725.04,
+        "parse_error": 722.49
+      },
+      "caller": "orders/tests/test_cancel.py:4",
+      "first_subscriber": "shipping/listener.py:1",
+      "added_subscriber": "warehouse/release.py:1",
+      "visible_consumers": [
+        1,
+        2,
+        0,
+        null
+      ],
+      "previous_on_removal": 2,
+      "no_agent_configured": true,
+      "verified_copy": false
+    },
+    "summaries": {
+      "matched": "REVIEW",
+      "three": "REVIEW",
+      "two": "UNKNOWN",
+      "diverged": "UNKNOWN",
+      "unlisted": "UNKNOWN",
+      "edited": "UNKNOWN",
+      "refreshed": "UNKNOWN"
+    },
+    "sdk": {
+      "client": "mcp",
+      "version": "1.30.0",
+      "results": [
+        {
+          "profile": "Explore",
+          "protocol": "2025-06-18",
+          "schemas_valid": 1,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": true
+        },
+        {
+          "profile": "Compact",
+          "protocol": "2025-06-18",
+          "schemas_valid": 12,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        },
+        {
+          "profile": "Review",
+          "protocol": "2025-06-18",
+          "schemas_valid": 8,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        },
+        {
+          "profile": "Full",
+          "protocol": "2025-06-18",
+          "schemas_valid": 45,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        }
+      ]
+    }
+  },
+  {
+    "python": "3.10.18",
+    "onboarding": {
+      "uv": "0.8.13",
+      "python": "3.10.18",
+      "offline": true,
+      "first_ms": 3586.05,
+      "first_ms_includes": [
+        "wheel_install",
+        "four_commands"
+      ],
+      "scripted": true,
+      "times_ms": {
+        "install": 244.0,
+        "sample": 1700.43,
+        "select": 871.21,
+        "doctor": 485.25,
+        "subscriber": 285.16,
+        "narrow_review": 284.26,
+        "expand": 830.93,
+        "expanded_review": 453.21,
+        "delete_publisher": 626.17,
+        "parse_error": 584.97
+      },
+      "caller": "orders/tests/test_cancel.py:4",
+      "first_subscriber": "shipping/listener.py:1",
+      "added_subscriber": "warehouse/release.py:1",
+      "visible_consumers": [
+        1,
+        2,
+        0,
+        null
+      ],
+      "previous_on_removal": 2,
+      "no_agent_configured": true,
+      "verified_copy": false
+    },
+    "summaries": {
+      "matched": "REVIEW",
+      "three": "REVIEW",
+      "two": "UNKNOWN",
+      "diverged": "UNKNOWN",
+      "unlisted": "UNKNOWN",
+      "edited": "UNKNOWN",
+      "refreshed": "UNKNOWN"
+    },
+    "sdk": {
+      "client": "mcp",
+      "version": "1.30.0",
+      "results": [
+        {
+          "profile": "Explore",
+          "protocol": "2025-06-18",
+          "schemas_valid": 1,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": true
+        },
+        {
+          "profile": "Compact",
+          "protocol": "2025-06-18",
+          "schemas_valid": 12,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        },
+        {
+          "profile": "Review",
+          "protocol": "2025-06-18",
+          "schemas_valid": 8,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        },
+        {
+          "profile": "Full",
+          "protocol": "2025-06-18",
+          "schemas_valid": 45,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        }
+      ]
+    }
+  },
+  {
+    "python": "3.11.13",
+    "onboarding": {
+      "uv": "0.8.13",
+      "python": "3.11.13",
+      "offline": true,
+      "first_ms": 2871.1,
+      "first_ms_includes": [
+        "wheel_install",
+        "four_commands"
+      ],
+      "scripted": true,
+      "times_ms": {
+        "install": 123.98,
+        "sample": 1400.45,
+        "select": 706.95,
+        "doctor": 419.47,
+        "subscriber": 220.25,
+        "narrow_review": 234.69,
+        "expand": 875.87,
+        "expanded_review": 526.2,
+        "delete_publisher": 707.04,
+        "parse_error": 610.74
+      },
+      "caller": "orders/tests/test_cancel.py:4",
+      "first_subscriber": "shipping/listener.py:1",
+      "added_subscriber": "warehouse/release.py:1",
+      "visible_consumers": [
+        1,
+        2,
+        0,
+        null
+      ],
+      "previous_on_removal": 2,
+      "no_agent_configured": true,
+      "verified_copy": false
+    },
+    "summaries": {
+      "matched": "REVIEW",
+      "three": "REVIEW",
+      "two": "UNKNOWN",
+      "diverged": "UNKNOWN",
+      "unlisted": "UNKNOWN",
+      "edited": "UNKNOWN",
+      "refreshed": "UNKNOWN"
+    },
+    "sdk": {
+      "client": "mcp",
+      "version": "1.30.0",
+      "results": [
+        {
+          "profile": "Explore",
+          "protocol": "2025-06-18",
+          "schemas_valid": 1,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": true
+        },
+        {
+          "profile": "Compact",
+          "protocol": "2025-06-18",
+          "schemas_valid": 12,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        },
+        {
+          "profile": "Review",
+          "protocol": "2025-06-18",
+          "schemas_valid": 8,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        },
+        {
+          "profile": "Full",
+          "protocol": "2025-06-18",
+          "schemas_valid": 45,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        }
+      ]
+    }
+  },
+  {
+    "python": "3.12.11",
+    "onboarding": {
+      "uv": "0.8.13",
+      "python": "3.12.11",
+      "offline": true,
+      "first_ms": 3331.13,
+      "first_ms_includes": [
+        "wheel_install",
+        "four_commands"
+      ],
+      "scripted": true,
+      "times_ms": {
+        "install": 155.3,
+        "sample": 1580.47,
+        "select": 808.14,
+        "doctor": 496.31,
+        "subscriber": 290.91,
+        "narrow_review": 344.48,
+        "expand": 967.46,
+        "expanded_review": 519.52,
+        "delete_publisher": 606.01,
+        "parse_error": 541.6
+      },
+      "caller": "orders/tests/test_cancel.py:4",
+      "first_subscriber": "shipping/listener.py:1",
+      "added_subscriber": "warehouse/release.py:1",
+      "visible_consumers": [
+        1,
+        2,
+        0,
+        null
+      ],
+      "previous_on_removal": 2,
+      "no_agent_configured": true,
+      "verified_copy": false
+    },
+    "summaries": {
+      "matched": "REVIEW",
+      "three": "REVIEW",
+      "two": "UNKNOWN",
+      "diverged": "UNKNOWN",
+      "unlisted": "UNKNOWN",
+      "edited": "UNKNOWN",
+      "refreshed": "UNKNOWN"
+    },
+    "sdk": {
+      "client": "mcp",
+      "version": "1.30.0",
+      "results": [
+        {
+          "profile": "Explore",
+          "protocol": "2025-06-18",
+          "schemas_valid": 1,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": true
+        },
+        {
+          "profile": "Compact",
+          "protocol": "2025-06-18",
+          "schemas_valid": 12,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        },
+        {
+          "profile": "Review",
+          "protocol": "2025-06-18",
+          "schemas_valid": 8,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        },
+        {
+          "profile": "Full",
+          "protocol": "2025-06-18",
+          "schemas_valid": 45,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        }
+      ]
+    }
+  },
+  {
+    "python": "3.13.7",
+    "onboarding": {
+      "uv": "0.8.13",
+      "python": "3.13.7",
+      "offline": true,
+      "first_ms": 3521.82,
+      "first_ms_includes": [
+        "wheel_install",
+        "four_commands"
+      ],
+      "scripted": true,
+      "times_ms": {
+        "install": 140.39,
+        "sample": 1794.77,
+        "select": 710.2,
+        "doctor": 550.03,
+        "subscriber": 326.43,
+        "narrow_review": 313.95,
+        "expand": 873.6,
+        "expanded_review": 505.53,
+        "delete_publisher": 630.6,
+        "parse_error": 669.05
+      },
+      "caller": "orders/tests/test_cancel.py:4",
+      "first_subscriber": "shipping/listener.py:1",
+      "added_subscriber": "warehouse/release.py:1",
+      "visible_consumers": [
+        1,
+        2,
+        0,
+        null
+      ],
+      "previous_on_removal": 2,
+      "no_agent_configured": true,
+      "verified_copy": false
+    },
+    "summaries": {
+      "matched": "REVIEW",
+      "three": "REVIEW",
+      "two": "UNKNOWN",
+      "diverged": "UNKNOWN",
+      "unlisted": "UNKNOWN",
+      "edited": "UNKNOWN",
+      "refreshed": "UNKNOWN"
+    },
+    "sdk": {
+      "client": "mcp",
+      "version": "1.30.0",
+      "results": [
+        {
+          "profile": "Explore",
+          "protocol": "2025-06-18",
+          "schemas_valid": 1,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": true
+        },
+        {
+          "profile": "Compact",
+          "protocol": "2025-06-18",
+          "schemas_valid": 12,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        },
+        {
+          "profile": "Review",
+          "protocol": "2025-06-18",
+          "schemas_valid": 8,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        },
+        {
+          "profile": "Full",
+          "protocol": "2025-06-18",
+          "schemas_valid": 45,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        }
+      ]
+    }
+  },
+  {
+    "python": "3.14.4",
+    "onboarding": {
+      "uv": "0.8.13",
+      "python": "3.14.4",
+      "offline": true,
+      "first_ms": 4268.84,
+      "first_ms_includes": [
+        "wheel_install",
+        "four_commands"
+      ],
+      "scripted": true,
+      "times_ms": {
+        "install": 136.3,
+        "sample": 1902.29,
+        "select": 1064.18,
+        "doctor": 773.8,
+        "subscriber": 392.27,
+        "narrow_review": 391.92,
+        "expand": 1045.35,
+        "expanded_review": 599.96,
+        "delete_publisher": 756.06,
+        "parse_error": 691.53
+      },
+      "caller": "orders/tests/test_cancel.py:4",
+      "first_subscriber": "shipping/listener.py:1",
+      "added_subscriber": "warehouse/release.py:1",
+      "visible_consumers": [
+        1,
+        2,
+        0,
+        null
+      ],
+      "previous_on_removal": 2,
+      "no_agent_configured": true,
+      "verified_copy": false
+    },
+    "summaries": {
+      "matched": "REVIEW",
+      "three": "REVIEW",
+      "two": "UNKNOWN",
+      "diverged": "UNKNOWN",
+      "unlisted": "UNKNOWN",
+      "edited": "UNKNOWN",
+      "refreshed": "UNKNOWN"
+    },
+    "sdk": {
+      "client": "mcp",
+      "version": "1.30.0",
+      "results": [
+        {
+          "profile": "Explore",
+          "protocol": "2025-06-18",
+          "schemas_valid": 1,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": true
+        },
+        {
+          "profile": "Compact",
+          "protocol": "2025-06-18",
+          "schemas_valid": 12,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        },
+        {
+          "profile": "Review",
+          "protocol": "2025-06-18",
+          "schemas_valid": 8,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        },
+        {
+          "profile": "Full",
+          "protocol": "2025-06-18",
+          "schemas_valid": 45,
+          "invalid_call_recovered": true,
+          "citation": "orders/tests/test_cancel.py:4",
+          "excluded_absent": true,
+          "stale_source_withheld": null
+        }
+      ]
+    }
+  }
+]

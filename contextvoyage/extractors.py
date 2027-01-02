@@ -1248,27 +1248,36 @@ def cloud_context(path, source, profile=None):
 
 
 def handler(path):
+    name = path.rpartition("/")[2]
     if path.endswith((".yml", ".yaml", ".properties")) and SHARED_SPRING.search(path):
-        if Path(path).name not in REGISTRY and not PROFILE_FILE.fullmatch(Path(path).name):
+        if name not in REGISTRY and not PROFILE_FILE.fullmatch(name):
             return cloud_context
-    if path.endswith((".yml", ".yaml")) and deployment.manifest(path) and Path(path).name not in REGISTRY:
+    if path.endswith((".yml", ".yaml")) and deployment.manifest(path) and name not in REGISTRY:
         return deployment.read
-    if path.endswith((".yml", ".yaml", ".properties")) and PROFILE_FILE.fullmatch(Path(path).name):
+    if path.endswith((".yml", ".yaml", ".properties")) and PROFILE_FILE.fullmatch(name):
         return properties if path.endswith(".properties") else spring_application
     if path.endswith("-application.properties"):
         return properties
     if HELM.search("/" + path):
         return schemas.helm
-    named = next(
-        (
-            fn
-            for suffix, fn in REGISTRY.items()
-            if (path.endswith(suffix) if suffix.startswith(".") else Path(path).name == suffix)
-        ),
-        None,
-    )
+    # Exact manifest names and simple extensions are disjoint. Multi-part
+    # suffixes must still match names like orders.contextvoyage.jsonl.
+    named = REGISTRY.get(name)
+    if named is None:
+        if name.endswith(".jsonl"):
+            named = next(
+                (
+                    fn
+                    for suffix, fn in REGISTRY.items()
+                    if suffix.endswith(".jsonl") and name.endswith(suffix)
+                ),
+                None,
+            )
+        else:
+            _, dot, suffix = name.rpartition(".")
+            named = REGISTRY.get(dot + suffix) if dot else None
     if named is None and path.endswith((".yaml", ".yml", ".json")):
-        if "asyncapi" in Path(path).name.lower():
+        if "asyncapi" in name.lower():
             return schemas.asyncapi
         if SPECIFICATION.search("/" + path.lower()):
             return specification

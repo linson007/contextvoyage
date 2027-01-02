@@ -224,6 +224,77 @@ document.addEventListener("click", event => {
 });
 window.addEventListener("hashchange", reveal);
 reveal();
+// Let a keyboard user scroll wide content, without extra stops when it fits.
+// Remeasure once per frame after a guide changes size or exposes a hidden
+// section. Observing both a scroller and its child can cycle during reflow.
+const overflowChecks = [];
+let overflowFrame = null;
+function checkOverflow() {
+  if (overflowFrame !== null) return;
+  overflowFrame = requestAnimationFrame(() => {
+    overflowFrame = null;
+    for (const update of overflowChecks) update();
+  });
+}
+// WebKit can deliver both arrow events to a focused, resized diagram without
+// moving it. Leave shortcuts, descendants and movement at the edges native.
+function panOverflow(event) {
+  const box = event.currentTarget;
+  if (event.target !== box || event.defaultPrevented || event.isComposing ||
+      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const {key} = event;
+  const horizontal = key === "ArrowLeft" || key === "ArrowRight";
+  if (!horizontal && key !== "ArrowUp" && key !== "ArrowDown") return;
+  const position = horizontal ? "scrollLeft" : "scrollTop";
+  const before = box[position];
+  box[position] += key === "ArrowLeft" || key === "ArrowUp" ? -40 : 40;
+  if (box[position] !== before) event.preventDefault();
+}
+function watchOverflow(box, label) {
+  let active;
+  const indicator = () => {
+    box.toggleAttribute("data-more-right", box.scrollLeft + box.clientWidth + 1 < box.scrollWidth);
+  };
+  const update = () => {
+    if (!box.isConnected) return;
+    indicator();
+    const scrolls = box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1;
+    if (active === scrolls) return;
+    active = scrolls;
+    if (scrolls) {
+      box.tabIndex = 0;
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", label);
+      box.addEventListener("keydown", panOverflow);
+    } else {
+      box.removeAttribute("tabindex");
+      box.removeAttribute("role");
+      box.removeAttribute("aria-label");
+      box.removeEventListener("keydown", panOverflow);
+    }
+  };
+  update();
+  box.addEventListener("scroll", indicator, {passive:true});
+  overflowChecks.push(update);
+  if (overflowChecks.length === 1) {
+    window.addEventListener("resize", checkOverflow);
+    document.fonts.ready.then(checkOverflow);
+    document.fonts.addEventListener("loadingdone", checkOverflow);
+    new MutationObserver(checkOverflow).observe(document.body, {
+      subtree:true, attributes:true, attributeFilter:["open", "hidden", "class"],
+    });
+  }
+}
+for (const box of all(".table:not([tabindex])")) {
+  const table = box.querySelector("table");
+  if (!table) continue;
+  const title = table.getAttribute("aria-label") ||
+    [...table.querySelectorAll("thead th")].slice(0, 3).map(cell => cell.textContent.trim()).join(", ");
+  watchOverflow(box, title ? "Scrollable table · " + title : "Scrollable table");
+}
+for (const code of all("article pre > code")) {
+  watchOverflow(code.parentElement, "Scrollable code example");
+}
 const toc = [...all('.toc a[href^="#"]')].map(link => ({
   link, heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
 }));
@@ -261,6 +332,8 @@ if (window.mermaid) {
   document.fonts.ready.then(async () => {
     await mermaid.run({ querySelector: ".mermaid" });
     for (const diagram of all(".diagram")) {
+      const svg = diagram.querySelector("svg");
+      if (svg) watchOverflow(diagram, svg.querySelector("title")?.textContent || "Scrollable diagram");
       const zoom = document.createElement("button");
       zoom.className = "zoom";
       zoom.textContent = "Enlarge diagram";

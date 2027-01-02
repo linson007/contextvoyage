@@ -1,0 +1,42 @@
+{
+  "client": "mcp",
+  "version": "1.30.0",
+  "results": [
+    {
+      "profile": "Explore",
+      "protocol": "2025-06-18",
+      "schemas_valid": 1,
+      "invalid_call_recovered": true,
+      "citation": "orders/tests/test_cancel.py:4",
+      "excluded_absent": true,
+      "stale_source_withheld": true
+    },
+    {
+      "profile": "Compact",
+      "protocol": "2025-06-18",
+      "schemas_valid": 12,
+      "invalid_call_recovered": true,
+      "citation": "orders/tests/test_cancel.py:4",
+      "excluded_absent": true,
+      "stale_source_withheld": null
+    },
+    {
+      "profile": "Review",
+      "protocol": "2025-06-18",
+      "schemas_valid": 8,
+      "invalid_call_recovered": true,
+      "citation": "orders/tests/test_cancel.py:4",
+      "excluded_absent": true,
+      "stale_source_withheld": null
+    },
+    {
+      "profile": "Full",
+      "protocol": "2025-06-18",
+      "schemas_valid": 45,
+      "invalid_call_recovered": true,
+      "citation": "orders/tests/test_cancel.py:4",
+      "excluded_absent": true,
+      "stale_source_withheld": null
+    }
+  ]
+}

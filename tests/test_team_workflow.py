@@ -152,11 +152,54 @@ class TeamWorkflow(unittest.TestCase):
         args = ("team-review", "--baseline", baseline, "--workspace", "shop", "orders/api.py")
         data = json.loads(self.cli(*args, "--json"))
         self.assertIn("baseline_differences", data["gaps"])
+        self.assertEqual(data["summary"]["gaps"], data["gaps"])
+        self.assertEqual(data["summary"]["state"], "UNKNOWN")
+        self.assertIn("baseline_differences", data["snapshot_info"]["limitations"])
         self.assertEqual(
             [r["status"] for r in data["baseline"]["repositories"]], ["unavailable", "matched", "unlisted"]
         )
         self.assertIn("Shared baseline", self.cli(*args))
         self.cli("--allow", "orders", *args, ok=False)
+
+    def test_baseline_finalization(self):
+        from contextvoyage import change_report
+        from tests.test_hub import commit
+
+        head = commit(self.orders, 1700000000)
+        self.init(self.shop, "--only", "orders")
+        baseline = self.root / "baseline.json"
+        args = ("team-review", "--baseline", baseline, "--workspace", "shop", "orders/api.py")
+
+        def review(revision):
+            baseline.write_text(
+                json.dumps(dict(version=5, environment="prod", repositories={"orders": revision}))
+            )
+            report = json.loads(self.cli(*args, "--json"))
+            self.assertEqual(report["gaps"], report["summary"]["gaps"])
+            self.assertEqual(report["snapshot_info"], report["impact"]["snapshot_info"])
+            return report
+
+        matched = review(head)
+        self.assertNotIn("baseline_differences", matched["snapshot_info"]["limitations"])
+        self.assertEqual(matched["summary"]["state"], "REVIEW")
+        other = "b" * 40
+        changed = review(other)
+        self.assertEqual(changed["summary"]["state"], "UNKNOWN")
+        self.assertEqual(changed["baseline"]["repositories"][0]["status"], "different")
+        self.assertEqual(changed["impact"]["complete"], matched["impact"]["complete"])
+        self.assertIn("baseline_differences", self.cli(*args))
+        api = self.orders / "api.py"
+        api.write_text(API + "# changed\n")
+        dirty = review(other)
+        self.assertIn("working_tree_changed", dirty["summary"]["gaps"])
+        api.unlink()
+        removed = review(other)
+        self.assertIn("working_tree_changed", removed["summary"]["gaps"])
+        removed["policy"] = {"checks": [{"status": "blocked", "endpoint": "/orders"}]}
+        change_report.finalize(removed)
+        change_report.finalize(removed)
+        self.assertEqual(removed["summary"]["state"], "BLOCKED")
+        self.assertEqual(removed["snapshot_info"]["limitations"].count("baseline_differences"), 1)
 
     def test_team_review(self):
         output = self.team()
@@ -382,6 +425,9 @@ class TeamWorkflow(unittest.TestCase):
         # Cart's only remaining file is CODEOWNERS. Full and incremental reads must agree.
         self.assertIn("Metadata only · 'cart'", self.cli("doctor", self.shop, ok=False))
         rebuilt = impact()
+        self.assertNotIn("last_full_refresh", rebuilt["snapshot_info"]["coverage"])
+        previous = after["snapshot_info"]["coverage"].pop("last_full_refresh")
+        self.assertLess(previous, after["snapshot_info"]["indexed_at"])
         for result in (rebuilt, after):
             info = result["snapshot_info"]
             for name in ("indexed_at", "generation"):

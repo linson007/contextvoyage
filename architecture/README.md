@@ -16,6 +16,8 @@ In the [smaller Python review](https://linson007.github.io/contextvoyage/dashboa
 
 ```mermaid
 flowchart TB
+    accTitle: From a business term to a cancellation topic
+    accDescr: Void purchase maps to Cancel order. The Spring endpoint uses orders.topic, which configuration resolves to order.cancelled.
     A["Void purchase"] -->|business alias| B["Cancel order"]
     B --> C["Spring endpoint"]
     C --> D["orders.topic"]
@@ -26,6 +28,8 @@ flowchart TB
 
 ```mermaid
 flowchart TB
+    accTitle: Consumers of the cancellation event
+    accDescr: The Python warehouse handler calls the release API for whole reservations. The TypeScript shipping listener calls the carrier API. A sample observation connects the carrier to Go tracking.
     E["order.cancelled"] --> F["Python warehouse handler"]
     E --> G["TypeScript shipping listener"]
     F --> H["WMS release API"]

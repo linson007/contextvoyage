@@ -44,7 +44,17 @@ def handle(app, token, call, *, directory=False):
     principal = {
         "transport": "review",
         "action": action
-        if action in ("registry", "record", "impact_summary", "search_code", "file_at", "export", "baseline")
+        if action
+        in (
+            "registry",
+            "record",
+            "impact_summary",
+            "search_code",
+            "file_at",
+            "export",
+            "baseline",
+            "published_evidence",
+        )
         else "other",
     }
     if directory:
@@ -91,7 +101,16 @@ def handle(app, token, call, *, directory=False):
         ):
             db.set_progress_handler(lambda: time.monotonic() - started > 20, 10000)
             result = governance.review(
-                state, db, allowed, tools, principal["caller_id"], writable, action, params, owners=owners
+                state,
+                db,
+                allowed,
+                tools,
+                principal["caller_id"],
+                writable,
+                action,
+                params,
+                owners=owners,
+                evidence_origin=app.origin if app.review_evidence else None,
             )
             log("ok")
         return 200, result

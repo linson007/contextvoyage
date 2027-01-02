@@ -109,8 +109,29 @@ def parse(path, source, regions, ports):
             elif item.type == "namespace_declaration":
                 nested = text(field(item, "name"))
                 visit(field(item, "body"), (namespace + "." if namespace else "") + nested, imports, relative)
+            elif item.type in (
+                "record_declaration",
+                "struct_declaration",
+                "enum_declaration",
+                "delegate_declaration",
+            ):
+                # These receiver kinds have no method resolver here. A coincident
+                # name can make an ordinary class in a different file ambiguous.
+                if identity := field(item, "name"):
+                    record(
+                        ports,
+                        "cs_ambiguity",
+                        "csharp:" + path,
+                        item.start_point.row + 1,
+                        dotnet_calls.binding_name(text(identity)),
+                    )
             elif item.type in ("interface_declaration", "class_declaration"):
                 name = text(field(item, "name"))
+                # An alternate spelling can hide a plain receiver in a sibling
+                # file. It is a reason to withhold a link, never to create one.
+                canonical = dotnet_calls.binding_name(name)
+                if canonical != name:
+                    record(ports, "cs_ambiguity", "csharp:" + path, item.start_point.row + 1, canonical)
                 if regions is not None:
                     regions.append((item.start_point.row + 1, item.end_point.row + 1, "class", name))
                 qualified = namespace + "." + name if namespace else name
@@ -184,9 +205,20 @@ def parse(path, source, regions, ports):
     edges = list(aspnet.minimal("csharp:" + path, root))
     aliases = set()
     for directive in nodes(root, "using_directive"):
-        if "=" in text(directive):
-            aliases.add(text(directive).partition("=")[0].split()[-1])
-        elif text(directive).startswith("global using ") and directive.named_children:
+        global_using = any(c.type == "global" for c in directive.children)
+        shadow = None
+        if alias := field(directive, "name"):
+            shadow = dotnet_calls.binding_name(text(alias))
+        elif "=" in text(directive):
+            shadow = "*"
+        elif any(c.type == "static" for c in directive.children):
+            # A static import can introduce nested types or fields from an assembly.
+            shadow = "*"
+        if shadow:
+            aliases.add(shadow)
+            if global_using:
+                record(ports, "cs_ambiguity", "csharp:" + path, directive.start_point.row + 1, shadow)
+        elif global_using and directive.named_children:
             record(
                 ports,
                 "cs_global",

@@ -560,6 +560,16 @@ class Workspace:
         elif manifest is not None:
             raise ValueError("Open a synchronized graph to check repository revisions.")
         root = Path(self.repos[key]) if key in self.repos else None
+        staged = args.get("staged", False)
+        if type(staged) is not bool or (
+            (staged or "published" in args) and (not root or args.get("analysis_mode") != "compare")
+        ):
+            raise ValueError("Use Compare changes in a local Git workspace.")
+        published = None
+        if "published" in args:
+            from contextvoyage import published_review
+
+            published = published_review.dashboard_input(args["published"])
         requirement, capability, conditions = (
             args.get("requirement"),
             args.get("capability"),
@@ -577,7 +587,7 @@ class Workspace:
                 mode=args["analysis_mode"],
                 repo=None,
                 base=None,
-                staged=False,
+                staged=staged,
                 requirement=requirement,
                 capability=capability,
                 conditions=conditions,
@@ -591,10 +601,19 @@ class Workspace:
                 raise ValueError("Select paths in an active checkout.")
             with jobs.acquire(self.home, root):
                 try:
-                    report = change_review.local(db, root, options)
+                    report = change_review.local(db, root, options, published=published)
                 except subprocess.SubprocessError as exc:
                     raise ValueError("Cannot read Git revisions.") from exc
-            return dict(report=report, markdown=change_review.render(report, True), choices=[])
+            # The separate, expiring panel never goes into the editable Markdown
+            # or browser history. Keep scope and mismatch flags in the draft.
+            comparison = report.pop("published_comparison", None)
+            result = dict(report=report, markdown=change_review.render(report, True), choices=[])
+            if comparison:
+                result["published_comparison"] = comparison
+                result["markdown"] += (
+                    "\nOffline published callers omitted. Check the portal before sharing.\n"
+                )
+            return result
         report = change_report.build(db, args["paths"], manifest, root=root)
         if not manifest:
             from contextvoyage import change_review, review_service

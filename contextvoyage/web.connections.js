@@ -265,6 +265,9 @@ const ConnectionUI = (() => {
       const f=selection();
       if(b.dataset.connectionTarget) {
         const name=b.dataset.connectionTarget;
+        // WebKit does not focus buttons on pointer clicks. Give showModal a
+        // return target so Escape also brings keyboard users back to the picker.
+        b.focus({preventScroll:true});
         return chooseTarget(subjects(data),name,f,id=>{
           f[name]=id;
           if(f.first===f.second) f.second="";

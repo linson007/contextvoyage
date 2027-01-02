@@ -54,6 +54,82 @@ class WorkspaceTests(unittest.TestCase):
         )
         self.assertEqual(skipped["folders"]["build"], 1)
 
+    def large_checkout(self):
+        for i in range(staging.PARALLEL_THRESHOLD):
+            (self.root / f"api/price{i}.py").write_text(f"def price{i}(n): return n*2\n")
+        self.workspace.run("refresh", self.key, args={"parallel": 1})
+
+    def test_unchanged_paths_stay_in_inventory_without_worker_dispatch(self):
+        self.large_checkout()
+        before = self.workspace.workspace_details(self.key)
+        read = staging.prepare_file
+        with (
+            patch.object(staging, "prepare_file", wraps=read) as prepare,
+            patch.object(staging, "ProcessPoolExecutor", side_effect=AssertionError),
+        ):
+            self.workspace.run("refresh", self.key)
+            prepare.assert_not_called()
+            self.assertEqual(
+                before["repositories"], self.workspace.workspace_details(self.key)["repositories"]
+            )
+            self.api.write_text("def changed(): pass")
+            self.lib.write_text("def nested(): pass")
+            self.batch.unlink()
+            self.workspace.run("refresh", self.key, args={"repos": ["api"]})
+            self.assertEqual([call.args[1] for call in prepare.call_args_list], ["api/service.py"])
+            with closing(sqlite3.connect(self.path)) as db:
+                self.assertTrue(db.execute("SELECT 1 FROM files WHERE path='batch/send.py'").fetchone())
+                self.assertFalse(db.execute("SELECT 1 FROM regions WHERE name='nested'").fetchone())
+                self.assertTrue(db.execute("SELECT 1 FROM regions WHERE name='changed'").fetchone())
+                self.assertEqual(
+                    self.workspace.workspace_details(self.key)["times"]["api/library"],
+                    self.workspace.workspace_details(self.key)["times"]["batch"],
+                )
+            self.workspace.run("refresh", self.key)
+            self.assertEqual(
+                [call.args[1] for call in prepare.call_args_list], ["api/service.py", "api/library/a.py"]
+            )
+        with closing(sqlite3.connect(self.path)) as db, closing(sqlite3.connect(":memory:")) as fresh:
+            engine.index(fresh, self.root, code=True)
+            for table in ("files", "edges", "bindings", "words", "regions", "excerpts", "flows"):
+                self.assertCountEqual(
+                    list(db.execute(f"SELECT * FROM {table}")),
+                    list(fresh.execute(f"SELECT * FROM {table}")),
+                    table,
+                )
+
+    def test_managed_digest_precheck_rechecks_read_failures_and_preserves_cancellation(self):
+        self.large_checkout()
+        sample = self.root / "api/price1.py"
+        old = self.workspace.workspace_details(self.key)["indexed"]
+        sample.write_text("def price1(n): return n*3\n")
+        with (
+            patch.object(staging.refresh, "read_source", side_effect=jobs.Cancelled("stopped")),
+            self.assertRaises(jobs.Cancelled),
+        ):
+            self.workspace.run("refresh", self.key)
+        self.assertEqual(self.workspace.workspace_details(self.key)["indexed"], old)
+        self.assertEqual(self.workspace.run("job", self.key)["state"], "cancelled")
+        read = staging.refresh.read_source
+
+        def retry(directory, name):
+            if name == sample.name:
+                raise OSError
+            return read(directory, name)
+
+        other = self.root / "api/price2.py"
+        other.unlink()
+        other.symlink_to(self.lib)
+        with (
+            patch.object(staging.refresh, "read_source", side_effect=retry),
+            patch.object(staging, "prepare_file", wraps=staging.prepare_file) as prepare,
+        ):
+            self.workspace.run("refresh", self.key)
+            self.assertEqual([call.args[1] for call in prepare.call_args_list], ["api/price1.py"])
+        with closing(sqlite3.connect(self.path)) as db:
+            self.assertFalse(db.execute("SELECT 1 FROM files WHERE path='api/price2.py'").fetchone())
+            self.assertTrue(db.execute("SELECT 1 FROM files WHERE path='api/price1.py'").fetchone())
+
     def test_upgrade_legacy_index_and_preserve_other_timestamps(self):
         with closing(sqlite3.connect(self.path)) as db:
             db.execute("PRAGMA journal_mode=DELETE")

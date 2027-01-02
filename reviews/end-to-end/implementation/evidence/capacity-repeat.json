@@ -1,0 +1,472 @@
+[
+  {
+    "added_files_per_checkout": 100,
+    "private": [
+      {
+        "bytes": 1511424,
+        "free_bytes": 0,
+        "files": 103,
+        "consumers": [],
+        "chunks": 102
+      },
+      {
+        "bytes": 2650112,
+        "free_bytes": 0,
+        "files": 205,
+        "consumers": [
+          "shipping"
+        ],
+        "chunks": 203
+      },
+      {
+        "bytes": 3776512,
+        "free_bytes": 16384,
+        "files": 307,
+        "consumers": [
+          "shipping",
+          "warehouse"
+        ],
+        "chunks": 304
+      }
+    ],
+    "releases": [
+      {
+        "hub": {
+          "bytes": 77824,
+          "free_bytes": 0,
+          "revisions": 3,
+          "revision_bytes": 15401
+        },
+        "replicas": [
+          {
+            "bytes": 532480,
+            "free_bytes": 0,
+            "files": 307,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          },
+          {
+            "bytes": 532480,
+            "free_bytes": 0,
+            "files": 307,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          }
+        ],
+        "signed_bytes": [
+          5288,
+          5255,
+          5232
+        ],
+        "policy": 16384,
+        "publisher": {
+          "directory": 65536,
+          "graph": 524288,
+          "store": 86016,
+          "builders": 4313088
+        }
+      },
+      {
+        "hub": {
+          "bytes": 90112,
+          "free_bytes": 0,
+          "revisions": 4,
+          "revision_bytes": 20560
+        },
+        "replicas": [
+          {
+            "bytes": 532480,
+            "free_bytes": 4096,
+            "files": 307,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          },
+          {
+            "bytes": 532480,
+            "free_bytes": 4096,
+            "files": 307,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          }
+        ],
+        "signed_bytes": [
+          5284
+        ],
+        "policy": 16384,
+        "publisher": {
+          "directory": 65536,
+          "graph": 524288,
+          "store": 90112,
+          "builders": 4321280
+        }
+      },
+      {
+        "hub": {
+          "bytes": 94208,
+          "free_bytes": 0,
+          "revisions": 5,
+          "revision_bytes": 25748
+        },
+        "replicas": [
+          {
+            "bytes": 532480,
+            "free_bytes": 4096,
+            "files": 307,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          },
+          {
+            "bytes": 532480,
+            "free_bytes": 4096,
+            "files": 307,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          }
+        ],
+        "signed_bytes": [
+          5313
+        ],
+        "policy": 16384,
+        "publisher": {
+          "directory": 65536,
+          "graph": 524288,
+          "store": 98304,
+          "builders": 4321280
+        }
+      },
+      {
+        "hub": {
+          "bytes": 98304,
+          "free_bytes": 0,
+          "revisions": 6,
+          "revision_bytes": 30966
+        },
+        "replicas": [
+          {
+            "bytes": 532480,
+            "free_bytes": 4096,
+            "files": 307,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          },
+          {
+            "bytes": 532480,
+            "free_bytes": 4096,
+            "files": 307,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          }
+        ],
+        "signed_bytes": [
+          5343
+        ],
+        "policy": 16384,
+        "publisher": {
+          "directory": 65536,
+          "graph": 524288,
+          "store": 102400,
+          "builders": 4321280
+        }
+      },
+      {
+        "hub": {
+          "bytes": 106496,
+          "free_bytes": 0,
+          "revisions": 7,
+          "revision_bytes": 36218
+        },
+        "replicas": [
+          {
+            "bytes": 532480,
+            "free_bytes": 4096,
+            "files": 307,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          },
+          {
+            "bytes": 532480,
+            "free_bytes": 4096,
+            "files": 307,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          }
+        ],
+        "signed_bytes": [
+          5377
+        ],
+        "policy": 24576,
+        "publisher": {
+          "directory": 65536,
+          "graph": 524288,
+          "store": 106496,
+          "builders": 4321280
+        }
+      }
+    ]
+  },
+  {
+    "added_files_per_checkout": 1000,
+    "private": [
+      {
+        "bytes": 11460608,
+        "free_bytes": 0,
+        "files": 1003,
+        "consumers": [],
+        "chunks": 1002
+      },
+      {
+        "bytes": 22908928,
+        "free_bytes": 0,
+        "files": 2005,
+        "consumers": [
+          "shipping"
+        ],
+        "chunks": 2003
+      },
+      {
+        "bytes": 34770944,
+        "free_bytes": 0,
+        "files": 3007,
+        "consumers": [
+          "shipping",
+          "warehouse"
+        ],
+        "chunks": 3004
+      }
+    ],
+    "releases": [
+      {
+        "hub": {
+          "bytes": 348160,
+          "free_bytes": 0,
+          "revisions": 3,
+          "revision_bytes": 140909
+        },
+        "replicas": [
+          {
+            "bytes": 1363968,
+            "free_bytes": 0,
+            "files": 3007,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          },
+          {
+            "bytes": 1363968,
+            "free_bytes": 0,
+            "files": 3007,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          }
+        ],
+        "signed_bytes": [
+          47076,
+          47154,
+          47053
+        ],
+        "policy": 16384,
+        "publisher": {
+          "directory": 65536,
+          "graph": 1376256,
+          "store": 348160,
+          "builders": 33546240
+        }
+      },
+      {
+        "hub": {
+          "bytes": 397312,
+          "free_bytes": 0,
+          "revisions": 4,
+          "revision_bytes": 187973
+        },
+        "replicas": [
+          {
+            "bytes": 1368064,
+            "free_bytes": 0,
+            "files": 3007,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          },
+          {
+            "bytes": 1368064,
+            "free_bytes": 0,
+            "files": 3007,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          }
+        ],
+        "signed_bytes": [
+          47189
+        ],
+        "policy": 16384,
+        "publisher": {
+          "directory": 65536,
+          "graph": 1380352,
+          "store": 397312,
+          "builders": 33550336
+        }
+      },
+      {
+        "hub": {
+          "bytes": 446464,
+          "free_bytes": 0,
+          "revisions": 5,
+          "revision_bytes": 235075
+        },
+        "replicas": [
+          {
+            "bytes": 1372160,
+            "free_bytes": 0,
+            "files": 3007,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          },
+          {
+            "bytes": 1372160,
+            "free_bytes": 0,
+            "files": 3007,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          }
+        ],
+        "signed_bytes": [
+          47227
+        ],
+        "policy": 16384,
+        "publisher": {
+          "directory": 65536,
+          "graph": 1380352,
+          "store": 446464,
+          "builders": 33550336
+        }
+      },
+      {
+        "hub": {
+          "bytes": 495616,
+          "free_bytes": 0,
+          "revisions": 6,
+          "revision_bytes": 282195
+        },
+        "replicas": [
+          {
+            "bytes": 1372160,
+            "free_bytes": 0,
+            "files": 3007,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          },
+          {
+            "bytes": 1372160,
+            "free_bytes": 0,
+            "files": 3007,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          }
+        ],
+        "signed_bytes": [
+          47245
+        ],
+        "policy": 16384,
+        "publisher": {
+          "directory": 65536,
+          "graph": 1380352,
+          "store": 495616,
+          "builders": 33550336
+        }
+      },
+      {
+        "hub": {
+          "bytes": 544768,
+          "free_bytes": 0,
+          "revisions": 7,
+          "revision_bytes": 329345
+        },
+        "replicas": [
+          {
+            "bytes": 1372160,
+            "free_bytes": 0,
+            "files": 3007,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          },
+          {
+            "bytes": 1372160,
+            "free_bytes": 0,
+            "files": 3007,
+            "consumers": [
+              "shipping",
+              "warehouse"
+            ],
+            "chunks": 0
+          }
+        ],
+        "signed_bytes": [
+          47275
+        ],
+        "policy": 24576,
+        "publisher": {
+          "directory": 65536,
+          "graph": 1380352,
+          "store": 544768,
+          "builders": 33550336
+        }
+      }
+    ]
+  }
+]

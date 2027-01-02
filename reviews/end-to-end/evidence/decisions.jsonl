@@ -1,0 +1,15 @@
+{"case":1,"mode":"literal","answer":"shop/legacy.py","correct":false,"tokens":135,"seconds":2.19}
+{"case":1,"mode":"explore","answer":"shop/order.py","correct":true,"tokens":951,"seconds":10.79}
+{"case":1,"mode":"all_files","answer":"shop/order.py","correct":true,"tokens":286,"seconds":3.48}
+{"case":2,"mode":"literal","answer":"shop/legacy.py","correct":false,"tokens":128,"seconds":1.83}
+{"case":2,"mode":"explore","answer":"shop/test_order.py","correct":true,"tokens":945,"seconds":10.64}
+{"case":2,"mode":"all_files","answer":"shop/test_order.py","correct":true,"tokens":280,"seconds":3.8}
+{"case":3,"mode":"literal","answer":"billing and ledger","correct":true,"tokens":152,"seconds":2.12}
+{"case":3,"mode":"explore","answer":"billing and ledger","correct":true,"tokens":925,"seconds":10.29}
+{"case":3,"mode":"all_files","answer":"billing and ledger","correct":true,"tokens":285,"seconds":3.77}
+{"case":4,"mode":"literal","answer":"no proof of delivery","correct":true,"tokens":145,"seconds":2.14}
+{"case":4,"mode":"explore","answer":"no proof of delivery","correct":true,"tokens":918,"seconds":10.6}
+{"case":4,"mode":"all_files","answer":"no proof of delivery","correct":true,"tokens":278,"seconds":4.29}
+{"case":5,"mode":"literal","answer":"no exact evidence","correct":true,"tokens":76,"seconds":1.69}
+{"case":5,"mode":"explore","answer":"no exact evidence","correct":true,"tokens":317,"seconds":4.14}
+{"case":5,"mode":"all_files","answer":"no exact evidence","correct":true,"tokens":272,"seconds":3.89}

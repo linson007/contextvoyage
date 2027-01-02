@@ -9,7 +9,7 @@ Use `ctxv` or `contextvoyage` on PATH. Replace the Commerce examples with projec
 
 ## Locate evidence before editing
 
-Start with one focused query. Explore prints JSON. Use `--source none` for citations without excerpts.
+Start with one focused query. Explore prints JSON. Use `--source none` for citations without excerpts. For a shorter CLI answer add `--brief`. Read `at` as path:line and get the digest from the row or `file_digests`. A declaration or import alone is insufficient evidence of a call.
 
 ```sh
 ctxv explore 'Who calls cancel_order?' --workspace "$PWD" --source none
@@ -21,6 +21,8 @@ ctxv explore 'Who reads orders.total_amount?' --workspace "$PWD"
 Disambiguate common names with a cited workspace-relative file and line, such as `orders/api.py:2`. For a follow-up on the same snapshot pass `--expected_generation` with the previous `snapshot_info.generation`. If it changed, repeat the original query.
 
 Check `analysis.working_tree`, `snapshot_info.indexed_at` and `gaps`. Verify important citations in the intended revision. If evidence is stale, incomplete or ambiguous, inspect authorized source directly and state what remains unknown. An indexed path does not prove runtime delivery. Missing matches cannot rule out consumers.
+
+Read `snapshot_info.coverage`. A complete traversal covers visible indexed edges. `cited_files_checked` leaves new files and uncited edits unchecked. Confirm the expected repositories, refresh the selected workspace after edits and retry before inferring that a caller disappeared.
 
 ## Review a change
 

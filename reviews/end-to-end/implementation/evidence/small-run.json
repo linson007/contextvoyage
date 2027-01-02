@@ -1,0 +1,20 @@
+{
+  "repositories": 4,
+  "pairs": 100,
+  "queries": 20,
+  "cold_blob_reads": 200,
+  "cold_reindexed": 200,
+  "cold_ms": 219.242,
+  "unchanged_blob_reads": 0,
+  "unchanged_reindexed": 0,
+  "unchanged_ms": 11.08,
+  "edited_blob_reads": 1,
+  "edited_reindexed": 1,
+  "edited_ms": 56.151,
+  "database_bytes": 1204224,
+  "median_ms": 0.1505,
+  "p95_ms": 0.195,
+  "median_response_bytes": 2447.5,
+  "endpoint_recall": 1.0,
+  "endpoint_precision": 1.0
+}

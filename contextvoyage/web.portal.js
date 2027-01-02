@@ -256,6 +256,34 @@ async function show(tab) {
       a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),1000);
     }));
+    if (!sample && registry.evidence_generation) {
+      const details = node("section", "", "panel");
+      details.append(node("h3","Compare with a private proposal"),
+        node("p","Published paths · " + registry.paths.join(", ")),
+        node("p","Only these registered paths are queried. Keep the download private. Access changes cannot recall a saved copy."));
+      const result = node("div");
+      result.setAttribute("role","status");
+      details.append(button("Download published evidence",async () => {
+        result.replaceChildren();
+        const data = await call("published_evidence",{
+          version:registry.version, generation:registry.evidence_generation
+        });
+        if (!data) return;
+        const a = node("a");
+        a.href = URL.createObjectURL(new Blob([data.document],{type:"application/json"}));
+        a.download = "published.json";
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+        const expires = new Date(data.expires).toISOString().slice(0,19).replace("T"," ") + " UTC";
+        result.append(node("p","Expires " + expires + ". Save this portal checksum separately."),
+          node("code",data.sha256),
+          node("p","In your private dashboard choose Team review → Local Changes → Compare changes. Select the registered paths, then open Compare with published callers and choose the file and checksum. Use the CLI for files over 32 KiB."),
+          node("p","Keep the file outside your checkout. Set PUBLISHED_FILE to its full path. Run from your private workspace after editing the registered paths."),
+          node("code",'ctxv review --published-evidence "$PUBLISHED_FILE" --evidence-sha256 '+data.sha256),
+          node("p","For a staged change, add --staged. For a narrower review, add --file for each registered path. Verify the Git base and the expiry before sharing."));
+      }), result);
+      $("#screen").prepend(details);
+    }
   }
   else if (tab==="timeline") {
     $("#screen").append(node("p","Operator-reported observations in this environment. Verify live exposure against the referenced telemetry."));

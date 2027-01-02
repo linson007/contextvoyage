@@ -1,0 +1,163 @@
+{
+  "checkout_count": 1,
+  "published_count": 3,
+  "no_private_publications": true,
+  "audit_count": 15,
+  "browser": {
+    "visible": [
+      2,
+      1,
+      0
+    ],
+    "private": 0,
+    "portal_calls": [
+      "registry",
+      "published_evidence",
+      "registry",
+      "published_evidence",
+      "registry",
+      "published_evidence"
+    ],
+    "local_requests_only": true
+  },
+  "disabled_by_default": true,
+  "old_scope_pin_rejected": true,
+  "fresh_export_denied_after_revocation": true,
+  "local_index_unchanged": true,
+  "rows": [
+    {
+      "action": "private rename",
+      "local": 0,
+      "partial": false,
+      "relevant_gap": null,
+      "prior": [
+        "shipping",
+        "warehouse"
+      ],
+      "exact_citations": 2,
+      "status": "matched_base",
+      "summary": "REVIEW",
+      "offline": true,
+      "mode": "working",
+      "removed": false
+    },
+    {
+      "action": "restricted view",
+      "local": 0,
+      "partial": false,
+      "relevant_gap": null,
+      "prior": [
+        "shipping"
+      ],
+      "exact_citations": 1,
+      "status": "matched_base",
+      "summary": "REVIEW",
+      "offline": true,
+      "mode": "working",
+      "removed": false
+    },
+    {
+      "action": "own repository",
+      "local": 0,
+      "partial": false,
+      "relevant_gap": null,
+      "prior": [],
+      "exact_citations": 0,
+      "status": "matched_base",
+      "summary": "REVIEW",
+      "offline": true,
+      "mode": "working",
+      "removed": false
+    },
+    {
+      "action": "additional untracked proposal",
+      "local": 0,
+      "partial": false,
+      "relevant_gap": "published_scope_differs",
+      "prior": [
+        "shipping"
+      ],
+      "exact_citations": 1,
+      "status": "matched_base",
+      "summary": "UNKNOWN",
+      "offline": true,
+      "mode": "working",
+      "removed": false
+    },
+    {
+      "action": "failed parse",
+      "local": null,
+      "partial": true,
+      "relevant_gap": "parse_errors",
+      "prior": [
+        "shipping"
+      ],
+      "exact_citations": 1,
+      "status": "matched_base",
+      "summary": "UNKNOWN",
+      "offline": true,
+      "mode": "working",
+      "removed": false
+    },
+    {
+      "action": "offline deletion with earlier narrow copy",
+      "local": 0,
+      "partial": false,
+      "relevant_gap": null,
+      "prior": [
+        "shipping"
+      ],
+      "exact_citations": 1,
+      "status": "matched_base",
+      "summary": "UNKNOWN",
+      "offline": true,
+      "mode": "working",
+      "removed": true
+    },
+    {
+      "action": "staged deletion despite restored working copy",
+      "local": 0,
+      "partial": false,
+      "relevant_gap": null,
+      "prior": [
+        "shipping"
+      ],
+      "exact_citations": 1,
+      "status": "matched_base",
+      "summary": "UNKNOWN",
+      "offline": true,
+      "mode": "staged",
+      "removed": true
+    },
+    {
+      "action": "private HEAD moved",
+      "local": 0,
+      "partial": false,
+      "relevant_gap": "published_different_base",
+      "prior": [
+        "shipping"
+      ],
+      "exact_citations": 1,
+      "status": "different_base",
+      "summary": "UNKNOWN",
+      "offline": true,
+      "mode": "working",
+      "removed": false
+    },
+    {
+      "action": "explicit release base",
+      "local": 0,
+      "partial": false,
+      "relevant_gap": null,
+      "prior": [
+        "shipping"
+      ],
+      "exact_citations": 1,
+      "status": "matched_base",
+      "summary": "REVIEW",
+      "offline": true,
+      "mode": "working",
+      "removed": false
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "repositories": 200,
+  "clients": 16,
+  "requests": 400,
+  "method_context": false,
+  "cold_ms": 5634.086082922295,
+  "unchanged_ms": 304.4883329421282,
+  "edit_ms": 362.10862500593066,
+  "refresh_age_ms": 2.842,
+  "p50_ms": 91.01287485100329,
+  "p95_ms": 177.67458385787904,
+  "p99_ms": 183.76604188233614,
+  "bytes": 921600,
+  "restore_ms": 3.523083869367838,
+  "verified": 400
+}

@@ -3,6 +3,7 @@
 import importlib.util
 import io
 import json
+import shlex
 import shutil
 import sqlite3
 import sys
@@ -60,6 +61,86 @@ class SetupTests(unittest.TestCase):
             self.assertEqual(path.read_text(), "custom")
         answer = json.loads(self.managed("explore", "buy", "--workspace", str(self.root), "--source", "none"))
         self.assertIn("generation", answer["snapshot_info"])
+
+    def test_disconnect_respects_existing_clients_and_local_edits(self):
+        self.cli("init", "--yes", "--client", "none")
+        other = {"other": {"command": "never-run"}}
+        claude = self.root / ".mcp.json"
+        claude.write_text(json.dumps({"mcpServers": other, "meta": ["preserve"]}))
+        clients = ("claude", "cursor", "codex")
+        self.cli("connect", *clients, "--both")
+        self.assertEqual(self.cli("connect", "--status").count("MCP profile · Explore"), 3)
+        result = self.cli("connect", *clients, "--verify")
+        self.assertEqual(result.count("Explore · 1 tool · local stdio verified"), 3)
+        original = claude.read_bytes()
+        skill = onboarding.skill_path(self.root, "codex")
+        skill.write_text("modified")
+        with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
+            self.cli("connect", *clients, "--both", "--remove")
+        self.assertEqual(original, claude.read_bytes())
+        self.assertEqual(skill.read_text(), "modified")
+        skill.write_bytes(onboarding.SKILL.read_bytes())
+        self.assertIn("Changed 6", self.cli("connect", *clients, "--both", "--remove"))
+        self.assertEqual(json.loads(claude.read_text()), {"mcpServers": other, "meta": ["preserve"]})
+        self.assertFalse(skill.exists())
+        self.assertEqual((self.root / ".codex/config.toml").read_text(), "")
+        self.assertIn("Changed 0", self.cli("connect", *clients, "--both", "--remove"))
+        self.assertTrue(next(self.home.glob("*.sqlite")).is_file())
+        for flags, count in [(("--compact",), 12), (("--review-tools",), 8), ((), 45)]:
+            self.cli("connect", "cursor", *flags)
+            self.assertIn(f"{count} tools", self.cli("connect", "cursor", "--verify"))
+            self.cli("connect", "cursor", "--remove")
+
+    def test_upgrade_only_known_skills_and_leave_mcp_untouched(self):
+        import hashlib
+        from contextvoyage import client_lifecycle
+
+        self.cli("init", "--yes", "--client", "none")
+        self.cli("connect", "claude", "--both", "--compact")
+        config = self.root / ".mcp.json"
+        original = config.read_bytes()
+        skill = onboarding.skill_path(self.root, "claude")
+        skill.write_text("private changes")
+        for action in [
+            ("--upgrade",),
+            ("--remove",),
+            ("--verify", "--skill", "claude"),
+            ("claude", "--skill", "--upgrade"),
+            ("claude", "--remove", "--compact"),
+        ]:
+            with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
+                self.cli("connect", *action)
+        self.assertEqual(skill.read_text(), "private changes")
+        with patch.object(client_lifecycle, "KNOWN_SKILLS", {hashlib.sha256(skill.read_bytes()).hexdigest()}):
+            self.assertIn("Upgraded", self.cli("connect", "claude", "--skill", "--upgrade"))
+        self.assertEqual(skill.read_bytes(), onboarding.SKILL.read_bytes())
+        self.assertEqual(original, config.read_bytes())
+        self.assertIn("Changed 0", self.cli("connect", "claude", "--skill", "--upgrade"))
+        config.write_text('{"mcpServers":{"contextvoyage":{"command":"never-run"}}}')
+        with patch.object(onboarding.subprocess, "check_output", side_effect=AssertionError):
+            for action in ("--remove", "--verify"):
+                with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
+                    self.cli("connect", "claude", action)
+        self.assertIn("never-run", config.read_text())
+
+    @unittest.skipUnless(sys.version_info >= (3, 11), "tomllib is required to merge existing settings")
+    def test_disconnect_preserves_toml_comments_and_other_entries(self):
+        self.cli("init", "--yes", "--client", "none")
+        config = self.root / ".codex/config.toml"
+        config.parent.mkdir()
+        original = '# previous config\n[mcp_servers.parts]\ncommand="other"\n'
+        config.write_text(original)
+        self.cli("connect", "codex")
+        self.cli("connect", "codex", "--remove")
+        self.assertEqual(config.read_text(), original)
+        self.cli("connect", "codex")
+        modified = config.read_text().replace(
+            "[mcp_servers.contextvoyage]", "[mcp_servers.contextvoyage] # mine"
+        )
+        config.write_text(modified)
+        with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
+            self.cli("connect", "codex", "--remove")
+        self.assertEqual(config.read_text(), modified)
 
     def test_both_preflight_and_profile_preservation(self):
         self.cli("init", "--yes", "--client", "none")
@@ -293,6 +374,101 @@ class SetupTests(unittest.TestCase):
             with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
                 self.managed(*args)
             self.assertIn(expected, err.getvalue())
+
+    def test_exact_root_retry_and_cli_only_setup(self):
+        intro = self.cli("init", "--yes", "--client", "none")
+        self.assertIn("CLI only", intro)
+        self.assertNotIn("Agent review · manual", intro)
+        lookup = next(
+            line.strip() for line in intro.splitlines() if "contextvoyage explore --workspace" in line
+        )
+        argv = shlex.split(lookup)
+        self.assertEqual(argv[argv.index("--workspace") + 1], str(self.root))
+        self.assertEqual(argv[argv.index("--home") + 1], str(self.home))
+        with patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()) as out:
+            engine.main()
+        self.assertIn("routes.py", out.getvalue())
+        self.assertIn("expected with --client none", self.cli("doctor"))
+        question = "Who calls 'buy' and $(other)?"
+        with patch.object(Path, "cwd", return_value=self.root):
+            with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as caught:
+                self.managed("explore", question)
+            self.assertEqual(caught.exception.code, 2)
+            argv = shlex.split(err.getvalue().split("Retry from this folder with ")[1])
+            self.assertIn(question, argv)
+            self.assertEqual(argv[argv.index("--workspace") + 1], str(self.root))
+            with patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()) as out:
+                engine.main()
+            self.assertIn("snapshot_info", json.loads(out.getvalue()))
+            with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+                self.managed("--db", "absent", "explore", question)
+            self.assertNotIn("Retry from", err.getvalue())
+        with patch.object(Path, "cwd", return_value=self.root.parent):
+            self.assertFalse(onboarding.read_retry(self.home))
+
+    def test_scope_guidance_keeps_installed_profiles_on_opt_out(self):
+        for name in ("orders", "outside"):
+            directory = self.root / name
+            directory.mkdir()
+            (directory / "buy.py").write_text("def buy(): pass\n")
+        self.cli("init", "--only", "orders", "--client", "claude", "--explore", "--yes")
+        repeated = self.cli("init", "--yes", "--client", "none")
+        self.assertIn("Existing MCP entries are unchanged", repeated)
+        self.assertIn("Agent review · Claude Code · explore", repeated)
+        self.assertNotIn("CLI only", repeated)
+        for text in (repeated, self.cli("doctor")):
+            self.assertIn("Fixed folder selection", text)
+            self.assertIn("init --teams --reconfigure", text)
+            self.assertIn("entire selected index", text)
+            self.assertNotIn("outside", text)
+
+    def test_grouped_help_covers_every_spelling(self):
+        import argparse
+        import re
+        from contextvoyage import cli
+
+        parser = cli.build_parser()
+        text = parser.format_help()
+        self.assertIn("Get started", text)
+        self.assertLess(len(text.splitlines()), 80)
+        commands = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
+        self.assertEqual(len(commands.choices), 65)
+        for spelling in commands.choices:
+            self.assertRegex(text, rf"(?<![\w-]){re.escape(spelling)}(?![\w-])")
+            self.assertNotIn("COMMAND [ARGS]", commands.choices[spelling].format_usage())
+        self.assertIn("contextvoyage serve", commands.choices["serve"].format_usage())
+        self.assertIn("defaults to Explore", " ".join(commands.choices["serve"].format_help().split()))
+
+    def test_preflight_and_exact_known_caller(self):
+        self.source.write_text("def buy(): pass\ndef checkout(): buy()\n")
+        self.cli("init", "--yes", "--client", "none")
+        args = ("--verify-caller", "buy", "routes.py:2")
+        health = self.cli("doctor", *args)
+        self.assertIn("searchable source", health)
+        self.assertIn("Python · native parser", health)
+        self.assertIn("Verified indexed caller · routes.py:2", health)
+        for site in ["routes.py:1", "missing.py:2", "no-line"]:
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.cli("doctor", "--verify-caller", "buy", site)
+        self.source.write_text("def buy(): pass\ndef checkout(): pass\n")
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.cli("doctor", *args)
+
+    def test_preflight_distinguishes_runtime_and_index(self):
+        status = dict(
+            source_search=False,
+            compiler_scope="repository",
+            enabled_compilers=[".go"],
+            workspace_coverage={"languages": ["Java", "Kotlin", "Go", "TypeScript", "Rust", "C#"]},
+        )
+        with patch.object(onboarding, "missing", return_value=[]), patch("shutil.which", return_value=None):
+            results = "\n".join(onboarding.analysis_preflight(status))
+            self.assertIn("Go · compiler enabled · missing go", results)
+            self.assertIn("Java · syntax only", results)
+            self.assertIn("Kotlin · syntax only", results)
+            self.assertIn("C# · inferred calls only", results)
+        with patch.object(onboarding, "missing", return_value=["Go"]):
+            self.assertIn("Go · parser missing", "\n".join(onboarding.analysis_preflight(status)))
 
     def test_saved_workspace_inside_git_checkout(self):
         (self.root.parent / ".git").mkdir()

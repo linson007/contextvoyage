@@ -1,0 +1,26 @@
+[
+  {
+    "compact": false,
+    "tools": 45,
+    "list_response_bytes": 22504,
+    "startup_through_listing_ms": 344.45,
+    "calls_to_first_citation": 4,
+    "verified_citations": 20,
+    "first_citation": {
+      "median_ms": 3.05,
+      "p95_ms": 11.453
+    }
+  },
+  {
+    "compact": true,
+    "tools": 12,
+    "list_response_bytes": 5966,
+    "startup_through_listing_ms": 363.33,
+    "calls_to_first_citation": 4,
+    "verified_citations": 20,
+    "first_citation": {
+      "median_ms": 3.336,
+      "p95_ms": 8.956
+    }
+  }
+]

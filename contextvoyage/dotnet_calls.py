@@ -2,6 +2,7 @@
 
 import json
 import re
+import unicodedata
 from collections import Counter, defaultdict
 
 from contextvoyage.aspnet_conventions import compact
@@ -14,6 +15,21 @@ from contextvoyage.languages import field, text
 
 def modifiers(node):
     return {text(c) for c in node.named_children if c.type == "modifier"}
+
+
+def binding_name(value):
+    """Compare possible C# bindings, preserving original spellings in graph identities."""
+    value = value.removeprefix("@")
+    if "\\" in value:
+
+        def decode(match):
+            code = int(match[0][2:], 16)
+            return chr(code) if code <= 0x10FFFF and not 0xD800 <= code <= 0xDFFF else match[0]
+
+        value = re.sub(r"\\(?:u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})", decode, value)
+    if value.isascii():
+        return value
+    return "".join(c for c in value if unicodedata.category(c) != "Cf")
 
 
 def typed_fields(body, types):
@@ -72,14 +88,14 @@ def outbox_sink(owner, method, params, fields, ports):
 
 def declaration_scope(owner, method, counts):
     """Keep overloaded callers separate even if two bodies start on the same line."""
-    if counts[text(field(method, "name"))] > 1:
+    if counts[binding_name(text(field(method, "name")))] > 1:
         return f"{owner}@{method.start_point.row + 1}:{method.start_point.column + 1}"
     return owner
 
 
 def method_definitions(owner, methods, regions, ports):
     """Keep method coordinates even for declarations we cannot dispatch to."""
-    counts = Counter(text(field(m, "name")) for m in methods)
+    counts = Counter(binding_name(text(field(m, "name"))) for m in methods)
     local = {}
     for method in methods:
         name = text(field(method, "name"))
@@ -88,7 +104,7 @@ def method_definitions(owner, methods, regions, ports):
             regions.append((line, method.end_point.row + 1, "method", name))
         ports.append((name, "cs_definition", declaration_scope(owner, method, counts) + "." + name, line))
         if (
-            counts[name] != 1
+            counts[binding_name(name)] != 1
             or not field(method, "body")
             or modifiers(method) & {"abstract", "virtual", "override", "partial", "extern"}
             or any(
@@ -105,29 +121,51 @@ def method_definitions(owner, methods, regions, ports):
     return counts, local
 
 
-def local_calls(method, caller, owner, qualified, local, shadowed, ports):
-    """Recognize direct calls including expression bodies. Do not guess receiver types."""
-    body = field(method, "body")
-    static = "static" in modifiers(method)
-    shadowed = set(shadowed)
+def local_names(body):
+    """A possible binding anywhere in the method rules out unqualified inference."""
+    shadowed = set()
     for binding in nodes(
         body,
         "local_function_statement",
         "parameter",
         "variable_declarator",
         "implicit_parameter",
+        "declaration_expression",
+        "parenthesized_variable_designation",
         "single_variable_designation",
         "foreach_statement",
         "catch_declaration",
         "declaration_pattern",
+        "recursive_pattern",
+        "query_expression",
         "from_clause",
         "let_clause",
         "join_clause",
+        "join_into_clause",
     ):
-        if binding.type in ("from_clause", "let_clause", "join_clause"):
+        if binding.type in (
+            "from_clause",
+            "let_clause",
+            "join_clause",
+            "join_into_clause",
+            "parenthesized_variable_designation",
+            "query_expression",
+        ):
             shadowed.update(text(n) for n in binding.named_children if n.type == "identifier")
+        elif binding.type == "recursive_pattern":
+            # "value is { } Pricing" declares a variable. A pattern without
+            # a trailing name does not hide the class.
+            if name := field(binding, "name"):
+                shadowed.add(text(name))
         else:
-            shadowed.add(text(field(binding, "name") or field(binding, "left") or binding).lstrip("@"))
+            shadowed.add(text(field(binding, "name") or field(binding, "left") or binding))
+    return shadowed
+
+
+def local_calls(method, caller, owner, qualified, local, shadowed, ports):
+    """Recognize direct calls including expression bodies. Do not guess receiver types."""
+    body = field(method, "body")
+    static = "static" in modifiers(method)
     for call in nodes(
         body,
         "invocation_expression",
@@ -181,6 +219,12 @@ def collect(
     static = not type_parameters and "static" in modifiers(item)
     counts, local = method_definitions(owner, methods, regions, ports)
     base = next((n for n in item.named_children if n.type == "base_list"), None)
+    ordinary = (
+        item.type == "class_declaration"
+        and not type_parameters
+        and not base
+        and not modifiers(item) & {"static", "partial", "file", "abstract"}
+    )
     interfaces = []
     if not type_parameters and base and item.type == "class_declaration":
         for n in base.named_children:
@@ -189,7 +233,11 @@ def collect(
                 interfaces.append(interface)
                 record(ports, "cs_implementation", owner, item.start_point.row + 1, interface, scope)
 
-    names = {text(field(m, "name")) for m in members.named_children if m.type == "property_declaration"}
+    names = {
+        text(field(m, "name"))
+        for m in members.named_children
+        if m.type != "method_declaration" and field(m, "name")
+    }
     for member in members.named_children:
         if member.type == "field_declaration":
             names.update(text(field(n, "name")) for n in nodes(member, "variable_declarator"))
@@ -211,8 +259,14 @@ def collect(
         caller = scope_owner + "." + name
         mods = modifiers(method)
         signature = field(method, "parameters")
+        ordinary_target = (
+            ordinary
+            and name in local
+            and not mods & {"new", "protected", "private"}
+            and not any(c.type == "modifier" for p in signature.named_children for c in p.children)
+        )
         if (
-            static
+            (static or ordinary_target)
             and "static" in mods
             and mods & {"public", "internal"}
             and signature
@@ -226,7 +280,7 @@ def collect(
                 required -= 1
             record(
                 ports,
-                "cs_static",
+                "cs_static" if static else "cs_ordinary",
                 scope_owner,
                 method.start_point.row + 1,
                 qualified,
@@ -239,14 +293,15 @@ def collect(
             outbox_sink(owner, method, params, logs, ports)
         shadowed = {key for _, key in params} | aliases
         shadowed.update(text(field(n, "name")) for n in nodes(method, "type_parameter"))
+        blocked = shadowed | names | {arg for _, arg in parameters(primary)}
+        blocked = {binding_name(n) for n in blocked | local_names(body)}
         if (
             not type_parameters
             and item.type == "class_declaration"
             and method.type == "method_declaration"
             and local
         ):
-            blocked = shadowed | names | {arg for _, arg in parameters(primary)}
-            local_calls(method, caller, owner, qualified, local, {n.lstrip("@") for n in blocked}, ports)
+            local_calls(method, caller, owner, qualified, local, blocked, ports)
         checked = {}
         for call in nodes(
             body, "invocation_expression", skip=("local_function_statement", "class_declaration")
@@ -268,7 +323,7 @@ def collect(
                 if event:
                     record(ports, "cs_enqueue", owner, line, services[typ], topic(path, event), scope)
                 continue
-            if not typ[:1].isupper() or typ in names:
+            if not typ[:1].isupper() or binding_name(typ) in blocked:
                 continue
             if typ not in checked:
                 checked[typ] = stable(body, typ)
@@ -281,6 +336,18 @@ def collect(
             arguments = field(call, "arguments")
             if not arguments or any(n.type != "argument" for n in arguments.named_children):
                 continue
+            simple = (
+                typ == binding_name(typ)
+                and "*" not in aliases
+                and typ not in counts
+                and not base
+                and "partial" not in modifiers(item)
+                and not count
+                and all(
+                    not field(arg, "name") and not any(c.type in ("ref", "out", "in") for c in arg.children)
+                    for arg in arguments.named_children
+                )
+            )
             record(
                 ports,
                 "cs_use",
@@ -291,6 +358,7 @@ def collect(
                 len(arguments.named_children),
                 count,
                 [*scope, *relative],
+                simple,
             )
 
 
@@ -310,18 +378,31 @@ def resolve(db, facts, qualify):
     declarations = defaultdict(list)
     for path, owner, _, (typ, name, minimum, maximum, generic) in facts["cs_static"]:
         declarations[typ, name].append((path, owner + "." + name, minimum, maximum, generic))
+    ordinary = defaultdict(list)
+    ambiguous = {name for _, _, _, (name,) in facts["cs_ambiguity"]}
+    for path, owner, _, (typ, name, minimum, maximum, _) in facts["cs_ordinary"]:
+        ordinary[typ, name].append((path, owner + "." + name, minimum, maximum))
     edges = set()
     # Re-evaluate even unchanged callers when another part of a partial class
     # appears or disappears elsewhere in this top-level folder.
     for path, source, line, (qualified, target) in facts["cs_local"]:
         if qualify(qualified, ()) == qualified:
             edges.add((path, source, "cs_calls", target, line))
-    for path, source, line, (typ, name, arity, generic, scope) in facts["cs_use"]:
+    for path, source, line, (typ, name, arity, generic, scope, *simple) in facts["cs_use"]:
+        key = qualify(typ, imports(path, scope)), name
         options = [
             (p, k)
-            for p, k, lo, hi, g in declarations.get((qualify(typ, imports(path, scope)), name), ())
+            for p, k, lo, hi, g in declarations.get(key, ())
             if lo <= arity <= hi and (not generic or generic == g)
         ]
+        # Ordinary classes can also be values. Require an unshadowed simple
+        # receiver and one sibling declaration. Never infer a project reference.
+        if simple == [True] and typ not in ambiguous and "*" not in ambiguous:
+            options.extend(
+                (p, k)
+                for p, k, lo, hi in ordinary.get(key, ())
+                if lo <= arity <= hi and p.rpartition("/")[0] == path.rpartition("/")[0]
+            )
         if len(options) == 1 and options[0][0] != path:
             edges.add((path, source, "cs_calls", options[0][1], line))
 

@@ -17,6 +17,16 @@
 
 Run locally on macOS or Linux without an API key, hosted database or LLM. A local agent can read the entire selected index. [Check what stays on disk](SECURITY.md#what-stays-on-disk) before connecting one.
 
+| What do you want to check? | From the saved root | Evidence used |
+| --- | --- | --- |
+| Find a caller | `ctxv explore 'Who calls cancel_order?' --workspace "$PWD"` | Saved graph and a check of cited files |
+| Review local edits | `ctxv review --explain` | Selected working files against HEAD |
+| Review the next commit | `ctxv review --staged` | Staged Git blobs against HEAD |
+| Compare commits | `ctxv compare orders --base main --head HEAD` | Two isolated committed indexes |
+| Compare against a shared release | [Download authorized evidence](architecture/ENTERPRISE.md#compare-a-private-proposal-with-published-callers) | Published callers and your private proposal, shown separately |
+
+Replace sample names with your own. Use `ctxv --help` to see commands grouped by task and `ctxv review --help` for details.
+
 ### Set it up in one line
 
 For caller and path questions, [start with Explore](architecture/AGENT_CONTEXT.md). For a new review client, paste this line into Claude Code, Codex, Cursor or another MCP agent in a trusted repository. You can also [choose a setup prompt](https://linson007.github.io/contextvoyage/setup.html) for another task.
@@ -29,7 +39,7 @@ The review prompt uses `--review-tools` for new entries. To find methods and rea
 
 ### Install it yourself
 
-Before the first official release, [install from this checkout](#install-from-this-checkout). After publication, install [ContextVoyage from PyPI](https://pypi.org/project/contextvoyage/) with uv. Run setup in your project or the parent folder of several Git checkouts.
+Install [ContextVoyage from PyPI](https://pypi.org/project/contextvoyage/) with uv. For unreleased features, [install from this checkout](#install-from-this-checkout). Run setup in your project or the parent folder of several Git checkouts.
 
 ```sh
 uv tool install contextvoyage
@@ -54,9 +64,12 @@ Install the CLI and Git 2.28+ and choose a trusted directory. The sample command
 contextvoyage sample commerce
 cd commerce
 contextvoyage init --only orders --only shipping --yes --client none
-contextvoyage doctor
+contextvoyage doctor --verify-caller cancel_order orders/tests/test_cancel.py:4
+contextvoyage explore "Who consumes order.cancelled?" --workspace "$PWD"
 contextvoyage team-review --workspace "$PWD" orders/api.py
 ```
+
+Doctor checks the call in `orders/tests/test_cancel.py:4`. On older versions without `--verify-caller`, run `contextvoyage doctor` and check that line with `ctxv explore 'Who calls cancel_order?' --workspace "$PWD"`.
 
 Verify the `order.cancelled` subscription at `shipping/listener.py:1` and the reviewer `team:shop/shipping`. The CLI reports **Previous consumers unavailable · 1 current consumer · visible index only**. This indexed review has no comparison revision. Warehouse is outside the selection. Open `contextvoyage web --workspace "$PWD"` and use **Team workspace → Add repositories** to include Warehouse. Or run these commands from the same folder.
 
@@ -72,6 +85,8 @@ In this disposable sample, replace the `await broker.publish(...)` line in `orde
 Next, [review your own Git changes](#run-a-first-review), [connect an agent](#connect-a-coding-agent) or [explore team ownership](architecture/ORGANIZATION.md#trace-dependencies).
 
 **Check the scope.** A readable index can contain only documentation or configuration. `doctor` reports selected checkouts, supported source languages, parse failures, enabled compilers and the last refresh. It exits unsuccessfully without supported source files. Inspect skipped extensions, choose a supported project and reinitialize. Compiler enrichment for Java, TypeScript and Go has [additional requirements](architecture/COMPILER.md). The private SQLite index contains searchable source. A connected agent can read every selected file.
+
+The terminal summary includes a suggested `explore` command with the saved workspace and private home, when available. Check the cited source line. For a fixed folder selection, new sibling repositories stay outside the index until you change the selection. Run `contextvoyage init --teams --reconfigure` interactively from the root to reopen the picker. For a team manifest, update and reload it with `--team-config`. Passing `--client none` skips configuration during this run. Previously configured clients keep their access. Use [the removal instructions](architecture/AGENT_CONTEXT.md#check-a-project-after-reloading) to disconnect a client.
 
 `workspace_coverage` appears in local `index_status` and review summaries. Only an explicit [team configuration](architecture/SMALL_TEAM.md#share-a-portable-workspace) supplies an expected inventory. Otherwise **wider coverage unknown** means the index cannot establish which other repositories belong. A restricted reader receives no private selection list. Inside a verified child checkout, an explicit `--workspace` hint can help select the saved parent. The CLI keeps your current scope until you choose it. From the parent, `contextvoyage review --workspace "$PWD" --file orders/api.py` selects that exact workspace.
 
@@ -98,9 +113,13 @@ Check the base revision, selected files, omitted paths and parse errors. **Consu
 
 Replace `shop` with a name or ID from `contextvoyage workspaces list` and use your own workspace-relative paths. A refresh that changes other files replaces the [managed comparison baseline](architecture/CONTEXT.md#focused-review-profile). Use [pinned revisions](architecture/CONTEXT.md#choose-the-right-revision) to repeat a full comparison.
 
+To check your local commits against a private portal download, run `ctxv team-review --workspace shop --baseline baseline.json orders/api.py --json`. Look for `baseline_differences` in `summary.gaps` and `snapshot_info.limitations`. A mismatch makes the advisory decision `UNKNOWN` unless a policy already blocks the change. Check local edits separately even when every commit matches.
+
 ### Ask your first question
 
 For coding, [start with Explore](architecture/AGENT_CONTEXT.md) on a managed workspace. Run `contextvoyage explore "Who consumes order.cancelled?" --workspace "$PWD"` in the Commerce example. To inspect a one-tool client configuration, run `contextvoyage connect --explore --print` or choose **Integrations → Copy Explore configuration** on the private dashboard. Check `analysis.working_tree` and `gaps` in the answer. Verify cited lines before editing.
+
+For compact CLI JSON add `--brief`. A citation appears as `at`, for example `shipping/listener.py:1`. Look up its digest by path in `file_digests` unless the row carries its own digest. This changes presentation only. To omit source snippets use `--source none`. The server always enforces its own grants.
 
 For clients with review tools, try the following prompt.
 
@@ -135,7 +154,9 @@ Before upgrading from 0.x, [back up the workspace and record its configuration](
 
 When upgrading to 1.1.71, update readers and writers, review [tool grants](GATEWAY.md#limit-tools-and-check-service-health), install the updated languages extra if needed and perform one full refresh before selective refreshes. [Explore setup](architecture/AGENT_CONTEXT.md#upgrade-and-roll-back) covers new Rust source retention, mixed JavaScript and TypeScript compilation, and shared snapshots.
 
-For [database mapping and column impact](architecture/DATABASE.md), refresh all selected repositories together with the original flags. The extractor change triggers a rebuild on index format 35. Renew compiler imports and republish shared snapshots. Upgrade publishers, the hub and readers together, then synchronize and restart them. Review the new identifiers and tool grants before sharing results.
+For [database mapping and column impact](architecture/DATABASE.md) including `zone` and [C# static calls](architecture/INJECTION.md#c-sharp-static-calls), refresh all selected repositories together with the original flags. The extractor change triggers a rebuild on index format 35. Renew compiler imports and republish shared snapshots. Upgrade publishers, the hub and readers together, then synchronize and restart them. Review the new identifiers and tool grants before sharing results.
+
+Keep a copy of your project skills and MCP settings before upgrading. A package upgrade leaves these files alone. Check the [installed profiles and skills](architecture/AGENT_CONTEXT.md#check-a-project-after-reloading) from the workspace root. If you return to the previous package, restore any skills you upgraded separately and run a full `ctxv refresh` again. A readable index can still contain facts from the other extractor version. Confirm a known caller and an excluded repository before resuming work.
 
 ### Choose what to index
 
@@ -211,6 +232,8 @@ Open [directory health counts](architecture/ORGANIZATION.md#inspect-coverage-and
 **Find anything** searches the workspace across teams. **Code search** uses the selected team and retained source. A team filter helps navigate the index and grants no permissions. **Dependency map** and **Connections** have their own selectors. The coverage bar reports indexed files across the graph. Each results list shows its own count.
 
 ## Select a workspace
+
+If a read cannot find its database, the CLI offers a quoted retry only from an exact saved root. Run `ctxv workspaces list` and pass an absolute path or ID when folder names conflict. A missing explicit database never redirects a query. With `--client none`, no project MCP entry is expected. A skill alone can use the CLI.
 
 A full refresh updates one workspace, including all repositories and loose files in its saved scope. For example, if `shop` and `billing` are separate workspaces and both contain an `api` checkout, refreshing `shop/api` leaves the billing index unchanged.
 
@@ -308,7 +331,9 @@ A selective refresh applies additions, edits and deletions to the selected check
 
 In the dashboard, choose **Reindex** beside a repository or **Reindex all** to update only that workspace. You can browse the previous index while the job runs, follow its progress and cancel before commit. Cancellation is cooperative and may wait for an active file or database operation. Use Ctrl+C in the CLI. A cancelled or failed refresh preserves the previous committed index. Individual parse errors are recorded in a successful refresh and replace that file’s previous facts.
 
-**Concurrency and storage** You can refresh separate workspaces at the same time. One job at a time updates each workspace, including CLI and dashboard jobs. Watch mode skips a busy cycle. Parsing uses one worker for small scans and up to four for 128 or more files by default. Choose 1–16 workers with `--parallel` on `init` or `refresh`. Allow temporary disk space for the changed source, extracted facts and SQLite journal.
+**Concurrency and storage** You can refresh separate workspaces at the same time. One job at a time updates each workspace, including CLI and dashboard jobs. Watch mode skips a busy cycle. A compatible refresh of at least 128 saved files checks their contents during discovery. Files with identical digests count towards progress and Git history without starting parser jobs. Changed files are read again for parsing. Refresh still scans the selected tree.
+
+Parsing uses one worker by default unless at least 128 files need preparation, when it can use up to four. Choose a limit of 1–16 workers with `--parallel` on `init` or `refresh`. Allow temporary disk space for the changed source, extracted facts and SQLite journal.
 
 Keep the private dashboard directory on a local disk. Managed indexes use SQLite WAL for concurrent readers. After upgrading, restart old dashboard and watch processes. If a reader blocks the first journal conversion, close it and run `contextvoyage refresh` once. Keep the database and SQLite sidecar files together. Long-running readers can delay journal cleanup.
 
@@ -402,7 +427,11 @@ contextvoyage team-review --workspace shop orders/api.py orders/src/pricing.py
 contextvoyage --db graph.sqlite enterprise-review --expect expected.json orders/api.py
 ```
 
-In `contextvoyage web --workspace shop`, use **Team review → Local Changes** to select staged, unstaged or untracked files from the active Git checkouts. Use **Search all changes** to find a repository, path or Git status across pages. Choose **Build review draft** to see who to involve, follow source citations and check suggested tests. Choose **Compare changes** to compare HEAD with the working files. To inspect staged blobs alone use `contextvoyage review --staged`. The default **Indexed draft** builds Markdown from the saved index without an LLM. The dashboard checks selected indexed files against disk. For changed files, choose **Reindex and rebuild draft**. Other files may have changed since refresh. Use **Edit draft** and **Download Markdown** to prepare a pull request handoff. The [Commerce sample](https://linson007.github.io/contextvoyage/dashboard.html?view=review) offers preset changes and **Preview draft**. Open a synchronized hub with `contextvoyage web --graph graph.sqlite` for **Enterprise review** and private migration notes. Restart the dashboard after upgrading.
+In `contextvoyage web --workspace shop`, use **Team review → Local Changes** to select staged, unstaged or untracked files from the active Git checkouts. Use **Search all changes** to find a repository, path or Git status across pages. Choose **Build review draft** to see who to involve, follow source citations and check suggested tests. Under **Compare changes**, choose **HEAD to working files** or **HEAD to staged files**. The latter uses the same staged blobs as `contextvoyage review --staged`.
+
+For an approved [offline comparison](architecture/ENTERPRISE.md#compare-a-private-proposal-with-published-callers), open **Compare with published callers**. Choose the downloaded file and enter its portal checksum. Build the draft to see the two views side by side. The download stays separate from the draft. Check the portal again before using the evidence.
+
+The default **Indexed draft** builds Markdown from the saved index without an LLM. The dashboard checks selected indexed files against disk. For changed files, choose **Reindex and rebuild draft**. Other files may have changed since refresh. Use **Edit draft** and **Download Markdown** to prepare a pull request handoff. The [Commerce sample](https://linson007.github.io/contextvoyage/dashboard.html?view=review) offers preset changes and **Preview draft**. Open a synchronized hub with `contextvoyage web --graph graph.sqlite` for **Enterprise review** and private migration notes. Restart the dashboard after upgrading.
 
 Managed `team-review --workspace shop` compares the selected indexed files against disk at draft time. Private drafts and local Git reviews also check up to 200 unselected cited caller files against the saved index. Review `consumer_comparison.caller_check` for stale or unchecked citations. Refresh before trusting those counts. Save evidence for deleted paths before refreshing. Scoped, standalone and shared reads leave the working tree unchecked. Inspect `impact.analysis` in review JSON or `analysis` in an impact response. A completed traversal can still miss callers when a file fails to parse. See the [PR gate change](architecture/ENTERPRISE.md#report-on-pull-requests) before enabling it in CI.
 
@@ -686,10 +715,25 @@ The [manifest](demo/partners/contracts.contextvoyage.jsonl) supplies the alias, 
 
 The optional Java, Go and TypeScript compilers automatically group a fresh Git checkout as one repository. A workspace of sibling checkouts keeps them separate. For folder grants use `--compiler-scope restricted`. Existing indexes retain isolation until you [choose a compiler scope](architecture/COMPILER.md#choose-a-compiler-scope).
 
-Install the optional TypeScript compiler in the ContextVoyage checkout, alongside the Tree-sitter packages. Run from the project root with Node.js and npm.
+The optional TypeScript compiler belongs beside the ContextVoyage installation that builds the index. Installing it in the application you are inspecting will not enable the helper. Use Node.js and npm. Pick one of the following setups.
+
+**Installed package.** Use a new private virtual environment on macOS or Linux. The example uses a temporary directory for a trial. For ongoing use, set `tool_dir` to a new permanent directory outside the workspace before creating the environment. The language extra adds parsers. The separate npm command installs the pinned compiler from the package lock. It replaces the helper's own `node_modules` directory.
 
 ```sh
-npm ci --prefix contextvoyage/compiler --ignore-scripts
+tool_dir=$(mktemp -d)
+python3.13 -m venv "$tool_dir"
+. "$tool_dir/bin/activate"
+python -m pip install 'contextvoyage[languages]'
+helper=$(python -I -c 'from contextvoyage.ts_analysis import SCRIPT; print(SCRIPT.parent)')
+(cd "$helper" && npm ci --ignore-scripts --no-audit --no-fund)
+```
+
+Use this environment's `contextvoyage` when you [enable the compiler in your workspace](architecture/AGENT_CONTEXT.md#language-coverage). Reinstall the helper after replacing the environment or changing the compiler lock. If npm reports a missing package for a symlinked install path, run the command inside the helper directory as shown. Leave the lockfile intact.
+
+**Source checkout.** From the trusted ContextVoyage project root, with the language extra installed in `.venv`, try the included demo.
+
+```sh
+(cd contextvoyage/compiler && npm ci --ignore-scripts --no-audit --no-fund)
 .venv/bin/python -m contextvoyage --db demo.sqlite index demo --typescript
 .venv/bin/python -m contextvoyage --db demo.sqlite find_path "typescript:shipping/listener.ts.listen" "typescript:shipping/status.ts.lookup" --direction forward
 ```
@@ -704,7 +748,7 @@ Add `--java` with JDK 17+ on PATH for [Java method resolution](architecture/COMP
 
 For [FastAPI, NestJS and .NET injection](architecture/INJECTION.md), open **Dependency graph** and follow `injects` from the consuming function or class. Check the provider and registration citations. The [three-language example](architecture/INJECTION.md#try-all-three-source-resolvers) also works with the CLI. FastAPI uses Python’s built-in AST. NestJS and C# require the language extra. Reinstall it to add the C# parser. Run a full refresh after upgrading, republish private replicas and restart readers. Source-enabled indexes now retain supported `.cs` files.
 
-For [C# static calls](architecture/INJECTION.md#c-sharp-static-calls), inspect the target file and method family under `cs_calls`. For [outbox evidence](architecture/INJECTION.md#transaction-saves-and-sql), follow `queues_event` and check the second source location in `outbox_save`. A `may_publish` link identifies one alternative. Confirm the actual branch, commit and delivery separately.
+For [C# static calls](architecture/INJECTION.md#c-sharp-static-calls), inspect the target file and method family under `cs_calls`. A citation identifies one source line, which can contain multiple calls. Confirm the receiver in your IDE when a local value has the same name as a class. For [outbox evidence](architecture/INJECTION.md#transaction-saves-and-sql), follow `queues_event` and check the second source location in `outbox_save`. A `may_publish` link identifies one alternative. Confirm the actual branch, commit and delivery separately.
 
 For [Spring dependency injection](architecture/SPRING.md), inspect the provider behind a call with `expand_node` or `find_path`. A matching bean can still choose its implementation dynamically. Use the [payment example](architecture/SPRING.md#try-a-payment-service) to compare configurations. Standalone Java indexes can use `--spring-profile qa` with `--spring-properties /path/to/switches.json`. Use a separate nonsecret JSON file outside the workspace. Managed refreshes leave those settings unknown. If an operator provides a [factory inventory](architecture/SPRING.md#spring-factory-inventory), pass `--spring-factories /path/to/factories.json` with the same profile and property file on each standalone run. Treat `factory_inventory: true` as registration-assisted evidence.
 
@@ -810,6 +854,8 @@ Detected assistants appear first. Detection checks command names, local settings
 | Cursor | `.cursor/mcp.json` |
 
 Run `contextvoyage connect --status` to inspect entries without changing files. **Configured** means the project settings match the current index. Reload your assistant, approve the MCP server if prompted and check access with `contextvoyage_explore` for Explore or `index_status` for the other profiles. When any entry matches, the next `init` skips the assistant picker. Conflicting entries stay untouched. Keep machine-specific paths out of Git. Merging existing TOML requires Python 3.11 or later.
+
+Use `ctxv connect codex --verify` to check the selected profile's local stdio tool list. [Verify after reloading the client](architecture/AGENT_CONTEXT.md#check-a-project-after-reloading) and compare a known caller. To disconnect a generated project server run `ctxv connect codex --remove`. Add `--both` to include its bundled skill, or `--skill` for the skill alone. Other entries and saved indexes stay in place. Removal requires the registered workspace and a matching generated command. Check before moving the installation or deleting its workspace. Review custom settings manually. JSON formatting can change.
 
 For scripts, explicit names apply the changes without a confirmation prompt.
 
@@ -938,6 +984,10 @@ python3 -m contextvoyage --db "$work/code.sqlite" references topic:order.cancell
 **Source retention** The optional `--code` setting retains [supported source, configuration and schema files](architecture/CONTEXT.md#locate-code-and-request-small-slices) in SQLite and enables `file_at` for authorized readers. Keep it off for evidence-only deployments. Repeat indexing options during refreshes.
 
 ## Index local repositories
+
+To profile a standalone refresh, repeat `ctxv --db dependencies.sqlite index . --timings` from the same source root with your original flags. In `timings_ms`, filesystem scan, read, hash and extraction with storage are separate. On a fresh filesystem build, `build_lookup` times creation of the search index after loading the files. Only executed joins appear. `publish` times the final transaction commit. Total time also includes setup and bookkeeping. The command omits timing fields by default.
+
+Standalone filesystem refresh still reads file contents by default. If a plain Python edit leaves every local definition, edge and location unchanged, the refresh can keep the existing cross-file joins. New paths, deletions, changed dependencies, compiler analysis and uncertain cases retain the normal linking pass. Managed workspaces keep their existing selective refresh rules. Use a full refresh when changing analysis options.
 
 ```sh
 python3 -m contextvoyage --db working.sqlite index /path/to/checkouts

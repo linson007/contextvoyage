@@ -16,6 +16,7 @@
   "contributes": {
     "commands": [
       {"command":"contextvoyage.reviewFile","title":"ContextVoyage: Review Active File"},
+      {"command":"contextvoyage.openCitation","title":"ContextVoyage: Open Review Citation"},
       {"command":"contextvoyage.reviewStaged","title":"ContextVoyage: Review Staged Changes"}
     ],
     "configuration": {

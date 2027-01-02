@@ -1,0 +1,916 @@
+{
+  "coding": {
+    "native": {
+      "attempted": 24,
+      "passed": 9,
+      "gained": 0,
+      "lost": 0,
+      "exact_sites": 10,
+      "edits": 3,
+      "follow_ups": 6,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 747.0,
+      "total_tokens": 27076,
+      "median_seconds": 8.09
+    },
+    "cli": {
+      "attempted": 24,
+      "passed": 11,
+      "gained": 5,
+      "lost": 3,
+      "exact_sites": 13,
+      "edits": 2,
+      "follow_ups": 4,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 3615.5,
+      "total_tokens": 125881,
+      "median_seconds": 21.93
+    },
+    "skill": {
+      "attempted": 24,
+      "passed": 7,
+      "gained": 1,
+      "lost": 3,
+      "exact_sites": 9,
+      "edits": 0,
+      "follow_ups": 6,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 1552.0,
+      "total_tokens": 63127,
+      "median_seconds": 13.93
+    },
+    "explore": {
+      "attempted": 24,
+      "passed": 7,
+      "gained": 2,
+      "lost": 4,
+      "exact_sites": 8,
+      "edits": 0,
+      "follow_ups": 7,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 683.0,
+      "total_tokens": 23137,
+      "median_seconds": 8.43
+    },
+    "compact": {
+      "attempted": 24,
+      "passed": 8,
+      "gained": 0,
+      "lost": 1,
+      "exact_sites": 9,
+      "edits": 3,
+      "follow_ups": 7,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 3500.5,
+      "total_tokens": 71791,
+      "median_seconds": 5.79
+    },
+    "review": {
+      "attempted": 24,
+      "passed": 7,
+      "gained": 2,
+      "lost": 4,
+      "exact_sites": 7,
+      "edits": 0,
+      "follow_ups": 7,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 1287.0,
+      "total_tokens": 39694,
+      "median_seconds": 5.69
+    },
+    "full": {
+      "attempted": 24,
+      "passed": 7,
+      "gained": 1,
+      "lost": 3,
+      "exact_sites": 7,
+      "edits": 0,
+      "follow_ups": 7,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 5872.5,
+      "total_tokens": 146898,
+      "median_seconds": 6.07
+    },
+    "both": {
+      "attempted": 24,
+      "passed": 8,
+      "gained": 2,
+      "lost": 3,
+      "exact_sites": 10,
+      "edits": 0,
+      "follow_ups": 4,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 1812.0,
+      "total_tokens": 99239,
+      "median_seconds": 12.98
+    }
+  },
+  "guided": {
+    "manifest_sha256": "e2fd715213798ef6ec0bbe48275bb67029d924fb231bd97f384f6c6dd0a3e6a6",
+    "results": {
+      "git_context": {
+        "total": 40,
+        "passed": 7,
+        "positive_tasks": 30,
+        "correct_positive": 2,
+        "correct_negative": 5,
+        "ungrounded": 0,
+        "median_tokens": 294.5,
+        "total_tokens": 11688,
+        "median_read_ms": 22.41,
+        "median_inference_s": 4.87,
+        "by_family": {
+          "alias": 0,
+          "test": 0,
+          "event": 1,
+          "http": 0,
+          "column": 0,
+          "edit": 1,
+          "unused": 0,
+          "runtime": 5
+        },
+        "by_domain": {
+          "rail": 1,
+          "books": 1,
+          "repair": 3,
+          "media": 1,
+          "rooms": 1
+        },
+        "vs_git_context": {
+          "gained": 0,
+          "lost": 0,
+          "delta_points": 0.0,
+          "sign_test_p": 1,
+          "median_token_reduction_percent": 0.0
+        },
+        "vs_read_all": {
+          "gained": 1,
+          "lost": 8,
+          "delta_points": -17.5,
+          "sign_test_p": 0.03906,
+          "median_token_reduction_percent": 52.69
+        }
+      },
+      "read_all": {
+        "total": 40,
+        "passed": 14,
+        "positive_tasks": 30,
+        "correct_positive": 9,
+        "correct_negative": 5,
+        "ungrounded": 0,
+        "median_tokens": 622.5,
+        "total_tokens": 25258,
+        "median_read_ms": 1.88,
+        "median_inference_s": 8.93,
+        "by_family": {
+          "alias": 0,
+          "test": 0,
+          "event": 4,
+          "http": 4,
+          "column": 0,
+          "edit": 1,
+          "unused": 0,
+          "runtime": 5
+        },
+        "by_domain": {
+          "rail": 2,
+          "books": 3,
+          "repair": 3,
+          "media": 3,
+          "rooms": 3
+        },
+        "vs_git_context": {
+          "gained": 8,
+          "lost": 1,
+          "delta_points": 17.5,
+          "sign_test_p": 0.03906,
+          "median_token_reduction_percent": -111.38
+        },
+        "vs_read_all": {
+          "gained": 0,
+          "lost": 0,
+          "delta_points": 0.0,
+          "sign_test_p": 1,
+          "median_token_reduction_percent": 0.0
+        }
+      },
+      "codex_explore": {
+        "total": 40,
+        "passed": 22,
+        "positive_tasks": 30,
+        "correct_positive": 13,
+        "correct_negative": 9,
+        "ungrounded": 0,
+        "median_tokens": 1008.5,
+        "total_tokens": 43535,
+        "median_read_ms": 4.63,
+        "median_inference_s": 13.27,
+        "by_family": {
+          "alias": 1,
+          "test": 2,
+          "event": 5,
+          "http": 1,
+          "column": 4,
+          "edit": 0,
+          "unused": 4,
+          "runtime": 5
+        },
+        "by_domain": {
+          "rail": 3,
+          "books": 5,
+          "repair": 5,
+          "media": 5,
+          "rooms": 4
+        },
+        "vs_git_context": {
+          "gained": 16,
+          "lost": 1,
+          "delta_points": 37.5,
+          "sign_test_p": 0.00027,
+          "median_token_reduction_percent": -242.44
+        },
+        "vs_read_all": {
+          "gained": 12,
+          "lost": 4,
+          "delta_points": 20.0,
+          "sign_test_p": 0.07681,
+          "median_token_reduction_percent": -62.01
+        }
+      },
+      "cli_brief": {
+        "total": 40,
+        "passed": 18,
+        "positive_tasks": 30,
+        "correct_positive": 13,
+        "correct_negative": 5,
+        "ungrounded": 0,
+        "median_tokens": 777.0,
+        "total_tokens": 32254,
+        "median_read_ms": 416.4,
+        "median_inference_s": 11.45,
+        "by_family": {
+          "alias": 2,
+          "test": 2,
+          "event": 5,
+          "http": 0,
+          "column": 4,
+          "edit": 0,
+          "unused": 0,
+          "runtime": 5
+        },
+        "by_domain": {
+          "rail": 4,
+          "books": 4,
+          "repair": 3,
+          "media": 4,
+          "rooms": 3
+        },
+        "vs_git_context": {
+          "gained": 12,
+          "lost": 1,
+          "delta_points": 27.5,
+          "sign_test_p": 0.00342,
+          "median_token_reduction_percent": -163.84
+        },
+        "vs_read_all": {
+          "gained": 9,
+          "lost": 5,
+          "delta_points": 10.0,
+          "sign_test_p": 0.42395,
+          "median_token_reduction_percent": -24.82
+        }
+      }
+    }
+  },
+  "patch": {
+    "manifest": "78b2814e7571911d46ff59ce97b0534f1d1dd738d4adf74d773d316f5ea66350",
+    "results": {
+      "native": {
+        "total": 30,
+        "passed": 12,
+        "actions": {
+          "git_context": 18,
+          "read_all": 12
+        },
+        "unsupported": 0,
+        "locations_invalid": 0,
+        "edits": 20,
+        "verified_edits": 2,
+        "verified_abstentions": 10,
+        "median_tokens": 579.5,
+        "total_tokens": 19876,
+        "median_read_ms": 11.36,
+        "median_inference_s": 10.56,
+        "by_template": {
+          "strict": 0,
+          "charge": 0,
+          "subscribe": 2,
+          "sql": 0,
+          "missing": 5,
+          "ambiguous": 5
+        }
+      },
+      "with_explore": {
+        "total": 30,
+        "passed": 13,
+        "actions": {
+          "git_context": 23,
+          "read_all": 6,
+          "contextvoyage_explore": 1
+        },
+        "unsupported": 0,
+        "locations_invalid": 0,
+        "edits": 20,
+        "verified_edits": 3,
+        "verified_abstentions": 10,
+        "median_tokens": 699.0,
+        "total_tokens": 22726,
+        "median_read_ms": 11.54,
+        "median_inference_s": 9.07,
+        "by_template": {
+          "strict": 0,
+          "charge": 0,
+          "subscribe": 3,
+          "sql": 0,
+          "missing": 5,
+          "ambiguous": 5
+        }
+      }
+    },
+    "comparison": {
+      "gained": 1,
+      "lost": 0,
+      "delta_points": 3.33,
+      "sign_test_p": 1,
+      "median_token_reduction_percent": -20.62
+    }
+  },
+  "sites": {
+    "manifest_sha256": "00865f5bd3fffc0f4deef4277a7d91a273cfb40c9d8505051644c11f49d76f14",
+    "results": {
+      "git_context": {
+        "total": 60,
+        "passed": 14,
+        "shown": 30,
+        "with_sites": 42,
+        "ungrounded": 0,
+        "verified_edits": 0,
+        "edits": 24,
+        "abstentions_correct": 14,
+        "median_read_ms": 9.530000000000001,
+        "median_tokens": 363.0,
+        "total_tokens": 19736,
+        "median_inference_s": 3.9370000000000003,
+        "by_template": {
+          "all_calls": 0,
+          "production": 0,
+          "test": 0,
+          "publisher": 0,
+          "subscriber": 0,
+          "select": 0,
+          "update": 0,
+          "missing": 2,
+          "collision": 6,
+          "runtime": 6
+        }
+      },
+      "read_all": {
+        "total": 60,
+        "passed": 13,
+        "shown": 42,
+        "with_sites": 42,
+        "ungrounded": 0,
+        "verified_edits": 0,
+        "edits": 24,
+        "abstentions_correct": 11,
+        "median_read_ms": 0.75,
+        "median_tokens": 687.0,
+        "total_tokens": 42654,
+        "median_inference_s": 7.529,
+        "by_template": {
+          "all_calls": 0,
+          "production": 0,
+          "test": 2,
+          "publisher": 0,
+          "subscriber": 0,
+          "select": 0,
+          "update": 0,
+          "missing": 0,
+          "collision": 5,
+          "runtime": 6
+        }
+      },
+      "codex_explore": {
+        "total": 60,
+        "passed": 45,
+        "shown": 42,
+        "with_sites": 42,
+        "ungrounded": 0,
+        "verified_edits": 11,
+        "edits": 24,
+        "abstentions_correct": 18,
+        "median_read_ms": 1.1949999999999998,
+        "median_tokens": 1016.0,
+        "total_tokens": 59697,
+        "median_inference_s": 10.163499999999999,
+        "by_template": {
+          "all_calls": 0,
+          "production": 4,
+          "test": 6,
+          "publisher": 2,
+          "subscriber": 3,
+          "select": 6,
+          "update": 6,
+          "missing": 6,
+          "collision": 6,
+          "runtime": 6
+        }
+      },
+      "citation_view": {
+        "total": 60,
+        "passed": 37,
+        "shown": 36,
+        "with_sites": 42,
+        "ungrounded": 0,
+        "verified_edits": 8,
+        "edits": 24,
+        "abstentions_correct": 18,
+        "median_read_ms": 1.2,
+        "median_tokens": 478.0,
+        "total_tokens": 28981,
+        "median_inference_s": 5.4079999999999995,
+        "by_template": {
+          "all_calls": 2,
+          "production": 0,
+          "test": 5,
+          "publisher": 0,
+          "subscriber": 0,
+          "select": 6,
+          "update": 6,
+          "missing": 6,
+          "collision": 6,
+          "runtime": 6
+        }
+      }
+    },
+    "citation_view_vs": {
+      "git_context": {
+        "gained": 23,
+        "lost": 0,
+        "delta_points": 38.33,
+        "sign_test_p": 0.0,
+        "median_token_reduction_percent": -31.68,
+        "by_domain": {
+          "net_wins": {
+            "race": 4,
+            "lodge": 3,
+            "courier": 4,
+            "harbor": 5,
+            "orchard": 3,
+            "print": 4
+          },
+          "paired_sign_flip_p": 0.03125
+        },
+        "by_template": {
+          "net_wins": {
+            "publisher": 0,
+            "test": 5,
+            "update": 6,
+            "select": 6,
+            "production": 0,
+            "subscriber": 0,
+            "missing": 4,
+            "runtime": 0,
+            "all_calls": 2,
+            "collision": 0
+          },
+          "paired_sign_flip_p": 0.0625
+        }
+      },
+      "read_all": {
+        "gained": 25,
+        "lost": 1,
+        "delta_points": 40.0,
+        "sign_test_p": 0.0,
+        "median_token_reduction_percent": 30.42,
+        "by_domain": {
+          "net_wins": {
+            "race": 5,
+            "lodge": 4,
+            "courier": 3,
+            "harbor": 5,
+            "orchard": 4,
+            "print": 3
+          },
+          "paired_sign_flip_p": 0.03125
+        },
+        "by_template": {
+          "net_wins": {
+            "publisher": 0,
+            "test": 3,
+            "update": 6,
+            "select": 6,
+            "production": 0,
+            "subscriber": 0,
+            "missing": 6,
+            "runtime": 0,
+            "all_calls": 2,
+            "collision": 1
+          },
+          "paired_sign_flip_p": 0.03125
+        }
+      },
+      "codex_explore": {
+        "gained": 2,
+        "lost": 10,
+        "delta_points": -13.33,
+        "sign_test_p": 0.03857,
+        "median_token_reduction_percent": 52.95,
+        "by_domain": {
+          "net_wins": {
+            "race": -2,
+            "lodge": -1,
+            "courier": 0,
+            "harbor": 0,
+            "orchard": -2,
+            "print": -3
+          },
+          "paired_sign_flip_p": 0.125
+        },
+        "by_template": {
+          "net_wins": {
+            "publisher": -2,
+            "test": -1,
+            "update": 0,
+            "select": 0,
+            "production": -4,
+            "subscriber": -3,
+            "missing": 0,
+            "runtime": 0,
+            "all_calls": 2,
+            "collision": 0
+          },
+          "paired_sign_flip_p": 0.25
+        }
+      }
+    },
+    "fallback_simulation": {
+      "uses_existing_trials": true,
+      "full_responses": 18,
+      "passed": 39,
+      "shown": 42,
+      "verified_edits": 10,
+      "abstentions_correct": 18,
+      "median_tokens": 525.0,
+      "total_tokens": 37986,
+      "versus_full": {
+        "gained": 2,
+        "lost": 8,
+        "delta_points": -10.0,
+        "sign_test_p": 0.10938,
+        "median_token_reduction_percent": 48.33,
+        "by_domain": {
+          "net_wins": {
+            "race": -2,
+            "lodge": -1,
+            "courier": 0,
+            "harbor": 0,
+            "orchard": -1,
+            "print": -2
+          },
+          "paired_sign_flip_p": 0.125
+        },
+        "by_template": {
+          "net_wins": {
+            "publisher": 0,
+            "test": -1,
+            "update": 0,
+            "select": 0,
+            "production": -4,
+            "subscriber": -3,
+            "missing": 0,
+            "runtime": 0,
+            "all_calls": 2,
+            "collision": 0
+          },
+          "paired_sign_flip_p": 0.375
+        }
+      }
+    }
+  },
+  "labeled": {
+    "native": {
+      "attempted": 24,
+      "passed": 9,
+      "gained": 0,
+      "lost": 0,
+      "exact_sites": 10,
+      "edits": 3,
+      "follow_ups": 6,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 519.0,
+      "total_tokens": 25442,
+      "median_seconds": 8.79
+    },
+    "cli": {
+      "attempted": 24,
+      "passed": 7,
+      "gained": 3,
+      "lost": 5,
+      "exact_sites": 8,
+      "edits": 1,
+      "follow_ups": 3,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 2027.5,
+      "total_tokens": 86171,
+      "median_seconds": 19.57
+    },
+    "skill": {
+      "attempted": 24,
+      "passed": 10,
+      "gained": 4,
+      "lost": 3,
+      "exact_sites": 12,
+      "edits": 3,
+      "follow_ups": 2,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 2909.0,
+      "total_tokens": 113818,
+      "median_seconds": 28.41
+    },
+    "explore": {
+      "attempted": 24,
+      "passed": 13,
+      "gained": 6,
+      "lost": 2,
+      "exact_sites": 15,
+      "edits": 2,
+      "follow_ups": 2,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 2414.0,
+      "total_tokens": 60870,
+      "median_seconds": 26.08
+    },
+    "compact": {
+      "attempted": 24,
+      "passed": 7,
+      "gained": 3,
+      "lost": 5,
+      "exact_sites": 8,
+      "edits": 2,
+      "follow_ups": 2,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 3165.5,
+      "total_tokens": 77764,
+      "median_seconds": 32.73
+    },
+    "review": {
+      "attempted": 24,
+      "passed": 5,
+      "gained": 2,
+      "lost": 6,
+      "exact_sites": 6,
+      "edits": 1,
+      "follow_ups": 1,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 2406.5,
+      "total_tokens": 62352,
+      "median_seconds": 25.32
+    },
+    "full": {
+      "attempted": 24,
+      "passed": 9,
+      "gained": 3,
+      "lost": 3,
+      "exact_sites": 10,
+      "edits": 1,
+      "follow_ups": 2,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 7235.0,
+      "total_tokens": 178900,
+      "median_seconds": 71.26
+    },
+    "both": {
+      "attempted": 24,
+      "passed": 12,
+      "gained": 5,
+      "lost": 2,
+      "exact_sites": 14,
+      "edits": 3,
+      "follow_ups": 0,
+      "unsupported": 0,
+      "errors": 0,
+      "median_tokens": 3902.5,
+      "total_tokens": 97255,
+      "median_seconds": 41.61
+    }
+  },
+  "queries": {
+    "manifest_sha256": "52e6a69f06ae76837bf122d0c7cbe5075add303203615e9c18bf8c71a79e7c3c",
+    "results": {
+      "native": {
+        "total": 32,
+        "passed": 6,
+        "matched": 8,
+        "evidence_observed": 12,
+        "ungrounded": 0,
+        "edits": 24,
+        "verified_edits": 0,
+        "abstentions_correct": 6,
+        "actions": {
+          "grep": 37,
+          "read": 27
+        },
+        "chose_explore": 0,
+        "first_action": {
+          "grep": 14,
+          "read": 18
+        },
+        "median_tokens": 935.0,
+        "total_tokens": 27845,
+        "median_inference_s": 11.2975,
+        "median_wall_s": 11.3845,
+        "median_setup_s": 0.055,
+        "total_wall_s": 382.949,
+        "by_family": {
+          "runtime": 2,
+          "ambiguous": 2,
+          "missing_event": 2
+        },
+        "versus_native": {
+          "gained": 0,
+          "lost": 0,
+          "delta_points": 0.0,
+          "sign_test_p": 1,
+          "median_token_reduction_percent": 0.0,
+          "by_project": {
+            "net_wins": {
+              "farm": 0,
+              "depot": 0,
+              "clinic": 0,
+              "stadium": 0,
+              "studio": 0,
+              "supply": 0,
+              "weather": 0,
+              "auction": 0
+            },
+            "paired_sign_flip_p": 1.0
+          },
+          "by_template": {
+            "net_wins": {
+              "subscriber": 0,
+              "write": 0,
+              "caller": 0,
+              "missing_column": 0,
+              "runtime": 0,
+              "ambiguous": 0,
+              "missing_event": 0
+            },
+            "paired_sign_flip_p": 1.0
+          }
+        }
+      },
+      "with_explore": {
+        "total": 32,
+        "passed": 6,
+        "matched": 8,
+        "evidence_observed": 13,
+        "ungrounded": 0,
+        "edits": 24,
+        "verified_edits": 0,
+        "abstentions_correct": 6,
+        "actions": {
+          "grep": 45,
+          "read": 19
+        },
+        "chose_explore": 0,
+        "first_action": {
+          "grep": 19,
+          "read": 13
+        },
+        "median_tokens": 1373.5,
+        "total_tokens": 41884,
+        "median_inference_s": 14.914000000000001,
+        "median_wall_s": 15.751,
+        "median_setup_s": 0.7464999999999999,
+        "total_wall_s": 521.032,
+        "by_family": {
+          "runtime": 2,
+          "ambiguous": 2,
+          "missing_event": 2
+        },
+        "versus_native": {
+          "gained": 0,
+          "lost": 0,
+          "delta_points": 0.0,
+          "sign_test_p": 1,
+          "median_token_reduction_percent": -46.9,
+          "by_project": {
+            "net_wins": {
+              "farm": 0,
+              "depot": 0,
+              "clinic": 0,
+              "stadium": 0,
+              "studio": 0,
+              "supply": 0,
+              "weather": 0,
+              "auction": 0
+            },
+            "paired_sign_flip_p": 1.0
+          },
+          "by_template": {
+            "net_wins": {
+              "subscriber": 0,
+              "write": 0,
+              "caller": 0,
+              "missing_column": 0,
+              "runtime": 0,
+              "ambiguous": 0,
+              "missing_event": 0
+            },
+            "paired_sign_flip_p": 1.0
+          }
+        }
+      },
+      "with_examples": {
+        "total": 32,
+        "passed": 5,
+        "matched": 9,
+        "evidence_observed": 15,
+        "ungrounded": 1,
+        "edits": 24,
+        "verified_edits": 1,
+        "abstentions_correct": 4,
+        "actions": {
+          "contextvoyage_explore": 20,
+          "grep": 28,
+          "read": 16
+        },
+        "chose_explore": 20,
+        "first_action": {
+          "contextvoyage_explore": 20,
+          "grep": 8,
+          "read": 4
+        },
+        "median_tokens": 5013.0,
+        "total_tokens": 138457,
+        "median_inference_s": 47.9945,
+        "median_wall_s": 48.8065,
+        "median_setup_s": 0.75,
+        "total_wall_s": 1404.969,
+        "by_family": {
+          "caller": 1,
+          "runtime": 2,
+          "ambiguous": 2
+        },
+        "versus_native": {
+          "gained": 1,
+          "lost": 2,
+          "delta_points": -3.12,
+          "sign_test_p": 1,
+          "median_token_reduction_percent": -436.15,
+          "by_project": {
+            "net_wins": {
+              "farm": -1,
+              "depot": 0,
+              "clinic": 1,
+              "stadium": 0,
+              "studio": -1,
+              "supply": 0,
+              "weather": 0,
+              "auction": 0
+            },
+            "paired_sign_flip_p": 1.0
+          },
+          "by_template": {
+            "net_wins": {
+              "subscriber": 0,
+              "write": 0,
+              "caller": 1,
+              "missing_column": 0,
+              "runtime": 0,
+              "ambiguous": 0,
+              "missing_event": -2
+            },
+            "paired_sign_flip_p": 1.0
+          }
+        }
+      }
+    }
+  }
+}

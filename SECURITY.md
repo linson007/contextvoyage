@@ -12,6 +12,8 @@ The 1.x compatibility policy covers [local review workflows and MCP inputs](arch
 
 ## What stays on disk?
 
+The optional [published evidence file](architecture/ENTERPRISE.md#evidence-exchange-v1) contains granted repository names, revisions, service names, owners and cited paths even without source. Keep it and all derived reviews private. Verify the checksum from the authenticated portal separately. The [private dashboard](architecture/ENTERPRISE.md#use-the-private-dashboard) accepts inline files up to 32 KiB on loopback and keeps the downloaded details out of browser drafts. Expiry stops reuse in the dashboard and CLI. It cannot erase downloads or enforce later grant changes offline. Leave `--review-evidence` disabled for teams requiring immediate revocation.
+
 Local setup stores searchable source in a private SQLite index. Protect its backups and sidecar files too. [Review index selection](GUIDE.md#choose-what-to-index) and [remove a saved workspace](GUIDE.md#manage-repositories-and-delete-a-workspace) when appropriate.
 
 [Database facts](architecture/DATABASE.md) include SQL identifiers and types, property and parameter names, mapper methods, source paths and owners. These can disclose internal design even in signed bundles without source. The mapper reader rejects entity declarations and does not evaluate expressions or load external DTDs. SQL, mapper XML and Prisma metadata excerpts omit the original lines. With source retention, SQL and XML can still contain sensitive values. Exclude sensitive files before indexing and check folder grants before publishing. The database view requires no connection strings or access to a deployed database.

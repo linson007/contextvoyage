@@ -1,0 +1,61 @@
+{
+  "contracts": {
+    "column:shop/orders.amount": {
+      "previous": [
+        "billing/total.sql:1"
+      ],
+      "current": [],
+      "owners": [
+        "team:shop/billing"
+      ]
+    },
+    "artifact:s3://reports/orders.csv": {
+      "previous": [
+        "finance/import.xml:9"
+      ],
+      "current": [],
+      "owners": [
+        "team:shop/finance"
+      ]
+    },
+    "topic:order.cancelled": {
+      "previous": [
+        "shipping/listener.py:1",
+        "warehouse/release.py:1"
+      ],
+      "current": [],
+      "owners": [
+        "team:shop/shipping",
+        "team:shop/warehouse"
+      ]
+    }
+  },
+  "affected_teams": [
+    "team:shop/billing",
+    "team:shop/finance",
+    "team:shop/shipping",
+    "team:shop/warehouse"
+  ],
+  "suggested_tests": [
+    "orders/tests/test_cancel.py"
+  ],
+  "all_changed_paths": {
+    "previous": 4,
+    "current": 1
+  },
+  "incomplete": [
+    "unknown_start"
+  ],
+  "remaining_references": {
+    "topic:order.cancelled": [
+      "shipping/listener.py:1",
+      "warehouse/release.py:1"
+    ],
+    "column:shop/orders.amount": [
+      "billing/total.sql:1"
+    ],
+    "artifact:s3://reports/orders.csv": [
+      "finance/import.xml:9"
+    ]
+  }
+}

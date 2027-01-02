@@ -170,6 +170,22 @@ kbd {
 .hero .eyebrow, .hero .actions {
   justify-content: center;
 }
+.change-example {
+  max-width: 66ch;
+  margin: 26px auto 0;
+  padding: 15px 22px;
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  text-align: left;
+  border-left: 3px solid var(--brand);
+  background: #f0effa;
+  border-radius: 0 12px 12px 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.change-example strong { color: var(--ink); }
+.change-example a { color: var(--brand); font-weight: 700; justify-self: start; }
 .eyebrow,
 .terminalbar,
 .news strong,
@@ -627,6 +643,7 @@ blockquote {
 }
 .diagram pre {
   margin: 0;
+  overflow: visible;
   background: white;
   color: var(--ink);
   padding: 16px;
@@ -1513,14 +1530,9 @@ body:has(.demo-page) {
 .tool-entry small { display: block; color: var(--brand); font-weight: 700; }
 :is(.compact-toc,.toc) a[hidden] { display: none; }
 article :is(td, th) { overflow-wrap: anywhere; white-space: normal; }
-article .table, .comparison-page .table, article pre {
-  background-image: linear-gradient(to left, white, transparent), linear-gradient(to left, #5842d633, transparent);
-  background-position: right center;
-  background-repeat: no-repeat;
-  background-size: 36px 100%, 12px 100%;
-  background-attachment: local, scroll;
-}
-article pre { background-image: linear-gradient(to left, #211f38, transparent), linear-gradient(to left, #b9adff88, transparent); }
+/* A static edge mark keeps text on a solid background at any scroll position. */
+:is(.table,.diagram)[data-more-right] { border-right-color: var(--brand); box-shadow: 2px 0 var(--brand); }
+article pre[data-more-right] { box-shadow: inset -3px 0 #b9adff; }
 @media (max-width: 700px) {
   article :is(td,th) { padding: 9px; }
   .table:not(.deployments .table) tr > :first-child {

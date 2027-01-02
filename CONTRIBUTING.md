@@ -34,7 +34,7 @@ Use Python 3.13 for the expanded suite. Node with npm, Go and a JDK enable compi
 python3.13 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e '.[languages,http,regex,scip]'
-npm ci --prefix contextvoyage/compiler --ignore-scripts --no-audit --no-fund
+(cd contextvoyage/compiler && npm ci --ignore-scripts --no-audit --no-fund)
 python -m unittest discover -v
 python -m benchmarks.benchmark_incidents
 ```
@@ -73,7 +73,7 @@ python -m build
 python scripts/check_dist.py
 ```
 
-Keep the fixture list in MANIFEST.in current when adding sample files. Review the [release and rollout checks](architecture/READINESS.md) before deploying.
+Keep the fixture list in MANIFEST.in current when adding sample files. The distribution check verifies local link targets in the archived README, main guide, setup prompt, gateway and security guides, changelog and VS Code instructions. The archive includes the editor source and tests. Use a full checkout for contributor workflows, site sources and CI configuration. Review the [release and rollout checks](architecture/READINESS.md) before deploying.
 
 ## Publish documentation
 
@@ -104,11 +104,45 @@ python3 -m http.server 8000 --directory site/dist --bind 127.0.0.1
 
 Open [the local preview](http://127.0.0.1:8000/). With Chrome installed and the preview running, use `npm run check --prefix site` in another terminal to check the layout, navigation, search and diagrams. The Pages workflow checks pull requests and runs inside Tests on pushes to `main`. It regenerates the Commerce screenshots in its disposable checkout before publishing the site. The browser tests compare the public navigation against the local view registry and explicit local-only exceptions. You can rerun the Pages workflow manually on `main`. Build output and local databases stay out of Git.
 
+Include an `accTitle` and `accDescr` with every Mermaid diagram. The normal browser suite checks diagram descriptions, keyboard scrolling in both directions after resizing, browser shortcuts, zoom and a touch journey from the homepage to a caller on an emulated 390-pixel phone. Set `TOUCH_PREVIEW` to a temporary PNG path to inspect the tap target. The test serves the linked source line locally. The optional checks below exercise the loopback preview. The axe checker reports one row per page and width. Guidepup simulates navigation of five replay states, including a failed parse and a scope change. Both stay outside the site bundle. Review incomplete rules and test with a real screen reader separately. The touch test checks 44-pixel graph controls, both zoom directions, Fit and a tap from the cancellation topic to the Orders file.
+
+```sh
+audit=$(mktemp -d)
+npm install --prefix "$audit" --ignore-scripts --no-audit --no-fund \
+  axe-core@4.10.3 @guidepup/virtual-screen-reader@0.38.0
+NODE_PATH="$audit/node_modules" node site/check-accessibility.cjs http://127.0.0.1:8000/
+NODE_PATH="$audit/node_modules" node site/check-speech.cjs http://127.0.0.1:8000/
+NODE_PATH="$audit/node_modules" AUDIT_COMMERCE=1 node site/check-dashboard.cjs
+NODE_PATH="$audit/node_modules" AUDIT_COMMERCE=1 node site/check-portal.cjs
+```
+
+The last two commands add axe checks to [private Commerce states](#dashboard-and-release-checks). Install the identity and language extras first. These fixtures provide their own loopback servers. They do not read the published demo.
+
+The browser suite also checks both **Copy** buttons under [Review two repositories](GUIDE.md#review-two-repositories). To follow that path through a real install, build one trusted local wheel, install uv and leave the local preview running. The optional rehearsal installs the supplied wheel offline in a new temporary home. It compares both copied blocks with the expected commands, then runs only fixed argument lists. It checks the caller, both folder selections, a removal and a parse failure.
+
+```sh
+wheel=$(python3 -c 'from pathlib import Path; wheel, = Path("dist").glob("*.whl"); print(wheel.resolve())')
+FIRST_USE_WHEEL="$wheel" npm run check --prefix site
+```
+
+For a terminal-only rehearsal run `python3 -m benchmarks.benchmark_onboarding --wheel "$wheel"`. Its first-citation time includes the local wheel installation and four CLI processes. It excludes downloading software, installing prerequisites and reading or choosing commands. Measure those with actual newcomers before drawing conclusions about onboarding time.
+
+To run the same site suite in WebKit or Firefox, use the engines pinned by the site's Playwright dependency. Keep the preview running. WebKit on macOS uses Option-Tab to reach links. For Firefox the tested host is Linux with its browser dependencies installed. Both engines exercise the setup copy handler with an in-memory clipboard. Chrome checks native clipboard access. The two-repository rehearsal always captures its own writes.
+
+```sh
+export PLAYWRIGHT_BROWSERS_PATH="$(mktemp -d)"
+node site/node_modules/playwright-core/cli.js install webkit firefox
+SITE_BROWSER=webkit npm run check --prefix site
+SITE_BROWSER=firefox npm run check --prefix site
+```
+
 ## Dashboard and release checks
 
 Run `npm ci --prefix site --ignore-scripts` and `node site/check-dashboard.cjs` with Chrome installed. Set `PYTHON` to an absolute interpreter path to test a specific environment. The check creates and removes its own temporary workspace. It includes `node site/check-setup.cjs` for browser setup, local Git discovery and repository assignments in both deployments.
 
 With the identity extra installed, run `node site/check-portal.cjs` to exercise both authenticated portals against disposable identities and an in-memory ASGI fixture. The public demo reuses the portal UI with read-only sample responses. It has no authenticated backend. With the language extra and TypeScript compiler installed, `node site/check-compiled.cjs` follows the caller, specification and Java handler in a published replica. The dashboard suite includes that check and `node site/check-organization.cjs`, which creates a temporary organization, imports a synthetic Git catalog, indexes three Commerce repositories and checks the Teams selector.
+
+To check the [portal download and local comparison](architecture/ENTERPRISE.md#use-the-private-dashboard) together, run `python3 -m benchmarks.benchmark_published_review --browser` with Chrome, the site dependencies, Git and the identity extra. Add `--cli /absolute/path/to/contextvoyage` to exercise a trusted installed build. The browser downloads a fresh file in each of three independent sessions with different grants, then passes it to the temporary dashboard over loopback. All portal requests use an in-process Commerce fixture. The checker requires 2, 1 and 0 published callers respectively and 0 local callers for the private proposal. It compares the saved database before and after, and rejects requests to any other destination.
 
 To refresh the tracked screenshots, use the bundled disposable Commerce sample. The dashboard, Connections, API and events catalog, batch and export catalog, file review and architecture map show the local dashboard, including local-only navigation. The workspace editor uses portable sample paths. The consumer review shows both prior event subscribers and the suggested test. The change review shows the offline HTML report generated from the same synthetic workflow. Inspect the images before committing them, then rebuild the site.
 
@@ -216,6 +250,126 @@ Run the [eShop source check](benchmarks/benchmark_aspire.py) from the full Conte
 root=$(mktemp -d)
 python3 -m benchmarks.benchmark_aspire --root "$root" --fetch --dashboard --strict > "$root/aspire.json"
 ```
+
+## Check a local release candidate
+
+Use a trusted checkout, Git and a private temporary directory. Run with Python assertions enabled. The compatibility script imports both versions and checks parser contracts, MCP profiles, the sample's default outputs and error exits. For the caller grid install the language extra, JDK, Go and the pinned TypeScript helper. The optional Roslyn check needs a local `mcr.microsoft.com/dotnet/sdk:8.0` Docker image. It runs offline. Keep Kotlin in the grid to check its syntax-only warning.
+
+```sh
+trial=$(mktemp -d)
+mkdir "$trial/base"
+git archive 6e363ea contextvoyage | tar -x -C "$trial/base"
+python3 -m benchmarks.benchmark_cli_compat --baseline "$trial/base"
+python3 -m benchmarks.benchmark_caller_matrix
+python3 -m benchmarks.benchmark_caller_matrix --syntax
+python3 -m benchmarks.benchmark_csharp_static
+python3 -m unittest tests.test_published_review tests.test_refresh tests.test_explore_session
+python3 -m benchmarks.benchmark_client_setup --all-profiles
+```
+
+Run [client checks](architecture/AGENT_CONTEXT.md#check-a-project-after-reloading) in a fresh home per profile. Install the identity extra for [one checkout against a signed release](architecture/ENTERPRISE.md#evidence-exchange-v1). The [refresh and storage instructions](architecture/READINESS.md#compare-refresh-and-storage) give the large fixtures and the [recovery rehearsal](architecture/READINESS.md#rehearse-access-and-recovery) covers the SQLite and PostgreSQL stores.
+
+With the three client CLIs installed and approved for the disposable Commerce project, run `python3 -m benchmarks.benchmark_client_setup --clients --all-profiles --claude-loopback`. It exercises the Codex app server directly, scripts one Claude Code MCP request per profile with a local responder and checks Cursor's tool list. This test uses no vendor model to choose tools or answer questions.
+
+For an upgrade and rollback rehearsal, build one wheel from each trusted tree. Use a clean output folder for each because a local candidate can have the same version as the previous package. The runner creates its own virtual environment and performs all installs offline. It checks index reads, selective refresh refusal until a full refresh, the SQL extractor change, three different client profiles and the separate project skill upgrade. It leaves existing installations alone.
+
+```sh
+trial=$(mktemp -d)
+mkdir "$trial/previous"
+git archive 6e363ea | tar -x -C "$trial/previous"
+python3 -m build --wheel --outdir "$trial/before" "$trial/previous"
+python3 -m build --wheel --outdir "$trial/after" .
+python3 -m benchmarks.benchmark_upgrade "$trial/before"/*.whl "$trial/after"/*.whl
+```
+
+For a separate protocol check, build a wheel first. The Python MCP SDK runs only in the test environment and launches four fresh project entries from the installed CLI. It validates discovery and input schemas, checks error recovery, verifies a known caller with a restricted index and tests withholding after a local edit.
+
+```sh
+trial=$(mktemp -d)
+python3.13 -m venv "$trial/core"
+"$trial/core/bin/python" -m pip install --no-index --no-deps dist/*.whl
+python3.13 -m venv "$trial/client"
+"$trial/client/bin/python" -m pip install mcp==1.30.0 -r requirements/identity.txt
+"$trial/client/bin/python" -m benchmarks.benchmark_mcp_sdk "$trial/core/bin/contextvoyage"
+"$trial/client/bin/python" -m benchmarks.benchmark_tool_parity "$trial/core/bin/contextvoyage"
+```
+
+The second command against the wheel compares every Full tool to its CLI equivalent using disposable Commerce checkouts, a synthetic provider export and a timeout trace. Only `snapshot_info.analyzed_at` is excluded from equality. The core run requires both transports to reject `discover` with the missing-vector diagnostic. Every other call must succeed. To compare 45 successful calls too, use a separate test environment with the semantic extra and the [cached model](architecture/DISCOVERY.md#try-a-paraphrase).
+
+```sh
+python3.13 -m venv "$trial/vector"
+"$trial/vector/bin/python" -m pip install -r requirements/semantic.txt dist/*.whl
+"$trial/client/bin/python" -m benchmarks.benchmark_tool_parity --semantic "$trial/vector/bin/contextvoyage"
+```
+
+The runner passes the model cache location to the disposable processes. The wheel verifies the pinned files before indexing. This comparison concerns transport agreement. Validate the underlying answers independently with the task fixtures below.
+
+### Check a disposable review gateway
+
+Use a **new** [local Commerce Compose pilot](architecture/DEPLOYMENTS.md#docker-compose-on-a-laptop). Stop after the HTTPS check, before shutting down. Keep its shell variables, the checkout's identity extra and the trusted CLI active. These steps register a synthetic version 1 policy on the disposable volume. They enable downloads temporarily. Never run them against an existing installation. Only the SDK step needs the separate client environment above.
+
+```sh
+"$trial/client/bin/python" -m benchmarks.benchmark_deployed_review --sdk "$CONTEXTVOYAGE_CONFIG"
+python3 -m benchmarks.benchmark_deployed_review --plan > "$trial/plan.json"
+docker compose exec -T gateway sh -ec '
+  umask 077
+  cat > /tmp/commerce-registration.json
+  python -m contextvoyage.governance --state /state/private/reviews.sqlite \
+    --organization /state/private/organization.sqlite register /tmp/commerce-registration.json
+' < "$trial/plan.json"
+export CONTEXTVOYAGE_EXISTING_ONLY=true CONTEXTVOYAGE_REVIEWS=true
+export CONTEXTVOYAGE_REVIEW_EVIDENCE=false
+docker compose up -d --no-deps --wait gateway
+python3 -m benchmarks.benchmark_deployed_review --disabled "$CONTEXTVOYAGE_CONFIG"
+export CONTEXTVOYAGE_REVIEW_EVIDENCE=true
+docker compose up -d --no-deps --wait gateway
+python3 -m benchmarks.benchmark_deployed_review --enabled "$CONTEXTVOYAGE_CONFIG" \
+  --cli "$trial/core/bin/contextvoyage"
+export CONTEXTVOYAGE_REVIEW_EVIDENCE=false
+docker compose up -d --no-deps --wait gateway
+python3 -m benchmarks.benchmark_deployed_review --disabled "$CONTEXTVOYAGE_CONFIG"
+```
+
+Expect two committed citations for the broad grant, zero for Orders alone and zero current consumers in the private proposal. Reconcile four registry reads, two authorized downloads, three denials and one mismatched grant request in the gateway audit. The release has a synthetic parent pin. Do not use it for approval. Follow the pilot shutdown instructions after testing.
+
+### Score coding tasks locally
+
+Use `python3 -m benchmarks.benchmark_coding_tasks` without options first. This checks the frozen tasks and selected adapters without a model. Run `python3 -m benchmarks.benchmark_explore_session` with `tiktoken==0.12.0` to count prompt tokens for repeated authorized reads. Cache the o200k_base vocabulary before offline runs.
+
+These optional studies use an already provisioned local llama.cpp server on `127.0.0.1:18769` with JSON schema support, reasoning disabled and a 24,576-token context. The guided, patch, evidence and query studies also need the Codex CLI. The harness trusts its own disposable checkout, opens an ephemeral read-only app-server session and calls the MCP server without an account or a Codex model turn. Only the loopback classifier receives the generated evidence.
+
+The Codex test launcher in [benchmarks](benchmarks/) disables apps and plugins for these sessions and allows Git to use only local files. This avoids unrelated plugin checkouts writing to a temporary home during cleanup. Use a CLI that accepts `--disable plugins --disable apps`. Your regular client configuration stays unchanged. Run the eight-project query check without `--model` before collecting measurements. If a run stops, preserve its partial file and the error. Start a fresh comparison when the setup changes.
+
+```sh
+trial=$(mktemp -d)
+python3 -m benchmarks.benchmark_coding_tasks --model > "$trial/choices.jsonl"
+python3 -m benchmarks.benchmark_coding_tasks --summary "$trial/choices.jsonl"
+python3 -m benchmarks.benchmark_guided_tasks --prepare > "$trial/packets.json"
+python3 -m benchmarks.benchmark_guided_tasks --model "$trial/packets.json" > "$trial/guided.jsonl"
+python3 -m benchmarks.benchmark_guided_tasks --summary "$trial/guided.jsonl"
+python3 -m benchmarks.benchmark_patch_choices --prepare > "$trial/patches.json"
+python3 -m benchmarks.benchmark_patch_choices --model "$trial/patches.json" > "$trial/patches.jsonl"
+python3 -m benchmarks.benchmark_patch_choices --summary "$trial/patches.jsonl"
+python3 -m benchmarks.benchmark_evidence_sites --prepare > "$trial/sites.json"
+python3 -m benchmarks.benchmark_evidence_sites --model "$trial/sites.json" > "$trial/sites.jsonl"
+python3 -m benchmarks.benchmark_evidence_sites --summary "$trial/sites.jsonl"
+python3 -m benchmarks.benchmark_coding_tasks --labeled > "$trial/adapters.jsonl"
+python3 -m benchmarks.benchmark_coding_tasks --model --labeled > "$trial/labeled.jsonl"
+python3 -m benchmarks.benchmark_coding_tasks --summary "$trial/labeled.jsonl"
+python3 -m benchmarks.benchmark_client_queries
+python3 -m benchmarks.benchmark_client_queries --model > "$trial/queries.jsonl"
+python3 -m benchmarks.benchmark_client_queries --summary "$trial/queries.jsonl"
+```
+
+Preserve the first run. Keep fixed retrieval separate from model choice. The first study supplies arguments for each action, allows one native follow-up and tests predefined replacements at the selected lines. Its generated action labels can differ from the names in the prompt. The second records one answer per query across Git, full file reads, Codex MCP and the brief CLI. The third displays exact action names, shuffles the menu, checks row IDs against source and compares two native choices with the same menu plus Explore. Its 30 matched tasks include 20 prescribed edits and 10 reasons to withhold an edit. The model never runs commands or supplies executable code.
+
+The fourth study holds the query fixed on 60 new tasks, including 24 prescribed edits. It checks the [relationship view](architecture/AGENT_CONTEXT.md#focus-a-model-on-relationship-lines) against the exact same Codex MCP answer. Git context and a full read are additional controls. Review paired outcomes by project and template. The `--labeled` repeat of the first study displays all selectable action names including prefixes. Without `--model` it tries every supplied adapter. Missing provider and trace data can yield tool errors. Keep those separate from a missing adapter. Do not combine results from different menus.
+
+The four recorded responses per question remain the primary comparison. The fourth study also models a host that selects the unabridged answer when the list of relationship lines is empty. It reuses the corresponding original trials. This simulation is a secondary analysis and adds no new model observations.
+
+The query study creates a new Git project and temporary home for every attempt. It measures two reads with model-selected arguments on 32 new tasks. Compare literal search and a single-file read with the same menu plus Explore. A third menu adds query examples. Require exact observed lines and verify 24 prescribed edits against Python syntax trees or SQLite rows. The eight remaining tasks require withholding an edit. Missing names require a search covering that literal across the checkout. Ambiguous definitions require both locations. The report retains query hashes and tool names. No generated code runs.
+
+Run `python3 -m unittest tests.test_benchmark_assessment` to check manifests and scoring offline. Report failed selections, abstentions, unsupported actions, model identity, setup, tokens and wall time. Group repeated templates when interpreting uncertainty. These studies cannot establish independent agent performance in a production account.
 
 ## Replay source comparisons
 

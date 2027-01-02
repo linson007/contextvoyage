@@ -80,10 +80,10 @@ class ReviewTests(unittest.TestCase):
         self.write("other/new.py", "bad :=")
         options = dict(include=["build"], exclude=["other"], fast=True)
         self.assertEqual(self.index(**options)["errors"], [])
-        with patch.object(Path, "read_bytes", side_effect=AssertionError):
+        with patch.object(engine.refresh, "read_source", side_effect=AssertionError):
             self.assertEqual(self.index(**options)["reindexed"], 0)
         source.write_text("def twice(): pass")
-        with patch.object(Path, "read_bytes", side_effect=PermissionError):
+        with patch.object(engine.refresh, "read_source", side_effect=PermissionError):
             self.assertIn("PermissionError", self.index(**options)["errors"][0][1])
         self.assertFalse(list(self.db.execute("SELECT * FROM bindings")))
         self.assertEqual(self.index(**options)["reindexed"], 1)

@@ -392,6 +392,22 @@ SELECT id FROM orders;"""
         self.assertNotIn("Summary.totalAmount", str(self.schema(table=TABLE, column="total_amount")))
         self.assertTrue(self.schema(query="Summary.orderId")["items"])
 
+    def test_zone_identifier_and_timestamp_operator(self):
+        direct = columns("queries.sql", "SELECT zone FROM trips WHERE zone = 'East';")
+        self.assertEqual(
+            {(rel, target) for _, rel, target, _ in direct},
+            {("reads_column", "column:trips.zone"), ("filters_column", "column:trips.zone")},
+        )
+        for statement in (
+            "SELECT started_at AT TIME ZONE 'UTC' FROM trip_logs;",
+            "SELECT CAST(started_at AS TIMESTAMP WITH TIME ZONE) FROM trip_logs;",
+        ):
+            with self.subTest(statement=statement):
+                self.assertEqual(
+                    {target for _, rel, target, _ in columns("q.sql", statement) if rel == "reads_column"},
+                    {"column:trip_logs.started_at"},
+                )
+
     def test_dialect_functions_and_bindings(self):
         for operator in ("IS DISTINCT FROM", "IS NOT DISTINCT FROM"):
             data = columns("q.sql", f"SELECT id FROM orders WHERE total_amount {operator} price")

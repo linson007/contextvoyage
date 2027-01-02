@@ -1,0 +1,1957 @@
+{
+  "initial": [
+    {
+      "page": "accuracy.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {}
+    },
+    {
+      "page": "accuracy.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {}
+    },
+    {
+      "page": "agent-context.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {}
+    },
+    {
+      "page": "agent-context.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {}
+    },
+    {
+      "page": "batches.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "batches.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {}
+    },
+    {
+      "page": "changelog.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {}
+    },
+    {
+      "page": "changelog.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "codegraph.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "codegraph.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {
+        "scrollable-region-focusable": 9
+      }
+    },
+    {
+      "page": "commerce-enterprise.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 20,
+      "violations": {}
+    },
+    {
+      "page": "commerce-enterprise.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {}
+    },
+    {
+      "page": "commerce-portal.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 20,
+      "violations": {}
+    },
+    {
+      "page": "commerce-portal.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 20,
+      "violations": {}
+    },
+    {
+      "page": "commerce.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {}
+    },
+    {
+      "page": "commerce.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {}
+    },
+    {
+      "page": "compare.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {}
+    },
+    {
+      "page": "compare.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {
+        "scrollable-region-focusable": 2
+      }
+    },
+    {
+      "page": "compiler.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "compiler.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 27,
+      "violations": {
+        "scrollable-region-focusable": 1,
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "context.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 24,
+      "violations": {}
+    },
+    {
+      "page": "context.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {}
+    },
+    {
+      "page": "contributing.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "contributing.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {}
+    },
+    {
+      "page": "dashboard.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {}
+    },
+    {
+      "page": "dashboard.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {}
+    },
+    {
+      "page": "database.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "database.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {}
+    },
+    {
+      "page": "deployments.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "deployments.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {}
+    },
+    {
+      "page": "developer.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {
+        "svg-img-alt": 3
+      }
+    },
+    {
+      "page": "developer.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {
+        "scrollable-region-focusable": 3,
+        "svg-img-alt": 3
+      }
+    },
+    {
+      "page": "discovery.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "discovery.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {}
+    },
+    {
+      "page": "docs.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {}
+    },
+    {
+      "page": "docs.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "enterprise-dashboard.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {}
+    },
+    {
+      "page": "enterprise-dashboard.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {}
+    },
+    {
+      "page": "enterprise-review.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "enterprise-review.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {
+        "scrollable-region-focusable": 1
+      }
+    },
+    {
+      "page": "enterprise.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "enterprise.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {
+        "scrollable-region-focusable": 1,
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "evaluation.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "evaluation.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {
+        "scrollable-region-focusable": 2,
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "gateway.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "gateway.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {}
+    },
+    {
+      "page": "how-it-works.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {}
+    },
+    {
+      "page": "how-it-works.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {}
+    },
+    {
+      "page": "identity.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "identity.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {
+        "scrollable-region-focusable": 2,
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "index.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {}
+    },
+    {
+      "page": "index.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {}
+    },
+    {
+      "page": "injection.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "injection.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {
+        "scrollable-region-focusable": 1,
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "investigation.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "investigation.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {}
+    },
+    {
+      "page": "operations.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "operations.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {}
+    },
+    {
+      "page": "organization.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {}
+    },
+    {
+      "page": "organization.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {}
+    },
+    {
+      "page": "playground.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {}
+    },
+    {
+      "page": "playground.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {}
+    },
+    {
+      "page": "products.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "products.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "providers.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "providers.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {
+        "scrollable-region-focusable": 4,
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "public-benchmark.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "public-benchmark.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {
+        "scrollable-region-focusable": 5
+      }
+    },
+    {
+      "page": "readiness.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "readiness.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {
+        "scrollable-region-focusable": 1
+      }
+    },
+    {
+      "page": "regressions.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 24,
+      "violations": {}
+    },
+    {
+      "page": "regressions.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {}
+    },
+    {
+      "page": "review-portal.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {}
+    },
+    {
+      "page": "review-portal.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {}
+    },
+    {
+      "page": "roadmap.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {}
+    },
+    {
+      "page": "roadmap.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {}
+    },
+    {
+      "page": "security.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {}
+    },
+    {
+      "page": "security.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {}
+    },
+    {
+      "page": "setup.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {}
+    },
+    {
+      "page": "setup.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {}
+    },
+    {
+      "page": "shadow.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 24,
+      "violations": {}
+    },
+    {
+      "page": "shadow.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {}
+    },
+    {
+      "page": "slices.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 27,
+      "violations": {
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "slices.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {
+        "scrollable-region-focusable": 1,
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "small-team.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "small-team.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {
+        "scrollable-region-focusable": 1,
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "sourcegraphcomparision.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 20,
+      "violations": {}
+    },
+    {
+      "page": "sourcegraphcomparision.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 20,
+      "violations": {}
+    },
+    {
+      "page": "spring.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "spring.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {
+        "scrollable-region-focusable": 1,
+        "svg-img-alt": 1
+      }
+    },
+    {
+      "page": "system.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 24,
+      "violations": {}
+    },
+    {
+      "page": "system.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {}
+    },
+    {
+      "page": "team.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {
+        "scrollable-region-focusable": 1
+      }
+    },
+    {
+      "page": "team.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {
+        "scrollable-region-focusable": 2
+      }
+    },
+    {
+      "page": "tools.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "tools.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {}
+    },
+    {
+      "page": "user-workflows.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {}
+    },
+    {
+      "page": "user-workflows.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {
+        "scrollable-region-focusable": 1
+      }
+    },
+    {
+      "page": "vscode.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {}
+    },
+    {
+      "page": "vscode.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 24,
+      "violations": {}
+    },
+    {
+      "page": "walkthrough.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {
+        "svg-img-alt": 2
+      }
+    },
+    {
+      "page": "walkthrough.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {
+        "scrollable-region-focusable": 2,
+        "svg-img-alt": 2
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "page": "accuracy.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "accuracy.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "agent-context.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "agent-context.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "batches.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "batches.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "changelog.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "changelog.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "codegraph.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "codegraph.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "commerce-enterprise.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 20,
+      "violations": {},
+      "review": {
+        "color-contrast": 25
+      }
+    },
+    {
+      "page": "commerce-enterprise.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {},
+      "review": {
+        "color-contrast": 21
+      }
+    },
+    {
+      "page": "commerce-portal.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 20,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "commerce-portal.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 20,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "commerce.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {},
+      "review": {
+        "color-contrast": 25
+      }
+    },
+    {
+      "page": "commerce.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {
+        "color-contrast": 21
+      }
+    },
+    {
+      "page": "compare.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "compare.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "compiler.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {
+        "color-contrast": 11
+      }
+    },
+    {
+      "page": "compiler.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {
+        "color-contrast": 11
+      }
+    },
+    {
+      "page": "context.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 24,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "context.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "contributing.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "contributing.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "dashboard.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "dashboard.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "database.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "database.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "deployments.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "deployments.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "developer.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {},
+      "review": {
+        "color-contrast": 84
+      }
+    },
+    {
+      "page": "developer.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 31,
+      "violations": {},
+      "review": {
+        "color-contrast": 84
+      }
+    },
+    {
+      "page": "discovery.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "discovery.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "docs.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "docs.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "enterprise-dashboard.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "enterprise-dashboard.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "enterprise-review.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "enterprise-review.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "enterprise.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 27,
+      "violations": {},
+      "review": {
+        "color-contrast": 11
+      }
+    },
+    {
+      "page": "enterprise.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 27,
+      "violations": {},
+      "review": {
+        "color-contrast": 11
+      }
+    },
+    {
+      "page": "evaluation.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {},
+      "review": {
+        "color-contrast": 9
+      }
+    },
+    {
+      "page": "evaluation.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 31,
+      "violations": {},
+      "review": {
+        "color-contrast": 9
+      }
+    },
+    {
+      "page": "gateway.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "gateway.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "how-it-works.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {
+        "video-caption": 1
+      }
+    },
+    {
+      "page": "how-it-works.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {
+        "video-caption": 1
+      }
+    },
+    {
+      "page": "identity.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {},
+      "review": {
+        "color-contrast": 18
+      }
+    },
+    {
+      "page": "identity.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 31,
+      "violations": {},
+      "review": {
+        "color-contrast": 18
+      }
+    },
+    {
+      "page": "index.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "index.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "injection.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {},
+      "review": {
+        "color-contrast": 11
+      }
+    },
+    {
+      "page": "injection.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 31,
+      "violations": {},
+      "review": {
+        "color-contrast": 11
+      }
+    },
+    {
+      "page": "investigation.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "investigation.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "operations.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "operations.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "organization.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "organization.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "playground.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {},
+      "review": {
+        "color-contrast": 1
+      }
+    },
+    {
+      "page": "playground.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {},
+      "review": {
+        "color-contrast": 1
+      }
+    },
+    {
+      "page": "products.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "products.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "providers.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {},
+      "review": {
+        "color-contrast": 36
+      }
+    },
+    {
+      "page": "providers.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 31,
+      "violations": {},
+      "review": {
+        "color-contrast": 36
+      }
+    },
+    {
+      "page": "public-benchmark.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "public-benchmark.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "readiness.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "readiness.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "regressions.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 24,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "regressions.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "review-portal.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "review-portal.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "roadmap.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "roadmap.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "security.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "security.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "setup.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "setup.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "shadow.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 24,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "shadow.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "slices.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {
+        "color-contrast": 7
+      }
+    },
+    {
+      "page": "slices.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {
+        "color-contrast": 7
+      }
+    },
+    {
+      "page": "small-team.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {},
+      "review": {
+        "color-contrast": 9
+      }
+    },
+    {
+      "page": "small-team.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 31,
+      "violations": {},
+      "review": {
+        "color-contrast": 9
+      }
+    },
+    {
+      "page": "sourcegraphcomparision.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 20,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "sourcegraphcomparision.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 20,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "spring.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {},
+      "review": {
+        "color-contrast": 35
+      }
+    },
+    {
+      "page": "spring.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 31,
+      "violations": {},
+      "review": {
+        "color-contrast": 35
+      }
+    },
+    {
+      "page": "system.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 24,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "system.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "team.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "team.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "tools.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "tools.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "user-workflows.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "user-workflows.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 29,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "vscode.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "vscode.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 27,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "walkthrough.html",
+      "width": 1366,
+      "axe": "4.10.3",
+      "passes": 30,
+      "violations": {},
+      "review": {
+        "color-contrast": 24
+      }
+    },
+    {
+      "page": "walkthrough.html",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 31,
+      "violations": {},
+      "review": {
+        "color-contrast": 24
+      }
+    }
+  ],
+  "private_initial": [
+    {
+      "page": "dashboard-home",
+      "width": 1350,
+      "axe": "4.10.3",
+      "passes": 24,
+      "violations": {},
+      "review": {
+        "color-contrast": 25
+      }
+    },
+    {
+      "page": "dashboard-citation",
+      "width": 1350,
+      "axe": "4.10.3",
+      "passes": 17,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "dashboard-map",
+      "width": 1350,
+      "axe": "4.10.3",
+      "passes": 24,
+      "violations": {},
+      "review": {
+        "color-contrast": 5
+      }
+    },
+    {
+      "page": "dashboard-map",
+      "width": 390,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {
+        "select-name": 1
+      },
+      "review": {}
+    },
+    {
+      "page": "dashboard-connections",
+      "width": 390,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {
+        "select-name": 1
+      },
+      "review": {}
+    },
+    {
+      "page": "dashboard-file",
+      "width": 390,
+      "axe": "4.10.3",
+      "passes": 17,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "dashboard-partial-review",
+      "width": 390,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {
+        "select-name": 1
+      },
+      "review": {
+        "color-contrast": 1
+      }
+    },
+    {
+      "page": "dashboard-consumer-review",
+      "width": 390,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {
+        "select-name": 1
+      },
+      "review": {}
+    },
+    {
+      "page": "dashboard-consumer-review",
+      "width": 390,
+      "axe": "4.10.3",
+      "passes": 26,
+      "violations": {
+        "select-name": 1
+      },
+      "review": {}
+    },
+    {
+      "page": "portal-login",
+      "width": 1250,
+      "axe": "4.10.3",
+      "passes": 16,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "portal-migration",
+      "width": 1250,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "portal-citation",
+      "width": 1250,
+      "axe": "4.10.3",
+      "passes": 7,
+      "violations": {},
+      "review": {
+        "color-contrast": 1
+      }
+    },
+    {
+      "page": "portal-download",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "directory-repository",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "directory-admin",
+      "width": 1250,
+      "axe": "4.10.3",
+      "passes": 18,
+      "violations": {},
+      "review": {}
+    }
+  ],
+  "private_candidate": [
+    {
+      "page": "dashboard-home",
+      "width": 1350,
+      "axe": "4.10.3",
+      "passes": 24,
+      "violations": {},
+      "review": {
+        "color-contrast": 25
+      }
+    },
+    {
+      "page": "dashboard-citation",
+      "width": 1350,
+      "axe": "4.10.3",
+      "passes": 17,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "dashboard-map",
+      "width": 1350,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "dashboard-map",
+      "width": 390,
+      "axe": "4.10.3",
+      "passes": 23,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "dashboard-connections",
+      "width": 390,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "dashboard-file",
+      "width": 390,
+      "axe": "4.10.3",
+      "passes": 17,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "dashboard-partial-review",
+      "width": 390,
+      "axe": "4.10.3",
+      "passes": 25,
+      "violations": {},
+      "review": {
+        "color-contrast": 1
+      }
+    },
+    {
+      "page": "dashboard-consumer-review",
+      "width": 390,
+      "axe": "4.10.3",
+      "passes": 27,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "dashboard-consumer-review",
+      "width": 390,
+      "axe": "4.10.3",
+      "passes": 27,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "portal-login",
+      "width": 1250,
+      "axe": "4.10.3",
+      "passes": 16,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "portal-migration",
+      "width": 1250,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "portal-citation",
+      "width": 1250,
+      "axe": "4.10.3",
+      "passes": 7,
+      "violations": {},
+      "review": {
+        "color-contrast": 1
+      }
+    },
+    {
+      "page": "portal-download",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 22,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "directory-repository",
+      "width": 360,
+      "axe": "4.10.3",
+      "passes": 21,
+      "violations": {},
+      "review": {}
+    },
+    {
+      "page": "directory-admin",
+      "width": 1250,
+      "axe": "4.10.3",
+      "passes": 18,
+      "violations": {},
+      "review": {}
+    }
+  ],
+  "new_dashboard": [
+    {
+      "page": "dashboard-published-callers",
+      "width": 1350,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {
+        "color-contrast": 1
+      }
+    },
+    {
+      "page": "dashboard-published-callers",
+      "width": 390,
+      "axe": "4.10.3",
+      "passes": 28,
+      "violations": {},
+      "review": {
+        "color-contrast": 1
+      }
+    }
+  ]
+}

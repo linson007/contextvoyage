@@ -1,0 +1,80 @@
+{
+  "observations": [
+    {
+      "check": "source_off",
+      "tool": "search_code",
+      "outcome": "error"
+    },
+    {
+      "check": "unresolved",
+      "tool": "contextvoyage_explore",
+      "outcome": "ok"
+    },
+    {
+      "check": "two_folders",
+      "tool": "search_code",
+      "outcome": "ok"
+    },
+    {
+      "check": "digest_read",
+      "tool": "file_at",
+      "outcome": "ok"
+    },
+    {
+      "check": "wrong_digest",
+      "tool": "file_at",
+      "outcome": "error"
+    },
+    {
+      "check": "folder_removed",
+      "tool": "search_code",
+      "outcome": "ok"
+    },
+    {
+      "check": "old_file_after_removal",
+      "tool": "file_at",
+      "outcome": "error"
+    },
+    {
+      "check": "no_read_permission",
+      "tool": "contextvoyage_explore",
+      "outcome": "ok"
+    },
+    {
+      "check": "search_only",
+      "tool": "search_code",
+      "outcome": "ok"
+    },
+    {
+      "check": "read_revoked",
+      "tool": "file_at",
+      "outcome": "denied"
+    },
+    {
+      "check": "explore_only",
+      "tool": "search_code",
+      "outcome": "denied"
+    },
+    {
+      "check": "old_digest_after_refresh",
+      "tool": "file_at",
+      "outcome": "error"
+    },
+    {
+      "check": "folder_restored_after_edit",
+      "tool": "search_code",
+      "outcome": "ok"
+    },
+    {
+      "check": "retention_removed",
+      "tool": "search_code",
+      "outcome": "error"
+    },
+    {
+      "check": "previous_retained_file",
+      "tool": "file_at",
+      "outcome": "error"
+    }
+  ],
+  "reconciled": 15
+}

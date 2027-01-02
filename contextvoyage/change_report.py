@@ -95,7 +95,7 @@ def publication_review(db, content):
     )
 
 
-def build(db, paths, expect=None, *, root=None) -> ReviewReport:
+def build(db, paths, expect=None, *, root=None, baseline=None) -> ReviewReport:
     publication = publication_review(db, expect) if expect is not None else None
     impact = graph.run(db, "impact_summary", paths=paths, limit=200)
     gaps = list(impact["analysis"]["warnings"])
@@ -154,11 +154,20 @@ def build(db, paths, expect=None, *, root=None) -> ReviewReport:
         review_service.attach_comparison(db, report)
     if root is not None:
         review_service.check_callers(db, root, report)
+    if baseline is not None:
+        compare_baseline(db, report, baseline)
+    return finalize(report)
+
+
+def finalize(report: ReviewReport) -> ReviewReport:
+    """Project all evidence into the decision and snapshot without changing traversal."""
+    report["gaps"] = list(dict.fromkeys(report["gaps"]))
     report["summary"] = review_service.decision(dict(report))
+    impact = report["impact"]
     report["snapshot_info"] = info = impact["snapshot_info"]
     info.update(
         working_tree=impact["analysis"]["working_tree"],
-        limitations=list(dict.fromkeys(info["limitations"] + gaps)),
+        limitations=list(dict.fromkeys(info["limitations"] + report["gaps"])),
     )
     return report
 
@@ -200,7 +209,7 @@ def compare_baseline(db, report: ReviewReport, content) -> None:
         rows.append(dict(repository=name, expected=expected, local=actual, status=status))
     if any(r["status"] != "matched" for r in rows):
         report["gaps"].append("baseline_differences")
-    report["snapshot_info"]["baseline"] = data
+    report["impact"]["snapshot_info"]["baseline"] = data
     report["baseline"] = dict(version=data["version"], environment=data["environment"], repositories=rows)
 
 
@@ -254,6 +263,13 @@ def markdown(report: ReviewReport, *, provenance=False, scope_note=None, choices
         ]
     if info := report.get("snapshot_info"):
         notes.append(f"Snapshot {code(info['generation'] or 'unknown')}")
+        traversal = "complete" if impact["complete"] else "partial"
+        notes.append(
+            f"Visible graph traversal · {traversal}. Other working files were not scanned. "
+            "New callers may be missing."
+        )
+        if coverage := info.get("coverage"):
+            notes.append(f"Scope · {code(coverage['scope'])} · inventory {code(coverage['inventory'])}")
     failures = sum(impact["parse_errors"].values())
     if failures:
         notes.append(parse_warning(failures))
